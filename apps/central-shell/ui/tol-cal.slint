@@ -1,4 +1,4 @@
-// Central tax — TOL.CAL compound-interest and 1099 self-employment estimator.
+// Central tax — TOL.CLC compound-interest and 1099 self-employment estimator.
 
 import { CentralTokens } from "design-tokens.slint";
 
@@ -75,7 +75,7 @@ export component TolCalEstimator inherits Rectangle {
 
             TouchArea {
                 accessible-role: button;
-                accessible-label: "TOL.CAL.310.201.DSK";
+                accessible-label: "TOL.CLC.310.201.DSK";
                 accessible-value: TolCalState.estimate-status;
                 clicked => {
                     TolCalState.estimate();

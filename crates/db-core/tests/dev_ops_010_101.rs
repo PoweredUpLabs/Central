@@ -532,7 +532,7 @@ fn dev_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
         "ENG.VLT.210.201.COR",
         "ENG.SYN.210.401.COR",
         "ENG.CAS.210.201.COR",
-        "ENG.VEC.210.101.COR",
+        "AGT.VEC.210.101.COR",
         "ENG.EXT.210.201.COR",
         "ENG.SRV.010.201.SVR",
         "DEV.TST.010.101.BLD",

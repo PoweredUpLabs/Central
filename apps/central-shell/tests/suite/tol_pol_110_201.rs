@@ -1,9 +1,9 @@
 use db_core::{ObjectType, SchemaRegistry};
 
-/// Dewey: `TOL.VOT.110.201.DSK`
+/// Dewey: `TOL.POL.110.201.DSK`
 ///
 /// Shell dock UI for this control is deferred (plugin toolbar). Engine behaviour stays covered.
-pub fn tol_vot_110_201_inject_voting_topic_schema() {
+pub fn tol_pol_110_201_inject_voting_topic_schema() {
     let mut registry = SchemaRegistry::default();
     let schema = tool_community_engine::inject_voting_topic_schema(&mut registry);
     assert_eq!(schema.object_type, ObjectType::VotingTopic);

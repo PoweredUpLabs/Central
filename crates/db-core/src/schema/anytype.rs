@@ -14,8 +14,8 @@ pub fn anytype_builtin_schemas() -> Vec<TypeSchema> {
             "Published book, monograph, or audiobook",
         ),
         (
-            ObjectType::Company,
-            "Company",
+            ObjectType::Organization,
+            "Organization",
             "Organization, vendor, or client entity",
         ),
         (

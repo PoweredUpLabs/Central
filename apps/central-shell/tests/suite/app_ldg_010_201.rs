@@ -1,4 +1,4 @@
-//! Dewey: `TOL.LDG.010.201.DSK` — Ledger-Finance manifest and Space activation.
+//! Dewey: `APP.LDG.010.201.DSK` — Ledger-Finance manifest and Space activation.
 
 use db_core::types::{SpaceConfig, Visibility};
 use i_slint_backend_testing::ElementHandle;
@@ -6,7 +6,7 @@ use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 use tool_ledger_finance::activate_ledger_in_space;
 
-pub fn tol_ldg_010_201_ledger_finance_manifest_space_activation() {
+pub fn app_ldg_010_201_ledger_finance_manifest_space_activation() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let mut space = SpaceConfig {
@@ -30,7 +30,7 @@ pub fn tol_ldg_010_201_ledger_finance_manifest_space_activation() {
         window.show().unwrap();
 
         let control: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "TOL.LDG.010.201.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "APP.LDG.010.201.DSK").collect();
         assert_eq!(control.len(), 1);
         assert_eq!(
             control[0].accessible_description().as_deref(),

@@ -21,6 +21,8 @@ modules:
     - { code: RUN, name: Agent Run (was PLG.AIX Central AI plugin), localPath: plugins/ai }
     - { code: VCE, name: Voice Providers (was PLG.VCE) }
     - { code: CTK, name: Central Talk (was PLG.CTK) }
+    - { code: BYK, name: Bring-Your-Own Keys (was PLG.BYK) }
+    - { code: VEC, name: Vector Store (was ENG.VEC), localPath: plugins/ai/src/memory }
     - { code: CMD, name: Global Agent CC Space }
     - { code: PRF, name: Space-Scoped Agent Profile }
     - { code: DRW, name: Slide-Over Co-Pilot Drawer }
@@ -38,10 +40,8 @@ modules:
     - { code: PLG, name: "Tab — Plugins (MKT.PLG; layer PLG incl. connector subtype; Joshua 2026-12-12)" }
     - { code: TMP, name: "Tab — Templates (MKT.TMP deferred; templates only when tab ships; Joshua 2026-12-12)" }
   TOL:
-    - { code: LDG, name: Ledger-Finance, localPath: extensions/tool-ledger-finance }
-    - { code: BIL, name: Billbot Invoicing, localPath: extensions/tool-billbot }
-    - { code: VOT, name: Community-Engine Voting, localPath: extensions/tool-community-engine }
-    - { code: CAL, name: Finance & Tax Calculators }
+    - { code: POL, name: Polls (was TOL.VOT Community-Engine Voting), localPath: extensions/tool-community-engine }
+    - { code: CLC, name: Finance & Tax Calculators (was TOL.CAL) }
   PCK:
     - { code: CRM, name: Sovereign CRM Pack }
     - { code: JRN, name: Second-Brain Journal Pack }
@@ -54,6 +54,9 @@ modules:
     - { code: MED, name: Media-Automation, localPath: extensions/hw-media-automation, subtype: connector }
     - { code: ATP, name: Anytype MCP, localPath: extensions/conn-anytype-mcp, subtype: connector }
     - { code: TPO, name: Tempo (was TOL.TIM Time-Engine), localPath: extensions/tool-time-engine }
+    - { code: INV, name: Invoicing (was TOL.BIL Billbot Invoicing), localPath: extensions/tool-billbot }
+  APP:
+    - { code: LDG, name: Ledger (was TOL.LDG Ledger-Finance), localPath: extensions/tool-ledger-finance }
   HUB:
     - { code: CUS, name: Custom User-Hosted Hub }
     # Third-party hub MMM codes registered when published (none pre-seeded).
@@ -61,7 +64,6 @@ modules:
     - { code: VLT, name: Vault Core, localPath: crates/db-core }
     - { code: SYN, name: P2P Sync & UCAN, localPath: crates/db-sync }
     - { code: CAS, name: CAS Media, localPath: crates/storage-cas }
-    - { code: VEC, name: Vector Store, localPath: plugins/ai/src/memory }
     - { code: EXT, name: Extension Host (was XRT Wasm/IPC Host), localPath: crates/ext-runtime }
     - { code: SRV, name: Headless Docker / NAS Server Node, localPath: apps/server-node }
   DEV:

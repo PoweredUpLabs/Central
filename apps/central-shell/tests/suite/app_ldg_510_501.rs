@@ -1,11 +1,11 @@
-//! Dewey: `TOL.LDG.510.501.DSK` — Register the categorize_transactions MCP tool.
+//! Dewey: `APP.LDG.510.501.DSK` — Register the categorize_transactions MCP tool.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 use tool_ledger_finance::{DoubleEntryPosting, LedgerMcpRegistry, CATEGORIZE_TRANSACTIONS};
 
-pub fn tol_ldg_510_501_register_categorize_transactions() {
+pub fn app_ldg_510_501_register_categorize_transactions() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let mut registry = LedgerMcpRegistry::default();
@@ -39,7 +39,7 @@ pub fn tol_ldg_510_501_register_categorize_transactions() {
         window.show().unwrap();
 
         let control: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "TOL.LDG.510.501.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "APP.LDG.510.501.DSK").collect();
         assert_eq!(control.len(), 1);
         assert_eq!(
             control[0].accessible_value().as_deref(),

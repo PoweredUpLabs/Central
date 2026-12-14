@@ -1,4 +1,4 @@
-//! Dewey: `TOL.BIL.510.501.DSK` — Register the generate_invoice MCP tool.
+//! Dewey: `PLG.INV.510.501.DSK` — Register the generate_invoice MCP tool.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -7,7 +7,7 @@ use tool_billbot::{
     invoice_total_cents, BillbotMcpRegistry, GenerateInvoiceRequest, GENERATE_INVOICE,
 };
 
-pub fn tol_bil_510_501_register_generate_invoice() {
+pub fn plg_inv_510_501_register_generate_invoice() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let request = GenerateInvoiceRequest {
@@ -33,7 +33,7 @@ pub fn tol_bil_510_501_register_generate_invoice() {
         window.show().unwrap();
 
         let control: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "TOL.BIL.510.501.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "PLG.INV.510.501.DSK").collect();
         assert_eq!(control.len(), 1);
         assert_eq!(
             control[0].accessible_value().as_deref(),

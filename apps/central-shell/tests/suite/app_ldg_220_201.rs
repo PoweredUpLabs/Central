@@ -1,10 +1,10 @@
-//! Dewey: `TOL.LDG.220.201.DSK` — Mount the receipt inspector.
+//! Dewey: `APP.LDG.220.201.DSK` — Mount the receipt inspector.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 use tool_ledger_finance::{mount_receipt_inspector, receipt_object};
 
-pub fn tol_ldg_220_201_mount_receipt_inspector() {
+pub fn app_ldg_220_201_mount_receipt_inspector() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let receipt = receipt_object(
@@ -27,7 +27,7 @@ pub fn tol_ldg_220_201_mount_receipt_inspector() {
         window.show().unwrap();
 
         let view: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "TOL.LDG.220.201.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "APP.LDG.220.201.DSK").collect();
         assert_eq!(view.len(), 1);
         assert_eq!(
             view[0].accessible_value().as_deref(),

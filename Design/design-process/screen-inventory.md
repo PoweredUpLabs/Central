@@ -17,7 +17,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
 | `CVS.DSH.210.101.DSK` | Global Command Center | CVS.DSH.110.201, 310.101–104 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=5-2) |
-| `CVS.DSH.220.101.DSK` | Space Overview dashboard | CVS.DSH.010.001, 110.201–202, 310.101, 310.103; tool widgets TOL.LDG/BIL/TIM/VOT .310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-220) |
+| `CVS.DSH.220.101.DSK` | Space Overview dashboard | CVS.DSH.010.001, 110.201–202, 310.101, 310.103; tool widgets APP.LDG/BIL/TIM/VOT .310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-220) |
 | `SHL.SPC.260.101.DSK` | All Objects | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-590) |
 | `SHL.CHN.240.101.DSK` | Notification inbox | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-888) |
 
@@ -26,7 +26,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
 | `CVS.BLK.010.001.DSK` | Object editor | Editor body: CVS.BLK.110.201–203, 120.101, 120.201–202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1021) |
-| `CVS.BLK.210.303.DSK` | Slash menu | Editor body, plus TOL.BIL.350.201 (`/invoice`) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1318) |
+| `CVS.BLK.210.303.DSK` | Slash menu | Editor body, plus PLG.INV.350.201 (`/invoice`) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1318) |
 | `SHL.RSB.210.101.DSK` (was `CVS.BLK.130.101.DSK`) | Properties and backlinks | Editor body, plus CVS.BLK.150.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1641) |
 | `CVS.BLK.410.001.DSK` | Object menu | Editor body, plus CVS.BLK.160.101, CVS.SHR.410.401, SHL.ENT.040.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1980) |
 | `CVS.BLK.400.201.DSK` | New object: type, then template | Editor body, plus CVS.SCM.400.101–102 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2306) |
@@ -84,10 +84,10 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
-| `TOL.LDG.210.201.DSK` | Ledger (double-entry) | TOL.LDG.220.201, 310.101; TOL.BIL.310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7038) |
-| `TOL.BIL.210.201.DSK` | Invoice board | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7350) |
+| `APP.LDG.210.201.DSK` | Ledger (double-entry) | APP.LDG.220.201, 310.101; PLG.INV.310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7038) |
+| `PLG.INV.210.201.DSK` | Invoice board | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7350) |
 | `PLG.TPO.210.201.DSK` | Time auto-scheduler | PLG.TPO.350.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7619) |
-| `TOL.VOT.210.201.DSK` | Voting roadmap board | TOL.VOT.310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7889) |
+| `TOL.POL.210.201.DSK` | Voting roadmap board | TOL.POL.310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7889) |
 
 ## 9 · Mobile
 
@@ -108,8 +108,8 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 | Edit an object | CVS.BLK.010.001 → 210.303 → SHL.RSB.210.101 → CVS.BLK.410.001 → 160.101 |
 | Share, then revoke | SHL.TOP.140.401 → CVS.SHR.220.201 → 210.101 → 210.102 / 210.103 → 210.401 |
 | Ask Central Agent three ways | SHL.TOP.150.201 + AGT.DRW.010.001 · SHL.SPC.210.201 + AGT.PRF.210.501 · SHL.CHN.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
-| Dashboards and widgets | CVS.DSH.210.101 → 220.101 → TOL.LDG.310.101 / TOL.BIL.310.101 |
-| Install from the marketplace | MKT.STR.010.001 → MKT.PLG.110.101 → MKT.PLG.210.201 → SHL.SPC.230.103 → TOL.LDG.210.201 |
+| Dashboards and widgets | CVS.DSH.210.101 → 220.101 → APP.LDG.310.101 / PLG.INV.310.101 |
+| Install from the marketplace | MKT.STR.010.001 → MKT.PLG.110.101 → MKT.PLG.210.201 → SHL.SPC.230.103 → APP.LDG.210.201 |
 | Conflict resolution | SHL.TOP.140.101 → AGT.ARB.410.501 → CVS.BLK.010.001 |
 | Delete, restore or purge | CVS.BLK.410.001 → SHL.SPC.240.201 → 240.202 / 240.203 |
 | Settings and the vault | Settings (UNCODED) → SHL.SET.210.201 / 210.202 → 220.101 / 220.202 → 230.201 / 240.101 → 220.201 |
