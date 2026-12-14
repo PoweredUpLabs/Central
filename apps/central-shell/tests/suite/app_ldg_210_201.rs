@@ -1,11 +1,11 @@
-//! Dewey: `TOL.LDG.210.201.DSK` — Mount the double-entry ledger view.
+//! Dewey: `APP.LDG.210.201.DSK` — Mount the double-entry ledger view.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::{ComponentHandle, ModelRc, VecModel};
 use std::rc::Rc;
 use tool_ledger_finance::{mount_double_entry_ledger, DoubleEntryPosting};
 
-pub fn tol_ldg_210_201_mount_double_entry_ledger() {
+pub fn app_ldg_210_201_mount_double_entry_ledger() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let posting = DoubleEntryPosting {
@@ -37,7 +37,7 @@ pub fn tol_ldg_210_201_mount_double_entry_ledger() {
         window.show().unwrap();
 
         let view: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "TOL.LDG.210.201.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "APP.LDG.210.201.DSK").collect();
         assert_eq!(view.len(), 1);
         assert_eq!(
             view[0].accessible_value().as_deref(),

@@ -159,13 +159,13 @@ cargo test -p db-core eng_ext_010_201
 
 **Scope:** `git mv` crates into `plugins/ai/src/agent/` and `src/memory/`; delete crate dirs; update `v4-modules.yaml`, `ARCHITECTURE.md`, catalog.
 
-**Dewey:** `AGT.RTR.210.201.COR`, `ENG.VEC.210.101.COR` — **test names unchanged**.
+**Dewey:** `AGT.RTR.210.201.COR`, `AGT.VEC.210.101.COR` — **test names unchanged**.
 
 **Tests**
 
 ```bash
 cargo test -p central-plugin-ai agt_rtr_210_201
-cargo test -p central-plugin-ai eng_vec_210_101
+cargo test -p central-plugin-ai agt_vec_210_101
 cargo build -p central-shell --features plugin-ai
 ```
 

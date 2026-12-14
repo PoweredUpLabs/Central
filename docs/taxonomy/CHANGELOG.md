@@ -4,6 +4,20 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 2.0.2 — 2026-12-13
+
+Crosswalk renames applied in code, tests (names and files), registries and docs (#437, #438, #439, PR for CNTRL-T-045 to 047). Codes and CCC.III.PPP numbers follow the 2.0.0 crosswalk; no new codes.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Renamed | `ENG.VEC` | **`AGT.VEC`** applied in code | CNTRL-T-045, #437 |
+| Renamed | `PLG.BYK`, `PLG.VCE`, `PLG.CTK` | **`AGT.BYK`**, **`AGT.VCE`**, **`AGT.CTK`** applied in code | CNTRL-T-046, #438 |
+| Moved | `TOL.LDG` | **`APP.LDG`** (Ledger) applied in code | CNTRL-T-047, #439 |
+| Moved | `TOL.BIL` | **`PLG.INV`** (Invoicing) applied in code | CNTRL-T-047, #439 |
+| Renamed | `TOL.VOT` | **`TOL.POL`** (Polls) applied in code | CNTRL-T-047, #439 |
+| Renamed | `TOL.CAL` | **`TOL.CLC`** applied in code | CNTRL-T-047, #439 |
+| Renamed | Company (type name in code, `ObjectType::Company`) | **Organization** (`ObjectType::Organization`; stored key `organization`, legacy `company` still read). Slot unchanged, see conflict note in the PR | #428 |
+
 ## Proposed — 2026-12-13
 
 Proposed only, in `dewey-proposed.md`; not in `dewey.md` until Powerline approves.

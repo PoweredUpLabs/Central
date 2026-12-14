@@ -5,6 +5,18 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
+#[path = "suite/app_ldg_010_201.rs"]
+mod app_ldg_010_201;
+#[path = "suite/app_ldg_110_201.rs"]
+mod app_ldg_110_201;
+#[path = "suite/app_ldg_210_201.rs"]
+mod app_ldg_210_201;
+#[path = "suite/app_ldg_220_201.rs"]
+mod app_ldg_220_201;
+#[path = "suite/app_ldg_310_101.rs"]
+mod app_ldg_310_101;
+#[path = "suite/app_ldg_510_501.rs"]
+mod app_ldg_510_501;
 #[path = "suite/hub_cus_010_401.rs"]
 mod hub_cus_010_401;
 #[path = "suite/mkt_hub_210_201.rs"]
@@ -47,6 +59,16 @@ mod plg_atp_610_201;
 mod plg_gcl_610_201;
 #[path = "suite/plg_gml_610_201.rs"]
 mod plg_gml_610_201;
+#[path = "suite/plg_inv_110_201.rs"]
+mod plg_inv_110_201;
+#[path = "suite/plg_inv_210_201.rs"]
+mod plg_inv_210_201;
+#[path = "suite/plg_inv_310_101.rs"]
+mod plg_inv_310_101;
+#[path = "suite/plg_inv_350_201.rs"]
+mod plg_inv_350_201;
+#[path = "suite/plg_inv_510_501.rs"]
+mod plg_inv_510_501;
 #[path = "suite/plg_med_610_201.rs"]
 mod plg_med_610_201;
 #[path = "suite/plg_nfc_410_401.rs"]
@@ -59,36 +81,14 @@ mod plg_tpo_210_201;
 mod plg_tpo_310_101;
 #[path = "suite/plg_tpo_350_201.rs"]
 mod plg_tpo_350_201;
-#[path = "suite/tol_bil_110_201.rs"]
-mod tol_bil_110_201;
-#[path = "suite/tol_bil_210_201.rs"]
-mod tol_bil_210_201;
-#[path = "suite/tol_bil_310_101.rs"]
-mod tol_bil_310_101;
-#[path = "suite/tol_bil_350_201.rs"]
-mod tol_bil_350_201;
-#[path = "suite/tol_bil_510_501.rs"]
-mod tol_bil_510_501;
-#[path = "suite/tol_cal_310_201.rs"]
-mod tol_cal_310_201;
-#[path = "suite/tol_ldg_010_201.rs"]
-mod tol_ldg_010_201;
-#[path = "suite/tol_ldg_110_201.rs"]
-mod tol_ldg_110_201;
-#[path = "suite/tol_ldg_210_201.rs"]
-mod tol_ldg_210_201;
-#[path = "suite/tol_ldg_220_201.rs"]
-mod tol_ldg_220_201;
-#[path = "suite/tol_ldg_310_101.rs"]
-mod tol_ldg_310_101;
-#[path = "suite/tol_ldg_510_501.rs"]
-mod tol_ldg_510_501;
-#[path = "suite/tol_vot_110_201.rs"]
-mod tol_vot_110_201;
-#[path = "suite/tol_vot_210_201.rs"]
-mod tol_vot_210_201;
-#[path = "suite/tol_vot_310_101.rs"]
-mod tol_vot_310_101;
+#[path = "suite/tol_clc_310_201.rs"]
+mod tol_clc_310_201;
+#[path = "suite/tol_pol_110_201.rs"]
+mod tol_pol_110_201;
+#[path = "suite/tol_pol_210_201.rs"]
+mod tol_pol_210_201;
+#[path = "suite/tol_pol_310_101.rs"]
+mod tol_pol_310_101;
 
 use std::process::{Command, ExitCode};
 
@@ -243,41 +243,41 @@ fn dispatch(module: &str, test: &str) {
         ("plg_nfc_410_401", "plg_nfc_410_401_ntag424_tag_tap_verification") => {
             plg_nfc_410_401::plg_nfc_410_401_ntag424_tag_tap_verification()
         }
-        ("tol_bil_110_201", "tol_bil_110_201_inject_invoice_schemas") => {
-            tol_bil_110_201::tol_bil_110_201_inject_invoice_schemas()
+        ("plg_inv_110_201", "plg_inv_110_201_inject_invoice_schemas") => {
+            plg_inv_110_201::plg_inv_110_201_inject_invoice_schemas()
         }
-        ("tol_bil_210_201", "tol_bil_210_201_mount_invoice_preview") => {
-            tol_bil_210_201::tol_bil_210_201_mount_invoice_preview()
+        ("plg_inv_210_201", "plg_inv_210_201_mount_invoice_preview") => {
+            plg_inv_210_201::plg_inv_210_201_mount_invoice_preview()
         }
-        ("tol_bil_310_101", "tol_bil_310_101_unpaid_invoices_bento") => {
-            tol_bil_310_101::tol_bil_310_101_unpaid_invoices_bento()
+        ("plg_inv_310_101", "plg_inv_310_101_unpaid_invoices_bento") => {
+            plg_inv_310_101::plg_inv_310_101_unpaid_invoices_bento()
         }
-        ("tol_bil_350_201", "tol_bil_350_201_invoice_slash_embed") => {
-            tol_bil_350_201::tol_bil_350_201_invoice_slash_embed()
+        ("plg_inv_350_201", "plg_inv_350_201_invoice_slash_embed") => {
+            plg_inv_350_201::plg_inv_350_201_invoice_slash_embed()
         }
-        ("tol_bil_510_501", "tol_bil_510_501_register_generate_invoice") => {
-            tol_bil_510_501::tol_bil_510_501_register_generate_invoice()
+        ("plg_inv_510_501", "plg_inv_510_501_register_generate_invoice") => {
+            plg_inv_510_501::plg_inv_510_501_register_generate_invoice()
         }
-        ("tol_cal_310_201", "tol_cal_310_201_compound_interest_1099_estimator") => {
-            tol_cal_310_201::tol_cal_310_201_compound_interest_1099_estimator()
+        ("tol_clc_310_201", "tol_clc_310_201_compound_interest_1099_estimator") => {
+            tol_clc_310_201::tol_clc_310_201_compound_interest_1099_estimator()
         }
-        ("tol_ldg_010_201", "tol_ldg_010_201_ledger_finance_manifest_space_activation") => {
-            tol_ldg_010_201::tol_ldg_010_201_ledger_finance_manifest_space_activation()
+        ("app_ldg_010_201", "app_ldg_010_201_ledger_finance_manifest_space_activation") => {
+            app_ldg_010_201::app_ldg_010_201_ledger_finance_manifest_space_activation()
         }
-        ("tol_ldg_110_201", "tol_ldg_110_201_inject_transaction_budget_receipt_schemas") => {
-            tol_ldg_110_201::tol_ldg_110_201_inject_transaction_budget_receipt_schemas()
+        ("app_ldg_110_201", "app_ldg_110_201_inject_transaction_budget_receipt_schemas") => {
+            app_ldg_110_201::app_ldg_110_201_inject_transaction_budget_receipt_schemas()
         }
-        ("tol_ldg_210_201", "tol_ldg_210_201_mount_double_entry_ledger") => {
-            tol_ldg_210_201::tol_ldg_210_201_mount_double_entry_ledger()
+        ("app_ldg_210_201", "app_ldg_210_201_mount_double_entry_ledger") => {
+            app_ldg_210_201::app_ldg_210_201_mount_double_entry_ledger()
         }
-        ("tol_ldg_220_201", "tol_ldg_220_201_mount_receipt_inspector") => {
-            tol_ldg_220_201::tol_ldg_220_201_mount_receipt_inspector()
+        ("app_ldg_220_201", "app_ldg_220_201_mount_receipt_inspector") => {
+            app_ldg_220_201::app_ldg_220_201_mount_receipt_inspector()
         }
-        ("tol_ldg_310_101", "tol_ldg_310_101_net_worth_budget_bento") => {
-            tol_ldg_310_101::tol_ldg_310_101_net_worth_budget_bento()
+        ("app_ldg_310_101", "app_ldg_310_101_net_worth_budget_bento") => {
+            app_ldg_310_101::app_ldg_310_101_net_worth_budget_bento()
         }
-        ("tol_ldg_510_501", "tol_ldg_510_501_register_categorize_transactions") => {
-            tol_ldg_510_501::tol_ldg_510_501_register_categorize_transactions()
+        ("app_ldg_510_501", "app_ldg_510_501_register_categorize_transactions") => {
+            app_ldg_510_501::app_ldg_510_501_register_categorize_transactions()
         }
         ("plg_tpo_110_201", "plg_tpo_110_201_inject_time_block_schema") => {
             plg_tpo_110_201::plg_tpo_110_201_inject_time_block_schema()
@@ -291,14 +291,14 @@ fn dispatch(module: &str, test: &str) {
         ("plg_tpo_350_201", "plg_tpo_350_201_compact_timer_pill") => {
             plg_tpo_350_201::plg_tpo_350_201_compact_timer_pill()
         }
-        ("tol_vot_110_201", "tol_vot_110_201_inject_voting_topic_schema") => {
-            tol_vot_110_201::tol_vot_110_201_inject_voting_topic_schema()
+        ("tol_pol_110_201", "tol_pol_110_201_inject_voting_topic_schema") => {
+            tol_pol_110_201::tol_pol_110_201_inject_voting_topic_schema()
         }
-        ("tol_vot_210_201", "tol_vot_210_201_mount_topic_voting_board") => {
-            tol_vot_210_201::tol_vot_210_201_mount_topic_voting_board()
+        ("tol_pol_210_201", "tol_pol_210_201_mount_topic_voting_board") => {
+            tol_pol_210_201::tol_pol_210_201_mount_topic_voting_board()
         }
-        ("tol_vot_310_101", "tol_vot_310_101_top_active_polls") => {
-            tol_vot_310_101::tol_vot_310_101_top_active_polls()
+        ("tol_pol_310_101", "tol_pol_310_101_top_active_polls") => {
+            tol_pol_310_101::tol_pol_310_101_top_active_polls()
         }
         other => panic!("unhandled test {other:?}"),
     }
@@ -418,35 +418,35 @@ const TESTS: &[(&str, &str)] = &[
         "plg_nfc_410_401",
         "plg_nfc_410_401_ntag424_tag_tap_verification",
     ),
-    ("tol_bil_110_201", "tol_bil_110_201_inject_invoice_schemas"),
-    ("tol_bil_210_201", "tol_bil_210_201_mount_invoice_preview"),
-    ("tol_bil_310_101", "tol_bil_310_101_unpaid_invoices_bento"),
-    ("tol_bil_350_201", "tol_bil_350_201_invoice_slash_embed"),
+    ("plg_inv_110_201", "plg_inv_110_201_inject_invoice_schemas"),
+    ("plg_inv_210_201", "plg_inv_210_201_mount_invoice_preview"),
+    ("plg_inv_310_101", "plg_inv_310_101_unpaid_invoices_bento"),
+    ("plg_inv_350_201", "plg_inv_350_201_invoice_slash_embed"),
     (
-        "tol_bil_510_501",
-        "tol_bil_510_501_register_generate_invoice",
+        "plg_inv_510_501",
+        "plg_inv_510_501_register_generate_invoice",
     ),
     (
-        "tol_cal_310_201",
-        "tol_cal_310_201_compound_interest_1099_estimator",
+        "tol_clc_310_201",
+        "tol_clc_310_201_compound_interest_1099_estimator",
     ),
     (
-        "tol_ldg_010_201",
-        "tol_ldg_010_201_ledger_finance_manifest_space_activation",
+        "app_ldg_010_201",
+        "app_ldg_010_201_ledger_finance_manifest_space_activation",
     ),
     (
-        "tol_ldg_110_201",
-        "tol_ldg_110_201_inject_transaction_budget_receipt_schemas",
+        "app_ldg_110_201",
+        "app_ldg_110_201_inject_transaction_budget_receipt_schemas",
     ),
     (
-        "tol_ldg_210_201",
-        "tol_ldg_210_201_mount_double_entry_ledger",
+        "app_ldg_210_201",
+        "app_ldg_210_201_mount_double_entry_ledger",
     ),
-    ("tol_ldg_220_201", "tol_ldg_220_201_mount_receipt_inspector"),
-    ("tol_ldg_310_101", "tol_ldg_310_101_net_worth_budget_bento"),
+    ("app_ldg_220_201", "app_ldg_220_201_mount_receipt_inspector"),
+    ("app_ldg_310_101", "app_ldg_310_101_net_worth_budget_bento"),
     (
-        "tol_ldg_510_501",
-        "tol_ldg_510_501_register_categorize_transactions",
+        "app_ldg_510_501",
+        "app_ldg_510_501_register_categorize_transactions",
     ),
     (
         "plg_tpo_110_201",
@@ -456,12 +456,12 @@ const TESTS: &[(&str, &str)] = &[
     ("plg_tpo_310_101", "plg_tpo_310_101_active_billable_timer"),
     ("plg_tpo_350_201", "plg_tpo_350_201_compact_timer_pill"),
     (
-        "tol_vot_110_201",
-        "tol_vot_110_201_inject_voting_topic_schema",
+        "tol_pol_110_201",
+        "tol_pol_110_201_inject_voting_topic_schema",
     ),
     (
-        "tol_vot_210_201",
-        "tol_vot_210_201_mount_topic_voting_board",
+        "tol_pol_210_201",
+        "tol_pol_210_201_mount_topic_voting_board",
     ),
-    ("tol_vot_310_101", "tol_vot_310_101_top_active_polls"),
+    ("tol_pol_310_101", "tol_pol_310_101_top_active_polls"),
 ];

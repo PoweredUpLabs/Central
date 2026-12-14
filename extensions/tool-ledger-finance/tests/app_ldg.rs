@@ -40,9 +40,9 @@ fn posting(
     }
 }
 
-/// Dewey: `TOL.LDG.010.201.DSK`
+/// Dewey: `APP.LDG.010.201.DSK`
 #[test]
-fn tol_ldg_010_201_ledger_finance_manifest_space_activation() {
+fn app_ldg_010_201_ledger_finance_manifest_space_activation() {
     let mut space = personal_vault();
     let activation = activate_ledger_in_space(&mut space);
     assert!(activation.active);
@@ -82,9 +82,9 @@ fn tol_ldg_010_201_ledger_finance_manifest_space_activation() {
     );
 }
 
-/// Dewey: `TOL.LDG.110.201.DSK`
+/// Dewey: `APP.LDG.110.201.DSK`
 #[test]
-fn tol_ldg_110_201_inject_transaction_budget_receipt_schemas() {
+fn app_ldg_110_201_inject_transaction_budget_receipt_schemas() {
     let mut registry = SchemaRegistry::default();
     assert!(registry.get(&ObjectType::Transaction).is_none());
     let summary = inject_ledger_schemas(&mut registry);
@@ -169,9 +169,9 @@ fn tol_ldg_110_201_inject_transaction_budget_receipt_schemas() {
     }
 }
 
-/// Dewey: `TOL.LDG.210.201.DSK`
+/// Dewey: `APP.LDG.210.201.DSK`
 #[test]
-fn tol_ldg_210_201_mount_double_entry_ledger() {
+fn app_ldg_210_201_mount_double_entry_ledger() {
     let older = posting(
         "txn-cloud",
         "Cloud hosting",
@@ -241,9 +241,9 @@ fn tol_ldg_210_201_mount_double_entry_ledger() {
     );
 }
 
-/// Dewey: `TOL.LDG.220.201.DSK`
+/// Dewey: `APP.LDG.220.201.DSK`
 #[test]
-fn tol_ldg_220_201_mount_receipt_inspector() {
+fn app_ldg_220_201_mount_receipt_inspector() {
     let receipt = receipt_object(
         "receipt-northwind",
         "space-personal-vault",
@@ -270,9 +270,9 @@ fn tol_ldg_220_201_mount_receipt_inspector() {
     );
 }
 
-/// Dewey: `TOL.LDG.310.101.DSK`
+/// Dewey: `APP.LDG.310.101.DSK`
 #[test]
-fn tol_ldg_310_101_net_worth_budget_bento() {
+fn app_ldg_310_101_net_worth_budget_bento() {
     let card = net_worth_budget(&[
         BudgetAccountSnapshot {
             name: "Checking".to_string(),
@@ -312,9 +312,9 @@ fn tol_ldg_310_101_net_worth_budget_bento() {
     );
 }
 
-/// Dewey: `TOL.LDG.510.501.DSK`
+/// Dewey: `APP.LDG.510.501.DSK`
 #[test]
-fn tol_ldg_510_501_register_categorize_transactions() {
+fn app_ldg_510_501_register_categorize_transactions() {
     let mut registry = LedgerMcpRegistry::default();
     let cloud = posting(
         "txn-cloud",

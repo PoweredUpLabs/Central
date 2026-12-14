@@ -1,10 +1,10 @@
-//! Dewey: `TOL.LDG.310.101.DSK` — Net worth and budget bento card.
+//! Dewey: `APP.LDG.310.101.DSK` — Net worth and budget bento card.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 use tool_ledger_finance::{format_cents, net_worth_budget, AccountKind, BudgetAccountSnapshot};
 
-pub fn tol_ldg_310_101_net_worth_budget_bento() {
+pub fn app_ldg_310_101_net_worth_budget_bento() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let card = net_worth_budget(&[
@@ -41,7 +41,7 @@ pub fn tol_ldg_310_101_net_worth_budget_bento() {
         window.show().unwrap();
 
         let card_el: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "TOL.LDG.310.101.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "APP.LDG.310.101.DSK").collect();
         assert_eq!(card_el.len(), 1);
         assert_eq!(
             card_el[0].accessible_value().as_deref(),

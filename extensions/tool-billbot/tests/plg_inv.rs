@@ -50,9 +50,9 @@ fn two_hour_request() -> GenerateInvoiceRequest {
     }
 }
 
-/// Dewey: `TOL.BIL.110.201.DSK`
+/// Dewey: `PLG.INV.110.201.DSK`
 #[test]
-fn tol_bil_110_201_inject_invoice_schemas() {
+fn plg_inv_110_201_inject_invoice_schemas() {
     let mut registry = SchemaRegistry::default();
     assert!(registry.get(&ObjectType::Invoice).is_none());
     let summary = inject_invoice_schemas(&mut registry);
@@ -79,9 +79,9 @@ fn tol_bil_110_201_inject_invoice_schemas() {
     ));
 }
 
-/// Dewey: `TOL.BIL.210.201.DSK`
+/// Dewey: `PLG.INV.210.201.DSK`
 #[test]
-fn tol_bil_210_201_mount_invoice_preview() {
+fn plg_inv_210_201_mount_invoice_preview() {
     let mut docs = sample_invoices();
     let mut task = ObjectDoc::new(
         "task-1",
@@ -108,9 +108,9 @@ fn tol_bil_210_201_mount_invoice_preview() {
     assert_eq!(board.accessible_value(), "INV-1042|Sent|180000|rows:3");
 }
 
-/// Dewey: `TOL.BIL.310.101.DSK`
+/// Dewey: `PLG.INV.310.101.DSK`
 #[test]
-fn tol_bil_310_101_unpaid_invoices_bento() {
+fn plg_inv_310_101_unpaid_invoices_bento() {
     let widget = unpaid_invoices(&sample_invoices());
     assert_eq!(widget.count, 2);
     assert_eq!(widget.total_cents, 240_000);
@@ -124,9 +124,9 @@ fn tol_bil_310_101_unpaid_invoices_bento() {
     assert_eq!(widget.accessible_value(), "count:2|total:240000");
 }
 
-/// Dewey: `TOL.BIL.350.201.DSK`
+/// Dewey: `PLG.INV.350.201.DSK`
 #[test]
-fn tol_bil_350_201_invoice_slash_embed() {
+fn plg_inv_350_201_invoice_slash_embed() {
     let embed = parse_invoice_slash("  /invoice INV-1042  ").unwrap();
     assert_eq!(embed.command, INVOICE_SLASH);
     assert_eq!(embed.invoice_ref, "INV-1042");
@@ -138,9 +138,9 @@ fn tol_bil_350_201_invoice_slash_embed() {
     assert!(parse_invoice_slash("/embed INV-1").is_none());
 }
 
-/// Dewey: `TOL.BIL.510.501.DSK`
+/// Dewey: `PLG.INV.510.501.DSK`
 #[test]
-fn tol_bil_510_501_register_generate_invoice() {
+fn plg_inv_510_501_register_generate_invoice() {
     let request = two_hour_request();
     let mut registry = BillbotMcpRegistry::default();
     assert!(registry.registered_tool_names().is_empty());

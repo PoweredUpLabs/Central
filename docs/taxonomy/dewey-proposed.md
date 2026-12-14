@@ -1,12 +1,12 @@
 # Dewey proposed codes inbox
 
-**Version: 2.0.1** (paired with `dewey.md` **2.0.1**).
+**Version: 2.0.2** (paired with `dewey.md` **2.0.2**).
 
 > **Promoted 2026-12-13.** The scaffold below was promoted into `dewey.md` 2.0.0 (§9: rule, X-ID grammar, full legend, crosswalk) on Powerline's instruction. This file stays as the decision record and the scratchpad for the next proposals.
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.0.1** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.0.2** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated here first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in this file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -203,6 +203,9 @@ Community hub and contributions that feed the Unified Library.
 | `HUB.TOL` | Community Tools | Community tool upload and publish. | Proposed |
 
 ## Changelog
+
+### 2.0.2 (2026-12-13)
+**PATCH.** Crosswalk renames applied in code. See `dewey.md` 2.0.2.
 
 ### 2.0.1 (2026-12-13)
 **PATCH.** Label rename only (Pepper to Central agent, Pepper HQ to Agent CC). See `dewey.md` 2.0.1.

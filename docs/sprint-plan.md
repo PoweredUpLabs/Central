@@ -127,7 +127,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `ENG.VLT.210.201.COR` Vault bootstrap — `VaultManager`, Automerge, compaction, SQLite WAL <!-- tests: eng_vlt_210_201_* in crates/db-core; not promoted pending Joshua review -->
 - `ENG.SYN.210.401.COR` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P <!-- tests: eng_syn_210_401_* in crates/db-sync; not promoted pending Joshua review -->
 - `ENG.CAS.210.201.COR` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch <!-- tests: eng_cas_210_201_* in crates/storage-cas; not promoted pending Joshua review -->
-- `ENG.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search <!-- tests: eng_vec_210_101_* in central-plugin-ai; not promoted pending Joshua review -->
+- `AGT.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search <!-- tests: agt_vec_210_101_* in central-plugin-ai; not promoted pending Joshua review -->
 - `ENG.EXT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_ext_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
 - `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify <!-- tests: eng_srv_010_201_* in apps/server-node; not promoted pending Joshua review -->
 - `DEV.TST.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: dev_tst_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
@@ -422,17 +422,17 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `TOL.LDG.010.201.DSK` Ledger-Finance manifest & Space activation
-- `TOL.LDG.110.201.DSK` Inject Transaction / BudgetAccount / Receipt schemas
-- `TOL.LDG.210.201.DSK` Mount DoubleEntryLedger view
-- `TOL.LDG.220.201.DSK` Mount ReceiptInspector view
-- `TOL.LDG.310.101.DSK` NetWorth / Budget bento card
-- `TOL.LDG.510.501.DSK` Register `categorize_transactions` MCP tool
-- `TOL.BIL.110.201.DSK` Inject Invoice schemas
-- `TOL.BIL.210.201.DSK` Mount InvoicePreview / billing board
-- `TOL.BIL.310.101.DSK` Unpaid Invoices bento widget
-- `TOL.BIL.350.201.DSK` `/invoice` slash-embed
-- `TOL.BIL.510.501.DSK` Register `generate_invoice` MCP tool
+- `APP.LDG.010.201.DSK` Ledger-Finance manifest & Space activation
+- `APP.LDG.110.201.DSK` Inject Transaction / BudgetAccount / Receipt schemas
+- `APP.LDG.210.201.DSK` Mount DoubleEntryLedger view
+- `APP.LDG.220.201.DSK` Mount ReceiptInspector view
+- `APP.LDG.310.101.DSK` NetWorth / Budget bento card
+- `APP.LDG.510.501.DSK` Register `categorize_transactions` MCP tool
+- `PLG.INV.110.201.DSK` Inject Invoice schemas
+- `PLG.INV.210.201.DSK` Mount InvoicePreview / billing board
+- `PLG.INV.310.101.DSK` Unpaid Invoices bento widget
+- `PLG.INV.350.201.DSK` `/invoice` slash-embed
+- `PLG.INV.510.501.DSK` Register `generate_invoice` MCP tool
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -454,10 +454,10 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `PLG.TPO.210.201.DSK` Mount auto-scheduler into TimelineView
 - `PLG.TPO.310.101.DSK` Active Billable Timer bento widget
 - `PLG.TPO.350.201.DSK` Compact timer pill in Topbar
-- `TOL.VOT.110.201.DSK` Inject VotingTopic schemas
-- `TOL.VOT.210.201.DSK` Mount TopicVoting / Roadmap Board
-- `TOL.VOT.310.101.DSK` Top Active Polls bento card
-- `TOL.CAL.310.201.DSK` Compound-interest / 1099 tax estimator widget
+- `TOL.POL.110.201.DSK` Inject VotingTopic schemas
+- `TOL.POL.210.201.DSK` Mount TopicVoting / Roadmap Board
+- `TOL.POL.310.101.DSK` Top Active Polls bento card
+- `TOL.CLC.310.201.DSK` Compound-interest / 1099 tax estimator widget
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 

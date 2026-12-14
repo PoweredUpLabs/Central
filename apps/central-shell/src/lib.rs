@@ -26,7 +26,7 @@ mod sprint15;
 mod sprint17;
 mod sprint23;
 mod templates_ui;
-mod tol_cal;
+mod tol_clc;
 mod tol_tools;
 mod topbar;
 mod views_ui;
@@ -49,7 +49,7 @@ pub use sprint23::{publish_sprint23, wire_sprint23};
 pub use templates_ui::{
     publish_picker_rows, publish_templates_session, wire_templates_ui, wire_templates_vault,
 };
-pub use tol_cal::{
+pub use tol_clc::{
     estimate_compound_and_1099, format_dollars, TaxEstimate, ESTIMATE_NET_1099_CENTS,
     ESTIMATE_PRINCIPAL_CENTS, ESTIMATE_RATE_BPS, ESTIMATE_YEARS,
 };

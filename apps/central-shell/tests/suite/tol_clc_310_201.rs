@@ -1,7 +1,7 @@
-/// Dewey: `TOL.CAL.310.201.DSK`
+/// Dewey: `TOL.CLC.310.201.DSK`
 ///
 /// Shell dock estimator card is deferred (plugin toolbar). Estimate maths stay covered here.
-pub fn tol_cal_310_201_compound_interest_1099_estimator() {
+pub fn tol_clc_310_201_compound_interest_1099_estimator() {
     let estimate = central_shell::estimate_compound_and_1099(
         central_shell::ESTIMATE_PRINCIPAL_CENTS,
         central_shell::ESTIMATE_RATE_BPS,

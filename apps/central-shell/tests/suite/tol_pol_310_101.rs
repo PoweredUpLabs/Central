@@ -1,7 +1,7 @@
-/// Dewey: `TOL.VOT.310.101.DSK`
+/// Dewey: `TOL.POL.310.101.DSK`
 ///
 /// Shell dock poll card is deferred (plugin toolbar). Engine behaviour stays covered.
-pub fn tol_vot_310_101_top_active_polls() {
+pub fn tol_pol_310_101_top_active_polls() {
     let topics = tool_community_engine::sample_topics();
     let top = tool_community_engine::top_active_polls(&topics, 1);
     assert_eq!(top.len(), 1);

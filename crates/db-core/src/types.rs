@@ -140,7 +140,7 @@ pub enum ObjectType {
     MediaFile,
     // Anytype Custom "My Types" (Screenshot 03)
     Book,
-    Company,
+    Organization,
     Document,
     Efforts,
     Errand,
@@ -197,7 +197,7 @@ impl ObjectType {
             Self::TimeBlock => "time_block",
             Self::MediaFile => "media_file",
             Self::Book => "book",
-            Self::Company => "company",
+            Self::Organization => "organization",
             Self::Document => "document",
             Self::Efforts => "efforts",
             Self::Errand => "errand",
@@ -245,7 +245,7 @@ impl ObjectType {
             Self::TimeBlock => "TimeBlock",
             Self::MediaFile => "MediaFile",
             Self::Book => "Book",
-            Self::Company => "Company",
+            Self::Organization => "Organization",
             Self::Document => "Document",
             Self::Efforts => "Efforts",
             Self::Errand => "Errand",
@@ -286,7 +286,7 @@ impl ObjectType {
 
     pub fn plural_name(&self) -> String {
         match self {
-            Self::Company => "Companies".to_string(),
+            Self::Organization => "Organizations".to_string(),
             Self::Efforts => "Efforts".to_string(),
             Self::Items => "Items".to_string(),
             Self::Query => "Queries".to_string(),
@@ -322,7 +322,7 @@ impl ObjectType {
             "time_block" => Self::TimeBlock,
             "media_file" => Self::MediaFile,
             "book" => Self::Book,
-            "company" => Self::Company,
+            "organization" | "company" => Self::Organization,
             "document" => Self::Document,
             "efforts" => Self::Efforts,
             "errand" => Self::Errand,
@@ -949,9 +949,10 @@ impl ObjectTypeLayoutConfig {
         let category = object_type.category();
         let layout = match object_type {
             ObjectType::Task | ObjectType::Errand => ObjectLayout::Task,
-            ObjectType::Person | ObjectType::Human | ObjectType::Company | ObjectType::User => {
-                ObjectLayout::Profile
-            }
+            ObjectType::Person
+            | ObjectType::Human
+            | ObjectType::Organization
+            | ObjectType::User => ObjectLayout::Profile,
             ObjectType::Bookmark => ObjectLayout::Bookmark,
             ObjectType::Query | ObjectType::View => ObjectLayout::Set,
             ObjectType::Collection => ObjectLayout::Collection,

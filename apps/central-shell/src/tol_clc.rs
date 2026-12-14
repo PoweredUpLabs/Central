@@ -1,4 +1,4 @@
-//! Compound-interest and 1099 self-employment estimate for `TOL.CAL.310.201.DSK`.
+//! Compound-interest and 1099 self-employment estimate for `TOL.CLC.310.201.DSK`.
 //!
 //! Amounts are integer cents. Compounding truncates annually. Self-employment tax is
 //! 15.3% of 92.35% of net 1099 profit (the Schedule SE wage base).

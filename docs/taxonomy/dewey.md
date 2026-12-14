@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 2.0.1**
+**Version: 2.0.2**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.0.1** (paired with `dewey-proposed.md` **2.0.1**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.0.2** (paired with `dewey-proposed.md` **2.0.2**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -550,22 +550,22 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Layer 5: TOL — Installed Tools
 
-**TOL.LDG**
+**APP.LDG**
 
-- `TOL.LDG.010.201.DSK` Ledger-Finance manifest & Space activation (📋)
-- `TOL.LDG.110.201.DSK` Inject Transaction / BudgetAccount / Receipt schemas (📋)
-- `TOL.LDG.210.201.DSK` Mount DoubleEntryLedger view (📋)
-- `TOL.LDG.220.201.DSK` Mount ReceiptInspector view (📋)
-- `TOL.LDG.310.101.DSK` NetWorth / Budget bento card (📋)
-- `TOL.LDG.510.501.DSK` Register `categorize_transactions` MCP tool (📋)
+- `APP.LDG.010.201.DSK` Ledger-Finance manifest & Space activation (📋)
+- `APP.LDG.110.201.DSK` Inject Transaction / BudgetAccount / Receipt schemas (📋)
+- `APP.LDG.210.201.DSK` Mount DoubleEntryLedger view (📋)
+- `APP.LDG.220.201.DSK` Mount ReceiptInspector view (📋)
+- `APP.LDG.310.101.DSK` NetWorth / Budget bento card (📋)
+- `APP.LDG.510.501.DSK` Register `categorize_transactions` MCP tool (📋)
 
-**TOL.BIL**
+**PLG.INV**
 
-- `TOL.BIL.110.201.DSK` Inject Invoice schemas (📋)
-- `TOL.BIL.210.201.DSK` Mount InvoicePreview / billing board (📋)
-- `TOL.BIL.310.101.DSK` Unpaid Invoices bento widget (📋)
-- `TOL.BIL.350.201.DSK` `/invoice` slash-embed (📋)
-- `TOL.BIL.510.501.DSK` Register `generate_invoice` MCP tool (📋)
+- `PLG.INV.110.201.DSK` Inject Invoice schemas (📋)
+- `PLG.INV.210.201.DSK` Mount InvoicePreview / billing board (📋)
+- `PLG.INV.310.101.DSK` Unpaid Invoices bento widget (📋)
+- `PLG.INV.350.201.DSK` `/invoice` slash-embed (📋)
+- `PLG.INV.510.501.DSK` Register `generate_invoice` MCP tool (📋)
 
 **PLG.TPO**
 
@@ -574,15 +574,15 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `PLG.TPO.310.101.DSK` Active Billable Timer bento widget (📋)
 - `PLG.TPO.350.201.DSK` Compact timer pill in Topbar (component `shell-topbar`, timer pill) (📋)
 
-**TOL.VOT**
+**TOL.POL**
 
-- `TOL.VOT.110.201.DSK` Inject VotingTopic schemas (📋)
-- `TOL.VOT.210.201.DSK` Mount TopicVoting / Roadmap Board (📋)
-- `TOL.VOT.310.101.DSK` Top Active Polls bento card (📋)
+- `TOL.POL.110.201.DSK` Inject VotingTopic schemas (📋)
+- `TOL.POL.210.201.DSK` Mount TopicVoting / Roadmap Board (📋)
+- `TOL.POL.310.101.DSK` Top Active Polls bento card (📋)
 
-**TOL.CAL**
+**TOL.CLC**
 
-- `TOL.CAL.310.201.DSK` Compound-interest / 1099 tax estimator widget (📋)
+- `TOL.CLC.310.201.DSK` Compound-interest / 1099 tax estimator widget (📋)
 
 ### Layer 6: PCK — Installed Packs
 
@@ -598,7 +598,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **Unified concept:** **`PLG`** is one layer for **plugins**; **connectors are a plugin subtype**, not a separate extension type or `MMM` family. Storefront: connector-subtype plugins **appear on adopted `MKT.PLG`** alongside other plugin listings (**no Connectors storefront filter** — decision §1 withdrawn Joshua 2026-12-12).
 
-**Connector-subtype modules (six adopted + proposed):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** **`PLG.BYK`**, **`PLG.VCE`** — [#369](https://github.com/PoweredUpLabs/Central/issues/369), **Approved by Joshua (Powerline), 2026-12-12**. Subtype metadata excludes **`AGT.RUN`** (→ **`APP.AGT`**) and **`PLG.CTK`** (full plugin). **`PLG.CTK` Central Talk** is a **separate full plugin** companion to **`APP.AGT`** (GUI, backend binaries, own crate) — **Approved Joshua 2026-12-12**; migration candidates from **`AGT.RUN.65x` / `610` / `630`** → `dewey-proposed.md` §6. Other general plugins: e.g. **`plugins/hello`**.
+**Connector-subtype modules (six adopted + proposed):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** **`AGT.BYK`**, **`AGT.VCE`** — [#369](https://github.com/PoweredUpLabs/Central/issues/369), **Approved by Joshua (Powerline), 2026-12-12**. Subtype metadata excludes **`AGT.RUN`** (→ **`APP.AGT`**) and **`AGT.CTK`** (full plugin). **`AGT.CTK` Central Talk** is a **separate full plugin** companion to **`APP.AGT`** (GUI, backend binaries, own crate) — **Approved Joshua 2026-12-12**; migration candidates from **`AGT.RUN.65x` / `610` / `630`** → `dewey-proposed.md` §6. Other general plugins: e.g. **`plugins/hello`**.
 
 **`AGT.RUN`** (Central AI) is **not** a connector-subtype plugin. It is **approved to migrate to `APP.AGT`** (Agent CC / Central agent app) — **Approved by Joshua (Powerline), 2026-12-12**. **Do not renumber** `AGT.RUN.*` codes in this PR; promotion to **`APP.AGT.*`** is a follow-up **MAJOR** migration (next major semver, e.g. **1.0.0**).
 
@@ -693,9 +693,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 - `ENG.CAS.210.201.COR` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch (📋) — prior evidence (unverified, was ✅): (no path noted)
 
-**ENG.VEC**
+**AGT.VEC**
 
-- `ENG.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `AGT.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search (📋) — prior evidence (unverified, was ✅): (no path noted)
 
 **ENG.EXT**
 
@@ -1048,6 +1048,9 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" Getting started → Dewey index changelog.
+
+### 2.0.2 (2026-12-13)
+**PATCH.** Crosswalk renames applied in code, tests and registries (CNTRL-T-045 to 047, #437 to #439; `ENG.VEC`, `PLG.BYK/VCE/CTK`, `TOL.LDG/BIL/VOT/CAL`) and the Organization type name in code (#428). Section 4 rows and `v4-modules.yaml` updated to the new codes. No new codes.
 
 ### 2.0.1 (2026-12-13)
 **PATCH.** Label rename only, no code changes (CNTRL-T-040, #368, PR #433): "Pepper" is now "Central agent" and "Pepper HQ" is "Agent CC" in layer, module and item titles (`AGT` layer title, `AGT.CMD` "Global Agent CC", `SHL.CHN.120.201`, `SHL.TOP.150.101`, `SHL.TOP.150.201`). `AGT.RTR` path is now `plugins/ai/src/agent/central_agent.rs`. All codes unchanged.

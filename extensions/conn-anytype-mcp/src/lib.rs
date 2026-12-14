@@ -578,7 +578,7 @@ impl AnytypeLocalClient {
 pub fn map_anytype_type_key(type_key: &str) -> ObjectType {
     match type_key.to_lowercase().as_str() {
         "book" | "ot-book" => ObjectType::Book,
-        "company" | "ot-company" => ObjectType::Company,
+        "organization" | "company" | "ot-company" => ObjectType::Organization,
         "document" | "ot-document" => ObjectType::Document,
         "efforts" | "ot-efforts" => ObjectType::Efforts,
         "errand" | "ot-errand" => ObjectType::Errand,

@@ -120,11 +120,11 @@ Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BN
 
 **Approved by Joshua (Powerline), 2026-12-12.** **Connectors are not a separate extension type.** They are **`PLG.*` plugins** whose primary job is **external auth + sync** into the vault (OAuth/API tokens in the OS secret store, scheduled sync, ingestion into typed objects). Setup/status UI still lives on **Plugin** surfaces (`PLG.BNK.410.*`, …). Connector-subtype plugins **list on `MKT.PLG`** with other plugins (**no Connectors storefront filter** — decision §1 withdrawn).
 
-**Registered connector-subtype modules (six):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) **`PLG.BYK`** (BYO AI keys), **`PLG.VCE`** (voice models) — **Approved by Joshua (Powerline), 2026-12-12**. **`PLG.CTK` Central Talk** is a **full companion plugin**, **not** connector-subtype (§1.1.1). **`MKT.CNP`** **withdrawn**. **`AGT.RUN`** → **`APP.AGT`** (§1.1.1).
+**Registered connector-subtype modules (six):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) **`AGT.BYK`** (BYO AI keys), **`AGT.VCE`** (voice models) — **Approved by Joshua (Powerline), 2026-12-12**. **`AGT.CTK` Central Talk** is a **full companion plugin**, **not** connector-subtype (§1.1.1). **`MKT.CNP`** **withdrawn**. **`AGT.RUN`** → **`APP.AGT`** (§1.1.1).
 
 **What connector-style code is NOT**
 
-- Not **`tool-ledger-finance`** — vault views/MCP over objects already in the vault (`TOL.LDG`).
+- Not **`tool-ledger-finance`** — vault views/MCP over objects already in the vault (`APP.LDG`).
 - Not a vault **`system/connector` object** alone — that record is data; the subtype is the **Rust bridge** plugin (or conn crate shipped as a plugin card).
 - Not a separate top-level **Extension** when it ships as **`plugin.toml`** on **`MKT.PLG`**.
 
@@ -142,8 +142,8 @@ Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BN
 | `extensions/hw-solana-nfc` | `PLG.NFC` | Connector-subtype |
 | `extensions/hw-media-automation` | `PLG.MED` | Connector-subtype |
 | *(reserved)* | `PLG.GML`, `PLG.GCL` | Gmail / Calendar — connector subtype, crates TBD |
-| *(proposed #369)* | `PLG.BYK`, `PLG.VCE` | Agent CC connector-subtype companions |
-| *(proposed #369)* | **`PLG.CTK`** | **Central Talk** — full plugin on **`MKT.PLG`** |
+| *(proposed #369)* | `AGT.BYK`, `AGT.VCE` | Agent CC connector-subtype companions |
+| *(proposed #369)* | **`AGT.CTK`** | **Central Talk** — full plugin on **`MKT.PLG`** |
 
 ---
 
@@ -155,11 +155,11 @@ Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BN
 |-------|------|-------|--------|
 | **`APP.AGT`** **(proposed)** | **Agent CC** — dock App, chat, approvals, Skills catalogue, six surfaces | UI/runtime mostly under **`plugins/ai`** + **`AGT.*`** | Own `apps/` / **`APP.AGT.*`** Dewey |
 | **`AGT.RUN`** *(adopted)* | Transitional plugin module (12 🧪 `AGT.RUN.*` components, tests `agt_run_*`) | `plugins/ai`, `plugin.toml` | **Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR)** |
-| **`PLG.BYK` / `VCE`** **(proposed)** | **Connector-subtype** companions: BYO AI keys, remote voice model providers | Partially in `plugins/ai` / settings today | Plugin cards on **`MKT.PLG`** |
-| **`PLG.CTK`** **(proposed)** | **Central Talk** — **full plugin**: own GUI (drawer/window), **backend talk-server binaries**, dedicated plugin crate; companion to Agent CC | Voice loop + STT/TTS in `plugins/ai` today (`AGT.RUN.61x`/`63x`/`65x` **candidates** for `PLG.CTK` in MAJOR migration — `dewey-proposed.md` §6) | Install on **`MKT.PLG`** **Plugins** tab; **`binary_distribution`** **(proposed)** in `plugin.toml` §1.9 |
+| **`AGT.BYK` / `VCE`** **(proposed)** | **Connector-subtype** companions: BYO AI keys, remote voice model providers | Partially in `plugins/ai` / settings today | Plugin cards on **`MKT.PLG`** |
+| **`AGT.CTK`** **(proposed)** | **Central Talk** — **full plugin**: own GUI (drawer/window), **backend talk-server binaries**, dedicated plugin crate; companion to Agent CC | Voice loop + STT/TTS in `plugins/ai` today (`AGT.RUN.61x`/`63x`/`65x` **candidates** for `AGT.CTK` in MAJOR migration — `dewey-proposed.md` §6) | Install on **`MKT.PLG`** **Plugins** tab; **`binary_distribution`** **(proposed)** in `plugin.toml` §1.9 |
 | **`AGT.SKL`** **(proposed)** | Skills — agent-only, **not** `MKT`; catalogue in Agent CC | — | Bundles + enable UI in **`APP.AGT`** |
 
-Reference pattern: **one App (`APP.AGT`)** + **connector-subtype companions (`PLG.BYK`, `PLG.VCE`)** + **one full companion plugin (`PLG.CTK` Central Talk)** + **Skills (`AGT.SKL`)**.
+Reference pattern: **one App (`APP.AGT`)** + **connector-subtype companions (`AGT.BYK`, `AGT.VCE`)** + **one full companion plugin (`AGT.CTK` Central Talk)** + **Skills (`AGT.SKL`)**.
 
 ---
 
@@ -215,11 +215,11 @@ See [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
 
 A **Tool** is a **functional capability or utility** that performs a specific task on the vault (schemas, calculations, scheduling, MCP handlers, capability manifests). The user does **not** interact with the Tool directly — **Apps**, **Plugins**, and **Extensions** call into it. Tools map to the **`TOL`** Dewey layer and usually live in **`extensions/tool-*`**.
 
-Examples: **`tool-time-engine`** (`PLG.TPO` — TimeBlock schema, radial scheduling, `capability_manifest()`), **`tool-ledger-finance`** (`TOL.LDG`), **`tool-billbot`** (`TOL.BIL`), **`tool-community-engine`** (`TOL.VOT` / voting), future **`TOL.CAL`** calculators.
+Examples: **`tool-time-engine`** (`PLG.TPO` — TimeBlock schema, radial scheduling, `capability_manifest()`), **`tool-ledger-finance`** (`APP.LDG`), **`tool-billbot`** (`PLG.INV`), **`tool-community-engine`** (`TOL.POL` / voting), future **`TOL.CLC`** calculators.
 
 **What it is NOT**
 
-- Not a **surface** — ledger boards (`TOL.LDG.210.201.DSK`), timer bento (`PLG.TPO.310.101.DSK`), and `/invoice` slash embeds (`TOL.BIL.350.201.DSK`) are **UI on a host type**, not the Tool itself.
+- Not a **surface** — ledger boards (`APP.LDG.210.201.DSK`), timer bento (`PLG.TPO.310.101.DSK`), and `/invoice` slash embeds (`PLG.INV.350.201.DSK`) are **UI on a host type**, not the Tool itself.
 - Not a **Plugin** unless the whole product is re-packaged with `plugin.toml` and host seams only (promotion).
 - Not **connector-subtype Plugin** sync — Tools work on vault objects; a **Plugin (connector subtype)** may sync external data, then a Tool operates on vault objects.
 
@@ -240,8 +240,8 @@ Examples: **`tool-time-engine`** (`PLG.TPO` — TimeBlock schema, radial schedul
 | Crate | Module | Tool-side IDs (logic / schema) |
 |-------|--------|--------------------------------|
 | `tool-time-engine` | `PLG.TPO` | `PLG.TPO.110.201.DSK` (inject TimeBlock) |
-| `tool-ledger-finance` | `TOL.LDG` | `TOL.LDG.110.201.DSK`, MCP `TOL.LDG.510.501.DSK` |
-| `tool-billbot` | `TOL.BIL` | `TOL.BIL.110.201.DSK`, MCP `TOL.BIL.510.501.DSK` |
+| `tool-ledger-finance` | `APP.LDG` | `APP.LDG.110.201.DSK`, MCP `APP.LDG.510.501.DSK` |
+| `tool-billbot` | `PLG.INV` | `PLG.INV.110.201.DSK`, MCP `PLG.INV.510.501.DSK` |
 
 ---
 
@@ -259,7 +259,7 @@ Examples: **`tool-time-engine`** (`PLG.TPO` — TimeBlock schema, radial schedul
 | **Surface content** | **Community Template** (any subtype §1.8.1) | `contents.community_templates[]` — same portable shape as hub uploads |
 | **Schema & data** | *(not extension types — pack payloads)* | **`contents.object_types`**, **`contents.property_definitions`** (`library_id`), **`contents.seeded_objects`**, **`contents.templates`** (`system/template`) |
 
-**Worked example — budgeting / freelance financial ops:** [`pack-freelance-ops`](../../../packs/pack-freelance-ops/manifest.json) is the in-repo precursor for a **budgeting pack** that pulls together ledger UI (**Extension** hosts in `central-shell`), **`tool-ledger-finance`** (`TOL.LDG`), **`tool-billbot`** (`TOL.BIL`), bank ingestion via **`central-plugin-finance`** (`PLG.BNK` — connector logic inside the plugin), and type/schema payloads in `type-pack.json` (Transaction, Invoice, …). A **(proposed)** row would add **`type: "app"`** only if a standalone budgeting binary ships beside the shell.
+**Worked example — budgeting / freelance financial ops:** [`pack-freelance-ops`](../../../packs/pack-freelance-ops/manifest.json) is the in-repo precursor for a **budgeting pack** that pulls together ledger UI (**Extension** hosts in `central-shell`), **`tool-ledger-finance`** (`APP.LDG`), **`tool-billbot`** (`PLG.INV`), bank ingestion via **`central-plugin-finance`** (`PLG.BNK` — connector logic inside the plugin), and type/schema payloads in `type-pack.json` (Transaction, Invoice, …). A **(proposed)** row would add **`type: "app"`** only if a standalone budgeting binary ships beside the shell.
 
 **What it is NOT**
 
@@ -379,7 +379,7 @@ Every Pack **MUST** ship an **exhaustive, human-readable inventory** of **everyt
 
 **Extension** is everything on Central’s core that is **not** App, Plugin, Skill, Tool, or Pack (external sync ⇒ **Plugin connector subtype**, §1.2.1). Extensions **host surfaces** and **invoke Tools**.
 
-Examples: **`central-shell`** code mounting `PLG.TPO.210.201.DSK`; Billbot **`/invoice` embed** (`TOL.BIL.350.201.DSK`) — **Extension** surface calling **`tool-billbot`** **Tool**; **`hw-solana-nfc`**, **`hw-media-automation`**; `ENG.EXT` Wasm guests.
+Examples: **`central-shell`** code mounting `PLG.TPO.210.201.DSK`; Billbot **`/invoice` embed** (`PLG.INV.350.201.DSK`) — **Extension** surface calling **`tool-billbot`** **Tool**; **`hw-solana-nfc`**, **`hw-media-automation`**; `ENG.EXT` Wasm guests.
 
 **What it is NOT**
 
@@ -442,9 +442,9 @@ Community Templates are not one blob format — contributors pick a **subtype** 
 | **Object templates** | Reusable starting bodies for **objects** (notes, records, entities) of an **existing** type | New-object flow, type default template, block-tree starter | `system/template` objects; editor `CVS.SCM.220.201.DSK` (template block-tree editor), `CVS.SCM.220.202.DSK` (apply template to new object); type defaults `SHL.RSB.330.101.DSK`–`330.202.DSK` (templates widget in edit-type sidebar `SHL.RSB.220.101.DSK`) |
 | **Shell layout templates** | Preset for **where chrome sits** — channel/space rails, top bar, right sidebar visibility, panel mode — not object content | Zones 1–3 + Zone 5 frame; adaptive shell | `SHL.ENT.010.001.DSK` (4-zone frame), `SHL.CHN.*`, `SHL.SPC.*`, `SHL.TOP.*`, `SHL.RSB.010.001.DSK`; mobile chrome `SHL.ENT.020.001.MOB` |
 | **Dashboard templates** | Saved **bento layout** and widget arrangement for a Space or global command center | Dashboard **canvas** surface (§3) | `CVS.DSH` — `CVS.DSH.010.001.DSK` (bento router), `CVS.DSH.210.101.DSK` / `CVS.DSH.220.101.DSK` (global vs Space overview), `CVS.DSH.110.202.DSK` (customize layout); community publish slot `HUB.TMP.DSH.110.201.DSK` **(proposed)** |
-| **Editor templates** | Block layout, slash commands, and editor chrome presets for editing **one object** | Zone 4 **block editor** canvas | `CVS.BLK` — `CVS.BLK.010.001.DSK` (object editor container), block types under `CVS.BLK.140.*` / `CVS.BLK.210.*`; tool slash embeds e.g. `TOL.BIL.350.201.DSK` are **host Extension** surfaces, not template subtypes themselves |
+| **Editor templates** | Block layout, slash commands, and editor chrome presets for editing **one object** | Zone 4 **block editor** canvas | `CVS.BLK` — `CVS.BLK.010.001.DSK` (object editor container), block types under `CVS.BLK.140.*` / `CVS.BLK.210.*`; tool slash embeds e.g. `PLG.INV.350.201.DSK` are **host Extension** surfaces, not template subtypes themselves |
 | **View templates** | Saved **query view** definition: layout mode, filters, sorts, columns, grouping — applied to a type or set | Zone 4 **view** mount (not the block editor body) | `CVS.QRY` — `CVS.QRY.010.001.DSK` (view chrome), `CVS.QRY.120.203.DSK` (layout chooser), layout bodies `CVS.QRY.210.201.DSK` (table), `220.201.DSK` (kanban), `230.201.DSK` (timeline), `240.101.DSK` (gallery); new row defaults `CVS.QRY.010.202.DSK` |
-| **Canvas templates** | Full Zone 4 **canvas mode** preset when the main body is not only a single object editor — dashboards, mounted tool timelines, or hybrid layouts | Zone 4 **canvas** (§3) | Parent modules `CVS.DSH`, `CVS.QRY`, `CVS.BLK`, and tool mounts `TOL.*.210.201.DSK` (e.g. `PLG.TPO.210.201.DSK`, `TOL.LDG.210.201.DSK` on shell **Extension** hosts); community bundle id family `HUB.TMP.CVS.110.201.DSK` **(proposed)** when the preset spans modules |
+| **Canvas templates** | Full Zone 4 **canvas mode** preset when the main body is not only a single object editor — dashboards, mounted tool timelines, or hybrid layouts | Zone 4 **canvas** (§3) | Parent modules `CVS.DSH`, `CVS.QRY`, `CVS.BLK`, and tool mounts `TOL.*.210.201.DSK` (e.g. `PLG.TPO.210.201.DSK`, `APP.LDG.210.201.DSK` on shell **Extension** hosts); community bundle id family `HUB.TMP.CVS.110.201.DSK` **(proposed)** when the preset spans modules |
 
 #### 1.8.2 Portability spec
 
@@ -584,7 +584,7 @@ A template bundle MUST be **self-contained** (all render assets addressable from
       "type": "tool",
       "id": "tool-ledger-finance",
       "version": "0.1.0",
-      "dewey": "TOL.LDG.110.201.DSK",
+      "dewey": "APP.LDG.110.201.DSK",
       "tier": "central-verified",
       "bundled": true,
       "cid": "bafy…tool-ledger-wasm-or-metadata"
@@ -593,7 +593,7 @@ A template bundle MUST be **self-contained** (all render assets addressable from
       "type": "tool",
       "id": "tool-billbot",
       "version": "0.1.0",
-      "dewey": "TOL.BIL.110.201.DSK",
+      "dewey": "PLG.INV.110.201.DSK",
       "tier": "central-verified",
       "bundled": true,
       "cid": "bafy…"
@@ -619,7 +619,7 @@ Today’s [`pack-freelance-ops/manifest.json`](../../../packs/pack-freelance-ops
 
 **Rule (normative):** Every **installable item** that appears as its own listing in the **Extension Library marketplace** MUST ship as **exactly one workspace crate** (or one `apps/<name>/` / `packs/pack-<id>/` package tree with its own `Cargo.toml` when the product is an App or Pack). The marketplace (**`MKT.*`**) **only lists, describes, and installs** artifacts built from that crate; it MUST NOT be the sole home of executable logic, sync bridges, or tool implementations. **Hubs** that host community wikis, shared workspaces, bundled packs, or hub-local apps follow the same rule: each **hub product** or **hub-hosted app** has its own crate; **Community Templates** (§1.8) are **content bundles** (CID manifests), not crates. **Extension** is the catch-all type for anything built on top of the core that is not App, Plugin, Skill, Tool, or Pack — each marketplace-listed **Extension** MUST still be one crate under `extensions/<id>/`. **Skills** are not marketplace-listed (§1.3); **connector-subtype** plugins are **`PLG.*`** on **`MKT.PLG`**, not a separate type.
 
-**Binary distribution (proposed):** A **Plugin** that ships **backend binaries** (daemons, talk servers, CLI helpers) alongside its library crate **MUST** declare **`binary_distribution`** in `plugin.toml` **(proposed)** — a manifest section listing **per-platform artifacts** (OS/arch, relative path or content address, optional version pin) installed or unpacked with the plugin card. Example shape only **(proposed, not implemented):** `[[binary_distribution]]` rows with `target = "linux-x86_64"`, `path = "bin/central-talk-server"`. Central Talk (**`PLG.CTK`**, §1.1.1) is the reference case — **Approved by Joshua (Powerline), 2026-12-12**.
+**Binary distribution (proposed):** A **Plugin** that ships **backend binaries** (daemons, talk servers, CLI helpers) alongside its library crate **MUST** declare **`binary_distribution`** in `plugin.toml` **(proposed)** — a manifest section listing **per-platform artifacts** (OS/arch, relative path or content address, optional version pin) installed or unpacked with the plugin card. Example shape only **(proposed, not implemented):** `[[binary_distribution]]` rows with `target = "linux-x86_64"`, `path = "bin/central-talk-server"`. Central Talk (**`AGT.CTK`**, §1.1.1) is the reference case — **Approved by Joshua (Powerline), 2026-12-12**.
 
 **Mapping:** Dewey **layer** codes identify the artifact family; **`MKT`** tabs are storefront chrome only. The authoritative **Marketplace representation** table (with browse/install/manage behaviour) is §8.1 — this table MUST stay aligned with it.
 
@@ -635,7 +635,7 @@ Today’s [`pack-freelance-ops/manifest.json`](../../../packs/pack-freelance-ops
 | **Pack (installed)** | **`PCK.<MMM>`** | `packs/pack-<id>/` (+ optional `crates/installed-surfaces` injector) | **`MKT.PCK`** |
 | **Plugin** | **`PLG.<MMM>`** (general) | `plugins/<name>/` + `plugin.toml` | **`MKT.PLG`** |
 | **Plugin (connector subtype)** | **`PLG.BNK`/`GML`/`GCL`/`NFC`/`MED`/`ATP`** (+ **`GIT`/`BYK`/`VCE` proposed**) | `plugins/*` or `extensions/conn-*` | **`MKT.PLG`** |
-| **Plugin (Central Talk)** | **`PLG.CTK` (proposed)** · companion to **`APP.AGT`** | dedicated plugin crate + **`binary_distribution`** **(proposed)** | **`MKT.PLG`** |
+| **Plugin (Central Talk)** | **`AGT.CTK` (proposed)** · companion to **`APP.AGT`** | dedicated plugin crate + **`binary_distribution`** **(proposed)** | **`MKT.PLG`** |
 | **Tool** | **`TOL.<MMM>`** | `extensions/tool-<name>/` | **`MKT.TOL`** (`category = tools` listings; **`MKT.TTL` retired #213**) |
 | **Skill** | **`AGT.SKL.*` (proposed)** | `extensions/skill-<name>/` **(proposed)** | **(not in `MKT`)** — Agent CC **`APP.AGT.*`** |
 | **App** | **`APP.<MMM>` (proposed)** | `apps/<name>/` | **`MKT.APP` (proposed)** |
@@ -729,7 +729,7 @@ A **surface** is where the user sees UI. **Tools** do not own surfaces — **`ce
 
 | Surface | What it renders | Where it lives (Central shell) | Detach from shell? | Lifecycle · host |
 |---------|-----------------|--------------------------------|--------------------|------------------|
-| **Canvas** | Full Zone 4 body: block editor (`CVS.BLK`), query/board/timeline **views** (`CVS.QRY`), or dashboard canvas (`CVS.DSH` when the layout is the main mode) | Zone 4 · e.g. `PLG.TPO.210.201.DSK` (timeline / auto-scheduler mount), `TOL.LDG.210.201.DSK` (ledger view), `CVS.BLK.180.203.DSK` (block chrome) | **No** — always inside the shell window's canvas | **Start:** Space selected + user opens view/object. **Stop:** navigate away or close object tab (`SHL.TOP.115.101.DSK`). **Host:** `central-shell` + `ui-bridge` models |
+| **Canvas** | Full Zone 4 body: block editor (`CVS.BLK`), query/board/timeline **views** (`CVS.QRY`), or dashboard canvas (`CVS.DSH` when the layout is the main mode) | Zone 4 · e.g. `PLG.TPO.210.201.DSK` (timeline / auto-scheduler mount), `APP.LDG.210.201.DSK` (ledger view), `CVS.BLK.180.203.DSK` (block chrome) | **No** — always inside the shell window's canvas | **Start:** Space selected + user opens view/object. **Stop:** navigate away or close object tab (`SHL.TOP.115.101.DSK`). **Host:** `central-shell` + `ui-bridge` models |
 | **Widget** | Small card or pill: bento slot on a dashboard, timer chip, status strip | Bento router `CVS.DSH.010.001.DSK`; tool widgets in **300** slots on `CVS.DSH` or tool module **310** (e.g. `PLG.TPO.310.101.DSK` Active Billable Timer); top-bar pill `PLG.TPO.350.201.DSK` (`SHL.TOP`) | **Yes (goal)** — pin to Space dashboard (`CVS.DSH.220.101.DSK`); detached desk/phone/watch widgets use a separate **App** host | **Start:** dashboard visible or top bar shown. **Suspend:** shell minimized (widgets may persist on dashboard layout). **Host:** `central-shell` for in-shell widgets; detached → **App** |
 | **Sidebar** | Inspector rows, edit-type band, tool shortcut links, plugin **panel** data shown in Zone 5 | Zone 5 `SHL.RSB.*` (properties `SHL.RSB.210.101.DSK`, edit-type `SHL.RSB.220.101.DSK`); Zone 2 `SHL.SPC` widgets rail (`SHL.SPC.230.103.DSK` installed tool shortcuts); Zone 1 `SHL.CHN` when pinned (`SHL.ENT.120.101.DSK` plugin slots) | **No** for `SHL.RSB` / `SHL.SPC` — fixed chrome width (320px RSB, 200px SPC) | **Start:** toggle Properties (`SHL.RSB.110.301.DSK`) or open edit-type mode. **Stop:** close sidebar / switch mode. **Host:** `central-shell` Slint trees under `ui/rsb/`, `ui/space-sidebar.slint` |
 | **Taskbar app** | Standalone OS affordance: dock icon, click opens a **dedicated window** (timer bar, mini ledger) | Dewey index maps **tempo-bar** → `PLG.TPO.150.101.DSK` (taskbar/dock timer); notification/dock badge direction `SHL.CHN.240.101.DSK` *(roadmap)* | **Yes** — separate window/process from main shell frame (`SHL.ENT.010.001.DSK`) | **Start:** user launches from OS dock or shell delegate. **Suspend:** OS background rules. **Stop:** quit window. **Host:** **(proposed)** companion `App` or shell child window — not fully built for Tempo yet |
@@ -742,7 +742,7 @@ A **surface** is where the user sees UI. **Tools** do not own surfaces — **`ce
 - **Several surfaces** on **host types**, sharing the `PLG.TPO` id family: **CCC/III/PPP** differ per surface (`210` canvas on `DSK`, `150` taskbar, `410` **(proposed)** on `AND`).
 - **Tools** and **Skills** have **no** surface column in §3.5 — only hosts render UI; Skills are agent-facing only.
 
-Ledger: **`tool-ledger-finance`** (**Tool**) + `central-shell` (**Extension**) hosts `TOL.LDG.210.201.DSK` / `TOL.LDG.310.101.DSK`.
+Ledger: **`tool-ledger-finance`** (**Tool**) + `central-shell` (**Extension**) hosts `APP.LDG.210.201.DSK` / `APP.LDG.310.101.DSK`.
 
 ### 3.3 Worked example: Tempo (time engine)
 
@@ -761,8 +761,8 @@ Ledger: **`tool-ledger-finance`** (**Tool**) + `central-shell` (**Extension**) h
 
 | Layer | Type | What |
 |-------|------|------|
-| **Engine** | **Tool** | `extensions/tool-billbot` — invoice schemas (`TOL.BIL.110.201.DSK`), MCP `TOL.BIL.510.501.DSK` |
-| **Slash embed** | **Extension** (shell host) | `TOL.BIL.350.201.DSK` `/invoice` in block editor — UI that invokes the Tool |
+| **Engine** | **Tool** | `extensions/tool-billbot` — invoice schemas (`PLG.INV.110.201.DSK`), MCP `PLG.INV.510.501.DSK` |
+| **Slash embed** | **Extension** (shell host) | `PLG.INV.350.201.DSK` `/invoice` in block editor — UI that invokes the Tool |
 
 Future **`plugins/tempo`** or plugin-wrapped Billbot would shift **some** surfaces to **Plugin** hosts while the engine crate can remain **Tool** type.
 
@@ -891,7 +891,7 @@ flowchart TD
 | **Plugin** | `--features plugin-hello` | Signed Wasm `MKT.PLG` **(proposed)** | `tier = community` | `central-plugin-ai`, `central-plugin-finance` | **Yes** — e.g. `central-plugin-finance` in budgeting pack |
 | **Skill** | Dev skill manifest in workspace **(proposed)** | Third-party `AGT.SKL` **(proposed)** | Community skill after review **(proposed)** | — *(catalogue in **Agent CC** #369; not `MKT`)* | **Yes** — `dependencies[]` `type: "skill"` **(proposed)** |
 | **Tool** | Unpublished `tool-*` in workspace | Third-party `tool-*` **(proposed)** | Community `TOL` crate | `tool-time-engine`, `tool-ledger-finance`, … | **Yes** — `pack-freelance-ops` `tools[]` precursor |
-| *(Plugin connector subtype)* | *(rows above)* | Third-party `conn-*` / plugin cards | Community sync | `PLG.BNK`, `PLG.ATP`, `PLG.BYK` *(proposed)*, … | **Yes** — manifest `connectors[]` / `dependencies[]` `type: "connector"` |
+| *(Plugin connector subtype)* | *(rows above)* | Third-party `conn-*` / plugin cards | Community sync | `PLG.BNK`, `PLG.ATP`, `AGT.BYK` *(proposed)*, … | **Yes** — manifest `connectors[]` / `dependencies[]` `type: "connector"` |
 | **Pack** | `install_type_pack` in tests | External signed pack | Community pack on `MKT.PCK` | `pack-freelance-ops` | **N/A** — only **Pack** nests types; **Pack tier ≠ dependency tiers** (§1.5.2) |
 | **Extension** | `hw-*`, dev UI glue | Hub Wasm **(proposed)** | Community Extension | Shell mounts over Tools | **Yes** — e.g. shell glue referenced **(proposed)** |
 | **Community Template** | Side-load import **(proposed)** | Signed standalone **(proposed)** | Hub / `MKT.HUB` default | — | **Yes** — `contents.community_templates[]` |
@@ -921,16 +921,16 @@ flowchart TD
 | Path | Type | Why this type | Tier | Dewey |
 |------|------|---------------|------|-------|
 | `apps/central-shell` | **App** (binary) + hosts **Extension** surfaces for Tools | User-launched shell; Zone 4/`SHL` UI calls `TOL.*` crates | First-party | `SHL.*`, `CVS.*` — **`APP.HST.*` migration flagged** (#370) |
-| **Agent CC** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | **App** **(proposed)** | Central agent app; connectors **`PLG.BYK`/`VCE`**; Central Talk plugin **`PLG.CTK`**; Skills **`AGT.SKL`** | First-party **(proposed)** | **`APP.AGT.*`**; transitional **`AGT.RUN`** until MAJOR migration |
+| **Agent CC** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | **App** **(proposed)** | Central agent app; connectors **`AGT.BYK`/`VCE`**; Central Talk plugin **`AGT.CTK`**; Skills **`AGT.SKL`** | First-party **(proposed)** | **`APP.AGT.*`**; transitional **`AGT.RUN`** until MAJOR migration |
 | `apps/server-node` | App | Headless container/NAS entry point | First-party | `ENG.SRV` — **`APP.SRV.*` migration flagged** |
 | `extensions/conn-github-projects` (`central-github-kanban`) | **App** (bin) + **Connector** (lib) | CLI **boots alone** → App; sync library → Connector | Local / FP | `PLG.GIT` *(proposed)* |
 | `plugins/ai` | **App** target / **Plugin** today | Transitional **`AGT.RUN`** host; migrates to **`APP.AGT`** (MAJOR); **not** connector subtype | First-party | `AGT.RUN`, `AGT.*` → **`APP.AGT.*`** |
 | `plugins/finance` | Plugin | Extension Library card + seams; bank sync is connector *code inside* | First-party | `PLG.BNK` |
 | `plugins/hello` | Plugin | SDK seam sample | First-party | — |
-| `extensions/tool-ledger-finance` | **Tool** | Capability only; views on shell **Extension** | First-party | `TOL.LDG` |
-| `extensions/tool-billbot` | **Tool** | `/invoice` embed = **Extension** surface (`TOL.BIL.350`) | First-party | `TOL.BIL` |
+| `extensions/tool-ledger-finance` | **Tool** | Capability only; views on shell **Extension** | First-party | `APP.LDG` |
+| `extensions/tool-billbot` | **Tool** | `/invoice` embed = **Extension** surface (`PLG.INV.350`) | First-party | `PLG.INV` |
 | `extensions/tool-time-engine` | **Tool** | Engine; canvas/widget = shell **Extension**; dock/Wear = **Apps** | First-party | `PLG.TPO` |
-| `extensions/tool-community-engine` | **Tool** | Voting capability (“community” = product name) | First-party | `TOL.VOT` |
+| `extensions/tool-community-engine` | **Tool** | Voting capability (“community” = product name) | First-party | `TOL.POL` |
 | `extensions/conn-anytype-mcp` | Plugin (connector subtype) | MCP bridge card on `MKT.PLG` | First-party | `PLG.ATP` |
 | *(not in monorepo yet)* | **Skill** | Agent playbook; pack `dependencies[]`; Agent CC only | Community / External **(proposed)** | **`AGT.SKL.*` (proposed)** |
 | *(not in monorepo yet)* | **Community Template** | Surface layout/content; hub upload | Community | `HUB.TMP.*` **(proposed)** |
@@ -965,7 +965,7 @@ One row per **extension type** the storefront must surface. *Powerline decisions
 | **Pack (installed)** | `PCK` · `packs/pack-<id>/` | **`MKT.PCK`** | Preview **`install_summary`**; atomic install `MKT.PCK.210.201.DSK` / quick-add `MKT.PCK.210.202.DSK`; remove from Space **(proposed)** |
 | **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.PLG`** | Category chips; install/toggle `MKT.PLG.210.201.DSK` |
 | **Plugin (connector subtype)** | `PLG` · six modules + proposed GIT/BYK/VCE | **`MKT.PLG`** | Not a separate extension type; lists with other plugins |
-| **Plugin (Central Talk)** | **`PLG.CTK` (proposed)** · GUI + server binaries | **`MKT.PLG`** Plugins tab | **`binary_distribution`** **(proposed)** §1.9 |
+| **Plugin (Central Talk)** | **`AGT.CTK` (proposed)** · GUI + server binaries | **`MKT.PLG`** Plugins tab | **`binary_distribution`** **(proposed)** §1.9 |
 | **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TOL`** | `category = tools` registry rows; install `MKT.TOL.210.201.DSK` |
 | **Community tool upload** | `HUB.TOL` **(proposed)** → **`TOL`** | Publish **`MKT.HUB`**; install **`MKT.TOL`** | Hub publish → **`TOL`** runtime. Formerly `HUB.UTL`. |
 | **App** | `APP` · `apps/<name>/` | **`MKT.APP` (proposed)** | e.g. **Agent CC** `APP.AGT` — not `MKT` for Skills |
