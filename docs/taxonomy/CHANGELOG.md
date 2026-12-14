@@ -4,6 +4,15 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 2.0.3 — 2026-12-14
+
+Agent chat and title bar (CNTRL-T-048). No new codes.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Retired | `AGT.CTK` (Central Talk) | **`PLG.CHT`**: agents join the chat plugin as participants; agent chat depends on `PLG.CHT`. Voice slots `650.101` to `650.105` now `PLG.CHT.650.10x` | CNTRL-T-048 |
+| Moved | `SHL.TOP.100.101`, `115.101` to `115.103`, `410.101`, `410.102` | **`SHL.TTL.*`** (same CCC.III.PPP); `SHL.TTL` legend adds the window controls | CNTRL-T-048, #335 |
+
 ## 2.0.2 — 2026-12-13
 
 Crosswalk renames applied in code, tests (names and files), registries and docs (#437, #438, #439, PR for CNTRL-T-045 to 047). Codes and CCC.III.PPP numbers follow the 2.0.0 crosswalk; no new codes.

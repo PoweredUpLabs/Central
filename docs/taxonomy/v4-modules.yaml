@@ -8,6 +8,7 @@ modules:
     - { code: PNL, name: Panels (was CVS.PNL Plugin panels) }
     - { code: CHN, name: Zone 1 Channels Rail }
     - { code: SPC, name: Zone 2 Space Sidebar }
+    - { code: TTL, name: Title Bar (Central menu, tabs, window controls; was the old TOP) }
     - { code: TOP, name: Zone 3 Topbar }
     - { code: RSB, name: Zone 5 Right Sidebar }
     - { code: SET, name: Settings & Vault Admin }
@@ -20,7 +21,6 @@ modules:
   AGT:
     - { code: RUN, name: Agent Run (was PLG.AIX Central AI plugin), localPath: plugins/ai }
     - { code: VCE, name: Voice Providers (was PLG.VCE) }
-    - { code: CTK, name: Central Talk (was PLG.CTK) }
     - { code: BYK, name: Bring-Your-Own Keys (was PLG.BYK) }
     - { code: VEC, name: Vector Store (was ENG.VEC), localPath: plugins/ai/src/memory }
     - { code: CMD, name: Global Agent CC Space }
@@ -54,6 +54,7 @@ modules:
     - { code: MED, name: Media-Automation, localPath: extensions/hw-media-automation, subtype: connector }
     - { code: ATP, name: Anytype MCP, localPath: extensions/conn-anytype-mcp, subtype: connector }
     - { code: TPO, name: Tempo (was TOL.TIM Time-Engine), localPath: extensions/tool-time-engine }
+    - { code: CHT, name: Chat (agents join as participants; voice dictation was AGT.CTK Central Talk) }
     - { code: INV, name: Invoicing (was TOL.BIL Billbot Invoicing), localPath: extensions/tool-billbot }
   APP:
     - { code: LDG, name: Ledger (was TOL.LDG Ledger-Finance), localPath: extensions/tool-ledger-finance }

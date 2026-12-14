@@ -1,4 +1,4 @@
-//! Dewey: `SHL.TOP.115.101.DSK` — the object tab strip above the object page. The
+//! Dewey: `SHL.TTL.115.101.DSK` — the object tab strip above the object page. The
 //! strip reports value `strip`, each tab `tab:<object-id>` (checked when active) and
 //! each × `close:<object-id>`.
 
@@ -7,7 +7,7 @@ mod common;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-pub fn shl_top_115_101_object_tab_strip() {
+pub fn shl_ttl_115_101_object_tab_strip() {
     common::run_shell(|window| async move {
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let template = bridge.get_active_object();
@@ -48,10 +48,10 @@ pub fn shl_top_115_101_object_tab_strip() {
             });
         }
 
-        let strip = common::labeled(&window, "SHL.TOP.115.101.DSK@strip");
+        let strip = common::labeled(&window, "SHL.TTL.115.101.DSK@strip");
         assert_eq!(strip.len(), 1, "one tab strip");
-        let tab_a = format!("SHL.TOP.115.101.DSK@tab:{}", first.id);
-        let tab_b = format!("SHL.TOP.115.101.DSK@tab:{}", second.id);
+        let tab_a = format!("SHL.TTL.115.101.DSK@tab:{}", first.id);
+        let tab_b = format!("SHL.TTL.115.101.DSK@tab:{}", second.id);
         for key in [&tab_a, &tab_b] {
             let found = common::labeled(&window, key);
             assert_eq!(found.len(), 1, "{key}");
@@ -59,7 +59,7 @@ pub fn shl_top_115_101_object_tab_strip() {
         }
         for id in [&first.id, &second.id] {
             assert_eq!(
-                common::label_count(&window, &format!("SHL.TOP.115.101.DSK@close:{id}#button")),
+                common::label_count(&window, &format!("SHL.TTL.115.101.DSK@close:{id}#button")),
                 1,
                 "close button for {id}"
             );

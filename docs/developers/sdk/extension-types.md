@@ -120,7 +120,7 @@ Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BN
 
 **Approved by Joshua (Powerline), 2026-12-12.** **Connectors are not a separate extension type.** They are **`PLG.*` plugins** whose primary job is **external auth + sync** into the vault (OAuth/API tokens in the OS secret store, scheduled sync, ingestion into typed objects). Setup/status UI still lives on **Plugin** surfaces (`PLG.BNK.410.*`, …). Connector-subtype plugins **list on `MKT.PLG`** with other plugins (**no Connectors storefront filter** — decision §1 withdrawn).
 
-**Registered connector-subtype modules (six):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) **`AGT.BYK`** (BYO AI keys), **`AGT.VCE`** (voice models) — **Approved by Joshua (Powerline), 2026-12-12**. **`AGT.CTK` Central Talk** is a **full companion plugin**, **not** connector-subtype (§1.1.1). **`MKT.CNP`** **withdrawn**. **`AGT.RUN`** → **`APP.AGT`** (§1.1.1).
+**Registered connector-subtype modules (six):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) **`AGT.BYK`** (BYO AI keys), **`AGT.VCE`** (voice models) — **Approved by Joshua (Powerline), 2026-12-12**. **`PLG.CHT` Central Talk** is a **full companion plugin**, **not** connector-subtype (§1.1.1). **`MKT.CNP`** **withdrawn**. **`AGT.RUN`** → **`APP.AGT`** (§1.1.1).
 
 **What connector-style code is NOT**
 
@@ -143,7 +143,7 @@ Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BN
 | `extensions/hw-media-automation` | `PLG.MED` | Connector-subtype |
 | *(reserved)* | `PLG.GML`, `PLG.GCL` | Gmail / Calendar — connector subtype, crates TBD |
 | *(proposed #369)* | `AGT.BYK`, `AGT.VCE` | Agent CC connector-subtype companions |
-| *(proposed #369)* | **`AGT.CTK`** | **Central Talk** — full plugin on **`MKT.PLG`** |
+| *(proposed #369)* | **`PLG.CHT`** | **Central Talk** — full plugin on **`MKT.PLG`** |
 
 ---
 
@@ -156,10 +156,10 @@ Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BN
 | **`APP.AGT`** **(proposed)** | **Agent CC** — dock App, chat, approvals, Skills catalogue, six surfaces | UI/runtime mostly under **`plugins/ai`** + **`AGT.*`** | Own `apps/` / **`APP.AGT.*`** Dewey |
 | **`AGT.RUN`** *(adopted)* | Transitional plugin module (12 🧪 `AGT.RUN.*` components, tests `agt_run_*`) | `plugins/ai`, `plugin.toml` | **Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR)** |
 | **`AGT.BYK` / `VCE`** **(proposed)** | **Connector-subtype** companions: BYO AI keys, remote voice model providers | Partially in `plugins/ai` / settings today | Plugin cards on **`MKT.PLG`** |
-| **`AGT.CTK`** **(proposed)** | **Central Talk** — **full plugin**: own GUI (drawer/window), **backend talk-server binaries**, dedicated plugin crate; companion to Agent CC | Voice loop + STT/TTS in `plugins/ai` today (`AGT.RUN.61x`/`63x`/`65x` **candidates** for `AGT.CTK` in MAJOR migration — `dewey-proposed.md` §6) | Install on **`MKT.PLG`** **Plugins** tab; **`binary_distribution`** **(proposed)** in `plugin.toml` §1.9 |
+| **`PLG.CHT`** **(proposed)** | **Central Talk** — **full plugin**: own GUI (drawer/window), **backend talk-server binaries**, dedicated plugin crate; companion to Agent CC | Voice loop + STT/TTS in `plugins/ai` today (`AGT.RUN.61x`/`63x`/`65x` **candidates** for `PLG.CHT` in MAJOR migration — `dewey-proposed.md` §6) | Install on **`MKT.PLG`** **Plugins** tab; **`binary_distribution`** **(proposed)** in `plugin.toml` §1.9 |
 | **`AGT.SKL`** **(proposed)** | Skills — agent-only, **not** `MKT`; catalogue in Agent CC | — | Bundles + enable UI in **`APP.AGT`** |
 
-Reference pattern: **one App (`APP.AGT`)** + **connector-subtype companions (`AGT.BYK`, `AGT.VCE`)** + **one full companion plugin (`AGT.CTK` Central Talk)** + **Skills (`AGT.SKL`)**.
+Reference pattern: **one App (`APP.AGT`)** + **connector-subtype companions (`AGT.BYK`, `AGT.VCE`)** + **one full companion plugin (`PLG.CHT` Central Talk)** + **Skills (`AGT.SKL`)**.
 
 ---
 
@@ -619,7 +619,7 @@ Today’s [`pack-freelance-ops/manifest.json`](../../../packs/pack-freelance-ops
 
 **Rule (normative):** Every **installable item** that appears as its own listing in the **Extension Library marketplace** MUST ship as **exactly one workspace crate** (or one `apps/<name>/` / `packs/pack-<id>/` package tree with its own `Cargo.toml` when the product is an App or Pack). The marketplace (**`MKT.*`**) **only lists, describes, and installs** artifacts built from that crate; it MUST NOT be the sole home of executable logic, sync bridges, or tool implementations. **Hubs** that host community wikis, shared workspaces, bundled packs, or hub-local apps follow the same rule: each **hub product** or **hub-hosted app** has its own crate; **Community Templates** (§1.8) are **content bundles** (CID manifests), not crates. **Extension** is the catch-all type for anything built on top of the core that is not App, Plugin, Skill, Tool, or Pack — each marketplace-listed **Extension** MUST still be one crate under `extensions/<id>/`. **Skills** are not marketplace-listed (§1.3); **connector-subtype** plugins are **`PLG.*`** on **`MKT.PLG`**, not a separate type.
 
-**Binary distribution (proposed):** A **Plugin** that ships **backend binaries** (daemons, talk servers, CLI helpers) alongside its library crate **MUST** declare **`binary_distribution`** in `plugin.toml` **(proposed)** — a manifest section listing **per-platform artifacts** (OS/arch, relative path or content address, optional version pin) installed or unpacked with the plugin card. Example shape only **(proposed, not implemented):** `[[binary_distribution]]` rows with `target = "linux-x86_64"`, `path = "bin/central-talk-server"`. Central Talk (**`AGT.CTK`**, §1.1.1) is the reference case — **Approved by Joshua (Powerline), 2026-12-12**.
+**Binary distribution (proposed):** A **Plugin** that ships **backend binaries** (daemons, talk servers, CLI helpers) alongside its library crate **MUST** declare **`binary_distribution`** in `plugin.toml` **(proposed)** — a manifest section listing **per-platform artifacts** (OS/arch, relative path or content address, optional version pin) installed or unpacked with the plugin card. Example shape only **(proposed, not implemented):** `[[binary_distribution]]` rows with `target = "linux-x86_64"`, `path = "bin/central-talk-server"`. Central Talk (**`PLG.CHT`**, §1.1.1) is the reference case — **Approved by Joshua (Powerline), 2026-12-12**.
 
 **Mapping:** Dewey **layer** codes identify the artifact family; **`MKT`** tabs are storefront chrome only. The authoritative **Marketplace representation** table (with browse/install/manage behaviour) is §8.1 — this table MUST stay aligned with it.
 
@@ -635,7 +635,7 @@ Today’s [`pack-freelance-ops/manifest.json`](../../../packs/pack-freelance-ops
 | **Pack (installed)** | **`PCK.<MMM>`** | `packs/pack-<id>/` (+ optional `crates/installed-surfaces` injector) | **`MKT.PCK`** |
 | **Plugin** | **`PLG.<MMM>`** (general) | `plugins/<name>/` + `plugin.toml` | **`MKT.PLG`** |
 | **Plugin (connector subtype)** | **`PLG.BNK`/`GML`/`GCL`/`NFC`/`MED`/`ATP`** (+ **`GIT`/`BYK`/`VCE` proposed**) | `plugins/*` or `extensions/conn-*` | **`MKT.PLG`** |
-| **Plugin (Central Talk)** | **`AGT.CTK` (proposed)** · companion to **`APP.AGT`** | dedicated plugin crate + **`binary_distribution`** **(proposed)** | **`MKT.PLG`** |
+| **Plugin (Central Talk)** | **`PLG.CHT` (proposed)** · companion to **`APP.AGT`** | dedicated plugin crate + **`binary_distribution`** **(proposed)** | **`MKT.PLG`** |
 | **Tool** | **`TOL.<MMM>`** | `extensions/tool-<name>/` | **`MKT.TOL`** (`category = tools` listings; **`MKT.TTL` retired #213**) |
 | **Skill** | **`AGT.SKL.*` (proposed)** | `extensions/skill-<name>/` **(proposed)** | **(not in `MKT`)** — Agent CC **`APP.AGT.*`** |
 | **App** | **`APP.<MMM>` (proposed)** | `apps/<name>/` | **`MKT.APP` (proposed)** |
@@ -729,7 +729,7 @@ A **surface** is where the user sees UI. **Tools** do not own surfaces — **`ce
 
 | Surface | What it renders | Where it lives (Central shell) | Detach from shell? | Lifecycle · host |
 |---------|-----------------|--------------------------------|--------------------|------------------|
-| **Canvas** | Full Zone 4 body: block editor (`CVS.BLK`), query/board/timeline **views** (`CVS.QRY`), or dashboard canvas (`CVS.DSH` when the layout is the main mode) | Zone 4 · e.g. `PLG.TPO.210.201.DSK` (timeline / auto-scheduler mount), `APP.LDG.210.201.DSK` (ledger view), `CVS.BLK.180.203.DSK` (block chrome) | **No** — always inside the shell window's canvas | **Start:** Space selected + user opens view/object. **Stop:** navigate away or close object tab (`SHL.TOP.115.101.DSK`). **Host:** `central-shell` + `ui-bridge` models |
+| **Canvas** | Full Zone 4 body: block editor (`CVS.BLK`), query/board/timeline **views** (`CVS.QRY`), or dashboard canvas (`CVS.DSH` when the layout is the main mode) | Zone 4 · e.g. `PLG.TPO.210.201.DSK` (timeline / auto-scheduler mount), `APP.LDG.210.201.DSK` (ledger view), `CVS.BLK.180.203.DSK` (block chrome) | **No** — always inside the shell window's canvas | **Start:** Space selected + user opens view/object. **Stop:** navigate away or close object tab (`SHL.TTL.115.101.DSK`). **Host:** `central-shell` + `ui-bridge` models |
 | **Widget** | Small card or pill: bento slot on a dashboard, timer chip, status strip | Bento router `CVS.DSH.010.001.DSK`; tool widgets in **300** slots on `CVS.DSH` or tool module **310** (e.g. `PLG.TPO.310.101.DSK` Active Billable Timer); top-bar pill `PLG.TPO.350.201.DSK` (`SHL.TOP`) | **Yes (goal)** — pin to Space dashboard (`CVS.DSH.220.101.DSK`); detached desk/phone/watch widgets use a separate **App** host | **Start:** dashboard visible or top bar shown. **Suspend:** shell minimized (widgets may persist on dashboard layout). **Host:** `central-shell` for in-shell widgets; detached → **App** |
 | **Sidebar** | Inspector rows, edit-type band, tool shortcut links, plugin **panel** data shown in Zone 5 | Zone 5 `SHL.RSB.*` (properties `SHL.RSB.210.101.DSK`, edit-type `SHL.RSB.220.101.DSK`); Zone 2 `SHL.SPC` widgets rail (`SHL.SPC.230.103.DSK` installed tool shortcuts); Zone 1 `SHL.CHN` when pinned (`SHL.ENT.120.101.DSK` plugin slots) | **No** for `SHL.RSB` / `SHL.SPC` — fixed chrome width (320px RSB, 200px SPC) | **Start:** toggle Properties (`SHL.RSB.110.301.DSK`) or open edit-type mode. **Stop:** close sidebar / switch mode. **Host:** `central-shell` Slint trees under `ui/rsb/`, `ui/space-sidebar.slint` |
 | **Taskbar app** | Standalone OS affordance: dock icon, click opens a **dedicated window** (timer bar, mini ledger) | Dewey index maps **tempo-bar** → `PLG.TPO.150.101.DSK` (taskbar/dock timer); notification/dock badge direction `SHL.CHN.240.101.DSK` *(roadmap)* | **Yes** — separate window/process from main shell frame (`SHL.ENT.010.001.DSK`) | **Start:** user launches from OS dock or shell delegate. **Suspend:** OS background rules. **Stop:** quit window. **Host:** **(proposed)** companion `App` or shell child window — not fully built for Tempo yet |
@@ -921,7 +921,7 @@ flowchart TD
 | Path | Type | Why this type | Tier | Dewey |
 |------|------|---------------|------|-------|
 | `apps/central-shell` | **App** (binary) + hosts **Extension** surfaces for Tools | User-launched shell; Zone 4/`SHL` UI calls `TOL.*` crates | First-party | `SHL.*`, `CVS.*` — **`APP.HST.*` migration flagged** (#370) |
-| **Agent CC** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | **App** **(proposed)** | Central agent app; connectors **`AGT.BYK`/`VCE`**; Central Talk plugin **`AGT.CTK`**; Skills **`AGT.SKL`** | First-party **(proposed)** | **`APP.AGT.*`**; transitional **`AGT.RUN`** until MAJOR migration |
+| **Agent CC** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | **App** **(proposed)** | Central agent app; connectors **`AGT.BYK`/`VCE`**; Central Talk plugin **`PLG.CHT`**; Skills **`AGT.SKL`** | First-party **(proposed)** | **`APP.AGT.*`**; transitional **`AGT.RUN`** until MAJOR migration |
 | `apps/server-node` | App | Headless container/NAS entry point | First-party | `ENG.SRV` — **`APP.SRV.*` migration flagged** |
 | `extensions/conn-github-projects` (`central-github-kanban`) | **App** (bin) + **Connector** (lib) | CLI **boots alone** → App; sync library → Connector | Local / FP | `PLG.GIT` *(proposed)* |
 | `plugins/ai` | **App** target / **Plugin** today | Transitional **`AGT.RUN`** host; migrates to **`APP.AGT`** (MAJOR); **not** connector subtype | First-party | `AGT.RUN`, `AGT.*` → **`APP.AGT.*`** |
@@ -965,7 +965,7 @@ One row per **extension type** the storefront must surface. *Powerline decisions
 | **Pack (installed)** | `PCK` · `packs/pack-<id>/` | **`MKT.PCK`** | Preview **`install_summary`**; atomic install `MKT.PCK.210.201.DSK` / quick-add `MKT.PCK.210.202.DSK`; remove from Space **(proposed)** |
 | **Plugin** | `PLG` · `plugins/<name>/` | **`MKT.PLG`** | Category chips; install/toggle `MKT.PLG.210.201.DSK` |
 | **Plugin (connector subtype)** | `PLG` · six modules + proposed GIT/BYK/VCE | **`MKT.PLG`** | Not a separate extension type; lists with other plugins |
-| **Plugin (Central Talk)** | **`AGT.CTK` (proposed)** · GUI + server binaries | **`MKT.PLG`** Plugins tab | **`binary_distribution`** **(proposed)** §1.9 |
+| **Plugin (Central Talk)** | **`PLG.CHT` (proposed)** · GUI + server binaries | **`MKT.PLG`** Plugins tab | **`binary_distribution`** **(proposed)** §1.9 |
 | **Tool** | `TOL` · `extensions/tool-<name>/` | **`MKT.TOL`** | `category = tools` registry rows; install `MKT.TOL.210.201.DSK` |
 | **Community tool upload** | `HUB.TOL` **(proposed)** → **`TOL`** | Publish **`MKT.HUB`**; install **`MKT.TOL`** | Hub publish → **`TOL`** runtime. Formerly `HUB.UTL`. |
 | **App** | `APP` · `apps/<name>/` | **`MKT.APP` (proposed)** | e.g. **Agent CC** `APP.AGT` — not `MKT` for Skills |

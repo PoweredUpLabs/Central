@@ -107,7 +107,7 @@ cargo test -p central-plugin-ai --test voice_openai
 **How to verify**
 
 - Unit tests hit mock `POST /v1/audio/transcriptions` and `/v1/audio/speech` with WAV/MP3 fixtures.
-- Existing `agt_ctk_650_102_*` (barge-in) still passes unchanged.
+- Existing `plg_cht_650_102_*` (barge-in) still passes unchanged.
 
 ---
 
@@ -127,13 +127,13 @@ cargo test -p central-plugin-ai --test voice_openai
 
 **Dewey**
 
-- Reuses `AGT.CTK.650.101`, `650.102`, `640.102`; no new module codes unless proposed in issue Dewey block.
+- Reuses `PLG.CHT.650.101`, `650.102`, `640.102`; no new module codes unless proposed in issue Dewey block.
 
 **Tests**
 
 ```bash
-cargo test -p central-plugin-ai agt_ctk_650_101
-cargo test -p central-plugin-ai agt_ctk_650_102
+cargo test -p central-plugin-ai plg_cht_650_101
+cargo test -p central-plugin-ai plg_cht_650_102
 cargo test -p central-plugin-ai voice_app
 ```
 

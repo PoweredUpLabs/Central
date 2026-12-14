@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 2.0.2**
+**Version: 2.0.3**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.0.2** (paired with `dewey-proposed.md` **2.0.2**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.0.3** (paired with `dewey-proposed.md` **2.0.3**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -272,13 +272,16 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SPC.420.201.DSK` Set as default action in the New object menu row menu (📋) — `sidebar/create-menu.slint` (#196)
 - `SHL.SPC.420.202.DSK` Open type action in the New object menu row menu (opens type page via `SHL.SPC.220.201`) (📋) — `sidebar/create-menu.slint` (#196)
 
+**SHL.TTL — Title Bar**
+
+- `SHL.TTL.115.101.DSK` Object tab strip and its tabs above the object page (components `object-tab-strip`, `object-tab`) (📋) — `staging-layouts.slint`; approved 2026-12-11 (CNTRL-T-021)
+
 **SHL.TOP — Zone 3: Topbar**
 
 - `SHL.TOP.010.001.DSK` Sticky horizontal topbar layout (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.TOP.020.001.DSK` Status bar strip along the bottom of the canvas (📋) — `status-bar.slint`; approved 2026-12-04
 - `SHL.TOP.110.101.DSK` Breadcrumb trail display (📋) — prior evidence (unverified, was 🧪): `breadcrumb_trail` property
 - `SHL.TOP.110.102.DSK` Back / forward navigation stack (📋)
-- `SHL.TOP.115.101.DSK` Object tab strip and its tabs above the object page (components `object-tab-strip`, `object-tab`) (📋) — `staging-layouts.slint`; approved 2026-12-11 (CNTRL-T-021)
 - `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar (📋)
 - `SHL.TOP.120.301.DSK` Search palette opened with Ctrl+K, never the Super key (Figma: Ctrl+K palette) (📋) — `topbar/search-palette.slint`; approved 2026-12-11 (CNTRL-T-025)
 - `SHL.TOP.120.401.DSK` Search window "Create note" row: makes a note named after the query (📋)
@@ -598,7 +601,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **Unified concept:** **`PLG`** is one layer for **plugins**; **connectors are a plugin subtype**, not a separate extension type or `MMM` family. Storefront: connector-subtype plugins **appear on adopted `MKT.PLG`** alongside other plugin listings (**no Connectors storefront filter** — decision §1 withdrawn Joshua 2026-12-12).
 
-**Connector-subtype modules (six adopted + proposed):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** **`AGT.BYK`**, **`AGT.VCE`** — [#369](https://github.com/PoweredUpLabs/Central/issues/369), **Approved by Joshua (Powerline), 2026-12-12**. Subtype metadata excludes **`AGT.RUN`** (→ **`APP.AGT`**) and **`AGT.CTK`** (full plugin). **`AGT.CTK` Central Talk** is a **separate full plugin** companion to **`APP.AGT`** (GUI, backend binaries, own crate) — **Approved Joshua 2026-12-12**; migration candidates from **`AGT.RUN.65x` / `610` / `630`** → `dewey-proposed.md` §6. Other general plugins: e.g. **`plugins/hello`**.
+**Connector-subtype modules (six adopted + proposed):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** **`AGT.BYK`**, **`AGT.VCE`** — [#369](https://github.com/PoweredUpLabs/Central/issues/369), **Approved by Joshua (Powerline), 2026-12-12**. Subtype metadata excludes **`AGT.RUN`** (→ **`APP.AGT`**) and **`PLG.CHT`** (full plugin). **`PLG.CHT` Central Talk** is a **separate full plugin** companion to **`APP.AGT`** (GUI, backend binaries, own crate) — **Approved Joshua 2026-12-12**; migration candidates from **`AGT.RUN.65x` / `610` / `630`** → `dewey-proposed.md` §6. Other general plugins: e.g. **`plugins/hello`**.
 
 **`AGT.RUN`** (Central AI) is **not** a connector-subtype plugin. It is **approved to migrate to `APP.AGT`** (Agent CC / Central agent app) — **Approved by Joshua (Powerline), 2026-12-12**. **Do not renumber** `AGT.RUN.*` codes in this PR; promotion to **`APP.AGT.*`** is a follow-up **MAJOR** migration (next major semver, e.g. **1.0.0**).
 
@@ -644,11 +647,11 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.RUN.510.502.COR` `delegate` tool and task dispatcher for Agent Hub delegation (🧪) — `plugins/ai/src/agent/hub/`; tests: `agt_run_510_502_*` (#143)
 - `AGT.VCE.610.103.COR` OpenAI-compatible remote speech-to-text (`POST /v1/audio/transcriptions`) (🧪) — `plugins/ai/src/voice/core/stt_openai.rs`; tests: `agt_vce_610_103_*`
 - `AGT.VCE.630.104.COR` OpenAI-compatible remote text-to-speech (`POST /v1/audio/speech`) (🧪) — `plugins/ai/src/voice/core/tts/openai.rs`; tests: `agt_vce_630_104_*`
-- `AGT.CTK.650.101.COR` Central Talk voice turn loop (STT → agent → TTS, no mic) (🧪) — `plugins/ai/src/voice/app/turn_loop.rs`; tests: `agt_ctk_650_101_*`
-- `AGT.CTK.650.102.COR` Barge-in cancels in-flight reply (200 ms) (🧪) — tests: `agt_ctk_650_102_*`
-- `AGT.CTK.650.103.COR` Voice grantees read STT/TTS enablement from plugin host (🧪) — tests: `agt_ctk_650_103_*`
-- `AGT.CTK.650.104.COR` Live voice turn loop against mock STT/TTS HTTP (🧪) — tests: `agt_ctk_650_104_*`
-- `AGT.CTK.650.105.COR` Live turn blocked when host disables STT grantee (🧪) — tests: `agt_ctk_650_105_*`
+- `PLG.CHT.650.101.COR` Central Talk voice turn loop (STT → agent → TTS, no mic) (🧪) — `plugins/ai/src/voice/app/turn_loop.rs`; tests: `plg_cht_650_101_*`
+- `PLG.CHT.650.102.COR` Barge-in cancels in-flight reply (200 ms) (🧪) — tests: `plg_cht_650_102_*`
+- `PLG.CHT.650.103.COR` Voice grantees read STT/TTS enablement from plugin host (🧪) — tests: `plg_cht_650_103_*`
+- `PLG.CHT.650.104.COR` Live voice turn loop against mock STT/TTS HTTP (🧪) — tests: `plg_cht_650_104_*`
+- `PLG.CHT.650.105.COR` Live turn blocked when host disables STT grantee (🧪) — tests: `plg_cht_650_105_*`
 - `AGT.RUN.660.201.COR` Child-process supervisor: spawn, track, cancel, kill, kill all; process groups on Unix, Job Objects and `PATHEXT` on Windows (🧪) — `plugins/ai/src/agent/children.rs`; tests: `agt_run_660_201_*` (#142)
 
 ### Layer 8: HUB — Community hub & contributions
@@ -826,11 +829,11 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 | Kit / description | Code |
 |---|---|
-| central-menu-button | `SHL.TOP.100.101.DSK` |
-| central-menu | `SHL.TOP.410.101.DSK` |
-| window-menu cluster | `SHL.TOP.410.102.DSK` |
-| shell-tab (pill) | `SHL.TOP.115.102.DSK` |
-| shell-tab-bar (full width) | `SHL.TOP.115.103.DSK` (renamed off overloaded `115.101`) |
+| central-menu-button | `SHL.TTL.100.101.DSK` |
+| central-menu | `SHL.TTL.410.101.DSK` |
+| window-menu cluster | `SHL.TTL.410.102.DSK` |
+| shell-tab (pill) | `SHL.TTL.115.102.DSK` |
+| shell-tab-bar (full width) | `SHL.TTL.115.103.DSK` (renamed off overloaded `115.101`) |
 | Settings › Appearance › Tab bar | `SHL.SET.210.207.DSK` |
 | view-layout-picker | `CVS.QRY.010.002.DSK` |
 | schedule-view | `CVS.QRY.230.201.DSK` |
@@ -915,7 +918,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL` | `SHL.TUT` | Tutorial | Tutorial and getting-started flow (stub). |
 | `SHL` | `SHL.DOK` | Dock | The dock of apps and channels (leftmost rail). |
 | `SHL` | `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. |
-| `SHL` | `SHL.TTL` | Title Bar | Title bar: the Central menu and the tab bar. |
+| `SHL` | `SHL.TTL` | Title Bar | Title bar: the Central menu, the tab bar and the window controls (close, maximize, minimize). |
 | `SHL` | `SHL.TOP` | Top Bar | The new top bar (second of the two bars). |
 | `SHL` | `SHL.INS` | Inspector | Right sidebar and anything that pops out of it. |
 | `SHL` | `SHL.WGT` | Widgets | Widgets, defined once and reused by the app rail, inspector, dashboards and other layouts. |
@@ -965,7 +968,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `PLG` | `PLG.MED` | Media-Automation | Media automation connector: DaVinci / OBS IPC (`extensions/hw-media-automation`, a stub `src/lib.rs`). |
 | `PLG` | `PLG.ATP` | Anytype MCP | Anytype MCP connector (`extensions/conn-anytype-mcp`). |
 | `PLG` | `PLG.GIT` | GitHub | Full GitHub plugin: all GitHub read and write permissions and connector work (issues, pull requests, Projects, repositories), not just the Kanban. |
-| `PLG` | `PLG.CHT` | Chat | Chat between people: channels, direct messages, threads, mentions. |
+| `PLG` | `PLG.CHT` | Chat | Chat between people and with agents: channels, direct messages, threads, mentions. Agents join as participants, so agent chat (and Central Talk voice dictation) depends on this plugin. |
 | `PLG` | `PLG.BRD` | Boards | Discussion boards and topics for a Space or hub. |
 | `PLG` | `PLG.TPO` | Tempo | Tempo time blocking: pre-installed plugin (`plugins/tempo`, #317 / #319). |
 | `AGT` | `AGT.CMD` | Agent CC Command Center | Agent CC: the global agent space, its chat and canvas. |
@@ -973,7 +976,6 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `AGT` | `AGT.RTR` | Model Router & Memory | Dual-model router, provider layer, ACP adapter, outside MCP client, one-shot CLI (`plugins/ai/src/agent/`). |
 | `AGT` | `AGT.BYK` | Bring-Your-Own Keys | Bring-your-own AI provider keys for the agent. |
 | `AGT` | `AGT.VCE` | Voice Providers | Voice model providers: STT and TTS, including the remote speech endpoints (`PLG.AIX.610.103`, `630.104`). |
-| `AGT` | `AGT.CTK` | Central Talk | Central Talk: voice and talk companion with its own GUI and backend binaries; binary distribution alongside the crate. |
 | `AGT` | `AGT.VEC` | Vector Store | Vector and semantic search for AI memory; lives with the AI (`plugins/ai/src/memory`). |
 | `AGT` | `AGT.RUN` | Agent Run | Agent run core: crate manifest and registration, policy gate, rules, delegation, child-process supervisor. |
 | `AGT` | `AGT.SKL` | Skills | Agent skills; agent-only, not listed in the Marketplace. |
@@ -1028,6 +1030,8 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `APP.AGT` (Agent CC, deprecated) | **`AGT`** (Agent CC UI is `AGT.CMD`) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.AGT.210.201.DSK` (Agent CC canvas slot, deprecated) | **`AGT.CMD.210.209.DSK`** | CNTRL-T-042, #375, 2026-12-13 |
 | `AGT.ARB` (CRDT Conflict Arbiter, retired) | **`SHL.CFL`** (Conflict Card) | CNTRL-T-042, #375, 2026-12-13 |
+| `AGT.CTK` (Central Talk, retired) | **`PLG.CHT`** (Chat): agents join the chat plugin as participants; voice slots `650.101` to `650.105` move with it | CNTRL-T-048, 2026-12-14 |
+| `SHL.TOP.100.101`, `SHL.TOP.115.101` to `115.103`, `SHL.TOP.410.101`, `SHL.TOP.410.102` (title bar slots) | **`SHL.TTL.*`** (same CCC.III.PPP) | CNTRL-T-048, 2026-12-14 |
 | `AGT.DRW` (Co-Pilot Drawer, retired) | **`AGT.CTK`** (voice parts) and **`AGT.CMD`** (drawer chrome, object-context chat) | CNTRL-T-042, #375, 2026-12-13 |
 | `AGT.OBJ` (Agent Object View) | **`AGT.PRF`** (Agent Profile); all `AGT.OBJ.*` sub-codes keep CCC.III.PPP | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.HST` (Shell App, candidate) | dropped; the shell stays core (`SHL`) | CNTRL-T-042, #375, 2026-12-13 |
@@ -1048,6 +1052,9 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" Getting started → Dewey index changelog.
+
+### 2.0.3 (2026-12-14)
+**PATCH.** `AGT.CTK` (Central Talk) retired: agent chat reuses the chat plugin `PLG.CHT`, agents join as participants, and the five voice slots `650.101` to `650.105` are now `PLG.CHT.650.10x` (CNTRL-T-048). Title bar slots (Central menu, tabs, window menu) moved from `SHL.TOP` to `SHL.TTL`; the `SHL.TTL` legend now also covers the window controls. `AGT.DRW`, the share codes and the Organization slot are untouched.
 
 ### 2.0.2 (2026-12-13)
 **PATCH.** Crosswalk renames applied in code, tests and registries (CNTRL-T-045 to 047, #437 to #439; `ENG.VEC`, `PLG.BYK/VCE/CTK`, `TOL.LDG/BIL/VOT/CAL`) and the Organization type name in code (#428). Section 4 rows and `v4-modules.yaml` updated to the new codes. No new codes.

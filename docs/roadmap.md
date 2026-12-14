@@ -376,8 +376,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `AGT.RUN.510.501.COR` Rules added to every agent session (#141) <!-- tests: agt_run_510_501_* in plugins/ai -->
 - [ ] `AGT.VCE.610.103.COR` OpenAI-compatible remote speech-to-text for Central Talk voice (#144) <!-- tests: agt_vce_610_103_* in plugins/ai -->
 - [ ] `AGT.VCE.630.104.COR` OpenAI-compatible remote text-to-speech for Central Talk voice (#144) <!-- tests: agt_vce_630_104_* in plugins/ai -->
-- [ ] `AGT.CTK.650.101.COR` Central Talk voice turn loop without microphone I/O (#144) <!-- tests: agt_ctk_650_101_* in plugins/ai -->
-- [ ] `AGT.CTK.650.102.COR` Voice barge-in cancels reply mid-turn (#144) <!-- tests: agt_ctk_650_102_* in plugins/ai -->
+- [ ] `PLG.CHT.650.101.COR` Central Talk voice turn loop without microphone I/O (#144) <!-- tests: plg_cht_650_101_* in plugins/ai -->
+- [ ] `PLG.CHT.650.102.COR` Voice barge-in cancels reply mid-turn (#144) <!-- tests: plg_cht_650_102_* in plugins/ai -->
 - [ ] `AGT.RUN.660.201.COR` Child-process supervisor for CLI agents and outside MCP servers (#142) <!-- tests: agt_run_660_201_* in plugins/ai -->
 
 ### HUB — Public Community Spaces / Hubs
