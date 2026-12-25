@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-268, CNTRL-F-269 (#580, #581): shared vault entry parts in `apps/central-shell/ui/components`:
+  text field with a placeholder and an error line, choice list, and switch row. No screen uses them yet.
+
 - CNTRL-F-267: vault entry step order and saved answers in `ui-bridge` (`vault_entry`), no UI yet (#579, PR #628).
 
 - CNTRL-B-009 (#718): tests can no longer reach the real saved vault key or plugin settings, and

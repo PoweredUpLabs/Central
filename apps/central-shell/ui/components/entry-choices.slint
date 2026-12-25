@@ -1,0 +1,166 @@
+// Vault entry choices (#581): pick one option, or turn a switch on and off.
+import { CentralTokens } from "../design-tokens.slint";
+
+// Radio list. Arrow keys move the pick, Space picks the first row when none is picked.
+export component EntryChoices inherits Rectangle {
+    in property <[string]> options;
+    in-out property <int> selected: -1;
+    in property <string> code;
+    in property <length> gap: CentralTokens.spacing-lg;
+    callback picked(int);
+    callback accepted();
+
+    height: rows.preferred-height;
+    forward-focus: keys;
+    accessible-role: radio-group;
+    accessible-label: root.code;
+
+    function pick(index: int) {
+        if index >= 0 && index < root.options.length {
+            root.selected = index;
+            root.picked(index);
+        }
+    }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.DownArrow || event.text == Key.RightArrow {
+                root.pick(min(root.selected + 1, root.options.length - 1));
+                return accept;
+            }
+            if event.text == Key.UpArrow || event.text == Key.LeftArrow {
+                root.pick(max(root.selected - 1, 0));
+                return accept;
+            }
+            if event.text == " " {
+                root.pick(max(root.selected, 0));
+                return accept;
+            }
+            if event.text == Key.Return {
+                root.accepted();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    rows := VerticalLayout {
+        spacing: root.gap;
+        for option[index] in root.options : Rectangle {
+            property <bool> picked: root.selected == index;
+            property <bool> focused: keys.has-focus && (picked || (root.selected < 0 && index == 0));
+            height: 48px;
+            border-radius: CentralTokens.radius-full;
+            background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+            border-width: focused ? 1px : 0px;
+            border-color: CentralTokens.color-border-focus;
+            accessible-role: radio-button;
+            accessible-label: option;
+            accessible-checkable: true;
+            accessible-checked: picked;
+            accessible-action-default => { root.pick(index); }
+
+            Rectangle {
+                x: 16px;
+                width: 20px;
+                height: 20px;
+                border-radius: 10px;
+                border-width: 2px;
+                border-color: picked ? CentralTokens.color-accent-bg-default : CentralTokens.color-text-secondary;
+                if picked : Rectangle {
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 5px;
+                    background: CentralTokens.color-accent-bg-default;
+                }
+            }
+            Text {
+                x: 56px;
+                width: parent.width - 72px;
+                text: option;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-label;
+                vertical-alignment: center;
+                overflow: elide;
+                accessible-role: none;
+            }
+            touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    keys.focus();
+                    root.pick(index);
+                }
+            }
+        }
+    }
+}
+
+// One label with a switch on the right. The whole row toggles; so do Space and Enter.
+export component EntrySwitchRow inherits Rectangle {
+    in property <string> label;
+    in-out property <bool> checked;
+    in property <string> code;
+    callback toggled(bool);
+
+    height: 36px;
+    border-radius: CentralTokens.radius-md;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+    border-width: keys.has-focus ? 1px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    forward-focus: keys;
+    accessible-role: switch;
+    accessible-label: root.label;
+    accessible-description: root.code;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-action-default => { root.toggle(); }
+
+    function toggle() {
+        root.checked = !root.checked;
+        root.toggled(root.checked);
+    }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.toggle();
+                return accept;
+            }
+            reject
+        }
+    }
+    Text {
+        x: CentralTokens.spacing-md;
+        width: parent.width - 80px;
+        text: root.label;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-md;
+        vertical-alignment: center;
+        overflow: elide;
+        accessible-role: none;
+    }
+    Rectangle {
+        x: parent.width - self.width - CentralTokens.spacing-md;
+        width: 33px;
+        height: 20px;
+        border-radius: 10px;
+        background: root.checked ? CentralTokens.color-accent-bg-default : CentralTokens.color-bg-surface-active;
+        border-width: root.checked ? 0px : 1px;
+        border-color: CentralTokens.color-text-secondary;
+        Rectangle {
+            x: root.checked ? parent.width - self.width - 2px : 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 8px;
+            background: CentralTokens.color-bg-rail-inner;
+            animate x { duration: 120ms; }
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            keys.focus();
+            root.toggle();
+        }
+    }
+}

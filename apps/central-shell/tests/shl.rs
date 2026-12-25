@@ -211,6 +211,8 @@ mod shl_top_anytype_layout;
 mod shl_ttl_115_101;
 #[path = "suite/sprint50_onboarding_settings.rs"]
 mod sprint50_onboarding_settings;
+#[path = "suite/vault_entry_parts.rs"]
+mod vault_entry_parts;
 
 use std::process::{Command, ExitCode};
 
@@ -296,6 +298,21 @@ fn main() -> ExitCode {
 
 fn dispatch(module: &str, test: &str) {
     match (module, test) {
+        ("vault_entry_parts", "cntrl_f_268_placeholder_hides_on_the_first_character") => {
+            vault_entry_parts::cntrl_f_268_placeholder_hides_on_the_first_character()
+        }
+        ("vault_entry_parts", "cntrl_f_268_error_line_moves_nothing") => {
+            vault_entry_parts::cntrl_f_268_error_line_moves_nothing()
+        }
+        ("vault_entry_parts", "cntrl_f_269_one_choice_by_mouse") => {
+            vault_entry_parts::cntrl_f_269_one_choice_by_mouse()
+        }
+        ("vault_entry_parts", "cntrl_f_269_choices_by_keyboard") => {
+            vault_entry_parts::cntrl_f_269_choices_by_keyboard()
+        }
+        ("vault_entry_parts", "cntrl_f_269_switch_by_mouse_and_keyboard") => {
+            vault_entry_parts::cntrl_f_269_switch_by_mouse_and_keyboard()
+        }
         ("shl_chn_010_001", "shl_chn_010_001_rail_surface_right_border_and_collapse") => {
             shl_chn_010_001::shl_chn_010_001_rail_surface_right_border_and_collapse()
         }
@@ -1140,4 +1157,15 @@ const TESTS: &[(&str, &str)] = &[
         "shl_rsb_320_205_description_switch_and_note_header",
     ),
     ("shl_rsb_210_202", "shl_rsb_210_202_local_properties"),
+    (
+        "vault_entry_parts",
+        "cntrl_f_268_placeholder_hides_on_the_first_character",
+    ),
+    ("vault_entry_parts", "cntrl_f_268_error_line_moves_nothing"),
+    ("vault_entry_parts", "cntrl_f_269_one_choice_by_mouse"),
+    ("vault_entry_parts", "cntrl_f_269_choices_by_keyboard"),
+    (
+        "vault_entry_parts",
+        "cntrl_f_269_switch_by_mouse_and_keyboard",
+    ),
 ];
