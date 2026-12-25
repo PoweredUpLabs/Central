@@ -17,6 +17,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - CNTRL-F-267: vault entry step order and saved answers in `ui-bridge` (`vault_entry`), no UI yet (#579, PR #628).
 
+- CNTRL-B-009 (#718): tests can no longer reach the real saved vault key or plugin settings, and
+  opening a vault no longer deletes a key from the old `.secrets` file unless the saved key is the
+  same.
+
 - CNTRL-T-050: Dewey 2.3.0. 13 shared components (`SHL.ENT.011.077` to `011.089`) and the New object
   menu (`SHL.ARL.420.001`) get codes. PR #446.
 

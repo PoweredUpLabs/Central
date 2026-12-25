@@ -2,6 +2,9 @@
 //! The owner's own edits start read. Agent writes on the owner's behalf start unread.
 //! The frontier is shared with the owner's devices and kept off other members' views.
 
+#[path = "support/saved_key.rs"]
+mod saved_key;
+
 use db_core::{FrontierAuthor, ObjectType, QueryCapability, VaultManager};
 
 fn member(space: &str) -> QueryCapability {
@@ -78,6 +81,7 @@ fn eng_vlt_260_404_private_read_frontier_stays_off_member_views() {
     vault
         .copy_owner_device_vault(other_dir.path())
         .expect("copy");
+    saved_key::share_saved_key(dir.path(), other_dir.path());
     let other = VaultManager::init_or_load(other_dir.path()).expect("other device");
     let shared = other.unread_frontier(&owner).expect("shared unread");
     assert_eq!(shared.len(), 1);
