@@ -44,6 +44,7 @@ db-sync.workspace = true
 iroh.workspace = true
 toml = "0.8"
 local-api.workspace = true
+vault-keys.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

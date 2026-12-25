@@ -45,8 +45,12 @@ type Listener = Arc<dyn Fn(UiRequest) + Send + Sync>;
 /// An OS secret store plugins' secrets go to instead of the vault.
 pub type OsSecretStore = Arc<dyn SecretStore + Send + Sync>;
 
-/// The OS secret store for this platform (plugin secrets, not the vault key).
+/// The OS secret store for this platform (plugin secrets, not the vault key). `None` outside
+/// the app, so tests never reach the real one.
 pub fn os_secret_store() -> Option<OsSecretStore> {
+    if !vault_keys::real_profile_in_use() {
+        return None;
+    }
     #[cfg(windows)]
     {
         return Some(Arc::new(vault_keys::WindowsCredentialStore::new()));
