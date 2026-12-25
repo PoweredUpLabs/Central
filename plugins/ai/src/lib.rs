@@ -52,8 +52,13 @@ impl Plugin for AiPlugin {
         voice::ui::apply_voice_env_file_if_present();
         voice::ui::spawn_embedded_voice_if_enabled();
         agent::schedule::spawn_schedule_loop();
+        agent::hub::dispatch_loop::start();
         agent::remote_relay::spawn_agent_ask_relay();
         Ok(())
+    }
+
+    fn deactivate(&self, host: &dyn Host) {
+        agent::hub::dispatch_loop::stop(Some(host));
     }
 
     fn topbar(&self) -> Option<&dyn Topbar> {

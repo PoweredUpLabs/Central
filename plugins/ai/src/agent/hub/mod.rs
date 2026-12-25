@@ -3,7 +3,11 @@
 pub mod bridge;
 pub mod delegate;
 pub mod dispatch;
+pub mod dispatch_loop;
+#[cfg(test)]
+mod dispatch_tests;
 pub mod fixture;
+pub mod runner;
 pub mod usage;
 
 pub const PLUGIN_ID: &str = "central-plugin-ai";

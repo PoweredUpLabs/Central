@@ -51,12 +51,15 @@ impl OpenAiCompatAdapter {
         &self,
         request: ProviderRequest,
     ) -> Result<Vec<ProviderEvent>, ProviderError> {
-        let body = json!({
+        let mut body = json!({
             "model": self.model,
             "stream": true,
             "messages": request.messages.iter().map(|m| json!({"role": m.role, "content": m.content})).collect::<Vec<_>>(),
             "tools": request.tools,
         });
+        if reports_usage_on_request(&self.base_url) {
+            body["stream_options"] = json!({ "include_usage": true });
+        }
         let mut req = self
             .client
             .post(&self.chat_url())
@@ -87,6 +90,14 @@ impl OpenAiCompatAdapter {
     pub fn parse_fixture_sse(body: &str) -> Result<Vec<ProviderEvent>, ProviderError> {
         parse_openai_sse_response(body)
     }
+}
+
+/// OpenAI, Azure and DeepSeek leave token counts out of a stream unless asked. The other
+/// presets aren't sent the option, because some OpenAI-compatible APIs refuse unknown fields.
+fn reports_usage_on_request(base_url: &str) -> bool {
+    ["api.openai.com", ".openai.azure.com", "api.deepseek.com"]
+        .iter()
+        .any(|host| base_url.contains(host))
 }
 
 fn parse_openai_sse_response(body: &str) -> Result<Vec<ProviderEvent>, ProviderError> {
