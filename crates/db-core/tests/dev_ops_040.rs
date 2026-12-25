@@ -73,8 +73,8 @@ fn dev_ops_040_101_backup_restore_counts() {
     drop(vault);
 
     let dest = dir.path().join("restored");
-    restore_backup(&backup, &dest).unwrap();
     saved_key::share_saved_key(&dir.path().join("src"), &dest);
+    restore_backup(&backup, &dest).unwrap();
     let vault = VaultManager::init_or_load(&dest).unwrap();
     let restored = vault
         .query_objects(

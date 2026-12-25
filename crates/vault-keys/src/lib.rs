@@ -30,7 +30,5 @@ pub use keystore::{
     SecretServiceStore, SecretStore, ACCOUNT_PHRASE_SECRET_NAME,
 };
 pub use phrase::Phrase;
-pub use profile::{
-    isolated_profile_dir, real_profile_in_use, use_real_profile, TEST_ENTRY_PREFIX,
-};
+pub use profile::{isolated_profile_dir, real_profile_in_use, use_real_profile, TEST_ENTRY_PREFIX};
 pub use seal::{open, seal, KeyError};
