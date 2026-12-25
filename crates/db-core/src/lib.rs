@@ -28,6 +28,7 @@ pub mod schema;
 pub mod schema_objects;
 pub mod schema_tier;
 pub mod search;
+pub mod space_setup;
 pub mod sprint20;
 pub mod sprint22;
 pub mod sprint24;
@@ -83,6 +84,7 @@ pub use schema::{
     builtin_schemas, SchemaRegistry, SchemaValidationError,
 };
 pub use search::{SearchHit as FtsSearchHit, SearchOpts};
+pub use space_setup::ChannelType;
 pub use sprint20::CENTRAL_SPACE_FOLDER_FORMAT;
 pub use sprint22::ViewCreateDefaults;
 pub use sprint24::{
