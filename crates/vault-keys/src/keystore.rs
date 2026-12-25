@@ -19,7 +19,15 @@ use secret_service::{EncryptionType, SecretService};
 /// Secret-store name for the recovery phrase (reveal-only path).
 pub const ACCOUNT_PHRASE_SECRET_NAME: &str = "central.account.phrase";
 
-const APP_ATTR: &str = "central";
+/// Name Central saves its secrets under in every OS store (`keyring` service, Secret
+/// Service `app` attribute).
+pub const OS_STORE_SERVICE: &str = "central";
+
+/// Label of a secret in the Linux keyring, as Passwords and Keys lists it.
+pub fn secret_service_label(name: &str) -> String {
+    format!("{OS_STORE_SERVICE}:{name}")
+}
+
 const FILE_STORE_AAD: &[u8] = b"central/sealed-file-store/v1";
 /// Passphrase for the legacy sibling `{vault_dir}.secrets` store (pre CNTRL-F-080).
 pub const LEGACY_SIBLING_SECRETS_PASSPHRASE: &str = "central-local-v1";
@@ -153,7 +161,7 @@ impl SecretStore for SecretServiceStore {
                 .await
                 .map_err(|e| KeyError::Store(e.to_string()))?;
             let mut attrs = HashMap::new();
-            attrs.insert("app", APP_ATTR);
+            attrs.insert("app", OS_STORE_SERVICE);
             attrs.insert("name", name.as_str());
             if let Ok(items) = collection.search_items(attrs.clone()).await {
                 for item in items {
@@ -162,7 +170,7 @@ impl SecretStore for SecretServiceStore {
             }
             collection
                 .create_item(
-                    &format!("central:{name}"),
+                    &secret_service_label(&name),
                     attrs,
                     &secret,
                     true,
@@ -185,7 +193,7 @@ impl SecretStore for SecretServiceStore {
                 .await
                 .map_err(|e| KeyError::Store(e.to_string()))?;
             let mut attrs = HashMap::new();
-            attrs.insert("app", APP_ATTR);
+            attrs.insert("app", OS_STORE_SERVICE);
             attrs.insert("name", name.as_str());
             let items = collection
                 .search_items(attrs)
@@ -213,7 +221,7 @@ impl SecretStore for SecretServiceStore {
                 .await
                 .map_err(|e| KeyError::Store(e.to_string()))?;
             let mut attrs = HashMap::new();
-            attrs.insert("app", APP_ATTR);
+            attrs.insert("app", OS_STORE_SERVICE);
             attrs.insert("name", name.as_str());
             let items = collection
                 .search_items(attrs)

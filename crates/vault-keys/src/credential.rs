@@ -1,16 +1,16 @@
 //! OS credential manager for the vault key, separate from vault data (`ENG.SYN.240.205.COR`).
 //!
 //! The 12-word vault key lives in the platform credential store (Windows Credential
-//! Manager or Linux Secret Service). Device keys, PIN verifiers, and other host-local
+//! Manager, macOS Keychain or Linux Secret Service). Device keys, PIN verifiers, and other host-local
 //! secrets stay in a passphrase-sealed file under the host state directory, never under
 //! the vault data folder.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::keystore::{
-    SealedFileStore, SecretServiceStore, SecretStore, ACCOUNT_PHRASE_SECRET_NAME,
-};
+use zeroize::Zeroize;
+
+use crate::keystore::{SealedFileStore, SecretStore, ACCOUNT_PHRASE_SECRET_NAME, OS_STORE_SERVICE};
 use crate::seal::KeyError;
 
 const DEVICE_SECRETS_FILE: &str = "device.secrets";
@@ -72,6 +72,57 @@ fn vault_key_backend(host_state_dir: &Path) -> Result<Box<dyn SecretStore>, KeyE
     )?))
 }
 
+/// Where this device's vault key is saved.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VaultKeyLocation {
+    /// In the operating system's key store, under the vault key's entry.
+    OsStore,
+    /// In Central's own sealed file: the OS store was off or unavailable.
+    SealedFile,
+    /// Not saved on this device: saving was turned off, or the saved key was removed.
+    NotSaved,
+    /// The OS store could not be read (for example, it is locked) and the sealed file
+    /// has no key, so the key may still be in the OS store.
+    OsStoreUnavailable,
+}
+
+/// Find where the vault key is saved, without returning it or creating any file.
+pub fn vault_key_location(host_state_dir: &Path) -> Result<VaultKeyLocation, KeyError> {
+    let os = if prefer_host_file_vault_key() {
+        None
+    } else {
+        os_vault_key_store().ok()
+    };
+    locate_vault_key(os.as_deref(), host_state_dir)
+}
+
+/// Same as [`vault_key_location`], with a custom OS store (`None` when it is turned off).
+pub fn locate_vault_key(
+    os: Option<&dyn SecretStore>,
+    host_state_dir: &Path,
+) -> Result<VaultKeyLocation, KeyError> {
+    let os_has_key = os.map(has_vault_key);
+    if matches!(os_has_key, Some(Ok(true))) {
+        return Ok(VaultKeyLocation::OsStore);
+    }
+    let file = host_vault_key_secrets_path(host_state_dir);
+    // Opening a missing file would create it.
+    if file.is_file() && has_vault_key(&SealedFileStore::open(file, HOST_VAULT_KEY_PASSPHRASE)?)? {
+        return Ok(VaultKeyLocation::SealedFile);
+    }
+    Ok(match os_has_key {
+        Some(Err(_)) => VaultKeyLocation::OsStoreUnavailable,
+        _ => VaultKeyLocation::NotSaved,
+    })
+}
+
+fn has_vault_key(store: &dyn SecretStore) -> Result<bool, KeyError> {
+    let mut secret = store.get(ACCOUNT_PHRASE_SECRET_NAME)?;
+    let found = secret.is_some();
+    secret.zeroize();
+    Ok(found)
+}
+
 /// Legacy sealed store adjacent to vault data (`{vault_dir}.secrets`). Phrase bytes must
 /// not remain here after migration.
 pub fn legacy_sibling_secrets_path(vault_data_dir: &Path) -> PathBuf {
@@ -80,20 +131,20 @@ pub fn legacy_sibling_secrets_path(vault_data_dir: &Path) -> PathBuf {
     PathBuf::from(p)
 }
 
-/// The OS-backed store used for the vault recovery phrase on Windows and Linux.
+/// The OS-backed store used for the vault recovery phrase on Windows, macOS and Linux.
 pub fn os_vault_key_store() -> Result<Box<dyn SecretStore>, KeyError> {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     {
-        Ok(Box::new(WindowsCredentialStore::new()))
+        Ok(Box::new(KeyringStore::new()))
     }
-    #[cfg(all(target_os = "linux", not(windows)))]
+    #[cfg(target_os = "linux")]
     {
-        Ok(Box::new(SecretServiceStore::new()))
+        Ok(Box::new(crate::keystore::SecretServiceStore::new()))
     }
-    #[cfg(not(any(windows, target_os = "linux")))]
+    #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
     {
         Err(KeyError::Store(
-            "OS credential store is only available on Windows and Linux".into(),
+            "OS credential store is only available on Windows, macOS and Linux".into(),
         ))
     }
 }
@@ -212,30 +263,45 @@ impl SecretStore for PartitionedSecretStore {
     }
 }
 
-/// Windows Credential Manager (`keyring` crate).
-#[cfg(windows)]
-pub struct WindowsCredentialStore;
+/// Name of a secret's entry in Windows Credential Manager, as `keyring` builds it.
+pub fn windows_credential_target(name: &str) -> String {
+    format!("{name}.{OS_STORE_SERVICE}")
+}
 
+/// Windows PowerShell 5.1 script that prints the secret saved under `target` (see
+/// [`windows_credential_target`]) for the signed-in Windows user. Local only.
+pub fn windows_recovery_script(target: &str) -> String {
+    include_str!("read-vault-key.ps1").replace("{{TARGET}}", &target.replace('\'', "''"))
+}
+
+/// Windows Credential Manager or macOS Keychain (`keyring` crate).
+#[cfg(any(windows, target_os = "macos"))]
+pub struct KeyringStore;
+
+/// The name this store had when it covered Windows only.
 #[cfg(windows)]
-impl WindowsCredentialStore {
+pub type WindowsCredentialStore = KeyringStore;
+
+#[cfg(any(windows, target_os = "macos"))]
+impl KeyringStore {
     pub fn new() -> Self {
         Self
     }
 
     fn entry(name: &str) -> Result<keyring::Entry, KeyError> {
-        keyring::Entry::new("central", name).map_err(|e| KeyError::Store(e.to_string()))
+        keyring::Entry::new(OS_STORE_SERVICE, name).map_err(|e| KeyError::Store(e.to_string()))
     }
 }
 
-#[cfg(windows)]
-impl Default for WindowsCredentialStore {
+#[cfg(any(windows, target_os = "macos"))]
+impl Default for KeyringStore {
     fn default() -> Self {
         Self::new()
     }
 }
 
-#[cfg(windows)]
-impl SecretStore for WindowsCredentialStore {
+#[cfg(any(windows, target_os = "macos"))]
+impl SecretStore for KeyringStore {
     fn put(&self, name: &str, secret: &[u8]) -> Result<(), KeyError> {
         let text = String::from_utf8(secret.to_vec()).map_err(|_| KeyError::Crypto)?;
         Self::entry(name)?
@@ -259,9 +325,125 @@ impl SecretStore for WindowsCredentialStore {
     }
 }
 
-#[cfg(windows)]
-impl std::fmt::Debug for WindowsCredentialStore {
+#[cfg(any(windows, target_os = "macos"))]
+impl std::fmt::Debug for KeyringStore {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("<redacted>")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{store_account_phrase, MemoryStore, Phrase};
+
+    struct UnavailableStore;
+
+    impl SecretStore for UnavailableStore {
+        fn put(&self, _: &str, _: &[u8]) -> Result<(), KeyError> {
+            Err(KeyError::Store("unavailable".into()))
+        }
+
+        fn get(&self, _: &str) -> Result<Option<Vec<u8>>, KeyError> {
+            Err(KeyError::Store("unavailable".into()))
+        }
+
+        fn delete(&self, _: &str) -> Result<(), KeyError> {
+            Err(KeyError::Store("unavailable".into()))
+        }
+    }
+
+    #[test]
+    fn cntrl_f_240_finds_where_the_vault_key_is_saved() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = dir.path().join("state");
+        let os = MemoryStore::new();
+        let locate = |os: Option<&dyn SecretStore>| locate_vault_key(os, &state).unwrap();
+
+        assert_eq!(locate(Some(&os)), VaultKeyLocation::NotSaved);
+        assert_eq!(locate(None), VaultKeyLocation::NotSaved);
+        assert_eq!(
+            locate(Some(&UnavailableStore)),
+            VaultKeyLocation::OsStoreUnavailable
+        );
+        assert!(!state.exists(), "looking must not create files");
+
+        let file = SealedFileStore::open(
+            host_vault_key_secrets_path(&state),
+            HOST_VAULT_KEY_PASSPHRASE,
+        )
+        .unwrap();
+        assert_eq!(locate(Some(&os)), VaultKeyLocation::NotSaved);
+        store_account_phrase(&file, &Phrase::generate()).unwrap();
+        assert_eq!(locate(None), VaultKeyLocation::SealedFile);
+        assert_eq!(locate(Some(&os)), VaultKeyLocation::SealedFile);
+        assert_eq!(
+            locate(Some(&UnavailableStore)),
+            VaultKeyLocation::SealedFile
+        );
+
+        store_account_phrase(&os, &Phrase::generate()).unwrap();
+        assert_eq!(locate(Some(&os)), VaultKeyLocation::OsStore);
+    }
+
+    #[test]
+    fn cntrl_f_240_opening_never_saves_a_key() {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = dir.path().join("vault");
+        let state = dir.path().join("state");
+        let device = crate::keystore::LEGACY_DEVICE_SECRET_NAME;
+        let key_file = host_vault_key_secrets_path(&state);
+        let key_store = || SealedFileStore::open(&key_file, HOST_VAULT_KEY_PASSPHRASE).unwrap();
+        // An old vault whose sibling file has device secrets but no vault key.
+        SealedFileStore::open(
+            legacy_sibling_secrets_path(&vault),
+            crate::keystore::LEGACY_SIBLING_SECRETS_PASSPHRASE,
+        )
+        .unwrap()
+        .put(device, b"device")
+        .unwrap();
+
+        for _ in 0..2 {
+            let store =
+                PartitionedSecretStore::open_with_vault_key(&vault, &state, Box::new(key_store()))
+                    .unwrap();
+            assert_eq!(store.get(ACCOUNT_PHRASE_SECRET_NAME).unwrap(), None);
+            assert_eq!(store.get(device).unwrap().as_deref(), Some(&b"device"[..]));
+            assert!(crate::reveal_account_phrase(&store).is_err());
+            store.delete(ACCOUNT_PHRASE_SECRET_NAME).unwrap();
+        }
+        assert_eq!(key_store().get(ACCOUNT_PHRASE_SECRET_NAME).unwrap(), None);
+        assert_eq!(
+            locate_vault_key(Some(&MemoryStore::new()), &state).unwrap(),
+            VaultKeyLocation::NotSaved
+        );
+    }
+
+    /// Builds the entry without reading or writing Credential Manager.
+    #[cfg(windows)]
+    #[test]
+    fn cntrl_f_240_windows_target_matches_keyring() {
+        let entry = KeyringStore::entry(ACCOUNT_PHRASE_SECRET_NAME).unwrap();
+        let cred = entry
+            .get_credential()
+            .downcast_ref::<keyring::windows::WinCredential>()
+            .unwrap();
+        assert_eq!(
+            cred.target_name,
+            windows_credential_target(ACCOUNT_PHRASE_SECRET_NAME)
+        );
+    }
+
+    /// Builds the entry without reading or writing the Keychain.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn cntrl_f_240_macos_entry_matches_keyring() {
+        let entry = KeyringStore::entry(ACCOUNT_PHRASE_SECRET_NAME).unwrap();
+        let cred = entry
+            .get_credential()
+            .downcast_ref::<keyring::macos::MacCredential>()
+            .unwrap();
+        assert_eq!(cred.service, OS_STORE_SERVICE);
+        assert_eq!(cred.account, ACCOUNT_PHRASE_SECRET_NAME);
     }
 }
