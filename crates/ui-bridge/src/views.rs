@@ -396,6 +396,8 @@ impl ViewsSession {
             ViewLayout::Kanban => "kanban",
             ViewLayout::Calendar => "calendar",
             ViewLayout::Graph => "graph",
+            ViewLayout::Schedule => "schedule",
+            ViewLayout::Timeline => "timeline",
         }
     }
 

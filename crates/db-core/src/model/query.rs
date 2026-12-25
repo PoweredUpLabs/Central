@@ -2,16 +2,17 @@
 
 use automerge::transaction::Transactable;
 use automerge::{AutoCommit, ObjType, ReadDoc, ScalarValue, Value};
-use chrono::Datelike;
+use chrono::{Datelike, TimeZone};
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::model::date_span::{self, DateSpan};
 use crate::model::dates::{self, DateObject, DATE_KEY_PROP, SYSTEM_DATE_TYPE};
 use crate::model::file_object::{self, FILE_CID_KEY, FILE_MIME_KEY, FILE_NAME_KEY, FILE_SIZE_KEY};
 use crate::model::links;
 use crate::model::view::{
     filter_group_to_tree, filter_tree_to_group, predicates_to_tree, tree_to_predicates, Condition,
     FilterTree, FilterValue, RelativeDate, SortRule, Summary, ViewColumn, ViewContext, ViewDef,
-    ViewGroup, ViewLayout, ViewResult,
+    ViewGroup, ViewLayout, ViewResult, ViewWindow,
 };
 use crate::sprint22::FilterGroup;
 use crate::sprint32::CalendarDay;
@@ -119,6 +120,8 @@ impl VaultManager {
     }
 
     /// Evaluate one saved view: source, filters, sorts, manual order, groups, summaries, paging.
+    ///
+    /// Calendar days are the device's local days.
     pub fn query_view(
         &self,
         owner_id: &str,
@@ -128,28 +131,156 @@ impl VaultManager {
         limit: usize,
         capability: Option<&QueryCapability>,
     ) -> Result<ViewResult, VaultError> {
+        self.query_view_in_zone(
+            owner_id,
+            view_id,
+            ctx,
+            offset,
+            limit,
+            &chrono::Local,
+            capability,
+        )
+    }
+
+    /// [`Self::query_view`] with Calendar days worked out in `tz`.
+    pub fn query_view_in_zone<Tz: TimeZone>(
+        &self,
+        owner_id: &str,
+        view_id: &str,
+        ctx: &ViewContext,
+        offset: usize,
+        limit: usize,
+        tz: &Tz,
+        capability: Option<&QueryCapability>,
+    ) -> Result<ViewResult, VaultError> {
+        let (owner, view) = self.owner_and_view(owner_id, view_id)?;
+        let (docs, total) =
+            self.rows_for_view(&owner, &view, ctx, Some((offset, limit)), capability)?;
+
+        let summaries = compute_summaries(&docs, &view.columns);
+        let groups = if matches!(view.layout, ViewLayout::Calendar) {
+            let dates = self.view_dates(&owner.space_id, &view)?;
+            build_calendar_groups(&docs, &dates, tz)
+        } else {
+            build_groups(&docs, &view)
+        };
+
+        Ok(ViewResult {
+            rows: docs,
+            total,
+            groups,
+            summaries,
+        })
+    }
+
+    /// The view's rows whose start to end overlaps `[from_ms, to_ms)`, plus its rows with no start.
+    ///
+    /// Filters and sorts are the view's own. Schedule always orders by time; the other layouts
+    /// order by start only when the view has no sorts or manual order. Days begin at midnight in
+    /// `tz`. `limit` applies to `rows` and to `undated` separately.
+    pub fn query_view_window<Tz: TimeZone>(
+        &self,
+        owner_id: &str,
+        view_id: &str,
+        ctx: &ViewContext,
+        from_ms: i64,
+        to_ms: i64,
+        limit: usize,
+        tz: &Tz,
+        capability: Option<&QueryCapability>,
+    ) -> Result<ViewWindow, VaultError> {
+        if from_ms >= to_ms {
+            return Err(VaultError::InvalidInput(
+                "view window must end after it starts".into(),
+            ));
+        }
+        let (owner, view) = self.owner_and_view(owner_id, view_id)?;
+        let (docs, _) = self.rows_for_view(&owner, &view, ctx, None, capability)?;
+        let dates = self.view_dates(&owner.space_id, &view)?;
+
+        let mut dated = Vec::new();
+        let mut undated = Vec::new();
+        for doc in docs {
+            match dates.span_of(&doc, tz) {
+                Some(span) if span.overlaps(from_ms, to_ms) => dated.push((span, doc)),
+                Some(_) => {}
+                None => undated.push(doc),
+            }
+        }
+        let by_time = matches!(view.layout, ViewLayout::Schedule)
+            || (view.sorts.is_empty() && view.manual_order.is_empty());
+        if by_time {
+            dated.sort_by(|(a, a_doc), (b, b_doc)| {
+                (a.start_ms, a.end_ms, a_doc.title(), &a_doc.id).cmp(&(
+                    b.start_ms,
+                    b.end_ms,
+                    b_doc.title(),
+                    &b_doc.id,
+                ))
+            });
+        }
+        let truncated = dated.len() > limit || undated.len() > limit;
+        dated.truncate(limit);
+        undated.truncate(limit);
+        Ok(ViewWindow {
+            rows: dated.into_iter().map(|(_, doc)| doc).collect(),
+            undated,
+            truncated,
+        })
+    }
+
+    fn owner_and_view(
+        &self,
+        owner_id: &str,
+        view_id: &str,
+    ) -> Result<(ObjectDoc, ViewDef), VaultError> {
         let owner = self
             .get_object(owner_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(owner_id.to_string()))?;
-        let views = read_views_from_doc(&owner);
-        let view = views
+        let view = read_views_from_doc(&owner)
             .into_iter()
             .find(|v| v.id == view_id)
             .ok_or_else(|| VaultError::ObjectNotFound(view_id.to_string()))?;
+        Ok((owner, view))
+    }
 
+    /// Start and End bindings of a date layout, with what the library says about their values.
+    fn view_dates(&self, space_id: &str, view: &ViewDef) -> Result<ViewDates, VaultError> {
+        let binding = |key: &str| -> Result<DateBinding, VaultError> {
+            let library_key = match key {
+                "due" | "due_at" => crate::DUE_DATE_KEY,
+                other => other,
+            };
+            Ok(DateBinding {
+                key: key.to_string(),
+                includes_time: self
+                    .library_property(space_id, library_key)?
+                    .map(|record| record.date_includes_time),
+            })
+        };
+        Ok(ViewDates {
+            layout: view.layout,
+            start: binding(view.date_property.as_deref().unwrap_or(crate::DUE_DATE_KEY))?,
+            end: view.end_property.as_deref().map(binding).transpose()?,
+        })
+    }
+
+    /// The view's filtered and ordered rows, one page or all of them, with the full count.
+    fn rows_for_view(
+        &self,
+        owner: &ObjectDoc,
+        view: &ViewDef,
+        ctx: &ViewContext,
+        page: Option<(usize, usize)>,
+        capability: Option<&QueryCapability>,
+    ) -> Result<(Vec<ObjectDoc>, usize), VaultError> {
         let include_archived = filter_asks_for_archived(&view.filter);
-        let sql_ready = crate::model::view::filter_tree_is_sql_ready(&view.filter);
         let mut docs;
-        let total;
         if matches!(owner.object_type, ObjectType::Query) {
-            let types = self.source_types_for_owner(&owner)?;
+            let sql_ready = crate::model::view::filter_tree_is_sql_ready(&view.filter);
+            let types = self.source_types_for_owner(owner)?;
             if types.is_empty() {
-                return Ok(ViewResult {
-                    rows: Vec::new(),
-                    total: 0,
-                    groups: Vec::new(),
-                    summaries: compute_summaries(&[], &view.columns),
-                });
+                return Ok((Vec::new(), 0));
             }
             let filters = if sql_ready {
                 crate::model::view::tree_to_predicates(&view.filter)
@@ -165,55 +296,29 @@ impl VaultManager {
                 .with_types(types)
                 .with_filters(filters)
                 .with_sort(sort);
-            if sql_ready {
+            if let (true, Some((offset, limit))) = (sql_ready, page) {
                 query = query.with_page(offset, limit);
             }
-            let page = self.query_page(&query, capability)?;
-            docs = page.rows;
+            let result = self.query_page(&query, capability)?;
+            docs = result.rows;
             if sql_ready {
                 apply_manual_order(&mut docs, &view.manual_order);
-                total = page.total;
-            } else {
-                if !include_archived {
-                    docs.retain(|doc| !is_archived(doc));
-                }
-                docs.retain(|doc| eval_filter_tree(doc, &view.filter, ctx));
-                sort_docs(&mut docs, &view.sorts);
-                apply_manual_order(&mut docs, &view.manual_order);
-                total = docs.len();
-                let end = offset.saturating_add(limit).min(docs.len());
-                docs = if offset >= docs.len() {
-                    Vec::new()
-                } else {
-                    docs[offset..end].to_vec()
-                };
+                return Ok((docs, result.total));
             }
         } else {
-            docs = self.resolve_view_source(&owner, capability)?;
-            if !include_archived {
-                docs.retain(|doc| !is_archived(doc));
-            }
-            docs.retain(|doc| eval_filter_tree(doc, &view.filter, ctx));
-            sort_docs(&mut docs, &view.sorts);
-            apply_manual_order(&mut docs, &view.manual_order);
-            total = docs.len();
-            let end = offset.saturating_add(limit).min(docs.len());
-            docs = if offset >= docs.len() {
-                Vec::new()
-            } else {
-                docs[offset..end].to_vec()
-            };
+            docs = self.resolve_view_source(owner, capability)?;
         }
-
-        let summaries = compute_summaries(&docs, &view.columns);
-        let groups = build_groups(&docs, &view);
-
-        Ok(ViewResult {
-            rows: docs,
-            total,
-            groups,
-            summaries,
-        })
+        if !include_archived {
+            docs.retain(|doc| !is_archived(doc));
+        }
+        docs.retain(|doc| eval_filter_tree(doc, &view.filter, ctx));
+        sort_docs(&mut docs, &view.sorts);
+        apply_manual_order(&mut docs, &view.manual_order);
+        let total = docs.len();
+        if let Some((offset, limit)) = page {
+            docs = docs.into_iter().skip(offset).take(limit).collect();
+        }
+        Ok((docs, total))
     }
 
     pub fn links_of(&self, object_id: &str) -> Result<Vec<String>, VaultError> {
@@ -983,6 +1088,52 @@ fn apply_manual_order(docs: &mut Vec<ObjectDoc>, manual_order: &[String]) {
     *docs = ordered;
 }
 
+struct DateBinding {
+    key: String,
+    /// `None` when the library has no such property.
+    includes_time: Option<bool>,
+}
+
+struct ViewDates {
+    layout: ViewLayout,
+    start: DateBinding,
+    end: Option<DateBinding>,
+}
+
+impl ViewDates {
+    fn span_of<Tz: TimeZone>(&self, doc: &ObjectDoc, tz: &Tz) -> Option<DateSpan> {
+        let read = |binding: &DateBinding| {
+            prop(doc, &binding.key)
+                .and_then(|value| date_span::date_mark(value, binding.includes_time))
+        };
+        let start = read(&self.start)?;
+        let end = self.end.as_ref().and_then(read);
+        date_span::date_span(start, end, self.layout, tz)
+    }
+}
+
+/// One group per local day. A row with an End is in the group of every day it covers.
+fn build_calendar_groups<Tz: TimeZone>(
+    docs: &[ObjectDoc],
+    dates: &ViewDates,
+    tz: &Tz,
+) -> Vec<ViewGroup> {
+    let mut map: BTreeMap<String, Vec<ObjectDoc>> = BTreeMap::new();
+    for doc in docs {
+        let Some(span) = dates.span_of(doc, tz) else {
+            continue;
+        };
+        for day in span.days(tz) {
+            map.entry(day.format("%Y-%m-%d").to_string())
+                .or_default()
+                .push(doc.clone());
+        }
+    }
+    map.into_iter()
+        .map(|(key, rows)| ViewGroup { key, rows })
+        .collect()
+}
+
 fn build_groups(docs: &[ObjectDoc], view: &ViewDef) -> Vec<ViewGroup> {
     match view.layout {
         ViewLayout::Kanban => {
@@ -1008,19 +1159,6 @@ fn build_groups(docs: &[ObjectDoc], view: &ViewDef) -> Vec<ViewGroup> {
                     continue;
                 }
                 map.entry(key).or_default().push(doc.clone());
-            }
-            map.into_iter()
-                .map(|(key, rows)| ViewGroup { key, rows })
-                .collect()
-        }
-        ViewLayout::Calendar => {
-            let prop_key = view.date_property.as_deref().unwrap_or("due_date");
-            let mut map: BTreeMap<String, Vec<ObjectDoc>> = BTreeMap::new();
-            for doc in docs {
-                if let Some(day) = prop(doc, prop_key).and_then(property_date) {
-                    let key = day.format("%Y-%m-%d").to_string();
-                    map.entry(key).or_default().push(doc.clone());
-                }
             }
             map.into_iter()
                 .map(|(key, rows)| ViewGroup { key, rows })

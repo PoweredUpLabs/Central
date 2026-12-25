@@ -17,10 +17,36 @@ pub enum ViewLayout {
     Kanban,
     Calendar,
     Graph,
+    /// One day with hour ticks, blocks from start to end.
+    Schedule,
+    /// Horizontal bars from start to end across days.
+    Timeline,
+}
+
+/// How much a Calendar view shows at once.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CalendarSpan {
+    #[default]
+    Month,
+    Week,
+}
+
+/// The size of one step on a Timeline view's date header.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TimelineScale {
+    Day,
+    #[default]
+    Week,
+    Month,
+    Quarter,
 }
 
 impl ViewLayout {
     /// Maps pre-sprint-39 `layout_mode` slugs and legacy query tabs onto the live layout model.
+    ///
+    /// The legacy "timeline" is the old hour strip, not [`ViewLayout::Timeline`], so it stays List.
     pub fn from_legacy_slug(slug: &str) -> Self {
         match slug.trim().to_ascii_lowercase().as_str() {
             "kanban" => Self::Kanban,
@@ -209,7 +235,15 @@ pub struct ViewDef {
     pub sorts: Vec<SortRule>,
     pub columns: Vec<ViewColumn>,
     pub group_by: Option<String>,
+    /// Start date for the Calendar, Schedule and Timeline layouts.
     pub date_property: Option<String>,
+    /// End date for the same layouts. Unset means each row gets the layout's default length.
+    #[serde(default)]
+    pub end_property: Option<String>,
+    #[serde(default)]
+    pub calendar_span: CalendarSpan,
+    #[serde(default)]
+    pub timeline_scale: TimelineScale,
     pub cover_property: Option<String>,
     pub card_size: CardSize,
     pub default_type_id: Option<String>,
@@ -229,6 +263,9 @@ impl ViewDef {
             columns: Vec::new(),
             group_by: None,
             date_property: None,
+            end_property: None,
+            calendar_span: CalendarSpan::default(),
+            timeline_scale: TimelineScale::default(),
             cover_property: None,
             card_size: CardSize::default(),
             default_type_id: None,
@@ -251,6 +288,17 @@ pub struct ViewResult {
     pub total: usize,
     pub groups: Vec<ViewGroup>,
     pub summaries: Vec<(String, String)>,
+}
+
+/// Rows of a date layout for one stretch of time.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ViewWindow {
+    /// Rows whose start to end overlaps the window.
+    pub rows: Vec<ObjectDoc>,
+    /// Rows the view lets through that have no usable start.
+    pub undated: Vec<ObjectDoc>,
+    /// True when the limit cut `rows` or `undated` short.
+    pub truncated: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
