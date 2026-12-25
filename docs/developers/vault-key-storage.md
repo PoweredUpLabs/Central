@@ -35,6 +35,23 @@ When the OS credential daemon is unavailable (typical in CI), Central seals the 
 in `vault-key.secrets` under the same host state directory. That file is still outside vault
 data; desktop installs with a running keyring use the OS store instead.
 
+## Tests never use the real key
+
+The OS store is off until a Central program calls `vault_keys::use_real_profile()` as the
+first line of its `main`. Tests never run that `main`, so they get `vault-key.secrets` in
+their own temporary folder, an empty plugin settings folder and no OS store for plugin
+secrets. No environment variable is needed. Don't call `use_real_profile()` anywhere else;
+`crates/vault-keys/tests/cntrl_b_009.rs` fails if you do.
+
+A hands-on test of the OS store must be `#[ignore]` and use an entry name that starts with
+`central-test-`.
+
+## Old `{vault}.secrets` files
+
+The key moves from the old file to the OS store when the store has none. It is deleted from
+the old file only when the saved key is the same. If the store holds a different key, the old
+file keeps its own.
+
 ## Related code
 
 - `VaultManager::init_or_load` — `crates/db-core/src/vault.rs`

@@ -19,7 +19,17 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - CNTRL-F-271: a Space remembers its channel type (just me, team, friends and family, community) in `db-core` (`space_setup`), no UI yet (#583, branch `claude/cntrl-f-271-channel-type`).
 
+- CNTRL-B-010: vault entry switches start as the Figma frames show them, so saving the key starts on.
+
+- CNTRL-F-268, CNTRL-F-269 (#580, #581): shared vault entry parts in `apps/central-shell/ui/components`:
+  text field with a placeholder and an error line, choice list, and switch row. No screen uses them yet.
+
+
 - CNTRL-F-267: vault entry step order and saved answers in `ui-bridge` (`vault_entry`), no UI yet (#579, PR #628).
+
+- CNTRL-B-009 (#718): tests can no longer reach the real saved vault key or plugin settings, and
+  opening a vault no longer deletes a key from the old `.secrets` file unless the saved key is the
+  same.
 
 - CNTRL-T-050: Dewey 2.3.0. 13 shared components (`SHL.ENT.011.077` to `011.089`) and the New object
   menu (`SHL.ARL.420.001`) get codes. PR #446.
