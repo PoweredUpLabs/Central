@@ -4,6 +4,27 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 2.3.0 — 2026-12-25
+
+Codes for shared components that had none. Approved by Powerline, 2026-12-25 (dewey.md §8.7).
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | `SHL.ENT.011.077.DSK` | avatar | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ENT.011.078.DSK` | tag-pill | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ENT.011.079.DSK` | icon-tile | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ENT.011.080.DSK` | empty-note | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ENT.011.081.DSK` | key-cap | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ENT.011.082.DSK` | pin-cells | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ENT.011.083.DSK` | color-swatch | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ENT.011.084.DSK` | settings-row | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ENT.011.085.DSK` | settings-card | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ENT.011.086.DSK` | section-title | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ENT.011.087.DSK` | menu-surface | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ENT.011.088.DSK` | inline-note | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ENT.011.089.DSK` | text-link | CNTRL-T-050, 2026-12-25 |
+| Added | `SHL.ARL.420.001.DSK` | New object menu | CNTRL-T-050, 2026-12-25 |
+
 ## 2.2.1 — 2026-12-25
 
 Inspector renamed Context Rail, and three 2.2.0 codes renumbered off slots that were already reserved. Approved by Powerline, 2026-12-25.

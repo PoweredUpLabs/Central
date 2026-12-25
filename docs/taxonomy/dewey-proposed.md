@@ -1,12 +1,12 @@
 # Dewey proposed codes inbox
 
-**Version: 2.2.1** (paired with `dewey.md` **2.2.1**).
+**Version: 2.3.0** (paired with `dewey.md` **2.3.0**).
 
 > **Promoted 2026-12-13.** The scaffold below was promoted into `dewey.md` 2.0.0 (§9: rule, X-ID grammar, full legend, crosswalk) on Powerline's instruction. This file stays as the decision record and the scratchpad for the next proposals.
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.2.1** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.3.0** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated here first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in this file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -203,6 +203,9 @@ Community hub and contributions that feed the Unified Library.
 | `HUB.TOL` | Community Tools | Community tool upload and publish. | Proposed |
 
 ## Changelog
+
+### 2.3.0 (2026-12-25)
+**MINOR.** 14 proposed codes approved and promoted: `SHL.ENT.011.077` to `011.089` and `SHL.ARL.420.001`. See `dewey.md` 2.3.0.
 
 ### 2.2.1 (2026-12-25)
 **PATCH.** Inspector renamed Context Rail: `SHL.INS` → `SHL.CXR`. Pairs this file with `dewey.md` again (2.1.0 to 2.2.1). See `dewey.md` 2.2.1.
@@ -1013,27 +1016,27 @@ No codes move, no crate moves, and no existing row in `dewey-proposed.md` is edi
 
 ## Uncoded shared components (CNTRL-T-050)
 
-> **Status: proposed 2026-12-25, waiting on Powerline's OK.** Shared Slint components on `staging` that
+> **Status: approved by Powerline 2026-12-25 and promoted to `dewey.md` 2.3.0 (§8.7).** Shared Slint components on `staging` that
 > have no Dewey code and no match in `dewey.md` §8.5 or §8.6. The names behind `SHL.ENT.011.001–027`
 > are only in Figma, so buttons, text and password fields, switches and checkboxes are assumed to be
 > covered there and are not listed.
 
 | Code | Component | Slint today | Note |
 |---|---|---|---|
-| `SHL.ENT.011.077.DSK` **(proposed)** | avatar | `Avatar` (`primitives.slint`) | Check against `011.001–027` first |
-| `SHL.ENT.011.078.DSK` **(proposed)** | tag-pill | `TagPill` (`primitives.slint`) | Check against `011.001–027` first |
-| `SHL.ENT.011.079.DSK` **(proposed)** | icon-tile | `RowIcon` (`sidebar/rows.slint`), `KindIcon` (`settings-privacy.slint`) |  |
-| `SHL.ENT.011.080.DSK` **(proposed)** | empty-note | `EmptyNote` (`sidebar/rows.slint`, `inspector.slint`), `Placeholder` (`space-settings.slint`) |  |
-| `SHL.ENT.011.081.DSK` **(proposed)** | key-cap | `SettingsKey` (`settings/kit.slint`) | A keyboard key |
-| `SHL.ENT.011.082.DSK` **(proposed)** | pin-cells | `PinCells` (`settings/lock-dialog.slint`) |  |
-| `SHL.ENT.011.083.DSK` **(proposed)** | color-swatch | `Swatch` (`settings/window.slint`) |  |
-| `SHL.ENT.011.084.DSK` **(proposed)** | settings-row | `SettingsRow` (`settings/kit.slint`), `SettingRow` (`rsb/layout-widget.slint`) | Label, description and one control |
-| `SHL.ENT.011.085.DSK` **(proposed)** | settings-card | `SettingsCard` (`settings/kit.slint`), `SectionCard`, `SurfaceCard` (`plugins/ai/ui`) |  |
-| `SHL.ENT.011.086.DSK` **(proposed)** | section-title | `SettingsSection`, `SettingsPageTitle`, `SectionTitle`, `GroupTitle`, `PageTitle` |  |
-| `SHL.ENT.011.087.DSK` **(proposed)** | menu-surface | `MenuCard` (`views/view-menu.slint`) | The container the `menu/*` rows sit in |
-| `SHL.ENT.011.088.DSK` **(proposed)** | inline-note | `VaultNote`, `LockNote`, `MenuNote` |  |
-| `SHL.ENT.011.089.DSK` **(proposed)** | text-link | `VaultLink` (`onboarding/vault-kit.slint`) |  |
-| `SHL.ARL.420.001.DSK` **(proposed)** | New object menu | `CreateMenu` (`sidebar/create-menu.slint`) | The menu itself; its parts have `420.101`, `420.201`, `420.202`, `420.205` |
+| `SHL.ENT.011.077.DSK` | avatar | `Avatar` (`primitives.slint`) | Check against `011.001–027` first |
+| `SHL.ENT.011.078.DSK` | tag-pill | `TagPill` (`primitives.slint`) | Check against `011.001–027` first |
+| `SHL.ENT.011.079.DSK` | icon-tile | `RowIcon` (`sidebar/rows.slint`), `KindIcon` (`settings-privacy.slint`) |  |
+| `SHL.ENT.011.080.DSK` | empty-note | `EmptyNote` (`sidebar/rows.slint`, `inspector.slint`), `Placeholder` (`space-settings.slint`) |  |
+| `SHL.ENT.011.081.DSK` | key-cap | `SettingsKey` (`settings/kit.slint`) | A keyboard key |
+| `SHL.ENT.011.082.DSK` | pin-cells | `PinCells` (`settings/lock-dialog.slint`) |  |
+| `SHL.ENT.011.083.DSK` | color-swatch | `Swatch` (`settings/window.slint`) |  |
+| `SHL.ENT.011.084.DSK` | settings-row | `SettingsRow` (`settings/kit.slint`), `SettingRow` (`rsb/layout-widget.slint`) | Label, description and one control |
+| `SHL.ENT.011.085.DSK` | settings-card | `SettingsCard` (`settings/kit.slint`), `SectionCard`, `SurfaceCard` (`plugins/ai/ui`) |  |
+| `SHL.ENT.011.086.DSK` | section-title | `SettingsSection`, `SettingsPageTitle`, `SectionTitle`, `GroupTitle`, `PageTitle` |  |
+| `SHL.ENT.011.087.DSK` | menu-surface | `MenuCard` (`views/view-menu.slint`) | The container the `menu/*` rows sit in |
+| `SHL.ENT.011.088.DSK` | inline-note | `VaultNote`, `LockNote`, `MenuNote` |  |
+| `SHL.ENT.011.089.DSK` | text-link | `VaultLink` (`onboarding/vault-kit.slint`) |  |
+| `SHL.ARL.420.001.DSK` | New object menu | `CreateMenu` (`sidebar/create-menu.slint`) | The menu itself; its parts have `420.101`, `420.201`, `420.202`, `420.205` |
 
 ## Archive (historical proposal sections)
 
@@ -1457,6 +1460,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-25 | **14 codes approved and promoted** to `dewey.md` 2.3.0 (§8.7): `SHL.ENT.011.077` to `011.089` and `SHL.ARL.420.001`. | CNTRL-T-050, #446 |
 | 2026-12-25 | **Uncoded components listed.** 13 shared Slint components proposed as `SHL.ENT.011.077` to `011.089`, and the New object menu as `SHL.ARL.420.001`. All waiting on Powerline. | CNTRL-T-050, #446 |
 | 2026-12-25 | **Context Rail.** `SHL.INS` (Inspector) renamed `SHL.CXR`; Legend, crosswalk and slot tables updated, numbers carry over. Three 2.2.0 component codes renumbered in `dewey.md` §8.6: `SHL.ARL.110.204`, `SHL.ARL.230.106`, `CVS.QRY.270.105`. | CNTRL-T-050, #446 |
 | 2026-12-14 | **`CVS.SHR` slots renumbered** (CNTRL-T-049): share UI slots to `SHL.SHR.*`, member slots (`220.101`, `220.201`, `220.202`, `230.202`) to `ENG.MBR.*.COR`; no duplicates with `SHL.SHR` or `ENG.PRM`. |

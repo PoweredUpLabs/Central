@@ -6,7 +6,7 @@
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.2.1** (paired with `dewey-proposed.md` **2.2.1**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.3.0** (paired with `dewey-proposed.md` **2.3.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -856,7 +856,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 ### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
-Primitives without composite surface codes are reserved in Figma under **`group · SHL.ENT`** as `SHL.ENT.011.001` … `011.076.DSK` (028–073 added in 2.1.0, §8.5; 074–076 in 2.2.0, §8.6) (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
+Primitives without composite surface codes are reserved in Figma under **`group · SHL.ENT`** as `SHL.ENT.011.001` … `011.089.DSK` (028–073 added in 2.1.0, §8.5; 074–076 in 2.2.0, §8.6; 077–089 in 2.3.0, §8.7) (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
 
 ### 8.4 Repo follow-up (not automatic)
 
@@ -1027,6 +1027,27 @@ Notes:
 - `menu/base-row` is deprecated in Figma; its 197 instances now use `list-item` (`Kind=Default`), which also has `Kind=Type` and `Kind=App` variants.
 - Rail nav rows (`nav-row`) still use their own component; swapping them to `list-item` is a follow-up.
 - The old `header-bar _v0` row on the Top bar page has no code; it is a leftover draft.
+
+### 8.7 Shared component codes approved 2026-12-25 (2.3.0)
+
+Shared Slint components that had no code, and the New object menu itself. Approved by Powerline, 2026-12-25. Figma has not been updated for them; the changes are listed in [#551](https://github.com/PoweredUpLabs/Central/issues/551).
+
+| Code | Component | Slint today | Note |
+|---|---|---|---|
+| `SHL.ENT.011.077.DSK` | avatar | `Avatar` (`primitives.slint`) | Confirm in Figma that `011.001–027` does not already hold it |
+| `SHL.ENT.011.078.DSK` | tag-pill | `TagPill` (`primitives.slint`) | Confirm in Figma that `011.001–027` does not already hold it |
+| `SHL.ENT.011.079.DSK` | icon-tile | `RowIcon` (`sidebar/rows.slint`), `KindIcon` (`settings-privacy.slint`) |  |
+| `SHL.ENT.011.080.DSK` | empty-note | `EmptyNote` (`sidebar/rows.slint`, `inspector.slint`), `Placeholder` (`space-settings.slint`) |  |
+| `SHL.ENT.011.081.DSK` | key-cap | `SettingsKey` (`settings/kit.slint`) | A keyboard key |
+| `SHL.ENT.011.082.DSK` | pin-cells | `PinCells` (`settings/lock-dialog.slint`) |  |
+| `SHL.ENT.011.083.DSK` | color-swatch | `Swatch` (`settings/window.slint`) |  |
+| `SHL.ENT.011.084.DSK` | settings-row | `SettingsRow` (`settings/kit.slint`), `SettingRow` (`rsb/layout-widget.slint`) | Label, description and one control |
+| `SHL.ENT.011.085.DSK` | settings-card | `SettingsCard` (`settings/kit.slint`), `SectionCard`, `SurfaceCard` (`plugins/ai/ui`) |  |
+| `SHL.ENT.011.086.DSK` | section-title | `SettingsSection`, `SettingsPageTitle`, `SectionTitle`, `GroupTitle`, `PageTitle` |  |
+| `SHL.ENT.011.087.DSK` | menu-surface | `MenuCard` (`views/view-menu.slint`) | The container the `menu/*` rows sit in |
+| `SHL.ENT.011.088.DSK` | inline-note | `VaultNote`, `LockNote`, `MenuNote` |  |
+| `SHL.ENT.011.089.DSK` | text-link | `VaultLink` (`onboarding/vault-kit.slint`) |  |
+| `SHL.ARL.420.001.DSK` | New object menu | `CreateMenu` (`sidebar/create-menu.slint`) | The menu itself; its parts have `420.101`, `420.201`, `420.202`, `420.205` |
 
 ---
 
@@ -1224,6 +1245,9 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 2.3.0 (2026-12-25)
+**MINOR.** 14 codes added on Powerline's approval (§8.7): shared components `SHL.ENT.011.077` to `011.089`, and the New object menu `SHL.ARL.420.001`.
 
 ### 2.2.1 (2026-12-25)
 **PATCH.** The inspector is now the **Context Rail**: `SHL.INS` is retired into `SHL.CXR`, numbers carry over, so `SHL.INS.110.101` is `SHL.CXR.110.101`. Three 2.2.0 codes that clashed with earlier reservations are renumbered: workspace-header `SHL.ARL.110.204`, Bin widget `SHL.ARL.230.106`, graph-node `CVS.QRY.270.105`. The `SHL.RSB` rows in section 4, `v4-modules.yaml` and the code keep their old names until a code pass.
