@@ -283,16 +283,15 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](../taxonomy/dewey-v2-historic
 
 ### Figma automation: batch tool calls
 
-- **Reading** Figma for a task you are building is allowed (Powerline, 2026-12-25). Calls are limited, so read each frame once and save what you need. **Changing** Figma follows the three stages below.
-
-- Every Figma MCP job that changes a file follows three stages before anything runs against the file: **Queue** — collect and batch all related changes internally, without touching Figma; **Wait** — wait at least 30 seconds after the owner's (Powerline's) last instruction so he can add or revise items; **Confirm** — present the full batched plan to the owner and get his explicit confirmation, then run it as a single batched Figma call. This avoids wasting the daily MCP cap when plans change mid-flow.
+- Agents may read and change the Central Figma files without asking each time (Powerline, 2026-12-25). Read each frame once and save what you need.
+- A job that changes a file has two stages before it runs: **Queue** — collect and batch all related changes, without touching Figma; **Wait** — wait at least 30 seconds after Powerline's last instruction, so they can add or revise items. Then run it as a single batched call and report what changed.
 - For all Figma automation through the Figma MCP connector (`use_figma` and similar), batch changes into single tool calls whenever possible.
 - Combine moves, audits, renames and reports into one request instead of several sequential calls.
-- The account is on a Professional plan with a Full seat (200 MCP calls per day, 10 per minute). The reset time isn't published; hitting the cap blocks all Figma work until it resets.
+- The limit is 5,000 MCP calls per day (Powerline, 2026-12-25) and 10 per minute. The reset time isn't published; hitting the cap blocks all Figma work until it resets.
 - Plan the work first, write one larger script per job, and run one job at a time.
 - Read only what the job needs.
 - Back up affected nodes before destructive edits, in the same batched call when possible.
-- Never publish the Team Library from automation without the owner's (Powerline's) approval.
+- Never publish the Team Library from automation. Powerline publishes it.
 
 ## 8. Where things live
 

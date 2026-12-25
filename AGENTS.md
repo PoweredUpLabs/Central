@@ -2,6 +2,7 @@
 
 For every coding agent on Central: a local-first personal hub, one Rust workspace with a Slint UI.
 Keep this file under 40 lines. Detail is in [`docs/rules/agent-guide.md`](docs/rules/agent-guide.md) (§ = its sections).
+When this file and a linked doc disagree, the linked doc wins, and this file should be fixed.
 
 ## Each task
 1. `git status` first: finish or save interrupted work. Then `git fetch` and branch from the latest `staging`.
@@ -21,7 +22,7 @@ Keep this file under 40 lines. Detail is in [`docs/rules/agent-guide.md`](docs/r
 - Colours, sizes and type come from `CentralTokens`. Input fields have placeholders, not labels, and 20px kept free for errors (§7).
 - Never invent a Dewey code. Propose it in `docs/taxonomy/dewey-proposed.md`; only Powerline approves it (§6).
 - If a rebase conflicts in `docs/taxonomy/`, `docs/catalog/` or `docs/content-model/`, stop and tell Powerline.
-- Figma is the source of truth for the UI right now. Read it sparingly; change it only with Powerline's OK (§7).
+- Figma is the source of truth for the UI right now. Batch changes to the Central Figma files; only Powerline publishes the Team Library (§7).
 - Say "property", never "relation".
 - Shortcuts and manual tests go in issue #159. Finished work gets a line in `CHANGELOG.md`.
 
