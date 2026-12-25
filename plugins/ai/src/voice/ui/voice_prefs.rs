@@ -11,6 +11,9 @@ fn resolve_vault_data_dir() -> PathBuf {
             return PathBuf::from(custom);
         }
     }
+    if !vault_keys::real_profile_in_use() {
+        return vault_keys::isolated_profile_dir().join("vault");
+    }
     #[cfg(windows)]
     {
         let appdata = std::env::var("APPDATA").unwrap_or_else(|_| ".".into());
@@ -113,3 +116,16 @@ pub const EDGE_VOICE_OPTIONS: &[&str] = &[
     "en-GB-SoniaNeural",
     "en-GB-RyanNeural",
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `CNTRL-B-009`: a test never reads or writes the person's own `voice.env`.
+    #[test]
+    fn cntrl_b_009_voice_env_is_isolated_outside_the_app() {
+        if std::env::var_os("CENTRAL_DATA_DIR").is_none() {
+            assert!(voice_env_path().starts_with(vault_keys::isolated_profile_dir()));
+        }
+    }
+}

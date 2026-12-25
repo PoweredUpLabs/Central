@@ -1,6 +1,9 @@
 //! Sprint 54 — persistent FTS search.
 //! Dewey: `ENG.VLT.370.*.COR`
 
+#[path = "support/saved_key.rs"]
+mod saved_key;
+
 use automerge::transaction::Transactable;
 use automerge::{AutoCommit, ObjType, ReadDoc};
 use db_core::{
@@ -111,11 +114,7 @@ fn eng_vlt_370_sprint_gate_search_after_remote_apply() {
     let dir_b = tempdir().unwrap();
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
     std::fs::create_dir_all(dir_b.path()).unwrap();
-    let mut secrets_a = dir_a.path().as_os_str().to_os_string();
-    secrets_a.push(".secrets");
-    let mut secrets_b = dir_b.path().as_os_str().to_os_string();
-    secrets_b.push(".secrets");
-    std::fs::copy(secrets_a, secrets_b).unwrap();
+    saved_key::share_saved_key(dir_a.path(), dir_b.path());
     drop(vault_a);
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
     let vault_b = VaultManager::init_or_load(dir_b.path()).unwrap();
