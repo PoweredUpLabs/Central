@@ -57,6 +57,28 @@ pub fn cvs_dsh_110_202_customize_dashboard_layout() {
             format_dashboard_route(width, true, 2, 1, 0)
         );
 
+        // The arrangement is saved on the device and comes back after a restart.
+        let (_dir, vault) = temp_vault();
+        let first = central_shell::CentralShell::new().expect("first run");
+        central_shell::dashboard::wire_dashboard(&first, vault.clone());
+        let controls = first.global::<central_shell::CvsDsh>();
+        controls.set_layout_columns(2);
+        controls.set_rotation(3);
+        controls.set_extra_slots(1);
+        let saved = vault
+            .lock()
+            .unwrap()
+            .data_dir()
+            .join("dashboard_layouts.json");
+        assert!(wait_until(|| saved.exists()).await, "layout was not saved");
+
+        let second = central_shell::CentralShell::new().expect("second run");
+        central_shell::dashboard::wire_dashboard(&second, vault);
+        let controls = second.global::<central_shell::CvsDsh>();
+        assert_eq!(controls.get_layout_columns(), 2);
+        assert_eq!(controls.get_rotation(), 3);
+        assert_eq!(controls.get_extra_slots(), 1);
+
         slint::quit_event_loop().unwrap();
     })
     .unwrap();
@@ -65,3 +87,4 @@ pub fn cvs_dsh_110_202_customize_dashboard_layout() {
 }
 
 include!("support/dewey_select.rs");
+include!("support/dashboard_vault.rs");
