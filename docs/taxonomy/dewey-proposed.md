@@ -1,12 +1,12 @@
 # Dewey proposed codes inbox
 
-**Version: 2.3.0** (paired with `dewey.md` **2.3.0**).
+**Version: 2.4.0** (paired with `dewey.md` **2.4.0**).
 
 > **Promoted 2026-12-13.** The scaffold below was promoted into `dewey.md` 2.0.0 (§9: rule, X-ID grammar, full legend, crosswalk) on Powerline's instruction. This file stays as the decision record and the scratchpad for the next proposals.
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.3.0** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.4.0** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated here first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in this file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -203,6 +203,9 @@ Community hub and contributions that feed the Unified Library.
 | `HUB.TOL` | Community Tools | Community tool upload and publish. | Proposed |
 
 ## Changelog
+
+### 2.4.0 (2026-12-25)
+**MINOR.** Four codes proposed in Figma were approved and added straight to `dewey.md` 2.4.0 (§8.8): `SHL.SET.410.003` (sign out dialog), `SHL.ENT.410.101` (Settings menu), `SHL.ENT.410.102` (key saving warning) and `SHL.ENT.011.141` (checkbox with label).
 
 ### 2.3.0 (2026-12-25)
 **MINOR.** 14 proposed codes approved and promoted: `SHL.ENT.011.077` to `011.089` and `SHL.ARL.420.001`. See `dewey.md` 2.3.0.
@@ -1460,6 +1463,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-25 | **Four vault entry codes approved** and added to `dewey.md` 2.4.0 (§8.8): `SHL.SET.410.003` (sign out dialog), `SHL.ENT.410.101` (Settings menu), `SHL.ENT.410.102` (key saving warning) and `SHL.ENT.011.141` (checkbox with label). | CNTRL-T-053, #627 |
 | 2026-12-25 | **14 codes approved and promoted** to `dewey.md` 2.3.0 (§8.7): `SHL.ENT.011.077` to `011.089` and `SHL.ARL.420.001`. | CNTRL-T-050, #446 |
 | 2026-12-25 | **Uncoded components listed.** 13 shared Slint components proposed as `SHL.ENT.011.077` to `011.089`, and the New object menu as `SHL.ARL.420.001`. All waiting on Powerline. | CNTRL-T-050, #446 |
 | 2026-12-25 | **Context Rail.** `SHL.INS` (Inspector) renamed `SHL.CXR`; Legend, crosswalk and slot tables updated, numbers carry over. Three 2.2.0 component codes renumbered in `dewey.md` §8.6: `SHL.ARL.110.204`, `SHL.ARL.230.106`, `CVS.QRY.270.105`. | CNTRL-T-050, #446 |

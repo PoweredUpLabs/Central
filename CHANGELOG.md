@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-053 (#627): Dewey 2.4.0. Four vault entry codes: `SHL.SET.410.003`, `SHL.ENT.410.101`, `SHL.ENT.410.102`
+  and `SHL.ENT.011.141`.
+
 - CNTRL-T-050: Dewey 2.3.0. 13 shared components (`SHL.ENT.011.077` to `011.089`) and the New object
   menu (`SHL.ARL.420.001`) get codes. PR #446.
 
