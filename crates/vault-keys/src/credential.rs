@@ -11,6 +11,9 @@ use std::path::{Path, PathBuf};
 use crate::keystore::{
     SealedFileStore, SecretServiceStore, SecretStore, ACCOUNT_PHRASE_SECRET_NAME,
 };
+#[cfg(windows)]
+use crate::profile::check_os_entry;
+use crate::profile::real_profile_in_use;
 use crate::seal::KeyError;
 
 const DEVICE_SECRETS_FILE: &str = "device.secrets";
@@ -54,7 +57,9 @@ fn os_credential_usable(store: &dyn SecretStore) -> bool {
 }
 
 fn prefer_host_file_vault_key() -> bool {
-    std::env::var("CENTRAL_VAULT_KEY_FILE_ONLY").is_ok() || std::env::var("CI").is_ok()
+    !real_profile_in_use()
+        || std::env::var("CENTRAL_VAULT_KEY_FILE_ONLY").is_ok()
+        || std::env::var("CI").is_ok()
 }
 
 fn vault_key_backend(host_state_dir: &Path) -> Result<Box<dyn SecretStore>, KeyError> {
@@ -148,10 +153,10 @@ impl PartitionedSecretStore {
         }
         let legacy_store =
             SealedFileStore::open(&legacy, crate::keystore::LEGACY_SIBLING_SECRETS_PASSPHRASE)?;
-        if self.vault_key.get(ACCOUNT_PHRASE_SECRET_NAME)?.is_none() {
-            if let Some(phrase_bytes) = legacy_store.get(ACCOUNT_PHRASE_SECRET_NAME)? {
-                self.vault_key
-                    .put(ACCOUNT_PHRASE_SECRET_NAME, &phrase_bytes)?;
+        let legacy_phrase = legacy_store.get(ACCOUNT_PHRASE_SECRET_NAME)?;
+        if let Some(phrase) = &legacy_phrase {
+            if self.vault_key.get(ACCOUNT_PHRASE_SECRET_NAME)?.is_none() {
+                self.vault_key.put(ACCOUNT_PHRASE_SECRET_NAME, phrase)?;
             }
         }
         for name in [
@@ -171,9 +176,11 @@ impl PartitionedSecretStore {
                 }
             }
         }
-        // Drop phrase from legacy file if we copied it elsewhere; keep file for a release
-        // if device secrets could not migrate yet.
-        if self.vault_key.get(ACCOUNT_PHRASE_SECRET_NAME)?.is_some() {
+        // Drop the phrase from the legacy file only when the saved one is the same. The
+        // saved one can belong to another vault, and then this file has the only copy.
+        if legacy_phrase.is_some()
+            && self.vault_key.get(ACCOUNT_PHRASE_SECRET_NAME)? == legacy_phrase
+        {
             let _ = legacy_store.delete(ACCOUNT_PHRASE_SECRET_NAME);
         }
         Ok(())
@@ -223,6 +230,7 @@ impl WindowsCredentialStore {
     }
 
     fn entry(name: &str) -> Result<keyring::Entry, KeyError> {
+        check_os_entry(name)?;
         keyring::Entry::new("central", name).map_err(|e| KeyError::Store(e.to_string()))
     }
 }

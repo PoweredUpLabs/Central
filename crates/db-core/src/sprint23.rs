@@ -1642,7 +1642,12 @@ impl VaultManager {
         self.indexer.connection()
     }
 
-    fn put_state(&self, space_id: &str, key: &str, value: &str) -> Result<(), VaultError> {
+    pub(crate) fn put_state(
+        &self,
+        space_id: &str,
+        key: &str,
+        value: &str,
+    ) -> Result<(), VaultError> {
         self.ensure_schema()?;
         sql(self.conn().execute(
             "INSERT INTO space_chrome_state (space_id, state_key, state_value)
@@ -1653,7 +1658,7 @@ impl VaultManager {
         Ok(())
     }
 
-    fn state(&self, space_id: &str, key: &str) -> Result<String, VaultError> {
+    pub(crate) fn state(&self, space_id: &str, key: &str) -> Result<String, VaultError> {
         self.ensure_schema()?;
         let value = sql(self
             .conn()
@@ -2093,12 +2098,8 @@ impl VaultManager {
     }
 
     fn find_journal(&self, space_id: &str, date: &str) -> Result<Option<ObjectDoc>, VaultError> {
-        let docs = self.query_objects(
-            space_id,
-            Some(&ObjectType::Page),
-            &[],
-            Some(&QueryCapability::owner()),
-        )?;
+        // Any type: reopening the vault turns a Page into a Note.
+        let docs = self.query_objects(space_id, None, &[], Some(&QueryCapability::owner()))?;
         Ok(docs.into_iter().find(|doc| {
             doc.public_properties
                 .get("journal_date")

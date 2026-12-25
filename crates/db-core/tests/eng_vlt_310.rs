@@ -1,5 +1,8 @@
 //! Sprint 35 acceptance: ENG.VLT.310.*.COR
 
+#[path = "support/saved_key.rs"]
+mod saved_key;
+
 use automerge::{AutoCommit, ReadDoc, ScalarValue, Value};
 use db_core::{ObjectQuery, ObjectType, PropertyValue, QueryCapability, VaultManager};
 use rusqlite::Connection;
@@ -128,10 +131,10 @@ fn eng_vlt_390_205_two_replicas_converge() {
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
 
-    // Same identity on both replicas (sibling sealed secret store).
+    // Same saved key on both replicas, so the same identity.
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
     std::fs::create_dir_all(dir_b.path()).unwrap();
-    std::fs::copy(secrets_path(dir_a.path()), secrets_path(dir_b.path())).unwrap();
+    saved_key::share_saved_key(dir_a.path(), dir_b.path());
     drop(vault_a);
 
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
@@ -215,7 +218,7 @@ fn eng_vlt_390_206_history_survives_150_edits() {
     let dir_b = tempdir().unwrap();
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
     std::fs::create_dir_all(dir_b.path()).unwrap();
-    std::fs::copy(secrets_path(dir_a.path()), secrets_path(dir_b.path())).unwrap();
+    saved_key::share_saved_key(dir_a.path(), dir_b.path());
     drop(vault_a);
 
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();

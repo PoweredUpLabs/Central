@@ -119,8 +119,38 @@ pub fn plain_blocks(doc: &ObjectDoc) -> Vec<PlainBlock> {
         if let Ok(Some((Value::Object(ObjType::Map), blocks))) = am.get(&body, BLOCKS_KEY) {
             walk_tree_blocks(&am, &blocks, ROOT_BLOCK_ID, &mut out);
         }
+    } else {
+        flat_editor_blocks(&am, &mut out);
     }
     out
+}
+
+/// Editor blocks in the flat list, for pages the editor has not saved as a tree yet.
+fn flat_editor_blocks(am: &AutoCommit, out: &mut Vec<PlainBlock>) {
+    let Ok(Some((Value::Object(ObjType::List), list))) = am.get(automerge::ROOT, "blocks") else {
+        return;
+    };
+    let text_at = |map: &automerge::ObjId, key: &str| match am.get(map, key) {
+        Ok(Some((Value::Scalar(scalar), _))) => scalar.to_str().map(str::to_string),
+        _ => None,
+    };
+    for index in 0..am.length(&list) {
+        let Ok(Some((Value::Object(ObjType::Map), map))) = am.get(&list, index) else {
+            continue;
+        };
+        let Some(kind) = text_at(&map, "kind_json")
+            .and_then(|json| serde_json::from_str::<serde_json::Value>(&json).ok())
+        else {
+            continue;
+        };
+        let text = kind["text"].as_str().or_else(|| kind["title"].as_str());
+        if let Some(text) = text.filter(|text| !text.trim().is_empty()) {
+            out.push(PlainBlock {
+                block_id: text_at(&map, "id"),
+                text: text.to_string(),
+            });
+        }
+    }
 }
 
 fn walk_tree_blocks(
