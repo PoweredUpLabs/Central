@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-136, CNTRL-F-137: the home dashboard shows real vault size and file counts, and Command Center keeps its layout after a restart. Today and Pinned data is ready in `ui-bridge` (`dashboard_data`), not on screen yet (#447, #448).
+
 - CNTRL-F-267: vault entry step order and saved answers in `ui-bridge` (`vault_entry`), no UI yet (#579, PR #628).
 
 - CNTRL-T-050: Dewey 2.3.0. 13 shared components (`SHL.ENT.011.077` to `011.089`) and the New object
