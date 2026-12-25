@@ -1,0 +1,69 @@
+// Vault entry text field (#580): a placeholder instead of a label, and one error line below.
+// The error line's space is always kept, so nothing moves when an error appears.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component EntryField inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder;
+    in property <string> error;
+    in property <string> code;
+    in property <InputType> input-type: InputType.text;
+    callback edited(string);
+    callback accepted(string);
+
+    height: 60px;
+    forward-focus: input;
+
+    box := Rectangle {
+        y: 0;
+        height: 40px;
+        border-radius: CentralTokens.radius-lg;
+        background: CentralTokens.color-bg-surface-card;
+        border-width: 1px;
+        border-color: root.error != "" ? CentralTokens.color-status-danger-revoke
+            : input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-strong;
+        clip: true;
+
+        if input.text == "" : hint := Text {
+            x: 13px;
+            width: parent.width - 26px;
+            text: root.placeholder;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-lg;
+            vertical-alignment: center;
+            overflow: elide;
+            accessible-role: none;
+        }
+        input := TextInput {
+            x: 13px;
+            width: parent.width - 26px;
+            height: 100%;
+            text <=> root.text;
+            input-type: root.input-type;
+            single-line: true;
+            color: CentralTokens.color-text-primary;
+            selection-background-color: CentralTokens.color-accent-bg-default;
+            selection-foreground-color: CentralTokens.color-accent-text-on-filled;
+            font-size: CentralTokens.font-body-lg;
+            vertical-alignment: center;
+            accessible-role: text-input;
+            accessible-label: root.code;
+            accessible-placeholder-text: root.placeholder;
+            accessible-description: root.error;
+            edited => { root.edited(self.text); }
+            accepted => { root.accepted(self.text); }
+        }
+    }
+    if root.error != "" : error-line := Text {
+        x: 0;
+        y: 40px;
+        width: root.width;
+        height: 20px;
+        text: root.error;
+        color: CentralTokens.color-status-danger-revoke;
+        font-size: CentralTokens.font-label;
+        vertical-alignment: center;
+        overflow: elide;
+        accessible-role: none;
+    }
+}
