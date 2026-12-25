@@ -15,8 +15,11 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-B-010: vault entry switches start as the Figma frames show them, so saving the key starts on.
+
 - CNTRL-F-268, CNTRL-F-269 (#580, #581): shared vault entry parts in `apps/central-shell/ui/components`:
   text field with a placeholder and an error line, choice list, and switch row. No screen uses them yet.
+
 
 - CNTRL-F-267: vault entry step order and saved answers in `ui-bridge` (`vault_entry`), no UI yet (#579, PR #628).
 
