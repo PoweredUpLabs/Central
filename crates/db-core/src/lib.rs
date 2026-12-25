@@ -84,7 +84,7 @@ pub use schema::{
     builtin_schemas, SchemaRegistry, SchemaValidationError,
 };
 pub use search::{SearchHit as FtsSearchHit, SearchOpts};
-pub use space_setup::ChannelType;
+pub use space_setup::{ChannelType, TeamSize};
 pub use sprint20::CENTRAL_SPACE_FOLDER_FORMAT;
 pub use sprint22::ViewCreateDefaults;
 pub use sprint24::{

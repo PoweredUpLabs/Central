@@ -1,6 +1,6 @@
-//! Setup answers saved on a Space (CNTRL-F-271).
+//! Setup answers saved on a Space (CNTRL-F-271, CNTRL-F-275).
 
-use db_core::{ChannelType, VaultError, VaultManager, ACCOUNT_SPACE_ID};
+use db_core::{ChannelType, TeamSize, VaultError, VaultManager, ACCOUNT_SPACE_ID};
 use tempfile::tempdir;
 use vault_keys::{MemoryStore, Phrase};
 
@@ -109,4 +109,50 @@ fn cntrl_f_271_stored_strings_are_stable() {
         ChannelType::ALL.map(Some)
     );
     assert_eq!(ChannelType::parse("something-newer"), None);
+}
+
+#[test]
+fn cntrl_f_275_every_team_size_saves_and_survives_a_restart() {
+    let dir = tempdir().unwrap();
+    let phrase = Phrase::generate();
+    let vault = open(&dir, &phrase);
+    vault
+        .set_space_channel_type(PERSONAL, ChannelType::Team)
+        .unwrap();
+    for size in TeamSize::ALL {
+        vault.set_space_team_size(PERSONAL, Some(size)).unwrap();
+        assert_eq!(vault.space_team_size(PERSONAL).unwrap(), Some(size));
+    }
+    drop(vault);
+
+    let vault = open(&dir, &phrase);
+    assert_eq!(
+        vault.space_team_size(PERSONAL).unwrap(),
+        Some(TeamSize::Over100)
+    );
+    assert_eq!(
+        vault.space_channel_type(PERSONAL).unwrap(),
+        Some(ChannelType::Team)
+    );
+}
+
+#[test]
+fn cntrl_f_275_team_size_can_be_skipped() {
+    let dir = tempdir().unwrap();
+    let vault = open(&dir, &Phrase::generate());
+    assert_eq!(vault.space_team_size(PERSONAL).unwrap(), None);
+
+    vault
+        .set_space_team_size(PERSONAL, Some(TeamSize::UpTo5))
+        .unwrap();
+    vault.set_space_team_size(PERSONAL, None).unwrap();
+    assert_eq!(vault.space_team_size(PERSONAL).unwrap(), None);
+}
+
+#[test]
+fn cntrl_f_275_stored_strings_are_stable() {
+    assert_eq!(
+        TeamSize::ALL.map(TeamSize::as_str),
+        ["2-5", "6-20", "21-100", "100+"]
+    );
 }

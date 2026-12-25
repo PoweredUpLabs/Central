@@ -1,4 +1,4 @@
-//! Setup answers a Space remembers (CNTRL-F-271).
+//! Setup answers a Space remembers (CNTRL-F-271, CNTRL-F-275).
 //!
 //! Each Space with answers has one object in the account space, so the answers
 //! sync to the owner's devices. It is separate from the space record, because
@@ -10,6 +10,7 @@ use crate::types::{ObjectType, PropertyValue};
 use crate::vault::{VaultError, VaultManager};
 
 const CHANNEL_TYPE_KEY: &str = "channel_type";
+const TEAM_SIZE_KEY: &str = "team_size";
 
 /// Who a Space is for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -43,6 +44,33 @@ impl ChannelType {
     }
 }
 
+/// How many people are in the team. Information only; it limits nothing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TeamSize {
+    UpTo5,
+    UpTo20,
+    UpTo100,
+    Over100,
+}
+
+impl TeamSize {
+    pub const ALL: [Self; 4] = [Self::UpTo5, Self::UpTo20, Self::UpTo100, Self::Over100];
+
+    /// Stored value. Never change these strings.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::UpTo5 => "2-5",
+            Self::UpTo20 => "6-20",
+            Self::UpTo100 => "21-100",
+            Self::Over100 => "100+",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|s| s.as_str() == value)
+    }
+}
+
 impl VaultManager {
     pub fn set_space_channel_type(
         &self,
@@ -56,6 +84,25 @@ impl VaultManager {
     pub fn space_channel_type(&self, space_id: &str) -> Result<Option<ChannelType>, VaultError> {
         let answer = self.space_answer(space_id, CHANNEL_TYPE_KEY)?;
         Ok(answer.as_deref().and_then(ChannelType::parse))
+    }
+
+    /// `None` means not answered, for example after "Not now".
+    pub fn set_space_team_size(
+        &self,
+        space_id: &str,
+        team_size: Option<TeamSize>,
+    ) -> Result<(), VaultError> {
+        self.set_space_answer(
+            space_id,
+            TEAM_SIZE_KEY,
+            team_size.map_or("", TeamSize::as_str),
+        )
+    }
+
+    /// `None` when the question was skipped or never asked.
+    pub fn space_team_size(&self, space_id: &str) -> Result<Option<TeamSize>, VaultError> {
+        let answer = self.space_answer(space_id, TEAM_SIZE_KEY)?;
+        Ok(answer.as_deref().and_then(TeamSize::parse))
     }
 
     fn set_space_answer(&self, space_id: &str, key: &str, value: &str) -> Result<(), VaultError> {
