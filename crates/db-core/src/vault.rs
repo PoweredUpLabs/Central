@@ -29,6 +29,8 @@ pub enum VaultError {
     Hex(#[from] hex::FromHexError),
     #[error("vault key not found in the OS credential store; enter your vault key to unlock")]
     MissingVaultKey,
+    #[error("That key doesn't open this vault. Check the words and try again.")]
+    WrongVaultKey,
     #[error("object not found in vault: {0}")]
     ObjectNotFound(String),
     #[error("object type not found in space {space_id}: {type_key}")]
@@ -82,6 +84,15 @@ pub enum VaultError {
     DeviceNotOwner(String),
     #[error("disk full: write refused; previous vault state left readable")]
     DiskFull,
+    /// The folder can't take a vault; the message says why (`SHL.SET.240.202.DSK`).
+    #[error("{0}")]
+    UnsafeVaultFolder(String),
+    #[error("Your vault is saved in {0}, but Central can't find it there. Reconnect the drive or put the folder back.")]
+    VaultFolderMissing(String),
+    #[error(
+        "This folder holds an unfinished copy of a vault. The original vault is where it was."
+    )]
+    UnfinishedVaultCopy,
 }
 
 /// Content-addressed UCAN root for a space. Stable for the same owner and space id.
@@ -135,9 +146,7 @@ impl VaultManager {
     /// that never had a phrase gets a fresh one on first open (sprint 50 shows it).
     pub fn init_or_load(data_dir: impl AsRef<Path>) -> Result<Self, VaultError> {
         let data_dir = data_dir.as_ref().to_path_buf();
-        let host_state = vault_keys::default_host_state_dir(&data_dir);
-        let store = vault_keys::PartitionedSecretStore::open(&data_dir, &host_state)
-            .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        let store = crate::key_choice::open_secret_store(&data_dir, None)?;
         Self::init_with_crypto(&data_dir, None, &store)
     }
 
@@ -155,6 +164,9 @@ impl VaultManager {
         phrase: Option<&vault_keys::Phrase>,
         store: &dyn vault_keys::SecretStore,
     ) -> Result<Self, VaultError> {
+        if crate::vault_location::is_unfinished_copy(data_dir) {
+            return Err(VaultError::UnfinishedVaultCopy);
+        }
         fs::create_dir_all(data_dir)?;
         fs::create_dir_all(data_dir.join("automerge"))?;
 
@@ -248,7 +260,7 @@ impl VaultManager {
             let _ = fs::remove_dir_all(&cas_dir);
         }
 
-        let fresh = Self::init_or_load(&data_dir)?;
+        let fresh = Self::open_as(&data_dir, self.session_phrase())?;
         *self = fresh;
         Ok(())
     }

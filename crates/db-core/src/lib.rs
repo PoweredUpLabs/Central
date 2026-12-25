@@ -19,10 +19,12 @@ pub mod crdt;
 pub mod daily_notes;
 pub mod indexer;
 pub mod io;
+pub mod key_choice;
 pub mod library;
 pub mod model;
 pub mod note_header;
 pub mod plugin_registration;
+pub mod profile;
 pub mod query_collection;
 pub mod release_stamp;
 pub mod schema;
@@ -47,6 +49,8 @@ pub mod surfaces;
 pub mod templates_ops;
 pub mod types;
 pub mod vault;
+pub mod vault_location;
+pub mod vault_name;
 
 pub use access::{
     AccessDecision, AccessEvent, AccessGrant, AccessGroupBy, AccessLogFilter, AccessPage,
