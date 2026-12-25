@@ -37,9 +37,18 @@ fn agent_spaces(host: &dyn Host, agent_id: &str) -> Vec<String> {
     let Ok(rows) = host.query(&ObjectQuery::of_type(AGENT_TYPE)) else {
         return Vec::new();
     };
-    rows.into_iter()
+    rows.iter()
         .find(|o| o.id == agent_id)
-        .and_then(|o| o.properties.get("scoped_spaces").cloned())
+        .map(scoped_spaces)
+        .unwrap_or_default()
+}
+
+/// Space ids in the agent's Scoped Spaces.
+pub(super) fn scoped_spaces(agent: &ObjectSnapshot) -> Vec<String> {
+    agent
+        .properties
+        .get("scoped_spaces")
+        .cloned()
         .and_then(|v| match v {
             Value::Array(items) => Some(
                 items
