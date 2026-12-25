@@ -6,7 +6,7 @@
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.2.0** (paired with `dewey-proposed.md` **2.0.5**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.2.1** (paired with `dewey-proposed.md` **2.2.1**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -980,20 +980,20 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 
 | Code | Figma component | Node |
 |---|---|---|
-| `SHL.ARL.110.201.DSK` | app-rail/workspace-header (draft) | `354:9061` |
-| `SHL.ARL.230.104.DSK` | widget · Bin | `110:909` |
+| `SHL.ARL.110.204.DSK` | app-rail/workspace-header (draft) | `354:9061` |
+| `SHL.ARL.230.106.DSK` | widget · Bin | `110:909` |
 | `SHL.ARL.240.201.DSK` | bin-page | `44:564` |
 | `SHL.ARL.420.206.DSK` | app-rail/workspace-menu (draft) | `354:9089` |
 | `SHL.ENT.011.074.DSK` | list-item (primitive, replaces menu/base-row) | `354:78` |
 | `SHL.ENT.011.075.DSK` | app-pin (Start menu; dock stays icons only) | `354:9058` |
 | `SHL.ENT.011.076.DSK` | badge (remote component; tag only, on Row · Badges) | `244:661` |
-| `SHL.INS.110.101.DSK` | inspector-section-header | `14:118` |
+| `SHL.CXR.110.101.DSK` | context-rail-section-header (was inspector-section-header) | `14:118` |
 | `SHL.SET.070.013.DSK` | settings-window | `38:165` |
 | `SHL.SET.070.014.DSK` | content-model | `40:316` |
 | `CVS.BLK.150.102.DSK` | object-row | `14:153` |
 | `CVS.QRY.260.205.DSK` | calendar-day | `35:472` |
 | `CVS.QRY.260.206.DSK` | calendar-event | `35:454` |
-| `CVS.QRY.270.102.DSK` | graph-node | `37:37` |
+| `CVS.QRY.270.105.DSK` | graph-node | `37:37` |
 | `CVS.SCM.010.101.DSK` | type-header | `17:243` |
 | `CVS.SCM.400.103.DSK` | template-card | `41:149` |
 | `PLG.BNK.410.002.DSK` | bank-option-card | `150:90` |
@@ -1023,6 +1023,7 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 Notes:
 
 - `SHL.ENT.011.074–076` extend the §8.3 atom band.
+- Renumbered in 2.2.1 because the first numbers were already spoken for: workspace-header `110.201` → `110.204` (`110.201` is the Space Overview button, was `SHL.SPC.110.201`), Bin widget `230.104` → `230.106` (`230.104` is per-member favorites), graph-node `270.102` → `270.105` (`270.102` to `270.104` are the Space graph, Local graph and Link kinds of #229).
 - `menu/base-row` is deprecated in Figma; its 197 instances now use `list-item` (`Kind=Default`), which also has `Kind=Type` and `Kind=App` variants.
 - Rail nav rows (`nav-row`) still use their own component; swapping them to `list-item` is a follow-up.
 - The old `header-bar _v0` row on the Top bar page has no code; it is a leftover draft.
@@ -1045,7 +1046,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 | Part | Layer / module | Today | Notes |
 |---|---|---|---|
-| Shell (dock, app rail, title bar, top bar, inspector, vault entry, settings, widgets, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
+| Shell (dock, app rail, title bar, top bar, context rail, vault entry, settings, widgets, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
 | Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK` (Block Editor), `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine), `CVS.SCM` (Schema, Types & Templates), plus the views below. Panels moved to `SHL.PNL` (Panels) and sharing split into `ENG.PRM` (Permissions & Sharing Data) and `SHL.SHR` (Share); see **CVS module decisions**. |
 | **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL` (Table View), `CVS.KAN` (Kanban View), `CVS.CAL` (Calendar View), `CVS.GRD` (Grid View), `CVS.GPH` (Graph View) **(proposed)** | Not built as modules | See the view stubs below. |
 | Engines: vault, objects, types, properties | `ENG.VLT` (Vault Core) | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
@@ -1085,11 +1086,11 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL` | `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. |
 | `SHL` | `SHL.TTL` | Title Bar | Title bar: the Central menu, the tab bar and the window controls (close, maximize, minimize). |
 | `SHL` | `SHL.TOP` | Top Bar | The new top bar (second of the two bars). |
-| `SHL` | `SHL.INS` | Inspector | Right sidebar and anything that pops out of it. |
-| `SHL` | `SHL.WGT` | Widgets | Widgets, defined once and reused by the app rail, inspector, dashboards and other layouts. |
+| `SHL` | `SHL.CXR` | Context Rail | The rail on the right for the open object, and anything that pops out of it. |
+| `SHL` | `SHL.WGT` | Widgets | Widgets, defined once and reused by the app rail, context rail, dashboards and other layouts. |
 | `SHL` | `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. |
 | `SHL` | `SHL.STM` | Start Menu | Start menu (stub). |
-| `SHL` | `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: inspector side (lower section), bottom row, dashboard areas. |
+| `SHL` | `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: context rail side (lower section), bottom row, dashboard areas. |
 | `SHL` | `SHL.CFL` | Conflict Card | Card at the top right of the app rail (`SHL.ARL`), beside the sync pill, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. |
 | `SHL` | `SHL.SHR` | Share | The share dialog (UI): the two-function share button, share out, and view or edit permissions. The rules behind it live in `ENG.PRM`. |
 | `SHL` | `SHL.NTF` | Notifications | Notification center in the shell: mentions, invites, replies. |
@@ -1175,7 +1176,11 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.CHN` (Zone 1 Channels Rail, retired) | **`SHL.DOK`** (Dock) | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.SPC` (Zone 2 Space Sidebar, retired) | **`SHL.ARL`** (App Rail) | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.TOP` (old title bar meaning) | **`SHL.TTL`** (Title Bar); `SHL.TOP` (Top Bar) is reused for the new top bar | CNTRL-T-042, #375, 2026-12-13 |
-| `SHL.RSB` (Zone 5 Right Sidebar, retired) | **`SHL.INS`** (Inspector) | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.RSB` (Zone 5 Right Sidebar, retired) | **`SHL.CXR`** (Context Rail), by way of `SHL.INS` | CNTRL-T-042, #375, 2026-12-13; CNTRL-T-050, 2026-12-25 |
+| `SHL.INS` (Inspector, retired) | **`SHL.CXR`** (Context Rail), same CCC.III.PPP | CNTRL-T-050, 2026-12-25 |
+| `SHL.ARL.110.201.DSK` as workspace-header (2.2.0) | **`SHL.ARL.110.204.DSK`** | CNTRL-T-050, 2026-12-25 |
+| `SHL.ARL.230.104.DSK` as widget · Bin (2.2.0) | **`SHL.ARL.230.106.DSK`** | CNTRL-T-050, 2026-12-25 |
+| `CVS.QRY.270.102.DSK` as graph-node (2.2.0) | **`CVS.QRY.270.105.DSK`** | CNTRL-T-050, 2026-12-25 |
 | `CVS.CLD` (stub, never adopted) | **`CVS.CAL`** (Calendar View) | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.SHR.*` UI slots `110.101`, `110.102`, `210.101` to `210.103`, `210.401`, `230.201`, `250.101`, `250.401`, `270.101`, `410.401`, `420.401`, `910.101` (renumbered 2026-12-14, CNTRL-T-049) | **`SHL.SHR.*`** (same CCC.III.PPP, `.DSK`); no slot duplicated an existing `SHL.SHR` or `ENG.PRM` slot, so nothing was folded | CNTRL-T-049, 2026-12-14 |
 | `CVS.SHR.*` member slots `220.101`, `220.201`, `220.202`, `230.202` (renumbered 2026-12-14, CNTRL-T-049) | **`ENG.MBR.*`** (same CCC.III, `.COR`): member card, members list, hand space root, remove member | CNTRL-T-049, 2026-12-14 |
@@ -1219,6 +1224,9 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 2.2.1 (2026-12-25)
+**PATCH.** The inspector is now the **Context Rail**: `SHL.INS` is retired into `SHL.CXR`, numbers carry over, so `SHL.INS.110.101` is `SHL.CXR.110.101`. Three 2.2.0 codes that clashed with earlier reservations are renumbered: workspace-header `SHL.ARL.110.204`, Bin widget `SHL.ARL.230.106`, graph-node `CVS.QRY.270.105`. The `SHL.RSB` rows in section 4, `v4-modules.yaml` and the code keep their old names until a code pass.
 
 ### 2.2.0 (2026-12-14)
 **MINOR.** 19 more Figma component codes (§8.6): `list-item` and `app-pin` primitives and `badge` (`SHL.ENT.011.074–076`), app rail workspace header and menu drafts, Bin page and widget, inspector section header, settings window and content model, object row, calendar day and event, graph node, type header, template card and three bank sync parts. 15 components mapped to existing codes. `menu/base-row` deprecated in favour of `list-item`.

@@ -4,6 +4,18 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 2.2.1 — 2026-12-25
+
+Inspector renamed Context Rail, and three 2.2.0 codes renumbered off slots that were already reserved. Approved by Powerline, 2026-12-25.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Renamed | `SHL.INS` (Inspector, retired) | **`SHL.CXR`** (Context Rail); CCC.III.PPP carry over | CNTRL-T-050, 2026-12-25 |
+| Renamed | `SHL.INS.110.101.DSK` (inspector-section-header) | **`SHL.CXR.110.101.DSK`** (context-rail-section-header) | CNTRL-T-050, 2026-12-25 |
+| Renamed | `SHL.ARL.110.201.DSK` (app-rail/workspace-header) | **`SHL.ARL.110.204.DSK`**; `110.201` stays the Space Overview button | CNTRL-T-050, 2026-12-25 |
+| Renamed | `SHL.ARL.230.104.DSK` (widget · Bin) | **`SHL.ARL.230.106.DSK`**; `230.104` stays per-member favorites | CNTRL-T-050, 2026-12-25 |
+| Renamed | `CVS.QRY.270.102.DSK` (graph-node) | **`CVS.QRY.270.105.DSK`**; `270.102` stays the Space graph (#229) | CNTRL-T-050, 2026-12-25 |
+
 ## 2.2.0 — 2026-12-14
 
 Second Figma component pass on Powerline's approval (dewey.md §8.6).

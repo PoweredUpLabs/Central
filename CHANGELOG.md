@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-050: Dewey 2.2.1. The inspector is now the Context Rail (`SHL.INS` → `SHL.CXR`), and three
+  component codes move off reserved slots: `SHL.ARL.110.204`, `SHL.ARL.230.106`, `CVS.QRY.270.105`. PR #446.
+
 - CNTRL-T-050: Dewey 2.2.0. 19 more Figma components get codes (`dewey.md` §8.6),
   including the new `list-item` and `app-pin` primitives; 15 map to existing codes.
 
