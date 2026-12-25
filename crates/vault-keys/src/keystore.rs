@@ -14,6 +14,8 @@ use crate::phrase::Phrase;
 use crate::seal::{open, seal, KeyError};
 
 #[cfg(target_os = "linux")]
+use crate::profile::check_os_entry;
+#[cfg(target_os = "linux")]
 use secret_service::{EncryptionType, SecretService};
 
 /// Secret-store name for the recovery phrase (reveal-only path).
@@ -142,6 +144,7 @@ impl Default for SecretServiceStore {
 #[cfg(target_os = "linux")]
 impl SecretStore for SecretServiceStore {
     fn put(&self, name: &str, secret: &[u8]) -> Result<(), KeyError> {
+        check_os_entry(name)?;
         let name = name.to_string();
         let secret = secret.to_vec();
         Self::block_on(async move {
@@ -175,6 +178,7 @@ impl SecretStore for SecretServiceStore {
     }
 
     fn get(&self, name: &str) -> Result<Option<Vec<u8>>, KeyError> {
+        check_os_entry(name)?;
         let name = name.to_string();
         Self::block_on(async move {
             let ss = SecretService::connect(EncryptionType::Dh)
@@ -203,6 +207,7 @@ impl SecretStore for SecretServiceStore {
     }
 
     fn delete(&self, name: &str) -> Result<(), KeyError> {
+        check_os_entry(name)?;
         let name = name.to_string();
         Self::block_on(async move {
             let ss = SecretService::connect(EncryptionType::Dh)
