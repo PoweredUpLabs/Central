@@ -11,6 +11,7 @@ pub mod sidebar;
 pub mod templates;
 pub mod type_draft;
 pub mod type_property_draft;
+pub mod vault_entry;
 pub mod views;
 
 pub use io::{apply_io_intent, IoBridgeError, IoIntent, IoState};
