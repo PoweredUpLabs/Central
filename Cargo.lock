@@ -1189,6 +1189,7 @@ dependencies = [
  "tray-icon",
  "ureq 2.12.1",
  "uuid",
+ "vault-keys",
  "whisper-rs",
  "windows-sys 0.61.2",
 ]
@@ -2075,6 +2076,7 @@ dependencies = [
  "pulldown-cmark",
  "rand 0.8.8",
  "rusqlite",
+ "rustix 1.1.6",
  "serde",
  "serde_json",
  "tempfile",
@@ -2083,6 +2085,7 @@ dependencies = [
  "tracing",
  "uuid",
  "vault-keys",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

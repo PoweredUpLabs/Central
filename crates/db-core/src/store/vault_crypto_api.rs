@@ -55,9 +55,10 @@ impl VaultManager {
         {
             return Ok(notice);
         }
-        let host_state = vault_keys::default_host_state_dir(&self.data_dir);
-        let store = vault_keys::PartitionedSecretStore::open(&self.data_dir, &host_state)
-            .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        if let Some(phrase) = self.session_phrase() {
+            return Ok(phrase.words());
+        }
+        let store = crate::key_choice::open_secret_store(&self.data_dir, None)?;
         let phrase = vault_keys::reveal_account_phrase(&store)
             .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         Ok(phrase.words())

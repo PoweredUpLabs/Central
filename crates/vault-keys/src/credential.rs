@@ -11,6 +11,9 @@ use std::path::{Path, PathBuf};
 use zeroize::Zeroize;
 
 use crate::keystore::{SealedFileStore, SecretStore, ACCOUNT_PHRASE_SECRET_NAME, OS_STORE_SERVICE};
+#[cfg(any(windows, target_os = "macos"))]
+use crate::profile::check_os_entry;
+use crate::profile::real_profile_in_use;
 use crate::seal::KeyError;
 
 const DEVICE_SECRETS_FILE: &str = "device.secrets";
@@ -54,7 +57,9 @@ fn os_credential_usable(store: &dyn SecretStore) -> bool {
 }
 
 fn prefer_host_file_vault_key() -> bool {
-    std::env::var("CENTRAL_VAULT_KEY_FILE_ONLY").is_ok() || std::env::var("CI").is_ok()
+    !real_profile_in_use()
+        || std::env::var("CENTRAL_VAULT_KEY_FILE_ONLY").is_ok()
+        || std::env::var("CI").is_ok()
 }
 
 fn vault_key_backend(host_state_dir: &Path) -> Result<Box<dyn SecretStore>, KeyError> {
@@ -199,10 +204,10 @@ impl PartitionedSecretStore {
         }
         let legacy_store =
             SealedFileStore::open(&legacy, crate::keystore::LEGACY_SIBLING_SECRETS_PASSPHRASE)?;
-        if self.vault_key.get(ACCOUNT_PHRASE_SECRET_NAME)?.is_none() {
-            if let Some(phrase_bytes) = legacy_store.get(ACCOUNT_PHRASE_SECRET_NAME)? {
-                self.vault_key
-                    .put(ACCOUNT_PHRASE_SECRET_NAME, &phrase_bytes)?;
+        let legacy_phrase = legacy_store.get(ACCOUNT_PHRASE_SECRET_NAME)?;
+        if let Some(phrase) = &legacy_phrase {
+            if self.vault_key.get(ACCOUNT_PHRASE_SECRET_NAME)?.is_none() {
+                self.vault_key.put(ACCOUNT_PHRASE_SECRET_NAME, phrase)?;
             }
         }
         for name in [
@@ -222,9 +227,11 @@ impl PartitionedSecretStore {
                 }
             }
         }
-        // Drop phrase from legacy file if we copied it elsewhere; keep file for a release
-        // if device secrets could not migrate yet.
-        if self.vault_key.get(ACCOUNT_PHRASE_SECRET_NAME)?.is_some() {
+        // Drop the phrase from the legacy file only when the saved one is the same. The
+        // saved one can belong to another vault, and then this file has the only copy.
+        if legacy_phrase.is_some()
+            && self.vault_key.get(ACCOUNT_PHRASE_SECRET_NAME)? == legacy_phrase
+        {
             let _ = legacy_store.delete(ACCOUNT_PHRASE_SECRET_NAME);
         }
         Ok(())
@@ -289,6 +296,7 @@ impl KeyringStore {
     }
 
     fn entry(name: &str) -> Result<keyring::Entry, KeyError> {
+        check_os_entry(name)?;
         keyring::Entry::new(OS_STORE_SERVICE, name).map_err(|e| KeyError::Store(e.to_string()))
     }
 }
@@ -336,6 +344,10 @@ impl std::fmt::Debug for KeyringStore {
 mod tests {
     use super::*;
     use crate::{store_account_phrase, MemoryStore, Phrase};
+
+    /// Tests may not name the real entry, even without reading it.
+    #[cfg(any(windows, target_os = "macos"))]
+    const TEST_ENTRY: &str = "central-test-entry-name";
 
     struct UnavailableStore;
 
@@ -423,27 +435,24 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn cntrl_f_240_windows_target_matches_keyring() {
-        let entry = KeyringStore::entry(ACCOUNT_PHRASE_SECRET_NAME).unwrap();
+        let entry = KeyringStore::entry(TEST_ENTRY).unwrap();
         let cred = entry
             .get_credential()
             .downcast_ref::<keyring::windows::WinCredential>()
             .unwrap();
-        assert_eq!(
-            cred.target_name,
-            windows_credential_target(ACCOUNT_PHRASE_SECRET_NAME)
-        );
+        assert_eq!(cred.target_name, windows_credential_target(TEST_ENTRY));
     }
 
     /// Builds the entry without reading or writing the Keychain.
     #[cfg(target_os = "macos")]
     #[test]
     fn cntrl_f_240_macos_entry_matches_keyring() {
-        let entry = KeyringStore::entry(ACCOUNT_PHRASE_SECRET_NAME).unwrap();
+        let entry = KeyringStore::entry(TEST_ENTRY).unwrap();
         let cred = entry
             .get_credential()
             .downcast_ref::<keyring::macos::MacCredential>()
             .unwrap();
         assert_eq!(cred.service, OS_STORE_SERVICE);
-        assert_eq!(cred.account, ACCOUNT_PHRASE_SECRET_NAME);
+        assert_eq!(cred.account, TEST_ENTRY);
     }
 }
