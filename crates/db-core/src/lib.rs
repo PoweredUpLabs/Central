@@ -39,6 +39,7 @@ pub mod sprint29;
 pub mod sprint30;
 pub mod sprint31;
 pub mod sprint32;
+pub mod starter_templates;
 pub mod store;
 pub mod surfaces;
 pub mod templates_ops;
@@ -110,6 +111,7 @@ pub use sprint32::{
     NumberCellFocus, ObjectEditOp, ReadingOrderDocument, ReadingOrderTable, ReadingOrderView,
     RecurrenceRule, ReminderData, SpaceBackupSchedule, SpaceTransferMode,
 };
+pub use starter_templates::StarterTemplate;
 pub use store::{
     deterministic_crash_schedule, heads_digest, random_crash_schedule, restore_backup,
     scheduled_backup, scheduled_backup_open, set_abort_after_change, set_fail_disk_full,
