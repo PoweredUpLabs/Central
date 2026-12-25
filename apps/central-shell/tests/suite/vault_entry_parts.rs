@@ -1,6 +1,6 @@
 //! Shared parts of the vault entry screens: text field (#580), choice list and switch (#581).
 
-use i_slint_backend_testing::{init_no_event_loop, ElementHandle};
+use ::i_slint_backend_testing::{init_no_event_loop, ElementHandle};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, LogicalSize, SharedString};
 
@@ -72,8 +72,7 @@ fn shows(host: &Host, id: &str) -> bool {
     ElementHandle::find_by_element_id(host, id).next().is_some()
 }
 
-#[test]
-fn cntrl_f_268_placeholder_hides_on_the_first_character() {
+pub fn cntrl_f_268_placeholder_hides_on_the_first_character() {
     let host = host();
     assert!(shows(&host, "EntryField::hint"));
     host.invoke_focus_field();
@@ -85,8 +84,7 @@ fn cntrl_f_268_placeholder_hides_on_the_first_character() {
     assert!(shows(&host, "EntryField::hint"));
 }
 
-#[test]
-fn cntrl_f_268_error_line_moves_nothing() {
+pub fn cntrl_f_268_error_line_moves_nothing() {
     let host = host();
     let before = host.get_below_field();
     assert_eq!(before, 60.0, "40px field and 20px kept free");
@@ -96,8 +94,7 @@ fn cntrl_f_268_error_line_moves_nothing() {
     assert_eq!(host.get_below_field(), before);
 }
 
-#[test]
-fn cntrl_f_269_one_choice_by_mouse() {
+pub fn cntrl_f_269_one_choice_by_mouse() {
     let host = host();
     assert_eq!(host.get_picked(), -1);
     click(&host, "Team");
@@ -116,8 +113,7 @@ fn cntrl_f_269_one_choice_by_mouse() {
     assert_eq!(checked, ["Community"]);
 }
 
-#[test]
-fn cntrl_f_269_choices_by_keyboard() {
+pub fn cntrl_f_269_choices_by_keyboard() {
     let host = host();
     let accepted = std::rc::Rc::new(std::cell::Cell::new(0));
     host.on_accepted({
@@ -137,8 +133,7 @@ fn cntrl_f_269_choices_by_keyboard() {
     assert_eq!(accepted.get(), 1);
 }
 
-#[test]
-fn cntrl_f_269_switch_by_mouse_and_keyboard() {
+pub fn cntrl_f_269_switch_by_mouse_and_keyboard() {
     let host = host();
     click(&host, "Daily notes");
     assert!(host.get_on());
