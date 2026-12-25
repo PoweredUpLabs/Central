@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-B-010: vault entry switches start as the Figma frames show them, so saving the key starts on.
+
 - CNTRL-F-267: vault entry step order and saved answers in `ui-bridge` (`vault_entry`), no UI yet (#579, PR #628).
 
 - CNTRL-T-050: Dewey 2.3.0. 13 shared components (`SHL.ENT.011.077` to `011.089`) and the New object
