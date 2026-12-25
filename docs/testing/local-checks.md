@@ -16,7 +16,7 @@ checks below. It runs `cargo fmt --all --check` and the component and unit tests
 of the crates it changed (for example `cargo test -p db-core`), pastes only the
 summary lines into the PR, and logs any failure that also happens on `staging` in
 issue #159 instead of fixing it. The full run below happens before cutting
-0.1.0; stricter rules come after the MVP. See `AGENTS.md` section 4.
+0.1.0; stricter rules come after the MVP. See [`../rules/agent-guide.md`](../rules/agent-guide.md) §4.
 
 ## Full checks (before cutting 0.1.0)
 
