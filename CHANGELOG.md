@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-275: a Space remembers its team size, or that it was not answered, in `db-core` (`space_setup`), no UI yet (#587, branch `claude/cntrl-f-271-channel-type`).
+
+- CNTRL-F-271: a Space remembers its channel type (just me, team, friends and family, community) in `db-core` (`space_setup`), no UI yet (#583, branch `claude/cntrl-f-271-channel-type`).
+
 - CNTRL-B-010: vault entry switches start as the Figma frames show them, so saving the key starts on.
 
 - CNTRL-F-268, CNTRL-F-269 (#580, #581): shared vault entry parts in `apps/central-shell/ui/components`:
