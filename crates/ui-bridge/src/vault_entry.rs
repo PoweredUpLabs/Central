@@ -178,13 +178,13 @@ impl VaultEntry {
     }
 
     /// Whether Continue is enabled on this step.
+    /// "Team size" can be skipped; the role is the one team answer required.
     pub fn can_continue(&self) -> bool {
         let a = &self.answers;
         match self.step {
             // Welcome has its own two buttons.
             Step::Welcome | Step::Finished => false,
             Step::CreateChannel => a.channel.is_some(),
-            Step::TeamSize => a.team_size.is_some(),
             Step::TeamRoles => a.team_role.is_some(),
             Step::GroupName => !a.group_name.trim().is_empty(),
             Step::CommunityType => a.community_type.is_some(),
@@ -320,6 +320,20 @@ mod tests {
             ChannelKind::Team,
             &[S::TeamSize, S::TeamRoles, S::TeamPermissions, S::Template],
         );
+    }
+
+    #[test]
+    fn team_size_can_be_skipped_but_the_role_cannot() {
+        let mut entry = VaultEntry::add_vault();
+        entry.answers.channel = Some(ChannelKind::Team);
+        assert!(entry.advance());
+        assert!(entry.advance(), "no team size picked");
+        assert_eq!(entry.step(), S::TeamRoles);
+        assert_eq!(entry.answers.team_size, None);
+        assert!(!entry.advance(), "no role picked");
+        entry.answers.team_role = Some(0);
+        assert!(entry.advance());
+        assert_eq!(entry.step(), S::TeamPermissions);
     }
 
     #[test]
