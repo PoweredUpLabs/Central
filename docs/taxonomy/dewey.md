@@ -6,7 +6,7 @@
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.3.0** (paired with `dewey-proposed.md` **2.3.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **2.4.0** (paired with `dewey-proposed.md` **2.4.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -359,6 +359,7 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (
 - `SHL.SET.070.012.DSK` Settings window · Privacy & sharing, the only sharing page (Simple, Table, Shared with you, Activity) (📋) — #218, features: `SHL.SHR.*`
 - `SHL.SET.410.001.DSK` Lock Central dialog · PIN (component `lock-central-dialog`) (📋) — feature: `SHL.SET.250.202`
 - `SHL.SET.410.002.DSK` Lock Central dialog · Password (component `lock-central-dialog`) (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.305`
+- `SHL.SET.410.003.DSK` Sign out dialog, with "Forget key on this device" (📋) — #553, #577
 
 Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on a new device, a new build or a full reinstall, never after an update. It is kept offline (notes, a text file or a password manager) and can't be recovered if lost. An optional PIN or password lock, off by default, guards day-to-day opening. The key is 12 words (Powerline, 2026-12-03), the BIP-39 length the backend already uses.
 
@@ -856,7 +857,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 ### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
-Primitives without composite surface codes are reserved in Figma under **`group · SHL.ENT`** as `SHL.ENT.011.001` … `011.089.DSK` (028–073 added in 2.1.0, §8.5; 074–076 in 2.2.0, §8.6; 077–089 in 2.3.0, §8.7) (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
+Primitives without composite surface codes are reserved in Figma under **`group · SHL.ENT`** as `SHL.ENT.011.001` … `011.089.DSK` (028–073 added in 2.1.0, §8.5; 074–076 in 2.2.0, §8.6; 077–089 in 2.3.0, §8.7) and `011.141.DSK` (2.4.0, §8.8; 090–140 are not assigned here) (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
 
 ### 8.4 Repo follow-up (not automatic)
 
@@ -1048,6 +1049,17 @@ Shared Slint components that had no code, and the New object menu itself. Approv
 | `SHL.ENT.011.088.DSK` | inline-note | `VaultNote`, `LockNote`, `MenuNote` |  |
 | `SHL.ENT.011.089.DSK` | text-link | `VaultLink` (`onboarding/vault-kit.slint`) |  |
 | `SHL.ARL.420.001.DSK` | New object menu | `CreateMenu` (`sidebar/create-menu.slint`) | The menu itself; its parts have `420.101`, `420.201`, `420.202`, `420.205` |
+
+### 8.8 Vault entry codes approved 2026-12-25 (2.4.0)
+
+Approved by Powerline, 2026-12-25, for the vault entry work in [#377](https://github.com/PoweredUpLabs/Central/issues/377). None is built in Slint yet.
+
+| Code | What | Issue | Note |
+|---|---|---|---|
+| `SHL.SET.410.003.DSK` | Sign out dialog | #577 | Next to the Lock Central dialogs `410.001` and `410.002` |
+| `SHL.ENT.410.101.DSK` | Settings menu on the vault entry top bar | #578 | Empty for now |
+| `SHL.ENT.410.102.DSK` | Key saving warning | #568 | Shown when key saving is turned off |
+| `SHL.ENT.011.141.DSK` | checkbox with label | #577 | First used for "Forget key on this device" |
 
 ---
 
@@ -1245,6 +1257,9 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 2.4.0 (2026-12-25)
+**MINOR.** Four vault entry codes added on Powerline's approval (§8.8): `SHL.SET.410.003` (sign out dialog), `SHL.ENT.410.101` (Settings menu), `SHL.ENT.410.102` (key saving warning) and `SHL.ENT.011.141` (checkbox with label).
 
 ### 2.3.0 (2026-12-25)
 **MINOR.** 14 codes added on Powerline's approval (§8.7): shared components `SHL.ENT.011.077` to `011.089`, and the New object menu `SHL.ARL.420.001`.

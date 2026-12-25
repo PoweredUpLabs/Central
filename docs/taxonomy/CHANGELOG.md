@@ -4,6 +4,17 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 2.4.0 — 2026-12-25
+
+Four codes for vault entry. Approved by Powerline, 2026-12-25 (dewey.md §8.8).
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | `SHL.SET.410.003.DSK` | Sign out dialog | CNTRL-T-053, 2026-12-25 |
+| Added | `SHL.ENT.410.101.DSK` | Settings menu on vault entry, empty for now | CNTRL-T-053, 2026-12-25 |
+| Added | `SHL.ENT.410.102.DSK` | Key saving warning | CNTRL-T-053, 2026-12-25 |
+| Added | `SHL.ENT.011.141.DSK` | checkbox with label | CNTRL-T-053, 2026-12-25 |
+
 ## 2.3.0 — 2026-12-25
 
 Codes for shared components that had none. Approved by Powerline, 2026-12-25 (dewey.md §8.7).
