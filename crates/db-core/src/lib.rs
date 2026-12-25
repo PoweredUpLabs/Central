@@ -16,6 +16,7 @@
 pub mod access;
 pub mod catalog;
 pub mod crdt;
+pub mod daily_notes;
 pub mod indexer;
 pub mod io;
 pub mod library;
