@@ -3,10 +3,12 @@
 
 use automerge::transaction::Transactable;
 use automerge::ReadDoc;
+use chrono::{FixedOffset, MappedLocalTime, NaiveDate, NaiveDateTime, NaiveTime, TimeZone};
+use db_core::model::view::{CalendarSpan, TimelineScale, ViewWindow};
 use db_core::{
-    Blake3Hash, Condition, FilterTree, FilterValue, ObjectType, PropertyValue, QueryCapability,
-    RelativeDate, Summary, VaultManager, ViewColumn, ViewContext, ViewDef, ViewLayout,
-    ViewSortRule,
+    Blake3Hash, Condition, FilterTree, FilterValue, LibraryPropertyDraft, ObjectDoc, ObjectType,
+    PropertyFormat, PropertyValue, QueryCapability, QuerySource, RelativeDate, Summary,
+    VaultManager, ViewColumn, ViewContext, ViewDef, ViewLayout, ViewSortRule,
 };
 use tempfile::tempdir;
 
@@ -676,4 +678,500 @@ fn eng_vlt_340_103_date_object_lists_four_groups() {
 
     let written = vault.ensure_date_object(space(), &day).unwrap();
     assert_eq!(written.id, format!("date/{today}"));
+}
+
+// Date layouts (work item CNTRL-F-048): Schedule, Timeline and Calendar read by time window.
+
+/// US Pacific time for 2026, so the results don't depend on the machine's zone.
+/// Clocks go forward on Mar 8 (23 hours) and back on Nov 1 (25 hours).
+#[derive(Clone, Copy, Debug)]
+struct Pacific;
+
+impl Pacific {
+    fn offset(hours_west: i32) -> FixedOffset {
+        FixedOffset::west_opt(hours_west * 3600).unwrap()
+    }
+}
+
+impl TimeZone for Pacific {
+    type Offset = FixedOffset;
+
+    fn from_offset(_: &FixedOffset) -> Self {
+        Self
+    }
+
+    fn offset_from_local_date(&self, day: &NaiveDate) -> MappedLocalTime<FixedOffset> {
+        self.offset_from_local_datetime(&day.and_time(NaiveTime::MIN))
+    }
+
+    fn offset_from_local_datetime(&self, local: &NaiveDateTime) -> MappedLocalTime<FixedOffset> {
+        let fits = |hours: i32| {
+            let offset = Self::offset(hours);
+            (self.offset_from_utc_datetime(&(*local - offset)) == offset).then_some(offset)
+        };
+        match (fits(7), fits(8)) {
+            (Some(summer), Some(winter)) => MappedLocalTime::Ambiguous(summer, winter),
+            (Some(only), None) | (None, Some(only)) => MappedLocalTime::Single(only),
+            (None, None) => MappedLocalTime::None,
+        }
+    }
+
+    fn offset_from_utc_date(&self, day: &NaiveDate) -> FixedOffset {
+        self.offset_from_utc_datetime(&day.and_time(NaiveTime::MIN))
+    }
+
+    fn offset_from_utc_datetime(&self, utc: &NaiveDateTime) -> FixedOffset {
+        let at = |month, day, hour| {
+            NaiveDate::from_ymd_opt(2026, month, day)
+                .unwrap()
+                .and_hms_opt(hour, 0, 0)
+                .unwrap()
+        };
+        let summer = *utc >= at(3, 8, 10) && *utc < at(11, 1, 9);
+        Self::offset(if summer { 7 } else { 8 })
+    }
+}
+
+/// UTC milliseconds of a 2026 wall-clock time in `tz`.
+fn at<Tz: TimeZone>(tz: &Tz, month: u32, day: u32, hour: u32, minute: u32) -> i64 {
+    tz.with_ymd_and_hms(2026, month, day, hour, minute, 0)
+        .unwrap()
+        .timestamp_millis()
+}
+
+/// What a date-only property stores for a 2026 day.
+fn day(month: u32, day: u32) -> i64 {
+    db_core::utc_day_millis(2026, month, day)
+}
+
+/// A collection with one view, and Date properties with a time (`begins`, `ends`) and without
+/// (`first_day`, `last_day`).
+struct DateVault {
+    _dir: tempfile::TempDir,
+    vault: VaultManager,
+    owner: String,
+}
+
+impl DateVault {
+    fn new() -> Self {
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        for (name, key, date_includes_time) in [
+            ("Begins", "begins", true),
+            ("Ends", "ends", true),
+            ("First day", "first_day", false),
+            ("Last day", "last_day", false),
+        ] {
+            let record = vault
+                .define_library_property(
+                    space(),
+                    LibraryPropertyDraft {
+                        name: name.into(),
+                        format: PropertyFormat::Date,
+                        options: Vec::new(),
+                        date_includes_time,
+                        allowed_type_keys: Vec::new(),
+                        display_format: None,
+                        type_keys: vec!["task".into()],
+                    },
+                )
+                .unwrap();
+            assert_eq!(record.key, key);
+        }
+        let owner = vault
+            .create_collection_object(space(), "Plan", &[])
+            .unwrap()
+            .id;
+        Self {
+            _dir: dir,
+            vault,
+            owner,
+        }
+    }
+
+    fn add(&self, title: &str, dates: &[(&str, i64)]) {
+        let doc = self
+            .vault
+            .create_object(space(), ObjectType::Task, title, None)
+            .unwrap();
+        for (key, ms) in dates {
+            self.vault
+                .set_typed_property(&doc.id, key, PropertyValue::DateTime(*ms), true)
+                .unwrap();
+        }
+        self.vault
+            .append_collection_member(&self.owner, &doc.id)
+            .unwrap();
+    }
+
+    fn view(&self, layout: ViewLayout, start: &str, end: Option<&str>) -> ViewDef {
+        let mut view = ViewDef::new("dates", "Dates", layout);
+        view.date_property = Some(start.into());
+        view.end_property = end.map(str::to_string);
+        self.vault.save_view(&self.owner, &view).unwrap();
+        view
+    }
+
+    fn window<Tz: TimeZone>(&self, tz: &Tz, from: i64, to: i64, limit: usize) -> ViewWindow {
+        self.vault
+            .query_view_window(
+                &self.owner,
+                "dates",
+                &ViewContext::now(0),
+                from,
+                to,
+                limit,
+                tz,
+                Some(&QueryCapability::owner()),
+            )
+            .unwrap()
+    }
+
+    /// Titles in the window, in order.
+    fn titles<Tz: TimeZone>(&self, tz: &Tz, from: i64, to: i64) -> Vec<String> {
+        titles(&self.window(tz, from, to, 500).rows)
+    }
+
+    /// `day: title,title` for each Calendar group.
+    fn groups<Tz: TimeZone>(&self, tz: &Tz) -> Vec<String> {
+        self.vault
+            .query_view_in_zone(
+                &self.owner,
+                "dates",
+                &ViewContext::now(0),
+                0,
+                100,
+                tz,
+                Some(&QueryCapability::owner()),
+            )
+            .unwrap()
+            .groups
+            .iter()
+            .map(|group| format!("{}: {}", group.key, titles(&group.rows).join(",")))
+            .collect()
+    }
+}
+
+fn titles(rows: &[ObjectDoc]) -> Vec<String> {
+    rows.iter().map(|doc| doc.title().to_string()).collect()
+}
+
+#[test]
+fn cntrl_f_048_window_keeps_rows_that_cross_either_edge() {
+    let plan = DateVault::new();
+    let hour = |h, m| at(&Pacific, 6, 10, h, m);
+    plan.add(
+        "ends as it opens",
+        &[("begins", hour(8, 0)), ("ends", hour(9, 0))],
+    );
+    plan.add(
+        "starts before",
+        &[("begins", hour(8, 0)), ("ends", hour(9, 1))],
+    );
+    plan.add(
+        "covers it",
+        &[("begins", hour(7, 0)), ("ends", hour(20, 0))],
+    );
+    plan.add(
+        "ends after",
+        &[("begins", hour(16, 59)), ("ends", hour(18, 0))],
+    );
+    plan.add(
+        "starts as it closes",
+        &[("begins", hour(17, 0)), ("ends", hour(18, 0))],
+    );
+    for layout in [
+        ViewLayout::Schedule,
+        ViewLayout::Timeline,
+        ViewLayout::Calendar,
+    ] {
+        plan.view(layout, "begins", Some("ends"));
+        assert_eq!(
+            plan.titles(&Pacific, hour(9, 0), hour(17, 0)),
+            ["covers it", "starts before", "ends after"],
+            "{layout:?}"
+        );
+    }
+}
+
+#[test]
+fn cntrl_f_048_window_gives_rows_without_a_usable_end_a_default_length() {
+    let plan = DateVault::new();
+    let hour = |h, m| at(&Pacific, 6, 10, h, m);
+    plan.add("no end", &[("begins", hour(9, 0))]);
+    plan.add("backwards", &[("begins", hour(9, 0)), ("ends", hour(7, 0))]);
+    plan.add(
+        "zero length",
+        &[("begins", hour(9, 0)), ("ends", hour(9, 0))],
+    );
+    let all = ["backwards", "no end", "zero length"];
+
+    // Schedule: 30 minutes.
+    plan.view(ViewLayout::Schedule, "begins", Some("ends"));
+    assert_eq!(plan.titles(&Pacific, hour(9, 29), hour(10, 0)), all);
+    assert!(plan.titles(&Pacific, hour(9, 30), hour(10, 0)).is_empty());
+    assert!(plan.titles(&Pacific, hour(7, 0), hour(9, 0)).is_empty());
+
+    // Timeline: the day it starts on, and not the next one.
+    plan.view(ViewLayout::Timeline, "begins", Some("ends"));
+    let next = at(&Pacific, 6, 11, 0, 0);
+    assert_eq!(plan.titles(&Pacific, hour(23, 0), next), all);
+    assert!(plan
+        .titles(&Pacific, next, at(&Pacific, 6, 12, 0, 0))
+        .is_empty());
+}
+
+#[test]
+fn cntrl_f_048_window_reads_date_only_values_as_whole_local_days() {
+    let plan = DateVault::new();
+    // West of UTC a plain conversion would move both dates back a day.
+    plan.add(
+        "trip",
+        &[("first_day", day(12, 14)), ("last_day", day(12, 18))],
+    );
+    // The Calendar writes a dropped day as noon UTC.
+    plan.add("dropped", &[("first_day", day(12, 14) + 12 * 3_600_000)]);
+    let midnight = |d| at(&Pacific, 12, d, 0, 0);
+    for layout in [ViewLayout::Schedule, ViewLayout::Timeline] {
+        plan.view(layout, "first_day", Some("last_day"));
+        assert!(plan.titles(&Pacific, midnight(13), midnight(14)).is_empty());
+        // All day, not a 30 minute block after midnight.
+        assert_eq!(
+            plan.titles(&Pacific, at(&Pacific, 12, 14, 20, 0), midnight(15)),
+            ["dropped", "trip"]
+        );
+        // The end day counts in full.
+        assert_eq!(
+            plan.titles(&Pacific, at(&Pacific, 12, 18, 23, 0), midnight(19)),
+            ["trip"]
+        );
+        assert!(plan.titles(&Pacific, midnight(19), midnight(20)).is_empty());
+    }
+
+    // The same day in a zone far enough east that noon UTC is already tomorrow.
+    let kiritimati = FixedOffset::east_opt(14 * 3600).unwrap();
+    plan.view(ViewLayout::Calendar, "first_day", None);
+    assert_eq!(plan.groups(&kiritimati), ["2026-12-14: dropped,trip"]);
+    assert_eq!(plan.groups(&Pacific), ["2026-12-14: dropped,trip"]);
+}
+
+#[test]
+fn cntrl_f_048_window_lists_undated_rows_that_pass_the_filter() {
+    let plan = DateVault::new();
+    let nine = at(&Pacific, 6, 10, 9, 0);
+    plan.add("dated", &[("begins", nine)]);
+    plan.add("elsewhere", &[("begins", at(&Pacific, 7, 1, 9, 0))]);
+    plan.add("only an end", &[("ends", nine)]);
+    plan.add("no dates", &[]);
+    plan.add("filtered out", &[]);
+    let mut view = plan.view(ViewLayout::Schedule, "begins", Some("ends"));
+    view.filter = FilterTree::Rule {
+        property_key: "title".into(),
+        condition: Condition::NotEqual,
+        value: FilterValue::Text("filtered out".into()),
+    };
+    plan.vault.save_view(&plan.owner, &view).unwrap();
+
+    let window = plan.window(&Pacific, nine, nine + 3_600_000, 500);
+    assert_eq!(titles(&window.rows), ["dated"]);
+    assert_eq!(titles(&window.undated), ["no dates", "only an end"]);
+    assert!(!window.truncated);
+}
+
+#[test]
+fn cntrl_f_048_window_limit_and_order() {
+    let plan = DateVault::new();
+    let hour = |h| at(&Pacific, 6, 10, h, 0);
+    for (title, h) in [("a", 12), ("b", 10), ("c", 11)] {
+        plan.add(title, &[("begins", hour(h))]);
+    }
+    let mut view = plan.view(ViewLayout::Timeline, "begins", None);
+    let window = |limit| plan.window(&Pacific, hour(0), hour(23), limit);
+
+    // Exactly at the limit is complete.
+    assert_eq!(titles(&window(3).rows), ["b", "c", "a"]);
+    assert!(!window(3).truncated);
+    assert_eq!(titles(&window(2).rows), ["b", "c"]);
+    assert!(window(2).truncated);
+
+    // Timeline follows the view's sorts; Schedule stays in time order.
+    view.sorts = vec![ViewSortRule {
+        property_key: "title".into(),
+        descending: true,
+        empty_last: true,
+    }];
+    plan.vault.save_view(&plan.owner, &view).unwrap();
+    assert_eq!(titles(&window(3).rows), ["c", "b", "a"]);
+    view.layout = ViewLayout::Schedule;
+    plan.vault.save_view(&plan.owner, &view).unwrap();
+    assert_eq!(titles(&window(3).rows), ["b", "c", "a"]);
+
+    // A long undated list is cut, and says so, too.
+    for title in ["x", "y", "z", "w"] {
+        plan.add(title, &[]);
+    }
+    assert_eq!(window(3).undated.len(), 3);
+    assert!(window(3).truncated);
+
+    let backwards = plan.vault.query_view_window(
+        &plan.owner,
+        "dates",
+        &ViewContext::now(0),
+        hour(9),
+        hour(9),
+        10,
+        &Pacific,
+        Some(&QueryCapability::owner()),
+    );
+    assert!(backwards.is_err(), "an empty window is a caller mistake");
+}
+
+#[test]
+fn cntrl_f_048_window_follows_daylight_saving_days() {
+    let plan = DateVault::new();
+    for (title, month, d) in [("short day", 3, 8), ("long day", 11, 1)] {
+        plan.add(title, &[("first_day", day(month, d))]);
+    }
+    for (title, month, d, hours) in [("short day", 3, 8, 23), ("long day", 11, 1, 25)] {
+        let start = at(&Pacific, month, d, 0, 0);
+        let end = at(&Pacific, month, d + 1, 0, 0);
+        assert_eq!(end - start, hours * 3_600_000);
+        for layout in [ViewLayout::Schedule, ViewLayout::Timeline] {
+            plan.view(layout, "first_day", None);
+            assert!(plan.titles(&Pacific, start - 1, start).is_empty());
+            assert_eq!(plan.titles(&Pacific, start, start + 1), [title]);
+            assert_eq!(plan.titles(&Pacific, end - 1, end), [title]);
+            assert!(plan.titles(&Pacific, end, end + 1).is_empty());
+        }
+    }
+
+    // The last hour of each day still belongs to it.
+    let plan = DateVault::new();
+    plan.add("a", &[("begins", at(&Pacific, 3, 8, 23, 30))]);
+    plan.add("b", &[("begins", at(&Pacific, 11, 1, 23, 30))]);
+    plan.view(ViewLayout::Calendar, "begins", None);
+    assert_eq!(plan.groups(&Pacific), ["2026-03-08: a", "2026-11-01: b"]);
+}
+
+#[test]
+fn cntrl_f_048_calendar_groups_by_local_day() {
+    let plan = DateVault::new();
+    // Dec 12 23:30 in Los Angeles is Dec 13 07:30 UTC.
+    plan.add("late", &[("begins", at(&Pacific, 12, 12, 23, 30))]);
+    plan.add(
+        "overnight",
+        &[
+            ("begins", at(&Pacific, 12, 11, 22, 0)),
+            ("ends", at(&Pacific, 12, 13, 0, 0)),
+        ],
+    );
+    plan.add("no dates", &[]);
+    plan.view(ViewLayout::Calendar, "begins", None);
+    assert_eq!(
+        plan.groups(&Pacific),
+        ["2026-12-11: overnight", "2026-12-12: late"]
+    );
+    assert_eq!(
+        plan.groups(&chrono::Utc),
+        ["2026-12-12: overnight", "2026-12-13: late"]
+    );
+    for layout in [
+        ViewLayout::Calendar,
+        ViewLayout::Schedule,
+        ViewLayout::Timeline,
+    ] {
+        plan.view(layout, "begins", None);
+        let midnight = |d| at(&Pacific, 12, d, 0, 0);
+        assert_eq!(
+            plan.titles(&Pacific, midnight(12), midnight(13)),
+            ["late"],
+            "{layout:?}"
+        );
+    }
+
+    // With an End, a row is on every day it covers. Ending at midnight doesn't add a day.
+    plan.view(ViewLayout::Calendar, "begins", Some("ends"));
+    assert_eq!(
+        plan.groups(&Pacific),
+        ["2026-12-11: overnight", "2026-12-12: late,overnight"]
+    );
+}
+
+#[test]
+fn cntrl_f_048_window_of_a_query_is_not_paged_and_respects_the_capability() {
+    let plan = DateVault::new();
+    for i in 0..150 {
+        plan.add(
+            &format!("Task {i:03}"),
+            &[("begins", at(&Pacific, 6, 1 + i % 30, 9, 0))],
+        );
+    }
+    let query = plan
+        .vault
+        .create_query_object(
+            space(),
+            "Tasks",
+            &QuerySource {
+                types: vec![ObjectType::Task],
+                properties: Vec::new(),
+            },
+        )
+        .unwrap();
+    let view = plan.view(ViewLayout::Calendar, "begins", None);
+    plan.vault.save_view(&query.id, &view).unwrap();
+    let june = |capability: Option<&QueryCapability>| {
+        plan.vault
+            .query_view_window(
+                &query.id,
+                "dates",
+                &ViewContext::now(0),
+                at(&Pacific, 6, 1, 0, 0),
+                at(&Pacific, 7, 1, 0, 0),
+                1_000,
+                &Pacific,
+                capability,
+            )
+            .unwrap()
+    };
+    let window = june(Some(&QueryCapability::owner()));
+    assert_eq!(window.rows.len(), 150);
+    assert!(!window.truncated);
+    let nobody = june(None);
+    assert!(nobody.rows.is_empty() && nobody.undated.is_empty());
+}
+
+#[test]
+fn cntrl_f_048_views_saved_before_the_date_layouts_load_unchanged() {
+    // As written by the version before `end_property`, `calendar_span` and `timeline_scale`.
+    let old = r#"{"id":"v","name":"Due","layout":"calendar","filter":{"kind":"all","children":[]},"sorts":[{"property_key":"title","descending":true,"empty_last":true}],"columns":[],"group_by":null,"date_property":"due_date","cover_property":null,"card_size":"m","default_type_id":"task","default_template_id":null,"manual_order":["a"],"hidden_groups":[]}"#;
+    let view: ViewDef = serde_json::from_str(old).unwrap();
+    assert_eq!(view.end_property, None);
+    assert_eq!(view.calendar_span, CalendarSpan::Month);
+    assert_eq!(view.timeline_scale, TimelineScale::Week);
+
+    // Everything the old version wrote comes back as it was.
+    let mut saved = serde_json::to_value(&view).unwrap();
+    let fields = saved.as_object_mut().unwrap();
+    assert_eq!(fields.remove("end_property"), Some(serde_json::Value::Null));
+    assert_eq!(fields.remove("calendar_span"), Some("month".into()));
+    assert_eq!(fields.remove("timeline_scale"), Some("week".into()));
+    assert_eq!(
+        saved,
+        serde_json::from_str::<serde_json::Value>(old).unwrap()
+    );
+
+    let plan = DateVault::new();
+    for (layout, name) in [
+        (ViewLayout::Schedule, "schedule"),
+        (ViewLayout::Timeline, "timeline"),
+    ] {
+        let mut view = plan.view(layout, "begins", Some("ends"));
+        view.calendar_span = CalendarSpan::Week;
+        view.timeline_scale = TimelineScale::Quarter;
+        plan.vault.save_view(&plan.owner, &view).unwrap();
+        assert_eq!(serde_json::to_value(layout).unwrap(), name);
+        assert_eq!(plan.vault.views_of(&plan.owner).unwrap(), [view]);
+    }
+    // The legacy hour strip was also called "timeline" and keeps opening as a List.
+    assert_eq!(ViewLayout::from_legacy_slug("timeline"), ViewLayout::List);
 }
