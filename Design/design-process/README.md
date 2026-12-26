@@ -46,6 +46,7 @@ look.
 
 | File | What it is |
 |------|------------|
+| [`docs/design/figma-to-slint-pipeline.md`](../../docs/design/figma-to-slint-pipeline.md) | **Agent pipeline:** Figma → Slint plugin, MCP + Code Connect, headless verify |
 | [`design-gates.md`](design-gates.md) | The gates a change passes, from Dewey row to Slint test |
 | [`labeling.md`](labeling.md) | How a Dewey ID is attached in Figma and in Slint |
 | [`screen-inventory.md`](screen-inventory.md) | Every Figma screen and flow, with its ID and a link |
