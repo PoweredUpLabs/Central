@@ -18,6 +18,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 - CNTRL-F-138 (#449): promote **`CVS.QRY.210.101.DSK`** as the canonical Dewey code for the All
   Objects canvas page (`all-objects-page`, Figma `993:20861`), replacing `SHL.SPC.260.101.DSK`
   and unpromoted `SHL.ARL.260.101`; taxonomy `dewey.md` **3.0.1**.
+- CNTRL-F-136, CNTRL-F-137: the home dashboard shows real vault size and file counts, and Command Center keeps its layout after a restart. Today and Pinned data is ready in `ui-bridge` (`dashboard_data`), not on screen yet (#447, #448).
 
 - CNTRL-T-073: multi-agent swarm and conservative-usage rules adapted from `ai-dev-playbook` in
   `docs/rules/swarm-playbook.md`, with pointers from `AGENTS.md`, `docs/rules/agent-guide.md`, and
@@ -110,7 +111,6 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - CNTRL-F-268, CNTRL-F-269 (#580, #581): shared vault entry parts in `apps/central-shell/ui/components`:
   text field with a placeholder and an error line, choice list, and switch row. No screen uses them yet.
-
 
 - CNTRL-F-267: vault entry step order and saved answers in `ui-bridge` (`vault_entry`), no UI yet (#579, PR #628).
 

@@ -987,6 +987,7 @@ pub fn wire_live_vault(
     let initial_snapshot = spawn_backend_bridge_actor(vault.clone(), backend_handle);
     bind_snapshot_to_slint(window, &initial_snapshot);
     wire_ui_callbacks_to_bridge(window, ui_handle);
+    dashboard::wire_dashboard(window, vault.clone());
     wire_schema_ui(window, vault.clone());
     wire_settings_ui(window, vault.clone());
     wire_import_export_shell(window, vault.clone());

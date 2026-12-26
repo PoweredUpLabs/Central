@@ -1,4 +1,5 @@
 pub mod contracts;
+pub mod dashboard_data;
 pub mod editor;
 pub mod graph_layout;
 pub mod io;
