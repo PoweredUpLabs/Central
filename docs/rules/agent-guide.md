@@ -281,6 +281,23 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](../taxonomy/dewey-v2-historic
 - Keep at least 12px between an icon and the field edge.
 - Text truncates or wraps before it reaches an icon; it never overlaps or touches one.
 
+### Names people see
+
+- "Extension" is our internal collective name for apps, plugins, connectors, packs, tools and hubs (Powerline, 2026-12-26). The app never shows it.
+- The feature is called **Marketplace**, and each item goes by its own kind: app, plugin, connector, pack, tool or hub.
+- Internal names stay: the `extensions/` folder, crate names, code names and Dewey codes.
+
+### Figma to Slint
+
+Screens are in `Central — Screens & Workflows` (file key `6VXAVTK9pJc1hTw0nyKvhu`). Shared parts and variables are in `Central — Team Library` (`NBPi6LZ9HKe2En69WBqo7N`). The issue gives the frame's node id; in a Figma link, `node-id=207-18815` means `207:18815`.
+
+1. **Session.** Call `create_session` with the file key and reuse its id on every call.
+2. **Look.** Call `get_screenshot` on the frame. This is the picture to match.
+3. **Capture and convert** with `tools/figma-to-slint`: one read-only `use_figma` call, then one Node command. Its README has the steps. `get_design_context` answers in React and Tailwind even when asked for Slint, so use it only to look up a value.
+4. **Adapt.** Colours, sizes and type become `CentralTokens`. Use the shared parts in `apps/central-shell/ui/components/` before making a new one. If a token's value differs from the Figma variable, say so in the issue; don't write the colour into the screen.
+5. **Finish.** Add callbacks, hover, keyboard focus, errors and the approved Dewey code.
+6. **Compare** at the frame's size and at 360 × 480. Put the Figma picture and ours side by side in the pull request.
+
 ### Figma automation: batch tool calls
 
 - Agents may read and change the Central Figma files without asking each time (Powerline, 2026-12-25). Read each frame once and save what you need.
