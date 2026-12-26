@@ -19,6 +19,9 @@ typed by a **type**, with **properties**, shown through **views**, extended by
 - **Slint** for all UI (desktop now, WebAssembly later), with Central's own
   components and icons. No Material Design, no `std-widgets` in new UI, no
   second UI kit ([`docs/rules/design-system.md`](docs/rules/design-system.md)).
+  **Figma or Slint GUI work:** read the three-stage pipeline first —
+  [`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md)
+  (do not implement from Figma MCP React reference alone).
 - **AI is optional.** All AI lives in the optional plugin crate
   `extensions/ai-hub` (feature `ai`, #187). Nothing AI goes into core.
 - **Light core.** New types and properties default to `pack`, not core.
@@ -236,6 +239,10 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
 - **UI** matches Anytype's look and behaviour, with no Anytype logos, icons or
   brand assets. Usable first, pretty second. Tests for an old UI you replace are
   dropped or rewritten in the same PR.
+- **Figma → Slint:** follow
+  [`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md)
+  (Stage 1 plugin export, Stage 2 MCP + Code Connect, Stage 3 headless visual check).
+  Figma MCP `get_design_context` is reference-only—not Slint source code.
 - **Plugins** are one crate under `plugins/` with a `plugin.toml`, depending only
   on `central-plugin-sdk`; one shell feature per first-party plugin.
 - **Secrets**: never commit API keys or vault keys. `.env` is ignored.
@@ -278,6 +285,7 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
 | What's in flight | [`docs/status/current-focus.md`](docs/status/current-focus.md) |
 | Agent rules (older, long form) | [`docs/rules/agent-mandate.md`](docs/rules/agent-mandate.md) |
 | Design system rule | [`docs/rules/design-system.md`](docs/rules/design-system.md) |
+| **Figma → Slint GUI pipeline (agents)** | [`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md) |
 | Dewey v4 registry | [`docs/taxonomy/dewey.md`](docs/taxonomy/dewey.md) |
 | Roadmap and sprint plan | [`docs/roadmap.md`](docs/roadmap.md), [`docs/sprint-plan.md`](docs/sprint-plan.md) |
 | Work item template | [`docs/templates/work-item.md`](docs/templates/work-item.md) |
