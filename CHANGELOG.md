@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- #780, #450 (branch `claude/dewey-notification-codes`): notification codes `SHL.TOP.140.104.DSK`,
+  `SHL.NTF.010.001.DSK` and `SHL.NTF.310.001.DSK` added to the taxonomy; `dewey.md` **3.1.0**.
 - CNTRL-F-138 (#449): promote **`CVS.QRY.210.101.DSK`** as the canonical Dewey code for the All
   Objects canvas page (`all-objects-page`, Figma `993:20861`), replacing `SHL.SPC.260.101.DSK`
   and unpromoted `SHL.ARL.260.101`; taxonomy `dewey.md` **3.0.1**.
