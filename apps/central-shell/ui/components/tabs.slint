@@ -62,7 +62,7 @@ export component Tab inherits Rectangle {
             overflow: elide;
         }
 
-        if root.closable && (touch.has-hover || close-touch.has-hover) : Rectangle {
+        if root.closable && touch.has-hover : Rectangle {
             width: 20px;
             height: 20px;
             y: (parent.height - self.height) / 2;
@@ -132,7 +132,7 @@ export component TabBar inherits Rectangle {
             }
         }
 
-        if root.show-new-tab && (bar-touch.has-hover || plus-touch.has-hover) : Rectangle {
+        if root.show-new-tab && bar-touch.has-hover : Rectangle {
             width: 24px;
             height: 24px;
             y: (parent.height - self.height) / 2;
