@@ -16,6 +16,10 @@ path = "src/lib.rs"
 name = "central-shell"
 path = "src/main.rs"
 
+[[bin]]
+name = "central-overhaul-demo"
+path = "src/bin/overhaul_demo.rs"
+
 [features]
 default = []
 # One feature per first-party plugin (DEV.OPS.080.101). Hello is the example; release leaves it out.
