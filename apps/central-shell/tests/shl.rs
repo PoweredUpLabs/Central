@@ -211,6 +211,8 @@ mod shl_top_anytype_layout;
 mod shl_ttl_115_101;
 #[path = "suite/sprint50_onboarding_settings.rs"]
 mod sprint50_onboarding_settings;
+#[path = "suite/vault_entry_create_space.rs"]
+mod vault_entry_create_space;
 #[path = "suite/vault_entry_parts.rs"]
 mod vault_entry_parts;
 
@@ -298,6 +300,15 @@ fn main() -> ExitCode {
 
 fn dispatch(module: &str, test: &str) {
     match (module, test) {
+        ("vault_entry_create_space", "cntrl_f_286_continue_waits_for_a_choice") => {
+            vault_entry_create_space::cntrl_f_286_continue_waits_for_a_choice()
+        }
+        ("vault_entry_create_space", "cntrl_f_286_keyboard_alone") => {
+            vault_entry_create_space::cntrl_f_286_keyboard_alone()
+        }
+        ("vault_entry_create_space", "cntrl_f_286_fits_the_smallest_window") => {
+            vault_entry_create_space::cntrl_f_286_fits_the_smallest_window()
+        }
         ("vault_entry_parts", "cntrl_f_268_placeholder_hides_on_the_first_character") => {
             vault_entry_parts::cntrl_f_268_placeholder_hides_on_the_first_character()
         }
@@ -1164,6 +1175,15 @@ const TESTS: &[(&str, &str)] = &[
         "shl_rsb_320_205_description_switch_and_note_header",
     ),
     ("shl_rsb_210_202", "shl_rsb_210_202_local_properties"),
+    (
+        "vault_entry_create_space",
+        "cntrl_f_286_continue_waits_for_a_choice",
+    ),
+    ("vault_entry_create_space", "cntrl_f_286_keyboard_alone"),
+    (
+        "vault_entry_create_space",
+        "cntrl_f_286_fits_the_smallest_window",
+    ),
     (
         "vault_entry_parts",
         "cntrl_f_268_placeholder_hides_on_the_first_character",

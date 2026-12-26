@@ -16,6 +16,7 @@ slint::slint! {
         in-out property <int> picked <=> choices.selected;
         in-out property <bool> on <=> row.checked;
         out property <length> below-field: choices.y;
+        out property <bool> outline: choices.outline-shown;
         callback accepted();
         public function focus-field() { field.focus(); }
         public function focus-choices() { choices.focus(); }
@@ -121,7 +122,9 @@ pub fn cntrl_f_269_choices_by_keyboard() {
         move || accepted.set(accepted.get() + 1)
     });
     host.invoke_focus_choices();
+    assert!(!host.get_outline(), "no outline before a key is used");
     press(&host, " ");
+    assert!(host.get_outline());
     assert_eq!(host.get_picked(), 0);
     press(&host, Key::UpArrow);
     assert_eq!(host.get_picked(), 0, "stops at the first row");
@@ -131,6 +134,8 @@ pub fn cntrl_f_269_choices_by_keyboard() {
     assert_eq!(host.get_picked(), 2, "stops at the last row");
     press(&host, Key::Return);
     assert_eq!(accepted.get(), 1);
+    click(&host, "Team");
+    assert!(!host.get_outline(), "a click hides it");
 }
 
 pub fn cntrl_f_269_switch_by_mouse_and_keyboard() {
