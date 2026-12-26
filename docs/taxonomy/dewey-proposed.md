@@ -30,7 +30,7 @@ Central Team Library page-by-page Dewey audit (#768 / CNTRL-T-067). Nothing belo
 | Code | Figma / product name | Note |
 |---|---|---|
 | `CVS.QRY.010.010.DSK` | `card-preview-editor` | Query view chrome |
-| `CVS.DSH.210.003.DSK` | `Home Command Center` | Space home dashboard frame |
+| `CVS.DSH.210.003.DSK` | `Home Command Center` | Space home dashboard frame. **Promoted to `dewey.md` 3.2.0, 2026-12-26** |
 | `CVS.QRY.230.003.DSK` | *(Team Library row — confirm label on promotion)* | Query view band |
 | `CVS.QRY.230.004.DSK` | *(Team Library row — confirm label on promotion)* | Query view band |
 | `CVS.QRY.230.005.DSK` | *(Team Library row — confirm label on promotion)* | Query view band |

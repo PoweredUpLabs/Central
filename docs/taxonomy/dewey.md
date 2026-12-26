@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 3.1.0**
+**Version: 3.2.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **3.1.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **3.2.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -375,6 +375,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.DSH.010.001.DSK` Responsive bento-grid dashboard canvas & widget slot router (📋)
 - `CVS.DSH.110.201.DSK` + Add Widget toolbar (📋)
 - `CVS.DSH.110.202.DSK` Customize Dashboard Layout (📋)
+- `CVS.DSH.210.003.DSK` Home Command Center: the Space home dashboard frame (📋) — approved 2026-12-26
 - `CVS.DSH.210.101.DSK` Global Master Command Center view (📋)
 - `CVS.DSH.220.101.DSK` Space Overview Dashboard view (📋)
 - `CVS.DSH.310.101.DSK` Built-in Bento: QuickCaptureCard (component `bento-slot-card`) (📋)
@@ -861,7 +862,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | type page Templates button | `CVS.SCM.410.104.DSK` |
 | tempo-bento / tempo-bar | `PLG.TPO.310.101.DSK`, `PLG.TPO.150.101.DSK` |
 
-**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New).
+**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517).
 
 ### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
@@ -1366,6 +1367,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 3.2.0 (2026-12-26)
+
+**MINOR.** On Powerline's approval: **`CVS.DSH.210.003.DSK`** Home Command Center promoted from `dewey-proposed.md` (#714; S&W `1502:6687`). Quick-capture menu **`SHL.TOP.130.202.DSK`** retired (#517); it was never listed here, and its use in code and tests is removed separately.
 
 ### 3.1.0 (2026-12-26)
 
