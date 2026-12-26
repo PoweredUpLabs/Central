@@ -75,9 +75,9 @@ impl SpaceRole {
         self != Self::Viewer
     }
 
-    // UNDECIDED (CNTRL-F-276): Powerline has not said what Admin, Editor and
-    // Member may each do. `allows` and `capability` are the smallest default and
-    // the only place that decides it.
+    // Decided by Powerline, 2026-12-26 (#588): the owner and Admins can always invite
+    // members, create channels and share outside the team. The three switches decide it
+    // for Editors and Members. Viewers and Guests never can.
 
     /// Owner and Admin always; Editor and Member when the switch is on; Viewer
     /// and Guest never.
