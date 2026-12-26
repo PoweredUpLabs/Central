@@ -15,6 +15,17 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-282 (#594): `sign_out` in `ui-bridge` saves, closes the vault and asks for the key again, also
+  after a restart. The saved key stays on the device. No UI yet. "Forget key on this device" is not
+  connected yet (#595).
+
+- CNTRL-F-274 (#586): a vault's name shows only after its key is accepted; before that it is "My Vault".
+
+- CNTRL-F-270 (#582): `create_vault_from_answers` in `ui-bridge` makes the vault once from the vault entry
+  answers, for all four setups, no UI yet. A failure leaves nothing behind and can be retried. Creation in
+  `db-core` (`vault_creation`) is now all or nothing for the existing first-run screen too. Team roles and
+  permissions, invites and community settings are not saved yet (#588, #589, #590).
+
 - CNTRL-F-272: starter templates (Blank, Projects, Wiki, Journal) that fill a new Space, in `db-core` (`starter_templates`), no UI yet (#584).
 
 - CNTRL-F-273: daily notes on/off setting for a vault, in `db-core` (`daily_notes`), no UI yet. Opening today's journal after a restart no longer makes a second page (#585).

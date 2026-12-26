@@ -167,6 +167,20 @@ impl VaultManager {
         if crate::vault_location::is_unfinished_copy(data_dir) {
             return Err(VaultError::UnfinishedVaultCopy);
         }
+        crate::vault_creation::check_not_unfinished_vault(data_dir)?;
+        let vault = Self::init_unchecked(data_dir, phrase, store)?;
+        if phrase.is_some() {
+            crate::signed_out::clear_signed_out(data_dir, vault.public_key_hex())?;
+        }
+        Ok(vault)
+    }
+
+    /// [`Self::init_with_crypto`] for the run that is making the vault.
+    pub(crate) fn init_unchecked(
+        data_dir: &Path,
+        phrase: Option<&vault_keys::Phrase>,
+        store: &dyn vault_keys::SecretStore,
+    ) -> Result<Self, VaultError> {
         fs::create_dir_all(data_dir)?;
         fs::create_dir_all(data_dir.join("automerge"))?;
 

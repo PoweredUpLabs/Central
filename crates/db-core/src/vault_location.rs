@@ -36,7 +36,7 @@ pub const FREE_SPACE_MARGIN_BYTES: u64 = 64 * 1024 * 1024;
 
 const FILE_VERSION: u32 = 1;
 /// Sealed key file that `vault-keys` uses where there is no OS key store.
-const VAULT_KEY_FILE: &str = "vault-key.secrets";
+pub(crate) const VAULT_KEY_FILE: &str = "vault-key.secrets";
 /// Working files of an open vault: rebuilt on open, so never copied.
 const WORKING_FILES: [&str; 3] = ["central.lock", "vault.sqlite-wal", "vault.sqlite-shm"];
 

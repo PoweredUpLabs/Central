@@ -252,6 +252,12 @@ impl VaultEntry {
         }
     }
 
+    /// The vault was made on "Save your key". There is no way back to the setup steps.
+    pub(crate) fn vault_made(&mut self) {
+        self.step = Step::VaultReady;
+        self.history.clear();
+    }
+
     fn go(&mut self, to: Step) {
         // The progress screen is never a place to go back to.
         if self.step != Step::VerifyKey {

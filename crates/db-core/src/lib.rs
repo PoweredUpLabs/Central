@@ -31,6 +31,7 @@ pub mod schema;
 pub mod schema_objects;
 pub mod schema_tier;
 pub mod search;
+pub mod signed_out;
 pub mod space_setup;
 pub mod sprint20;
 pub mod sprint22;
@@ -49,6 +50,7 @@ pub mod surfaces;
 pub mod templates_ops;
 pub mod types;
 pub mod vault;
+pub mod vault_creation;
 pub mod vault_location;
 pub mod vault_name;
 
