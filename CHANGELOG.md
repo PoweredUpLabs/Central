@@ -19,6 +19,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 - Marketplace wording: the app now says "Marketplace" instead of "Extension Library", and the naming rule is in `docs/developers/sdk/extension-types.md` (branch `claude/marketplace-wording`).
 - `tools/figma-to-slint`: turns a Figma frame into Slint through the Figma connector, using Slint's own converter (branch `claude/figma-to-slint`).
 
+- CNTRL-F-285: the vault Welcome page is rebuilt from its Figma frame (207:18815), with the shared top bar and pill buttons in `ui/components/entry-chrome.slint`. The Roboto font is bundled (#597, branch `claude/cntrl-f-285-welcome`).
+
 - CNTRL-F-272: starter templates (Blank, Projects, Wiki, Journal) that fill a new Space, in `db-core` (`starter_templates`), no UI yet (#584).
 
 - CNTRL-F-273: daily notes on/off setting for a vault, in `db-core` (`daily_notes`), no UI yet. Opening today's journal after a restart no longer makes a second page (#585).

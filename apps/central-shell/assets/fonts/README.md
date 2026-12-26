@@ -24,3 +24,13 @@ Slint embeds this file via `import "../assets/fonts/JetBrainsMonoNerdFont-Regula
 Used at weight 600 for the "central" wordmark on the vault entry screens, as in Figma.
 
 **Licence:** SIL Open Font License 1.1. **Attribution:** Copyright 2020 The Inter Project Authors.
+
+## Roboto (variable)
+
+| File | Source |
+|------|--------|
+| `Roboto-VariableFont.ttf` | [google/fonts, `ofl/roboto`](https://github.com/google/fonts/tree/main/ofl/roboto), `Roboto[wdth,wght].ttf`, downloaded 2026-12-26. SHA-256 `d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134` |
+
+Used for titles, text and buttons on the vault entry screens, as in Figma.
+
+**Licence:** SIL Open Font License 1.1. **Attribution:** Copyright 2011 The Roboto Project Authors.
