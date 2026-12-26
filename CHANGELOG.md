@@ -16,15 +16,15 @@ Every entry names its pull request or branch. "Open" means not merged into
 ## [Unreleased]
 
 - CNTRL-F-282 (#594): `sign_out` in `ui-bridge` saves, closes the vault and asks for the key again, also
-  after a restart. The saved key stays on the device. No UI yet. "Forget key on this device" is not
-  connected yet (#595).
+  after a restart. The saved key stays on the device, unless "Forget key on this device" is ticked: then
+  it is removed (#595). No UI yet.
 
 - CNTRL-F-274 (#586): a vault's name shows only after its key is accepted; before that it is "My Vault".
 
 - CNTRL-F-270 (#582): `create_vault_from_answers` in `ui-bridge` makes the vault once from the vault entry
   answers, for all four setups, no UI yet. A failure leaves nothing behind and can be retried. Creation in
-  `db-core` (`vault_creation`) is now all or nothing for the existing first-run screen too. Team roles and
-  permissions, invites and community settings are not saved yet (#588, #589, #590).
+  `db-core` (`vault_creation`) is now all or nothing for the existing first-run screen too. Team role
+  and permissions, invites and community settings are saved too (#588, #589, #590); no invite is sent.
 
 - CNTRL-F-312: each vault's key is saved under its own name, so a second vault no longer replaces the
   first one's saved key. A key saved under the old name still opens its vault (#624).

@@ -2,13 +2,18 @@
 
 use db_core::profile::check_name;
 use db_core::vault_creation::CreateStep;
-use db_core::{ChannelType, StarterTemplate, TeamSize as SpaceTeamSize, VaultManager};
+use db_core::{
+    ChannelType, CommunitySettings, CommunityType as SpaceCommunityType, SpaceRole,
+    StarterTemplate, TeamPermissions, TeamSize as SpaceTeamSize, VaultManager,
+};
 
 use crate::settings::{
     apply_settings_intent, ensure_account_settings, make_vault, SettingsError, SettingsIntent,
     SettingsState,
 };
-use crate::vault_entry::{Answers, ChannelKind, Step, TeamSize, Template, VaultEntry};
+use crate::vault_entry::{
+    Answers, ChannelKind, CommunityType, Step, TeamSize, Template, VaultEntry,
+};
 
 const PERSONAL_SPACE_ID: &str = "space-personal-vault";
 
@@ -103,7 +108,7 @@ fn create_with(
             vault.apply_starter_template(&space_id, starter_template(template))?;
         }
         at(Stage::Template)?;
-        apply_people_and_sharing(vault, &space_id, answers)?;
+        apply_people_and_sharing(vault, &space_id, kind, answers)?;
         at(Stage::People)
     };
     let vault = make_vault(state, fill, &|step| at(Stage::Vault(step)))?;
@@ -111,18 +116,68 @@ fn create_with(
     Ok(Some(vault))
 }
 
-/// CONNECT HERE: team role and permissions (#588), invites (#589), community type and
-/// invite settings (#590). Until then these answers are not saved: `team_role`,
-/// `members_can_invite_to_team`, `members_can_create_channels`, `members_can_share_outside`,
-/// `invites`, `community_type`, `invite_link`, `approve_new_members`, `members_can_invite`.
+/// Saves who may do what, only from the steps of the chosen setup: answers given before
+/// going back and choosing another one are dropped.
 ///
 /// An error here undoes the whole vault, so nothing may leave the device from here.
 fn apply_people_and_sharing(
-    _vault: &VaultManager,
-    _space_id: &str,
-    _answers: &Answers,
+    vault: &VaultManager,
+    space_id: &str,
+    kind: ChannelKind,
+    answers: &Answers,
 ) -> Result<(), SettingsError> {
+    match kind {
+        ChannelKind::JustMe => {}
+        ChannelKind::Team => {
+            if let Some(row) = answers.team_role {
+                vault.set_space_default_role(space_id, team_role(row)?)?;
+            }
+            let permissions = TeamPermissions {
+                invite_members: answers.members_can_invite_to_team,
+                create_channels: answers.members_can_create_channels,
+                share_outside: answers.members_can_share_outside,
+            };
+            vault.set_space_team_permissions(space_id, permissions)?;
+        }
+        ChannelKind::FriendsAndFamily => {
+            // Saved only: Central can't send mail.
+            vault.save_pending_invites(space_id, &answers.invites)?;
+        }
+        ChannelKind::Community => {
+            let settings = CommunitySettings {
+                community_type: answers
+                    .community_type
+                    .map(community_type)
+                    .unwrap_or_default(),
+                invite_link: answers.invite_link,
+                approve_new_members: answers.approve_new_members,
+                members_can_invite: answers.members_can_invite,
+            };
+            vault.set_space_community_settings(space_id, settings)?;
+        }
+    }
     Ok(())
+}
+
+/// Role of a row on "Team roles". Spelled out, so a new order in `db-core` can't give
+/// people other rights than the row they were shown.
+fn team_role(row: usize) -> Result<SpaceRole, SettingsError> {
+    Ok(match row {
+        0 => SpaceRole::Admin,
+        1 => SpaceRole::Editor,
+        2 => SpaceRole::Member,
+        3 => SpaceRole::Viewer,
+        4 => SpaceRole::Guest,
+        _ => return Err(message("Choose a team role.")),
+    })
+}
+
+fn community_type(kind: CommunityType) -> SpaceCommunityType {
+    match kind {
+        CommunityType::Public => SpaceCommunityType::Public,
+        CommunityType::Private => SpaceCommunityType::Private,
+        CommunityType::InviteOnly => SpaceCommunityType::InviteOnly,
+    }
 }
 
 fn message(text: &str) -> SettingsError {
@@ -164,11 +219,13 @@ mod tests {
 
     use db_core::key_choice::open_secret_store;
     use db_core::vault_creation::{is_unfinished_vault, UNFINISHED_VAULT_FILE};
-    use vault_keys::{SecretStore, ACCOUNT_PHRASE_SECRET_NAME};
+    use vault_keys::{
+        default_host_state_dir, derive_account, vault_key_entry_name, Phrase, SealedFileStore,
+        SecretStore, ACCOUNT_PHRASE_SECRET_NAME,
+    };
 
     use super::*;
     use crate::settings::vault_exists;
-    use crate::vault_entry::CommunityType;
 
     /// Tests keep the vault key in a file: `vault-keys` uses the real store only after
     /// `use_real_profile`, which only the app calls.
@@ -265,9 +322,129 @@ mod tests {
         }
     }
 
-    fn saved_key(vault_dir: &Path) -> Option<Vec<u8>> {
-        let store = open_secret_store(vault_dir, None).unwrap();
-        store.get(ACCOUNT_PHRASE_SECRET_NAME).unwrap()
+    /// The key file itself, with every vault's entry.
+    fn key_file(vault_dir: &Path) -> SealedFileStore {
+        let path = default_host_state_dir(vault_dir).join("vault-key.secrets");
+        SealedFileStore::open(path, "central-vault-key-file-v1").unwrap()
+    }
+
+    fn own_entry(phrase: &Phrase) -> String {
+        let account = derive_account(phrase).signing.verifying_key().to_bytes();
+        let hex: String = account.iter().map(|byte| format!("{byte:02x}")).collect();
+        vault_key_entry_name(Some(&hex))
+    }
+
+    fn holds(store: &SealedFileStore, entry: &str, phrase: &Phrase) -> bool {
+        store.get(entry).unwrap().as_deref() == Some(phrase.words().as_bytes())
+    }
+
+    fn made(kind: ChannelKind, change: impl Fn(&mut Answers)) -> (tempfile::TempDir, VaultManager) {
+        let (root, default_dir) = home();
+        let (mut state, mut entry) = at_save_key(kind, &default_dir, &default_dir);
+        change(&mut entry.answers);
+        let vault = create_vault_from_answers(&mut state, &mut entry).unwrap();
+        (root, vault.expect("vault"))
+    }
+
+    fn channel_id(vault: &VaultManager) -> String {
+        let mut spaces = vault.list_spaces().unwrap();
+        spaces.retain(|s| s.space_id != PERSONAL_SPACE_ID);
+        spaces
+            .pop()
+            .map_or(PERSONAL_SPACE_ID.into(), |s| s.space_id)
+    }
+
+    #[test]
+    fn cntrl_f_270_team_role_and_permissions_are_saved() {
+        let rows = [
+            (Some(0), Some(SpaceRole::Admin)),
+            (Some(1), Some(SpaceRole::Editor)),
+            (Some(2), Some(SpaceRole::Member)),
+            (Some(3), Some(SpaceRole::Viewer)),
+            (Some(4), Some(SpaceRole::Guest)),
+            (None, None),
+        ];
+        for (row, role) in rows {
+            let (_root, vault) = made(ChannelKind::Team, |answers| {
+                answers.team_role = row;
+                answers.members_can_invite_to_team = false;
+                answers.members_can_share_outside = true;
+                // From another setup, so not used.
+                answers.invites = vec!["bo@example.com".into()];
+            });
+            let id = channel_id(&vault);
+            assert_eq!(vault.space_default_role(&id).unwrap(), role);
+            let permissions = TeamPermissions {
+                invite_members: false,
+                create_channels: true,
+                share_outside: true,
+            };
+            assert_eq!(vault.space_team_permissions(&id).unwrap(), permissions);
+            assert!(vault.pending_invites(&id).unwrap().is_empty());
+        }
+        assert!(team_role(5).is_err());
+    }
+
+    #[test]
+    fn cntrl_f_270_invites_and_community_settings_are_saved() {
+        let (_root, vault) = made(ChannelKind::FriendsAndFamily, |answers| {
+            answers.invites = vec![" bo@example.com ".into(), "".into()];
+        });
+        let id = channel_id(&vault);
+        let invites = vault.pending_invites(&id).unwrap();
+        assert_eq!(invites.len(), 1);
+        assert_eq!(invites[0].email, "bo@example.com");
+        assert_eq!(vault.space_default_role(&id).unwrap(), None);
+
+        for (kind, saved) in [
+            (CommunityType::Public, SpaceCommunityType::Public),
+            (CommunityType::Private, SpaceCommunityType::Private),
+            (CommunityType::InviteOnly, SpaceCommunityType::InviteOnly),
+        ] {
+            let (_root, vault) = made(ChannelKind::Community, |answers| {
+                answers.community_type = Some(kind);
+                answers.approve_new_members = false;
+                answers.members_can_invite = true;
+            });
+            let settings = CommunitySettings {
+                community_type: saved,
+                invite_link: true,
+                approve_new_members: false,
+                members_can_invite: true,
+            };
+            let id = channel_id(&vault);
+            assert_eq!(vault.space_community_settings(&id).unwrap(), settings);
+            assert_eq!(vault.space_default_role(&id).unwrap(), None);
+        }
+    }
+
+    #[test]
+    fn cntrl_f_270_just_me_saves_no_sharing_answers() {
+        let (_root, vault) = made(ChannelKind::JustMe, |answers| {
+            answers.invites = vec!["bo@example.com".into()];
+        });
+        let id = channel_id(&vault);
+        assert_eq!(id, PERSONAL_SPACE_ID);
+        assert_eq!(vault.space_default_role(&id).unwrap(), None);
+        assert_eq!(
+            vault.space_team_permissions(&id).unwrap(),
+            TeamPermissions::default()
+        );
+        assert!(vault.pending_invites(&id).unwrap().is_empty());
+        let settings = vault.space_community_settings(&id).unwrap();
+        assert_eq!(settings, CommunitySettings::default());
+    }
+
+    #[test]
+    fn cntrl_f_270_a_bad_invite_address_makes_no_vault() {
+        let (root, default_dir) = home();
+        let kind = ChannelKind::FriendsAndFamily;
+        let (mut state, mut entry) = at_save_key(kind, &default_dir, &default_dir);
+        entry.answers.invites = vec!["not an address".into()];
+        let failed = create_vault_from_answers(&mut state, &mut entry);
+        let err = failed.err().expect("refused").to_string();
+        assert!(err.contains("not an address"), "{err}");
+        assert!(tree(root.path()).is_empty());
     }
 
     #[test]
@@ -375,15 +552,26 @@ mod tests {
         }
     }
 
-    /// The device has one saved key (#624): a failure must not cost another vault its key.
+    /// Another vault's key (#624), and one an older version saved under the shared name.
     #[test]
-    fn cntrl_f_270_a_failure_keeps_the_key_file_that_was_there() {
+    fn cntrl_f_270_other_vaults_keys_are_left_alone() {
         let (root, default_dir) = home();
         let folder = root.path().join("chosen");
         let store = open_secret_store(&folder, None).unwrap();
-        store.put(ACCOUNT_PHRASE_SECRET_NAME, b"other key").unwrap();
         store.put("central.app.pin.salt", b"pin").unwrap();
         drop(store);
+        let (other, old) = (Phrase::generate(), Phrase::generate());
+        let others_are_there = || {
+            let keys = key_file(&folder);
+            holds(&keys, &own_entry(&other), &other)
+                && holds(&keys, ACCOUNT_PHRASE_SECRET_NAME, &old)
+        };
+        let keys = key_file(&folder);
+        keys.put(&own_entry(&other), other.words().as_bytes())
+            .unwrap();
+        keys.put(ACCOUNT_PHRASE_SECRET_NAME, old.words().as_bytes())
+            .unwrap();
+        drop(keys);
         let before = tree(root.path());
         for step in CreateStep::ALL {
             let (mut state, _) = at_save_key(ChannelKind::JustMe, &default_dir, &default_dir);
@@ -393,8 +581,16 @@ mod tests {
             let failed = make_vault(&mut state, |_| Ok(()), &|now| stop(Stage::Vault(now)));
             assert!(failed.is_err());
             assert_unchanged(root.path(), &before, &format!("{step:?}"));
-            assert_eq!(saved_key(&folder).unwrap(), b"other key");
+            assert!(others_are_there(), "{step:?}");
         }
+
+        let (mut state, _) = at_save_key(ChannelKind::JustMe, &default_dir, &default_dir);
+        state.data_dir = folder.clone();
+        let new = Phrase::parse(state.pending_phrase.as_ref().unwrap()).unwrap();
+        drop(make_vault(&mut state, |_| Ok(()), &|_| Ok(())).unwrap());
+        assert!(others_are_there());
+        assert!(holds(&key_file(&folder), &own_entry(&new), &new));
+        VaultManager::init_or_load(&folder).unwrap();
     }
 
     #[test]

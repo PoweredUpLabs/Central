@@ -574,13 +574,21 @@ fn cntrl_f_282_a_failed_sign_out_keeps_the_vault_open() {
 
 /// Until #595 is connected the person is told that the key was not removed.
 #[test]
-fn cntrl_f_282_forget_key_is_not_reported_as_done() {
+fn cntrl_f_282_forget_key_removes_it_and_keeps_the_vault() {
     let (_root, default_dir) = temp_home();
     let mut state = SettingsState::at_saved_location(&default_dir).unwrap();
     let (vault, words) = create_with_key(&mut state, None);
+    write_note(&vault, "kept").unwrap();
+    assert!(key_is_saved(&default_dir, &words));
     let mut open = Some(vault);
     let done = sign_out(&mut open, &mut state, |_| Ok(()), true).unwrap();
-    assert!(done.forget_key_error.is_some());
-    assert!(key_is_saved(&default_dir, &words));
+    assert_eq!(done.forget_key_error, None);
+    assert!(!key_is_saved(&default_dir, &words));
     assert!(needs_key(&default_dir));
+
+    // The right key still opens it, and is not saved again.
+    let vault = enter_key(&mut state, &words).unwrap();
+    assert!(vault.get_object("kept").unwrap().is_some());
+    drop(vault);
+    assert!(!key_is_saved(&default_dir, &words));
 }

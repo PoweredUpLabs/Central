@@ -194,7 +194,7 @@ pub fn load_or_create_crypto(
             .map_err(|_| VaultError::InvalidInput("stored phrase is not utf-8".into()))?;
         let p = Phrase::parse(&words).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         if owner.is_some_and(|owner| owner != account_of(&p)) {
-            // The device has one saved key, and it belongs to another vault.
+            // The saved key that was found belongs to another vault.
             return Err(VaultError::MissingVaultKey);
         }
         if is_signed_out(data_dir, &account_of(&p))? {

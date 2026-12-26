@@ -84,7 +84,7 @@ pub enum Step {
 pub struct Answers {
     pub channel: Option<ChannelKind>,
     pub team_size: Option<TeamSize>,
-    /// Row picked on "Team roles". An index, because role names are undecided.
+    /// Row picked on "Team roles": 0 Admin, 1 Editor, 2 Member, 3 Viewer, 4 Guest.
     pub team_role: Option<usize>,
     pub members_can_invite_to_team: bool,
     pub members_can_create_channels: bool,

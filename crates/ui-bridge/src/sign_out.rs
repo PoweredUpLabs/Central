@@ -1,7 +1,6 @@
 //! Sign out: save, close the vault and go back to vault entry (CNTRL-F-282).
 
-use std::path::Path;
-
+use db_core::key_choice::forget_saved_key;
 use db_core::VaultManager;
 
 use crate::settings::{SettingsError, SettingsState};
@@ -17,8 +16,9 @@ pub struct SignedOut {
     pub forget_key_error: Option<String>,
 }
 
-/// Signs out of the vault in `open` and closes it. The saved key stays on the device, but
-/// the vault opens again only after `RestoreVault` with the right key.
+/// Signs out of the vault in `open` and closes it. The vault opens again only after
+/// `RestoreVault` with the right key. The saved key stays on the device unless `forget_key`
+/// is set; then it is removed, and not saved again when the key is next entered.
 ///
 /// `save_work` writes what only the screens still hold, such as text being typed. If saving
 /// or signing out fails, the vault stays open in `open` and nothing has changed.
@@ -42,7 +42,7 @@ pub fn sign_out(
     *state = SettingsState::new(&vault_dir);
     state.default_data_dir = default_data_dir;
     let forgotten = if forget_key {
-        forget_key_on_this_device(&vault_dir)
+        forget_saved_key(&vault_dir)
     } else {
         Ok(())
     };
@@ -50,13 +50,4 @@ pub fn sign_out(
         entry: VaultEntry::locked_vault(),
         forget_key_error: forgotten.err().map(|err| err.to_string()),
     })
-}
-
-/// CONNECT HERE (#595): replace the body with
-/// `Ok(db_core::key_choice::forget_saved_key(vault_dir)?)`. Until then this always fails, so
-/// no screen can say the key was forgotten.
-fn forget_key_on_this_device(_vault_dir: &Path) -> Result<(), SettingsError> {
-    Err(SettingsError::Message(
-        "Central can't forget the key on this device yet.".into(),
-    ))
 }

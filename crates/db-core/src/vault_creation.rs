@@ -5,8 +5,8 @@
 //! 3. remove the marker: from here it is a vault
 //! 4. save the key on this device, if chosen, then save the folder as the one to open
 //!
-//! An error at any point removes what this call made and puts the host files and the
-//! saved key back. If the process dies before step 3, the marker stays and the folder is
+//! An error at any point removes what this call made, its saved key included, and puts the
+//! host files back. Other vaults' saved keys are never touched. If the process dies before step 3, the marker stays and the folder is
 //! refused; nothing in it is deleted later, because a later run can't know it made it.
 
 use std::fs::{self, OpenOptions};
@@ -123,7 +123,7 @@ fn build<E: From<VaultError>>(
     let dir = new.vault_dir;
     at(CreateStep::Marked)?;
     record_key_choice(dir, new.phrase, new.save_key)?;
-    // The device has one saved key, maybe another vault's, so it is replaced only at the end.
+    // Memory only: the key is saved on the device once the vault is finished.
     let store = PartitionedSecretStore::open_with_vault_key(
         dir,
         &default_host_state_dir(dir),
@@ -140,9 +140,12 @@ fn build<E: From<VaultError>>(
 
     if new.save_key {
         let store = open_secret_store(dir, Some(new.phrase))?;
-        let before = store.get(ACCOUNT_PHRASE_SECRET_NAME).map_err(key_error)?;
-        let (store, _) = undo.key.insert((store, before));
-        store_account_phrase(store, new.phrase).map_err(key_error)?;
+        // The store finds and saves only this vault's key, under this vault's own name. A key
+        // that is already there was not saved by this run, so the undo must leave it.
+        let saved = store.get(ACCOUNT_PHRASE_SECRET_NAME).map_err(key_error)?;
+        if saved.is_none() {
+            store_account_phrase(undo.key.insert(store), new.phrase).map_err(key_error)?;
+        }
     }
     at(CreateStep::KeySaved)?;
     if let Some(default_dir) = new.default_dir {
@@ -167,8 +170,8 @@ struct Undo {
     entries: Vec<PathBuf>,
     /// Host files as they were; `None` when there was none.
     host_files: Vec<(PathBuf, Option<Vec<u8>>)>,
-    /// The key store and the key it held, once this run is about to replace it.
-    key: Option<(PartitionedSecretStore, Option<Vec<u8>>)>,
+    /// The key store, once this run is about to save this vault's key in it.
+    key: Option<PartitionedSecretStore>,
 }
 
 impl Undo {
@@ -253,12 +256,10 @@ impl Undo {
                 fs::remove_file(path)
             }));
         }
-        if let Some((store, before)) = self.key.take() {
-            let restored = match before {
-                Some(key) => store.put(ACCOUNT_PHRASE_SECRET_NAME, &key),
-                None => store.delete(ACCOUNT_PHRASE_SECRET_NAME),
-            };
-            results.push(restored.map_err(std::io::Error::other));
+        if let Some(store) = self.key.take() {
+            // Removes this vault's key only; other vaults' keys have other names.
+            let removed = store.delete(ACCOUNT_PHRASE_SECRET_NAME);
+            results.push(removed.map_err(std::io::Error::other));
         }
         for (path, before) in &self.host_files {
             results.push(match before {
