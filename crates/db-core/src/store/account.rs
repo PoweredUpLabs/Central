@@ -12,6 +12,7 @@ use vault_keys::{
     SecretStore, SpaceKeys, ACCOUNT_PHRASE_SECRET_NAME,
 };
 
+use crate::key_choice::{account_of, recorded_key_choice, vault_account};
 use crate::store::changes::signature_message;
 use crate::store::seal::{account_space_key_id, account_space_read_key};
 use crate::vault::{StoredMasterIdentity, VaultError};
@@ -47,6 +48,8 @@ pub struct VaultCryptoState {
     pub space_keys: Mutex<HashMap<String, SpaceKeys>>,
     /// Set when a legacy vault first received a generated phrase (sprint 50 shows it).
     pub generated_phrase_notice: Option<String>,
+    /// The key, when the owner chose not to save it on this device. Memory only.
+    pub(crate) session_phrase: Option<Phrase>,
 }
 
 impl VaultCryptoState {
@@ -170,16 +173,29 @@ pub fn load_or_create_crypto(
     let now_ms = chrono::Utc::now().timestamp_millis();
     let mut generated_phrase_notice = None;
 
-    if let Some(p) = phrase {
-        store_account_phrase(store, p).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+    // Entering another vault's key must change nothing, here or in the key store.
+    let owner = vault_account(data_dir);
+    let given = phrase.map(account_of);
+    if given.is_some() && owner.is_some() && given != owner {
+        return Err(VaultError::WrongVaultKey);
     }
+    let save_key = match given.as_ref().or(owner.as_ref()) {
+        Some(account) => recorded_key_choice(data_dir, account)?.unwrap_or(true),
+        None => true,
+    };
 
     let account = if let Some(p) = phrase {
         derive_account(p)
+    } else if !save_key {
+        return Err(VaultError::MissingVaultKey);
     } else if let Ok(Some(bytes)) = store.get(ACCOUNT_PHRASE_SECRET_NAME) {
         let words = String::from_utf8(bytes)
             .map_err(|_| VaultError::InvalidInput("stored phrase is not utf-8".into()))?;
         let p = Phrase::parse(&words).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        if owner.is_some_and(|owner| owner != account_of(&p)) {
+            // The device has one saved key, and it belongs to another vault.
+            return Err(VaultError::MissingVaultKey);
+        }
         derive_account(&p)
     } else if data_dir.join("vault.sqlite").exists() {
         return Err(VaultError::MissingVaultKey);
@@ -241,6 +257,10 @@ pub fn load_or_create_crypto(
         (device.signing, device.certificate)
     };
 
+    if let Some(p) = phrase.filter(|_| save_key) {
+        store_account_phrase(store, p).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+    }
+
     Ok(VaultCryptoState {
         account_signing: account.signing.clone(),
         wrap_key: account.wrap_key,
@@ -248,6 +268,7 @@ pub fn load_or_create_crypto(
         device_cert,
         space_keys: Mutex::new(HashMap::new()),
         generated_phrase_notice,
+        session_phrase: phrase.filter(|_| !save_key).cloned(),
     })
 }
 

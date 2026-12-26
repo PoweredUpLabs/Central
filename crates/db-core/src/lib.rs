@@ -16,18 +16,22 @@
 pub mod access;
 pub mod catalog;
 pub mod crdt;
+pub mod daily_notes;
 pub mod indexer;
 pub mod io;
+pub mod key_choice;
 pub mod library;
 pub mod model;
 pub mod note_header;
 pub mod plugin_registration;
+pub mod profile;
 pub mod query_collection;
 pub mod release_stamp;
 pub mod schema;
 pub mod schema_objects;
 pub mod schema_tier;
 pub mod search;
+pub mod space_setup;
 pub mod sprint20;
 pub mod sprint22;
 pub mod sprint24;
@@ -39,11 +43,14 @@ pub mod sprint29;
 pub mod sprint30;
 pub mod sprint31;
 pub mod sprint32;
+pub mod starter_templates;
 pub mod store;
 pub mod surfaces;
 pub mod templates_ops;
 pub mod types;
 pub mod vault;
+pub mod vault_location;
+pub mod vault_name;
 
 pub use access::{
     AccessDecision, AccessEvent, AccessGrant, AccessGroupBy, AccessLogFilter, AccessPage,
@@ -83,6 +90,7 @@ pub use schema::{
     builtin_schemas, SchemaRegistry, SchemaValidationError,
 };
 pub use search::{SearchHit as FtsSearchHit, SearchOpts};
+pub use space_setup::{ChannelType, TeamSize};
 pub use sprint20::CENTRAL_SPACE_FOLDER_FORMAT;
 pub use sprint22::ViewCreateDefaults;
 pub use sprint24::{
@@ -110,6 +118,7 @@ pub use sprint32::{
     NumberCellFocus, ObjectEditOp, ReadingOrderDocument, ReadingOrderTable, ReadingOrderView,
     RecurrenceRule, ReminderData, SpaceBackupSchedule, SpaceTransferMode,
 };
+pub use starter_templates::StarterTemplate;
 pub use store::{
     deterministic_crash_schedule, heads_digest, random_crash_schedule, restore_backup,
     scheduled_backup, scheduled_backup_open, set_abort_after_change, set_fail_disk_full,

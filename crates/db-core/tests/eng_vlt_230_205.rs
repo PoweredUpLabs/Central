@@ -1,5 +1,8 @@
 //! Dewey: `ENG.VLT.230.205.COR` — a property's scope is fixed when it is created.
 
+#[path = "support/saved_key.rs"]
+mod saved_key;
+
 use db_core::{
     LibraryPropertyDraft, ObjectType, PropertyFormat, PropertyScope, PropertyValue,
     QueryCapability, VaultError, VaultManager,
@@ -126,6 +129,7 @@ fn eng_vlt_230_205_property_scope_fixed_at_creation() {
     vault
         .copy_owner_device_vault(other_dir.path())
         .expect("copy owner vault");
+    saved_key::share_saved_key(dir.path(), other_dir.path());
     let other = VaultManager::init_or_load(other_dir.path()).expect("other device");
     let other_docs = other
         .query_objects(space, None, &[], Some(&owner))

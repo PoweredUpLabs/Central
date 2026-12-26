@@ -44,6 +44,12 @@ export global CentralTokens {
     out property <color> color-on-accent: #481271;            // M3 onPrimary on accent fills
     // Accent at 16% opacity (callout blocks, soft highlights). Follows a runtime accent change.
     out property <color> color-accent-primary-soft: color-accent-primary.with-alpha(0.16);
+    // Figma `accent/bg-default`, `text-on-filled`, `border-outline`, `text-accent`: filled and
+    // outlined buttons, radio buttons and switches on the vault entry screens.
+    out property <color> color-accent-bg-default: #6E0ACD;
+    out property <color> color-accent-text-on-filled: #FFFFFF;
+    out property <color> color-accent-border-outline: #A855F7;
+    out property <color> color-accent-text-accent: #D8B4FE;
     out property <color> color-accent-secondary: #A855F7;     // Secondary accent / Central agent / extensions
     out property <color> color-accent-success: #10B981;       // Success emerald
     out property <color> color-accent-warning: #F59E0B;       // Warning / review amber
@@ -140,8 +146,10 @@ export global CentralTokens {
     out property <length> font-h1: 22px;
     out property <length> font-h2: 18px;
     out property <length> font-h3: 15px;
+    out property <length> font-body-lg: 16px;
     out property <length> font-body-md: 14px;
     out property <length> font-body-sm: 13px;
+    out property <length> font-label: 12px;
     out property <length> font-caption: 11px;
     out property <length> font-mono: 12px;
 }
