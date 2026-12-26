@@ -22,6 +22,7 @@ fn main() {
         .embed_resources(slint_build::EmbedResourcesKind::EmbedFiles);
 
     println!("cargo:rerun-if-changed=assets/fonts/JetBrainsMonoNerdFont-Regular.ttf");
+    println!("cargo:rerun-if-changed=assets/fonts/Inter-VariableFont.ttf");
     println!("cargo:rerun-if-changed=ui/central-fonts.slint");
 
     slint_build::compile_with_config("ui/central.slint", config)
