@@ -25,10 +25,10 @@ Work moves **Backlog → Design → To Do → Doing → Done**. Most of the effo
 | **Backlog** | A rough idea or draft. Not a synonym for To Do. | Someone pulls it into Design. |
 | **Design** | The item gets qualified and quantified: done criteria, deliverables, measures and design decisions are written into the issue. Open owner decisions are listed under *Waiting on the owner* and labeled `needs-decision`. | Every section of [`../templates/work-item.md`](../templates/work-item.md) is filled and no owner decision is open. Then it moves to To Do and gets the `agent-ready` label. |
 | **To Do** | Fully defined. Check blockers (`Blocked by CNTRL-X-###`), then assign an agent (Cursor, Grok or a person). | An agent picks it up. |
-| **Doing** | In progress. | Its pull request is open for review (Review) or merged (Done). |
+| **Doing** | In progress. | Its pull request is merged (Done), or its group reaches a QA gate (Review). |
 | **Done** | Merged and checked. | — |
 
-Blocked, Review and Canceled keep their meanings from the table above.
+**Review** is used for a group of tasks waiting at a QA gate for Powerline's OK ([`../rules/agent-guide.md`](../rules/agent-guide.md) §5). Single pull requests go straight from Doing to Done. Blocked and Canceled keep their meanings from the table above.
 
 **Terminal outcomes:** **Done** = completed work; **Canceled** = abandoned or will-not-do (not folded into Backlog or Done). GitHub may spell the label **Cancelled**; the connector maps both spellings to slug `canceled`.
 

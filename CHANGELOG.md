@@ -38,6 +38,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 - CNTRL-B-009 (#718): tests can no longer reach the real saved vault key or plugin settings, and
   opening a vault no longer deletes a key from the old `.secrets` file unless the saved key is the
   same.
+- CNTRL-T-052: `AGENTS.md` cut from 285 to under 40 lines, following the AI Dev Playbook. The detail moved to
+  `docs/rules/agent-guide.md`, with new rules for small tasks, handoffs and QA gates. Branch
+  `claude/cntrl-t-052-short-agents-md`.
 
 - CNTRL-T-050: Dewey 2.3.0. 13 shared components (`SHL.ENT.011.077` to `011.089`) and the New object
   menu (`SHL.ARL.420.001`) get codes. PR #446.
