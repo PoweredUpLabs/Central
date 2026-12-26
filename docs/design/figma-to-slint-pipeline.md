@@ -44,7 +44,7 @@ and driving Code Connect—after Stage 1 has real Slint atoms and tokens.
 ## The three-stage pipeline
 
 ```text
-Stage 1 — Figma → Slint plugin     Real .slint tokens + atomic components
+Stage 1 — tools/figma-to-slint     Real .slint from a frame or component
 Stage 2 — Figma MCP + Code Connect   Screens composed from mapped components
 Stage 3 — Slint MCP / AI plugin      Headless render vs Figma; catch drift
 ```
@@ -59,12 +59,12 @@ Stage 3 — Slint MCP / AI plugin      Headless render vs Figma; catch drift
 | Partial Slint UI + shared entry components | **Active** | e.g. `ui/components/*`; many atoms still missing |
 | Design gates, labeling, token mapping docs | **Active** | [`design-gates.md`](../../Design/design-process/design-gates.md) |
 | Figma MCP automation rules (batch, confirm) | **Active** | [`AGENTS.md`](../../AGENTS.md) §7 |
-| **Stage 1:** bulk export via official Figma → Slint plugin | **One-time / repeat when library changes** | Human or desktop Figma; not MCP |
+| **Stage 1:** bulk export via official Figma → Slint plugin | **Optional** | Only for exporting the whole library with its variables; needs desktop Figma |
 | **Stage 1:** all `SHL.ENT.011.*` atoms as `.slint` in `ui/components/` | **In progress** | Do not invent atoms if Figma export pending |
 | **Stage 2:** Figma Code Connect ↔ `.slint` mappings | **One-time setup + updates per component** | Team Library file |
 | **Stage 3:** Slint MCP (`SLINT_BACKEND=headless`) in agent env | **One-time setup** | See [Slint MCP blog](https://slint.dev/blog/slint-and-AI-MCP) |
 | **Stage 3:** Slint AI Plugin in editor | **Optional** | [Slint AI plugin](https://slint.dev/blog/slint-ai-plugin) |
-| `tools/figma-to-slint` helper | **Branch only** | `claude/figma-to-slint` until merged |
+| `tools/figma-to-slint` | **Active** | Agents convert one frame or component; nothing to install |
 
 **Standing rule:** Token and color changes that affect the whole app **wait for Figma
 Team Library completion** before syncing into `design-tokens.slint`, unless Powerline
@@ -73,13 +73,31 @@ approves a targeted exception. Prefer Figma variables → export → merge into
 
 ---
 
-## Stage 1 — Direct export (official Figma → Slint plugin)
+## Stage 1 — Real Slint from Figma
+
+### One frame or component (agents, the normal way)
+
+[`tools/figma-to-slint`](../../tools/figma-to-slint/README.md) runs the same converter as the
+official plugin, without opening Figma.
+
+1. **Session.** Call `create_session` with the file key and reuse its id on every call. In a
+   Figma link, `node-id=207-18815` means `207:18815`.
+2. **Look.** Call `get_screenshot` on the node. This is the picture to match.
+3. **Capture and convert.** One read-only `use_figma` call, then one Node command. The README
+   has the steps.
+4. **Adapt.** Colours, sizes and type become `CentralTokens`. Use the shared parts in
+   `apps/central-shell/ui/components/` before making a new one. If a token differs from the
+   Figma variable, say so in the issue; don't write the colour into the screen.
+5. **Finish.** Add callbacks, hover, keyboard focus, errors and the approved Dewey code.
+6. **Compare** at the frame's size and at 360 × 480 (Stage 3).
+
+### The whole library (official plugin)
 
 **Tool:** [Figma Inspector / Figma → Slint](https://docs.slint.dev/latest/docs/slint/guide/tooling/figma-inspector/)
 (runs **inside Figma** on the desktop app).
 
 **Who runs it:** A human (Powerline or designer) or an agent with desktop Figma access.
-This stage does **not** go through Figma MCP.
+The plugin does **not** go through Figma MCP.
 
 ### Export actions
 
@@ -111,8 +129,6 @@ This stage does **not** go through Figma MCP.
    duplicate one-off primitives.
 5. Carry Dewey codes on interactive elements as **`accessible-label`**, not visible
    text ([`labeling.md`](../../Design/design-process/labeling.md)).
-6. If the repo points you at **`tools/figma-to-slint`**, use its README; until it
-   is on `staging`, fetch branch `claude/figma-to-slint`.
 
 ---
 
@@ -198,11 +214,11 @@ asks for visual proof (see e.g. GUI atom issues in Pass 2).
 - [ ] Confirm the Dewey row exists in `docs/taxonomy/dewey.md` (never mint IDs in Slint).
 - [ ] Check for an open PR that already touches the same `.slint` or component.
 - [ ] Decide: **atom** (Stage 1 export) vs **screen** (Stage 2 composition).
-- [ ] If the atom is not in `ui/components/`, **stop**—export or wait; do not guess.
+- [ ] If the atom is not in `ui/components/`, convert it from its Team Library node (Stage 1); do not guess.
 
 ### During implementation
 
-- [ ] Stage 1: Used plugin export or existing atom; tokens only via `CentralTokens`.
+- [ ] Stage 1: Used `tools/figma-to-slint`, a plugin export or an existing atom; tokens only via `CentralTokens`.
 - [ ] Stage 2: MCP used for **inspection**; layout built from mapped components.
 - [ ] Input fields and icon spacing follow [`AGENTS.md`](../../AGENTS.md) §7.
 - [ ] Every interactive element has correct `accessible-label` (and `accessible-value` if needed).
