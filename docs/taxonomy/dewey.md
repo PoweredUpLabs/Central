@@ -211,7 +211,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - **`docs/roadmap.md`** (later, after sign-off): 📋 rows only  
 - **`N-####`:** per-repo `/NF` counter. Optional UI tag `@N-####` (N3) maps 1:1 to that reservation → one v4 Dewey ID (or a small explicit set on the `/NF` row).  
 - **Batch stamps** `vYY.MM.DDbX` stay orthogonal; never embed in the Dewey ID.
-- **No per-ID version.** Dewey IDs are immutable addresses. Shared Figma page 3 ↔ Slint UI kit uses its own semver (`docs/versioning/versioning.md`, current **`0.1.0`**).
+- **No per-ID version.** Dewey IDs are immutable addresses. Team Library GUI components ↔ Slint UI kit use their own semver (`docs/versioning/versioning.md`, current **`0.1.0`**).
 - **Optional** `kit_components: [slug, …]` on a feature row — stable UI kit slugs this feature uses (for major-kit recheck). Do **not** backfill all rows now.
 
 ---
@@ -337,7 +337,7 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.CRL`, not `CVS` (
 - `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button (📋) — prior evidence (unverified, was ✅): `UiIntent::ResetVault` / `VaultManager::reset_vault`
 - `SHL.SET.270.101.DSK` Running build version in the status bar; a click opens Settings › Updates (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
 
-*Vault and settings frames (added 2026-12-03 with the Figma Dev / Staging pass; frame and modal codes only, features above and in `docs/roadmap.md`):*
+*Vault and settings frames (added 2026-12-03 with the Figma Dev / Staging pass; frame and modal codes only, features above and in `docs/roadmap.md`). Active builds today: **`--- Screens` → `1 ∙ Vault Entry`** (`154:45767`); older draws remain on legacy **`3 · Development`** (`154:27755`, reference only):*
 
 - `SHL.SET.010.001.DSK` Vault · Welcome: create a vault or open an existing one (📋) — features: `SHL.ONB.010.201`, `SHL.ONB.010.202`
 - `SHL.SET.020.001.DSK` Vault · Your vault key: shown once, copy or save to notes (📋) — feature: `SHL.ONB.010.201`

@@ -221,6 +221,10 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
   designed in the Figma "Central — Team Library" file, named by Dewey code, and
   built in Slint from `CentralTokens` only. When Figma and the docs disagree,
   fix Figma and log it in `findings.md`.
+- **Screens & Workflows builds:** New screen and wireframe frames go under **`--- Screens`**
+  (`154:45763`) in [`Central — Screens & Workflows`](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu);
+  **`3 · Development`** (`154:27755`) is a legacy reference archive only—not for new work
+  ([`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md)).
 - **Taxonomy ↔ Figma parity.** Any change to `docs/taxonomy/dewey.md` or
   anything else in `docs/taxonomy/` must be made the same way in the Figma
   "Central — Team Library" file, including the Dewey index on **`DEV.OPS` · Dewey

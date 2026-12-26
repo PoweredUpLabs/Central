@@ -25,12 +25,12 @@ Staging tip for this batch: **`staging/V26.12.08.B1-manual`** (local integration
 
 ---
 
-## CT-112 — Figma staging / production workflow
+## CT-112 — Figma Screens & Workflows page map
 
-- [ ] Read Project store **figma-file-map.md**: Dewey v4 `6VXAVTK9`, staging pages `1:2` and `55:9349`
+- [ ] Read Project store **figma-file-map.md**: Dewey v4 file `6VXAVTK9pJc1hTw0nyKvhu`; active builds on **`--- Screens`** (`154:45763` → Vault Entry `154:45767`, Home `264:41266`, Editor `1100:15042`, Views `1112:15041`); **`3 · Development`** `154:27755` reference-only (retired `1:2`, `55:9349`)
   **Pass / Fail:**
 
-- [ ] Confirm `cursor/figma-slint-sync` agent still watches allow-listed staging node IDs
+- [ ] Confirm `cursor/figma-slint-sync` agent watches allow-listed **`--- Screens`** node IDs (not legacy Staging / Production pages)
   **Pass / Fail:**
 
 **Blockers:** **central-ui** file key unknown; **Team Library** source file URL needed from Joshua; `teG1` / `TM96` files need share for full page maps.

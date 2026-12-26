@@ -1,9 +1,13 @@
 # Screen inventory
 
-> Every screen in the Figma file **Central — Screens & Workflows (Dewey v4)**,
-> page 1 Production. Links open the frame. Built 2026-12-03 (America/Denver).
+> Every screen in **Central — Screens & Workflows (Dewey v4)**
+> (<https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu>). Active builds live under
+> **`--- Screens`** (`154:45763`): Vault Entry `154:45767`, Home Page `264:41266`,
+> Object & Block Editor `1100:15042`, Views `1112:15041`. Frame links below are from
+> the 2026-12-03 Production draw (now migrated or mirrored on **`--- Screens`**; legacy
+> copies on **`3 · Development`** `154:27755`). Built 2026-12-03 (America/Denver).
 
-Every screen uses the shell parts from page 3, which carry their own IDs:
+Shell chrome uses Team Library instances; shell parts carry their own IDs:
 
 - **Channel sidebar** (was Channels rail) `shell-channels-rail`: SHL.CHN.110.201 (Command Center), 120.201 (Agent CC), 210.101 / 210.201 (Spaces), 220.101 (Community Hubs), 410.201 (New Space). The Settings row is `UNCODED`.
 - **Space sidebar** `shell-space-sidebar`: SHL.SPC.110.201, 210.101, 210.201, 220.101, 220.201, 230.101, 230.102, 230.103, 240.201.
@@ -114,9 +118,9 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 | Delete, restore or purge | CVS.BLK.410.001 → SHL.SPC.240.201 → 240.202 / 240.203 |
 | Settings and the vault | Settings (UNCODED) → SHL.SET.210.201 / 210.202 → 220.101 / 220.202 → 230.201 / 240.101 → 220.201 |
 
-## 11 · Vault and settings (Dev / Staging)
+## 11 · Vault and settings (`1 ∙ Vault Entry`)
 
-Drawn on the Dev / Staging page on 2026-12-03, in three sections: vault setup and unlock, Security and the app lock, and all Settings pages. They replace the two `UNCODED` Settings rows in section 7 once reviewed.
+Drawn 2026-12-03 (originally Dev / Staging; now built under **`--- Screens` → `1 ∙ Vault Entry`**, `154:45767`) in three sections: vault setup and unlock, Security and the app lock, and all Settings pages. They replace the two `UNCODED` Settings rows in section 7 once reviewed.
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
