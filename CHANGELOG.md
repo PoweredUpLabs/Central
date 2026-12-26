@@ -15,6 +15,11 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-305 to CNTRL-F-311: the team, friends and family, and community setup screens, made from their Figma frames:
+  "Team size", "Roles", "Permissions", "Name your group", "Invite members", "Community type" and "Invite settings".
+  Tab now scrolls to a button below the edge of a small window. The app does not open them yet
+  (#617 to #623, branch `claude/cntrl-f-305-group-screens`).
+
 - CNTRL-F-287, CNTRL-F-288, CNTRL-F-289: the "Choose a template", "Basic setup" and "You're set up" screens, made from their
   Figma frames. The shared text field, switch and button match the Team Library. The app does not open them yet
   (#599, #600, #601, branch `claude/cntrl-f-287-just-me-screens`).
