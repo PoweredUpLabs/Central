@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-067 (#768, Bundle 1): Team Library **Buttons** Dewey band in `docs/taxonomy/dewey.md`
+  (§8.8) — `SHL.ENT.011.005`, `button/action` `.100–.140`, `icon-button` `.142`, top-bar
+  `.200–.209` (renumbered from Figma draft `.130–.139`).
+
 - CNTRL-T-066: Figma → Slint three-stage GUI pipeline for coding agents
   (`docs/design/figma-to-slint-pipeline.md`), linked from `AGENTS.md`, `CLAUDE.md`,
   and design doc indexes.

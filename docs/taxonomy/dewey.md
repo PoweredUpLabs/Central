@@ -856,7 +856,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 ### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
-Primitives without composite surface codes are reserved in Figma under **`group · SHL.ENT`** as `SHL.ENT.011.001` … `011.089.DSK` (028–073 added in 2.1.0, §8.5; 074–076 in 2.2.0, §8.6; 077–089 in 2.3.0, §8.7) (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
+Primitives without composite surface codes are reserved in Figma under **`group · SHL.ENT`** in the **`SHL.ENT.011.001–.099`** band: documented slots include `011.001` … `011.089.DSK` (028–073 added in 2.1.0, §8.5; 074–076 in 2.2.0, §8.6; 077–089 in 2.3.0, §8.7) (buttons, fields, menu atoms, branding marks, etc.). That band is **in use** per the [#306](https://github.com/PoweredUpLabs/Central/issues/306) closeout (2026-12-11). **`SHL.ENT.011.100–.199`** and **`.200–.299`** are reserved for named button sets on the Team Library **Buttons** page (§8.8). Whether atom primitives get permanent Dewey IDs versus composites only remains an open owner note.
 
 ### 8.4 Repo follow-up (not automatic)
 
@@ -1049,6 +1049,85 @@ Shared Slint components that had no code, and the New object menu itself. Approv
 | `SHL.ENT.011.089.DSK` | text-link | `VaultLink` (`onboarding/vault-kit.slint`) |  |
 | `SHL.ARL.420.001.DSK` | New object menu | `CreateMenu` (`sidebar/create-menu.slint`) | The menu itself; its parts have `420.101`, `420.201`, `420.202`, `420.205` |
 
+### 8.8 Team Library Buttons page (`SHL.ENT.011`, Bundle 1 — 2.4.0 draft)
+
+Exported from Central — Team Library **Buttons** (`159:10`, Buttons · 2.4.0 · 26.12.26b1). CNTRL-T-067 ([#768](https://github.com/PoweredUpLabs/Central/issues/768)). Document semver for this bundle lands with the tracker’s final pass; codes below are canonical in Figma and this index.
+
+**Range layout (within `SHL.ENT.011`):**
+
+| Range | Figma set | Purpose |
+|---|---|---|
+| `011.001–.099` | Primitives | Base atoms and primitive buttons (`button`, split button, button group, sliders, menus, etc.; see §8.3–§8.7) |
+| `011.100–.199` | `button/action` | Action buttons (full 100-slot range) |
+| `011.200–.299` | `button/top-bar` | Top bar buttons (full 100-slot range) |
+
+**Renumber note:** early Figma drafts assigned top-bar buttons `011.130–.139`; those moved to **`011.200–.209`** so `button/action` owns **`.100–.199`** without overlap. Nothing in this repo indexed `.130–.139` before Bundle 1.
+
+#### Primitive buttons (`011.001–.099`)
+
+| Code | Figma component | Note |
+|---|---|---|
+| `SHL.ENT.011.005.DSK` | `button` | Unified master Button: Filled, Outline, Muted, Text, Text neutral × Default, Hovered, Toggled, Disabled; button text and icons use `text/white` `#FFFFFF`; full pill radius 999 |
+| `SHL.ENT.011.029.DSK` | `split-button` | 16 variants (also §8.5) |
+| `SHL.ENT.011.030.DSK` | `button-group` | 9 variants (also §8.5) |
+
+#### Action buttons (`button/action`, `011.100–.199`)
+
+| Code | Label | Note |
+|---|---|---|
+| `SHL.ENT.011.100.DSK` | New |  |
+| `SHL.ENT.011.101.DSK` | Continue |  |
+| `SHL.ENT.011.102.DSK` | Share |  |
+| `SHL.ENT.011.103.DSK` | Context rail toggle | Icon-only |
+| `SHL.ENT.011.104.DSK` | Close | Icon-only |
+| `SHL.ENT.011.105.DSK` | Back | Icon-only |
+| `SHL.ENT.011.106.DSK` | More | Icon-only |
+| `SHL.ENT.011.107.DSK` | Search | Icon-only |
+| `SHL.ENT.011.108.DSK` | Filter | Icon-only |
+| `SHL.ENT.011.109.DSK` | Edit |  |
+| `SHL.ENT.011.110.DSK` | Sort |  |
+| `SHL.ENT.011.111.DSK` | Group |  |
+| `SHL.ENT.011.112.DSK` | Cancel | Outline |
+| `SHL.ENT.011.113.DSK` | Restore |  |
+| `SHL.ENT.011.114.DSK` | Delete | Outline |
+| `SHL.ENT.011.115.DSK` | Install | Filled |
+| `SHL.ENT.011.116.DSK` | Add property |  |
+| `SHL.ENT.011.117.DSK` | Link object |  |
+| `SHL.ENT.011.118.DSK` | Duplicate |  |
+| `SHL.ENT.011.119.DSK` | Archive |  |
+| `SHL.ENT.011.120.DSK` | Pin |  |
+| `SHL.ENT.011.121.DSK` | Open in new tab |  |
+| `SHL.ENT.011.122.DSK` | Copy link |  |
+| `SHL.ENT.011.123.DSK` | Expand |  |
+| `SHL.ENT.011.124.DSK` | Collapse |  |
+| `SHL.ENT.011.125.DSK` | Done |  |
+| `SHL.ENT.011.126.DSK` | Installed | Marketplace; `Style=Muted` |
+| `SHL.ENT.011.127.DSK` | View | Marketplace; `Style=Outline` |
+| `SHL.ENT.011.128.DSK` | Open | Marketplace; `Style=Outline` |
+| `SHL.ENT.011.129.DSK` | Join | Marketplace; `Style=Filled` |
+| `SHL.ENT.011.140.DSK` | Not now | Secondary; `Style=Outline` |
+
+#### Icon button
+
+| Code | Figma component | Note |
+|---|---|---|
+| `SHL.ENT.011.142.DSK` | `icon-button` | Global settings in Start menu and toolbar icon actions (Search, Filter, Sort, Layout, etc.); 40×40, full radius 999, transparent at rest, `accent/bg-muted` hover; distinct from `011.209` vault entry settings |
+
+#### Top bar buttons (`button/top-bar`, `011.200–.209`)
+
+| Code | Label | Note |
+|---|---|---|
+| `SHL.ENT.011.200.DSK` | Back | Top bar |
+| `SHL.ENT.011.201.DSK` | Dock toggle | Top bar |
+| `SHL.ENT.011.202.DSK` | App rail toggle | Top bar |
+| `SHL.ENT.011.203.DSK` | Context rail toggle | Top bar |
+| `SHL.ENT.011.204.DSK` | Public | Top bar |
+| `SHL.ENT.011.205.DSK` | Favorite | Top bar |
+| `SHL.ENT.011.206.DSK` | More | Top bar |
+| `SHL.ENT.011.207.DSK` | Share | Top bar; labeled white text, no icon |
+| `SHL.ENT.011.208.DSK` | Pin | Top bar |
+| `SHL.ENT.011.209.DSK` | Vault entry settings | One-off for vault entry top bar; opens `vault-entry-settings-menu`; distinct from `011.142` global settings |
+
 ---
 
 ## 9. Core vs extensions and the full legend (promoted in 2.0.0)
@@ -1202,6 +1281,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.ARL.110.201.DSK` as workspace-header (2.2.0) | **`SHL.ARL.110.204.DSK`** | CNTRL-T-050, 2026-12-25 |
 | `SHL.ARL.230.104.DSK` as widget · Bin (2.2.0) | **`SHL.ARL.230.106.DSK`** | CNTRL-T-050, 2026-12-25 |
 | `CVS.QRY.270.102.DSK` as graph-node (2.2.0) | **`CVS.QRY.270.105.DSK`** | CNTRL-T-050, 2026-12-25 |
+| `SHL.ENT.011.130–139.DSK` as `button/top-bar` (Figma draft only) | **`SHL.ENT.011.200–209.DSK`** | CNTRL-T-067, #768, 2026-12-26 |
 | `CVS.CLD` (stub, never adopted) | **`CVS.CAL`** (Calendar View) | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.SHR.*` UI slots `110.101`, `110.102`, `210.101` to `210.103`, `210.401`, `230.201`, `250.101`, `250.401`, `270.101`, `410.401`, `420.401`, `910.101` (renumbered 2026-12-14, CNTRL-T-049) | **`SHL.SHR.*`** (same CCC.III.PPP, `.DSK`); no slot duplicated an existing `SHL.SHR` or `ENG.PRM` slot, so nothing was folded | CNTRL-T-049, 2026-12-14 |
 | `CVS.SHR.*` member slots `220.101`, `220.201`, `220.202`, `230.202` (renumbered 2026-12-14, CNTRL-T-049) | **`ENG.MBR.*`** (same CCC.III, `.COR`): member card, members list, hand space root, remove member | CNTRL-T-049, 2026-12-14 |
@@ -1245,6 +1325,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 2.4.0 — Bundle 1 Buttons (2026-12-26, draft until tracker closeout)
+
+**MINOR (partial).** Team Library **Buttons** page (`159:10`, Buttons · 2.4.0 · 26.12.26b1): documents `SHL.ENT.011.005`, the `button/action` band `.100–.140` (including Marketplace `.126–.129`), `icon-button` `.142`, and top-bar `button/top-bar` `.200–.209` (renumbered off Figma draft `.130–.139`). Full document semver bump with #768 final pass.
 
 ### 2.3.0 (2026-12-25)
 **MINOR.** 14 codes added on Powerline's approval (§8.7): shared components `SHL.ENT.011.077` to `011.089`, and the New object menu `SHL.ARL.420.001`.
