@@ -150,6 +150,12 @@ pub enum SettingsIntent {
         password: String,
     },
     ClearPin,
+    /// Clears a forgotten PIN or password only when `words` matches the open vault's
+    /// recovery phrase (`SHL.SET.250.303`, `SHL.SET.250.305`). Leaves the vault and
+    /// its saved key unchanged so the user can immediately set a new PIN or password.
+    ResetLockWithKey {
+        words: String,
+    },
     Unlock {
         pin: String,
     },
@@ -958,6 +964,26 @@ pub fn apply_settings_intent(
             state.pin_set = false;
             state.pin_locked = false;
             state.lock_kind = "pin".into();
+            Ok(None)
+        }
+        SettingsIntent::ResetLockWithKey { words } => {
+            let vault = vault.ok_or_else(|| SettingsError::Message("vault not open".into()))?;
+            let entered = words.split_whitespace().collect::<Vec<_>>().join(" ");
+            let expected = vault
+                .recovery_phrase_words()
+                .map_err(|e| SettingsError::Message(e.to_string()))?;
+            let expected_norm = expected.split_whitespace().collect::<Vec<_>>().join(" ");
+            if entered.is_empty() || entered != expected_norm {
+                return Err(SettingsError::Message("incorrect vault key".into()));
+            }
+            let store = open_store(&state.data_dir)?;
+            let _ = store.delete(PIN_SALT_SECRET);
+            let _ = store.delete(PIN_VERIFIER_SECRET);
+            let _ = store.delete(LOCK_KIND_SECRET);
+            state.pin_set = false;
+            state.pin_locked = false;
+            state.lock_kind = "pin".into();
+            state.idle_ms = 0;
             Ok(None)
         }
         SettingsIntent::Unlock { pin } => {
