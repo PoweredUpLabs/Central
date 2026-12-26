@@ -146,6 +146,7 @@ impl VaultManager {
     /// that never had a phrase gets a fresh one on first open (sprint 50 shows it).
     pub fn init_or_load(data_dir: impl AsRef<Path>) -> Result<Self, VaultError> {
         let data_dir = data_dir.as_ref().to_path_buf();
+        crate::host_state::make_room_for_new_vault(&data_dir, None)?;
         let store = crate::key_choice::open_secret_store(&data_dir, None)?;
         Self::init_with_crypto(&data_dir, None, &store)
     }

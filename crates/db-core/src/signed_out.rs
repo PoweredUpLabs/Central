@@ -8,8 +8,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use vault_keys::default_host_state_dir;
 
+use crate::host_state::state_dir;
 use crate::vault::{VaultError, VaultManager};
 use crate::vault_location::write_atomic;
 
@@ -22,13 +22,13 @@ struct SignedOut {
     accounts: BTreeSet<String>,
 }
 
-fn file(vault_dir: &Path) -> PathBuf {
-    default_host_state_dir(vault_dir).join(SIGNED_OUT_FILE)
+fn file(vault_dir: &Path) -> Result<PathBuf, VaultError> {
+    Ok(state_dir(vault_dir)?.join(SIGNED_OUT_FILE))
 }
 
 /// An unreadable record is an error, not "signed in".
 fn read(vault_dir: &Path) -> Result<SignedOut, VaultError> {
-    match fs::read(file(vault_dir)) {
+    match fs::read(file(vault_dir)?) {
         Ok(raw) => Ok(serde_json::from_slice(&raw)?),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(SignedOut::default()),
         Err(err) => Err(err.into()),
@@ -37,7 +37,7 @@ fn read(vault_dir: &Path) -> Result<SignedOut, VaultError> {
 
 fn write(vault_dir: &Path, mut record: SignedOut) -> Result<(), VaultError> {
     record.version = 1;
-    write_atomic(&file(vault_dir), &serde_json::to_vec_pretty(&record)?)
+    write_atomic(&file(vault_dir)?, &serde_json::to_vec_pretty(&record)?)
 }
 
 /// Whether the vault of `account` in `vault_dir` needs its key entered again.

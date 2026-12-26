@@ -31,6 +31,9 @@ Implementation lives in `crates/vault-keys` (`PartitionedSecretStore` in
 - **Device keys, app-lock verifier, PIN salt** — passphrase-sealed file under the host
   **state** directory (`device.secrets`), e.g. `$XDG_STATE_HOME/central/state/` on Linux
   or `%LOCALAPPDATA%\Central\state\` on Windows, never under the vault folder.
+  A vault folder not named `vault` keeps its state beside it in `<folder name>.host-state`.
+  If a new vault is made where another one was, the old file is kept as `device.secrets.old-1`
+  (CNTRL-B-018), because it may have the only copy of that vault's space keys.
 
 ## Recovery
 

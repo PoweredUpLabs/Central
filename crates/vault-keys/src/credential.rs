@@ -25,26 +25,41 @@ const LOCAL_DEVICE_PASSPHRASE: &str = "central-host-device-v1";
 const HOST_VAULT_KEY_PASSPHRASE: &str = "central-vault-key-file-v1";
 const CREDENTIAL_PROBE: &str = "central.credential.probe";
 
+/// The state directory set with `CENTRAL_STATE_DIR`. Every vault then shares it.
+pub fn custom_state_dir() -> Option<PathBuf> {
+    let custom = std::env::var("CENTRAL_STATE_DIR").ok()?;
+    let trimmed = custom.trim();
+    (!trimmed.is_empty()).then(|| PathBuf::from(trimmed))
+}
+
 /// Host state directory for sealed device secrets (sibling of vault data on desktop).
 pub fn default_host_state_dir(vault_data_dir: &Path) -> PathBuf {
-    if let Ok(custom) = std::env::var("CENTRAL_STATE_DIR") {
-        let trimmed = custom.trim();
-        if !trimmed.is_empty() {
-            return PathBuf::from(trimmed);
-        }
+    if let Some(custom) = custom_state_dir() {
+        return custom;
     }
-    if vault_data_dir
-        .file_name()
-        .and_then(|s| s.to_str())
-        .is_some_and(|n| n == "vault")
-    {
-        vault_data_dir
+    match vault_data_dir.file_name() {
+        Some(name) if name == "vault" => vault_data_dir
             .parent()
             .unwrap_or(vault_data_dir)
-            .join("state")
-    } else {
-        vault_data_dir.with_extension("host-state")
+            .join("state"),
+        Some(name) => {
+            // The whole name: `Home 1.a` and `Home 1.b` are different vaults.
+            let mut name = name.to_os_string();
+            name.push(".host-state");
+            vault_data_dir.with_file_name(name)
+        }
+        None => vault_data_dir.to_path_buf(),
     }
+}
+
+/// Where older versions kept the state of a vault whose folder name has a dot: they dropped
+/// the part after the last dot. `None` when that is the same folder as today.
+pub fn old_host_state_dir(vault_data_dir: &Path) -> Option<PathBuf> {
+    if custom_state_dir().is_some() || vault_data_dir.file_name()? == "vault" {
+        return None;
+    }
+    let old = vault_data_dir.with_extension("host-state");
+    (old != default_host_state_dir(vault_data_dir)).then_some(old)
 }
 
 pub fn host_device_secrets_path(host_state_dir: &Path) -> PathBuf {
