@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-138 (#449): promote **`CVS.QRY.210.101.DSK`** as the canonical Dewey code for the All
+  Objects canvas page (`all-objects-page`, Figma `993:20861`), replacing `SHL.SPC.260.101.DSK`
+  and unpromoted `SHL.ARL.260.101`; taxonomy `dewey.md` **3.0.1**.
+
 - CNTRL-T-073: multi-agent swarm and conservative-usage rules adapted from `ai-dev-playbook` in
   `docs/rules/swarm-playbook.md`, with pointers from `AGENTS.md`, `docs/rules/agent-guide.md`, and
   `docs/README.md` (branch `cursor/cntrl-t-073-swarm-playbook-7e78`).

@@ -4,6 +4,16 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 3.0.1 — 2026-12-26
+
+PATCH / MINOR add (Powerline, #449, CNTRL-F-138): All Objects canvas page **`CVS.QRY.210.101.DSK`**; remaps **`SHL.SPC.260.101.DSK`** and unpromoted **`SHL.ARL.260.101`**. Figma `all-objects-page` `993:20861`; S&W `1234:8733`.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`CVS.QRY.210.101.DSK`** (All Objects page) | #449, CNTRL-F-138, 2026-12-26 |
+| Renamed | `SHL.SPC.260.101.DSK` | **`CVS.QRY.210.101.DSK`** | #449, CNTRL-F-138, 2026-12-26 |
+| Renamed | `SHL.ARL.260.101` (unpromoted) | **`CVS.QRY.210.101.DSK`** | #449, CNTRL-F-138, 2026-12-26 |
+
 ## 3.0.0 — 2026-12-26
 
 MAJOR (Powerline, CNTRL-T-067, #768): Context rail module **`SHL.CXR` → `SHL.CRL`** (same `CCC.III.PPP`); live `SHL.RSB` / code / tests updated. Catalog directory **`docs/types-and-properties/`** (was `docs/content-model/`). Figma Team Library **3.0.0**.

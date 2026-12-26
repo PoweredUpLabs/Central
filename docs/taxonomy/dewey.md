@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 3.0.0**
+**Version: 3.0.1**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **3.0.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **3.0.1** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -418,6 +418,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.QRY.120.201.DSK` Sort menu: current sorts as rows (click flips the direction), a new sort by property and direction; several sorts order the grid (component `view-toolbar`) (📋) — `views/sort-editor.slint`; Sprint 43; approved 2026-12-11 (CNTRL-T-025)
 - `CVS.QRY.120.202.DSK` View tabs: select, rename, duplicate, delete and reorder a view (component `view-toolbar`) (📋) — `views/view-tabs.slint`; Sprint 43; approved 2026-12-11 (CNTRL-T-025)
 - `CVS.QRY.120.203.DSK` View layout chooser: Grid, List, Gallery, Kanban, Calendar, Graph (component `view-toolbar`) (📋) — `views/view-tabs.slint`; Sprint 43; approved 2026-12-11 (CNTRL-T-025)
+- `CVS.QRY.210.101.DSK` All Objects page — vault-wide object browser in the main canvas, with unlinked objects called out (component `all-objects-page`, Figma `993:20861`; Screens & Workflows frame `1234:8733`) (📋) — promoted from unpromoted `SHL.SPC.260.101.DSK` / `SHL.ARL.260.101` (MINOR add, PATCH remap; document stays 3.0.x); #449, CNTRL-F-138; Powerline 2026-12-26
 - `CVS.QRY.210.201.DSK` TableView spreadsheet grid (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.QRY.210.202.DSK` Table inline cell / title editing (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.QRY.220.201.DSK` KanbanView status columns (📋) — prior evidence (unverified, was ✅): (no path noted)
@@ -1136,6 +1137,16 @@ Exported from Central — Team Library **Buttons** (`159:10`, Buttons · 2.4.0 �
 
 Team Library audit (#768): **`SHL.CRL`** (3.0.0) and label parity are canonical here. Remaining proposed codes (`CVS.QRY.010.010`, extra `SHL.BNT` slots, etc.) stay in [`dewey-proposed.md`](dewey-proposed.md) § **Team Library unification audit · 2026-12-26 (proposed)** until promoted.
 
+### 8.10 All Objects page (`CVS.QRY.210.101`, 3.0.1)
+
+Promoted on Powerline approval, 2026-12-26 (#449, CNTRL-F-138). Replaces roadmap slot `SHL.SPC.260.101.DSK` and unpromoted `SHL.ARL.260.101`.
+
+| Code | Figma component | Node |
+|---|---|---|
+| `CVS.QRY.210.101.DSK` | all-objects-page | `993:20861` |
+
+Screens & Workflows frame: `1234:8733`.
+
 ---
 
 ## 9. Core vs extensions and the full legend (promoted in 2.0.0)
@@ -1291,6 +1302,8 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.ARL.110.201.DSK` as workspace-header (2.2.0) | **`SHL.ARL.110.204.DSK`** | CNTRL-T-050, 2026-12-25 |
 | `SHL.ARL.230.104.DSK` as widget · Bin (2.2.0) | **`SHL.ARL.230.106.DSK`** | CNTRL-T-050, 2026-12-25 |
 | `CVS.QRY.270.102.DSK` as graph-node (2.2.0) | **`CVS.QRY.270.105.DSK`** | CNTRL-T-050, 2026-12-25 |
+| `SHL.SPC.260.101.DSK` (roadmap / sprint 29; wrong mount) | **`CVS.QRY.210.101.DSK`** (All Objects page) | #449, CNTRL-F-138, 2026-12-26 |
+| `SHL.ARL.260.101` (unpromoted) | **`CVS.QRY.210.101.DSK`** | #449, CNTRL-F-138, 2026-12-26 |
 | `SHL.ENT.011.130–139.DSK` as `button/top-bar` (Figma draft only) | **`SHL.ENT.011.200–209.DSK`** | CNTRL-T-067, #768, 2026-12-26 |
 | `CVS.CLD` (stub, never adopted) | **`CVS.CAL`** (Calendar View) | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.SHR.*` UI slots `110.101`, `110.102`, `210.101` to `210.103`, `210.401`, `230.201`, `250.101`, `250.401`, `270.101`, `410.401`, `420.401`, `910.101` (renumbered 2026-12-14, CNTRL-T-049) | **`SHL.SHR.*`** (same CCC.III.PPP, `.DSK`); no slot duplicated an existing `SHL.SHR` or `ENG.PRM` slot, so nothing was folded | CNTRL-T-049, 2026-12-14 |
@@ -1335,6 +1348,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 3.0.1 (2026-12-26)
+
+**PATCH (MINOR add).** All Objects canvas page: **`SHL.SPC.260.101.DSK`** and unpromoted **`SHL.ARL.260.101`** → **`CVS.QRY.210.101.DSK`** (#449, CNTRL-F-138; Figma `all-objects-page` `993:20861`, S&W `1234:8733`). Roadmap, sprint plan and sprint-29 registry updated; no MAJOR semver on this document.
 
 ### 3.0.0 (2026-12-26)
 
