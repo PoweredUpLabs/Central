@@ -10,7 +10,7 @@ modules:
     - { code: SPC, name: Zone 2 Space Sidebar }
     - { code: TTL, name: Title Bar (Central menu, tabs, window controls; was the old TOP) }
     - { code: TOP, name: Zone 3 Topbar }
-    - { code: RSB, name: Zone 5 Right Sidebar }
+    - { code: CRL, name: Context Rail (was RSB Zone 5 Right Sidebar; SHL.CXR 2.2.1–2.4) }
     - { code: SHR, name: Share dialog and Privacy & sharing (was CVS.SHR) }
     - { code: SET, name: Settings & Vault Admin }
   CVS:

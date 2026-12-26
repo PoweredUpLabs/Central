@@ -74,13 +74,13 @@ The full stack, data model and guardrails are in
 | Zone 2, app rail & Bento rail (200 / 0 px) | `SHL.ARL` |
 | Zone 3, top bar | `SHL.TOP` |
 | Zone 4, main canvas (dashboards, editor, views, types) | `CVS.*` |
-| Context rail (properties, edit type) | `SHL.CXR` *(live Figma `SHL.CRL` — proposed MAJOR rename)* |
+| Context rail (properties, edit type) | `SHL.CRL` *(live Figma `SHL.CRL` — proposed MAJOR rename)* |
 | Central agent drawer | `AGT.DRW` |
 
 ### Types & Properties
 
-The built-in catalog lives at [`docs/content-model/types.md`](../content-model/types.md)
-and [`properties.md`](../content-model/properties.md) (UI label **Types & Properties**;
+The built-in catalog lives at [`docs/types-and-properties/types.md`](../types-and-properties/types.md)
+and [`properties.md`](../types-and-properties/properties.md) (UI label **Types & Properties**;
 directory path unchanged). Change a type or property there in the same PR as the code.
 
 ## 5. Dewey codes

@@ -29,7 +29,7 @@ work or wait for it to merge.
 
 ## 2. Where things were left
 
-**2026-12-26:** CNTRL-T-067 (#768, Grokbot, draft PR #769, branch `cursor/cntrl-t-067-buttons-bundle1-4146`): Team Library Dewey unification — Bundle 1 **Buttons** in `dewey.md` §8.8; 2026-12-26 audit scratchpad in `dewey-proposed.md`; Bento / **Types & Properties** terminology in `AGENTS.md` and `docs/`. **`SHL.CRL`** and new codes stay **(proposed)** until Powerline closeout.
+**2026-12-26:** CNTRL-T-067 (#768, Grokbot, draft PR #769): Dewey **3.0.0** — **`SHL.CRL`** module (`SHL.CXR`/`SHL.RSB` code pass), `docs/types-and-properties/`, Bundle 1 Buttons + audit docs. Further audit codes still **(proposed)** until promoted.
 
 **2026-12-12:** CNTRL-T-040 (#368, Grokbot, branch `grok/cntrl-t-040-central-agent-rename`): user-facing rename of the built-in AI agent from Pepper to Central agent / Central Agent, and global command surface labels to **Agent CC**, in shell and AI plugin UI, docs (`dewey.md` / `dewey-proposed.md` **0.2.1** PATCH per Powerline), Design notes, and comments. Code identifiers left unchanged for Powerline (#368).
 

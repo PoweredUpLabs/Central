@@ -232,7 +232,7 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 
 ## Notes
 
-Carried over from the old `docs/content-model/types.md` (summarized; the old Dewey codes in that file are superseded by the codes above).
+Carried over from the old `docs/types-and-properties/types.md` (summarized; the old Dewey codes in that file are superseded by the codes above).
 
 - **Layout names.** `ViewLayout` is how a view lays out its rows (Grid, List, Gallery, Kanban, Calendar, Graph). `ObjectLayout` is how an object opens (Basic, Profile, Task, Bookmark, Set, Collection). The UI says "Layout" for both. Stored type JSON keeps the `layout_type` key; the checkbox layout is stored as `action`.
 - **Layouts per type.** User types pick Basic, Profile or Task (stored `basic`, `profile`, `action`). Set, Collection and Bookmark layouts are system-only and show read-only in the Layout widget. The widget also sets header position, properties view, full width and whether Description shows (a flag on the type, #198; each object keeps its text).

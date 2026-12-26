@@ -117,7 +117,7 @@ pub fn cvs_blk_140_003_note_leads_with_title_then_body() {
                 ));
             }
 
-            // SHL.RSB.320.205 (#198): a type can hide the description line.
+            // SHL.CRL.320.205 (#198): a type can hide the description line.
             bridge.set_editor_description_visible(false);
             slint::platform::update_timers_and_animations();
             if !by_label(&window, "CVS.BLK.110.205.DSK").is_empty() {

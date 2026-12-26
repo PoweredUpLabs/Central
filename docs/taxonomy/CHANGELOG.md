@@ -4,6 +4,16 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 3.0.0 — 2026-12-26
+
+MAJOR (Powerline, CNTRL-T-067, #768): Context rail module **`SHL.CXR` → `SHL.CRL`** (same `CCC.III.PPP`); live `SHL.RSB` / code / tests updated. Catalog directory **`docs/types-and-properties/`** (was `docs/content-model/`). Figma Team Library **3.0.0**.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Renamed | `SHL.CXR` (module) | **`SHL.CRL`** (Context Rail) | CNTRL-T-067, #768, 2026-12-26 |
+| Renamed | `SHL.RSB.*` / `SHL.CXR.*` (live slots) | **`SHL.CRL.*`** | CNTRL-T-067, #768, 2026-12-26 |
+| Moved | `docs/content-model/` | **`docs/types-and-properties/`** | CNTRL-T-067, #768, 2026-12-26 |
+
 ## 2.4.0 — Bundle 1 Buttons (2026-12-26, draft)
 
 Team Library Buttons page export (CNTRL-T-067, #768). Document semver finalizes with the tracker closeout.

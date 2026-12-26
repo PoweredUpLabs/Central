@@ -27,7 +27,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 |---|---|---|---|
 | `CVS.BLK.010.001.DSK` | Object editor | Editor body: CVS.BLK.110.201–203, 120.101, 120.201–202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1021) |
 | `CVS.BLK.210.303.DSK` | Slash menu | Editor body, plus PLG.INV.350.201 (`/invoice`) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1318) |
-| `SHL.RSB.210.101.DSK` (was `CVS.BLK.130.101.DSK`) | Properties and backlinks | Editor body, plus CVS.BLK.150.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1641) |
+| `SHL.CRL.210.101.DSK` (was `CVS.BLK.130.101.DSK`) | Properties and backlinks | Editor body, plus CVS.BLK.150.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1641) |
 | `CVS.BLK.410.001.DSK` | Object menu | Editor body, plus CVS.BLK.160.101, CVS.SHR.410.401, SHL.ENT.040.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1980) |
 | `CVS.BLK.400.201.DSK` | New object: type, then template | Editor body, plus CVS.SCM.400.101–102 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2306) |
 | `CVS.BLK.160.101.DSK` | Version history | Editor body | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2670) |
@@ -49,7 +49,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
 | `CVS.SCM.210.203.DSK` | Type library | CVS.SCM.210.201 (New type) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4116) |
-| `SHL.RSB.220.101.DSK` | Editing type sidebar (was `CVS.SCM.410.101`, retired) | CVS.SCM.210.202, 410.201, SHL.RSB.330.101, 330.201, 330.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4400) |
+| `SHL.CRL.220.101.DSK` | Editing type sidebar (was `CVS.SCM.410.101`, retired) | CVS.SCM.210.202, 410.201, SHL.CRL.330.101, 330.201, 330.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4400) |
 | `CVS.SCM.230.101.DSK` | Property library | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4691) |
 | `CVS.SCM.220.201.DSK` | Template editor | CVS.SCM.220.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4979) |
 
@@ -103,9 +103,9 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 |---|---|
 | First launch | CVS.DSH.210.101 → SHL.CHN.410.201 → SHL.CHN.410.203 → CVS.DSH.220.101 |
 | New Space | SHL.CHN.410.201 → SHL.CHN.210.201 → CVS.SHR.220.201 |
-| Create a type, then objects, then views | CVS.SCM.210.203 → 210.201 → SHL.RSB.220.101 / CVS.SCM.410.201 / 210.202 → 230.101 → CVS.QRY.210.201 → 220.201 |
+| Create a type, then objects, then views | CVS.SCM.210.203 → 210.201 → SHL.CRL.220.101 / CVS.SCM.410.201 / 210.202 → 230.101 → CVS.QRY.210.201 → 220.201 |
 | Create an object: type, then template | SHL.TOP.130.201 → CVS.BLK.400.201 → CVS.SCM.220.201 / 220.202 → CVS.BLK.010.001 |
-| Edit an object | CVS.BLK.010.001 → 210.303 → SHL.RSB.210.101 → CVS.BLK.410.001 → 160.101 |
+| Edit an object | CVS.BLK.010.001 → 210.303 → SHL.CRL.210.101 → CVS.BLK.410.001 → 160.101 |
 | Share, then revoke | SHL.TOP.140.401 → CVS.SHR.220.201 → 210.101 → 210.102 / 210.103 → 210.401 |
 | Ask Central Agent three ways | SHL.TOP.150.201 + AGT.DRW.010.001 · SHL.SPC.210.201 + AGT.PRF.210.501 · SHL.CHN.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
 | Dashboards and widgets | CVS.DSH.210.101 → 220.101 → APP.LDG.310.101 / PLG.INV.310.101 |

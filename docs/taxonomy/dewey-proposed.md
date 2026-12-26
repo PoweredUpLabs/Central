@@ -1,12 +1,12 @@
 # Dewey proposed codes inbox
 
-**Version: 2.3.0** (paired with `dewey.md` **2.3.0**).
+**Version: 3.0.0** (paired with `dewey.md` **3.0.0**).
 
 > **Promoted 2026-12-13.** The scaffold below was promoted into `dewey.md` 2.0.0 (§9: rule, X-ID grammar, full legend, crosswalk) on Powerline's instruction. This file stays as the decision record and the scratchpad for the next proposals.
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.3.0** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **3.0.0** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated here first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in this file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -36,9 +36,9 @@ Central Team Library page-by-page Dewey audit (#768 / CNTRL-T-067). Nothing belo
 | `CVS.QRY.230.005.DSK` | *(Team Library row — confirm label on promotion)* | Query view band |
 | `AGT.CMD.010.002.DSK` | *(Team Library row — confirm label on promotion)* | Agent CC chrome |
 
-### Proposed module rename **(proposed, MAJOR — Powerline approval required)**
+### Module rename **(promoted to `dewey.md` 3.0.0, 2026-12-26)**
 
-Live Team Library tags the Context rail module **`SHL.CRL`**, replacing repo/Figma index **`SHL.CXR`** with the **same `CCC.III.PPP`** on every slot. Until approval, `dewey.md` and code keep **`SHL.CXR`**.
+**`SHL.CXR` → `SHL.CRL`** (Context Rail; Powerline, 2026-12-26). Same `CCC.III.PPP` on every slot; live code and tests updated.
 
 ### Proposed module **(proposed)**
 
@@ -100,8 +100,7 @@ Persistent chrome of the app: dock, app rail, title and top bars, context rail, 
 | `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. Its top right holds the sync pill (`SHL.ARL.140.101`) and the conflict card (`SHL.CFL`); both fold away and hide whenever the rail hides. Was `SHL.SPC` (Zone 2 Space Sidebar). | Proposed rename |
 | `SHL.TTL` | Title Bar | Title bar: the Central menu, the tab bar and the window controls (close, maximize, minimize). Was `SHL.TOP`. Slots `100.101`, `115.101` to `115.103`, `410.101`, `410.102` moved here 2026-12-14. | Proposed rename |
 | `SHL.TOP` | Top Bar | The new top bar (second of the two bars). Reuses the retired code `SHL.TOP`. | Proposed |
-| `SHL.CXR` | Context Rail | The rail on the right for the open object, and anything that pops out of it. Stays on top of the right-hand layout; the Agent CC chat docks below it as an `SHL.PNL` panel. Was `SHL.INS` (Inspector), before that `SHL.RSB` (Zone 5 Right Sidebar). Live Figma module tag **`SHL.CRL`** **(proposed MAJOR rename)** — same `CCC.III.PPP`. | Approved 2026-12-25 |
-| `SHL.CRL` | Context Rail (Figma live tag) | Same slots as `SHL.CXR`; Figma Team Library uses **`CRL`** today. **(proposed)** MAJOR rename pending Powerline. | Proposed |
+| `SHL.CRL` | Context Rail | The rail on the right for the open object, and anything that pops out of it. Stays on top of the right-hand layout; the Agent CC chat docks below it as an `SHL.PNL` panel. Was `SHL.RSB`, `SHL.INS`, `SHL.CXR`. | Adopted 3.0.0 |
 | `SHL.BNT` | Bento | Bento cards and layout primitives (`bento-card`, command cards, dashboard slots). **(proposed)**; live example `SHL.BNT.010.101`. | Proposed |
 | `SHL.WGT` | Widgets *(retired module)* | Superseded by **`SHL.BNT`** for product surfaces; `110.001` and `310.001` archived. Keep mnemonic only in historical rows. | Retired **(proposed)** |
 | `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. | Adopted |
@@ -261,7 +260,7 @@ Community hub and contributions that feed the Unified Library.
 **MINOR.** 14 proposed codes approved and promoted: `SHL.ENT.011.077` to `011.089` and `SHL.ARL.420.001`. See `dewey.md` 2.3.0.
 
 ### 2.2.1 (2026-12-25)
-**PATCH.** Inspector renamed Context Rail: `SHL.INS` → `SHL.CXR`. Pairs this file with `dewey.md` again (2.1.0 to 2.2.1). See `dewey.md` 2.2.1.
+**PATCH.** Inspector renamed Context Rail: `SHL.INS` → `SHL.CXR`. Pairs this file with `dewey.md` again (2.1.0 to 2.2.1). See `dewey.md` 2.2.1 (`SHL.CRL` in 3.0.0).
 
 ### 2.0.5 (2026-12-14)
 **PATCH.** `CVS.SHR.*` slots renumbered to `SHL.SHR.*` and `ENG.MBR.*`. See `dewey.md` 2.0.5.
@@ -485,7 +484,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `CVS.SCM.210.120.DSK` | #122 | Type layout preview beside edit-type sidebar. |
 | `CVS.SCM.210.204.DSK` | #122 | Layout settings on type. |
 | `CVS.SCM.230.102.DSK` | #122 | Property name field in property sidebar. |
-| `SHL.CXR.320.205.DSK` | #198 | Description show/hide switch on editing type sidebar. |
+| `SHL.CRL.320.205.DSK` | #198 | Description show/hide switch on editing type sidebar. |
 | `CVS.BLK.120.103.DSK` | #198 | Header property chip in featured row. |
 | `CVS.BLK.120.301.DSK` | #198 | Header property tip popover. |
 | `SHL.ARL.280.201.DSK` | #233, CNTRL-F-047 | App rail Bento rail Edit Bentos / Done control. |
@@ -507,8 +506,8 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `SHL.CHN` (Zone 1 Channels Rail, retired) | **`SHL.DOK`** (Dock) | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.SPC` (Zone 2 Space Sidebar, retired) | **`SHL.ARL`** (App Rail) | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.TOP` (old title bar meaning) | **`SHL.TTL`** (Title Bar); `SHL.TOP` (Top Bar) is reused for the new top bar | CNTRL-T-042, #375, 2026-12-13 |
-| `SHL.RSB` (Zone 5 Right Sidebar, retired) | **`SHL.CXR`** (Context Rail), by way of `SHL.INS` | CNTRL-T-042, #375, 2026-12-13; CNTRL-T-050, 2026-12-25 |
-| `SHL.INS` (Inspector, retired) | **`SHL.CXR`** (Context Rail), same CCC.III.PPP | CNTRL-T-050, 2026-12-25 |
+| `SHL.CRL` (Zone 5 Right Sidebar, retired) | **`SHL.CRL`** (Context Rail), by way of `SHL.INS` | CNTRL-T-042, #375, 2026-12-13; CNTRL-T-050, 2026-12-25 |
+| `SHL.INS` (Inspector, retired) | **`SHL.CRL`** (Context Rail), same CCC.III.PPP | CNTRL-T-050, 2026-12-25 |
 | `CVS.CLD` (stub, never adopted) | **`CVS.CAL`** (Calendar View) | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.SHR` (Privacy & Sharing, retired) | **`ENG.PRM`** (Permissions & Sharing Data) + **`SHL.SHR`** (Share) | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.PNL` (Plugin Panels, retired) | **`SHL.PNL`** (Panels) | CNTRL-T-042, #375, 2026-12-13 |
@@ -623,7 +622,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | Rename | `SHL.SPC` (Zone 2 Space Sidebar, retired) | `SHL.ARL` (App Rail) | App rail |
 | Rename | old `SHL.TOP` (Title Bar, old meaning) | `SHL.TTL` (Title Bar) | Title bar: the Central menu and the tab bar |
 | New, reuses a retired code | — | `SHL.TOP` (Top Bar) **(proposed)** | The new top bar (the shell now has two bars: title bar `SHL.TTL`, top bar `SHL.TOP`) |
-| Rename | `SHL.RSB` (Zone 5 Right Sidebar, retired) | `SHL.INS` (Inspector) | Inspector: the right sidebar and anything that pops out of it |
+| Rename | `SHL.CRL` (Zone 5 Right Sidebar, retired) | `SHL.INS` (Inspector) | Inspector: the right sidebar and anything that pops out of it |
 | New (stub) | — | `SHL.BNT` (Bento) **(proposed)** | Bentos defined once and reused by the app rail, context rail, dashboards and other layouts; replaces retired `SHL.WGT` |
 | Unchanged | `SHL.SET` (Settings & Vault Admin) | `SHL.SET` (Settings & Vault Admin) | Settings |
 | New (stub) | — | `SHL.STM` (Start Menu) **(proposed)** | Start menu |
@@ -1018,9 +1017,9 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 - `HUB.HST` (resolved 2026-12-13): the module letters `HST` were the shell's Window Host (`SHL.HST`, retired here and renamed `SHL.ENT`). `HUB.HST` stays as the code, not `HUB.HOS`. The leftover `SHL.HST` names in code and tests get cleaned up later.
 - **Server overlap (resolved 2026-12-13):** `ENG.SRV` is the server binary. `ENG.RDV` and `HUB.HST` are roles it can run.
 - **Grammar flag (resolved at promotion, 2026-12-13):** the module slot takes three letters (first-party) or `X` plus four digits (third-party, registry-assigned). The regex widens to `[A-Z]{3}|X\d{4}` in `dewey.md` 2.0.0 and `v4-remap-from-v2.yaml`; every existing code still matches.
-- **Type flag (resolved at promotion, 2026-12-13):** `Company` is renamed `Organization` in `docs/content-model/types.md`, `properties.md` and `dewey.md` (#426). The code enum `ObjectType::Company` is renamed in a follow-up.
+- **Type flag (resolved at promotion, 2026-12-13):** `Company` is renamed `Organization` in `docs/types-and-properties/types.md`, `properties.md` and `dewey.md` (#426). The code enum `ObjectType::Company` is renamed in a follow-up.
 
-**Migration hazards:** `docs/content-model/types.md` and `dewey.md` are not edited; the registry service and hub-ID assignment are not designed here.
+**Migration hazards:** `docs/types-and-properties/types.md` and `dewey.md` are not edited; the registry service and hub-ID assignment are not designed here.
 
 ### Views (stub codes)
 
@@ -1118,7 +1117,7 @@ No codes move, no crate moves, and no existing row in `dewey-proposed.md` is edi
 | `CVS.SCM.010.001.DSK` | Open types (`cvs-scm.slint`, "Types" button) | Schema & types panel frame and the button that opens it | `SCM` module; `010` region frame. `CVS.SCM` has no frame code yet. |
 | `CVS.SCM.010.002.DSK` | Close library (`sprint-16.slint`) | Templates and property library overlay frame and its close button | The overlay hosts several `CVS.SCM` features (`230.101` library, `400.101` template picker), so its close belongs to the frame, not one feature. |
 | `CVS.BLK.010.002.DSK` | Open editor marks (`sprint-21-editor.slint`, "Marks" button) | Editor tools surface frame and the button that opens it | The surface holds many `CVS.BLK` features (marks `210.313`, layouts `140.00x`, and more), so its opener belongs to a frame code. |
-| `CVS.BLK.120.102.DSK` | Featured properties (`sprint-15-object-chrome.slint`) | Featured properties row under the title, read-only display | `120` is the properties header; `1xx` read. Placement is set by `SHL.CXR.340.101.DSK`. |
+| `CVS.BLK.120.102.DSK` | Featured properties (`sprint-15-object-chrome.slint`) | Featured properties row under the title, read-only display | `120` is the properties header; `1xx` read. Placement is set by `SHL.CRL.340.101.DSK`. |
 | `CVS.BLK.110.401.DSK` | Object Private / Shared toggle (`inspector.slint`) | Object-level visibility switch between private and shared | `110` is the object header (title, icon, type); `4xx` privacy. The per-property lock stays `CVS.BLK.120.401.DSK`. |
 | `CVS.BLK.210.201.DSK` | To-do checkbox (`blocks.slint`) | To-do block checkbox marks the block done or not done | `210` is block editing; `2xx` write. `210.2xx` is unused (`210.3xx` is keys and other micro-interactions). |
 
@@ -1159,32 +1158,32 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.TTL.180.101.DSK` | Object stats ("412 words · 2 tasks open") | Counts for the open object | `180` is the next free group; `1xx` read. |
 | `SHL.SET.270.101.DSK` | Version ("v26.12.03b2") | The running build's version; a click opens Settings › Updates | Sits with Updates (`SHL.SET.270.201.DSK` is the new-version notice); `1xx` read. Chosen over `SHL.TTL.190.101.DSK` so the click belongs to Updates. |
 
-# New module: SHL.CXR, context rail (was SHL.INS)
+# New module: SHL.CRL, context rail (was SHL.INS)
 
 > **Status: proposed 2026-12-11, waiting on Powerline's OK.** Powerline (Dec 11): the properties sidebar and editing type sidebar don't live on the canvas, so they get their own right-sidebar module, not `CVS`. Replaces the Dec 10 `CVS.BLK.130.x` / `CVS.SCM.310.x` proposals, which were never used. On OK, add `- { code: INS, name: Zone 5 Inspector (right sidebar) }` under `SHL` in `v4-modules.yaml`. Codes follow the **CCC** / **III** matrices in `dewey.md` §3.4. The dynamic properties header under the title stays `CVS.BLK.120.101` (canvas).
 
 | Proposed code | Control | Replaces | Issue |
 |---|---|---|---|
-| `SHL.CXR.010.001.DSK` | Right sidebar frame (opens, closes, holds one panel) | | #122 |
-| `SHL.CXR.110.301.DSK` | Properties toggle button (eye icon) and Ctrl+Shift+R | | #200 |
-| `SHL.CXR.210.101.DSK` | Object properties sidebar | `CVS.BLK.130.101.DSK` | #201, #198 |
-| `SHL.CXR.210.201.DSK` | Edit a property value in the sidebar | | #201 |
-| `SHL.CXR.210.202.DSK` | Local section | | #202 |
-| `SHL.CXR.220.101.DSK` | Editing type sidebar | `CVS.SCM.210.202.DSK` | #203, #198 |
-| `SHL.CXR.220.201.DSK` | Cancel and Save the editing type sidebar | | #203 |
-| `SHL.CXR.310.201.DSK` | Type name and plural name | | #203 |
-| `SHL.CXR.320.001.DSK` | Layout widget | | #204 |
-| `SHL.CXR.320.201.DSK` | Layout | | #204 |
-| `SHL.CXR.320.202.DSK` | Header position | | #204 |
-| `SHL.CXR.320.203.DSK` | Properties view | | #204 |
-| `SHL.CXR.320.204.DSK` | Full width | | #204 |
-| `SHL.CXR.330.201.DSK` | Templates widget | | #205 |
-| `SHL.CXR.340.001.DSK` | Properties widget | | #206 |
-| `SHL.CXR.340.101.DSK` | Header section | | #206 |
-| `SHL.CXR.340.102.DSK` | Properties panel section | | #206 |
-| `SHL.CXR.340.103.DSK` | Hidden section | | #206 |
-| `SHL.CXR.340.104.DSK` | Found in objects section | | #206 |
-| `SHL.CXR.340.301.DSK` | Drag a property between sections | | #206 |
+| `SHL.CRL.010.001.DSK` | Right sidebar frame (opens, closes, holds one panel) | | #122 |
+| `SHL.CRL.110.301.DSK` | Properties toggle button (eye icon) and Ctrl+Shift+R | | #200 |
+| `SHL.CRL.210.101.DSK` | Object properties sidebar | `CVS.BLK.130.101.DSK` | #201, #198 |
+| `SHL.CRL.210.201.DSK` | Edit a property value in the sidebar | | #201 |
+| `SHL.CRL.210.202.DSK` | Local section | | #202 |
+| `SHL.CRL.220.101.DSK` | Editing type sidebar | `CVS.SCM.210.202.DSK` | #203, #198 |
+| `SHL.CRL.220.201.DSK` | Cancel and Save the editing type sidebar | | #203 |
+| `SHL.CRL.310.201.DSK` | Type name and plural name | | #203 |
+| `SHL.CRL.320.001.DSK` | Layout widget | | #204 |
+| `SHL.CRL.320.201.DSK` | Layout | | #204 |
+| `SHL.CRL.320.202.DSK` | Header position | | #204 |
+| `SHL.CRL.320.203.DSK` | Properties view | | #204 |
+| `SHL.CRL.320.204.DSK` | Full width | | #204 |
+| `SHL.CRL.330.201.DSK` | Templates widget | | #205 |
+| `SHL.CRL.340.001.DSK` | Properties widget | | #206 |
+| `SHL.CRL.340.101.DSK` | Header section | | #206 |
+| `SHL.CRL.340.102.DSK` | Properties panel section | | #206 |
+| `SHL.CRL.340.103.DSK` | Hidden section | | #206 |
+| `SHL.CRL.340.104.DSK` | Found in objects section | | #206 |
+| `SHL.CRL.340.301.DSK` | Drag a property between sections | | #206 |
 
 Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that moves each one renames its `accessible-label`, tests and docs together.
 
@@ -1192,7 +1191,7 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 
 > **Status: proposed 2026-12-11 for CNTRL-F-035 (#198), waiting on Powerline's OK.**
 > `ENG.VLT.320.284`–`286` are the next free property numbers in `properties.md`;
-> `SHL.CXR.320.205` follows the four Layout widget rows (#204); `CVS.BLK.120.103`
+> `SHL.CRL.320.205` follows the four Layout widget rows (#204); `CVS.BLK.120.103`
 > is the next free slot in the properties header (`120.101` is the inspector list,
 > `120.102` the older read-only featured row in `sprint-15-object-chrome.slint`).
 > Up, X and Library are seeded as default User properties until the owner picks
@@ -1203,7 +1202,7 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | `ENG.VLT.320.284.COR` | Up | Objects (one): the note this one sits under in a Zettelkasten | #198 |
 | `ENG.VLT.320.285.COR` | Across | Objects: related notes across the Zettelkasten | #198 |
 | `ENG.VLT.320.286.COR` | Library | Select: the note's library code (100.1, 200.4); sorting by it keeps related notes together | #198 |
-| `SHL.CXR.320.205.DSK` | Description switch | Editing type sidebar: Show or Hide the description line for every object of the type; hiding keeps each object's text. Values `show`, `hide`, with `\|selected` on the chosen one | #198 |
+| `SHL.CRL.320.205.DSK` | Description switch | Editing type sidebar: Show or Hide the description line for every object of the type; hiding keeps each object's text. Values `show`, `hide`, with `\|selected` on the chosen one | #198 |
 | `CVS.BLK.120.103.DSK` | Header property chip | One of the type's Header properties in the featured row after the type; a link opens its object, anything else opens the Properties sidebar. Value `key=shown value` | #198 |
 | `CVS.BLK.120.301.DSK` | Header property tip | Hover pop-up on Up (`parent`) and Across (`across`) chips. Value `key\|tip text` | #198 |
 
@@ -1211,7 +1210,7 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 
 > **Status: proposed 2026-12-11 for CNTRL-F-040 (#204), waiting on Powerline's OK.**
 > `ENG.VLT.320.287` and `288` are the next free property numbers in `properties.md`
-> after #198's `284`–`286`. Both are set by the Layout widget (`SHL.CXR.320.204`,
+> after #198's `284`–`286`. Both are set by the Layout widget (`SHL.CRL.320.204`,
 > `320.203`) and stored on the type object.
 
 | Proposed code | Property | What it covers | Issue |
@@ -1251,13 +1250,13 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | `CVS.SCM.210.120.DSK` | `type-layout-preview` | Canvas preview of a type's layout beside the edit-type sidebar |
 | `CVS.SCM.210.204.DSK` | Layout settings | Saved layout, header position, properties view and width of a type |
 | `CVS.SCM.230.102.DSK` | Property name field | Name field in the property sidebar |
-| `SHL.CXR.220.101.DSK` | `type-edit-sidebar` | Edit-type sidebar (Anytype style) |
-| `SHL.CXR.310.201.DSK` | Type name and plural | Name fields in the edit-type sidebar |
-| `SHL.CXR.320.201.DSK` | Layout | Basic, Profile or Task (Note layout removed) |
-| `SHL.CXR.320.202.DSK` | Header position | Left, Center or Right |
-| `SHL.CXR.320.203.DSK` | Properties view | Line, or List (grid of two or more columns) |
-| `SHL.CXR.320.204.DSK` | Full width | Width switch |
-| `SHL.CXR.340.101.DSK` | Header properties | Properties shown in the object header |
+| `SHL.CRL.220.101.DSK` | `type-edit-sidebar` | Edit-type sidebar (Anytype style) |
+| `SHL.CRL.310.201.DSK` | Type name and plural | Name fields in the edit-type sidebar |
+| `SHL.CRL.320.201.DSK` | Layout | Basic, Profile or Task (Note layout removed) |
+| `SHL.CRL.320.202.DSK` | Header position | Left, Center or Right |
+| `SHL.CRL.320.203.DSK` | Properties view | Line, or List (grid of two or more columns) |
+| `SHL.CRL.320.204.DSK` | Full width | Width switch |
+| `SHL.CRL.340.101.DSK` | Header properties | Properties shown in the object header |
 
 # Plugin architecture (#213)
 
@@ -1408,8 +1407,8 @@ when active) and New space `SHL.DOK.410.201.DSK@switcher:new`.
 > **Status: proposed 2026-12-12, waiting on Powerline.** #141's Dewey block names the
 > Agent run (`ENG.VLT.310.242.COR`) and Rule (`ENG.VLT.310.243.COR`) types but not their
 > properties. These take the next free `320` numbers; `320` fills at `299`, so the last two
-> continue in `321` as `docs/content-model/types.md` says. The rows are in
-> `docs/content-model/properties.md` marked "code proposed". No code or test carries them.
+> continue in `321` as `docs/types-and-properties/types.md` says. The rows are in
+> `docs/types-and-properties/properties.md` marked "code proposed". No code or test carries them.
 
 | Proposed code | Property (key) | Applies to |
 |---|---|---|
@@ -1515,7 +1514,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 |---|---|---|
 | 2026-12-25 | **14 codes approved and promoted** to `dewey.md` 2.3.0 (§8.7): `SHL.ENT.011.077` to `011.089` and `SHL.ARL.420.001`. | CNTRL-T-050, #446 |
 | 2026-12-25 | **Uncoded components listed.** 13 shared Slint components proposed as `SHL.ENT.011.077` to `011.089`, and the New object menu as `SHL.ARL.420.001`. All waiting on Powerline. | CNTRL-T-050, #446 |
-| 2026-12-25 | **Context Rail.** `SHL.INS` (Inspector) renamed `SHL.CXR`; Legend, crosswalk and slot tables updated, numbers carry over. Three 2.2.0 component codes renumbered in `dewey.md` §8.6: `SHL.ARL.110.204`, `SHL.ARL.230.106`, `CVS.QRY.270.105`. | CNTRL-T-050, #446 |
+| 2026-12-25 | **Context Rail.** `SHL.INS` (Inspector) renamed `SHL.CRL`; Legend, crosswalk and slot tables updated, numbers carry over. Three 2.2.0 component codes renumbered in `dewey.md` §8.6: `SHL.ARL.110.204`, `SHL.ARL.230.106`, `CVS.QRY.270.105`. | CNTRL-T-050, #446 |
 | 2026-12-14 | **`CVS.SHR` slots renumbered** (CNTRL-T-049): share UI slots to `SHL.SHR.*`, member slots (`220.101`, `220.201`, `220.202`, `230.202`) to `ENG.MBR.*.COR`; no duplicates with `SHL.SHR` or `ENG.PRM`. |
 | 2026-12-14 | **Open decisions approved** by Powerline: `CVS.SHR` splits into `SHL.SHR` (share dialog, UI) and `ENG.PRM` (permission rules, security logic); `ENG.MBR` approved for Space members (#137); Organization keeps `ENG.VLT.310.206` (catalog corrected). |
 | 2026-12-14 | **Agent chat and title bar** (CNTRL-T-048). `AGT.CTK` retired: agent chat reuses `PLG.CHT` and agents join it as participants, so agent chat depends on the chat plugin; voice slots are `PLG.CHT.650.101` to `650.105`. Title bar slots (Central menu, tabs, window menu) move from `SHL.TOP` to `SHL.TTL`, whose legend adds close, maximize and minimize. `AGT.DRW` is untouched and still open. |
@@ -1547,7 +1546,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 | 2026-12-13 | **ENG layer batch** (proposed, breaking changes accepted; CCC/III later). `ENG` name, `ENG.VLT`, `ENG.SYN`, `ENG.CAS`, `ENG.SRV`, `ENG.PRM` kept. `ENG.XRT`→`ENG.EXT` (extension host). New `ENG.SRH` (local full-text search, Tantivy). `ENG.VEC`→`AGT.VEC` (AI memory vectors). New `DEV` layer: `ENG.OPS`→`DEV.OPS`, `ENG.QAH`→`DEV.TST`. `TOL.CAL`→`TOL.CLC` (frees `CAL` for `CVS.CAL`). All references in this file updated; Legend updated (new `DEV` section, `ENG.SRH`, `AGT.VEC`, renames and moves); superseded rows added for `ENG.XRT`, `ENG.VEC`, `ENG.OPS`, `ENG.QAH`, `TOL.CAL`; migration hazard noted. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | Added the **Legend** section near the top: every layer (LLL) and module (MMM) with full name, one-line coverage and status, grouped by layer. Full names now appear next to module and layer codes in the tables of the scaffold, decision, superseded and pending sections (not in the archive or in this log). The legend is kept updated with every later batch. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | **CVS layer batch** (proposed, breaking changes accepted; CCC/III later). `CVS.BLK` stays. Stub `CVS.CLD`→`CVS.CAL` (calendar view; mnemonic shared with `TOL.CAL`, flagged). `CVS.SHR` retired and split into new `ENG.PRM` (sharing and permissions data, headless) and new `SHL.SHR` (share button: share out, view/edit permissions). `CVS.PNL`→`SHL.PNL` (layout panels and slots). `CVS.SCM`, `TBL`, `KAN`, `GRD`, `GPH`, `DSH`, `QRY` unchanged. All references in this file updated, superseded rows added for `CVS.CLD`, `CVS.SHR`, `CVS.PNL`; migration hazard for old refs in `dewey.md` and the YAML registries noted. Answers the open `PNL`/`SHR` question from the SHL batch. | CNTRL-T-042, #375, #376 |
-| 2026-12-13 | **SHL layer batch** (proposed, breaking renames accepted; CCC/III assigned later). Renames: `SHL.HST`→`SHL.ENT` (vault entry), `SHL.CHN`→`SHL.DOK` (dock), `SHL.SPC`→`SHL.ARL` (app rail), old `SHL.TOP` (title bar)→`SHL.TTL`, `SHL.RSB`→`SHL.INS` (inspector). New: `SHL.TUT` (tutorial, stub), `SHL.TOP` (new top bar, reuses the retired code), `SHL.WGT` (widgets, defined once and reused), `SHL.STM` (start menu, stub). Unchanged: `SHL.SET`, `MKT.STR`. Canvas: `CVS.DSH` and `CVS.QRY` confirmed in Canvas (already were). `PNL` and `SHR` left as they are (still `CVS.PNL`, `CVS.SHR`; flagged for confirmation). All existing references in this file updated; superseded rows added. | CNTRL-T-042, #375, #376 |
+| 2026-12-13 | **SHL layer batch** (proposed, breaking renames accepted; CCC/III assigned later). Renames: `SHL.HST`→`SHL.ENT` (vault entry), `SHL.CHN`→`SHL.DOK` (dock), `SHL.SPC`→`SHL.ARL` (app rail), old `SHL.TOP` (title bar)→`SHL.TTL`, `SHL.CRL`→`SHL.INS` (inspector). New: `SHL.TUT` (tutorial, stub), `SHL.TOP` (new top bar, reuses the retired code), `SHL.WGT` (widgets, defined once and reused), `SHL.STM` (start menu, stub). Unchanged: `SHL.SET`, `MKT.STR`. Canvas: `CVS.DSH` and `CVS.QRY` confirmed in Canvas (already were). `PNL` and `SHR` left as they are (still `CVS.PNL`, `CVS.SHR`; flagged for confirmation). All existing references in this file updated; superseded rows added. | CNTRL-T-042, #375, #376 |
 | 2026-12-13 | Folded in **#370** (APP Dewey layer): `APP` placed inside the extensions umbrella of the scaffold. | CNTRL-T-041, #370, #375 |
 | 2026-12-13 | Folded in **PR #372** (rename the AI agent to Central agent, Agent HQ to Agent CC; Dewey 1.0.1 PATCH). Logged only; the rename is applied by #372, not here. | CNTRL-T-040, #372, #375 |
 | 2026-12-13 | Added **Proposed: core vs extensions scaffold** (core and extensions split, view stubs `CVS.TBL`/`KAN`/`CLD`/`GRD`/`GPH`, three open points). Added this **Changelog** section. `dewey.md` not touched. | CNTRL-T-042, #375 |

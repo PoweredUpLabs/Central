@@ -10,10 +10,10 @@ use db_core::{
 };
 use std::collections::BTreeSet;
 
-const TYPES_MD: &str = include_str!("../../../docs/content-model/types.md");
-const PROPERTIES_MD: &str = include_str!("../../../docs/content-model/properties.md");
+const TYPES_MD: &str = include_str!("../../../docs/types-and-properties/types.md");
+const PROPERTIES_MD: &str = include_str!("../../../docs/types-and-properties/properties.md");
 
-/// Parse Alpha `system` and `user (default)` rows from `docs/content-model/properties.md`,
+/// Parse Alpha `system` and `user (default)` rows from `docs/types-and-properties/properties.md`,
 /// returning `(code, name, SeedClass)` tuples.
 fn parse_alpha_property_rows(md: &str) -> Vec<(String, String, SeedClass)> {
     let mut rows = Vec::new();
@@ -47,7 +47,7 @@ fn parse_alpha_property_rows(md: &str) -> Vec<(String, String, SeedClass)> {
     rows
 }
 
-/// Parse Alpha `system` and `user (default)` rows from `docs/content-model/types.md`,
+/// Parse Alpha `system` and `user (default)` rows from `docs/types-and-properties/types.md`,
 /// returning `(code, name, SeedClass)` tuples (excluding `Space`, which is a `SpaceConfig`).
 fn parse_alpha_type_rows(md: &str) -> Vec<(String, String, SeedClass)> {
     let mut rows = Vec::new();
@@ -98,7 +98,7 @@ fn eng_vlt_250_203_central_seed_library() {
     assert_eq!(
         seeds.len(),
         doc_rows.len(),
-        "catalog::type_seeds() count drifted from docs/content-model/types.md"
+        "catalog::type_seeds() count drifted from docs/types-and-properties/types.md"
     );
     for (code, name, class) in &doc_rows {
         let seed = seeds
@@ -227,7 +227,7 @@ fn eng_vlt_250_203_central_seed_library() {
     assert_eq!(
         prop_seeds.len(),
         prop_doc_rows.len(),
-        "catalog::property_seeds() count drifted from docs/content-model/properties.md"
+        "catalog::property_seeds() count drifted from docs/types-and-properties/properties.md"
     );
     for (code, name, class) in &prop_doc_rows {
         let seed = prop_seeds

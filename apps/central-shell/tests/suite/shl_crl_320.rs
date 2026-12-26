@@ -1,8 +1,8 @@
-//! Dewey: `SHL.RSB.320.*.DSK` — Layout widget in the editing-type sidebar (#204).
+//! Dewey: `SHL.CRL.320.*.DSK` — Layout widget in the editing-type sidebar (#204).
 //! One test per code: the widget frame, then its four controls. Each control is
 //! clicked in the sidebar, and the open object's header (and an object opened
 //! afterwards) is checked on the object page. The Description switch inside the
-//! widget (`SHL.RSB.320.205`) is tested in `shl_rsb_320_205.rs` (#198).
+//! widget (`SHL.CRL.320.205`) is tested in `shl_crl_320_205.rs` (#198).
 
 #![allow(dead_code, unused_imports)]
 include!("support/cvs_blk_harness.rs");
@@ -118,7 +118,7 @@ fn edges(handle: &ElementHandle) -> (f32, f32) {
 }
 
 fn widget_value(window: &CentralShell) -> Result<String, String> {
-    let frame = by_label(window, "SHL.RSB.320.001.DSK");
+    let frame = by_label(window, "SHL.CRL.320.001.DSK");
     match frame.as_slice() {
         [one] => Ok(one.accessible_value().unwrap_or_default().to_string()),
         other => Err(format!("expected 1 layout widget, found {}", other.len())),
@@ -163,7 +163,7 @@ where
     }
 }
 
-pub fn shl_rsb_320_001_layout_widget() {
+pub fn shl_crl_320_001_layout_widget() {
     run(|window, _vault, fx| async move {
         open_type_editor(&window, &fx.type_id).await?;
         let value = widget_value(&window)?;
@@ -175,11 +175,11 @@ pub fn shl_rsb_320_001_layout_widget() {
     });
 }
 
-pub fn shl_rsb_320_201_layout() {
+pub fn shl_crl_320_201_layout() {
     run(|window, vault, fx| async move {
         open(&window, &vault, &fx.first);
         open_type_editor(&window, &fx.type_id).await?;
-        pick(&window, "SHL.RSB.320.201.DSK", "profile").await?;
+        pick(&window, "SHL.CRL.320.201.DSK", "profile").await?;
         let saved = vault
             .lock()
             .unwrap()
@@ -220,11 +220,11 @@ pub fn shl_rsb_320_201_layout() {
     });
 }
 
-pub fn shl_rsb_320_202_header_position() {
+pub fn shl_crl_320_202_header_position() {
     run(|window, vault, fx| async move {
         open(&window, &vault, &fx.first);
         open_type_editor(&window, &fx.type_id).await?;
-        pick(&window, "SHL.RSB.320.202.DSK", "right").await?;
+        pick(&window, "SHL.CRL.320.202.DSK", "right").await?;
         close_type_editor(&window);
         wait(40).await;
         // The open object follows at once: the icon sits on the column's right edge.
@@ -235,7 +235,7 @@ pub fn shl_rsb_320_202_header_position() {
         }
 
         open_type_editor(&window, &fx.type_id).await?;
-        pick(&window, "SHL.RSB.320.202.DSK", "center").await?;
+        pick(&window, "SHL.CRL.320.202.DSK", "center").await?;
         close_type_editor(&window);
         // An object opened afterwards is centred too.
         open(&window, &vault, &fx.second);
@@ -250,24 +250,24 @@ pub fn shl_rsb_320_202_header_position() {
     });
 }
 
-pub fn shl_rsb_320_203_properties_view() {
+pub fn shl_crl_320_203_properties_view() {
     run(|window, vault, fx| async move {
         open(&window, &vault, &fx.first);
         wait(40).await;
         let badge_y = |w: &CentralShell| -> Result<f32, String> {
             Ok(visible(w, "CVS.BLK.110.203.DSK")?.absolute_position().y)
         };
-        let line = visible(&window, "SHL.RSB.320.203.DSK@featured:updated|view:line")?;
+        let line = visible(&window, "SHL.CRL.320.203.DSK@featured:updated|view:line")?;
         if (line.absolute_position().y - badge_y(&window)?).abs() > 8.0 {
             return Err("Line: updated is not on the type's row".into());
         }
 
         open_type_editor(&window, &fx.type_id).await?;
-        pick(&window, "SHL.RSB.320.203.DSK", "list").await?;
+        pick(&window, "SHL.CRL.320.203.DSK", "list").await?;
         close_type_editor(&window);
         open(&window, &vault, &fx.second);
         wait(40).await;
-        let list = visible(&window, "SHL.RSB.320.203.DSK@featured:updated|view:list")?;
+        let list = visible(&window, "SHL.CRL.320.203.DSK@featured:updated|view:list")?;
         if list.absolute_position().y <= badge_y(&window)? + 8.0 {
             return Err("List: updated is not below the type".into());
         }
@@ -275,7 +275,7 @@ pub fn shl_rsb_320_203_properties_view() {
     });
 }
 
-pub fn shl_rsb_320_204_full_width() {
+pub fn shl_crl_320_204_full_width() {
     run(|window, vault, fx| async move {
         open(&window, &vault, &fx.first);
         wait(40).await;
@@ -284,7 +284,7 @@ pub fn shl_rsb_320_204_full_width() {
             return Err(format!("normal width {normal} is over 728px"));
         }
         open_type_editor(&window, &fx.type_id).await?;
-        pick(&window, "SHL.RSB.320.204.DSK", "full").await?;
+        pick(&window, "SHL.CRL.320.204.DSK", "full").await?;
         close_type_editor(&window);
         wait(40).await;
         let full = visible(&window, "CVS.BLK.110.205.DSK")?.size().width;

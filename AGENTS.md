@@ -133,7 +133,7 @@ These live in `crates/db-core/tests/dev_ops_*.rs` and check the repo itself:
   the latest `staging` before you start work and again just before you open
   the PR, so it merges cleanly and you never redo or undo work already on
   `staging`. If the rebase conflicts in Dewey or catalog files
-  (`docs/taxonomy/`, `docs/catalog/`, `docs/content-model/`), stop and flag
+  (`docs/taxonomy/`, `docs/catalog/`, `docs/types-and-properties/`), stop and flag
   Powerline; don't resolve those conflicts yourself.
 - **0.1.0 is the MVP.** Until it ships, finished work merges into `staging`
   quickly; bug testing and fixes follow on `staging`.
@@ -231,19 +231,18 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
   **`SHL.WGT.110.001`** and **`SHL.WGT.310.001`** are archived. Slint **`std-widgets`**
   is only the built-in Slint widget kit — never rename or remove those references.
   Use **Types & Properties** in UI copy and Dewey titles instead of "Content model";
-  keep repo paths under [`docs/content-model/`](docs/content-model/) until the
-  directory is renamed. Live Figma tags the Context rail **`SHL.CRL`**; the repo
-  index still uses **`SHL.CXR`** until Powerline approves the MAJOR rename.
+  catalog paths live under [`docs/types-and-properties/`](docs/types-and-properties/).
+  Context rail module is **`SHL.CRL`** (`dewey.md` **3.0.0**).
 
 ## 7. Conventions
 
 - **Say "property", never "relation"** in code, UI text, Dewey titles, docs and
   Figma. A property linking objects is an *object property*
   (`PropertyFormat::Objects`). "Relation" survives only in legacy read paths.
-- **Types & Properties** (catalog paths [`docs/content-model/`](docs/content-model/)):
+- **Types & Properties** (catalog paths [`docs/types-and-properties/`](docs/types-and-properties/)):
   when you add, change or depend on a type or property, update
-  [`types.md`](docs/content-model/types.md) or
-  [`properties.md`](docs/content-model/properties.md) in the same PR. Each
+  [`types.md`](docs/types-and-properties/types.md) or
+  [`properties.md`](docs/types-and-properties/properties.md) in the same PR. Each
   entry is `required`, `default` or `pack`; new entries default to `pack`.
 - **UI** matches Anytype's look and behaviour, with no Anytype logos, icons or
   brand assets. Usable first, pretty second. Tests for an old UI you replace are

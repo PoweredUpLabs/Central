@@ -1,4 +1,4 @@
-//! Properties widget draft (`SHL.RSB.340`) — section lists wait for sidebar Save.
+//! Properties widget draft (`SHL.CRL.340`) — section lists wait for sidebar Save.
 
 use std::collections::HashSet;
 
@@ -222,15 +222,19 @@ mod tests {
         let mut draft = TypePropertyDraft::load(&vault, &ty.id).unwrap();
         draft.move_property(&b.id, PropertySection::Panel, 0);
         let intents = draft.save_intents(&ty.id);
-        assert_eq!(intents.len(), 1);
-        assert!(matches!(
-            &intents[0],
+        assert_eq!(
+            intents.len(),
+            2,
+            "beta and alpha both re-index in the panel"
+        );
+        assert!(intents.iter().any(|intent| matches!(
+            intent,
             SchemaIntent::AttachPropertyToType {
                 property_id,
                 index: Some(0),
                 section: PropertySection::Panel,
                 ..
             } if property_id == &b.id
-        ));
+        )));
     }
 }

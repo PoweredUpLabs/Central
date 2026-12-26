@@ -94,7 +94,7 @@ export global CentralUiBridge {
     }
 
     // Top-left widgets sidebar toggle: 200px <-> 0px.
-    // SHL.RSB.110.301 — the object page's Properties button and Ctrl+Shift+R. Closes the
+    // SHL.CRL.110.301 — the object page's Properties button and Ctrl+Shift+R. Closes the
     // right sidebar from any mode; opens it in Properties mode.
     public function toggle-right-sidebar() {
         if (self.object_properties_open || self.version_history_open) {
@@ -226,10 +226,10 @@ export global CentralUiBridge {
     in-out property <[UiProperty]> active_object_properties: [];
     in-out property <bool> active_shared_with_popover_open: false;
     in-out property <[UiSharedWithPopoverRow]> active_shared_with_rows: [];
-    // SHL.RSB.210.101 Properties sidebar: row keys, Type first ("type,tag,status"),
+    // SHL.CRL.210.101 Properties sidebar: row keys, Type first ("type,tag,status"),
     // and the active object's type object id for the Edit type button.
     in-out property <string> active_object_property_rows: "type";
-    // SHL.RSB.210.202 — the Local section's keys, comma-separated.
+    // SHL.CRL.210.202 — the Local section's keys, comma-separated.
     in-out property <string> active_object_local_rows: "";
     in-out property <string> active_object_type_id: "";
     in-out property <[UiObjectCard]> active_object_links: [];
@@ -250,7 +250,7 @@ export global CentralUiBridge {
 
     // "+ Add Property" Popover State
     in-out property <bool> add_property_popover_open: false;
-    // SHL.RSB.010.001 — Zone 5 right sidebar beside the object page. Open while
+    // SHL.CRL.010.001 — Zone 5 right sidebar beside the object page. Open while
     // `object_properties_open` (or version history) is set; `right_sidebar_mode`
     // picks its panel: "properties" or "edit-type". Version history shows as
     // "history" mode while `version_history_open`.
@@ -355,7 +355,7 @@ export global CentralUiBridge {
     // CVS.BLK.120.201.DSK select popover: add an option and give the object that value.
     callback create_select_option(/* obj_id */ string, /* prop_key */ string, /* name */ string, /* is_public */ bool);
     callback toggle_property_visibility(/* obj_id */ string, /* prop_key */ string);
-    // SHL.RSB.210.202 — a Local row's "Add to type".
+    // SHL.CRL.210.202 — a Local row's "Add to type".
     callback move_property_to_type(/* obj_id */ string, /* prop_key */ string);
     callback add_property_to_object(/* obj_id */ string, /* prop_name */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool, /* save_to_schema */ bool);
 
@@ -370,7 +370,7 @@ export global CentralUiBridge {
     callback editor_intent(/* action */ string, /* arg1 */ string, /* arg2 */ string, /* arg3 */ string);
     in-out property <bool> marks_toolbar_open: false;
     in-out property <string> editor_description: "";
-    // SHL.RSB.320 — the open object's header, set by its type's Layout widget.
+    // SHL.CRL.320 — the open object's header, set by its type's Layout widget.
     in-out property <string> editor_header_position: "left";
     in-out property <string> editor_properties_view: "line";
     in-out property <bool> editor_full_width: false;

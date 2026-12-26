@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 2.2.0**
+**Version: 3.0.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **2.3.0** (paired with `dewey-proposed.md` **2.3.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **3.0.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -293,41 +293,41 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.TOP.150.201.DSK` [🤖 Ask Central Agent] Co-Pilot Drawer toggle (Cmd+J) (📋)
 - `SHL.TOP.180.101.DSK` Object stats in the status bar (word and open-task counts) (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
 
-**SHL.RSB — Zone 5: Right Sidebar**
+**SHL.CRL — Context Rail (Zone 5)**
 
-Right-sidebar parts don't live on the canvas, so they use `SHL.RSB`, not `CVS` (Powerline, 2026-12-11). Codes approved 2026-12-11 (epic #122, spec #198).
+Right-sidebar parts don't live on the canvas, so they use `SHL.CRL`, not `CVS` (Powerline, 2026-12-11). Codes approved 2026-12-11 (epic #122, spec #198).
 
-- `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time, chosen by mode (`properties`, `edit-type`, `history`) (📋) — `ui/rsb/right-sidebar.slint`; #200
-- `SHL.RSB.110.301.DSK` Properties button (Lucide `info`) and Ctrl+Shift+R open and close the right sidebar; replaces the `CVS.BLK.130.101.DSK@panel:*` toggle (📋) — `ui/cvs-blk.slint`, `ui/topbar.slint`; #200
-- `SHL.RSB.210.101.DSK` Properties sidebar: title, Edit type button (value `edit-type`), and one row per property in the type's Header then Properties panel order; Hidden never shows; app-set values (Created by, dates) read-only (📋) — `ui/inspector.slint`; #201
-- `SHL.RSB.210.401.DSK` Shared with row: computed System property chips; value `Only you` or a summary; opens the popover (📋) — `ui/rsb/shared-with.slint`; #218, tests: `shl_rsb_210_401_*`
-- `SHL.RSB.410.401.DSK` Who can see this popover: one row per grantee with via, private rule and a switch; Person rows offer Move to a private Space (📋) — `ui/rsb/shared-with.slint`; #218, tests: `shl_rsb_410_401_*`
-- `SHL.RSB.210.202.DSK` Local section: properties on this object only, not on its type; collapsed when the sidebar opens; values `collapsed`/`expanded` (header), `hint`, `add` (plus), `to-type:<key>` (Add to type); group value `local:<keys>` — `ui/inspector.slint`; #202
-- `SHL.RSB.220.202.DSK` Delete type action in the edit-type sidebar (User types only; disabled for the Space default type) (📋) — `ui/schema/type-edit-sidebar.slint`; #194
-- `SHL.RSB.310.202.DSK` Type icon picker button beside Name and Plural in the edit-type sidebar (User types only) (📋) — `ui/schema/type-edit-sidebar.slint`; #194
-- ~~`CVS.BLK.130.101.DSK`~~ Properties sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.210.101.DSK` (#201); not reused
-- `SHL.RSB.220.101.DSK` Editing type sidebar: Cancel and Save at the top, then type name and plural, Layout, Templates and Properties; opens from Edit type in the properties sidebar (in the frame's `edit-type` mode) and from the Types panel's Edit (value `edit:<type id>`); its value is `type:<id>;widgets:names,layout,templates,properties` (📋) — `ui/rsb/edit-type-sidebar.slint`, `ui/cvs-scm.slint`; #203
-- `SHL.RSB.220.201.DSK` Cancel and Save the editing type sidebar's draft (values `cancel`, `save`; the × is `close` and cancels) (📋) — `ui/rsb/edit-type-sidebar.slint`; #203
-- `SHL.RSB.310.201.DSK` Type name and plural name fields (description `name`, `plural`, `icon`); a System type's name is read-only, its plural is not (📋) — `ui/rsb/edit-type-sidebar.slint`; #203
-- ~~`CVS.SCM.410.101.DSK`~~ Type-settings sidebar — **retired** 2026-12-11, replaced by `SHL.RSB.220.101.DSK` (#203); not reused
-- `SHL.RSB.320.001.DSK` Layout widget frame in the editing type sidebar; its value sums up all five settings (📋) — `ui/rsb/layout-widget.slint`; #204, CNTRL-F-040
-- `SHL.RSB.320.201.DSK` Layout choices (Basic, Profile, Task; Bookmark, Set and others) (📋) — `ui/rsb/layout-widget.slint`; #204
-- `SHL.RSB.320.202.DSK` Header position (Left, Center, Right) (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
-- `SHL.RSB.320.203.DSK` Properties view (Line, List) (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
-- `SHL.RSB.320.204.DSK` Full width: a 728px column or the canvas's whole width (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
-- `SHL.RSB.320.205.DSK` Description switch: the type shows Description under the title (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #198
-- `SHL.RSB.330.101.DSK` Templates widget cards: the type's templates in title order, each with its icon, name and the start of its body; the default card is outlined; a click opens the template in Zone 4 and keeps the sidebar and its draft (list value `cards:<ids>;default:<id>`, card value `<template id>`) (📋) — `ui/rsb/templates-widget.slint`; #205
-- `SHL.RSB.330.201.DSK` Plus adds a "New ‹type›" template and opens it; it is the default only when the type had none (value `add`) (📋) — `ui/rsb/templates-widget.slint`; #205
-- `SHL.RSB.330.202.DSK` Set the default template (value `<template id>`); waits for Save, can be changed but not cleared (📋) — `ui/rsb/templates-widget.slint`; #205
-- ~~`CVS.SCM.410.202.DSK`~~ Default template and view in type settings — **retired** 2026-12-11, replaced by `SHL.RSB.330.202.DSK` (#205); default view gets its own code when designed; not reused
-- `SHL.RSB.340.001.DSK` Properties widget frame in the editing type sidebar (value `sections:header,panel,hidden` or `,found`) (📋) — `ui/rsb/properties-widget.slint`; #206
-- `SHL.RSB.340.101.DSK` Header section property list (value `header:<keys>`) (📋) — `ui/rsb/properties-widget.slint`; #206
-- `SHL.RSB.340.102.DSK` Properties panel section list (value `panel:<keys>`) (📋) — `ui/rsb/properties-widget.slint`; #206
-- `SHL.RSB.340.103.DSK` Hidden section list (value `hidden:<keys>`) (📋) — `ui/rsb/properties-widget.slint`; #206
-- `SHL.RSB.340.104.DSK` Found in objects section (value `found:<keys>`; hidden when empty) (📋) — `ui/rsb/properties-widget.slint`; #206
-- `SHL.RSB.340.201.DSK` Add, found-add, or remove a property on the type (values `add:`, `found:<key>`, `remove:<key>`) (📋) — `ui/rsb/properties-widget.slint`; #206
-- `SHL.RSB.340.301.DSK` Drag or menu-move a property between sections (value `drag:<property id>`) (📋) — `ui/rsb/properties-widget.slint`; #206
-- ~~`CVS.SCM.410.201.DSK`~~ In type settings, assign each property to featured, sidebar, files, or hidden — **retired** 2026-12-11, replaced by `SHL.RSB.340.*` (#206); not reused
+- `SHL.CRL.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time, chosen by mode (`properties`, `edit-type`, `history`) (📋) — `ui/rsb/right-sidebar.slint`; #200
+- `SHL.CRL.110.301.DSK` Properties button (Lucide `info`) and Ctrl+Shift+R open and close the right sidebar; replaces the `CVS.BLK.130.101.DSK@panel:*` toggle (📋) — `ui/cvs-blk.slint`, `ui/topbar.slint`; #200
+- `SHL.CRL.210.101.DSK` Properties sidebar: title, Edit type button (value `edit-type`), and one row per property in the type's Header then Properties panel order; Hidden never shows; app-set values (Created by, dates) read-only (📋) — `ui/inspector.slint`; #201
+- `SHL.CRL.210.401.DSK` Shared with row: computed System property chips; value `Only you` or a summary; opens the popover (📋) — `ui/rsb/shared-with.slint`; #218, tests: `shl_crl_210_401_*`
+- `SHL.CRL.410.401.DSK` Who can see this popover: one row per grantee with via, private rule and a switch; Person rows offer Move to a private Space (📋) — `ui/rsb/shared-with.slint`; #218, tests: `shl_crl_410_401_*`
+- `SHL.CRL.210.202.DSK` Local section: properties on this object only, not on its type; collapsed when the sidebar opens; values `collapsed`/`expanded` (header), `hint`, `add` (plus), `to-type:<key>` (Add to type); group value `local:<keys>` — `ui/inspector.slint`; #202
+- `SHL.CRL.220.202.DSK` Delete type action in the edit-type sidebar (User types only; disabled for the Space default type) (📋) — `ui/schema/type-edit-sidebar.slint`; #194
+- `SHL.CRL.310.202.DSK` Type icon picker button beside Name and Plural in the edit-type sidebar (User types only) (📋) — `ui/schema/type-edit-sidebar.slint`; #194
+- ~~`CVS.BLK.130.101.DSK`~~ Properties sidebar — **retired** 2026-12-11, replaced by `SHL.CRL.210.101.DSK` (#201); not reused
+- `SHL.CRL.220.101.DSK` Editing type sidebar: Cancel and Save at the top, then type name and plural, Layout, Templates and Properties; opens from Edit type in the properties sidebar (in the frame's `edit-type` mode) and from the Types panel's Edit (value `edit:<type id>`); its value is `type:<id>;widgets:names,layout,templates,properties` (📋) — `ui/rsb/edit-type-sidebar.slint`, `ui/cvs-scm.slint`; #203
+- `SHL.CRL.220.201.DSK` Cancel and Save the editing type sidebar's draft (values `cancel`, `save`; the × is `close` and cancels) (📋) — `ui/rsb/edit-type-sidebar.slint`; #203
+- `SHL.CRL.310.201.DSK` Type name and plural name fields (description `name`, `plural`, `icon`); a System type's name is read-only, its plural is not (📋) — `ui/rsb/edit-type-sidebar.slint`; #203
+- ~~`CVS.SCM.410.101.DSK`~~ Type-settings sidebar — **retired** 2026-12-11, replaced by `SHL.CRL.220.101.DSK` (#203); not reused
+- `SHL.CRL.320.001.DSK` Layout widget frame in the editing type sidebar; its value sums up all five settings (📋) — `ui/rsb/layout-widget.slint`; #204, CNTRL-F-040
+- `SHL.CRL.320.201.DSK` Layout choices (Basic, Profile, Task; Bookmark, Set and others) (📋) — `ui/rsb/layout-widget.slint`; #204
+- `SHL.CRL.320.202.DSK` Header position (Left, Center, Right) (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.CRL.320.203.DSK` Properties view (Line, List) (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.CRL.320.204.DSK` Full width: a 728px column or the canvas's whole width (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.CRL.320.205.DSK` Description switch: the type shows Description under the title (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #198
+- `SHL.CRL.330.101.DSK` Templates widget cards: the type's templates in title order, each with its icon, name and the start of its body; the default card is outlined; a click opens the template in Zone 4 and keeps the sidebar and its draft (list value `cards:<ids>;default:<id>`, card value `<template id>`) (📋) — `ui/rsb/templates-widget.slint`; #205
+- `SHL.CRL.330.201.DSK` Plus adds a "New ‹type›" template and opens it; it is the default only when the type had none (value `add`) (📋) — `ui/rsb/templates-widget.slint`; #205
+- `SHL.CRL.330.202.DSK` Set the default template (value `<template id>`); waits for Save, can be changed but not cleared (📋) — `ui/rsb/templates-widget.slint`; #205
+- ~~`CVS.SCM.410.202.DSK`~~ Default template and view in type settings — **retired** 2026-12-11, replaced by `SHL.CRL.330.202.DSK` (#205); default view gets its own code when designed; not reused
+- `SHL.CRL.340.001.DSK` Properties widget frame in the editing type sidebar (value `sections:header,panel,hidden` or `,found`) (📋) — `ui/rsb/properties-widget.slint`; #206
+- `SHL.CRL.340.101.DSK` Header section property list (value `header:<keys>`) (📋) — `ui/rsb/properties-widget.slint`; #206
+- `SHL.CRL.340.102.DSK` Properties panel section list (value `panel:<keys>`) (📋) — `ui/rsb/properties-widget.slint`; #206
+- `SHL.CRL.340.103.DSK` Hidden section list (value `hidden:<keys>`) (📋) — `ui/rsb/properties-widget.slint`; #206
+- `SHL.CRL.340.104.DSK` Found in objects section (value `found:<keys>`; hidden when empty) (📋) — `ui/rsb/properties-widget.slint`; #206
+- `SHL.CRL.340.201.DSK` Add, found-add, or remove a property on the type (values `add:`, `found:<key>`, `remove:<key>`) (📋) — `ui/rsb/properties-widget.slint`; #206
+- `SHL.CRL.340.301.DSK` Drag or menu-move a property between sections (value `drag:<property id>`) (📋) — `ui/rsb/properties-widget.slint`; #206
+- ~~`CVS.SCM.410.201.DSK`~~ In type settings, assign each property to featured, sidebar, files, or hidden — **retired** 2026-12-11, replaced by `SHL.CRL.340.*` (#206); not reused
 
 **SHL.SET — Settings & Vault Admin**
 
@@ -671,16 +671,16 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.220.202.COR` Create an object of a type in a Space (typed object DB write) (📋)
 - `ENG.VLT.220.203.COR` Set and change a typed property on an object (typed object DB write) (📋)
 - `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection — **only** query path for UI / HTTP / MCP; requires `QueryCapability` (owner full access, or verified UCAN scope; `None` → empty; no caller SQL) (📋) — tests: `eng_vlt_220_101_*` in `crates/db-core`
-- `ENG.VLT.390.201.COR` Every write to an object is recorded as a change on that object's document; no write edits the SQLite row alone (📋) — recoded from `ENG.VLT.310.201.COR`, which is the Agent type in `docs/content-model/types.md`
-- `ENG.VLT.390.202.COR` A change and its projection rows commit in one transaction (📋) — recoded from `ENG.VLT.320.201.COR`, which is the Added date property in `docs/content-model/properties.md`
-- `ENG.VLT.390.203.COR` An append-only log keeps each change with its hash, parents, author and signature, and an object's heads can be read without loading it (📋) — recoded from `ENG.VLT.310.202.COR`, which is the Audio type in `docs/content-model/types.md`
-- `ENG.VLT.390.204.COR` Property values are stored in the document with their own type, not as JSON text (📋) — recoded from `ENG.VLT.310.203.COR`, which is the Book type in `docs/content-model/types.md`
-- `ENG.VLT.390.205.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict (📋) — recoded from `ENG.VLT.310.204.COR`, which is the Bookmark type in `docs/content-model/types.md`
-- `ENG.VLT.390.206.COR` Saving keeps history, so a replica holding older history still merges (📋) — recoded from `ENG.VLT.310.205.COR`, which is the Collection type in `docs/content-model/types.md`
-- `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key (📋) — recoded from `ENG.VLT.310.206.COR`, which is the Organization type (was Company) in `docs/content-model/types.md`
-- `ENG.VLT.390.208.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message (📋) — recoded from `ENG.VLT.320.202.COR`, which is the Album property in `docs/content-model/properties.md`
-- `ENG.VLT.390.209.COR` The vault is copied to a dated backup before the first migration of a launch (📋) — recoded from `ENG.VLT.320.203.COR`, which is the Allowed types property in `docs/content-model/properties.md`
-- `ENG.VLT.390.210.COR` Only one process can open a vault directory at a time (📋) — recoded from `ENG.VLT.320.204.COR`, which is the Aperture property in `docs/content-model/properties.md`
+- `ENG.VLT.390.201.COR` Every write to an object is recorded as a change on that object's document; no write edits the SQLite row alone (📋) — recoded from `ENG.VLT.310.201.COR`, which is the Agent type in `docs/types-and-properties/types.md`
+- `ENG.VLT.390.202.COR` A change and its projection rows commit in one transaction (📋) — recoded from `ENG.VLT.320.201.COR`, which is the Added date property in `docs/types-and-properties/properties.md`
+- `ENG.VLT.390.203.COR` An append-only log keeps each change with its hash, parents, author and signature, and an object's heads can be read without loading it (📋) — recoded from `ENG.VLT.310.202.COR`, which is the Audio type in `docs/types-and-properties/types.md`
+- `ENG.VLT.390.204.COR` Property values are stored in the document with their own type, not as JSON text (📋) — recoded from `ENG.VLT.310.203.COR`, which is the Book type in `docs/types-and-properties/types.md`
+- `ENG.VLT.390.205.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict (📋) — recoded from `ENG.VLT.310.204.COR`, which is the Bookmark type in `docs/types-and-properties/types.md`
+- `ENG.VLT.390.206.COR` Saving keeps history, so a replica holding older history still merges (📋) — recoded from `ENG.VLT.310.205.COR`, which is the Collection type in `docs/types-and-properties/types.md`
+- `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key (📋) — recoded from `ENG.VLT.310.206.COR`, which is the Organization type (was Company) in `docs/types-and-properties/types.md`
+- `ENG.VLT.390.208.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message (📋) — recoded from `ENG.VLT.320.202.COR`, which is the Album property in `docs/types-and-properties/properties.md`
+- `ENG.VLT.390.209.COR` The vault is copied to a dated backup before the first migration of a launch (📋) — recoded from `ENG.VLT.320.203.COR`, which is the Allowed types property in `docs/types-and-properties/properties.md`
+- `ENG.VLT.390.210.COR` Only one process can open a vault directory at a time (📋) — recoded from `ENG.VLT.320.204.COR`, which is the Aperture property in `docs/types-and-properties/properties.md`
 - `ENG.VLT.420.201.COR` Access ledger: one row per grant, rebuilt from share grants, members, API keys and publishing, with per-object exclusions (📋) — #218, tests: `eng_vlt_420_201_*`
 - `ENG.VLT.420.101.COR` Permissions query over the ledger, owner only (📋) — #218, tests: `eng_vlt_420_101_*`
 - `ENG.VLT.420.401.COR` Every non-owner read checks the object, not only its Space; API keys never see private properties (📋) — #218, tests: `eng_vlt_420_401_*`
@@ -802,7 +802,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 **Canonical UI inventory:** Figma team library `NBPi6LZ9HKe2En69WBqo7N` → **`DEV.OPS` · Dewey index** (`342:10`; was Getting started `93:10`). Repo rows below mirror **approved** index strings as of **2026-12-11** (Antigravity qualification + Joshua Figma implementation). Behavior/test IDs on `staging` (e.g. calendar drag `CVS.QRY.260.202`, timeline sort `CVS.QRY.280.201–202`) stay distinct from **UI** rows where the design split them.
 
-**Terminology (Team Library audit 2026-12-26, CNTRL-T-067):** Product **Bento** (`SHL.BNT` in live Figma) replaces the retired **`SHL.WGT`** module for shell cards (`110.001` and `310.001` archived). Live Figma tags the Context rail **`SHL.CRL`**; this index still uses **`SHL.CXR`** until Powerline approves the MAJOR rename. Unapproved codes stay in `dewey-proposed.md` § Team Library unification audit.
+**Terminology (Team Library audit 2026-12-26, CNTRL-T-067):** Product **Bento** (`SHL.BNT` in live Figma) replaces the retired **`SHL.WGT`** module for shell cards (`110.001` and `310.001` archived). Context rail module is **`SHL.CRL`** (3.0.0; was `SHL.CXR`). Further audit-only codes stay in `dewey-proposed.md` § Team Library unification audit.
 
 ### 8.1 Layout (index spec)
 
@@ -989,7 +989,7 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 | `SHL.ENT.011.074.DSK` | list-item (primitive, replaces menu/base-row) | `354:78` |
 | `SHL.ENT.011.075.DSK` | app-pin (Start menu; dock stays icons only) | `354:9058` |
 | `SHL.ENT.011.076.DSK` | badge (remote component; tag only, on Row · Badges) | `244:661` |
-| `SHL.CXR.110.101.DSK` | context-rail-section-header (was inspector-section-header) | `14:118` |
+| `SHL.CRL.110.101.DSK` | context-rail-section-header (was inspector-section-header) | `14:118` |
 | `SHL.SET.070.013.DSK` | settings-window | `38:165` |
 | `SHL.SET.070.014.DSK` | Types & Properties (Figma `content-model`) | `40:316` |
 | `CVS.BLK.150.102.DSK` | object-row | `14:153` |
@@ -1132,7 +1132,7 @@ Exported from Central — Team Library **Buttons** (`159:10`, Buttons · 2.4.0 �
 
 ### 8.9 Draft audit note (2026-12-26)
 
-Full Team Library Dewey audit (#768): proposed codes, the **`SHL.CXR` → `SHL.CRL`** module rename, **`SHL.BNT`**, label renames, and retirements are recorded only in [`dewey-proposed.md`](dewey-proposed.md) § **Team Library unification audit · 2026-12-26 (proposed)** — not promoted here.
+Team Library audit (#768): **`SHL.CRL`** (3.0.0) and label parity are canonical here. Remaining proposed codes (`CVS.QRY.010.010`, extra `SHL.BNT` slots, etc.) stay in [`dewey-proposed.md`](dewey-proposed.md) § **Team Library unification audit · 2026-12-26 (proposed)** until promoted.
 
 ---
 
@@ -1192,7 +1192,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL` | `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. |
 | `SHL` | `SHL.TTL` | Title Bar | Title bar: the Central menu, the tab bar and the window controls (close, maximize, minimize). |
 | `SHL` | `SHL.TOP` | Top Bar | The new top bar (second of the two bars). |
-| `SHL` | `SHL.CXR` | Context Rail | The rail on the right for the open object, and anything that pops out of it. Live Figma module tag **`SHL.CRL`** — MAJOR rename **(proposed)** pending Powerline (#768). |
+| `SHL` | `SHL.CRL` | Context Rail | The rail on the right for the open object, and anything that pops out of it. Was `SHL.RSB` / `SHL.INS` / `SHL.CXR`. |
 | `SHL` | `SHL.BNT` | Bento **(proposed)** | Bento cards and layout primitives in Team Library (e.g. `SHL.BNT.010.101` `bento-card`); product successor to retired **`SHL.WGT`**. |
 | `SHL` | `SHL.WGT` | Widgets *(retired)* | Archived `SHL.WGT.110.001` and `310.001`; use **`SHL.BNT`** in Figma. `410.101` (`menu-widget-appearance`) remains live. |
 | `SHL` | `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. |
@@ -1283,8 +1283,9 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.CHN` (Zone 1 Channels Rail, retired) | **`SHL.DOK`** (Dock) | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.SPC` (Zone 2 Space Sidebar, retired) | **`SHL.ARL`** (App Rail) | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.TOP` (old title bar meaning) | **`SHL.TTL`** (Title Bar); `SHL.TOP` (Top Bar) is reused for the new top bar | CNTRL-T-042, #375, 2026-12-13 |
-| `SHL.RSB` (Zone 5 Right Sidebar, retired) | **`SHL.CXR`** (Context Rail), by way of `SHL.INS` | CNTRL-T-042, #375, 2026-12-13; CNTRL-T-050, 2026-12-25 |
-| `SHL.INS` (Inspector, retired) | **`SHL.CXR`** (Context Rail), same CCC.III.PPP | CNTRL-T-050, 2026-12-25 |
+| `SHL.RSB` (Zone 5 Right Sidebar, retired) | **`SHL.CRL`** (Context Rail), by way of `SHL.INS` / `SHL.CXR` | CNTRL-T-042, #375, 2026-12-13; CNTRL-T-050, 2026-12-25; CNTRL-T-067, 2026-12-26 |
+| `SHL.INS` (Inspector, retired) | **`SHL.CXR`** then **`SHL.CRL`**, same CCC.III.PPP | CNTRL-T-050, 2026-12-25; CNTRL-T-067, 2026-12-26 |
+| `SHL.CXR` (Context Rail module, 2.2.1–2.4) | **`SHL.CRL`** (Figma Team Library 3.0.0) | CNTRL-T-067, #768, 2026-12-26 |
 | `SHL.ARL.110.201.DSK` as workspace-header (2.2.0) | **`SHL.ARL.110.204.DSK`** | CNTRL-T-050, 2026-12-25 |
 | `SHL.ARL.230.104.DSK` as widget · Bin (2.2.0) | **`SHL.ARL.230.106.DSK`** | CNTRL-T-050, 2026-12-25 |
 | `CVS.QRY.270.102.DSK` as graph-node (2.2.0) | **`CVS.QRY.270.105.DSK`** | CNTRL-T-050, 2026-12-25 |
@@ -1333,6 +1334,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
 
+### 3.0.0 (2026-12-26)
+
+**MAJOR.** Context rail module **`SHL.CXR` → `SHL.CRL`** (Powerline, 2026-12-26): same `CCC.III.PPP` on every slot; code, tests, `v4-modules.yaml` and docs updated. Matches Figma Team Library **3.0.0**. Catalog paths **`docs/content-model/` → `docs/types-and-properties/`** (Types & Properties). Bundle 1 Buttons (§8.8) and audit label parity fold into this release; further audit codes remain proposed.
+
 ### 2.4.0 — Bundle 1 Buttons (2026-12-26, draft until tracker closeout)
 
 **MINOR (partial).** Team Library **Buttons** page (`159:10`, Buttons · 2.4.0 · 26.12.26b1): documents `SHL.ENT.011.005`, the `button/action` band `.100–.140` (including Marketplace `.126–.129`), `icon-button` `.142`, and top-bar `button/top-bar` `.200–.209` (renumbered off Figma draft `.130–.139`). Label parity / audit notes (Bento, Types & Properties, retired `SHL.WGT`, `DEV.OPS` Dewey index) without promoting proposed codes — see §8.9. Full document semver bump with #768 final pass.
@@ -1341,7 +1346,7 @@ Figma "Central — Team Library" **Dewey index** page changelog (its own page si
 **MINOR.** 14 codes added on Powerline's approval (§8.7): shared components `SHL.ENT.011.077` to `011.089`, and the New object menu `SHL.ARL.420.001`.
 
 ### 2.2.1 (2026-12-25)
-**PATCH.** The inspector is now the **Context Rail**: `SHL.INS` is retired into `SHL.CXR`, numbers carry over, so `SHL.INS.110.101` is `SHL.CXR.110.101`. Three 2.2.0 codes that clashed with earlier reservations are renumbered: workspace-header `SHL.ARL.110.204`, Bin widget `SHL.ARL.230.106`, graph-node `CVS.QRY.270.105`. The `SHL.RSB` rows in section 4, `v4-modules.yaml` and the code keep their old names until a code pass.
+**PATCH.** The inspector is now the **Context Rail**: `SHL.INS` is retired into `SHL.CXR`, numbers carry over, so `SHL.INS.110.101` is `SHL.CXR.110.101`. Three 2.2.0 codes that clashed with earlier reservations are renumbered: workspace-header `SHL.ARL.110.204`, Bin widget `SHL.ARL.230.106`, graph-node `CVS.QRY.270.105`. The `SHL.RSB` rows in section 4, `v4-modules.yaml` and the code keep their old names until a code pass (landed in 3.0.0 as `SHL.CRL`).
 
 ### 2.2.0 (2026-12-14)
 **MINOR.** 19 more Figma component codes (§8.6): `list-item` and `app-pin` primitives and `badge` (`SHL.ENT.011.074–076`), app rail workspace header and menu drafts, Bin page and widget, inspector section header, settings window and content model, object row, calendar day and event, graph node, type header, template card and three bank sync parts. 15 components mapped to existing codes. `menu/base-row` deprecated in favour of `list-item`.

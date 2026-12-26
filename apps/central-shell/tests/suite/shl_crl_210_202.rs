@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RSB.210.202.DSK` — Local section of the properties sidebar (#202):
+//! Dewey: `SHL.CRL.210.202.DSK` — Local section of the properties sidebar (#202):
 //! collapsed when the sidebar opens, a property added here lands on this object
 //! only, and "Add to type" moves it into the type's Properties panel.
 
@@ -37,7 +37,7 @@ fn apply(vault: &Arc<Mutex<VaultManager>>, intents: &Rc<RefCell<Vec<UiIntent>>>)
 }
 
 fn local(window: &CentralShell) -> Result<String, String> {
-    let found = by_label(window, "SHL.RSB.210.202.DSK#groupbox");
+    let found = by_label(window, "SHL.CRL.210.202.DSK#groupbox");
     if found.len() != 1 {
         return Err(format!("expected 1 Local section, found {}", found.len()));
     }
@@ -63,7 +63,7 @@ async fn click(window: &CentralShell, key: &str) -> Result<(), String> {
     Ok(())
 }
 
-pub fn shl_rsb_210_202_local_properties() {
+pub fn shl_crl_210_202_local_properties() {
     let _guard = lock_slint();
     let dir = tempfile::tempdir().expect("temp vault");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
@@ -109,10 +109,10 @@ pub fn shl_rsb_210_202_local_properties() {
             open(&window, &vault, &a);
             let panel_before = note_panel(&vault);
 
-            if by_label(&window, "SHL.RSB.210.202.DSK@collapsed").len() != 1 {
+            if by_label(&window, "SHL.CRL.210.202.DSK@collapsed").len() != 1 {
                 return Err("Local should start collapsed".into());
             }
-            click(&window, "SHL.RSB.210.202.DSK@hint").await?;
+            click(&window, "SHL.CRL.210.202.DSK@hint").await?;
             if by_label(
                 &window,
                 "Properties added to this object only. They aren't part of its type.",
@@ -123,7 +123,7 @@ pub fn shl_rsb_210_202_local_properties() {
             }
 
             // Add "Mood" on A only.
-            click(&window, "SHL.RSB.210.202.DSK@add").await?;
+            click(&window, "SHL.CRL.210.202.DSK@add").await?;
             bridge.set_new_prop_name(SharedString::from("Mood"));
             click(&window, "CVS.BLK.120.202.DSK@add").await?;
             apply(&vault, &intents);
@@ -142,10 +142,10 @@ pub fn shl_rsb_210_202_local_properties() {
             // Move it into the type from A.
             open(&window, &vault, &a);
             // Still expanded from the plus; reopen it if not.
-            if !by_label(&window, "SHL.RSB.210.202.DSK@collapsed").is_empty() {
-                click(&window, "SHL.RSB.210.202.DSK@collapsed").await?;
+            if !by_label(&window, "SHL.CRL.210.202.DSK@collapsed").is_empty() {
+                click(&window, "SHL.CRL.210.202.DSK@collapsed").await?;
             }
-            click(&window, "SHL.RSB.210.202.DSK@to-type:mood").await?;
+            click(&window, "SHL.CRL.210.202.DSK@to-type:mood").await?;
             apply(&vault, &intents);
             if note_panel(&vault).last().map(String::as_str) != Some("mood") {
                 return Err(format!("Note panel {:?}", note_panel(&vault)));
@@ -155,7 +155,7 @@ pub fn shl_rsb_210_202_local_properties() {
                 return Err(format!("A local after move {:?}", local(&window)?));
             }
             open(&window, &vault, &b);
-            let rows = by_label(&window, "SHL.RSB.210.101.DSK#groupbox")
+            let rows = by_label(&window, "SHL.CRL.210.101.DSK#groupbox")
                 .first()
                 .and_then(|p| p.accessible_value())
                 .unwrap_or_default()

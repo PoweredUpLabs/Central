@@ -1,6 +1,6 @@
 //! Canonical seed catalog for built-in types (and properties in CNTRL-F-031).
 //!
-//! Source of truth: `docs/content-model/types.md` (and `properties.md`).
+//! Source of truth: `docs/types-and-properties/types.md` (and `properties.md`).
 //! Dewey: `ENG.VLT.250.203.COR`.
 
 use crate::types::{ObjectLayout, ObjectType};
@@ -30,7 +30,7 @@ pub struct TypeSeed {
     pub panel_properties: &'static [&'static str],
 }
 
-/// All Alpha built-in types seeded into a Space, matching `docs/content-model/types.md`
+/// All Alpha built-in types seeded into a Space, matching `docs/types-and-properties/types.md`
 /// (excluding `Space`, which is a `SpaceConfig` record with no type object).
 pub fn type_seeds() -> Vec<TypeSeed> {
     vec![
@@ -247,7 +247,7 @@ const PRIORITY_OPTIONS: &[(&str, &str, &str)] = &[
     ("opt-low", "Low", "blue"),
 ];
 
-/// All Alpha built-in properties seeded into a Space, matching `docs/content-model/properties.md`.
+/// All Alpha built-in properties seeded into a Space, matching `docs/types-and-properties/properties.md`.
 pub fn property_seeds() -> Vec<PropertySeed> {
     use crate::types::PropertyFormat as PF;
 

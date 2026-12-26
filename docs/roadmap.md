@@ -2,7 +2,7 @@
 
 > **Source of unfinished work.** Every ID in this file is **planned**. None are marked done.
 > The locked Dewey draft’s 143 IDs are all listed below, together with the harvested rows. Codes: [`docs/taxonomy/dewey.md`](taxonomy/dewey.md) (LOCKED).
-> Built-in types and properties (required, default, pack): [`docs/content-model/`](content-model/types.md) is the source of truth; its Alpha rows are listed under *Alpha release: built-in types and properties*.
+> Built-in types and properties (required, default, pack): [`docs/types-and-properties/`](types-and-properties/types.md) is the source of truth; its Alpha rows are listed under *Alpha release: built-in types and properties*.
 > Promoted inventory: [`docs/features.md`](features.md). That list stays empty until a Rust-native test passes and Joshua reviews the change.
 
 ## Promotion rule
@@ -85,18 +85,18 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- tests: shl_top_140_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Central Agent] Co-Pilot Drawer toggle (Cmd+J) <!-- tests: shl_top_150_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
-#### `SHL.RSB`
+#### `SHL.CRL`
 
-- [ ] `SHL.RSB.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time (properties, edit type or version history) <!-- #200; tests: shl_rsb_010_001_*; not promoted pending Joshua review -->
-- [ ] `SHL.RSB.110.301.DSK` Properties button (Lucide info) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_rsb_110_301_*; not promoted pending Joshua review -->
-- [ ] `SHL.RSB.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel; Hidden never shows), with an Edit type button; replaces the old object-page properties panel <!-- #201; tests: shl_rsb_210_101_*; not promoted pending Joshua review -->
-- [ ] `SHL.RSB.210.401.DSK` Shared with row in the properties sidebar <!-- tests: shl_rsb_210_401_* in apps/central-shell/tests; issue #218 -->
-- [ ] `SHL.RSB.410.401.DSK` Who can see this popover on an object <!-- tests: shl_rsb_410_401_* in apps/central-shell/tests; issue #218 -->
-- [ ] `SHL.RSB.210.202.DSK` Local section: properties added to this object only, collapsed by default with a hint; Add to type moves one into the type's Properties panel <!-- #202; tests: shl_rsb_210_202_*; not promoted pending Joshua review -->
-- [ ] `SHL.RSB.220.101.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired) <!-- #203; tests: shl_rsb_220_101_*; not promoted pending Joshua review -->
-- [ ] `SHL.RSB.330.101.DSK` Templates widget: the type's templates as cards with the start of each body; the default is outlined; a click opens one beside the sidebar <!-- #205; tests: shl_rsb_330_101_*; not promoted pending Joshua review -->
-- [ ] `SHL.RSB.330.201.DSK` Templates widget plus adds a template for the type <!-- #205; tests: shl_rsb_330_201_*; not promoted pending Joshua review -->
-- [ ] `SHL.RSB.330.202.DSK` Set the type's default template from the Templates widget; applies on Save (replaces `CVS.SCM.410.202`, retired) <!-- #205; tests: shl_rsb_330_202_*; not promoted pending Joshua review -->
+- [ ] `SHL.CRL.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time (properties, edit type or version history) <!-- #200; tests: shl_crl_010_001_*; not promoted pending Joshua review -->
+- [ ] `SHL.CRL.110.301.DSK` Properties button (Lucide info) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_crl_110_301_*; not promoted pending Joshua review -->
+- [ ] `SHL.CRL.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel; Hidden never shows), with an Edit type button; replaces the old object-page properties panel <!-- #201; tests: shl_crl_210_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.CRL.210.401.DSK` Shared with row in the properties sidebar <!-- tests: shl_crl_210_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.CRL.410.401.DSK` Who can see this popover on an object <!-- tests: shl_crl_410_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.CRL.210.202.DSK` Local section: properties added to this object only, collapsed by default with a hint; Add to type moves one into the type's Properties panel <!-- #202; tests: shl_crl_210_202_*; not promoted pending Joshua review -->
+- [ ] `SHL.CRL.220.101.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired) <!-- #203; tests: shl_crl_220_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.CRL.330.101.DSK` Templates widget: the type's templates as cards with the start of each body; the default is outlined; a click opens one beside the sidebar <!-- #205; tests: shl_crl_330_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.CRL.330.201.DSK` Templates widget plus adds a template for the type <!-- #205; tests: shl_crl_330_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.CRL.330.202.DSK` Set the type's default template from the Templates widget; applies on Save (replaces `CVS.SCM.410.202`, retired) <!-- #205; tests: shl_crl_330_202_*; not promoted pending Joshua review -->
 
 #### `SHL.ONB`
 
@@ -395,19 +395,19 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.220.202.COR` Create an object of a type in a Space (typed object DB write) <!-- tests: eng_vlt_220_202_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.220.203.COR` Set and change a typed property on an object (typed object DB write) <!-- tests: eng_vlt_220_203_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection (only query path for UI / HTTP / MCP; `QueryCapability` owner vs UCAN scope; `None` → empty; no caller SQL) <!-- tests: eng_vlt_220_101_* in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.VLT.390.201.COR` Every write to an object is recorded as a change on that object's document; no write edits the SQLite row alone <!-- tests: eng_vlt_390_201_* in crates/db-core; recoded from ENG.VLT.310.201.COR (Agent type in docs/content-model/types.md); not promoted pending Joshua review -->
-- [ ] `ENG.VLT.390.203.COR` An append-only log keeps each change with its hash, parents, author and signature, and an object's heads can be read without loading it <!-- tests: eng_vlt_390_203_* in crates/db-core; recoded from ENG.VLT.310.202.COR (Audio type in docs/content-model/types.md); not promoted pending Joshua review -->
-- [ ] `ENG.VLT.390.204.COR` Property values are stored in the document with their own type, not as JSON text <!-- tests: eng_vlt_390_204_* in crates/db-core; recoded from ENG.VLT.310.203.COR (Book type in docs/content-model/types.md); not promoted pending Joshua review -->
-- [ ] `ENG.VLT.390.205.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict <!-- tests: eng_vlt_390_205_* in crates/db-core; recoded from ENG.VLT.310.204.COR (Bookmark type in docs/content-model/types.md); not promoted pending Joshua review -->
-- [ ] `ENG.VLT.390.206.COR` Saving keeps history, so a replica holding older history still merges <!-- tests: eng_vlt_390_206_* in crates/db-core; recoded from ENG.VLT.310.205.COR (Collection type in docs/content-model/types.md); not promoted pending Joshua review -->
-- [ ] `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key <!-- tests: eng_vlt_390_207_* in crates/db-core; recoded from ENG.VLT.310.206.COR (Company type in docs/content-model/types.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.201.COR` Every write to an object is recorded as a change on that object's document; no write edits the SQLite row alone <!-- tests: eng_vlt_390_201_* in crates/db-core; recoded from ENG.VLT.310.201.COR (Agent type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.203.COR` An append-only log keeps each change with its hash, parents, author and signature, and an object's heads can be read without loading it <!-- tests: eng_vlt_390_203_* in crates/db-core; recoded from ENG.VLT.310.202.COR (Audio type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.204.COR` Property values are stored in the document with their own type, not as JSON text <!-- tests: eng_vlt_390_204_* in crates/db-core; recoded from ENG.VLT.310.203.COR (Book type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.205.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict <!-- tests: eng_vlt_390_205_* in crates/db-core; recoded from ENG.VLT.310.204.COR (Bookmark type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.206.COR` Saving keeps history, so a replica holding older history still merges <!-- tests: eng_vlt_390_206_* in crates/db-core; recoded from ENG.VLT.310.205.COR (Collection type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key <!-- tests: eng_vlt_390_207_* in crates/db-core; recoded from ENG.VLT.310.206.COR (Company type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
 - [ ] `ENG.VLT.310.101.COR` The query function filters, sorts and pages in SQL and returns a total count <!-- tests: eng_vlt_310_101_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.101.COR` The SQLite projection can be dropped and rebuilt from the change log with the same query results <!-- tests: eng_vlt_320_101_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.102.COR` An integrity check at open quarantines a corrupt row or a change with a bad signature and names the objects affected <!-- tests: eng_vlt_320_102_* in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.VLT.390.202.COR` A change and its projection rows commit in one transaction <!-- tests: eng_vlt_390_202_* in crates/db-core; recoded from ENG.VLT.320.201.COR (Added date property in docs/content-model/properties.md); not promoted pending Joshua review -->
-- [ ] `ENG.VLT.390.208.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message <!-- tests: eng_vlt_390_208_* in crates/db-core; recoded from ENG.VLT.320.202.COR (Album property in docs/content-model/properties.md); not promoted pending Joshua review -->
-- [ ] `ENG.VLT.390.209.COR` The vault is copied to a dated backup before the first migration of a launch <!-- tests: eng_vlt_390_209_* in crates/db-core; recoded from ENG.VLT.320.203.COR (Allowed types property in docs/content-model/properties.md); not promoted pending Joshua review -->
-- [ ] `ENG.VLT.390.210.COR` Only one process can open a vault directory at a time <!-- tests: eng_vlt_390_210_* in crates/db-core; recoded from ENG.VLT.320.204.COR (Aperture property in docs/content-model/properties.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.202.COR` A change and its projection rows commit in one transaction <!-- tests: eng_vlt_390_202_* in crates/db-core; recoded from ENG.VLT.320.201.COR (Added date property in docs/types-and-properties/properties.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.208.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message <!-- tests: eng_vlt_390_208_* in crates/db-core; recoded from ENG.VLT.320.202.COR (Album property in docs/types-and-properties/properties.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.209.COR` The vault is copied to a dated backup before the first migration of a launch <!-- tests: eng_vlt_390_209_* in crates/db-core; recoded from ENG.VLT.320.203.COR (Allowed types property in docs/types-and-properties/properties.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.210.COR` Only one process can open a vault directory at a time <!-- tests: eng_vlt_390_210_* in crates/db-core; recoded from ENG.VLT.320.204.COR (Aperture property in docs/types-and-properties/properties.md); not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.401.COR` Change payloads are sealed at rest with the space read key; the projection is the only readable copy on disk <!-- tests: eng_vlt_320_401_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.320.402.COR` The vault's identity comes from the 12-word phrase, and no secret key is written to the vault folder <!-- tests: eng_vlt_320_402_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.360.201.COR` After a hard kill, every change that committed is present and integrity check passes <!-- tests: eng_vlt_360_201_* in crates/db-core; not promoted pending Joshua review -->
@@ -519,7 +519,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 ## Alpha release: built-in types and properties
 
-Status: **planned, required for alpha.** The catalog is the source of truth: [`docs/content-model/types.md`](content-model/types.md) and [`docs/content-model/properties.md`](content-model/properties.md). Each row below is one Alpha entry there. *Required* rows are locked (can't be deleted, renamed or have their format changed); *default* rows ship in a new Space and can be deleted, renamed and edited. Entries marked Later or With pack in the catalog are added to this roadmap when they are scheduled.
+Status: **planned, required for alpha.** The catalog is the source of truth: [`docs/types-and-properties/types.md`](types-and-properties/types.md) and [`docs/types-and-properties/properties.md`](types-and-properties/properties.md). Each row below is one Alpha entry there. *Required* rows are locked (can't be deleted, renamed or have their format changed); *default* rows ship in a new Space and can be deleted, renamed and edited. Entries marked Later or With pack in the catalog are added to this roadmap when they are scheduled.
 
 An entry is done when a Space created by the alpha build has it, with the right lock, and a Rust test proves it. The new Space seed (`ENG.VLT.250.203.COR`) is what installs them; its current list differs from the catalog and should be brought in line.
 
@@ -618,13 +618,13 @@ The object menu calls existing rows where the behavior is already listed: change
 ### Suggested sprint 15 — Object chrome
 
 - [ ] `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
-- [x] `SHL.RSB.340.001.DSK` Properties widget in the editing type sidebar <!-- #206; tests: shl_rsb_340_* in apps/central-shell/tests/suite/shl_rsb_340.rs -->
-- [x] `SHL.RSB.340.101.DSK` Header section in the Properties widget
-- [x] `SHL.RSB.340.102.DSK` Properties panel section
-- [x] `SHL.RSB.340.103.DSK` Hidden section
-- [x] `SHL.RSB.340.104.DSK` Found in objects section
-- [x] `SHL.RSB.340.201.DSK` Add or remove a property on the type
-- [x] `SHL.RSB.340.301.DSK` Drag a property between sections
+- [x] `SHL.CRL.340.001.DSK` Properties widget in the editing type sidebar <!-- #206; tests: shl_crl_340_* in apps/central-shell/tests/suite/shl_crl_340.rs -->
+- [x] `SHL.CRL.340.101.DSK` Header section in the Properties widget
+- [x] `SHL.CRL.340.102.DSK` Properties panel section
+- [x] `SHL.CRL.340.103.DSK` Hidden section
+- [x] `SHL.CRL.340.104.DSK` Found in objects section
+- [x] `SHL.CRL.340.201.DSK` Add or remove a property on the type
+- [x] `SHL.CRL.340.301.DSK` Drag a property between sections
 - [ ] `CVS.BLK.410.001.DSK` Top-right object menu; omit an action the object is not allowed to perform
 - [ ] `CVS.BLK.410.202.DSK` Menu: open this object with a different layout
 - [ ] `CVS.BLK.410.203.DSK` Menu: duplicate the object, copying property values and the body; file bytes and saved views remain on the source
@@ -680,7 +680,7 @@ The object menu calls existing rows where the behavior is already listed: change
 
 ### Suggested sprint 20 — Seeds, files, members, history, and keys
 
-- [ ] `ENG.VLT.250.203.COR` New Space seed library: seeds every Space (including Personal Vault) from `catalog.rs` with the 14 Alpha type objects matching `docs/content-model/types.md` (Collection, File, Image, Query, Page; hidden Type, Property, Property option, Space member, Template, View; User defaults Note, Project, Task), plus system properties
+- [ ] `ENG.VLT.250.203.COR` New Space seed library: seeds every Space (including Personal Vault) from `catalog.rs` with the 14 Alpha type objects matching `docs/types-and-properties/types.md` (Collection, File, Image, Query, Page; hidden Type, Property, Property option, Space member, Template, View; User defaults Note, Project, Task), plus system properties
 - [ ] `CVS.BLK.240.201.DSK` File, image, audio, video, and PDF objects, shown as a link or an embed
 - [ ] `CVS.BLK.240.202.DSK` Bookmark object that fetches a title, description, and preview image
 - [ ] `ENG.MBR.220.201.COR` Space members list, invite, and leave, expressed as UCAN capabilities
@@ -966,7 +966,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 
 ## After alpha: marketplace type and property packs
 
-Status: **planned, after alpha.** The core release stays as light as possible. Anything a person might not need is classed `pack` in [`docs/content-model/types.md`](content-model/types.md) and [`docs/content-model/properties.md`](content-model/properties.md), with a suggested pack, and arrives through the marketplace instead of the default install. This section adds only the install behavior; the marketplace itself stays in the `MKT` rows above.
+Status: **planned, after alpha.** The core release stays as light as possible. Anything a person might not need is classed `pack` in [`docs/types-and-properties/types.md`](types-and-properties/types.md) and [`docs/types-and-properties/properties.md`](types-and-properties/properties.md), with a suggested pack, and arrives through the marketplace instead of the default install. This section adds only the install behavior; the marketplace itself stays in the `MKT` rows above.
 
 - [ ] `MKT.PCK.210.202.DSK` Quick-add pack: install a bundle of types and properties for a use case in one step, reusing any the Space already has instead of adding duplicates <!-- issue #138; tests: mkt_pck_210_202_* in crates/installed-surfaces and apps/central-shell; first pack: packs/pack-media-library; not promoted pending Powerline review -->
 - [ ] `MKT.PCK.210.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first <!-- issue #217; tests: mkt_pck_210_203_* in crates/installed-surfaces and apps/central-shell; plugins name packs in plugin.toml [requires] packs; first pack: packs/pack-freelance-ops; first plugin dependency waits on plugins/tempo (CNTRL-F-049); not promoted pending Powerline review -->

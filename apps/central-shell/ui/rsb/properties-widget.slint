@@ -1,12 +1,12 @@
-// SHL.RSB.340 — Properties widget in the editing-type sidebar (#206, CNTRL-F-042).
+// SHL.CRL.340 — Properties widget in the editing-type sidebar (#206, CNTRL-F-042).
 //
-//   SHL.RSB.340.001.DSK  widget frame
-//   SHL.RSB.340.101.DSK  Header section list
-//   SHL.RSB.340.102.DSK  Properties panel section list
-//   SHL.RSB.340.103.DSK  Hidden section list
-//   SHL.RSB.340.104.DSK  Found in objects section
-//   SHL.RSB.340.201.DSK  add, found-add, remove (values `add:…`, `found:…`, `remove:…`)
-//   SHL.RSB.340.301.DSK  drag between sections / reorder (value `drag:…`)
+//   SHL.CRL.340.001.DSK  widget frame
+//   SHL.CRL.340.101.DSK  Header section list
+//   SHL.CRL.340.102.DSK  Properties panel section list
+//   SHL.CRL.340.103.DSK  Hidden section list
+//   SHL.CRL.340.104.DSK  Found in objects section
+//   SHL.CRL.340.201.DSK  add, found-add, remove (values `add:…`, `found:…`, `remove:…`)
+//   SHL.CRL.340.301.DSK  drag between sections / reorder (value `drag:…`)
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { CentralGlyphs } from "../primitives.slint";
@@ -41,7 +41,7 @@ component PropertyRow inherits Rectangle {
             }
             handle-touch := TouchArea {
                 accessible-role: button;
-                accessible-label: "SHL.RSB.340.301.DSK";
+                accessible-label: "SHL.CRL.340.301.DSK";
                 accessible-value: "drag:" + root.property-row.id;
                 clicked => {
                     if root.drag-armed-id != "" && root.drag-armed-id != root.property-row.id {
@@ -69,7 +69,7 @@ component PropertyRow inherits Rectangle {
         menu-touch := TouchArea {
             width: 24px;
             accessible-role: button;
-            accessible-label: "SHL.RSB.340.301.DSK";
+            accessible-label: "SHL.CRL.340.301.DSK";
             accessible-value: "menu:" + root.property-row.id;
             clicked => {
                 root.menu-action(root.property-row.id, "hidden");
@@ -132,7 +132,7 @@ component PropertySectionBlock inherits VerticalLayout {
     }
 }
 
-/// SHL.RSB.340.001 — Properties widget. Edits are draft until the sidebar saves.
+/// SHL.CRL.340.001 — Properties widget. Edits are draft until the sidebar saves.
 export component PropertiesWidget inherits Rectangle {
     in property <string> widget-value: "";
     in property <[UiTypePropertyRow]> header_rows;
@@ -160,7 +160,7 @@ export component PropertiesWidget inherits Rectangle {
     callback move-down(string);
 
     accessible-role: groupbox;
-    accessible-label: "SHL.RSB.340.001.DSK";
+    accessible-label: "SHL.CRL.340.001.DSK";
     accessible-value: root.widget-value;
 
     VerticalLayout {
@@ -189,7 +189,7 @@ export component PropertiesWidget inherits Rectangle {
             }
             add-touch := TouchArea {
                 accessible-role: button;
-                accessible-label: "SHL.RSB.340.201.DSK";
+                accessible-label: "SHL.CRL.340.201.DSK";
                 accessible-value: "add:";
                 clicked => { root.add-property(); }
             }
@@ -199,7 +199,7 @@ export component PropertiesWidget inherits Rectangle {
     PropertySectionBlock {
         title: "Header";
         section-key: "header";
-        list-dewey: "SHL.RSB.340.101.DSK";
+        list-dewey: "SHL.CRL.340.101.DSK";
         list-value: root.header_value;
         rows: root.header_rows;
         drag-armed-id: root.drag-armed-id;
@@ -212,7 +212,7 @@ export component PropertiesWidget inherits Rectangle {
     PropertySectionBlock {
         title: "Properties panel";
         section-key: "panel";
-        list-dewey: "SHL.RSB.340.102.DSK";
+        list-dewey: "SHL.CRL.340.102.DSK";
         list-value: root.panel_value;
         rows: root.panel_rows;
         drag-armed-id: root.drag-armed-id;
@@ -225,7 +225,7 @@ export component PropertiesWidget inherits Rectangle {
     PropertySectionBlock {
         title: "Hidden";
         section-key: "hidden";
-        list-dewey: "SHL.RSB.340.103.DSK";
+        list-dewey: "SHL.CRL.340.103.DSK";
         list-value: root.hidden_value;
         rows: root.hidden_rows;
         drag-armed-id: root.drag-armed-id;
@@ -252,7 +252,7 @@ export component PropertiesWidget inherits Rectangle {
         VerticalLayout {
             spacing: 2px;
             accessible-role: list;
-            accessible-label: "SHL.RSB.340.104.DSK";
+            accessible-label: "SHL.CRL.340.104.DSK";
             accessible-value: root.found_value;
             for row in root.found_rows : HorizontalLayout {
                 spacing: CentralTokens.spacing-xs;
@@ -273,7 +273,7 @@ export component PropertiesWidget inherits Rectangle {
                     width: 24px;
                     found-touch := TouchArea {
                         accessible-role: button;
-                        accessible-label: "SHL.RSB.340.201.DSK";
+                        accessible-label: "SHL.CRL.340.201.DSK";
                         accessible-value: "found:" + row.key;
                         clicked => { root.found-add(row.key); }
                     }

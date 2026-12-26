@@ -19,7 +19,7 @@ Stack model: [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md). Plugin seams and `
 
 | Term | In this repo |
 |------|----------------|
-| **Shell** | `apps/central-shell` — Zones 1–5 (`SHL.CHN`, `SHL.SPC`, `SHL.TOP`, Zone 4 `CVS.*`, `SHL.RSB`) |
+| **Shell** | `apps/central-shell` — Zones 1–5 (`SHL.CHN`, `SHL.SPC`, `SHL.TOP`, Zone 4 `CVS.*`, `SHL.CRL`) |
 | **Vault** | `crates/db-core` — Automerge objects + SQLite index per Space |
 | **Extension Library** | Marketplace (`MKT.*`) — **universal discovery & install** for Marketplace **extensions** (umbrella §0); implementations live on **`APP`**, **`PLG`**, **`TOL`**, **`PCK`**, **`HUB`**, etc. (§8.1). **Skills excluded** — **`AGT.SKL`** in Agent CC only. |
 | **Extensions** (umbrella) | Everything **`MKT.*`** holds: plugins (connectors included), tools, apps, community hubs, templates, packs, layouts, dashboards. **Not Skills** (not on `MKT`). Distinct from the **Extension** catch-all *type* (§1). |
@@ -72,7 +72,7 @@ Examples: **`apps/central-shell`** (primary shell binary today), **Agents App** 
 
 | Binary / product | Codes **in repo today** | **`APP.*` mapping (proposed)** |
 |------------------|-------------------------|--------------------------------|
-| `central-shell` | `SHL.ENT`, `SHL.CHN` / `SHL.SPC` / `SHL.TOP` / `SHL.RSB`, Zone 4 `CVS.*` | **Flag:** shell chrome may stay **`SHL`/`CVS`**; the **shell binary** as a dock **App** may gain **`APP.HST.*`** under #370 — Powerline decides; **no code moves in this PR**. |
+| `central-shell` | `SHL.ENT`, `SHL.CHN` / `SHL.SPC` / `SHL.TOP` / `SHL.CRL`, Zone 4 `CVS.*` | **Flag:** shell chrome may stay **`SHL`/`CVS`**; the **shell binary** as a dock **App** may gain **`APP.HST.*`** under #370 — Powerline decides; **no code moves in this PR**. |
 | `server-node` | `ENG.SRV` | **Flag:** headless node may stay **`ENG.SRV`** or map to **`APP.SRV.*`** when the App layer lands. |
 | `central-github-kanban` | `PLG.GIT` *(proposed)* on connector lib | **Flag:** CLI **App** binary → **`APP.GIT.*` (proposed)**. |
 | **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | Today agent UI mostly **`AGT.RUN`**, **`AGT.*`** under **`plugins/ai`** Plugin | **`APP.AGT.*` (proposed)** — target home for **Agent CC**, chat, approvals, schedules, BYO keys, voice, Skills catalogue, and mobile/Wear/taskbar surfaces (`APP.AGT.210.201.DSK`). |
@@ -439,8 +439,8 @@ Community Templates are not one blob format — contributors pick a **subtype** 
 
 | Subtype | One line | Targets (surface / structure) | Maps to in Central (real codes) |
 |---------|----------|-------------------------------|-----------------------------------|
-| **Object templates** | Reusable starting bodies for **objects** (notes, records, entities) of an **existing** type | New-object flow, type default template, block-tree starter | `system/template` objects; editor `CVS.SCM.220.201.DSK` (template block-tree editor), `CVS.SCM.220.202.DSK` (apply template to new object); type defaults `SHL.RSB.330.101.DSK`–`330.202.DSK` (templates widget in edit-type sidebar `SHL.RSB.220.101.DSK`) |
-| **Shell layout templates** | Preset for **where chrome sits** — channel/space rails, top bar, right sidebar visibility, panel mode — not object content | Zones 1–3 + Zone 5 frame; adaptive shell | `SHL.ENT.010.001.DSK` (4-zone frame), `SHL.CHN.*`, `SHL.SPC.*`, `SHL.TOP.*`, `SHL.RSB.010.001.DSK`; mobile chrome `SHL.ENT.020.001.MOB` |
+| **Object templates** | Reusable starting bodies for **objects** (notes, records, entities) of an **existing** type | New-object flow, type default template, block-tree starter | `system/template` objects; editor `CVS.SCM.220.201.DSK` (template block-tree editor), `CVS.SCM.220.202.DSK` (apply template to new object); type defaults `SHL.CRL.330.101.DSK`–`330.202.DSK` (templates widget in edit-type sidebar `SHL.CRL.220.101.DSK`) |
+| **Shell layout templates** | Preset for **where chrome sits** — channel/space rails, top bar, right sidebar visibility, panel mode — not object content | Zones 1–3 + Zone 5 frame; adaptive shell | `SHL.ENT.010.001.DSK` (4-zone frame), `SHL.CHN.*`, `SHL.SPC.*`, `SHL.TOP.*`, `SHL.CRL.010.001.DSK`; mobile chrome `SHL.ENT.020.001.MOB` |
 | **Dashboard templates** | Saved **bento layout** and widget arrangement for a Space or global command center | Dashboard **canvas** surface (§3) | `CVS.DSH` — `CVS.DSH.010.001.DSK` (bento router), `CVS.DSH.210.101.DSK` / `CVS.DSH.220.101.DSK` (global vs Space overview), `CVS.DSH.110.202.DSK` (customize layout); community publish slot `HUB.TMP.DSH.110.201.DSK` **(proposed)** |
 | **Editor templates** | Block layout, slash commands, and editor chrome presets for editing **one object** | Zone 4 **block editor** canvas | `CVS.BLK` — `CVS.BLK.010.001.DSK` (object editor container), block types under `CVS.BLK.140.*` / `CVS.BLK.210.*`; tool slash embeds e.g. `PLG.INV.350.201.DSK` are **host Extension** surfaces, not template subtypes themselves |
 | **View templates** | Saved **query view** definition: layout mode, filters, sorts, columns, grouping — applied to a type or set | Zone 4 **view** mount (not the block editor body) | `CVS.QRY` — `CVS.QRY.010.001.DSK` (view chrome), `CVS.QRY.120.203.DSK` (layout chooser), layout bodies `CVS.QRY.210.201.DSK` (table), `220.201.DSK` (kanban), `230.201.DSK` (timeline), `240.101.DSK` (gallery); new row defaults `CVS.QRY.010.202.DSK` |
@@ -731,7 +731,7 @@ A **surface** is where the user sees UI. **Tools** do not own surfaces — **`ce
 |---------|-----------------|--------------------------------|--------------------|------------------|
 | **Canvas** | Full Zone 4 body: block editor (`CVS.BLK`), query/board/timeline **views** (`CVS.QRY`), or dashboard canvas (`CVS.DSH` when the layout is the main mode) | Zone 4 · e.g. `PLG.TPO.210.201.DSK` (timeline / auto-scheduler mount), `APP.LDG.210.201.DSK` (ledger view), `CVS.BLK.180.203.DSK` (block chrome) | **No** — always inside the shell window's canvas | **Start:** Space selected + user opens view/object. **Stop:** navigate away or close object tab (`SHL.TTL.115.101.DSK`). **Host:** `central-shell` + `ui-bridge` models |
 | **Widget** *(surface kind; product = **Bento**)* | Small card or pill: bento slot on a dashboard, timer chip, status strip | Bento router `CVS.DSH.010.001.DSK`; tool Bentos in **300** slots on `CVS.DSH` or tool module **310** (e.g. `PLG.TPO.310.101.DSK` Active Billable Timer); top-bar pill `PLG.TPO.350.201.DSK` (`SHL.TOP`) | **Yes (goal)** — pin to Space dashboard (`CVS.DSH.220.101.DSK`); detached desk/phone/watch Bentos use a separate **App** host | **Start:** dashboard visible or top bar shown. **Suspend:** shell minimized (Bentos may persist on dashboard layout). **Host:** `central-shell` for in-shell Bentos; detached → **App** |
-| **Sidebar** | Inspector rows, edit-type band, tool shortcut links, plugin **panel** data shown in Zone 5 | Zone 5 `SHL.RSB.*` (properties `SHL.RSB.210.101.DSK`, edit-type `SHL.RSB.220.101.DSK`); Zone 2 `SHL.SPC` widgets rail (`SHL.SPC.230.103.DSK` installed tool shortcuts); Zone 1 `SHL.CHN` when pinned (`SHL.ENT.120.101.DSK` plugin slots) | **No** for `SHL.RSB` / `SHL.SPC` — fixed chrome width (320px RSB, 200px SPC) | **Start:** toggle Properties (`SHL.RSB.110.301.DSK`) or open edit-type mode. **Stop:** close sidebar / switch mode. **Host:** `central-shell` Slint trees under `ui/rsb/`, `ui/space-sidebar.slint` |
+| **Sidebar** | Inspector rows, edit-type band, tool shortcut links, plugin **panel** data shown in Zone 5 | Zone 5 `SHL.CRL.*` (properties `SHL.CRL.210.101.DSK`, edit-type `SHL.CRL.220.101.DSK`); Zone 2 `SHL.SPC` widgets rail (`SHL.SPC.230.103.DSK` installed tool shortcuts); Zone 1 `SHL.CHN` when pinned (`SHL.ENT.120.101.DSK` plugin slots) | **No** for `SHL.CRL` / `SHL.SPC` — fixed chrome width (320px RSB, 200px SPC) | **Start:** toggle Properties (`SHL.CRL.110.301.DSK`) or open edit-type mode. **Stop:** close sidebar / switch mode. **Host:** `central-shell` Slint trees under `ui/rsb/`, `ui/space-sidebar.slint` |
 | **Taskbar app** | Standalone OS affordance: dock icon, click opens a **dedicated window** (timer bar, mini ledger) | Dewey index maps **tempo-bar** → `PLG.TPO.150.101.DSK` (taskbar/dock timer); notification/dock badge direction `SHL.CHN.240.101.DSK` *(roadmap)* | **Yes** — separate window/process from main shell frame (`SHL.ENT.010.001.DSK`) | **Start:** user launches from OS dock or shell delegate. **Suspend:** OS background rules. **Stop:** quit window. **Host:** **(proposed)** companion `App` or shell child window — not fully built for Tempo yet |
 | **Wear OS** | Glanceable timer/control surface on Android Wear | Platform `AND` (see `PLG.NFC.410.401.AND` for NFC on Android); no Tempo wearable in tree yet | **Yes** — Wear OS app separate from desktop shell | **Start:** watch app open. **Suspend:** wrist-down / ambient. **Stop:** user exit. **Host:** future Wear **App** + sync via vault/`ENG.SYN` **(proposed)** |
 | **Phone** | Full mobile Central UI: adaptive chrome, touch layouts | `SHL.ENT.020.001.MOB` (bottom nav); tablet/widgets `SHL.ENT.060.001.MOB` *(roadmap)*; shared logic `ENG.*.COR` | **Yes** — mobile **App** (Slint MOB/Web) not embedded in desktop exe | **Start:** mobile app launch. **Stop:** OS lifecycle. **Host:** mobile `central-shell` build target **(proposed** for tool-specific phone surfaces) |
@@ -809,7 +809,7 @@ kind = "phone"
 dewey = "PLG.TPO.210.201.MOB"  # (proposed)
 ```
 
-Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from `[contributes.panels]`, host draws in `SHL.PNL` / `SHL.RSB` modes). Example: Finance bank setup `PLG.BNK.410.201.DSK` → **sidebar/canvas modal**, not a Wear surface.
+Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from `[contributes.panels]`, host draws in `SHL.PNL` / `SHL.CRL` modes). Example: Finance bank setup `PLG.BNK.410.201.DSK` → **sidebar/canvas modal**, not a Wear surface.
 
 ### 3.5 Surface × extension type × Community Template (7 × 6 + content)
 
@@ -819,7 +819,7 @@ Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from
 |---------|-----|--------|-------|------|-----------|-----------|------|------------------------|
 | **Canvas** | **Conditional** — shell is Zone 4 host | **Yes** — `AGT.PRF`, plugin panels | **No** | **No** | **No** | **Yes** — hosts `TOL.*.210.*`, `CVS.QRY` over Tools | **Yes** — injected views (`pack-freelance-ops`); rendered by host | **Yes** — dashboard / view / editor layouts (`CVS.DSH`, `CVS.QRY`, `CVS.BLK`) |
 | **Widget** *(surface)* | **Conditional** — standalone App chrome | **Yes** — Agent CC / bento when plugin hosts | **No** | **No** | **No** | **Yes** — `TOL.*.310/350` Bentos over Tools | **Conditional** — via referenced Tools + host | **Yes** — bento card layouts (`CVS.DSH.220.*`) |
-| **Sidebar** | **No** | **Yes** — `SHL.RSB`, `SHL.SPC`, settings | **No** | **No** | **Conditional** — status via Plugin (`PLG.BNK.510.*`) | **Yes** — shortcuts, inspector | **No** | **Conditional** — inspector/layout presets where host allows |
+| **Sidebar** | **No** | **Yes** — `SHL.CRL`, `SHL.SPC`, settings | **No** | **No** | **Conditional** — status via Plugin (`PLG.BNK.510.*`) | **Yes** — shortcuts, inspector | **No** | **Conditional** — inspector/layout presets where host allows |
 | **Taskbar** | **Yes** — Tempo dock **App** `PLG.TPO.150` | **No** | **No** | **No** | **No** | **No** — in-shell pill is **widget**, not taskbar | **No** | **No** |
 | **Wear OS** | **Yes** — Wear **App** **(proposed)** | **No** | **No** | **No** | **No** | **No** | **No** | **Conditional** **(proposed)** — glance layouts if Wear host supports apply |
 | **Phone** | **Yes** — MOB **App** | **Conditional** | **No** | **No** | **No** | **Conditional** — shell-hosted MOB UI | **No** | **Conditional** **(proposed)** — MOB canvas/widget templates |
@@ -830,7 +830,7 @@ Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from
 |----------|---------|
 | Edit objects, boards, timelines, dashboards as the main focus | **Canvas** (`CVS.*`, `TOL.*.210.*`) |
 | At-a-glance status on a Space dashboard or top bar | **Widget** surface / **Bento** (`CVS.DSH` / `TOL.*.310.*`, `SHL.TOP` / `350`) |
-| Properties, type editing, tool shortcuts in chrome | **Sidebar** (`SHL.RSB`, `SHL.SPC`) |
+| Properties, type editing, tool shortcuts in chrome | **Sidebar** (`SHL.CRL`, `SHL.SPC`) |
 | Always-visible timer/ledger outside the main window | **Taskbar app** (`PLG.TPO.150.*` pattern) |
 | Wrist glance, NFC-adjacent flows | **Wear OS** (`*.AND`) |
 | Pocket-sized full UI | **Phone** (`*.MOB` + `SHL.ENT.020.001.MOB`) |
@@ -995,7 +995,7 @@ Full text in [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md) § Marketpl
 
 The **Unified Object Type and Property Library** is the exhaustive catalogue of object types and properties Central (and the ecosystem) can name — as complete as we can make it over time. It is the **single source** developers, users, pack authors, and Community Template publishers **pull from** when defining schema or declaring dependencies.
 
-It extends the content-model tables ([`docs/content-model/types.md`](../../content-model/types.md), [`properties.md`](../../content-model/properties.md)) and the runtime enums in [`crates/db-core/src/types.rs`](../../../crates/db-core/src/types.rs) (`ObjectType`, `PropertyFormat`), but is meant to grow **beyond** what ships in any one Space.
+It extends the Types & Properties catalog tables ([`docs/types-and-properties/types.md`](../../types-and-properties/types.md), [`properties.md`](../../types-and-properties/properties.md)) and the runtime enums in [`crates/db-core/src/types.rs`](../../../crates/db-core/src/types.rs) (`ObjectType`, `PropertyFormat`), but is meant to grow **beyond** what ships in any one Space.
 
 **Follow-up:** Populating the full library is **out of scope** for CNTRL-T-039; this section defines the model and seed examples only.
 
@@ -1005,7 +1005,7 @@ The **full** library does **not** ship with the base app install. Alpha Spaces s
 
 | Delivery | Status | Consumption |
 |----------|--------|-------------|
-| **Human reference** | [`types.md`](../../content-model/types.md) / [`properties.md`](../../content-model/properties.md) today | Docs + PR review |
+| **Human reference** | [`types.md`](../../types-and-properties/types.md) / [`properties.md`](../../types-and-properties/properties.md) today | Docs + PR review |
 | **Browsable in-app catalogue** | **(proposed)** Extension Library or Types panel (`CVS.SCM`) “Library” tab | Pick types/properties when editing a Space; “did you mean” on create |
 | **Machine-readable registry** | **(proposed)** `packs/unified-library/registry.json` (or dedicated repo) versioned beside packs | SDK, `install_type_pack`, pack linter, Community Template `compatibility` resolver |
 | **Pack / template manifests** | **(proposed)** `library_id` on `contents.object_types` / `property_definitions` and `required_types[]` | Install-time alias + format checks (§9.4) |
@@ -1019,7 +1019,7 @@ Without a shared catalogue, **near-duplicate** types and properties appear when 
 | Actor | Rule |
 |-------|------|
 | **Users** | Before creating a custom type or property in the UI, **search the library** (proposed in-app browse). Prefer an existing canonical entry. |
-| **Developers** | New built-ins go through `types.md` / `properties.md` and `ObjectType` only when the core app needs them (existing content-model rules). |
+| **Developers** | New built-ins go through `types.md` / `properties.md` and `ObjectType` only when the core app needs them (existing Types & Properties catalog rules). |
 | **Pack authors** | `contents.object_types` / `property_definitions` MUST list **`library_id`** when the concept exists in the library; display `name` is optional UI text. |
 | **Community Template authors** | `compatibility.required_types[]` MUST use **`lib:type:<key>`** canonical ids, not free-text labels. |
 
@@ -1032,7 +1032,7 @@ Without a shared catalogue, **near-duplicate** types and properties appear when 
 - Types: `lib:type:<key>` where `<key>` is `snake_case` (same normalization as `type_pack::slug`: lowercase, non-alphanumerics → `_`).
 - Properties: `lib:prop:<key>` with the same rules.
 
-**Dewey relationship:** Registered definition codes stay on the content-model rows only — e.g. `ENG.VLT.310.222.COR` (**Person**), `ENG.VLT.320.222.COR` (**Due date**). A library entry **references** at most one such code when the row exists; do **not** invent new `ENG.VLT.*` codes in this guide. UI/feature Dewey (`CVS.SCM.*`, `PCK.*`) is unrelated to `lib:*` ids.
+**Dewey relationship:** Registered definition codes stay on the Types & Properties catalog rows only — e.g. `ENG.VLT.310.222.COR` (**Person**), `ENG.VLT.320.222.COR` (**Due date**). A library entry **references** at most one such code when the row exists; do **not** invent new `ENG.VLT.*` codes in this guide. UI/feature Dewey (`CVS.SCM.*`, `PCK.*`) is unrelated to `lib:*` ids.
 
 | Mechanism | Definition |
 |-----------|------------|
@@ -1041,7 +1041,7 @@ Without a shared catalogue, **near-duplicate** types and properties appear when 
 | **Near-match detection** | At **user create-type** and at **pack/template install** **(proposed)** UI: Levenshtein / token overlap against aliases; show **“Did you mean `lib:type:person`?”** |
 | **On clash** | **(proposed)** resolver picks one of: **map** (install uses canonical id), **merge** (user confirms combining), **namespace** (keep separate only when publisher sets explicit `namespace:` prefix and library has no match — last resort). |
 | **Format compatibility** | Same canonical property, different `PropertyFormat` → **block** install (today: `skipped_properties` in `TypePackInstall`); user must rename or fix the pack. |
-| **New entries** | Propose row in `types.md` / `properties.md` + **(proposed)** `registry.json` PR; Powerline / content-model review (existing AGENTS rules). |
+| **New entries** | Propose row in `types.md` / `properties.md` + **(proposed)** `registry.json` PR; Powerline / Types & Properties catalog review (existing AGENTS rules). |
 | **Versioning** | Registry `version` semver; entries may set `deprecated: true` and `replaced_by: "lib:type:…"`; packs declare `min_library_version` **(proposed)**. |
 
 ### 9.6 Seed examples (illustrative only)
@@ -1071,5 +1071,5 @@ All **`HUB`**-scoped community artifacts — templates (`HUB.TMP`), layout produ
 - [`crates/plugin-sdk/README.md`](../../../crates/plugin-sdk/README.md)  
 - [`docs/rules/agent-mandate.md`](../../rules/agent-mandate.md)  
 - [`docs/taxonomy/v4-modules.yaml`](../../taxonomy/v4-modules.yaml)  
-- Content catalog (canonical definitions today): [`docs/content-model/types.md`](../../content-model/types.md), [`properties.md`](../../content-model/properties.md)  
+- Content catalog (canonical definitions today): [`docs/types-and-properties/types.md`](../../types-and-properties/types.md), [`properties.md`](../../types-and-properties/properties.md)  
 - Pack install reuse/skips: [`crates/installed-surfaces/src/type_pack.rs`](../../../crates/installed-surfaces/src/type_pack.rs)
