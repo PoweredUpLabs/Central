@@ -1,54 +1,98 @@
-// Vault entry top bar (`CNTRL-F-284`, `#596`).
-import { CentralIcons, CentralTokens } from "../design-tokens.slint";
+import { CentralTokens } from "../design-tokens.slint";
 
+// #596 · SHL.SET · Vault Entry Top Bar (Figma 1 ∙ Vault Entry — 72px centered lockup)
 export component VaultEntryTopBar inherits Rectangle {
-    in property <string> title: "Central";
+    in property <string> title: "central";
     in property <bool> show-back: false;
     callback back();
 
-    height: CentralTokens.layout-topbar-height;
-    background: CentralTokens.color-surface;
-    accessible-role: text;
+    height: 72px;
+    background: transparent;
+    accessible-role: none;
     accessible-label: "UNCODED";
 
     HorizontalLayout {
-        padding-left: CentralTokens.spacing-lg;
-        padding-right: CentralTokens.spacing-lg;
-        spacing: CentralTokens.spacing-md;
-        alignment: start;
+        padding-left: 32px;
+        padding-right: 32px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        alignment: space-between;
 
-        if root.show-back : Rectangle {
-            width: 32px;
-            height: 32px;
-            y: (parent.height - self.height) / 2;
-            border-radius: CentralTokens.radius-full;
-            background: back-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+        // Left slot — Back icon circle (36x36)
+        HorizontalLayout {
+            horizontal-stretch: 1;
+            alignment: start;
 
-            Image {
-                x: (parent.width - self.width) / 2;
-                y: (parent.height - self.height) / 2;
-                width: 18px;
-                height: 18px;
-                source: CentralIcons.arrow-back;
-                colorize: CentralTokens.color-on-surface;
-            }
+            if root.show-back: Rectangle {
+                width: 36px;
+                height: 36px;
+                border-radius: 18px;
+                background: back-ta.has-hover ? CentralTokens.color-bg-surface-active : transparent;
 
-            back-touch := TouchArea {
-                mouse-cursor: pointer;
-                accessible-role: button;
-                accessible-label: "Back";
-                clicked => {
-                    root.back();
+                Text {
+                    text: "←";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 18px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                back-ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.back(); }
                 }
             }
         }
 
-        Text {
-            text: root.title;
-            color: CentralTokens.color-on-surface;
-            font-size: CentralTokens.font-body-md;
-            font-weight: 500;
-            vertical-alignment: center;
+        // Center brand lockup
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: center;
+
+            Rectangle {
+                width: 32px;
+                height: 32px;
+                border-radius: 8px;
+                background: CentralTokens.color-bg-surface-elevated;
+
+                Text {
+                    text: "C";
+                    color: CentralTokens.color-text-primary;
+                    font-size: 18px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Text {
+                text: root.title;
+                color: CentralTokens.color-text-primary;
+                font-size: 28px;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+        }
+
+        // Right slot — Settings icon circle placeholder (36x36)
+        HorizontalLayout {
+            horizontal-stretch: 1;
+            alignment: end;
+
+            Rectangle {
+                width: 36px;
+                height: 36px;
+                border-radius: 18px;
+                background: transparent;
+
+                Text {
+                    text: "⚙";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: 18px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
         }
     }
 }

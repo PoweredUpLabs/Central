@@ -1,51 +1,52 @@
-// Vault entry · Vault is ready (`CNTRL-F-295`, `#607`).
 import { CentralTokens } from "../design-tokens.slint";
 import { Button, ButtonStyle } from "../components/button.slint";
 import { VaultEntryTopBar } from "vault-entry-top-bar.slint";
 
+// #607 · SHL.SET.040.001.DSK — 1.7 · Vault Created (Figma 207:21525)
 export component VaultIsReadyScreen inherits Rectangle {
     in property <string> vault-name: "My Vault";
     callback open-vault();
 
     background: CentralTokens.color-bg-canvas;
-    accessible-role: text;
+    accessible-role: none;
     accessible-label: "UNCODED";
 
     VerticalLayout {
+        width: 100%;
+        height: 100%;
+        spacing: 0px;
+
         VaultEntryTopBar {
-            show-back: false;
+            show-back: true;
         }
 
-        Rectangle {
+        VerticalLayout {
             vertical-stretch: 1;
+            alignment: center;
 
-            VerticalLayout {
+            HorizontalLayout {
                 alignment: center;
-                spacing: CentralTokens.spacing-lg;
-                padding: CentralTokens.spacing-xl;
 
-                Text {
-                    text: root.vault-name + " is ready";
-                    color: CentralTokens.color-on-surface;
-                    font-size: CentralTokens.font-hero-title;
-                    font-weight: 500;
-                    horizontal-alignment: center;
-                }
-
-                Text {
-                    text: "Everything is set up on this device.";
-                    color: CentralTokens.color-on-surface-variant;
-                    font-size: CentralTokens.font-body-md;
-                    horizontal-alignment: center;
-                }
-
-                HorizontalLayout {
+                VerticalLayout {
+                    width: 360px;
+                    spacing: 28px;
                     alignment: center;
 
-                    Button {
-                        label: "Open Central";
-                        style: ButtonStyle.filled;
-                        clicked => { root.open-vault(); }
+                    Text {
+                        text: root.vault-name + " is ready";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 28px;
+                        font-weight: 400;
+                        horizontal-alignment: center;
+                    }
+
+                    HorizontalLayout {
+                        alignment: center;
+                        Button {
+                            label: "Open vault";
+                            style: ButtonStyle.filled;
+                            clicked => { root.open-vault(); }
+                        }
                     }
                 }
             }
