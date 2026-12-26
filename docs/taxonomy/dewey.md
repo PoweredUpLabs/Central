@@ -1069,6 +1069,7 @@ Exported from Central — Team Library **Buttons** (`159:10`, Buttons · 2.4.0 �
 
 | Code | Figma component | Note |
 |---|---|---|
+| `SHL.ENT.011.001.DSK` | `avatar` | Team Library avatar; Slint `avatar.slint` (vault entry screens) |
 | `SHL.ENT.011.005.DSK` | `button` | Unified master Button: Filled, Outline, Muted, Text, Text neutral × Default, Hovered, Toggled, Disabled; button text and icons use `text/white` `#FFFFFF`; full pill radius 999 |
 | `SHL.ENT.011.029.DSK` | `split-button` | 16 variants (also §8.5) |
 | `SHL.ENT.011.030.DSK` | `button-group` | 9 variants (also §8.5) |
@@ -1113,6 +1114,7 @@ Exported from Central — Team Library **Buttons** (`159:10`, Buttons · 2.4.0 �
 
 | Code | Figma component | Note |
 |---|---|---|
+| `SHL.ENT.011.141.DSK` | `checkbox-label` | Checkbox with label row; Slint `checkbox-label.slint` (vault entry) |
 | `SHL.ENT.011.142.DSK` | `icon-button` | Global settings in Start menu and toolbar icon actions (Search, Filter, Sort, Layout, etc.); 40×40, full radius 999, transparent at rest, `accent/bg-muted` hover; distinct from `011.209` vault entry settings |
 
 #### Top bar buttons (`button/top-bar`, `011.200–.209`)
