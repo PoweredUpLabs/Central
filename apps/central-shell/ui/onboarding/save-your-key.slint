@@ -1,0 +1,85 @@
+// Vault entry · Save your key, with switch (`CNTRL-F-293`, `#605`).
+import { CentralTokens } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { Switch } from "../components/switch.slint";
+import { VaultEntryTopBar } from "vault-entry-top-bar.slint";
+
+export component SaveYourKeyScreen inherits Rectangle {
+    in-out property <bool> save-key: true;
+    callback toggled(bool);
+    callback back();
+    callback next();
+
+    background: CentralTokens.color-bg-canvas;
+    accessible-role: text;
+    accessible-label: "UNCODED";
+
+    VerticalLayout {
+        VaultEntryTopBar {
+            show-back: true;
+            back => { root.back(); }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                alignment: center;
+                spacing: CentralTokens.spacing-lg;
+                padding: CentralTokens.spacing-xl;
+
+                Text {
+                    text: "Save your key on this device";
+                    color: CentralTokens.color-on-surface;
+                    font-size: CentralTokens.font-hero-title;
+                    font-weight: 500;
+                    horizontal-alignment: center;
+                }
+
+                Rectangle {
+                    width: 440px;
+                    height: 64px;
+                    border-radius: CentralTokens.radius-md;
+                    background: CentralTokens.color-surface;
+
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-lg;
+                        padding-right: CentralTokens.spacing-lg;
+                        spacing: CentralTokens.spacing-md;
+
+                        Text {
+                            horizontal-stretch: 1;
+                            text: "Keep me signed in on this device";
+                            color: CentralTokens.color-on-surface;
+                            font-size: CentralTokens.font-body-md;
+                            vertical-alignment: center;
+                        }
+
+                        Switch {
+                            y: (parent.height - self.height) / 2;
+                            checked <=> root.save-key;
+                            toggled(val) => { root.toggled(val); }
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: CentralTokens.spacing-md;
+
+                    Button {
+                        label: "Back";
+                        style: ButtonStyle.outline;
+                        clicked => { root.back(); }
+                    }
+
+                    Button {
+                        label: "Continue";
+                        style: ButtonStyle.filled;
+                        clicked => { root.next(); }
+                    }
+                }
+            }
+        }
+    }
+}

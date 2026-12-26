@@ -1,0 +1,63 @@
+// Vault entry · Open vault (`CNTRL-F-299`, `#611`).
+import { CentralTokens } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { VaultEntryTopBar } from "vault-entry-top-bar.slint";
+
+export component OpenVaultScreen inherits Rectangle {
+    in property <string> vault-name: "My Vault";
+    in property <string> error;
+    callback open-existing();
+    callback create-new();
+
+    background: CentralTokens.color-bg-canvas;
+    accessible-role: text;
+    accessible-label: "UNCODED";
+
+    VerticalLayout {
+        VaultEntryTopBar {
+            show-back: false;
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                alignment: center;
+                spacing: CentralTokens.spacing-lg;
+                padding: CentralTokens.spacing-xl;
+
+                Text {
+                    text: "Open " + root.vault-name;
+                    color: CentralTokens.color-on-surface;
+                    font-size: CentralTokens.font-hero-title;
+                    font-weight: 500;
+                    horizontal-alignment: center;
+                }
+
+                if root.error != "" : Text {
+                    text: root.error;
+                    color: CentralTokens.color-status-danger-revoke;
+                    font-size: CentralTokens.font-caption;
+                    horizontal-alignment: center;
+                }
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: CentralTokens.spacing-md;
+
+                    Button {
+                        label: "Create new vault";
+                        style: ButtonStyle.outline;
+                        clicked => { root.create-new(); }
+                    }
+
+                    Button {
+                        label: "Open vault";
+                        style: ButtonStyle.filled;
+                        clicked => { root.open-existing(); }
+                    }
+                }
+            }
+        }
+    }
+}

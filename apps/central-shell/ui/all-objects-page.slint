@@ -1,0 +1,61 @@
+// Home and All objects · All Objects (`CNTRL-F-395`, `#716`).
+import { CentralTokens } from "design-tokens.slint";
+import { SearchBar, SearchBarStyle } from "components/search-bar.slint";
+import { ListItem } from "components/list-item.slint";
+
+export component AllObjectsPage inherits Rectangle {
+    in-out property <string> query;
+    in property <[string]> objects;
+    callback item-clicked(string);
+    callback search-edited(string);
+
+    background: CentralTokens.color-bg-canvas;
+    accessible-role: text;
+    accessible-label: "UNCODED";
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xl;
+        spacing: CentralTokens.spacing-lg;
+        alignment: start;
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-md;
+            alignment: start;
+
+            Text {
+                horizontal-stretch: 1;
+                text: "All Objects";
+                color: CentralTokens.color-on-surface;
+                font-size: CentralTokens.font-h1;
+                font-weight: 500;
+                vertical-alignment: center;
+            }
+
+            SearchBar {
+                text <=> root.query;
+                placeholder: "Filter objects…";
+                style: SearchBarStyle.plain;
+                edited(val) => { root.search-edited(val); }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            border-radius: CentralTokens.radius-lg;
+            background: CentralTokens.color-surface;
+
+            VerticalLayout {
+                padding: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-2xs;
+                alignment: start;
+
+                for obj in root.objects : ListItem {
+                    width: parent.width - CentralTokens.spacing-sm * 2;
+                    label: obj;
+                    code: "UNCODED";
+                    clicked => { root.item-clicked(obj); }
+                }
+            }
+        }
+    }
+}

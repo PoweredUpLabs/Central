@@ -1,0 +1,68 @@
+// Shell · App rail (`CNTRL-F-314`, `#634`).
+import { CentralTokens } from "design-tokens.slint";
+import { SectionHeader } from "components/section-header.slint";
+import { ListItem } from "components/list-item.slint";
+
+export component AppRail inherits Rectangle {
+    in property <string> space-name: "My Space";
+    in property <[string]> favorites;
+    in property <[string]> types;
+    in property <[string]> recent;
+    callback item-clicked(string);
+    callback add-clicked(string);
+    callback all-objects-clicked();
+
+    width: 264px;
+    background: CentralTokens.color-surface;
+    accessible-role: text;
+    accessible-label: "UNCODED";
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        alignment: start;
+
+        Text {
+            text: root.space-name;
+            color: CentralTokens.color-on-surface;
+            font-size: CentralTokens.font-h2;
+            font-weight: 500;
+        }
+
+        SectionHeader {
+            label: "FAVOURITES";
+            add-clicked => { root.add-clicked("favorites"); }
+        }
+        for fav in root.favorites : ListItem {
+            label: fav;
+            code: "UNCODED";
+            clicked => { root.item-clicked(fav); }
+        }
+
+        SectionHeader {
+            label: "TYPES";
+            add-clicked => { root.add-clicked("types"); }
+        }
+        for t in root.types : ListItem {
+            label: t;
+            code: "UNCODED";
+            clicked => { root.item-clicked(t); }
+        }
+
+        SectionHeader {
+            label: "RECENT";
+            show-add: false;
+        }
+        for r in root.recent : ListItem {
+            label: r;
+            code: "UNCODED";
+            clicked => { root.item-clicked(r); }
+        }
+
+        ListItem {
+            label: "All Objects";
+            code: "UNCODED";
+            clicked => { root.all-objects-clicked(); }
+        }
+    }
+}

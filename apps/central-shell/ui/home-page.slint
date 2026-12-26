@@ -1,0 +1,89 @@
+// Home and All objects · Home (`CNTRL-F-394`, `#715`).
+import { CentralTokens } from "design-tokens.slint";
+import { SearchBar, SearchBarStyle } from "components/search-bar.slint";
+
+export component HomePage inherits Rectangle {
+    in property <string> greeting: "Good afternoon";
+    in-out property <string> quick-capture;
+    in property <[string]> pinned;
+    in property <[string]> recent;
+    callback capture-submitted(string);
+    callback item-clicked(string);
+
+    background: CentralTokens.color-bg-canvas;
+    accessible-role: text;
+    accessible-label: "UNCODED";
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xl;
+        spacing: CentralTokens.spacing-lg;
+        alignment: start;
+
+        Text {
+            text: root.greeting;
+            color: CentralTokens.color-on-surface;
+            font-size: CentralTokens.font-hero-title;
+            font-weight: 500;
+        }
+
+        SearchBar {
+            width: 560px;
+            text <=> root.quick-capture;
+            placeholder: "Quick capture: type a thought, press Enter";
+            style: SearchBarStyle.query;
+            accepted(val) => { root.capture-submitted(val); }
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-lg;
+
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 180px;
+                border-radius: CentralTokens.radius-lg;
+                background: CentralTokens.color-bg-surface-elevated;
+
+                VerticalLayout {
+                    padding: CentralTokens.spacing-lg;
+                    spacing: CentralTokens.spacing-sm;
+
+                    Text {
+                        text: "Pinned";
+                        color: CentralTokens.color-on-surface;
+                        font-size: CentralTokens.font-h3;
+                        font-weight: 500;
+                    }
+                    for item in root.pinned : Text {
+                        text: item;
+                        color: CentralTokens.color-on-surface-variant;
+                        font-size: CentralTokens.font-body-sm;
+                    }
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                height: 180px;
+                border-radius: CentralTokens.radius-lg;
+                background: CentralTokens.color-bg-surface-elevated;
+
+                VerticalLayout {
+                    padding: CentralTokens.spacing-lg;
+                    spacing: CentralTokens.spacing-sm;
+
+                    Text {
+                        text: "Recent across Spaces";
+                        color: CentralTokens.color-on-surface;
+                        font-size: CentralTokens.font-h3;
+                        font-weight: 500;
+                    }
+                    for item in root.recent : Text {
+                        text: item;
+                        color: CentralTokens.color-on-surface-variant;
+                        font-size: CentralTokens.font-body-sm;
+                    }
+                }
+            }
+        }
+    }
+}

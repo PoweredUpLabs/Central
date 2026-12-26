@@ -1,0 +1,105 @@
+// Vault entry · Your key (`CNTRL-F-292`, `#604`).
+import { CentralTokens } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { CheckboxLabel } from "../components/checkbox-label.slint";
+import { VaultEntryTopBar } from "vault-entry-top-bar.slint";
+
+export component YourKeyScreen inherits Rectangle {
+    in property <string> recovery-phrase;
+    in property <bool> revealed: false;
+    in-out property <bool> acknowledged: false;
+    callback toggle-reveal();
+    callback copy-key();
+    callback back();
+    callback next();
+
+    background: CentralTokens.color-bg-canvas;
+    accessible-role: text;
+    accessible-label: "UNCODED";
+
+    VerticalLayout {
+        VaultEntryTopBar {
+            show-back: true;
+            back => { root.back(); }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                alignment: center;
+                spacing: CentralTokens.spacing-lg;
+                padding: CentralTokens.spacing-xl;
+
+                Text {
+                    text: "Your vault key";
+                    color: CentralTokens.color-on-surface;
+                    font-size: CentralTokens.font-hero-title;
+                    font-weight: 500;
+                    horizontal-alignment: center;
+                }
+
+                Rectangle {
+                    width: 480px;
+                    height: 96px;
+                    border-radius: CentralTokens.radius-md;
+                    background: CentralTokens.color-surface;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-outline-subtle;
+
+                    Text {
+                        x: CentralTokens.spacing-lg;
+                        width: parent.width - CentralTokens.spacing-lg * 2;
+                        height: parent.height;
+                        text: root.revealed ? root.recovery-phrase : "••• ••• ••• ••• ••• ••• ••• ••• ••• ••• ••• •••";
+                        color: CentralTokens.color-on-surface;
+                        font-size: CentralTokens.font-mono;
+                        vertical-alignment: center;
+                        horizontal-alignment: center;
+                        wrap: word-wrap;
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: CentralTokens.spacing-md;
+
+                    Button {
+                        label: root.revealed ? "Hide key" : "Reveal key";
+                        style: ButtonStyle.outline;
+                        clicked => { root.toggle-reveal(); }
+                    }
+
+                    Button {
+                        label: "Copy key";
+                        style: ButtonStyle.muted;
+                        clicked => { root.copy-key(); }
+                    }
+                }
+
+                CheckboxLabel {
+                    label: "I saved my vault key somewhere safe";
+                    checked <=> root.acknowledged;
+                }
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: CentralTokens.spacing-md;
+
+                    Button {
+                        label: "Back";
+                        style: ButtonStyle.outline;
+                        clicked => { root.back(); }
+                    }
+
+                    Button {
+                        label: "Continue";
+                        style: ButtonStyle.filled;
+                        enabled: root.acknowledged;
+                        clicked => { root.next(); }
+                    }
+                }
+            }
+        }
+    }
+}

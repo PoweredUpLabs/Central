@@ -1,0 +1,66 @@
+// Vault entry · Name your vault (`CNTRL-F-290`, `#602`).
+import { CentralTokens } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { TextField } from "../components/text-field.slint";
+import { VaultEntryTopBar } from "vault-entry-top-bar.slint";
+
+export component NameYourVaultScreen inherits Rectangle {
+    in-out property <string> vault-name;
+    in property <string> error;
+    callback back();
+    callback next(string);
+
+    background: CentralTokens.color-bg-canvas;
+    accessible-role: text;
+    accessible-label: "UNCODED";
+
+    VerticalLayout {
+        VaultEntryTopBar {
+            show-back: true;
+            back => { root.back(); }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                alignment: center;
+                spacing: CentralTokens.spacing-lg;
+                padding: CentralTokens.spacing-xl;
+
+                Text {
+                    text: "Name your vault";
+                    color: CentralTokens.color-on-surface;
+                    font-size: CentralTokens.font-hero-title;
+                    font-weight: 500;
+                    horizontal-alignment: center;
+                }
+
+                TextField {
+                    text <=> root.vault-name;
+                    placeholder: "My Vault";
+                    error: root.error;
+                    accepted(val) => { root.next(val); }
+                }
+
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: CentralTokens.spacing-md;
+
+                    Button {
+                        label: "Back";
+                        style: ButtonStyle.outline;
+                        clicked => { root.back(); }
+                    }
+
+                    Button {
+                        label: "Continue";
+                        style: ButtonStyle.filled;
+                        enabled: root.vault-name != "";
+                        clicked => { root.next(root.vault-name); }
+                    }
+                }
+            }
+        }
+    }
+}

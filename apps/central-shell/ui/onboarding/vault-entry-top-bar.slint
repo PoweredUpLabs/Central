@@ -1,0 +1,54 @@
+// Vault entry top bar (`CNTRL-F-284`, `#596`).
+import { CentralIcons, CentralTokens } from "../design-tokens.slint";
+
+export component VaultEntryTopBar inherits Rectangle {
+    in property <string> title: "Central";
+    in property <bool> show-back: false;
+    callback back();
+
+    height: CentralTokens.layout-topbar-height;
+    background: CentralTokens.color-surface;
+    accessible-role: text;
+    accessible-label: "UNCODED";
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-lg;
+        padding-right: CentralTokens.spacing-lg;
+        spacing: CentralTokens.spacing-md;
+        alignment: start;
+
+        if root.show-back : Rectangle {
+            width: 32px;
+            height: 32px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-full;
+            background: back-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+            Image {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: 18px;
+                height: 18px;
+                source: CentralIcons.arrow-back;
+                colorize: CentralTokens.color-on-surface;
+            }
+
+            back-touch := TouchArea {
+                mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: "Back";
+                clicked => {
+                    root.back();
+                }
+            }
+        }
+
+        Text {
+            text: root.title;
+            color: CentralTokens.color-on-surface;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+    }
+}
