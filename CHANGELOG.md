@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-052: `AGENTS.md` cut from 285 to under 40 lines, following the AI Dev Playbook. The detail moved to
+  `docs/rules/agent-guide.md`, with new rules for small tasks, handoffs and QA gates. Branch
+  `claude/cntrl-t-052-short-agents-md`.
+
 - `tools/figma-to-slint`: turns a Figma frame into Slint through the Figma connector, using Slint's own converter (branch `claude/figma-to-slint`).
 
 - CNTRL-B-018: a new vault can be made where a deleted one was. The old vault's device keys are kept as
