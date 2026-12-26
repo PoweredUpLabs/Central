@@ -52,7 +52,7 @@ fn option_object_id(property_id: &str, option_key: &str) -> String {
     format!("{property_id}-opt-{option_key}")
 }
 
-fn member_object_id(space_id: &str, member_id: &str) -> String {
+pub(crate) fn member_object_id(space_id: &str, member_id: &str) -> String {
     format!("{space_id}-member-{member_id}")
 }
 

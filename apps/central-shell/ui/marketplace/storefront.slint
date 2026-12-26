@@ -1,4 +1,4 @@
-// MKT.STR — Extension Library overlay frame and marketplace search.
+// MKT.STR — Marketplace overlay frame and search.
 // Central's own storefront. Not an external gallery or connector store.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
@@ -49,19 +49,12 @@ export component MarketplaceOverlay inherits Rectangle {
                         width: 24px;
                         height: 24px;
                     }
-                    VerticalLayout {
-                        spacing: CentralTokens.spacing-2xs;
-                        Text {
-                            text: "Extension Library";
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-h3;
-                            font-weight: 700;
-                        }
-                        Text {
-                            text: "Central Marketplace";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: CentralTokens.font-caption;
-                        }
+                    Text {
+                        text: "Marketplace";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-h3;
+                        font-weight: 700;
+                        vertical-alignment: center;
                     }
                 }
 
@@ -105,7 +98,7 @@ export component MarketplaceOverlay inherits Rectangle {
                 if MarketplaceState.search-query == "" : Text {
                     x: 40px;
                     width: parent.width - 52px;
-                    text: "Search the Extension Library";
+                    text: "Search the Marketplace";
                     color: CentralTokens.color-text-muted;
                     font-size: CentralTokens.font-body-sm;
                     vertical-alignment: center;

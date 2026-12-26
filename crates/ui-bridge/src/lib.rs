@@ -2,15 +2,18 @@ pub mod contracts;
 pub mod editor;
 pub mod graph_layout;
 pub mod io;
+pub mod key_recovery;
 pub mod privacy;
 pub mod schema;
 pub mod search;
 pub mod settings;
 pub mod shared_with;
 pub mod sidebar;
+mod sign_out;
 pub mod templates;
 pub mod type_draft;
 pub mod type_property_draft;
+mod vault_create;
 pub mod vault_entry;
 pub mod views;
 
@@ -30,6 +33,7 @@ pub use settings::{
     advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, refresh_from_vault,
     refuses_non_local_dials, valid_local_api_port, vault_exists, DeviceRow, NetworkMode,
     SettingsError, SettingsIntent, SettingsState, LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS,
+    NEUTRAL_VAULT_NAME,
 };
 pub use shared_with::{
     append_shared_with_sidebar_row, project_shared_with_popover, refresh_active_shared_with,
@@ -39,11 +43,13 @@ pub use sidebar::{
     apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,
     BLANK_TEMPLATE_ID,
 };
+pub use sign_out::{sign_out, SignedOut};
 pub use templates::{
     apply_template_intent, chrome_digest, refresh_editor, refresh_picker, view_defaults_digest,
     Cover, Prefill, TemplateIntent, TemplatePickerRow, TemplatesSession,
 };
 pub use type_property_draft::TypePropertyDraft;
+pub use vault_create::create_vault_from_answers;
 pub use views::{BatchMode, CardSize, CoverFit, ListStyle, ViewsIntent, ViewsSession};
 
 use contracts::{

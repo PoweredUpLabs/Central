@@ -111,6 +111,41 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
     });
 }
 
+fn press(window: &CentralShell, key: impl Into<slint::SharedString>) {
+    use slint::platform::WindowEvent;
+    let text = key.into();
+    let window = window.window();
+    window.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    window.dispatch_event(WindowEvent::KeyReleased { text });
+}
+
+/// Welcome works with the keyboard alone: Tab, then Enter or Space.
+pub fn shl_set_010_002_welcome_by_keyboard() {
+    let dir = tempfile::tempdir().unwrap();
+    let data_dir = dir.path().to_path_buf();
+    run(move |window| async move {
+        use slint::platform::Key;
+        central_shell::wire_onboarding(&window, data_dir, Arc::new(Mutex::new(None)));
+        let bridge = window.global::<OnboardingUiBridge>();
+        wait(50).await;
+
+        // Nothing is chosen until Tab reaches a button.
+        press(&window, Key::Return);
+        assert_eq!(bridge.get_step(), "welcome");
+
+        press(&window, Key::Tab);
+        press(&window, Key::Tab);
+        press(&window, " ");
+        assert_eq!(bridge.get_step(), "restore");
+
+        bridge.set_step("welcome".into());
+        wait(50).await;
+        press(&window, Key::Tab);
+        press(&window, Key::Return);
+        assert_eq!(bridge.get_step(), "phrase");
+    });
+}
+
 async fn wait(ms: u64) {
     let (tx, rx) = std::sync::mpsc::channel::<()>();
     slint::Timer::single_shot(std::time::Duration::from_millis(ms), move || {

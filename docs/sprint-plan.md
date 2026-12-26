@@ -390,7 +390,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Batch:** `v26.10.24b13` (sprint 11)
 
-**Goal.** Central’s extension library: search, hubs, packs, tools, and plugins.
+**Goal.** Central’s Marketplace: search, hubs, packs, tools, and plugins.
 
 **Out of scope.** This is Central’s marketplace. Anytype’s gallery and connector store are out of scope. No extra tabs beyond the six IDs.
 

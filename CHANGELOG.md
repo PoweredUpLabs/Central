@@ -15,18 +15,76 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-067 (#768, #769): Figma Screens & Workflows page map — **`--- Screens`**, **`--- Apps`**
+  / Agent Hub, **`References`** under **`--- Powerline's World`**; deleted Production / Staging /
+  Dev pages documented across design process docs.
+
 - CNTRL-T-067 (#768, Bundle 1): Team Library **Buttons** Dewey band in `docs/taxonomy/dewey.md`
   (§8.8) — `SHL.ENT.011.005`, `button/action` `.100–.140`, `icon-button` `.142`, top-bar
   `.200–.209` (renumbered from Figma draft `.130–.139`).
 
 - CNTRL-T-067 (#768, Dewey 3.0.0): **`SHL.CXR` → `SHL.CRL`** across code, tests and
   docs (Powerline, 2026-12-26); **`docs/types-and-properties/`** rename (was
-  `docs/content-model/`). Draft PR #769 stacks Bundle 1 Buttons + audit + 3.0.0.
+  `docs/content-model/`). PR #769.
 
 - CNTRL-T-067 (#768, audit follow-up): 2026-12-26 Team Library Dewey audit in
   `docs/taxonomy/dewey-proposed.md`; Bento (`SHL.BNT`) and **Types & Properties** label
-  parity in `dewey.md`; retired `SHL.WGT.110.001` / `310.001`; `AGENTS.md` and `docs/`
-  terminology sync (`DEV.OPS` Dewey index `342:10`; `SHL.CRL` rename stays proposed).
+  parity in `dewey.md`; retired `SHL.WGT.110.001` / `310.001`; terminology sync in
+  `docs/` (`DEV.OPS` Dewey index `342:10`).
+
+- CNTRL-F-305 to CNTRL-F-311: the team, friends and family, and community setup screens, made from their Figma frames:
+  "Team size", "Roles", "Permissions", "Name your group", "Invite members", "Community type" and "Invite settings".
+  Tab now scrolls to a button below the edge of a small window. The app does not open them yet
+  (#617 to #623, branch `claude/cntrl-f-305-group-screens`).
+
+- CNTRL-F-287, CNTRL-F-288, CNTRL-F-289: the "Choose a template", "Basic setup" and "You're set up" screens, made from their
+  Figma frames. The shared text field, switch and button match the Team Library. The app does not open them yet
+  (#599, #600, #601, branch `claude/cntrl-f-287-just-me-screens`).
+
+- CNTRL-F-286: the "Create a new space" screen, made from Figma frames 207:18849 and 207:19020, and `EntryPage`, the page
+  frame every vault entry step can use. The app does not open it yet (#598, branch `claude/cntrl-f-286-create-space`).
+
+- CNTRL-F-285: the vault Welcome page is rebuilt from its Figma frame (207:18815), with the shared top bar and pill buttons in `ui/components/entry-chrome.slint`. The Roboto font is bundled (#597, branch `claude/cntrl-f-285-welcome`).
+
+- Marketplace wording: the app now says "Marketplace" instead of "Extension Library", and the naming rule is in `docs/developers/sdk/extension-types.md` (branch `claude/marketplace-wording`).
+
+- CNTRL-T-052: `AGENTS.md` cut from 285 to under 40 lines, following the AI Dev Playbook. The detail moved to
+  `docs/rules/agent-guide.md`, with new rules for small tasks, handoffs and QA gates. Branch
+  `claude/cntrl-t-052-short-agents-md`.
+
+- `tools/figma-to-slint`: turns a Figma frame into Slint through the Figma connector, using Slint's own converter (branch `claude/figma-to-slint`).
+
+- CNTRL-B-018: a new vault can be made where a deleted one was. The old vault's device keys are kept as
+  `device.secrets.old-1` in the state folder, never deleted (branch `claude/cntrl-f-270-create-from-answers`).
+
+- CNTRL-B-019: vault folders whose names differ only after the last dot, such as `Home 1.a` and
+  `Home 1.b`, no longer share one state folder. A vault that is already there gets its own copy
+  (branch `claude/cntrl-f-270-create-from-answers`).
+
+- CNTRL-F-282 (#594): `sign_out` in `ui-bridge` saves, closes the vault and asks for the key again, also
+  after a restart. The saved key stays on the device, unless "Forget key on this device" is ticked: then
+  it is removed (#595). No UI yet.
+
+- CNTRL-F-274 (#586): a vault's name shows only after its key is accepted; before that it is "My Vault".
+
+- CNTRL-F-270 (#582): `create_vault_from_answers` in `ui-bridge` makes the vault once from the vault entry
+  answers, for all four setups, no UI yet. A failure leaves nothing behind and can be retried. Creation in
+  `db-core` (`vault_creation`) is now all or nothing for the existing first-run screen too. Team role
+  and permissions, invites and community settings are saved too (#588, #589, #590); no invite is sent.
+
+- CNTRL-F-278: community type (Public, Private, Invite only), invite link, approval and members can invite, enforced in `db-core` (`team_access`), no UI yet (#590) (branch `claude/cntrl-f-276-team-access`).
+
+- CNTRL-F-277: email addresses from setup are checked and saved as pending invites in `db-core` (`team_access`). Nothing is sent: Central has no mail sending yet (#589) (branch `claude/cntrl-f-276-team-access`).
+
+- CNTRL-F-276: five Space roles (Admin, Editor, Member, Viewer, Guest), a default role and three team permissions, enforced in `db-core` (`team_access`), no UI yet. A member's role and access can no longer be changed by editing the member object (#588) (branch `claude/cntrl-f-276-team-access`).
+
+- CNTRL-F-312: each vault's key is saved under its own name, so a second vault no longer replaces the
+  first one's saved key. A key saved under the old name still opens its vault (#624).
+  Choosing not to save the key no longer removes a key from the old `.secrets` file.
+
+- CNTRL-F-283: remove a vault's saved key from this device, in `db-core` (`forget_saved_key`), no UI yet (#595).
+
+- CNTRL-F-167: vault setup backend in `ui-bridge` and `db-core`: vault name and folder, display name and picture, and a choice to save the key on this device, no UI yet (#478, PR #747).
 
 - CNTRL-T-066: Figma → Slint three-stage GUI pipeline for coding agents
   (`docs/design/figma-to-slint-pipeline.md`), linked from `AGENTS.md`, `CLAUDE.md`,
