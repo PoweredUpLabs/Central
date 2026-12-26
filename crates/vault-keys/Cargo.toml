@@ -23,7 +23,8 @@ zeroize.workspace = true
 secret-service.workspace = true
 tokio.workspace = true
 
-[target.'cfg(windows)'.dependencies]
+# Windows Credential Manager and macOS Keychain.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
 keyring.workspace = true
 
 [dev-dependencies]
