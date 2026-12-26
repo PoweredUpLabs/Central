@@ -16,6 +16,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 ## [Unreleased]
 
 - CNTRL-F-285: the vault Welcome page is rebuilt from its Figma frame (207:18815), with the shared top bar and pill buttons in `ui/components/entry-chrome.slint` (#597, branch `claude/cntrl-f-285-welcome`).
+- Marketplace wording: the app now says "Marketplace" instead of "Extension Library", and the naming rule is in `docs/developers/sdk/extension-types.md` (branch `claude/marketplace-wording`).
 
 - CNTRL-F-272: starter templates (Blank, Projects, Wiki, Journal) that fill a new Space, in `db-core` (`starter_templates`), no UI yet (#584).
 

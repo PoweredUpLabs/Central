@@ -1,5 +1,5 @@
 //! Shared harness for shell integration tests.
-//! Sprint 4 space-rail tests, Sprint 13 tool tests, and the Extension Library tests each use a subset.
+//! Sprint 4 space-rail tests, Sprint 13 tool tests, and the Marketplace tests each use a subset.
 #![allow(dead_code)]
 
 use std::cell::Cell;

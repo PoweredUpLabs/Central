@@ -1,7 +1,7 @@
 # Central extension types, ownership tiers, and surfaces
 
 > **Work item:** `CNTRL-T-039` (#366)  
-> **Audience:** Anyone extending Central — the Slint shell (`apps/central-shell`), a vault partition (**Space**), or the Extension Library.
+> **Audience:** Anyone extending Central — the Slint shell (`apps/central-shell`), a vault partition (**Space**), or the Marketplace.
 
 Central is one **shell**, one **vault**, and many **Spaces**. Everything inside the vault is an **object** with a **type** and **properties**; **views** project objects on Zone 4; **packs**, **plugins**, **connectors**, and other **Marketplace extensions** install into a Space through the **Marketplace** (`MKT.*`) or the compile-time catalog (`crates/installed-surfaces`). **Extensions** (umbrella): plugins (connectors included), tools, apps, community hubs, templates, packs, layouts, and dashboards on **`MKT.*`**. **Skills are not extensions on the Marketplace** — **`AGT.SKL`** lives in **Agent CC** (`APP.AGT`) only (§1.3, §8.2).
 
@@ -15,13 +15,24 @@ Stack model: [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md). Plugin seams and `
 
 ---
 
+## Naming rule: people never see "extension"
+
+**Decided by Powerline, 2026-12-26.** "Extension" is our internal collective name for apps, plugins, connectors, packs, tools and hubs.
+
+- In the app, the feature is called **Marketplace**. Never "Extension Library", "Extension Marketplace" or "Extensions".
+- Each item goes by its own kind: app, plugin, connector, pack, tool or hub.
+- This covers everything a person can read: titles, buttons, placeholders, messages, errors, tooltips and Figma frames.
+- Internal names stay as they are: the `extensions/` folder, crate names, code names and Dewey codes. A file extension, such as `.pdf`, is a different word and is fine.
+
+---
+
 ## 0. Central vocabulary (read once)
 
 | Term | In this repo |
 |------|----------------|
 | **Shell** | `apps/central-shell` — Zones 1–5 (`SHL.CHN`, `SHL.SPC`, `SHL.TOP`, Zone 4 `CVS.*`, `SHL.RSB`) |
 | **Vault** | `crates/db-core` — Automerge objects + SQLite index per Space |
-| **Extension Library** | Marketplace (`MKT.*`) — **universal discovery & install** for Marketplace **extensions** (umbrella §0); implementations live on **`APP`**, **`PLG`**, **`TOL`**, **`PCK`**, **`HUB`**, etc. (§8.1). **Skills excluded** — **`AGT.SKL`** in Agent CC only. |
+| **Marketplace** | The only name people see for this feature (`MKT.*`) — **universal discovery & install** for Marketplace **extensions** (umbrella §0); implementations live on **`APP`**, **`PLG`**, **`TOL`**, **`PCK`**, **`HUB`**, etc. (§8.1). **Skills excluded** — **`AGT.SKL`** in Agent CC only. |
 | **Extensions** (umbrella) | Everything **`MKT.*`** holds: plugins (connectors included), tools, apps, community hubs, templates, packs, layouts, dashboards. **Not Skills** (not on `MKT`). Distinct from the **Extension** catch-all *type* (§1). |
 | **Community Template** | User-uploaded **surface** layout or content bundle — not an extension **type**; see §1.8 |
 | **Plugin host** | `crates/ext-runtime` — Wasm/IPC; `plugin.toml` parsed by `central-plugin-sdk` |
@@ -98,7 +109,7 @@ Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BN
 
 **When to use it instead of the other five extension types**
 
-- Behaviour must plug into **`central-shell`** (or another host App) via seams, with Extension Library install (`MKT.PLG.210.201.DSK`) and `[permissions]`.
+- Behaviour must plug into **`central-shell`** (or another host App) via seams, with Marketplace install (`MKT.PLG.210.201.DSK`) and `[permissions]`.
 - A **Tool** **promotes** to **Plugin** when the same capability is exposed **only** through a host API (`plugin.toml`) and still cannot boot alone.
 
 **Crate ownership rules**
@@ -199,7 +210,7 @@ A **Skill** is a **packaged capability an AI agent** (the Central agent, `AGT.*`
 |------|------|--------|
 | Skill extension type | **`AGT.SKL.<MMM>`** | **`AGT`** layer (agent runtime), not **`APP`** or **`MKT`** — **Approved by Joshua (Powerline), 2026-12-12**. |
 | Install / detail surface | **`AGT.SKL.210.201.DSK`** | Pre-install summary in Agent CC **(proposed)** |
-| Marketplace browse | **(none)** | **Not** listed in Extension Library; surfaced in **Agent CC** only |
+| Marketplace browse | **(none)** | **Not** listed in the Marketplace; surfaced in **Agent CC** only |
 
 See [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
 
@@ -617,7 +628,7 @@ Today’s [`pack-freelance-ops/manifest.json`](../../../packs/pack-freelance-ops
 
 ### 1.9 Crate-per-item (marketplace installables)
 
-**Rule (normative):** Every **installable item** that appears as its own listing in the **Extension Library marketplace** MUST ship as **exactly one workspace crate** (or one `apps/<name>/` / `packs/pack-<id>/` package tree with its own `Cargo.toml` when the product is an App or Pack). The marketplace (**`MKT.*`**) **only lists, describes, and installs** artifacts built from that crate; it MUST NOT be the sole home of executable logic, sync bridges, or tool implementations. **Hubs** that host community wikis, shared workspaces, bundled packs, or hub-local apps follow the same rule: each **hub product** or **hub-hosted app** has its own crate; **Community Templates** (§1.8) are **content bundles** (CID manifests), not crates. **Extension** is the catch-all type for anything built on top of the core that is not App, Plugin, Skill, Tool, or Pack — each marketplace-listed **Extension** MUST still be one crate under `extensions/<id>/`. **Skills** are not marketplace-listed (§1.3); **connector-subtype** plugins are **`PLG.*`** on **`MKT.PLG`**, not a separate type.
+**Rule (normative):** Every **installable item** that appears as its own listing in the **Marketplace** MUST ship as **exactly one workspace crate** (or one `apps/<name>/` / `packs/pack-<id>/` package tree with its own `Cargo.toml` when the product is an App or Pack). The marketplace (**`MKT.*`**) **only lists, describes, and installs** artifacts built from that crate; it MUST NOT be the sole home of executable logic, sync bridges, or tool implementations. **Hubs** that host community wikis, shared workspaces, bundled packs, or hub-local apps follow the same rule: each **hub product** or **hub-hosted app** has its own crate; **Community Templates** (§1.8) are **content bundles** (CID manifests), not crates. **Extension** is the catch-all type for anything built on top of the core that is not App, Plugin, Skill, Tool, or Pack — each marketplace-listed **Extension** MUST still be one crate under `extensions/<id>/`. **Skills** are not marketplace-listed (§1.3); **connector-subtype** plugins are **`PLG.*`** on **`MKT.PLG`**, not a separate type.
 
 **Binary distribution (proposed):** A **Plugin** that ships **backend binaries** (daemons, talk servers, CLI helpers) alongside its library crate **MUST** declare **`binary_distribution`** in `plugin.toml` **(proposed)** — a manifest section listing **per-platform artifacts** (OS/arch, relative path or content address, optional version pin) installed or unpacked with the plugin card. Example shape only **(proposed, not implemented):** `[[binary_distribution]]` rows with `target = "linux-x86_64"`, `path = "bin/central-talk-server"`. Central Talk (**`PLG.CHT`**, §1.1.1) is the reference case — **Approved by Joshua (Powerline), 2026-12-12**.
 
@@ -925,7 +936,7 @@ flowchart TD
 | `apps/server-node` | App | Headless container/NAS entry point | First-party | `ENG.SRV` — **`APP.SRV.*` migration flagged** |
 | `extensions/conn-github-projects` (`central-github-kanban`) | **App** (bin) + **Connector** (lib) | CLI **boots alone** → App; sync library → Connector | Local / FP | `PLG.GIT` *(proposed)* |
 | `plugins/ai` | **App** target / **Plugin** today | Transitional **`AGT.RUN`** host; migrates to **`APP.AGT`** (MAJOR); **not** connector subtype | First-party | `AGT.RUN`, `AGT.*` → **`APP.AGT.*`** |
-| `plugins/finance` | Plugin | Extension Library card + seams; bank sync is connector *code inside* | First-party | `PLG.BNK` |
+| `plugins/finance` | Plugin | Marketplace card + seams; bank sync is connector *code inside* | First-party | `PLG.BNK` |
 | `plugins/hello` | Plugin | SDK seam sample | First-party | — |
 | `extensions/tool-ledger-finance` | **Tool** | Capability only; views on shell **Extension** | First-party | `APP.LDG` |
 | `extensions/tool-billbot` | **Tool** | `/invoice` embed = **Extension** surface (`PLG.INV.350`) | First-party | `PLG.INV` |
@@ -1004,7 +1015,7 @@ The **full** library does **not** ship with the base app install. Alpha Spaces s
 | Delivery | Status | Consumption |
 |----------|--------|-------------|
 | **Human reference** | [`types.md`](../../content-model/types.md) / [`properties.md`](../../content-model/properties.md) today | Docs + PR review |
-| **Browsable in-app catalogue** | **(proposed)** Extension Library or Types panel (`CVS.SCM`) “Library” tab | Pick types/properties when editing a Space; “did you mean” on create |
+| **Browsable in-app catalogue** | **(proposed)** Marketplace or Types panel (`CVS.SCM`) “Library” tab | Pick types/properties when editing a Space; “did you mean” on create |
 | **Machine-readable registry** | **(proposed)** `packs/unified-library/registry.json` (or dedicated repo) versioned beside packs | SDK, `install_type_pack`, pack linter, Community Template `compatibility` resolver |
 | **Pack / template manifests** | **(proposed)** `library_id` on `contents.object_types` / `property_definitions` and `required_types[]` | Install-time alias + format checks (§9.4) |
 
