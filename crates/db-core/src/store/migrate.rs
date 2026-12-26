@@ -645,7 +645,8 @@ pub fn run_migrations(conn: &Connection, vault_dir: Option<&Path>) -> Result<(),
     }
 
     if let Some(dir) = vault_dir {
-        if dir.exists() {
+        // A vault that is being made has nothing to back up yet.
+        if dir.exists() && !crate::vault_creation::is_unfinished_vault(dir) {
             backup_vault_before_migration(dir, current)?;
         }
     }

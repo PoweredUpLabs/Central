@@ -1,5 +1,8 @@
 //! Sprint 38 acceptance: ENG.VLT.330.*.COR — schema as objects.
 
+#[path = "support/saved_key.rs"]
+mod saved_key;
+
 use db_core::{
     LibraryPropertyDraft, ObjectLayout, ObjectQuery, ObjectType, PropertyFormat, PropertyValue,
     QueryCapability, VaultManager,
@@ -348,16 +351,7 @@ fn eng_vlt_330_201_type_syncs_between_replicas() {
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    std::fs::create_dir_all(dir_b.path()).unwrap();
-    let mut secrets_a = dir_a.path().as_os_str().to_os_string();
-    secrets_a.push(".secrets");
-    let mut secrets_b = dir_b.path().as_os_str().to_os_string();
-    secrets_b.push(".secrets");
-    std::fs::copy(secrets_a, secrets_b).unwrap();
-    drop(vault_a);
-
-    let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    let vault_b = VaultManager::init_or_load(dir_b.path()).unwrap();
+    let vault_b = saved_key::open_second_device(&vault_a, dir_b.path());
     let space = "space-personal-vault";
 
     let created = vault_a

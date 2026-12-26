@@ -20,7 +20,7 @@ that changes cross-crate contracts, Space visibility, UCAN grants, Pack
 marketplace shape or NFC auth. Recommended for any new screen.
 
 - List conflicts with `docs/ARCHITECTURE.md`, existing crates, prior design
-  records and the current Figma Production frames.
+  records and the current Figma frames on **`--- Screens`**.
 - Cite evidence: paths, tests, prior commits, Figma node links.
 - Where GitHub and Figma disagree, GitHub wins. Log the difference in
   [`findings.md`](findings.md).
@@ -32,41 +32,47 @@ marketplace shape or NFC auth. Recommended for any new screen.
 - Prefer AskQuestion for multi-option locks when available; otherwise list
   Need More Context / Open discussion / OTHER.
 
-## Gate 3 — Figma Staging
+## Gate 3 — Figma screen build (`--- Screens`)
 
-- **The screens page** is page `55:9349`, "★ Current Central UI (staging,
-  Dec 10)", of the [Figma file](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=55-9349).
-  It holds one frame or layer per GUI code, named with the code.
+- **Active builds** live under page **`--- Screens`** (`154:45763`) in the
+  [Screens & Workflows file](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=154-45763),
+  on the sub-page that matches the surface:
+  - **`1 ∙ Vault Entry`** (`154:45767`)
+  - **`2 ∙ Home Page`** (`264:41266`)
+  - **`3 ∙ Object & Block Editor`** (`1100:15042`)
+  - **`4 ∙ Views`** (`1112:15041`)
 - **Same PR rule:** the builder who adds a GUI code adds its frame or layer to
-  the screens page in the same PR that adds the code to
-  `docs/taxonomy/dewey.md`. Nobody waits for a separate design pass, and there
-  is no review gate before a main release (owner, Dec 10).
+  the right **`--- Screens`** sub-page in the same PR that adds the code to
+  `docs/taxonomy/dewey.md`. Nobody waits for a separate design pass.
+- **`--- Apps`** (`234:17620`) → **Agent Hub** (`234:17237`) for `AGT.*` app screens.
+- **`References`** (`154:27755`, under **`--- Powerline's World`** `167:17237`) is
+  **archive only** — do not add new frames there (formerly `3 · Development`).
+- **Deleted** from the file: **`2 · Staging`** (`1:2`), **`1 · Production`** (`55:9349`),
+  **`· Dev`** (`158:17242`).
 - Screens use components from the Central Team Library
   (`NBPi6LZ9HKe2En69WBqo7N`), the source of truth for components; a screen does
   not define its own.
-- For a bigger change, duplicate the screen or component onto **page 2 Dev /
-  Staging** and change it there first.
-- Use kit components from page 3 and bind every color, gap, padding and radius
-  to a `CentralTokens` variable ([`token-mapping.md`](token-mapping.md)).
+- Bind every color, gap, padding and radius to a `CentralTokens` variable
+  ([`token-mapping.md`](token-mapping.md)).
 - Label it the [`labeling.md`](labeling.md) way: Dewey ID as the layer name
   plus a `Dewey` annotation, never as visible text.
 
-## Gate 4 — Promote to Production
+## Gate 4 — Legacy archive vs kit promotion
 
-**Production (page 1) is updated once per main release**, as a line in that
-release's checklist in issue #159, not per PR. Staging and production frames
-ride side by side until then. At that release
-(`docs/versioning/versioning.md` §4):
+At a **main release** (checklist in issue #159, `docs/versioning/versioning.md` §4):
 
-1. Update the page 3 component, bump the UI kit semver and add a row to
+1. Update the **Team Library** component, bump the UI kit semver and add a row to
    `docs/versioning/ui-kit-changelog.md`.
-2. Replace the page 1 Production frame only if the layout changed.
+2. Touch **`--- Screens`** frames only if the **layout contract** changed;
+   color/type/spacing-only kit patches can propagate through library instances.
 3. Update [`screen-inventory.md`](screen-inventory.md) if a screen was added,
    renamed or re-coded.
+4. Do **not** treat **`References`** as a promotion target — it holds archived
+   Production frames from the deleted pages.
 
 ## Gate 5 — Slint handoff
 
-- Build the Slint part from the Production frame. Token names in Figma are
+- Build the Slint part from the accepted frame on **`--- Screens`**. Token names in Figma are
   the Slint property names, so `color/surface/color-bg-canvas` becomes
   `CentralTokens.color-bg-canvas`.
 - Put the frame's or layer's Dewey ID in `accessible-label` on the interactive

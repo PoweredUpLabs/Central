@@ -10,7 +10,7 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 |---|---|---|---|
 | `ENG.VLT.310.101.COR` | Audio | sound, recording, voice memo, track file | audio file. |
 | `ENG.VLT.310.102.COR` | Collection | set, folder, board, playlist | hand-picked group of objects. |
-| `ENG.VLT.310.103.COR` | Dashboard | home, overview, map, board of widgets | an object you arrange with widgets, views and links to see many things at once. |
+| `ENG.VLT.310.103.COR` | Dashboard | home, overview, map, Bento board | an object you arrange with Bentos, views and links to see many things at once. |
 | `ENG.VLT.310.104.COR` | Date | day, calendar day, daily note, daily hub | automatic object for one calendar date that shows everything linked to it. |
 | `ENG.VLT.310.105.COR` | File | attachment, upload, document file | any stored file. |
 | `ENG.VLT.310.106.COR` | Image | photo, picture, pic, screenshot, graphic | image file. |
@@ -40,7 +40,7 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 |---|---|---|---|
 | `ENG.VLT.310.301.DEV` | API key record | credential entry, token entry | record of a key's name and scope (never the secret). |
 | `ENG.VLT.310.302.DEV` | Bug | defect, error, glitch, regression | something broken. |
-| `ENG.VLT.310.303.DEV` | Component | module, widget, UI piece, element | reusable product part (Dewey-coded). |
+| `ENG.VLT.310.303.DEV` | Component | module, Bento, UI piece, element | reusable product part (Dewey-coded). |
 | `ENG.VLT.310.304.DEV` | Decision | ADR, ruling, resolution, call | recorded choice and why. |
 | `ENG.VLT.310.305.DEV` | Deliverable | output, artifact, handoff | thing promised to someone. |
 | `ENG.VLT.310.306.DEV` | Environment | staging, production, server env | deployment target. |
@@ -232,7 +232,7 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 
 ## Notes
 
-Carried over from the old `docs/content-model/types.md` (summarized; the old Dewey codes in that file are superseded by the codes above).
+Carried over from the old `docs/types-and-properties/types.md` (summarized; the old Dewey codes in that file are superseded by the codes above).
 
 - **Layout names.** `ViewLayout` is how a view lays out its rows (Grid, List, Gallery, Kanban, Calendar, Graph). `ObjectLayout` is how an object opens (Basic, Profile, Task, Bookmark, Set, Collection). The UI says "Layout" for both. Stored type JSON keeps the `layout_type` key; the checkbox layout is stored as `action`.
 - **Layouts per type.** User types pick Basic, Profile or Task (stored `basic`, `profile`, `action`). Set, Collection and Bookmark layouts are system-only and show read-only in the Layout widget. The widget also sets header position, properties view, full width and whether Description shows (a flag on the type, #198; each object keeps its text).

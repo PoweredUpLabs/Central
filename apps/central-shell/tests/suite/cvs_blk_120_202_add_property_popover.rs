@@ -17,9 +17,9 @@ pub fn cvs_blk_120_202_add_property_popover() {
                     format!("{name}|{prop_type}|{value}|{is_public}|{save_schema}");
             },
         );
-        // The plus on the sidebar's Local section (SHL.RSB.210.202) opens a name
+        // The plus on the sidebar's Local section (SHL.CRL.210.202) opens a name
         // field and a format list; Add creates it on this object only (#202).
-        let found = by_label(&window, "SHL.RSB.210.202.DSK@add");
+        let found = by_label(&window, "SHL.CRL.210.202.DSK@add");
         if found.len() != 1 {
             *slot.borrow_mut() = format!("expected 1 add-property row, found {}", found.len());
         } else {

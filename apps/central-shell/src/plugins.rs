@@ -320,11 +320,16 @@ fn bind_ai_voice_host(_host: &PluginHost, _plugin_id: &str) {}
 static RUNTIME: OnceLock<PluginRuntime> = OnceLock::new();
 
 /// The app's plugin runtime, started on first use with the first-party plugins and the
-/// config directory from `XDG_CONFIG_HOME`.
+/// config directory from `XDG_CONFIG_HOME`. Outside the app (tests), the config directory is an
+/// empty temporary one.
 pub fn runtime() -> &'static PluginRuntime {
     RUNTIME.get_or_init(|| {
-        let dirs = crate::app_dirs(&|key| std::env::var(key).ok());
-        PluginRuntime::start_with(&dirs.config, first_party(), os_secret_store())
+        let config = if vault_keys::real_profile_in_use() {
+            crate::app_dirs(&|key| std::env::var(key).ok()).config
+        } else {
+            vault_keys::isolated_profile_dir().join("config")
+        };
+        PluginRuntime::start_with(&config, first_party(), os_secret_store())
     })
 }
 
@@ -339,6 +344,15 @@ mod tests {
     }
 
     const HELLO: &str = "central-plugin-hello";
+
+    /// `CNTRL-B-009`: a test never gets the person's own plugin settings or secrets.
+    #[test]
+    fn cntrl_b_009_runtime_is_isolated_outside_the_app() {
+        assert!(os_secret_store().is_none());
+        let isolated = vault_keys::isolated_profile_dir();
+        assert!(isolated.starts_with(std::env::temp_dir()));
+        assert!(runtime().prefs_path.starts_with(&isolated));
+    }
 
     #[test]
     fn install_and_settings_survive_a_restart() {

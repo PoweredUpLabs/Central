@@ -79,12 +79,12 @@ pub enum Step {
     Finished,
 }
 
-/// Answers given so far. Switches default to off.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+/// Answers given so far. Each switch starts as its Figma frame shows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Answers {
     pub channel: Option<ChannelKind>,
     pub team_size: Option<TeamSize>,
-    /// Row picked on "Team roles". An index, because role names are undecided.
+    /// Row picked on "Team roles": 0 Admin, 1 Editor, 2 Member, 3 Viewer, 4 Guest.
     pub team_role: Option<usize>,
     pub members_can_invite_to_team: bool,
     pub members_can_create_channels: bool,
@@ -102,6 +102,32 @@ pub struct Answers {
     pub location: Option<PathBuf>,
     pub save_key: bool,
     pub login_security: Option<LoginSecurity>,
+}
+
+impl Default for Answers {
+    fn default() -> Self {
+        Self {
+            channel: None,
+            team_size: None,
+            team_role: None,
+            members_can_invite_to_team: true,
+            members_can_create_channels: true,
+            members_can_share_outside: false,
+            group_name: String::new(),
+            invites: Vec::new(),
+            community_type: None,
+            invite_link: true,
+            approve_new_members: true,
+            members_can_invite: false,
+            template: None,
+            your_name: String::new(),
+            daily_notes: true,
+            vault_name: String::new(),
+            location: None,
+            save_key: true,
+            login_security: None,
+        }
+    }
 }
 
 /// The vault entry state machine.
@@ -226,6 +252,12 @@ impl VaultEntry {
         }
     }
 
+    /// The vault was made on "Save your key". There is no way back to the setup steps.
+    pub(crate) fn vault_made(&mut self) {
+        self.step = Step::VaultReady;
+        self.history.clear();
+    }
+
     fn go(&mut self, to: Step) {
         // The progress screen is never a place to go back to.
         if self.step != Step::VerifyKey {
@@ -313,6 +345,20 @@ mod tests {
             S::Finished,
         ]);
         assert_eq!(walk(&mut entry), expected);
+    }
+
+    /// CNTRL-B-010
+    #[test]
+    fn switches_start_as_the_frames_show() {
+        let answers = VaultEntry::new().answers;
+        assert!(answers.members_can_invite_to_team);
+        assert!(answers.members_can_create_channels);
+        assert!(!answers.members_can_share_outside);
+        assert!(answers.invite_link);
+        assert!(answers.approve_new_members);
+        assert!(!answers.members_can_invite);
+        assert!(answers.daily_notes);
+        assert!(answers.save_key);
     }
 
     #[test]

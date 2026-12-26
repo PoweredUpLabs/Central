@@ -11,6 +11,7 @@ use tracing::info;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    vault_keys::use_real_profile();
     let args: Vec<String> = std::env::args().skip(1).collect();
     // CNTRL-F-001 decision 7: the release exe is a GUI app, so CLI flags would print
     // nowhere. With any flag, attach to the parent console first; a double-click

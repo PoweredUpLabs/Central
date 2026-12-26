@@ -17,7 +17,103 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - CNTRL-F-136, CNTRL-F-137: the home dashboard shows real vault size and file counts, and Command Center keeps its layout after a restart. Today and Pinned data is ready in `ui-bridge` (`dashboard_data`), not on screen yet (#447, #448).
 
+- CNTRL-T-073: multi-agent swarm and conservative-usage rules adapted from `ai-dev-playbook` in
+  `docs/rules/swarm-playbook.md`, with pointers from `AGENTS.md`, `docs/rules/agent-guide.md`, and
+  `docs/README.md` (branch `cursor/cntrl-t-073-swarm-playbook-7e78`).
+
+- CNTRL-T-067 (#768, #769): Figma Screens & Workflows page map — **`--- Screens`**, **`--- Apps`**
+  / Agent Hub, **`References`** under **`--- Powerline's World`**; deleted Production / Staging /
+  Dev pages documented across design process docs.
+
+- CNTRL-T-067 (#768, Bundle 1): Team Library **Buttons** Dewey band in `docs/taxonomy/dewey.md`
+  (§8.8) — `SHL.ENT.011.005`, `button/action` `.100–.140`, `icon-button` `.142`, top-bar
+  `.200–.209` (renumbered from Figma draft `.130–.139`).
+
+- CNTRL-T-067 (#768, Dewey 3.0.0): **`SHL.CXR` → `SHL.CRL`** across code, tests and
+  docs (Powerline, 2026-12-26); **`docs/types-and-properties/`** rename (was
+  `docs/content-model/`). PR #769.
+
+- CNTRL-T-067 (#768, audit follow-up): 2026-12-26 Team Library Dewey audit in
+  `docs/taxonomy/dewey-proposed.md`; Bento (`SHL.BNT`) and **Types & Properties** label
+  parity in `dewey.md`; retired `SHL.WGT.110.001` / `310.001`; terminology sync in
+  `docs/` (`DEV.OPS` Dewey index `342:10`).
+
+- CNTRL-F-305 to CNTRL-F-311: the team, friends and family, and community setup screens, made from their Figma frames:
+  "Team size", "Roles", "Permissions", "Name your group", "Invite members", "Community type" and "Invite settings".
+  Tab now scrolls to a button below the edge of a small window. The app does not open them yet
+  (#617 to #623, branch `claude/cntrl-f-305-group-screens`).
+
+- CNTRL-F-287, CNTRL-F-288, CNTRL-F-289: the "Choose a template", "Basic setup" and "You're set up" screens, made from their
+  Figma frames. The shared text field, switch and button match the Team Library. The app does not open them yet
+  (#599, #600, #601, branch `claude/cntrl-f-287-just-me-screens`).
+
+- CNTRL-F-286: the "Create a new space" screen, made from Figma frames 207:18849 and 207:19020, and `EntryPage`, the page
+  frame every vault entry step can use. The app does not open it yet (#598, branch `claude/cntrl-f-286-create-space`).
+
+- CNTRL-F-285: the vault Welcome page is rebuilt from its Figma frame (207:18815), with the shared top bar and pill buttons in `ui/components/entry-chrome.slint`. The Roboto font is bundled (#597, branch `claude/cntrl-f-285-welcome`).
+
+- Marketplace wording: the app now says "Marketplace" instead of "Extension Library", and the naming rule is in `docs/developers/sdk/extension-types.md` (branch `claude/marketplace-wording`).
+
+- CNTRL-T-052: `AGENTS.md` cut from 285 to under 40 lines, following the AI Dev Playbook. The detail moved to
+  `docs/rules/agent-guide.md`, with new rules for small tasks, handoffs and QA gates. Branch
+  `claude/cntrl-t-052-short-agents-md`.
+
+- `tools/figma-to-slint`: turns a Figma frame into Slint through the Figma connector, using Slint's own converter (branch `claude/figma-to-slint`).
+
+- CNTRL-B-018: a new vault can be made where a deleted one was. The old vault's device keys are kept as
+  `device.secrets.old-1` in the state folder, never deleted (branch `claude/cntrl-f-270-create-from-answers`).
+
+- CNTRL-B-019: vault folders whose names differ only after the last dot, such as `Home 1.a` and
+  `Home 1.b`, no longer share one state folder. A vault that is already there gets its own copy
+  (branch `claude/cntrl-f-270-create-from-answers`).
+
+- CNTRL-F-282 (#594): `sign_out` in `ui-bridge` saves, closes the vault and asks for the key again, also
+  after a restart. The saved key stays on the device, unless "Forget key on this device" is ticked: then
+  it is removed (#595). No UI yet.
+
+- CNTRL-F-274 (#586): a vault's name shows only after its key is accepted; before that it is "My Vault".
+
+- CNTRL-F-270 (#582): `create_vault_from_answers` in `ui-bridge` makes the vault once from the vault entry
+  answers, for all four setups, no UI yet. A failure leaves nothing behind and can be retried. Creation in
+  `db-core` (`vault_creation`) is now all or nothing for the existing first-run screen too. Team role
+  and permissions, invites and community settings are saved too (#588, #589, #590); no invite is sent.
+
+- CNTRL-F-278: community type (Public, Private, Invite only), invite link, approval and members can invite, enforced in `db-core` (`team_access`), no UI yet (#590) (branch `claude/cntrl-f-276-team-access`).
+
+- CNTRL-F-277: email addresses from setup are checked and saved as pending invites in `db-core` (`team_access`). Nothing is sent: Central has no mail sending yet (#589) (branch `claude/cntrl-f-276-team-access`).
+
+- CNTRL-F-276: five Space roles (Admin, Editor, Member, Viewer, Guest), a default role and three team permissions, enforced in `db-core` (`team_access`), no UI yet. A member's role and access can no longer be changed by editing the member object (#588) (branch `claude/cntrl-f-276-team-access`).
+
+- CNTRL-F-312: each vault's key is saved under its own name, so a second vault no longer replaces the
+  first one's saved key. A key saved under the old name still opens its vault (#624).
+  Choosing not to save the key no longer removes a key from the old `.secrets` file.
+
+- CNTRL-F-283: remove a vault's saved key from this device, in `db-core` (`forget_saved_key`), no UI yet (#595).
+
+- CNTRL-F-167: vault setup backend in `ui-bridge` and `db-core`: vault name and folder, display name and picture, and a choice to save the key on this device, no UI yet (#478, PR #747).
+
+- CNTRL-T-066: Figma → Slint three-stage GUI pipeline for coding agents
+  (`docs/design/figma-to-slint-pipeline.md`), linked from `AGENTS.md`, `CLAUDE.md`,
+  and design doc indexes.
+
+- CNTRL-F-272: starter templates (Blank, Projects, Wiki, Journal) that fill a new Space, in `db-core` (`starter_templates`), no UI yet (#584).
+
+- CNTRL-F-273: daily notes on/off setting for a vault, in `db-core` (`daily_notes`), no UI yet. Opening today's journal after a restart no longer makes a second page (#585).
+
+- CNTRL-F-275: a Space remembers its team size, or that it was not answered, in `db-core` (`space_setup`), no UI yet (#587, branch `claude/cntrl-f-271-channel-type`).
+
+- CNTRL-F-271: a Space remembers its channel type (just me, team, friends and family, community) in `db-core` (`space_setup`), no UI yet (#583, branch `claude/cntrl-f-271-channel-type`).
+
+- CNTRL-B-010: vault entry switches start as the Figma frames show them, so saving the key starts on.
+
+- CNTRL-F-268, CNTRL-F-269 (#580, #581): shared vault entry parts in `apps/central-shell/ui/components`:
+  text field with a placeholder and an error line, choice list, and switch row. No screen uses them yet.
+
 - CNTRL-F-267: vault entry step order and saved answers in `ui-bridge` (`vault_entry`), no UI yet (#579, PR #628).
+
+- CNTRL-B-009 (#718): tests can no longer reach the real saved vault key or plugin settings, and
+  opening a vault no longer deletes a key from the old `.secrets` file unless the saved key is the
+  same.
 
 - CNTRL-T-050: Dewey 2.3.0. 13 shared components (`SHL.ENT.011.077` to `011.089`) and the New object
   menu (`SHL.ARL.420.001`) get codes. PR #446.
@@ -48,7 +144,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - AGENTS.md (branch `claude/agents-md-guards`): agents never close, delete, unlink or change visibility of a GitHub Project and link new projects to the repo; a rebase that conflicts in Dewey or catalog files stops and is flagged to Powerline. Projects 3, 4 and 5 were linked to `PoweredUpLabs/Central` (they had never been linked).
 
-- CNTRL-T-042 (PR #376): merge fixes. Six `SHL.RSB.320.*` Layout widget codes documented in `dewey.md`; `dev_tst_030_101` counts `dev_` tests; vault key text input carries its `SHL.ENT.040.201.DSK` label; `AGENTS.md` asks agents to fetch and rebase on `staging` before work and before opening a PR.
+- CNTRL-T-042 (PR #376): merge fixes. Six `SHL.CRL.320.*` Layout widget codes documented in `dewey.md`; `dev_tst_030_101` counts `dev_` tests; vault key text input carries its `SHL.ENT.040.201.DSK` label; `AGENTS.md` asks agents to fetch and rebase on `staging` before work and before opening a PR.
 
 - CNTRL-F-133 (#428, PR #376): catalog Notes fixed to match the tables: up and across are System properties (no core Library, no key migration), the every-object list uses only System-table properties, *permissions / where shared* replaces "Shared with", and the older `ObjectType` names map to Project, Task, Grocery item and Note.
 
@@ -213,14 +309,14 @@ Every entry names its pull request or branch. "Open" means not merged into
   `antigrav/cntrl-f-032-user-types`): retired the old `ContentModelScreen`
   and routed Type library directly to Space settings > Object types; added the
   Default type dropdown (`CVS.SCM.240.201.DSK`), Type icon picker
-  (`SHL.RSB.310.202.DSK`), and Delete type action (`SHL.RSB.220.202.DSK`,
+  (`SHL.CRL.310.202.DSK`), and Delete type action (`SHL.CRL.220.202.DSK`,
   hidden on System types, disabled on the Space default); New type now opens the
   edit-type sidebar without featuring Status/Priority and auto-suffixes
   duplicate keys; removed hardcoded `SPACE` in `schema_ui.rs` so Space settings
   tracks the active Space.
 - **System properties and unified catalog seeding** (`CNTRL-F-031` / #193, branch
   `antigrav/cntrl-f-031-system-properties`): added all 47 Alpha property seeds
-  to `crates/db-core/src/catalog.rs` matching `docs/content-model/properties.md`,
+  to `crates/db-core/src/catalog.rs` matching `docs/types-and-properties/properties.md`,
   deleted the three legacy property seed lists (`SYSTEM_PROPERTY_SPECS`,
   `central_system_properties` / `CENTRAL_SYSTEM_PROPERTY_NAMES`,
   `seed_default_space_properties`), derived `is_system_property_key` from the
@@ -231,7 +327,7 @@ Every entry names its pull request or branch. "Open" means not merged into
   `390.208`–`210`, and added 41 catalog tests in `eng_vlt_320_catalog.rs`.
 - **System types and unified new-Space seed** (`CNTRL-F-030` / #192, branch
   `antigrav/cntrl-f-030-system-types`): added canonical `crates/db-core/src/catalog.rs`
-  for the 14 Alpha type objects matching `docs/content-model/types.md`, unified
+  for the 14 Alpha type objects matching `docs/types-and-properties/types.md`, unified
   `seed_fresh_vault` and `create_space` on `install_central_seed_library`, added
   `ensure_type_object` for on-demand pack/later types (Agent, Invoice,
   Transaction), stored `hidden` flag on meta System types (filtered from New
@@ -245,8 +341,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 - **Plugin-scoped reads and Shared with inspector** (`CNTRL-F-046` / #218, branch
   `grok/issue-218-remaining`): plugin host queries run through
   `plugin:{id}` grantee checks (`ENG.XRT.010.402`), the properties sidebar shows
-  a Shared with row and popover from the access ledger (`SHL.RSB.210.401`,
-  `SHL.RSB.410.401`, `ENG.VLT.320.289`), and the Space sidebar Shared data link
+  a Shared with row and popover from the access ledger (`SHL.CRL.210.401`,
+  `SHL.CRL.410.401`, `ENG.VLT.320.289`), and the Space sidebar Shared data link
   opens Privacy & sharing filtered to that Space (`SHL.SPC.230.105`).
 - **Windows 11 build, NSIS installer, and 0.1.0 release pipeline** (`CNTRL-F-001`
   / #133, branch `antigrav/cntrl-f-001-windows-release`). Static CRT
@@ -262,7 +358,7 @@ Every entry names its pull request or branch. "Open" means not merged into
   `ENG.OPS.100.201.BLD`, `ENG.QAH.050.101.BLD`.
 - **Templates widget in the editing type sidebar** (`CNTRL-F-041` / #205, branch
   `claude/issue-198-27eee5`): the type's templates as cards with the start of
-  each body (`SHL.RSB.330.101`), a plus that adds and opens "New ‹type›"
+  each body (`SHL.CRL.330.101`), a plus that adds and opens "New ‹type›"
   (`330.201`), and a default pick that waits for Save (`330.202`). The Default
   template property (`ENG.VLT.320.217`) is read from the type object first.
   Retires `CVS.SCM.410.202` and the Zone 4 template list.
@@ -277,11 +373,11 @@ Every entry names its pull request or branch. "Open" means not merged into
   `610.201`, `610.401`.
 - **Editing type sidebar** (`CNTRL-F-039` / #203, branch
   `claude/project-thread-wxmg97`, [#262](https://github.com/PoweredUpLabs/Central/pull/262)). Edit type in the properties
-  sidebar now shows the editing type sidebar in its place (`SHL.RSB.220.101.DSK`);
+  sidebar now shows the editing type sidebar in its place (`SHL.CRL.220.101.DSK`);
   the Types panel's Edit opens the same sidebar with its preview. Name and plural
   are a draft until Save; Cancel, × or a click outside drops them and puts back
-  any Layout or Description change (`SHL.RSB.220.201.DSK`). A System type's name
-  is read-only and its plural can change (`SHL.RSB.310.201.DSK`). The old Sprint
+  any Layout or Description change (`SHL.CRL.220.201.DSK`). A System type's name
+  is read-only and its plural can change (`SHL.CRL.310.201.DSK`). The old Sprint
   15 "Type settings" row and `CVS.SCM.410.101.DSK` are retired.
 - **Widgets rail: Edit widgets / manage sections** (`CNTRL-F-047` / #233). Edit widgets
   (`SHL.SPC.280.201.DSK`) opens manage-sections (`SHL.SPC.280.101.DSK`) to reorder, hide,
@@ -318,7 +414,7 @@ Every entry names its pull request or branch. "Open" means not merged into
   `CVS.BLK.150.101`, `ENG.VLT.320.208`, `320.246`, `ENG.VLT.230.202`.
 - **Layout widget in the editing-type sidebar** (`CNTRL-F-040` / #204, branch
   `claude/issue-204-layout-widget-n4t544`, [#247](https://github.com/PoweredUpLabs/Central/pull/247)). The sidebar's layout controls
-  move into `ui/rsb/layout-widget.slint` (`SHL.RSB.320.001`, with #198's
+  move into `ui/rsb/layout-widget.slint` (`SHL.CRL.320.001`, with #198's
   Description switch inside it) and show Bookmark, Set and Collection layouts
   read-only. The object page header now follows the type's header position,
   properties view and full width. Catalog rows `ENG.VLT.320.231` (now Alpha),
@@ -330,7 +426,7 @@ Every entry names its pull request or branch. "Open" means not merged into
   runtimes (Ollama, llama.cpp, LM Studio), and a plugin SDK runtime seam.
 - **A note's header: Description switch and Up, Across, Library** (`CNTRL-F-035` /
   #198, [#244](https://github.com/PoweredUpLabs/Central/pull/244)). The editing
-  type sidebar has a Description Show / Hide switch (`SHL.RSB.320.205.DSK`); hiding
+  type sidebar has a Description Show / Hide switch (`SHL.CRL.320.205.DSK`); hiding
   keeps each object's text. Notes get Up (`parent`), Across (`across`) and Library
   as default User properties in their header (`ENG.VLT.320.284`–`286.COR`), with
   hover tips on Up and Across (`CVS.BLK.120.301.DSK`). Vaults that used the early

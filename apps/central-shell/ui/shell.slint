@@ -530,7 +530,7 @@ export component CentralShell inherits Window {
                         }
                         }
 
-                        // SHL.RSB.010.001 — Zone 5, the right sidebar frame beside the page, as in
+                        // SHL.CRL.010.001 — Zone 5, the right sidebar frame beside the page, as in
                         // Anytype. It shows one panel, chosen by its mode: version history
                         // (CVS.BLK.160.101.DSK) takes the properties sidebar's place while open.
                         if CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open : RightSidebar {
@@ -598,7 +598,7 @@ export component CentralShell inherits Window {
                                     SchemaUiBridge.edit-options(id);
                                 }
                             }
-                            // SHL.RSB.220.101 — the editing type sidebar takes the properties
+                            // SHL.CRL.220.101 — the editing type sidebar takes the properties
                             // sidebar's place; Save or Cancel brings it back.
                             if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "edit-type" : BoundTypeEditSidebar {
                                 width: CentralTokens.layout-inspector-width;

@@ -716,7 +716,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             hover_tip: SharedString::from(p.hover_tip.as_str()),
         })
         .collect();
-    // SHL.RSB.210.101 — the sidebar's row keys and the type for Edit type.
+    // SHL.CRL.210.101 — the sidebar's row keys and the type for Edit type.
     bridge.set_active_object_property_rows(SharedString::from(
         snapshot.active_object_property_rows.as_str(),
     ));

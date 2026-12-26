@@ -1,5 +1,8 @@
 //! Sprint 53 — ENG.VLT.360.*.COR (crash survival, disk-full, backup/restore).
 
+#[path = "support/saved_key.rs"]
+mod saved_key;
+
 use db_core::{
     deterministic_crash_schedule, random_crash_schedule, restore_backup, scheduled_backup_open,
     set_abort_after_change, set_fail_disk_full, snapshot_vault_files, write_dated_vault_backup,
@@ -27,6 +30,7 @@ fn eng_vlt_360_201_kill_during_idle_keeps_committed_data() {
 
     let snap = dir.path().join("kill-snap");
     snapshot_vault_files(dir.path(), &snap).unwrap();
+    saved_key::share_saved_key(dir.path(), &snap);
     drop(vault);
 
     let vault = VaultManager::init_or_load(&snap).unwrap();
@@ -164,6 +168,7 @@ fn eng_vlt_360_204_restore_query_parity() {
     drop(vault);
 
     let dest = dir.path().join("restored");
+    saved_key::share_saved_key(&dir.path().join("src"), &dest);
     restore_backup(&backup, &dest).unwrap();
 
     // Non-empty dest must be refused.
@@ -216,6 +221,7 @@ fn eng_vlt_360_crash_schedule_deterministic_subset() {
             CrashStep::SimulatedKill => {
                 let snap = dir.path().join(format!("sched-snap-{committed}"));
                 snapshot_vault_files(vault.data_dir(), &snap).unwrap();
+                saved_key::share_saved_key(vault.data_dir(), &snap);
                 drop(vault);
                 vault = VaultManager::init_or_load(&snap).unwrap();
             }
@@ -260,6 +266,7 @@ fn eng_vlt_360_crash_schedule_random_fuzz() {
             CrashStep::SimulatedKill => {
                 let snap = dir.path().join(format!("fuzz-{i}"));
                 let _ = snapshot_vault_files(vault.data_dir(), &snap);
+                saved_key::share_saved_key(vault.data_dir(), &snap);
                 drop(vault);
                 vault = VaultManager::init_or_load(if snap.join("vault.sqlite").exists() {
                     snap

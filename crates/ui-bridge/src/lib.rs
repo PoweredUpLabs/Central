@@ -3,15 +3,18 @@ pub mod dashboard_data;
 pub mod editor;
 pub mod graph_layout;
 pub mod io;
+pub mod key_recovery;
 pub mod privacy;
 pub mod schema;
 pub mod search;
 pub mod settings;
 pub mod shared_with;
 pub mod sidebar;
+mod sign_out;
 pub mod templates;
 pub mod type_draft;
 pub mod type_property_draft;
+mod vault_create;
 pub mod vault_entry;
 pub mod views;
 
@@ -31,6 +34,7 @@ pub use settings::{
     advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, refresh_from_vault,
     refuses_non_local_dials, valid_local_api_port, vault_exists, DeviceRow, NetworkMode,
     SettingsError, SettingsIntent, SettingsState, LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS,
+    NEUTRAL_VAULT_NAME,
 };
 pub use shared_with::{
     append_shared_with_sidebar_row, project_shared_with_popover, refresh_active_shared_with,
@@ -40,11 +44,13 @@ pub use sidebar::{
     apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,
     BLANK_TEMPLATE_ID,
 };
+pub use sign_out::{sign_out, SignedOut};
 pub use templates::{
     apply_template_intent, chrome_digest, refresh_editor, refresh_picker, view_defaults_digest,
     Cover, Prefill, TemplateIntent, TemplatePickerRow, TemplatesSession,
 };
 pub use type_property_draft::TypePropertyDraft;
+pub use vault_create::create_vault_from_answers;
 pub use views::{BatchMode, CardSize, CoverFit, ListStyle, ViewsIntent, ViewsSession};
 
 use contracts::{
@@ -130,7 +136,7 @@ pub struct UiProperty {
     /// Select only: every option name, lower case, each between `|` marks
     /// ("|todo|done|"), so the popover can tell an exact match from a new name.
     pub option_names_key: String,
-    /// Where the row sits in the Properties sidebar (`SHL.RSB.210.101.DSK`):
+    /// Where the row sits in the Properties sidebar (`SHL.CRL.210.101.DSK`):
     /// `"header"` and `"panel"` follow the type's sections, `"object"` is a
     /// value the type doesn't list.
     #[serde(default)]
@@ -317,7 +323,7 @@ pub enum UiIntent {
         object_id: ObjectId,
         prop_key: String,
     },
-    /// Local row's "Add to type" (`SHL.RSB.210.202.DSK@to-type:<key>`): attach the
+    /// Local row's "Add to type" (`SHL.CRL.210.202.DSK@to-type:<key>`): attach the
     /// property to the end of the object's type Properties panel.
     MovePropertyToType {
         object_id: ObjectId,
@@ -490,7 +496,7 @@ pub enum UiIntent {
     RevokeShareGrant {
         grant_id: String,
     },
-    /// Exclude or restore one object for a grantee (`SHL.RSB.410.401.DSK`).
+    /// Exclude or restore one object for a grantee (`SHL.CRL.410.401.DSK`).
     ToggleSharedWithGrant {
         object_id: String,
         grant_id: String,
@@ -588,16 +594,16 @@ pub struct UiViewportSnapshot {
     pub active_object_card: Option<UiObjectCard>,
     pub active_object_properties: Vec<UiProperty>,
     /// Properties sidebar row keys, Type first ("type,tag,status"), for
-    /// `SHL.RSB.210.101.DSK`'s accessible value.
+    /// `SHL.CRL.210.101.DSK`'s accessible value.
     #[serde(default)]
     pub active_object_property_rows: String,
-    /// Local section keys (`SHL.RSB.210.202.DSK`), comma-separated.
+    /// Local section keys (`SHL.CRL.210.202.DSK`), comma-separated.
     #[serde(default)]
     pub active_object_local_rows: String,
     /// The active object's type object id, for the sidebar's Edit type button.
     #[serde(default)]
     pub active_object_type_id: String,
-    /// The open object's header, from its type's Layout widget (`SHL.RSB.320`):
+    /// The open object's header, from its type's Layout widget (`SHL.CRL.320`):
     /// `left`, `center` or `right`.
     #[serde(default = "default_header_position")]
     pub active_object_header_position: String,
@@ -617,7 +623,7 @@ pub struct UiViewportSnapshot {
     /// Incoming backlinks for the open object (`CVS.BLK.150.101.DSK`).
     #[serde(default)]
     pub active_object_backlinks: Vec<UiObjectCard>,
-    /// "Who can see this" popover rows (`SHL.RSB.410.401.DSK`).
+    /// "Who can see this" popover rows (`SHL.CRL.410.401.DSK`).
     #[serde(default)]
     pub active_shared_with_rows: Vec<UiSharedWithPopoverRow>,
     #[serde(default)]
@@ -742,7 +748,7 @@ fn default_properties_view() -> String {
 }
 
 impl UiViewportSnapshot {
-    /// The open object's header settings from its type (`SHL.RSB.320.202`-`204`).
+    /// The open object's header settings from its type (`SHL.CRL.320.202`-`204`).
     /// Old `collapsible` and `hidden` views read as `line`.
     fn set_active_header_layout(&mut self, vault: &VaultManager) {
         self.reset_active_header_layout();
@@ -3102,7 +3108,7 @@ fn template_block_bytes(raw: &str) -> Vec<u8> {
     machine.to_automerge_bytes()
 }
 
-/// SHL.RSB.330.101 — the start of a template's body for its card: the `body` property
+/// SHL.CRL.330.101 — the start of a template's body for its card: the `body` property
 /// when it has one, otherwise its blocks. At most three non-empty lines.
 pub fn template_card_preview(doc: &db_core::ObjectDoc) -> String {
     let text = doc
@@ -3279,7 +3285,7 @@ fn radial_clock_from_cards(
     }
 }
 
-/// Properties set by the app, read-only to the user (`docs/content-model/properties.md`,
+/// Properties set by the app, read-only to the user (`docs/types-and-properties/properties.md`,
 /// "Set by" App). They show in the sidebar only where the type lists them.
 const APP_SET_PROPERTY_KEYS: &[&str] = &[
     "created_by",
@@ -3299,7 +3305,7 @@ fn is_non_row_key(key: &str) -> bool {
     matches!(key, "name" | "title" | "type")
 }
 
-/// Properties sidebar rows (`SHL.RSB.210.101.DSK`): the type's Header section,
+/// Properties sidebar rows (`SHL.CRL.210.101.DSK`): the type's Header section,
 /// then its Properties panel, each in the type's order; Hidden never shows.
 /// Values the type doesn't list follow as `"object"` rows.
 fn build_ui_properties_for_doc(
@@ -4112,10 +4118,13 @@ mod tests {
         let rows = build_ui_properties_for_doc(&vault, &doc, &[]);
         assert_eq!(
             property_rows_key(&rows),
-            "type,tag,status,assignee,url,due_date"
+            "type,tag,status,assignee,url,due_date,shared_with"
         );
         let sections: Vec<&str> = rows.iter().map(|r| r.section.as_str()).collect();
-        assert_eq!(sections, ["header", "header", "panel", "panel", "panel"]);
+        assert_eq!(
+            sections,
+            ["header", "header", "panel", "panel", "panel", "panel"]
+        );
         assert_eq!(rows[0].value, "Home");
         let prompts: Vec<&str> = rows.iter().map(|r| r.placeholder.as_str()).collect();
         assert_eq!(
@@ -4124,10 +4133,14 @@ mod tests {
                 "Select options",
                 "Select objects",
                 "Add link",
-                "Select date"
+                "Select date",
+                ""
             ]
         );
-        assert!(rows.iter().all(|r| !r.read_only));
+        assert!(rows
+            .iter()
+            .filter(|r| r.key != "shared_with")
+            .all(|r| !r.read_only));
 
         // An app-set date shows read-only once the type lists it.
         let created = prop_id("created_date", "Created date", PropertyFormat::Date);

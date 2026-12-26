@@ -35,7 +35,7 @@ Manual review checklists: [`manual-review-seven-tasks.md`](manual-review-seven-t
 ## What we keep from Grounded Rules
 
 - Product-local e2e must not be the only place that checks **catalog / pack / SDK-like surface parity**.
-- Marketplace / Extension Library journeys assert install against an **empty vault** where practical.
+- Marketplace journeys assert install against an **empty vault** where practical.
 - Shared Spaces must not read Private vault facts unless a **ShareGrant / UCAN** path is explicit.
 - **Sharing (N4 = A):** no fixed pack/Type allowlist — ShareGrant + property visibility only.
 

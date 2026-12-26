@@ -70,18 +70,18 @@ The full stack, data model and guardrails are in
 
 | Zone | Module |
 |---|---|
-| Zone 1, channel sidebar (200 / 64 / 0 px) | `SHL.CHN` |
-| Zone 2, widgets sidebar (200 / 0 px) | `SHL.SPC` |
+| Zone 1, dock / channels (200 / 64 / 0 px) | `SHL.DOK` |
+| Zone 2, app rail & Bento rail (200 / 0 px) | `SHL.ARL` |
 | Zone 3, top bar | `SHL.TOP` |
 | Zone 4, main canvas (dashboards, editor, views, types) | `CVS.*` |
-| Right sidebar (properties, edit type) | `SHL.RSB` *(proposed, #198)* |
+| Context rail (properties, edit type) | `SHL.CRL` *(live Figma `SHL.CRL` — proposed MAJOR rename)* |
 | Central agent drawer | `AGT.DRW` |
 
-### Types and properties
+### Types & Properties
 
-The built-in catalog is [`docs/content-model/types.md`](../content-model/types.md)
-and [`properties.md`](../content-model/properties.md). Change a type or property
-there in the same PR as the code.
+The built-in catalog lives at [`docs/types-and-properties/types.md`](../types-and-properties/types.md)
+and [`properties.md`](../types-and-properties/properties.md) (UI label **Types & Properties**;
+directory path unchanged). Change a type or property there in the same PR as the code.
 
 ## 5. Dewey codes
 
@@ -112,6 +112,11 @@ git grep "CVS.BLK.140.003"
 - **Plans:** the row in [`docs/roadmap.md`](../roadmap.md).
 
 ## 6. From Figma to Slint
+
+Follow the three-stage pipeline in
+[`docs/design/figma-to-slint-pipeline.md`](../design/figma-to-slint-pipeline.md)
+(Figma → Slint plugin export, Figma MCP + Code Connect for screens, headless
+visual verification). In short:
 
 1. The component is designed in the **Central — Team Library** Figma file and
    named with its Dewey code.

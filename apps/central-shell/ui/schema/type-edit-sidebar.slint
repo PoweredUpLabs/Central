@@ -1,13 +1,13 @@
-// SHL.RSB — right-hand edit sidebars for a type and a property (Anytype style),
+// SHL.CRL — right-hand edit sidebars for a type and a property (Anytype style),
 // and the canvas preview of a type's default object layout.
 //
 // Codes (Figma Team Library, Types page `type-edit-sidebar`):
-//   SHL.RSB.220.101.DSK  editing-type sidebar
-//   SHL.RSB.220.201.DSK  Cancel and Save (values `cancel`, `save`; the × is `close`)
-//   SHL.RSB.310.201.DSK  type name and plural (description `name`, `plural`)
-//   SHL.RSB.320.*        Layout widget (`../rsb/layout-widget.slint`)
-//   SHL.RSB.330.*        Templates widget (`../rsb/templates-widget.slint`)
-//   SHL.RSB.340.101.DSK  header properties list
+//   SHL.CRL.220.101.DSK  editing-type sidebar
+//   SHL.CRL.220.201.DSK  Cancel and Save (values `cancel`, `save`; the × is `close`)
+//   SHL.CRL.310.201.DSK  type name and plural (description `name`, `plural`)
+//   SHL.CRL.320.*        Layout widget (`../rsb/layout-widget.slint`)
+//   SHL.CRL.330.*        Templates widget (`../rsb/templates-widget.slint`)
+//   SHL.CRL.340.101.DSK  header properties list
 //   CVS.SCM.210.120.DSK  layout preview canvas (proposed)
 //   CVS.SCM.230.101.DSK  property detail sidebar
 
@@ -144,7 +144,7 @@ export component TypeLayoutPreview inherits Rectangle {
     in property <string> properties_view: "line";
     in property <bool> full_width: false;
     in property <[UiPreviewProperty]> header_properties;
-    // SHL.RSB.320.205 — Description under the title when the type shows it.
+    // SHL.CRL.320.205 — Description under the title when the type shows it.
     in property <bool> show_description: true;
 
     property <TextHorizontalAlignment> align: root.header_position == "center"
@@ -274,7 +274,7 @@ export component TypeLayoutPreview inherits Rectangle {
     }
 }
 
-/// SHL.RSB.220.201 — Cancel or Save at the top of the editing-type sidebar.
+/// SHL.CRL.220.201 — Cancel or Save at the top of the editing-type sidebar.
 export component DraftButton inherits Rectangle {
     in property <string> text;
     in property <string> action;
@@ -303,7 +303,7 @@ export component DraftButton inherits Rectangle {
     touch := TouchArea {
         enabled: root.enabled;
         accessible-role: button;
-        accessible-label: "SHL.RSB.220.201.DSK";
+        accessible-label: "SHL.CRL.220.201.DSK";
         accessible-value: root.action;
         clicked => { root.clicked(); }
     }

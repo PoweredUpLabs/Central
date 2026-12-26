@@ -260,10 +260,10 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `CVS.DSH.110.202.DSK` Customize Dashboard Layout
 - `CVS.DSH.210.101.DSK` Global Master Command Center view
 - `CVS.DSH.220.101.DSK` Space Overview Dashboard view
-- `CVS.DSH.310.101.DSK` Built-in widget: QuickCaptureCard
-- `CVS.DSH.310.102.DSK` Built-in widget: TodayScheduleCard
-- `CVS.DSH.310.103.DSK` Built-in widget: PinnedObjectsCard
-- `CVS.DSH.310.104.DSK` Built-in widget: StorageHealthCard
+- `CVS.DSH.310.101.DSK` Built-in Bento: QuickCaptureCard
+- `CVS.DSH.310.102.DSK` Built-in Bento: TodayScheduleCard
+- `CVS.DSH.310.103.DSK` Built-in Bento: PinnedObjectsCard
+- `CVS.DSH.310.104.DSK` Built-in Bento: StorageHealthCard
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -390,7 +390,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Batch:** `v26.10.24b13` (sprint 11)
 
-**Goal.** Central’s extension library: search, hubs, packs, tools, and plugins.
+**Goal.** Central’s Marketplace: search, hubs, packs, tools, and plugins.
 
 **Out of scope.** This is Central’s marketplace. Anytype’s gallery and connector store are out of scope. No extra tabs beyond the six IDs.
 
@@ -502,15 +502,15 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 **In scope.**
 
 - `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
-- `SHL.RSB.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel), with an Edit type button (replaces the retired `CVS.BLK.130.101.DSK`; #201)
-- `SHL.RSB.220.101.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired)
-- `SHL.RSB.340.001.DSK` Properties widget in the editing type sidebar (#206)
-- `SHL.RSB.340.101.DSK`–`SHL.RSB.340.104.DSK` Header, panel, hidden, and found-in-objects sections
-- `SHL.RSB.340.201.DSK` Add, found-add, and remove property writes
-- `SHL.RSB.340.301.DSK` Drag between sections
-- `SHL.RSB.330.101.DSK` Templates widget cards in the editing type sidebar (#205)
-- `SHL.RSB.330.201.DSK` Templates widget plus adds a template (#205)
-- `SHL.RSB.330.202.DSK` Set the type's default template from the Templates widget, on Save (replaces `CVS.SCM.410.202`, retired; #205)
+- `SHL.CRL.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel), with an Edit type button (replaces the retired `CVS.BLK.130.101.DSK`; #201)
+- `SHL.CRL.220.101.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired)
+- `SHL.CRL.340.001.DSK` Properties widget in the editing type sidebar (#206)
+- `SHL.CRL.340.101.DSK`–`SHL.CRL.340.104.DSK` Header, panel, hidden, and found-in-objects sections
+- `SHL.CRL.340.201.DSK` Add, found-add, and remove property writes
+- `SHL.CRL.340.301.DSK` Drag between sections
+- `SHL.CRL.330.101.DSK` Templates widget cards in the editing type sidebar (#205)
+- `SHL.CRL.330.201.DSK` Templates widget plus adds a template (#205)
+- `SHL.CRL.330.202.DSK` Set the type's default template from the Templates widget, on Save (replaces `CVS.SCM.410.202`, retired; #205)
 - `CVS.BLK.410.001.DSK` Top-right object menu; omit an action the object is not allowed to perform
 - `CVS.BLK.410.202.DSK` Menu: open this object with a different layout
 - `CVS.BLK.410.203.DSK` Menu: duplicate the object, copying property values and the body; file bytes and saved views remain on the source

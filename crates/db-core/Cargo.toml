@@ -25,6 +25,13 @@ bip39.workspace = true
 toml.workspace = true
 pulldown-cmark.workspace = true
 
+# Free space on the drive a vault is moved to (CNTRL-F-167).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", features = ["fs"] }
+
 [[bin]]
 name = "release-stamp"
 path = "src/bin/release-stamp.rs"

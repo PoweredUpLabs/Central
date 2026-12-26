@@ -1,0 +1,223 @@
+// Shared vault entry parts, built from the Figma Team Library: the top bar and the pill button.
+// Sizes and colours come from the Slint that `tools/figma-to-slint` makes from the frames.
+import { CentralTokens } from "../design-tokens.slint";
+
+// `button`: Filled, or Outline when `outlined`. Works with the mouse, Tab, Enter and Space.
+export component EntryButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> outlined;
+    in property <string> code;
+    in property <string> value;
+    in property <bool> enabled: true;
+    callback clicked();
+    // The focus ring shows only for people using the keyboard, not when a page opens.
+    property <bool> ring-shown;
+    // Someone reached the button with Tab, so the page can scroll to it.
+    callback tabbed-to();
+
+    height: root.outlined ? 38px : 36px;
+    width: max(36px, text.preferred-width + 2 * (CentralTokens.spacing-sm + CentralTokens.spacing-xs) + (root.outlined ? 2px : 0px));
+    border-radius: CentralTokens.radius-full;
+    background: !root.enabled ? CentralTokens.color-bg-disabled
+        : root.outlined
+        ? (touch.has-hover ? CentralTokens.color-accent-bg-muted : transparent)
+        : (touch.has-hover ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-default);
+    border-width: root.enabled && root.outlined && !touch.has-hover ? 1px : 0px;
+    border-color: CentralTokens.color-accent-border-outline;
+    forward-focus: focus;
+
+    accessible-role: button;
+    accessible-label: root.code;
+    accessible-value: root.value;
+    accessible-description: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+
+    text := Text {
+        width: 100%;
+        height: 100%;
+        text: root.label;
+        color: !root.enabled ? CentralTokens.color-text-disabled
+            : root.outlined ? CentralTokens.color-accent-text-accent : CentralTokens.color-accent-text-on-filled;
+        font-family: "Roboto";
+        font-size: CentralTokens.font-body-md;
+        font-weight: 500;
+        letter-spacing: 0.1px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+    // Keyboard focus ring, outside the pill so nothing moves.
+    if root.ring-shown : Rectangle {
+        x: -3px;
+        y: -3px;
+        width: root.width + 6px;
+        height: root.height + 6px;
+        border-radius: CentralTokens.radius-full;
+        border-width: 2px;
+        border-color: CentralTokens.color-border-focus;
+    }
+    focus := FocusScope {
+        enabled: root.enabled;
+        focus-on-click: false;
+        focus-gained(reason) => {
+            root.ring-shown = reason == FocusReason.tab-navigation;
+            if root.ring-shown { root.tabbed-to(); }
+        }
+        focus-lost(reason) => { root.ring-shown = false; }
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Top bar: Back on the left when `show-back`, the brand in the middle, the Settings gear on the right. The gear is only a picture
+// until Settings can open without a vault and its Dewey code is approved.
+export component EntryTopBar inherits Rectangle {
+    in property <bool> show-back;
+    callback back();
+    height: 72px;
+
+    if root.show-back : back-button := Rectangle {
+        x: CentralTokens.spacing-2xl;
+        y: 18px;
+        width: 36px;
+        height: 36px;
+        border-radius: CentralTokens.radius-full;
+        background: back-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+        border-width: back-focus.has-focus ? 2px : 0px;
+        border-color: CentralTokens.color-border-focus;
+        accessible-role: button;
+        accessible-label: "SHL.ENT.011.105.DSK";
+        accessible-value: "back";
+        accessible-action-default => { root.back(); }
+
+        Image {
+            x: 6px;
+            y: 6px;
+            width: 24px;
+            height: 24px;
+            source: @image-url("../icons/arrow-back-outlined.svg");
+            colorize: CentralTokens.color-on-surface;
+        }
+        back-focus := FocusScope {
+            focus-on-click: false;
+            key-pressed(event) => {
+                if (event.text == Key.Return || event.text == " ") {
+                    root.back();
+                    return accept;
+                }
+                return reject;
+            }
+        }
+        back-touch := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.back(); }
+        }
+    }
+
+    HorizontalLayout {
+        x: (root.width - self.width) / 2;
+        y: 19px;
+        width: self.preferred-width;
+        height: 34px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                width: 32px;
+                height: 32px;
+                source: @image-url("../../assets/brand/central-mark.png");
+                image-fit: cover;
+                image-rendering: smooth;
+            }
+        }
+        Text {
+            text: "central";
+            color: CentralTokens.color-text-white;
+            font-family: "Inter";
+            font-size: CentralTokens.font-hero-title;
+            font-weight: 600;
+            letter-spacing: -0.56px;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+    Image {
+        x: root.width - 36px - CentralTokens.spacing-2xl + 6px;
+        y: 24px;
+        width: 24px;
+        height: 24px;
+        source: @image-url("../icons/settings-outlined.svg");
+        colorize: CentralTokens.color-on-surface;
+    }
+}
+
+// One vault entry step: the top bar, a centred title and a 480px column for the step's own parts.
+// `content-top` is where the column starts in the 900px high Figma frame. The page scrolls when
+// the window is too low to show everything.
+export component EntryPage inherits Rectangle {
+    in property <string> title;
+    in property <length> content-top;
+    in property <bool> show-back: true;
+    callback back();
+
+    // Scroll to the last or the first part, for keyboard use in a low window.
+    public function show-end() {
+        page.content-y = page.height - page.content-height;
+    }
+    public function show-start() {
+        page.content-y = 0;
+    }
+
+    property <length> column-y: max(144px, root.content-top + (root.height - 900px) / 2);
+
+    background: CentralTokens.color-surface;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+
+    bar := EntryTopBar {
+        y: 0;
+        width: 100%;
+        show-back: root.show-back;
+        back => { root.back(); }
+    }
+    page := Flickable {
+        y: bar.height;
+        width: 100%;
+        height: root.height - bar.height;
+        content-width: self.width;
+        content-height: max(self.height, column.y + column.height + CentralTokens.spacing-lg);
+
+        Text {
+            y: column.y - self.height - 28px;
+            width: 100%;
+            height: 36px;
+            text: root.title;
+            color: CentralTokens.color-on-surface;
+            font-family: "Roboto";
+            font-size: CentralTokens.font-hero-title;
+            font-weight: 400;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+            accessible-role: none;
+        }
+        column := VerticalLayout {
+            x: (root.width - self.width) / 2;
+            y: root.column-y - bar.height;
+            width: min(480px, root.width - 2 * CentralTokens.spacing-lg);
+            height: self.preferred-height;
+            @children
+        }
+    }
+}

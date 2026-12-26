@@ -1,5 +1,8 @@
 //! Sprint 53 — DEV.OPS.040.*.BLD (crash/disk-full in CI, backup restore counts).
 
+#[path = "support/saved_key.rs"]
+mod saved_key;
+
 use std::fs;
 use std::path::PathBuf;
 
@@ -70,6 +73,7 @@ fn dev_ops_040_101_backup_restore_counts() {
     drop(vault);
 
     let dest = dir.path().join("restored");
+    saved_key::share_saved_key(&dir.path().join("src"), &dest);
     restore_backup(&backup, &dest).unwrap();
     let vault = VaultManager::init_or_load(&dest).unwrap();
     let restored = vault

@@ -10,6 +10,7 @@ use central_plugin_ai::voice::ui::{
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    vault_keys::use_real_profile();
     tracing_subscriber::fmt::init();
     apply_voice_env_file_if_present();
     spawn_embedded_voice_if_enabled();
