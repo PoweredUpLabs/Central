@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.010.001.DSK` — the widgets sidebar in Anytype's layout, with the
+//! Dewey: `SHL.ARL.010.001.DSK` — the widgets sidebar in Anytype's layout, with the
 //! active space's name in its header.
 
 mod common;
@@ -22,7 +22,7 @@ fn active_space_title(window: &central_shell::CentralShell) {
         assert_eq!(active.name, "Studio");
         common::bind(window, &snapshot);
 
-        let header = common::labeled(window, "SHL.SPC.010.001.DSK#text");
+        let header = common::labeled(window, "SHL.ARL.010.001.DSK#text");
         assert_eq!(header.len(), 1, "one space sidebar container");
         assert_eq!(
             common::accessible_text(header[0].accessible_value()),
@@ -63,7 +63,7 @@ fn same_row(
 /// Sprint 19 overlay (bottom 420px) is gone, so its controls sit in the flow.
 pub fn shl_spc_010_001_widgets_sidebar_anytype_layout() {
     common::run_shell(|window| async move {
-        let sidebar = one(&window, "SHL.SPC.010.001.DSK#text");
+        let sidebar = one(&window, "SHL.ARL.010.001.DSK#text");
         let left = sidebar.absolute_position().x;
         let right = left + sidebar.size().width;
         assert!(
@@ -73,7 +73,7 @@ pub fn shl_spc_010_001_widgets_sidebar_anytype_layout() {
         );
 
         // Space header first: one row that opens the switcher.
-        let header = one(&window, "SHL.SPC.010.001.DSK@switch");
+        let header = one(&window, "SHL.ARL.010.001.DSK@switch");
         assert!(
             top(&header) - top(&sidebar) < 16.0,
             "space header sits at the top"
@@ -85,10 +85,10 @@ pub fn shl_spc_010_001_widgets_sidebar_anytype_layout() {
 
         // Flat navigation rows, 28 tall, in Anytype's order, inside the sidebar.
         let rows = [
-            "SHL.SPC.110.201.DSK",
-            "SHL.SPC.220.204.DSK@create",
-            "SHL.SPC.320.201.DSK",
-            "SHL.SPC.230.105.DSK",
+            "SHL.ARL.110.201.DSK",
+            "SHL.ARL.220.204.DSK@create",
+            "SHL.ARL.320.201.DSK",
+            "SHL.ARL.230.105.DSK",
         ];
         let mut last = bottom(&header);
         for key in rows {
@@ -107,10 +107,10 @@ pub fn shl_spc_010_001_widgets_sidebar_anytype_layout() {
         }
 
         // Widget sections in order: Favorites, Types, Agents, Widgets.
-        let favorites = one(&window, "SHL.SPC.230.101.DSK#text");
-        let types = one(&window, "SHL.SPC.220.101.DSK@!toggle");
-        let agents = one(&window, "SHL.SPC.210.101.DSK@!toggle");
-        let widgets = one(&window, "SHL.SPC.250.302.DSK@!toggle");
+        let favorites = one(&window, "SHL.ARL.230.101.DSK#text");
+        let types = one(&window, "SHL.ARL.220.101.DSK@!toggle");
+        let agents = one(&window, "SHL.ARL.210.101.DSK@!toggle");
+        let widgets = one(&window, "SHL.ARL.250.302.DSK@!toggle");
         assert!(top(&favorites) >= last, "Favorites comes after the rows");
         assert!(top(&types) > top(&favorites), "Types after Favorites");
         assert!(top(&agents) > top(&types), "Agents after Types");
@@ -129,11 +129,11 @@ pub fn shl_spc_010_001_widgets_sidebar_anytype_layout() {
         );
 
         // Section actions sit in the heading row as small icon buttons.
-        let new_type = one(&window, "SHL.SPC.220.202.DSK");
-        let show_empty = one(&window, "SHL.SPC.220.203.DSK");
-        let new_agent = one(&window, "SHL.SPC.210.202.DSK@closed");
-        let add_widget = one(&window, "SHL.SPC.250.204.DSK");
-        let widget_mode = one(&window, "SHL.SPC.250.101.DSK");
+        let new_type = one(&window, "SHL.ARL.220.202.DSK");
+        let show_empty = one(&window, "SHL.ARL.220.203.DSK");
+        let new_agent = one(&window, "SHL.ARL.210.202.DSK@closed");
+        let add_widget = one(&window, "SHL.ARL.250.204.DSK");
+        let widget_mode = one(&window, "SHL.ARL.250.101.DSK");
         assert!(
             same_row(&new_type, &types),
             "+ New type sits in the Types heading"

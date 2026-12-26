@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.230.105.DSK` — Shared data link opens Privacy & sharing filtered to the Space.
+//! Dewey: `SHL.ARL.230.105.DSK` — Shared data link opens Privacy & sharing filtered to the Space.
 
 #![allow(dead_code, unused_imports)]
 include!("support/cvs_blk_harness.rs");
@@ -24,7 +24,7 @@ pub fn shl_spc_230_105_shared_data_opens_privacy() {
         let snapshot = UiViewportSnapshot::from_vault(&vault.lock().expect("vault"), SPACE);
         bind_snapshot_to_slint(&window, &snapshot);
 
-        let link = ElementHandle::find_by_accessible_label(&window, "SHL.SPC.230.105.DSK")
+        let link = ElementHandle::find_by_accessible_label(&window, "SHL.ARL.230.105.DSK")
             .next()
             .expect("shared data link");
         link.single_click(PointerEventButton::Left).await;

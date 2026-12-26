@@ -103,7 +103,7 @@ export global SettingsPrivacyBridge {
     in-out property <string> toast-text: "";
     in-out property <bool> toast-undo: false;
     in-out property <string> error: "";
-    // Space filter from the Space sidebar's Shared data link (SHL.SPC.230.105).
+    // Space filter from the Space sidebar's Shared data link (SHL.ARL.230.105).
     in-out property <string> space-filter: "";
 
     callback set-view(string);
@@ -572,7 +572,7 @@ export component SettingsPrivacySurface inherits VerticalLayout {
             if SettingsPrivacyBridge.space-filter != "" : Chip {
                 label: "Space: " + SettingsPrivacyBridge.space-filter + "  ×";
                 selected: true;
-                code: "SHL.SPC.230.105.DSK";
+                code: "SHL.ARL.230.105.DSK";
                 value: "space:" + SettingsPrivacyBridge.space-filter;
                 clicked => { SettingsPrivacyBridge.clear-space(); }
             }

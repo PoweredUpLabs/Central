@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.240.201.DSK`, `SHL.SPC.240.202.DSK`, `SHL.SPC.240.203.DSK` — the Bin
+//! Dewey: `SHL.ARL.240.201.DSK`, `SHL.ARL.240.202.DSK`, `SHL.ARL.240.203.DSK` — the Bin
 //! is a page on the canvas, as in Anytype (Figma page 6, frame 55:10863). A "Bin" row in
 //! the sidebar opens it; it shows the title, Empty bin, a note and a table of deleted
 //! objects (Object, Type, Deleted) with Restore and Delete forever on each row. Empty
@@ -95,17 +95,17 @@ pub fn shl_spc_240_201_bin_page() {
         }
 
         // Closed: no page, and the old folded list ("Select all") is gone.
-        assert!(dewey_select(&window, "SHL.SPC.240.201.DSK#groupbox").is_empty());
-        assert!(dewey_select(&window, "SHL.SPC.240.301.DSK").is_empty());
+        assert!(dewey_select(&window, "SHL.ARL.240.201.DSK#groupbox").is_empty());
+        assert!(dewey_select(&window, "SHL.ARL.240.301.DSK").is_empty());
         assert!(texts(&window, "Select all").is_empty());
 
         // The Bin row sits in the sidebar, below everything else in it.
-        let bin_row = one(&window, "SHL.SPC.240.201.DSK@open");
+        let bin_row = one(&window, "SHL.ARL.240.201.DSK@open");
         assert!(
             bin_row.absolute_position().x < 400.0,
             "Bin row is in the sidebar"
         );
-        let types = one(&window, "SHL.SPC.220.101.DSK@!toggle");
+        let types = one(&window, "SHL.ARL.220.101.DSK@!toggle");
         assert!(bin_row.absolute_position().y > types.absolute_position().y);
         bin_row.single_click(PointerEventButton::Left).await;
         settle().await;
@@ -113,7 +113,7 @@ pub fn shl_spc_240_201_bin_page() {
         assert_eq!(opens.get(), 1);
 
         // The page fills the canvas: title, Empty bin on the right, the note.
-        let page = one(&window, "SHL.SPC.240.201.DSK#groupbox");
+        let page = one(&window, "SHL.ARL.240.201.DSK#groupbox");
         assert!(page.absolute_position().x >= 400.0, "page is on the canvas");
         assert!(page.size().width > 900.0);
         assert_eq!(texts(&window, "Bin").len(), 2, "sidebar row and page title");
@@ -125,7 +125,7 @@ pub fn shl_spc_240_201_bin_page() {
             .len(),
             1
         );
-        let empty = one(&window, "SHL.SPC.240.203.DSK@all");
+        let empty = one(&window, "SHL.ARL.240.203.DSK@all");
         assert!(
             empty.absolute_position().x > page.absolute_position().x + page.size().width - 200.0,
             "Empty bin sits at the right"
@@ -135,8 +135,8 @@ pub fn shl_spc_240_201_bin_page() {
         }
 
         // One 41px row per deleted object, in order, with its type and date.
-        let table = one(&window, "SHL.SPC.240.201.DSK#table");
-        let rows = dewey_select(&window, "SHL.SPC.240.201.DSK@row:*");
+        let table = one(&window, "SHL.ARL.240.201.DSK#table");
+        let rows = dewey_select(&window, "SHL.ARL.240.201.DSK@row:*");
         let ids: Vec<_> = rows
             .iter()
             .map(|r| r.accessible_value().unwrap_or_default().to_string())
@@ -151,8 +151,8 @@ pub fn shl_spc_240_201_bin_page() {
         }
 
         // Restore, then Delete forever, at the right of each row.
-        let restore = one(&window, "SHL.SPC.240.202.DSK@a");
-        let purge = one(&window, "SHL.SPC.240.203.DSK@a");
+        let restore = one(&window, "SHL.ARL.240.202.DSK@a");
+        let purge = one(&window, "SHL.ARL.240.203.DSK@a");
         assert!(near(
             restore.absolute_position().x,
             table.absolute_position().x + 649.0
@@ -160,14 +160,14 @@ pub fn shl_spc_240_201_bin_page() {
         assert!(purge.absolute_position().x > restore.absolute_position().x);
         assert!(near(restore.size().height, 33.0));
         restore.single_click(PointerEventButton::Left).await;
-        one(&window, "SHL.SPC.240.203.DSK@b")
+        one(&window, "SHL.ARL.240.203.DSK@b")
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(log.borrow().as_slice(), ["restore:a", "purge:b"]);
 
         // Empty bin asks first; Cancel does nothing.
         empty.single_click(PointerEventButton::Left).await;
-        let ask = one(&window, "SHL.SPC.240.203.DSK#groupbox");
+        let ask = one(&window, "SHL.ARL.240.203.DSK#groupbox");
         assert_eq!(ask.accessible_value().as_deref(), Some("confirm-empty"));
         assert_eq!(
             texts(
@@ -177,15 +177,15 @@ pub fn shl_spc_240_201_bin_page() {
             .len(),
             1
         );
-        one(&window, "SHL.SPC.240.203.DSK@cancel")
+        one(&window, "SHL.ARL.240.203.DSK@cancel")
             .single_click(PointerEventButton::Left)
             .await;
-        assert!(dewey_select(&window, "SHL.SPC.240.203.DSK#groupbox").is_empty());
+        assert!(dewey_select(&window, "SHL.ARL.240.203.DSK#groupbox").is_empty());
         assert_eq!(log.borrow().len(), 2);
-        one(&window, "SHL.SPC.240.203.DSK@all")
+        one(&window, "SHL.ARL.240.203.DSK@all")
             .single_click(PointerEventButton::Left)
             .await;
-        one(&window, "SHL.SPC.240.203.DSK@confirm-all")
+        one(&window, "SHL.ARL.240.203.DSK@confirm-all")
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(log.borrow().last().map(String::as_str), Some("purge:all"));
@@ -196,7 +196,7 @@ pub fn shl_spc_240_201_bin_page() {
             central_shell::UiSidebarLinkRow,
         >::new()))));
         assert_eq!(texts(&window, "Bin is empty").len(), 1);
-        assert!(dewey_select(&window, "SHL.SPC.240.203.DSK@all").is_empty());
+        assert!(dewey_select(&window, "SHL.ARL.240.203.DSK@all").is_empty());
 
         // Going to a type's objects closes it.
         bridge.set_selected_type_key("note".into());
@@ -204,10 +204,10 @@ pub fn shl_spc_240_201_bin_page() {
         settle().await;
         assert!(!sidebar.get_bin_open());
         assert_eq!(closes.get(), 1);
-        assert!(dewey_select(&window, "SHL.SPC.240.201.DSK#groupbox").is_empty());
+        assert!(dewey_select(&window, "SHL.ARL.240.201.DSK#groupbox").is_empty());
 
         // Opening a dashboard closes it too.
-        one(&window, "SHL.SPC.240.201.DSK@open")
+        one(&window, "SHL.ARL.240.201.DSK@open")
             .single_click(PointerEventButton::Left)
             .await;
         settle().await;

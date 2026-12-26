@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.110.202.DSK` — choose page, collection, or last opened (sprint 51 rebind).
+//! Dewey: `SHL.ARL.110.202.DSK` — choose page, collection, or last opened (sprint 51 rebind).
 
 use db_core::{ObjectType, VaultManager};
 use ui_bridge::{sidebar::SpaceHome, SidebarIntent, UiIntent, UiViewportSnapshot};

@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.220.202.DSK` — New Type dialog creates a custom type.
+//! Dewey: `SHL.ARL.220.202.DSK` — New Type dialog creates a custom type.
 
 mod common;
 
@@ -42,20 +42,20 @@ pub fn shl_spc_220_202_new_type_popover_creates_custom_type() {
                 }
             });
 
-        let closed = labeled(&window, "SHL.SPC.220.202.DSK@closed");
+        let closed = labeled(&window, "SHL.ARL.220.202.DSK@closed");
         assert_eq!(closed.len(), 1);
         closed[0].single_click(PointerEventButton::Left).await;
 
         let bridge = window.global::<central_shell::CentralUiBridge>();
         assert!(bridge.get_new_type_modal_open());
 
-        let dialog = labeled(&window, "SHL.SPC.220.202.DSK@dialog");
+        let dialog = labeled(&window, "SHL.ARL.220.202.DSK@dialog");
         assert_eq!(dialog.len(), 1, "modal frame");
 
-        replace_text(&window, "SHL.SPC.220.202.DSK@name", "Vendor").await;
-        replace_text(&window, "SHL.SPC.220.202.DSK@properties", "Status, Notes").await;
+        replace_text(&window, "SHL.ARL.220.202.DSK@name", "Vendor").await;
+        replace_text(&window, "SHL.ARL.220.202.DSK@properties", "Status, Notes").await;
 
-        click_label(&window, "SHL.SPC.220.202.DSK@save").await;
+        click_label(&window, "SHL.ARL.220.202.DSK@save").await;
 
         let bridge = window.global::<central_shell::CentralUiBridge>();
         assert!(!bridge.get_new_type_modal_open());

@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.280.201.DSK` — Edit widgets control on the widgets sidebar.
+//! Dewey: `SHL.ARL.280.201.DSK` — Edit widgets control on the widgets sidebar.
 
 mod common;
 
@@ -11,18 +11,18 @@ pub fn shl_spc_280_201_edit_widgets_control_opens_manage_sections() {
         let mut snapshot = reload(&vault);
         bind(&window, &snapshot);
 
-        let controls = labeled(&window, "SHL.SPC.280.201.DSK");
+        let controls = labeled(&window, "SHL.ARL.280.201.DSK");
         assert_eq!(controls.len(), 1, "one Edit widgets control");
-        assert_eq!(label_value(&window, "SHL.SPC.280.201.DSK"), "open");
+        assert_eq!(label_value(&window, "SHL.ARL.280.201.DSK"), "open");
 
         snapshot.apply_intent_with_vault(
             &mut vault,
             &UiIntent::Sidebar(SidebarIntent::SetWidgetsEditOpen { open: true }),
         );
         bind(&window, &snapshot);
-        assert_eq!(label_value(&window, "SHL.SPC.280.201.DSK"), "done");
+        assert_eq!(label_value(&window, "SHL.ARL.280.201.DSK"), "done");
         assert_eq!(
-            labeled(&window, "SHL.SPC.280.101.DSK#list").len(),
+            labeled(&window, "SHL.ARL.280.101.DSK#list").len(),
             1,
             "manage sections panel"
         );
@@ -32,7 +32,7 @@ pub fn shl_spc_280_201_edit_widgets_control_opens_manage_sections() {
             &UiIntent::Sidebar(SidebarIntent::SetWidgetsEditOpen { open: false }),
         );
         bind(&window, &snapshot);
-        assert_eq!(label_value(&window, "SHL.SPC.280.201.DSK"), "open");
+        assert_eq!(label_value(&window, "SHL.ARL.280.201.DSK"), "open");
         let _ = SPACE;
     });
 }

@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.240.201.DSK` — bin lists soft-deleted objects (sprint 51 rebind).
+//! Dewey: `SHL.ARL.240.201.DSK` — bin lists soft-deleted objects (sprint 51 rebind).
 //! Run from the Bin page test (`shl_spc_240_201_bin_page`), so the code has one test.
 
 mod common;
