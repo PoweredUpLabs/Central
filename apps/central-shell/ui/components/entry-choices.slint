@@ -108,11 +108,13 @@ export component EntrySwitchRow inherits Rectangle {
     in-out property <bool> checked;
     in property <string> code;
     callback toggled(bool);
+    // Like the radio list: only for people using the keyboard.
+    out property <bool> outline-shown;
 
     height: 36px;
     border-radius: CentralTokens.radius-md;
     background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
-    border-width: keys.has-focus ? 1px : 0px;
+    border-width: root.outline-shown ? 1px : 0px;
     border-color: CentralTokens.color-border-focus;
     forward-focus: keys;
     accessible-role: switch;
@@ -128,8 +130,11 @@ export component EntrySwitchRow inherits Rectangle {
     }
 
     keys := FocusScope {
+        focus-gained(reason) => { root.outline-shown = reason == FocusReason.tab-navigation; }
+        focus-lost(reason) => { root.outline-shown = false; }
         key-pressed(event) => {
             if event.text == " " || event.text == Key.Return {
+                root.outline-shown = true;
                 root.toggle();
                 return accept;
             }
@@ -169,6 +174,7 @@ export component EntrySwitchRow inherits Rectangle {
         mouse-cursor: pointer;
         clicked => {
             keys.focus();
+            root.outline-shown = false;
             root.toggle();
         }
     }

@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RSB.320.205.DSK` (proposed, #198) — the type editor's Description
+//! Dewey: `SHL.CRL.320.205.DSK` (proposed, #198) — the type editor's Description
 //! switch, and `CVS.BLK.120.103.DSK` (proposed, #198) — a note's Header
 //! properties (Up, X, Library) beside the type in the featured row.
 
@@ -86,10 +86,10 @@ fn close_type_editor(window: &CentralShell) {
     slint::platform::update_timers_and_animations();
 }
 
-/// Dewey: `SHL.RSB.320.205.DSK` — a note shows Up, X and Library after its
+/// Dewey: `SHL.CRL.320.205.DSK` — a note shows Up, X and Library after its
 /// type; hiding Description on the Note type hides the line on an open note
 /// and keeps its text, and Show brings it back.
-pub fn shl_rsb_320_205_description_switch_and_note_header() {
+pub fn shl_crl_320_205_description_switch_and_note_header() {
     let _guard = lock_slint();
     let dir = tempfile::tempdir().expect("temp vault");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
@@ -145,16 +145,16 @@ pub fn shl_rsb_320_205_description_switch_and_note_header() {
             // Edit the note's type (from space settings, where the editing type
             // sidebar opens today) → Description: Hide.
             open_type_editor(&window);
-            if by_label(&window, "SHL.RSB.320.205.DSK@show|selected").len() != 1 {
+            if by_label(&window, "SHL.CRL.320.205.DSK@show|selected").len() != 1 {
                 return Err("Description should start on Show".into());
             }
-            let hide = by_label(&window, "SHL.RSB.320.205.DSK@hide");
+            let hide = by_label(&window, "SHL.CRL.320.205.DSK@hide");
             if hide.len() != 1 {
                 return Err(format!("expected 1 Hide choice, found {}", hide.len()));
             }
             hide[0].single_click(PointerEventButton::Left).await;
             slint::platform::update_timers_and_animations();
-            if by_label(&window, "SHL.RSB.320.205.DSK@hide|selected").len() != 1 {
+            if by_label(&window, "SHL.CRL.320.205.DSK@hide|selected").len() != 1 {
                 return Err("Hide did not stay selected".into());
             }
             if !by_label(&window, "CVS.BLK.110.205.DSK").is_empty() {
@@ -183,7 +183,7 @@ pub fn shl_rsb_320_205_description_switch_and_note_header() {
                 return Err("description came back after reopening".into());
             }
             open_type_editor(&window);
-            let show = by_label(&window, "SHL.RSB.320.205.DSK@show");
+            let show = by_label(&window, "SHL.CRL.320.205.DSK@show");
             if show.len() != 1 {
                 return Err(format!("expected 1 Show choice, found {}", show.len()));
             }

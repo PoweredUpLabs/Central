@@ -8,8 +8,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use central_plugin_sdk::Category;
 use central_plugin_sdk::registry::CatalogEntry;
+use central_plugin_sdk::Category;
 use db_core::VaultManager;
 use installed_surfaces::{install_required_packs, missing_packs, PERSONAL_SPACE};
 use slint::{ComponentHandle, ModelRc, VecModel};

@@ -70,7 +70,7 @@ export struct UiProperty {
     value_color: string,
     options: [UiPropertyOption],
     option_names_key: string,
-    // SHL.RSB.210.101: "header" | "panel" | "object" (type section the row comes from),
+    // SHL.CRL.210.101: "header" | "panel" | "object" (type section the row comes from),
     // app-set rows (Created by, dates) shown as text, and an empty row's prompt.
     section: string,
     read_only: bool,
@@ -164,7 +164,7 @@ export struct UiTemplateCard {
     block_preview: string,
 }
 
-/// One property row in the type editor or Properties widget (`SHL.RSB.340`).
+/// One property row in the type editor or Properties widget (`SHL.CRL.340`).
 export struct UiTypePropertyRow {
     id: string,
     key: string,

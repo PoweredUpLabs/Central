@@ -27,9 +27,9 @@ fn ctrl_shift_r(window: &central_shell::CentralShell) {
     key_up(window, control);
 }
 
-/// Dewey: `SHL.RSB.110.301.DSK` — the object page's Properties button (Lucide
+/// Dewey: `SHL.CRL.110.301.DSK` — the object page's Properties button (Lucide
 /// `info`) and Ctrl+Shift+R open and close the right sidebar.
-pub fn shl_rsb_110_301_properties_toggle_and_ctrl_shift_r() {
+pub fn shl_crl_110_301_properties_toggle_and_ctrl_shift_r() {
     let _guard = lock_slint();
     let failure = Rc::new(RefCell::new(String::new()));
     let slot = failure.clone();
@@ -41,7 +41,7 @@ pub fn shl_rsb_110_301_properties_toggle_and_ctrl_shift_r() {
             );
             let bridge = window.global::<central_shell::CentralUiBridge>();
             let toggle = || -> Result<ElementHandle, String> {
-                let found = by_label(&window, "SHL.RSB.110.301.DSK");
+                let found = by_label(&window, "SHL.CRL.110.301.DSK");
                 if found.len() != 1 {
                     return Err(format!(
                         "expected 1 Properties button, found {}",
@@ -59,7 +59,7 @@ pub fn shl_rsb_110_301_properties_toggle_and_ctrl_shift_r() {
                         bridge.get_object_properties_open()
                     ));
                 }
-                let frames = by_label(&window, "SHL.RSB.010.001.DSK").len();
+                let frames = by_label(&window, "SHL.CRL.010.001.DSK").len();
                 if frames != usize::from(open) {
                     return Err(format!("{step}: {frames} right sidebar frames"));
                 }
@@ -99,7 +99,7 @@ pub fn shl_rsb_110_301_properties_toggle_and_ctrl_shift_r() {
             expect(false, "closed from history")?;
             toggle()?.single_click(PointerEventButton::Left).await;
             expect(true, "reopened after history")?;
-            let mode = by_label(&window, "SHL.RSB.010.001.DSK")[0]
+            let mode = by_label(&window, "SHL.CRL.010.001.DSK")[0]
                 .accessible_value()
                 .unwrap_or_default();
             if mode.as_str() != "mode:properties" {

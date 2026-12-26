@@ -172,7 +172,7 @@ Notes: up has one Dewey code; its label can be swapped to Parent. Kind is Human 
 
 ## Notes
 
-Carried over from the old `docs/content-model/properties.md` (summarized; the old Dewey codes in that file are superseded by the codes above).
+Carried over from the old `docs/types-and-properties/properties.md` (summarized; the old Dewey codes in that file are superseded by the codes above).
 
 - **What links notes and tasks.** *links* and *backlinks* connect any two objects through their body or properties. *project* files a task or note under a project and *task* lists a project's tasks. *assignee*, *due date*, *priority*, *status* and *done* carry the task itself.
 - **Every object** carries name, description, icon, object type, creation date, created by, last modified date, last modified by, last opened date, links and backlinks (all in the System table above). Internal bookkeeping (object id, restriction flags, sync errors) stays outside properties.

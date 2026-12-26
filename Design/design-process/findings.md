@@ -24,9 +24,11 @@
    keeps Dewey IDs out of visible copy, so in Figma they are layer names and
    `Dewey` annotations, never text on the screen. Only the Workflows boards,
    which are team documentation, show IDs as text ([`labeling.md`](labeling.md)).
-5. **Flows belong on Production.** `docs/versioning/versioning.md` §4 puts
-   "flows + GUI pages" on page 1 and keeps page 2 for experiments, so the
-   Workflows section sits on Production and Dev / Staging is empty.
+5. **Flows location (superseded 2026-12-26).** The 2026-12-03 pass put workflows on
+   old page 1 Production. Active builds now use **`--- Screens`** (`154:45763`);
+   flow boards stay with their related screens. **`References`** (`154:27755`, under
+   **`--- Powerline's World`**) is archive-only. Deleted Figma pages: Staging (`1:2`),
+   Production (`55:9349`), `· Dev` (`158:17242`).
 6. **27 IDs in use are missing from the LOCKED registry.** These appear in
    `docs/roadmap.md`, `docs/sprint-plan.md` and the Slint / Rust code, but not
    in `docs/taxonomy/dewey.md`:

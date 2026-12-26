@@ -553,23 +553,23 @@ fn dev_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
     }
 
     // Catalog codes never move. Roadmap feature rows must not reuse them.
-    let types = read_doc(&root, "docs/content-model/types.md");
-    let properties = read_doc(&root, "docs/content-model/properties.md");
+    let types = read_doc(&root, "docs/types-and-properties/types.md");
+    let properties = read_doc(&root, "docs/types-and-properties/properties.md");
     assert_contains(
         &types,
         "`ENG.VLT.310.201.COR`",
-        "docs/content-model/types.md",
+        "docs/types-and-properties/types.md",
     );
-    assert_contains(&types, "Agent", "docs/content-model/types.md");
+    assert_contains(&types, "Agent", "docs/types-and-properties/types.md");
     assert_contains(
         &properties,
         "`ENG.VLT.320.201.COR`",
-        "docs/content-model/properties.md",
+        "docs/types-and-properties/properties.md",
     );
     assert_contains(
         &properties,
         "Added date",
-        "docs/content-model/properties.md",
+        "docs/types-and-properties/properties.md",
     );
     for line in roadmap.lines() {
         let trimmed = line.trim_start();

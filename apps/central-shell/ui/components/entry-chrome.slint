@@ -12,6 +12,8 @@ export component EntryButton inherits Rectangle {
     callback clicked();
     // The focus ring shows only for people using the keyboard, not when a page opens.
     property <bool> ring-shown;
+    // Someone reached the button with Tab, so the page can scroll to it.
+    callback tabbed-to();
 
     height: root.outlined ? 38px : 36px;
     width: max(36px, text.preferred-width + 2 * (CentralTokens.spacing-sm + CentralTokens.spacing-xs) + (root.outlined ? 2px : 0px));
@@ -58,7 +60,10 @@ export component EntryButton inherits Rectangle {
     focus := FocusScope {
         enabled: root.enabled;
         focus-on-click: false;
-        focus-gained(reason) => { root.ring-shown = reason == FocusReason.tab-navigation; }
+        focus-gained(reason) => {
+            root.ring-shown = reason == FocusReason.tab-navigation;
+            if root.ring-shown { root.tabbed-to(); }
+        }
         focus-lost(reason) => { root.ring-shown = false; }
         key-pressed(event) => {
             if (event.text == Key.Return || event.text == " ") {
@@ -92,7 +97,8 @@ export component EntryTopBar inherits Rectangle {
         border-width: back-focus.has-focus ? 2px : 0px;
         border-color: CentralTokens.color-border-focus;
         accessible-role: button;
-        accessible-label: "Back";
+        accessible-label: "SHL.ENT.011.105.DSK";
+        accessible-value: "back";
         accessible-action-default => { root.back(); }
 
         Image {
@@ -165,6 +171,14 @@ export component EntryPage inherits Rectangle {
     in property <bool> show-back: true;
     callback back();
 
+    // Scroll to the last or the first part, for keyboard use in a low window.
+    public function show-end() {
+        page.content-y = page.height - page.content-height;
+    }
+    public function show-start() {
+        page.content-y = 0;
+    }
+
     property <length> column-y: max(144px, root.content-top + (root.height - 900px) / 2);
 
     background: CentralTokens.color-surface;
@@ -177,7 +191,7 @@ export component EntryPage inherits Rectangle {
         show-back: root.show-back;
         back => { root.back(); }
     }
-    Flickable {
+    page := Flickable {
         y: bar.height;
         width: 100%;
         height: root.height - bar.height;
