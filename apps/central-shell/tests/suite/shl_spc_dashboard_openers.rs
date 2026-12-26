@@ -1,4 +1,4 @@
-//! Dewey: `SHL.DOK.110.201.DSK`, `SHL.SPC.110.201.DSK`, `CVS.SCM.010.001.DSK` — no
+//! Dewey: `SHL.DOK.110.201.DSK`, `SHL.ARL.110.201.DSK`, `CVS.SCM.010.001.DSK` — no
 //! buttons float over the canvas any more, as in Anytype. The Command Center pin opens
 //! the Command Center dashboard (`CVS.DSH.210.101.DSK`), the Overview row opens the
 //! Space Overview dashboard (`CVS.DSH.220.101.DSK`), going somewhere else or Close
@@ -71,7 +71,7 @@ pub fn shl_spc_dashboard_openers() {
 
         // The type library opens from the sidebar's Types section.
         let library = one(&window, "CVS.SCM.010.001.DSK");
-        let types = one(&window, "SHL.SPC.220.101.DSK@!toggle");
+        let types = one(&window, "SHL.ARL.220.101.DSK@!toggle");
         assert!(
             library.absolute_position().x < 400.0,
             "Type library is in the sidebar"
@@ -98,7 +98,7 @@ pub fn shl_spc_dashboard_openers() {
         assert_eq!(bridge.get_channels_active_pin().as_str(), "");
 
         // The Overview row opens the Space Overview dashboard.
-        one(&window, "SHL.SPC.110.201.DSK")
+        one(&window, "SHL.ARL.110.201.DSK")
             .single_click(PointerEventButton::Left)
             .await;
         settle().await;

@@ -24,7 +24,7 @@ export component SpaceSidebar inherits Rectangle {
     height: 100%;
     background: transparent;
     accessible-role: text;
-    accessible-label: "SHL.SPC.010.001.DSK";
+    accessible-label: "SHL.ARL.010.001.DSK";
     accessible-value: CentralUiBridge.active_space_name;
 
     Flickable {
@@ -96,14 +96,14 @@ export component SpaceSidebar inherits Rectangle {
 
                     switch-touch := TouchArea {
                         accessible-role: button;
-                        accessible-label: "SHL.SPC.010.001.DSK";
+                        accessible-label: "SHL.ARL.010.001.DSK";
                         accessible-value: "switch";
                         clicked => {
                             CentralUiBridge.space_switcher_open = !CentralUiBridge.space_switcher_open;
                         }
                     }
 
-                    // SHL.SPC.120.201 — space settings, beside the space name (Anytype).
+                    // SHL.ARL.120.201 — space settings, beside the space name (Anytype).
                     Rectangle {
                         x: parent.width - self.width - CentralTokens.spacing-xs;
                         y: (parent.height - self.height) / 2;
@@ -119,7 +119,7 @@ export component SpaceSidebar inherits Rectangle {
                         }
                         settings-touch := TouchArea {
                             accessible-role: button;
-                            accessible-label: "SHL.SPC.120.201.DSK";
+                            accessible-label: "SHL.ARL.120.201.DSK";
                             accessible-value: SchemaUiBridge.space_settings_open ? "open" : "closed";
                             clicked => {
                                 CentralUiBridge.space_switcher_open = false;
@@ -133,7 +133,7 @@ export component SpaceSidebar inherits Rectangle {
 
                 if CentralUiBridge.space_switcher_open : Rectangle {
                     accessible-role: list;
-                    accessible-label: "SHL.SPC.410.101.DSK";
+                    accessible-label: "SHL.ARL.410.101.DSK";
                     accessible-value: "open";
                     background: CentralTokens.color-bg-surface-elevated;
                     border-radius: CentralTokens.radius-md;
@@ -227,13 +227,13 @@ export component SpaceSidebar inherits Rectangle {
                 NavRow {
                     icon: CentralIcons.home;
                     label: "Overview";
-                    dewey: "SHL.SPC.110.201.DSK";
+                    dewey: "SHL.ARL.110.201.DSK";
                     value: CentralUiBridge.active_view_mode == "space_overview" ? "open" : "closed";
                     selected: CentralUiBridge.active_view_mode == "space_overview";
                     clicked => {
                         CentralUiBridge.active_view_mode = "space_overview";
                         CentralUiBridge.open_space_overview();
-                        // SHL.SPC.110.201 opens the Space Overview dashboard (CVS.DSH.220.101).
+                        // SHL.ARL.110.201 opens the Space Overview dashboard (CVS.DSH.220.101).
                         CvsDsh.scope = "space_overview";
                         CvsDsh.open = true;
                     }
@@ -242,7 +242,7 @@ export component SpaceSidebar inherits Rectangle {
                 NavRow {
                     icon: CentralIcons.add;
                     label: "New object";
-                    dewey: "SHL.SPC.220.204.DSK";
+                    dewey: "SHL.ARL.220.204.DSK";
                     value: "create";
                     selected: SidebarUiBridge.create_menu_open;
                     clicked => {
@@ -256,7 +256,7 @@ export component SpaceSidebar inherits Rectangle {
                     icon: CentralIcons.chat;
                     label: "Conversation";
                     meta: CentralUiBridge.s19_unread > 0 ? "\{CentralUiBridge.s19_unread}" : "";
-                    dewey: "SHL.SPC.320.201.DSK";
+                    dewey: "SHL.ARL.320.201.DSK";
                     value: CentralUiBridge.s19_conversation_id;
                     selected: CentralUiBridge.s19_conversation_open;
                     clicked => {
@@ -268,7 +268,7 @@ export component SpaceSidebar inherits Rectangle {
                     icon: CentralIcons.share;
                     label: "Shared data";
                     meta: CentralUiBridge.shared_data_badge_count > 0 ? "\{CentralUiBridge.shared_data_badge_count}" : "";
-                    dewey: "SHL.SPC.230.105.DSK";
+                    dewey: "SHL.ARL.230.105.DSK";
                     value: "open";
                     tint: CentralTokens.color-privacy-shared-ucan;
                     // Opens Settings › Privacy & sharing filtered to this Space (#218).
@@ -286,7 +286,7 @@ export component SpaceSidebar inherits Rectangle {
             NavRow {
                 icon: CentralIcons.tune;
                 label: SidebarUiBridge.widgets_edit_open ? "Done" : "Edit widgets";
-                dewey: "SHL.SPC.280.201.DSK";
+                dewey: "SHL.ARL.280.201.DSK";
                 value: SidebarUiBridge.widgets_edit_open ? "done" : "open";
                 selected: SidebarUiBridge.widgets_edit_open;
                 clicked => {
@@ -302,7 +302,7 @@ export component SpaceSidebar inherits Rectangle {
             NavRow {
                 icon: CentralIcons.line-trash;
                 label: "Bin";
-                dewey: "SHL.SPC.240.201.DSK";
+                dewey: "SHL.ARL.240.201.DSK";
                 value: "open";
                 selected: SidebarUiBridge.bin_open;
                 clicked => {
@@ -315,7 +315,7 @@ export component SpaceSidebar inherits Rectangle {
             // ---- This space's settings: home page and delete.
             WidgetSection {
                 title: "Space";
-                dewey: "SHL.SPC.110.202.DSK";
+                dewey: "SHL.ARL.110.202.DSK";
                 value: "section";
                 open: false;
 
@@ -324,7 +324,7 @@ export component SpaceSidebar inherits Rectangle {
                 if !SidebarUiBridge.delete_confirm_open : NavRow {
                     icon: CentralIcons.delete;
                     label: "Delete space…";
-                    dewey: "SHL.SPC.110.303.DSK";
+                    dewey: "SHL.ARL.110.303.DSK";
                     value: SidebarUiBridge.delete_space_result;
                     tint: CentralTokens.color-status-danger-revoke;
                     clicked => {
@@ -350,7 +350,7 @@ export component SpaceSidebar inherits Rectangle {
                             padding-left: CentralTokens.spacing-sm;
                             padding-right: CentralTokens.spacing-sm;
                             TextInput {
-                                accessible-label: "SHL.SPC.110.303.DSK";
+                                accessible-label: "SHL.ARL.110.303.DSK";
                                 accessible-value: "confirm-name";
                                 horizontal-stretch: 1;
                                 text <=> SidebarUiBridge.delete_typed_name;
@@ -374,7 +374,7 @@ export component SpaceSidebar inherits Rectangle {
                         }
                         TouchArea {
                             accessible-role: button;
-                            accessible-label: "SHL.SPC.110.303.DSK";
+                            accessible-label: "SHL.ARL.110.303.DSK";
                             accessible-value: SidebarUiBridge.delete_space_result;
                             clicked => {
                                 SidebarUiBridge.confirm-delete-space(SidebarUiBridge.delete_typed_name);

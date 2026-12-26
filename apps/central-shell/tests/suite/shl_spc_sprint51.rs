@@ -13,7 +13,7 @@ fn apply(snapshot: &mut UiViewportSnapshot, vault: &mut VaultManager, intent: Si
     snapshot.apply_intent_with_vault(vault, &UiIntent::Sidebar(intent));
 }
 
-/// Dewey: `SHL.SPC.110.301.DSK`
+/// Dewey: `SHL.ARL.110.301.DSK`
 pub fn shl_spc_110_301_create_menu_uses_default_template() {
     let dir = tempfile::tempdir().unwrap();
     let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
@@ -57,7 +57,7 @@ pub fn shl_spc_110_301_create_menu_uses_default_template() {
     assert_eq!(stamped, Some(template.id.as_str()));
 }
 
-/// Dewey: `SHL.SPC.110.302.DSK`
+/// Dewey: `SHL.ARL.110.302.DSK`
 pub fn shl_spc_110_302_empty_types_hidden_by_default() {
     let dir = tempfile::tempdir().unwrap();
     let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
@@ -113,7 +113,7 @@ pub fn shl_spc_110_302_empty_types_hidden_by_default() {
     );
 }
 
-/// Dewey: `SHL.SPC.250.301.DSK`
+/// Dewey: `SHL.ARL.250.301.DSK`
 pub fn shl_spc_250_301_widget_from_drop() {
     let dir = tempfile::tempdir().unwrap();
     let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
@@ -162,7 +162,7 @@ pub fn shl_spc_250_301_widget_from_drop() {
     assert!(widgets.len() >= 2, "{widgets:?}");
 }
 
-/// Dewey: `SHL.SPC.250.302.DSK`
+/// Dewey: `SHL.ARL.250.302.DSK`
 pub fn shl_spc_250_302_widget_kinds_open_targets() {
     let dir = tempfile::tempdir().unwrap();
     let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
@@ -235,7 +235,7 @@ pub fn shl_spc_250_302_widget_kinds_open_targets() {
     );
 }
 
-/// Dewey: `SHL.SPC.240.301.DSK`
+/// Dewey: `SHL.ARL.240.301.DSK`
 pub fn shl_spc_240_301_bin_bulk_actions() {
     let dir = tempfile::tempdir().unwrap();
     let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
@@ -278,7 +278,7 @@ pub fn shl_spc_240_301_bin_bulk_actions() {
     assert!(vault.list_bin_items(SPACE).unwrap().is_empty());
 }
 
-/// Dewey: `SHL.SPC.110.303.DSK`
+/// Dewey: `SHL.ARL.110.303.DSK`
 pub fn shl_spc_110_303_delete_space_confirmed() {
     let dir = tempfile::tempdir().unwrap();
     let mut vault = VaultManager::init_or_load(dir.path()).unwrap();

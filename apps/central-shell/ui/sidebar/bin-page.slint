@@ -1,7 +1,7 @@
-// SHL.SPC.240.201 — Bin, as a page on the canvas like Anytype's (Figma page 6, frame
+// SHL.ARL.240.201 — Bin, as a page on the canvas like Anytype's (Figma page 6, frame
 // 55:10863): the title "Bin" with Empty bin on the right, a one-line note, then a table
 // of deleted objects (Object, Type, Deleted) where each row has Restore
-// (SHL.SPC.240.202) and Delete forever (SHL.SPC.240.203). Empty bin asks first, since
+// (SHL.ARL.240.202) and Delete forever (SHL.ARL.240.203). Empty bin asks first, since
 // it can't be undone.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
@@ -74,7 +74,7 @@ export component BinPage inherits Rectangle {
 
     background: CentralTokens.color-bg-canvas;
     accessible-role: groupbox;
-    accessible-label: "SHL.SPC.240.201.DSK";
+    accessible-label: "SHL.ARL.240.201.DSK";
     accessible-value: "page|" + SidebarUiBridge.bin_rows.length;
 
     // Clicks on the page stay on the page.
@@ -106,7 +106,7 @@ export component BinPage inherits Rectangle {
                     has-icon: true;
                     icon: CentralIcons.line-trash;
                     danger: true;
-                    dewey: "SHL.SPC.240.203.DSK";
+                    dewey: "SHL.ARL.240.203.DSK";
                     value: "all";
                     clicked => { root.confirm-empty = true; }
                 }
@@ -132,7 +132,7 @@ export component BinPage inherits Rectangle {
                 vertical-alignment: center;
             }
 
-            // SHL.SPC.240.201 — the soft-delete list.
+            // SHL.ARL.240.201 — the soft-delete list.
             if SidebarUiBridge.bin_rows.length > 0 : Rectangle {
                 height: bin-table.preferred-height + 2px;
                 border-radius: CentralTokens.radius-md;
@@ -140,7 +140,7 @@ export component BinPage inherits Rectangle {
                 border-color: CentralTokens.color-border-subtle;
                 clip: true;
                 accessible-role: table;
-                accessible-label: "SHL.SPC.240.201.DSK";
+                accessible-label: "SHL.ARL.240.201.DSK";
                 accessible-value: SidebarUiBridge.bin_digest;
 
                 bin-table := VerticalLayout {
@@ -163,7 +163,7 @@ export component BinPage inherits Rectangle {
                             ? CentralTokens.color-bg-surface-card
                             : CentralTokens.color-bg-canvas;
                         accessible-role: list-item;
-                        accessible-label: "SHL.SPC.240.201.DSK";
+                        accessible-label: "SHL.ARL.240.201.DSK";
                         accessible-value: "row:" + entry.id;
 
                         Text {
@@ -201,7 +201,7 @@ export component BinPage inherits Rectangle {
                             BinButton {
                                 label: "Restore";
                                 filled: true;
-                                dewey: "SHL.SPC.240.202.DSK";
+                                dewey: "SHL.ARL.240.202.DSK";
                                 value: entry.id;
                                 clicked => { SidebarUiBridge.restore-bin-one(entry.id); }
                             }
@@ -209,7 +209,7 @@ export component BinPage inherits Rectangle {
                                 y: 1px;
                                 label: "Delete forever";
                                 danger: true;
-                                dewey: "SHL.SPC.240.203.DSK";
+                                dewey: "SHL.ARL.240.203.DSK";
                                 value: entry.id;
                                 clicked => { SidebarUiBridge.purge-bin-one(entry.id); }
                             }
@@ -238,7 +238,7 @@ export component BinPage inherits Rectangle {
             drop-shadow-color: #00000066;
             drop-shadow-offset-y: 8px;
             accessible-role: groupbox;
-            accessible-label: "SHL.SPC.240.203.DSK";
+            accessible-label: "SHL.ARL.240.203.DSK";
             accessible-value: "confirm-empty";
             TouchArea { }
 
@@ -265,7 +265,7 @@ export component BinPage inherits Rectangle {
                     BinButton {
                         label: "Cancel";
                         filled: true;
-                        dewey: "SHL.SPC.240.203.DSK";
+                        dewey: "SHL.ARL.240.203.DSK";
                         value: "cancel";
                         clicked => { root.confirm-empty = false; }
                     }
@@ -273,7 +273,7 @@ export component BinPage inherits Rectangle {
                         label: "Delete forever";
                         filled: true;
                         danger: true;
-                        dewey: "SHL.SPC.240.203.DSK";
+                        dewey: "SHL.ARL.240.203.DSK";
                         value: "confirm-all";
                         clicked => {
                             root.confirm-empty = false;

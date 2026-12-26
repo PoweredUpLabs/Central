@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.220.204.DSK` — sidebar New object offers Task and opens it.
+//! Dewey: `SHL.ARL.220.204.DSK` — sidebar New object offers Task and opens it.
 
 use db_core::{ObjectType, PropertyValue, VaultManager};
 use ui_bridge::{SidebarIntent, UiIntent, UiViewportSnapshot};
