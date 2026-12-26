@@ -2,6 +2,7 @@ pub mod contracts;
 pub mod editor;
 pub mod graph_layout;
 pub mod io;
+pub mod key_recovery;
 pub mod privacy;
 pub mod schema;
 pub mod search;
