@@ -19,6 +19,10 @@ Every entry names its pull request or branch. "Open" means not merged into
   `docs/rules/agent-guide.md`, with new rules for small tasks, handoffs and QA gates. Branch
   `claude/cntrl-t-052-short-agents-md`.
 
+- CNTRL-T-066: Figma → Slint three-stage GUI pipeline for coding agents
+  (`docs/design/figma-to-slint-pipeline.md`), linked from `AGENTS.md`, `CLAUDE.md`,
+  and design doc indexes.
+
 - CNTRL-F-272: starter templates (Blank, Projects, Wiki, Journal) that fill a new Space, in `db-core` (`starter_templates`), no UI yet (#584).
 
 - CNTRL-F-273: daily notes on/off setting for a vault, in `db-core` (`daily_notes`), no UI yet. Opening today's journal after a restart no longer makes a second page (#585).

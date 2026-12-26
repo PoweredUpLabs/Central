@@ -113,6 +113,11 @@ git grep "CVS.BLK.140.003"
 
 ## 6. From Figma to Slint
 
+Follow the three-stage pipeline in
+[`docs/design/figma-to-slint-pipeline.md`](../design/figma-to-slint-pipeline.md)
+(Figma → Slint plugin export, Figma MCP + Code Connect for screens, headless
+visual verification). In short:
+
 1. The component is designed in the **Central — Team Library** Figma file and
    named with its Dewey code.
 2. It is built as a Slint component in `apps/central-shell/ui`, styled only with

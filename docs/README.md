@@ -19,6 +19,7 @@ This tree ingests governance patterns from
 | [`features.md`](features.md) | Implemented inventory (empty until **passing Rust test + review**) |
 | [`sprint-plan.md`](sprint-plan.md) | Sprint 0 harness → feature sprints by dependency |
 | [`rules/`](rules/) | Agent mandate and design-language notes for this repo |
+| [`design/figma-to-slint-pipeline.md`](design/figma-to-slint-pipeline.md) | **Figma → Slint three-stage pipeline** for coding agents (MCP is not Slint source) |
 | [`taxonomy/`](taxonomy/) | **Dewey taxonomy SoT** — index narrative, `v4-*.yaml` registries, work-item ID rules |
 | [`taxonomy/README.md`](taxonomy/README.md) | Taxonomy folder map (Dewey index vs YAML vs legacy) |
 | [`taxonomy/dewey.md`](taxonomy/dewey.md) | **Dewey index** — LOCKED v4 grammar + ID registry (statuses 📋 until tested) |

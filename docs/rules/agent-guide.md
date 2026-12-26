@@ -289,14 +289,7 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](../taxonomy/dewey-v2-historic
 
 ### Figma to Slint
 
-Screens are in `Central — Screens & Workflows` (file key `6VXAVTK9pJc1hTw0nyKvhu`). Shared parts and variables are in `Central — Team Library` (`NBPi6LZ9HKe2En69WBqo7N`). The issue gives the frame's node id; in a Figma link, `node-id=207-18815` means `207:18815`.
-
-1. **Session.** Call `create_session` with the file key and reuse its id on every call.
-2. **Look.** Call `get_screenshot` on the frame. This is the picture to match.
-3. **Capture and convert** with `tools/figma-to-slint`: one read-only `use_figma` call, then one Node command. Its README has the steps. `get_design_context` answers in React and Tailwind even when asked for Slint, so use it only to look up a value.
-4. **Adapt.** Colours, sizes and type become `CentralTokens`. Use the shared parts in `apps/central-shell/ui/components/` before making a new one. If a token's value differs from the Figma variable, say so in the issue; don't write the colour into the screen.
-5. **Finish.** Add callbacks, hover, keyboard focus, errors and the approved Dewey code.
-6. **Compare** at the frame's size and at 360 × 480. Put the Figma picture and ours side by side in the pull request.
+Follow [`docs/design/figma-to-slint-pipeline.md`](../design/figma-to-slint-pipeline.md): real Slint from the frame first, then adapt it, then compare it with Figma. `get_design_context` answers in React and Tailwind even when asked for Slint, so use it only to look up a value.
 
 ### Figma automation: batch tool calls
 

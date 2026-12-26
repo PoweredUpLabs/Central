@@ -23,7 +23,7 @@ When this file and a linked doc disagree, the linked doc wins, and this file sho
 - Never invent a Dewey code. Propose it in `docs/taxonomy/dewey-proposed.md`; only Powerline approves it (§6).
 - If a rebase conflicts in `docs/taxonomy/`, `docs/catalog/` or `docs/content-model/`, stop and tell Powerline.
 - Figma is the source of truth for the UI right now. Batch changes to the Central Figma files; only Powerline publishes the Team Library (§7).
-- Building a screen: get its Slint from the Figma frame, then adapt it. Never write it from a picture or from memory (§7, "Figma to Slint").
+- Building a screen: get its Slint from the Figma frame, then adapt it. Never write it from a picture or from memory, or copy Figma's React code. Read [`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md) first.
 - Say "property", never "relation". People see "Marketplace" or the item's own kind, never "extension" (§7).
 - Shortcuts and manual tests go in issue #159. Finished work gets a line in `CHANGELOG.md`.
 
