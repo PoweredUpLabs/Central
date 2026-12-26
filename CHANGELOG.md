@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-054 (#631): dock (`SHL.DOK`) accessible labels replace retired `SHL.CHN` in channels,
+  shell and space-sidebar Slint plus listed shell tests; Agent CC pin `120.201` updated in the AI
+  plugin (branch `cursor/tech-debt-631`).
+
 - #780, #450 (branch `claude/dewey-notification-codes`): notification codes `SHL.TOP.140.104.DSK`,
   `SHL.NTF.010.001.DSK` and `SHL.NTF.310.001.DSK` added to the taxonomy; `dewey.md` **3.1.0**.
 - CNTRL-F-138 (#449): promote **`CVS.QRY.210.101.DSK`** as the canonical Dewey code for the All

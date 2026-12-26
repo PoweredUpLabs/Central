@@ -1,4 +1,4 @@
-//! Dewey: `SHL.CHN.210.101.DSK` — local spaces list bound to `VecModel<UiSpace>`.
+//! Dewey: `SHL.DOK.210.101.DSK` — local spaces list bound to `VecModel<UiSpace>`.
 
 use std::rc::Rc;
 
@@ -19,7 +19,7 @@ fn space_row(id: &str, name: &str, active: bool) -> central_shell::UiSpace {
 }
 
 fn descriptions(window: &CentralShell) -> Vec<String> {
-    ElementHandle::find_by_accessible_label(window, "SHL.CHN.210.201.DSK")
+    ElementHandle::find_by_accessible_label(window, "SHL.DOK.210.201.DSK")
         .filter_map(|row| row.accessible_description().map(|value| value.to_string()))
         .collect()
 }
@@ -38,11 +38,11 @@ pub fn shl_chn_210_101_spaces_list_bound_to_vec_model() {
         window.show().unwrap();
 
         let list: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.CHN.210.101.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "SHL.DOK.210.101.DSK").collect();
         assert_eq!(list.len(), 1);
         assert_eq!(
             list[0].accessible_label().as_deref(),
-            Some("SHL.CHN.210.101.DSK")
+            Some("SHL.DOK.210.101.DSK")
         );
         assert_eq!(list[0].accessible_item_count(), Some(2));
         let mut shown = descriptions(&window);

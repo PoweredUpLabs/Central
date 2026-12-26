@@ -32,7 +32,7 @@ pub fn shl_ent_070_003_layout_holds_at_tile_sizes() {
                 "topbar height overflows at {width}x{height}: {top_size:?}"
             );
 
-            let channels: Vec<_> = dewey_select(&window, "SHL.CHN.010.001.DSK#navigation");
+            let channels: Vec<_> = dewey_select(&window, "SHL.DOK.010.001.DSK#navigation");
             assert_eq!(channels.len(), 1, "missing channels at {width}x{height}");
             let ch_size = channels[0].size();
             assert!(ch_size.height > 0.0);
