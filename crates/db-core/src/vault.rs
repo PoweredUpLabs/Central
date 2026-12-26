@@ -953,6 +953,7 @@ impl VaultManager {
                 "Shared with is set by Central and can't be edited".into(),
             ));
         }
+        self.reject_member_access_write(object_id, key)?;
         self.reject_locked_schema_write(object_id, key, Some(&value))?;
         let now = chrono::Utc::now().timestamp_millis();
         let author = self.public_key_hex.clone();

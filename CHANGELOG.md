@@ -15,6 +15,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-278: community type (Public, Private, Invite only), invite link, approval and members can invite, enforced in `db-core` (`team_access`), no UI yet (#590) (branch `claude/cntrl-f-276-team-access`).
+
+- CNTRL-F-277: email addresses from setup are checked and saved as pending invites in `db-core` (`team_access`). Nothing is sent: Central has no mail sending yet (#589) (branch `claude/cntrl-f-276-team-access`).
+
+- CNTRL-F-276: five Space roles (Admin, Editor, Member, Viewer, Guest), a default role and three team permissions, enforced in `db-core` (`team_access`), no UI yet. A member's role and access can no longer be changed by editing the member object (#588) (branch `claude/cntrl-f-276-team-access`).
+
 - CNTRL-F-272: starter templates (Blank, Projects, Wiki, Journal) that fill a new Space, in `db-core` (`starter_templates`), no UI yet (#584).
 
 - CNTRL-F-273: daily notes on/off setting for a vault, in `db-core` (`daily_notes`), no UI yet. Opening today's journal after a restart no longer makes a second page (#585).
