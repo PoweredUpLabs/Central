@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RSB.340.*.DSK` — Properties widget in the editing type sidebar (#206).
+//! Dewey: `SHL.CRL.340.*.DSK` — Properties widget in the editing type sidebar (#206).
 
 #![allow(dead_code, unused_imports)]
 include!("support/cvs_blk_harness.rs");
@@ -133,7 +133,7 @@ async fn open_type_editor(window: &CentralShell, type_id: &str) -> Result<(), St
 }
 
 fn widget_value(window: &CentralShell) -> Result<String, String> {
-    let hits = by_label(window, "SHL.RSB.340.001.DSK");
+    let hits = by_label(window, "SHL.CRL.340.001.DSK");
     if hits.len() != 1 {
         return Err(format!("expected 1 widget, found {}", hits.len()));
     }
@@ -194,7 +194,7 @@ async fn click_label(window: &CentralShell, label: &str) -> Result<(), String> {
     Ok(())
 }
 
-pub fn shl_rsb_340_001_properties_widget() {
+pub fn shl_crl_340_001_properties_widget() {
     run(|window, vault, fx| async move {
         open_note(&window, &vault, &fx.note_a);
         open_type_editor(&window, &fx.type_id).await?;
@@ -203,11 +203,11 @@ pub fn shl_rsb_340_001_properties_widget() {
     });
 }
 
-pub fn shl_rsb_340_101_header_section() {
+pub fn shl_crl_340_101_header_section() {
     run(|window, vault, fx| async move {
         open_note(&window, &vault, &fx.note_a);
         open_type_editor(&window, &fx.type_id).await?;
-        let v = section_value(&window, "SHL.RSB.340.101.DSK")?;
+        let v = section_value(&window, "SHL.CRL.340.101.DSK")?;
         if !v.contains("tag") || !v.contains("status") {
             return Err(format!("header value {v}"));
         }
@@ -215,12 +215,12 @@ pub fn shl_rsb_340_101_header_section() {
     });
 }
 
-pub fn shl_rsb_340_102_properties_panel_section() {
-    run_section_test("SHL.RSB.340.102.DSK", "panel:assignee,url");
+pub fn shl_crl_340_102_properties_panel_section() {
+    run_section_test("SHL.CRL.340.102.DSK", "panel:assignee,url");
 }
 
-pub fn shl_rsb_340_103_hidden_section() {
-    run_section_test("SHL.RSB.340.103.DSK", "hidden:done");
+pub fn shl_crl_340_103_hidden_section() {
+    run_section_test("SHL.CRL.340.103.DSK", "hidden:done");
 }
 
 fn run_section_test(code: &str, expect_prefix: &str) {
@@ -241,11 +241,11 @@ fn run_section_test(code: &str, expect_prefix: &str) {
     });
 }
 
-pub fn shl_rsb_340_104_found_in_objects() {
+pub fn shl_crl_340_104_found_in_objects() {
     run(|window, vault, fx| async move {
         open_note(&window, &vault, &fx.note_a);
         open_type_editor(&window, &fx.type_id).await?;
-        assert_eq!(section_value(&window, "SHL.RSB.340.104.DSK")?, "found:mood");
+        assert_eq!(section_value(&window, "SHL.CRL.340.104.DSK")?, "found:mood");
         Ok(())
     });
     let _guard = lock_slint();
@@ -278,7 +278,7 @@ pub fn shl_rsb_340_104_found_in_objects() {
             wire_schema_ui(&window, vault.clone());
             window.show().map_err(|e| e.to_string())?;
             open_type_editor(&window, &ty.id).await?;
-            if !by_label(&window, "SHL.RSB.340.104.DSK").is_empty() {
+            if !by_label(&window, "SHL.CRL.340.104.DSK").is_empty() {
                 return Err("found section should hide when empty".into());
             }
             Ok(())
@@ -296,13 +296,13 @@ pub fn shl_rsb_340_104_found_in_objects() {
     }
 }
 
-pub fn shl_rsb_340_201_add_and_remove() {
+pub fn shl_crl_340_201_add_and_remove() {
     run(|window, vault, fx| async move {
         open_note(&window, &vault, &fx.note_a);
         open_type_editor(&window, &fx.type_id).await?;
         let bridge = window.global::<central_shell::SchemaUiBridge>();
         bridge.invoke_type_edit_found_property_add("mood".into());
-        let url_row = section_value(&window, "SHL.RSB.340.102.DSK")?;
+        let url_row = section_value(&window, "SHL.CRL.340.102.DSK")?;
         if !url_row.contains("url") {
             return Err(format!("panel before remove {url_row}"));
         }
@@ -314,7 +314,7 @@ pub fn shl_rsb_340_201_add_and_remove() {
             .expect("url prop")
             .id;
         bridge.invoke_type_edit_remove_type_property(url_id.into());
-        click_label(&window, "SHL.RSB.220.201.DSK@save").await?;
+        click_label(&window, "SHL.CRL.220.201.DSK@save").await?;
         wait(80).await;
         let panel = vault
             .lock()
@@ -333,7 +333,7 @@ pub fn shl_rsb_340_201_add_and_remove() {
     });
 }
 
-pub fn shl_rsb_340_301_drag_between_sections() {
+pub fn shl_crl_340_301_drag_between_sections() {
     run(|window, vault, fx| async move {
         let status_id = vault
             .lock()
@@ -355,7 +355,7 @@ pub fn shl_rsb_340_301_drag_between_sections() {
         bridge.invoke_type_edit_property_arm_drag(status_id.clone().into(), "header".into());
         bridge.invoke_type_edit_property_drop(status_id.clone().into(), "hidden".into(), 0);
         bridge.invoke_type_edit_property_menu(tag_id.into(), "down".into());
-        click_label(&window, "SHL.RSB.220.201.DSK@save").await?;
+        click_label(&window, "SHL.CRL.220.201.DSK@save").await?;
         wait(80).await;
         let ty = vault
             .lock()

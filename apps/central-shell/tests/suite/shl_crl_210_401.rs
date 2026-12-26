@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RSB.210.401.DSK` — Shared with row in the properties sidebar.
+//! Dewey: `SHL.CRL.210.401.DSK` — Shared with row in the properties sidebar.
 
 #![allow(dead_code, unused_imports)]
 include!("support/cvs_blk_harness.rs");
@@ -43,7 +43,7 @@ fn open(window: &CentralShell, vault: &Arc<std::sync::Mutex<VaultManager>>, obje
 }
 
 /// The Shared with row shows a summary from the access ledger.
-pub fn shl_rsb_210_401_shared_with_row() {
+pub fn shl_crl_210_401_shared_with_row() {
     let _guard = lock_slint();
     let dir = tempfile::tempdir().expect("tmpdir");
     let vault = Arc::new(std::sync::Mutex::new(
@@ -60,7 +60,7 @@ pub fn shl_rsb_210_401_shared_with_row() {
         open(&window, &vault, &object_id);
         let rows: Vec<String> = i_slint_backend_testing::ElementHandle::find_by_accessible_label(
             &window,
-            "SHL.RSB.210.401.DSK",
+            "SHL.CRL.210.401.DSK",
         )
         .filter_map(|el| el.accessible_value().map(|v| v.to_string()))
         .collect();

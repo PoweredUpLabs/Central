@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RSB.410.401.DSK` — "Who can see this" popover.
+//! Dewey: `SHL.CRL.410.401.DSK` — "Who can see this" popover.
 
 #![allow(dead_code, unused_imports)]
 include!("support/cvs_blk_harness.rs");
@@ -29,7 +29,7 @@ fn seed(vault: &VaultManager) -> String {
 }
 
 /// Clicking Shared with opens a popover listing grantees with switches.
-pub fn shl_rsb_410_401_shared_with_popover() {
+pub fn shl_crl_410_401_shared_with_popover() {
     let _guard = lock_slint();
     let dir = tempfile::tempdir().expect("tmpdir");
     let vault = Arc::new(std::sync::Mutex::new(
@@ -52,13 +52,13 @@ pub fn shl_rsb_410_401_shared_with_popover() {
             .global::<central_shell::CentralUiBridge>()
             .set_object_properties_open(true);
 
-        let row = ElementHandle::find_by_accessible_label(&window, "SHL.RSB.210.401.DSK")
+        let row = ElementHandle::find_by_accessible_label(&window, "SHL.CRL.210.401.DSK")
             .next()
             .expect("shared with row");
         row.single_click(PointerEventButton::Left).await;
 
         let popover_rows: Vec<String> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.RSB.410.401.DSK")
+            ElementHandle::find_by_accessible_label(&window, "SHL.CRL.410.401.DSK")
                 .filter_map(|el| el.accessible_value().map(|v| v.to_string()))
                 .filter(|v| v.starts_with("row:"))
                 .collect();

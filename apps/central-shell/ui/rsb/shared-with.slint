@@ -1,5 +1,5 @@
-// SHL.RSB.210.401.DSK — Shared with row in the properties sidebar.
-// SHL.RSB.410.401.DSK — "Who can see this" popover.
+// SHL.CRL.210.401.DSK — Shared with row in the properties sidebar.
+// SHL.CRL.410.401.DSK — "Who can see this" popover.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { UiSharedWithPopoverRow } from "../models.slint";
@@ -24,7 +24,7 @@ export component SharedWithSidebarRow inherits Rectangle {
         touch := TouchArea {
             horizontal-stretch: 1;
             accessible-role: button;
-            accessible-label: "SHL.RSB.210.401.DSK";
+            accessible-label: "SHL.CRL.210.401.DSK";
             accessible-value: root.summary;
             mouse-cursor: pointer;
             clicked => { root.open-popover(); }
@@ -54,7 +54,7 @@ export component SharedWithPopover inherits Rectangle {
     height: 100%;
     visible: root.open;
     accessible-role: groupbox;
-    accessible-label: "SHL.RSB.410.401.DSK";
+    accessible-label: "SHL.CRL.410.401.DSK";
     accessible-value: root.open ? "open" : "closed";
 
     TouchArea {
@@ -88,7 +88,7 @@ export component SharedWithPopover inherits Rectangle {
                     for r in root.rows : Rectangle {
                         min-height: 40px;
                         accessible-role: list-item;
-                        accessible-label: "SHL.RSB.410.401.DSK";
+                        accessible-label: "SHL.CRL.410.401.DSK";
                         accessible-value: "row:" + r.grantee_key + ":" + r.label + ":" + r.via + ":" + (r.on ? "on" : "off");
 
                         VerticalLayout {
@@ -111,7 +111,7 @@ export component SharedWithPopover inherits Rectangle {
                                 }
                                 TouchArea {
                                     accessible-role: switch;
-                                    accessible-label: "SHL.RSB.410.401.DSK";
+                                    accessible-label: "SHL.CRL.410.401.DSK";
                                     accessible-value: "switch:" + r.grant_id;
                                     accessible-checked: r.on;
                                     clicked => { root.toggle-row(r.grant_id); }
@@ -119,7 +119,7 @@ export component SharedWithPopover inherits Rectangle {
                             }
                             if !r.switchable && r.kind == "person" : TouchArea {
                                 accessible-role: button;
-                                accessible-label: "SHL.RSB.410.401.DSK";
+                                accessible-label: "SHL.CRL.410.401.DSK";
                                 accessible-value: "move:" + r.grantee_key;
                                 clicked => { root.move-private-space(r.grantee_key); }
                                 Text {
@@ -135,7 +135,7 @@ export component SharedWithPopover inherits Rectangle {
 
             TouchArea {
                 accessible-role: button;
-                accessible-label: "SHL.RSB.410.401.DSK";
+                accessible-label: "SHL.CRL.410.401.DSK";
                 accessible-value: "open-privacy";
                 clicked => { root.open-privacy(); }
                 Text {

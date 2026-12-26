@@ -114,7 +114,7 @@ impl VaultManager {
     }
 
     /// Make Up, Across and Library in a space as User properties that ship with
-    /// the app (`user (default)` in `docs/content-model/properties.md`), and
+    /// the app (`user (default)` in `docs/types-and-properties/properties.md`), and
     /// put any that Note doesn't list yet at the end of Note's header.
     /// Safe to run again: existing properties and placements are kept.
     pub fn ensure_zettelkasten_properties(&self, space_id: &str) -> Result<(), VaultError> {

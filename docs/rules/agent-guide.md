@@ -128,7 +128,7 @@ These live in `crates/db-core/tests/dev_ops_*.rs` and check the repo itself:
   the latest `staging` before you start work and again just before you open
   the PR, so it merges cleanly and you never redo or undo work already on
   `staging`. If the rebase conflicts in Dewey or catalog files
-  (`docs/taxonomy/`, `docs/catalog/`, `docs/content-model/`), stop and flag
+  (`docs/taxonomy/`, `docs/catalog/`, `docs/types-and-properties/`), stop and flag
   Powerline; don't resolve those conflicts yourself.
 - **0.1.0 is the MVP.** Until it ships, finished work merges into `staging`
   quickly; bug testing and fixes follow on `staging`.
@@ -253,8 +253,8 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](../taxonomy/dewey-v2-historic
   Figma. A property linking objects is an *object property*
   (`PropertyFormat::Objects`). "Relation" survives only in legacy read paths.
 - **Types and properties**: when you add, change or depend on one, update
-  [`docs/content-model/types.md`](../content-model/types.md) or
-  [`properties.md`](../content-model/properties.md) in the same PR. Each
+  [`docs/types-and-properties/types.md`](../types-and-properties/types.md) or
+  [`properties.md`](../types-and-properties/properties.md) in the same PR. Each
   entry is `required`, `default` or `pack`; new entries default to `pack`.
 - **UI** matches Anytype's look and behaviour, with no Anytype logos, icons or
   brand assets. Usable first, pretty second. Tests for an old UI you replace are

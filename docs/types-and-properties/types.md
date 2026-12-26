@@ -1,5 +1,7 @@
 # Central object types
 
+> **Types & Properties** catalog (`docs/types-and-properties/`).
+
 > **Source of truth** for every object type Central knows about: which ones are
 > locked into the app, which ones ship as editable defaults, and which ones wait
 > for an installable pack. Properties live in the companion file
@@ -66,7 +68,7 @@ Sorted by name.
 | Organization | `ENG.VLT.310.206.COR` | pack | Page | An organization, client or vendor. Was Company; short form Org. The code enum is `ObjectType::Organization`. | — (Anytype has only a Company property) | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Organization` |
 | Connector | `ENG.VLT.310.207.COR` | system | System | A link to an outside service, such as mail or a calendar, installed from the marketplace. Bank connections (finance plugin, #212) keep only the provider, the secret's name, status and sync counts; the bank secret itself is in the OS secret store, never a property. | — | — | Later | `ObjectType::Connector` |
 | Conversation | `ENG.VLT.310.208.COR` | system | Chat | The message thread that belongs to a Space. | `chatDerived` | — | Later | — |
-| Dashboard | `ENG.VLT.310.209.COR` | system | Dashboard | A Space's home board of widgets. | `dashboard` | — | Later | — |
+| Dashboard | `ENG.VLT.310.209.COR` | system | Dashboard | A Space's home board of Bentos. | `dashboard` | — | Later | — |
 | Date | `ENG.VLT.310.210.COR` | system | Date | One calendar day that gathers every object dated that day. Locked in Anytype; Central adds it when days get their own pages. | `date` | — | Later | — |
 | Discussion | `ENG.VLT.310.211.COR` | system | Chat | Comments on one object, kept apart from the Space conversation. | `discussion` | — | Later | — |
 | Event ticket | `ENG.VLT.310.212.COR` | pack | Page | A ticket for a show or event, checked at the door. | — | `pack-community-events` | With pack | `ObjectType::EventTicket` |
@@ -115,7 +117,7 @@ Sorted by name.
 
 - **Notes and tasks for alpha.** Note, Task and Project ship pre-installed as User types (default flag). They are linked by the properties *Linked projects*, *Tasks*, *Links* and *Backlinks* (see [`properties.md`](properties.md)). Query, Collection and View are System so the alpha query views (table, board, timeline) have something to save.
 - **Differences from Anytype.** Anytype locks Bookmark, Date, Chat and Discussion and treats audio and video as built-in file kinds. Central keeps alpha smaller: Bookmark and Date come later, audio and video stay plain Files until the media pack is installed. Anytype has no View, Agent, Connector, Pack or Share grant type; Central needs them for saved views, Central agent, the marketplace and UCAN sharing.
-- **Layouts.** User types pick Basic, Profile or Task (`ObjectLayout`; stored as `basic`, `profile` or `action`). System-only Set, Collection and Bookmark show read-only in the Layout widget (`SHL.RSB.320`). The widget also sets header position (left, center, right), properties view (line, or list), full width, and whether Description shows; see `CVS.SCM.210.204.DSK`. Description is shown or hidden by a flag on the type (#198); each object keeps its text.
+- **Layouts.** User types pick Basic, Profile or Task (`ObjectLayout`; stored as `basic`, `profile` or `action`). System-only Set, Collection and Bookmark show read-only in the Layout widget (`SHL.CRL.320`). The widget also sets header position (left, center, right), properties view (line, or list), full width, and whether Description shows; see `CVS.SCM.210.204.DSK`. Description is shown or hidden by a flag on the type (#198); each object keeps its text.
 - **Seed library.** `ENG.VLT.250.203.COR` (`install_central_seed_library`, driven by `crates/db-core/src/catalog.rs`) seeds every Space — including the first-run Personal Vault — with the 13 Alpha type objects listed here (all Alpha rows except `Space`, which is a `SpaceConfig` record). `eng_vlt_250_203` checks this table against `catalog.rs`.
 - **Owner's custom types.** `Efforts`, `Errand`, `Items`, `Human`, `Document`, `Expense`, `User` and `MediaFile` in `ObjectType` are the owner's own types or older aliases (`Human` and `User` map to Person or Space member, `MediaFile` to File). They are not built-ins and are left out on purpose.
 

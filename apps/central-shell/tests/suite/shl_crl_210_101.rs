@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RSB.210.101.DSK` — Properties sidebar (#201): rows in the type's
+//! Dewey: `SHL.CRL.210.101.DSK` — Properties sidebar (#201): rows in the type's
 //! Header then Properties panel order, Hidden never shows, empty rows show the
 //! prompt for their format, and Edit type opens the type's editor.
 
@@ -103,7 +103,7 @@ fn open(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>, object_id: &str
         .set_active_view_mode(SharedString::from("object_editor"));
 }
 
-pub fn shl_rsb_210_101_properties_sidebar() {
+pub fn shl_crl_210_101_properties_sidebar() {
     let _guard = lock_slint();
     let dir = tempfile::tempdir().expect("temp vault");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
@@ -122,7 +122,7 @@ pub fn shl_rsb_210_101_properties_sidebar() {
                 .set_size(slint::LogicalSize::new(1500.0, 900.0));
             open(&window, &vault, &object_id);
 
-            let panel = by_label(&window, "SHL.RSB.210.101.DSK#groupbox");
+            let panel = by_label(&window, "SHL.CRL.210.101.DSK#groupbox");
             if panel.len() != 1 {
                 return Err(format!(
                     "expected 1 properties sidebar, found {}",
@@ -130,7 +130,7 @@ pub fn shl_rsb_210_101_properties_sidebar() {
                 ));
             }
             let rows = panel[0].accessible_value().unwrap_or_default().to_string();
-            if rows != "rows:type,tag,status,assignee,url,due_date" {
+            if rows != "rows:type,tag,status,assignee,url,due_date,shared_with" {
                 return Err(format!("rows {rows}"));
             }
             for prompt in ["Add link", "Select date", "Select objects"] {
@@ -159,7 +159,7 @@ pub fn shl_rsb_210_101_properties_sidebar() {
             }
 
             // Edit type opens this object's type.
-            let edit = by_label(&window, "SHL.RSB.210.101.DSK@edit-type");
+            let edit = by_label(&window, "SHL.CRL.210.101.DSK@edit-type");
             if edit.len() != 1 {
                 return Err(format!("expected 1 Edit type button, found {}", edit.len()));
             }

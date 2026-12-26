@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RSB.220.101.DSK`, `SHL.RSB.220.201.DSK`, `SHL.RSB.310.201.DSK` — the
+//! Dewey: `SHL.CRL.220.101.DSK`, `SHL.CRL.220.201.DSK`, `SHL.CRL.310.201.DSK` — the
 //! editing type sidebar (#203). Edit type in the object properties sidebar opens it
 //! in the right sidebar frame; the Types panel's Edit opens the same sidebar with its
 //! preview. Names are a draft until Save; Cancel drops them.
@@ -87,9 +87,9 @@ fn value_of(window: &CentralShell, code: &str) -> Result<String, String> {
     }
 }
 
-/// The name or plural field (`SHL.RSB.310.201`, description `name` or `plural`).
+/// The name or plural field (`SHL.CRL.310.201`, description `name` or `plural`).
 fn field(window: &CentralShell, part: &str) -> Result<ElementHandle, String> {
-    let hits: Vec<_> = visible(window, "SHL.RSB.310.201.DSK")
+    let hits: Vec<_> = visible(window, "SHL.CRL.310.201.DSK")
         .into_iter()
         .filter(|h| h.accessible_description().as_deref() == Some(part))
         .collect();
@@ -101,8 +101,8 @@ fn field(window: &CentralShell, part: &str) -> Result<ElementHandle, String> {
 
 /// Open the sidebar from the open object's properties sidebar (Edit type).
 async fn edit_type_beside(window: &CentralShell) -> Result<(), String> {
-    click(window, "SHL.RSB.210.101.DSK@edit-type").await?;
-    let mode = value_of(window, "SHL.RSB.010.001.DSK")?;
+    click(window, "SHL.CRL.210.101.DSK@edit-type").await?;
+    let mode = value_of(window, "SHL.CRL.010.001.DSK")?;
     if mode != "mode:edit-type" {
         return Err(format!("frame {mode:?} after Edit type"));
     }
@@ -160,10 +160,10 @@ where
     }
 }
 
-/// Dewey: `SHL.RSB.220.101.DSK` — Edit type in the properties sidebar shows the
+/// Dewey: `SHL.CRL.220.101.DSK` — Edit type in the properties sidebar shows the
 /// editing type sidebar for the object's type in the right sidebar frame; the Types
 /// panel's Edit opens the same sidebar for that type.
-pub fn shl_rsb_220_101_editing_type_sidebar() {
+pub fn shl_crl_220_101_editing_type_sidebar() {
     run(|window, vault, fx| async move {
         open(&window, &vault, &fx.soup);
         wait(40).await;
@@ -172,15 +172,15 @@ pub fn shl_rsb_220_101_editing_type_sidebar() {
             "type:{};widgets:names,layout,templates,properties",
             fx.type_id
         );
-        let value = value_of(&window, "SHL.RSB.220.101.DSK")?;
+        let value = value_of(&window, "SHL.CRL.220.101.DSK")?;
         if value != want {
             return Err(format!("sidebar value {value:?}, want {want:?}"));
         }
-        if !visible(&window, "SHL.RSB.210.101.DSK@edit-type").is_empty() {
+        if !visible(&window, "SHL.CRL.210.101.DSK@edit-type").is_empty() {
             return Err("properties sidebar still shows beside the editing type sidebar".into());
         }
-        click(&window, "SHL.RSB.220.201.DSK@cancel").await?;
-        let mode = value_of(&window, "SHL.RSB.010.001.DSK")?;
+        click(&window, "SHL.CRL.220.201.DSK@cancel").await?;
+        let mode = value_of(&window, "SHL.CRL.010.001.DSK")?;
         if mode != "mode:properties" {
             return Err(format!("frame {mode:?} after Cancel"));
         }
@@ -189,11 +189,11 @@ pub fn shl_rsb_220_101_editing_type_sidebar() {
         let schema = window.global::<central_shell::SchemaUiBridge>();
         schema.invoke_open_content_model();
         wait(40).await;
-        click(&window, &format!("SHL.RSB.220.101.DSK@edit:{}", fx.type_id)).await?;
+        click(&window, &format!("SHL.CRL.220.101.DSK@edit:{}", fx.type_id)).await?;
         if !schema.get_type_editor_open() {
             return Err("Types panel Edit did not open the sidebar".into());
         }
-        let sidebars: Vec<_> = visible(&window, "SHL.RSB.220.101.DSK")
+        let sidebars: Vec<_> = visible(&window, "SHL.CRL.220.101.DSK")
             .into_iter()
             .filter(|h| {
                 h.accessible_value()
@@ -207,32 +207,32 @@ pub fn shl_rsb_220_101_editing_type_sidebar() {
     });
 }
 
-/// Dewey: `SHL.RSB.220.201.DSK` — Cancel leaves "Recipe"; Save renames it to "Dish"
+/// Dewey: `SHL.CRL.220.201.DSK` — Cancel leaves "Recipe"; Save renames it to "Dish"
 /// in the vault, the Types panel and the open object's sidebar, and brings the
 /// properties sidebar back. A refused Save shows why and keeps the sidebar open.
-pub fn shl_rsb_220_201_save_and_cancel() {
+pub fn shl_crl_220_201_save_and_cancel() {
     run(|window, vault, fx| async move {
         open(&window, &vault, &fx.soup);
         wait(40).await;
         edit_type_beside(&window).await?;
         field(&window, "name")?.set_accessible_value("Dish");
         wait(20).await;
-        click(&window, "SHL.RSB.220.201.DSK@cancel").await?;
+        click(&window, "SHL.CRL.220.201.DSK@cancel").await?;
         if names(&vault, &fx.type_id).0 != "Recipe" {
             return Err("Cancel renamed the type".into());
         }
-        if value_of(&window, "SHL.RSB.010.001.DSK")? != "mode:properties" {
+        if value_of(&window, "SHL.CRL.010.001.DSK")? != "mode:properties" {
             return Err("Cancel did not bring the properties sidebar back".into());
         }
 
         edit_type_beside(&window).await?;
         field(&window, "name")?.set_accessible_value("Dish");
         wait(20).await;
-        click(&window, "SHL.RSB.220.201.DSK@save").await?;
+        click(&window, "SHL.CRL.220.201.DSK@save").await?;
         if names(&vault, &fx.type_id) != ("Dish".into(), "Dishs".into()) {
             return Err(format!("saved names {:?}", names(&vault, &fx.type_id)));
         }
-        if value_of(&window, "SHL.RSB.010.001.DSK")? != "mode:properties" {
+        if value_of(&window, "SHL.CRL.010.001.DSK")? != "mode:properties" {
             return Err("Save did not bring the properties sidebar back".into());
         }
         let shell = window.global::<central_shell::CentralUiBridge>();
@@ -271,9 +271,9 @@ pub fn shl_rsb_220_201_save_and_cancel() {
     });
 }
 
-/// Dewey: `SHL.RSB.310.201.DSK` — a System type's name is read-only and its plural
+/// Dewey: `SHL.CRL.310.201.DSK` — a System type's name is read-only and its plural
 /// saves; an empty plural on "Dish" saves as "Dishs".
-pub fn shl_rsb_310_201_type_names() {
+pub fn shl_crl_310_201_type_names() {
     run(|window, vault, fx| async move {
         let collection = system_type_id(&vault.lock().unwrap())?;
         let before_name = names(&vault, &collection).0;
@@ -290,7 +290,7 @@ pub fn shl_rsb_310_201_type_names() {
         }
         field(&window, "plural")?.set_accessible_value("Collections edited");
         wait(20).await;
-        click(&window, "SHL.RSB.220.201.DSK@save").await?;
+        click(&window, "SHL.CRL.220.201.DSK@save").await?;
         if names(&vault, &collection) != (before_name.clone(), "Collections edited".into()) {
             return Err(format!("Collection names {:?}", names(&vault, &collection)));
         }
@@ -301,7 +301,7 @@ pub fn shl_rsb_310_201_type_names() {
         field(&window, "name")?.set_accessible_value("Dish");
         field(&window, "plural")?.set_accessible_value("");
         wait(20).await;
-        click(&window, "SHL.RSB.220.201.DSK@save").await?;
+        click(&window, "SHL.CRL.220.201.DSK@save").await?;
         if names(&vault, &fx.type_id) != ("Dish".into(), "Dishs".into()) {
             return Err(format!("Dish names {:?}", names(&vault, &fx.type_id)));
         }

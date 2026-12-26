@@ -1,5 +1,5 @@
-//! Object-level **Shared with** sidebar and popover (`SHL.RSB.210.401.DSK`,
-//! `SHL.RSB.410.401.DSK`), backed by `VaultManager::shared_with`.
+//! Object-level **Shared with** sidebar and popover (`SHL.CRL.210.401.DSK`,
+//! `SHL.CRL.410.401.DSK`), backed by `VaultManager::shared_with`.
 
 use db_core::{AccessDecision, GranteeKind, SharedWithEntry, VaultManager, SHARED_WITH_KEY};
 use serde::{Deserialize, Serialize};

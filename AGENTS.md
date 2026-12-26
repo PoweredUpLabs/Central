@@ -2,7 +2,7 @@
 
 For every coding agent on Central: a local-first personal hub, one Rust workspace with a Slint UI.
 Keep this file under 40 lines. Detail is in [`docs/rules/agent-guide.md`](docs/rules/agent-guide.md) (§ = its sections).
-When this file and a linked doc disagree, the linked doc wins, and this file should be fixed.
+When this file and a linked doc disagrees, the linked doc wins, and this file should be fixed.
 
 ## Each task
 1. `git status` first: finish or save interrupted work. Then `git fetch` and branch from the latest `staging`.
@@ -21,8 +21,9 @@ When this file and a linked doc disagree, the linked doc wins, and this file sho
 - Rust and Slint only. No WebView, no second UI kit. AI stays in the optional plugin. Core stays light.
 - Colours, sizes and type come from `CentralTokens`. Input fields have placeholders, not labels, and 20px kept free for errors (§7).
 - Never invent a Dewey code. Propose it in `docs/taxonomy/dewey-proposed.md`; only Powerline approves it (§6).
-- If a rebase conflicts in `docs/taxonomy/`, `docs/catalog/` or `docs/content-model/`, stop and tell Powerline.
+- If a rebase conflicts in `docs/taxonomy/`, `docs/catalog/` or `docs/types-and-properties/`, stop and tell Powerline.
 - Figma is the source of truth for the UI right now. Batch changes to the Central Figma files; only Powerline publishes the Team Library (§7).
+- New screens and wireframes: **`--- Screens`** (`154:45763`) in Screens & Workflows; **`References`** (`154:27755`) is archive-only (see [`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md)).
 - Building a screen: get its Slint from the Figma frame, then adapt it. Never write it from a picture or from memory, or copy Figma's React code. Read [`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md) first.
 - Say "property", never "relation". People see "Marketplace" or the item's own kind, never "extension" (§7).
 - Shortcuts and manual tests go in issue #159. Finished work gets a line in `CHANGELOG.md`.
@@ -30,4 +31,4 @@ When this file and a linked doc disagree, the linked doc wins, and this file sho
 ## Where to look
 - Repo map, commands and repo gate tests: guide §3 and §4. Find code by Dewey code with `git grep`.
 - In flight: [`docs/status/current-focus.md`](docs/status/current-focus.md). Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-- Codes: [`docs/taxonomy/dewey.md`](docs/taxonomy/dewey.md). QA gates, releases and the board: guide §5.
+- Codes: [`docs/taxonomy/dewey.md`](docs/taxonomy/dewey.md) (**3.0.0**, `SHL.CRL`). QA gates, releases and the board: guide §5.

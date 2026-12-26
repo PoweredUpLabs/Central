@@ -1,9 +1,9 @@
 #![allow(dead_code, unused_imports)]
 include!("support/cvs_blk_harness.rs");
 
-/// Dewey: `SHL.RSB.010.001.DSK` — Zone 5, the right sidebar frame beside the
+/// Dewey: `SHL.CRL.010.001.DSK` — Zone 5, the right sidebar frame beside the
 /// object page: 320px wide, one frame, one panel at a time, chosen by its mode.
-pub fn shl_rsb_010_001_right_sidebar_frame() {
+pub fn shl_crl_010_001_right_sidebar_frame() {
     let _guard = lock_slint();
     let failure = Rc::new(RefCell::new(String::new()));
     let slot = failure.clone();
@@ -15,7 +15,7 @@ pub fn shl_rsb_010_001_right_sidebar_frame() {
             );
             let bridge = window.global::<central_shell::CentralUiBridge>();
             let frame = || -> Result<ElementHandle, String> {
-                let found = by_label(&window, "SHL.RSB.010.001.DSK");
+                let found = by_label(&window, "SHL.CRL.010.001.DSK");
                 if found.len() != 1 {
                     return Err(format!(
                         "expected 1 right sidebar frame, found {}",
@@ -32,7 +32,7 @@ pub fn shl_rsb_010_001_right_sidebar_frame() {
             if f.accessible_value().as_deref() != Some("mode:properties") {
                 return Err(format!("frame value {:?}", f.accessible_value()));
             }
-            if by_label(&window, "SHL.RSB.210.101.DSK#groupbox").len() != 1
+            if by_label(&window, "SHL.CRL.210.101.DSK#groupbox").len() != 1
                 || !by_label(&window, "CVS.BLK.160.101.DSK#groupbox").is_empty()
             {
                 return Err("properties mode should show the properties panel only".into());
@@ -51,7 +51,7 @@ pub fn shl_rsb_010_001_right_sidebar_frame() {
                 return Err(format!("frame width with history {}", f.size().width));
             }
             if by_label(&window, "CVS.BLK.160.101.DSK#groupbox").len() != 1
-                || !by_label(&window, "SHL.RSB.210.101.DSK#groupbox").is_empty()
+                || !by_label(&window, "SHL.CRL.210.101.DSK#groupbox").is_empty()
             {
                 return Err("history mode should show the history panel only".into());
             }

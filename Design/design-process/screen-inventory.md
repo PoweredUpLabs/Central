@@ -1,9 +1,13 @@
 # Screen inventory
 
-> Every screen in the Figma file **Central — Screens & Workflows (Dewey v4)**,
-> page 1 Production. Links open the frame. Built 2026-12-03 (America/Denver).
+> Every screen in **Central — Screens & Workflows (Dewey v4)**
+> (<https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu>). Active builds live under
+> **`--- Screens`** (`154:45763`): Vault Entry `154:45767`, Home Page `264:41266`,
+> Object & Block Editor `1100:15042`, Views `1112:15041`. Frame links below are from
+> the 2026-12-03 Production draw (now migrated or mirrored on **`--- Screens`**; legacy
+> copies on **`References`** `154:27755` under **`--- Powerline's World`**). Built 2026-12-03 (America/Denver).
 
-Every screen uses the shell parts from page 3, which carry their own IDs:
+Shell chrome uses Team Library instances; shell parts carry their own IDs:
 
 - **Channel sidebar** (was Channels rail) `shell-channels-rail`: SHL.CHN.110.201 (Command Center), 120.201 (Agent CC), 210.101 / 210.201 (Spaces), 220.101 (Community Hubs), 410.201 (New Space). The Settings row is `UNCODED`.
 - **Space sidebar** `shell-space-sidebar`: SHL.SPC.110.201, 210.101, 210.201, 220.101, 220.201, 230.101, 230.102, 230.103, 240.201.
@@ -27,7 +31,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 |---|---|---|---|
 | `CVS.BLK.010.001.DSK` | Object editor | Editor body: CVS.BLK.110.201–203, 120.101, 120.201–202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1021) |
 | `CVS.BLK.210.303.DSK` | Slash menu | Editor body, plus PLG.INV.350.201 (`/invoice`) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1318) |
-| `SHL.RSB.210.101.DSK` (was `CVS.BLK.130.101.DSK`) | Properties and backlinks | Editor body, plus CVS.BLK.150.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1641) |
+| `SHL.CRL.210.101.DSK` (was `CVS.BLK.130.101.DSK`) | Properties and backlinks | Editor body, plus CVS.BLK.150.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1641) |
 | `CVS.BLK.410.001.DSK` | Object menu | Editor body, plus CVS.BLK.160.101, CVS.SHR.410.401, SHL.ENT.040.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1980) |
 | `CVS.BLK.400.201.DSK` | New object: type, then template | Editor body, plus CVS.SCM.400.101–102 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2306) |
 | `CVS.BLK.160.101.DSK` | Version history | Editor body | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2670) |
@@ -49,7 +53,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
 | `CVS.SCM.210.203.DSK` | Type library | CVS.SCM.210.201 (New type) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4116) |
-| `SHL.RSB.220.101.DSK` | Editing type sidebar (was `CVS.SCM.410.101`, retired) | CVS.SCM.210.202, 410.201, SHL.RSB.330.101, 330.201, 330.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4400) |
+| `SHL.CRL.220.101.DSK` | Editing type sidebar (was `CVS.SCM.410.101`, retired) | CVS.SCM.210.202, 410.201, SHL.CRL.330.101, 330.201, 330.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4400) |
 | `CVS.SCM.230.101.DSK` | Property library | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4691) |
 | `CVS.SCM.220.201.DSK` | Template editor | CVS.SCM.220.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4979) |
 
@@ -103,9 +107,9 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 |---|---|
 | First launch | CVS.DSH.210.101 → SHL.CHN.410.201 → SHL.CHN.410.203 → CVS.DSH.220.101 |
 | New Space | SHL.CHN.410.201 → SHL.CHN.210.201 → CVS.SHR.220.201 |
-| Create a type, then objects, then views | CVS.SCM.210.203 → 210.201 → SHL.RSB.220.101 / CVS.SCM.410.201 / 210.202 → 230.101 → CVS.QRY.210.201 → 220.201 |
+| Create a type, then objects, then views | CVS.SCM.210.203 → 210.201 → SHL.CRL.220.101 / CVS.SCM.410.201 / 210.202 → 230.101 → CVS.QRY.210.201 → 220.201 |
 | Create an object: type, then template | SHL.TOP.130.201 → CVS.BLK.400.201 → CVS.SCM.220.201 / 220.202 → CVS.BLK.010.001 |
-| Edit an object | CVS.BLK.010.001 → 210.303 → SHL.RSB.210.101 → CVS.BLK.410.001 → 160.101 |
+| Edit an object | CVS.BLK.010.001 → 210.303 → SHL.CRL.210.101 → CVS.BLK.410.001 → 160.101 |
 | Share, then revoke | SHL.TOP.140.401 → CVS.SHR.220.201 → 210.101 → 210.102 / 210.103 → 210.401 |
 | Ask Central Agent three ways | SHL.TOP.150.201 + AGT.DRW.010.001 · SHL.SPC.210.201 + AGT.PRF.210.501 · SHL.CHN.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
 | Dashboards and widgets | CVS.DSH.210.101 → 220.101 → APP.LDG.310.101 / PLG.INV.310.101 |
@@ -114,9 +118,9 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 | Delete, restore or purge | CVS.BLK.410.001 → SHL.SPC.240.201 → 240.202 / 240.203 |
 | Settings and the vault | Settings (UNCODED) → SHL.SET.210.201 / 210.202 → 220.101 / 220.202 → 230.201 / 240.101 → 220.201 |
 
-## 11 · Vault and settings (Dev / Staging)
+## 11 · Vault and settings (`1 ∙ Vault Entry`)
 
-Drawn on the Dev / Staging page on 2026-12-03, in three sections: vault setup and unlock, Security and the app lock, and all Settings pages. They replace the two `UNCODED` Settings rows in section 7 once reviewed.
+Drawn 2026-12-03 (originally Dev / Staging; now built under **`--- Screens` → `1 ∙ Vault Entry`**, `154:45767`) in three sections: vault setup and unlock, Security and the app lock, and all Settings pages. They replace the two `UNCODED` Settings rows in section 7 once reviewed.
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|

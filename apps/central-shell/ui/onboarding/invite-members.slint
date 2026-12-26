@@ -33,7 +33,8 @@ component InviteChip inherits Rectangle {
         Rectangle {
             width: 16px;
             accessible-role: button;
-            accessible-label: "Remove " + root.email;
+            accessible-label: "SHL.ENT.011.104.DSK";
+            accessible-value: "remove:" + root.email;
             accessible-action-default => { root.removed(); }
             Image {
                 width: 16px;

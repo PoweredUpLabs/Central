@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RSB.330.101.DSK`, `SHL.RSB.330.201.DSK`, `SHL.RSB.330.202.DSK` — the
+//! Dewey: `SHL.CRL.330.101.DSK`, `SHL.CRL.330.201.DSK`, `SHL.CRL.330.202.DSK` — the
 //! Templates widget in the editing type sidebar (#205). Cards list the type's
 //! templates; plus adds one; the default pick waits for Save.
 
@@ -111,9 +111,9 @@ fn value_of(window: &CentralShell, key: &str) -> Result<String, String> {
     }
 }
 
-/// The Templates widget's card list (`SHL.RSB.330.101`, value `cards:…;default:…`).
+/// The Templates widget's card list (`SHL.CRL.330.101`, value `cards:…;default:…`).
 fn cards(window: &CentralShell) -> Result<String, String> {
-    let hits: Vec<_> = visible(window, "SHL.RSB.330.101.DSK")
+    let hits: Vec<_> = visible(window, "SHL.CRL.330.101.DSK")
         .into_iter()
         .filter_map(|h| h.accessible_value())
         .map(|v| v.to_string())
@@ -126,8 +126,8 @@ fn cards(window: &CentralShell) -> Result<String, String> {
 }
 
 async fn edit_type_beside(window: &CentralShell) -> Result<(), String> {
-    click(window, "SHL.RSB.210.101.DSK@edit-type").await?;
-    let mode = value_of(window, "SHL.RSB.010.001.DSK")?;
+    click(window, "SHL.CRL.210.101.DSK@edit-type").await?;
+    let mode = value_of(window, "SHL.CRL.010.001.DSK")?;
     if mode != "mode:edit-type" {
         return Err(format!("frame {mode:?} after Edit type"));
     }
@@ -190,10 +190,10 @@ where
     }
 }
 
-/// Dewey: `SHL.RSB.330.101.DSK` — the type's templates as cards in title order, the
+/// Dewey: `SHL.CRL.330.101.DSK` — the type's templates as cards in title order, the
 /// default named in the list's value, a card showing the start of its body; a click
 /// opens the template while the editing type sidebar stays.
-pub fn shl_rsb_330_101_template_cards() {
+pub fn shl_crl_330_101_template_cards() {
     run(true, |window, vault, fx| async move {
         open(&window, &vault, &fx.soup);
         wait(40).await;
@@ -203,7 +203,7 @@ pub fn shl_rsb_330_101_template_cards() {
         if got != want {
             return Err(format!("cards {got:?}, want {want:?}"));
         }
-        let beta_card = visible(&window, &format!("SHL.RSB.330.101.DSK@{}", fx.beta));
+        let beta_card = visible(&window, &format!("SHL.CRL.330.101.DSK@{}", fx.beta));
         let text = beta_card
             .first()
             .and_then(|h| h.accessible_description())
@@ -212,14 +212,14 @@ pub fn shl_rsb_330_101_template_cards() {
         if !text.starts_with("Beta") || !text.contains("Summary:") {
             return Err(format!("Beta card text {text:?}"));
         }
-        click(&window, &format!("SHL.RSB.330.101.DSK@{}", fx.beta)).await?;
+        click(&window, &format!("SHL.CRL.330.101.DSK@{}", fx.beta)).await?;
         if active_id(&window) != fx.beta {
             return Err(format!(
                 "active object {} after opening Beta",
                 active_id(&window)
             ));
         }
-        let mode = value_of(&window, "SHL.RSB.010.001.DSK")?;
+        let mode = value_of(&window, "SHL.CRL.010.001.DSK")?;
         if mode != "mode:edit-type" {
             return Err(format!("frame {mode:?} after opening a template"));
         }
@@ -227,9 +227,9 @@ pub fn shl_rsb_330_101_template_cards() {
     });
 }
 
-/// Dewey: `SHL.RSB.330.201.DSK` — plus adds "New Recipe", opens it and makes it the
+/// Dewey: `SHL.CRL.330.201.DSK` — plus adds "New Recipe", opens it and makes it the
 /// default when the type had no template; a second plus adds one that is not.
-pub fn shl_rsb_330_201_add_template() {
+pub fn shl_crl_330_201_add_template() {
     run(false, |window, vault, fx| async move {
         open(&window, &vault, &fx.soup);
         wait(40).await;
@@ -237,7 +237,7 @@ pub fn shl_rsb_330_201_add_template() {
         if cards(&window)? != "cards:;default:" {
             return Err(format!("empty widget {:?}", cards(&window)?));
         }
-        click(&window, "SHL.RSB.330.201.DSK@add").await?;
+        click(&window, "SHL.CRL.330.201.DSK@add").await?;
         let templates = vault
             .lock()
             .unwrap()
@@ -254,10 +254,10 @@ pub fn shl_rsb_330_201_add_template() {
         if active_id(&window) != first {
             return Err("plus did not open the new template".into());
         }
-        if value_of(&window, "SHL.RSB.010.001.DSK")? != "mode:edit-type" {
+        if value_of(&window, "SHL.CRL.010.001.DSK")? != "mode:edit-type" {
             return Err("editing type sidebar closed after plus".into());
         }
-        click(&window, "SHL.RSB.330.201.DSK@add").await?;
+        click(&window, "SHL.CRL.330.201.DSK@add").await?;
         let got = cards(&window)?;
         if got.matches(',').count() != 1 || !got.ends_with(&format!(";default:{first}")) {
             return Err(format!("second plus {got:?}"));
@@ -275,14 +275,14 @@ pub fn shl_rsb_330_201_add_template() {
     });
 }
 
-/// Dewey: `SHL.RSB.330.202.DSK` — the default pick waits for Save: Cancel keeps the
+/// Dewey: `SHL.CRL.330.202.DSK` — the default pick waits for Save: Cancel keeps the
 /// old default; Save sets it, and a new object of the type starts from it.
-pub fn shl_rsb_330_202_set_default_template() {
+pub fn shl_crl_330_202_set_default_template() {
     run(true, |window, vault, fx| async move {
         open(&window, &vault, &fx.soup);
         wait(40).await;
         edit_type_beside(&window).await?;
-        click(&window, &format!("SHL.RSB.330.202.DSK@{}", fx.beta)).await?;
+        click(&window, &format!("SHL.CRL.330.202.DSK@{}", fx.beta)).await?;
         if !cards(&window)?.ends_with(&format!(";default:{}", fx.beta)) {
             return Err(format!("pick not shown {:?}", cards(&window)?));
         }
@@ -296,7 +296,7 @@ pub fn shl_rsb_330_202_set_default_template() {
         if stored(&vault).as_deref() != Some(fx.alpha.as_str()) {
             return Err("default changed before Save".into());
         }
-        click(&window, "SHL.RSB.220.201.DSK@cancel").await?;
+        click(&window, "SHL.CRL.220.201.DSK@cancel").await?;
         if stored(&vault).as_deref() != Some(fx.alpha.as_str()) {
             return Err("Cancel kept the new default".into());
         }
@@ -305,8 +305,8 @@ pub fn shl_rsb_330_202_set_default_template() {
         if !cards(&window)?.ends_with(&format!(";default:{}", fx.alpha)) {
             return Err(format!("reopened with {:?}", cards(&window)?));
         }
-        click(&window, &format!("SHL.RSB.330.202.DSK@{}", fx.beta)).await?;
-        click(&window, "SHL.RSB.220.201.DSK@save").await?;
+        click(&window, &format!("SHL.CRL.330.202.DSK@{}", fx.beta)).await?;
+        click(&window, "SHL.CRL.220.201.DSK@save").await?;
         let default = stored(&vault);
         if default.as_deref() != Some(fx.beta.as_str()) {
             return Err(format!("default {default:?} after Save"));

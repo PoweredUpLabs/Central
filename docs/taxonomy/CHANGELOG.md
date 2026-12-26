@@ -4,6 +4,36 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 3.0.0 — 2026-12-26
+
+MAJOR (Powerline, CNTRL-T-067, #768): Context rail module **`SHL.CXR` → `SHL.CRL`** (same `CCC.III.PPP`); live `SHL.RSB` / code / tests updated. Catalog directory **`docs/types-and-properties/`** (was `docs/content-model/`). Figma Team Library **3.0.0**.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Renamed | `SHL.CXR` (module) | **`SHL.CRL`** (Context Rail) | CNTRL-T-067, #768, 2026-12-26 |
+| Renamed | `SHL.RSB.*` / `SHL.CXR.*` (live slots) | **`SHL.CRL.*`** | CNTRL-T-067, #768, 2026-12-26 |
+| Moved | `docs/content-model/` | **`docs/types-and-properties/`** | CNTRL-T-067, #768, 2026-12-26 |
+
+## 2.4.0 — Bundle 1 Buttons (2026-12-26, draft)
+
+Team Library Buttons page export (CNTRL-T-067, #768). Document semver finalizes with the tracker closeout.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | `SHL.ENT.011.005.DSK` | `button` (unified master) | CNTRL-T-067, #768, 2026-12-26 |
+| Added | `SHL.ENT.011.100.DSK`–`011.125.DSK` | `button/action` labels (New … Done) | CNTRL-T-067, #768, 2026-12-26 |
+| Added | `SHL.ENT.011.126.DSK`–`011.129.DSK` | Marketplace actions (Installed, View, Open, Join) | CNTRL-T-067, #768, 2026-12-26 |
+| Added | `SHL.ENT.011.140.DSK` | Not now (outline secondary) | CNTRL-T-067, #768, 2026-12-26 |
+| Added | `SHL.ENT.011.142.DSK` | `icon-button` (global settings / toolbar) | CNTRL-T-067, #768, 2026-12-26 |
+| Renamed | `SHL.ENT.011.130–139.DSK` (Figma draft only) | **`SHL.ENT.011.200–209.DSK`** (`button/top-bar`) | CNTRL-T-067, #768, 2026-12-26 |
+| Renamed | `SHL.ENT.011.027.DSK` label `widget-card` | **`bento/command-card`** (same code) | CNTRL-T-067, #768, 2026-12-26 |
+| Renamed | `SHL.ENT.011.045.DSK` label `dashboard-slot-card` | **`bento-slot-card`** (same code) | CNTRL-T-067, #768, 2026-12-26 |
+| Renamed | `PLG.TPO.310.101.DSK` label `tempo-widget` | **`tempo-bento`** (same code) | CNTRL-T-067, #768, 2026-12-26 |
+| Renamed | `SHL.SET.070.014.DSK` label `content-model` | **Types & Properties** (same code) | CNTRL-T-067, #768, 2026-12-26 |
+| Retired | `SHL.WGT.110.001.DSK` | `widget/header` archived `1088:1719` | CNTRL-T-067, #768, 2026-12-26 |
+| Retired | `SHL.WGT.310.001.DSK` | `widget/container` archived `1088:1724` | CNTRL-T-067, #768, 2026-12-26 |
+| Dropped | Stale claim `SHL.ENT.011.143.DSK` removed | **`file-dropzone`** live in Team Library | CNTRL-T-067, #768, 2026-12-26 |
+
 ## 2.3.0 — 2026-12-25
 
 Codes for shared components that had none. Approved by Powerline, 2026-12-25 (dewey.md §8.7).
