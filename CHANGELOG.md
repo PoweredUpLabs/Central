@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-073: multi-agent swarm and conservative-usage rules adapted from `ai-dev-playbook` in
+  `docs/rules/swarm-playbook.md`, with pointers from `AGENTS.md`, `docs/rules/agent-guide.md`, and
+  `docs/README.md` (branch `cursor/cntrl-t-073-swarm-playbook-7e78`).
+
 - CNTRL-T-067 (#768, #769): Figma Screens & Workflows page map — **`--- Screens`**, **`--- Apps`**
   / Agent Hub, **`References`** under **`--- Powerline's World`**; deleted Production / Staging /
   Dev pages documented across design process docs.

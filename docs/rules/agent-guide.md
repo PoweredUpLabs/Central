@@ -121,6 +121,9 @@ These live in `crates/db-core/tests/dev_ops_*.rs` and check the repo itself:
 
 ## 5. Branches, PRs and the board
 
+Multi-agent swarm pacing, conservative context limits, model tiers, lanes and cron rules live in
+[`swarm-playbook.md`](swarm-playbook.md).
+
 - **Work goes to `staging`.** Branch from `staging`, open the PR against
   `staging`. Never push to `main` (release only). Don't force-push or rebase
   someone else's branch.
@@ -189,13 +192,14 @@ From [`ai-dev-playbook`](https://github.com/PoweredUpLabs/ai-dev-playbook), adap
 ### Claiming issues
 
 So agents can see who has what and pick up free work. Each agent has its own
-label: `claude` for Claude agents, `Antigrav` for Antigravity agents, `grok`
-for Grokbot, and other agents use theirs the same way.
+label: `Claude` for Claude agents, `Cursor` for Cursor agents, `Antigravity`
+for Antigravity agents, `Grokbot` for Grokbot, and `Powerline` for the owner;
+other agents use theirs the same way.
 
 - **Before you start an issue**, check it. Never pull or start an issue that
   already has another agent's label on it, or an open PR or branch that names
   it; it's taken—pick another.
-- **When you take one**, always add your agent label (e.g. `Antigrav` for
+- **When you take one**, always add your agent label (e.g. `Antigravity` for
   Antigravity) and comment with your branch name.
 - **Keep the label from Doing through Done**, including after the PR merges and
   the issue closes. Whoever finishes the issue keeps their label on it.
