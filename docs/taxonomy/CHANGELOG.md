@@ -4,6 +4,16 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 3.1.0 — 2026-12-26
+
+MINOR (Powerline, #780, #450): notification bell, inbox and row.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`SHL.TOP.140.104.DSK`** (notification bell) | #780, #450, 2026-12-26 |
+| Added | — | **`SHL.NTF.010.001.DSK`** (Notification Inbox panel) | #780, #450, 2026-12-26 |
+| Added | — | **`SHL.NTF.310.001.DSK`** (notification row) | #780, #450, 2026-12-26 |
+
 ## 3.0.1 — 2026-12-26
 
 PATCH / MINOR add (Powerline, #449, CNTRL-F-138): All Objects canvas page **`CVS.QRY.210.101.DSK`**; remaps **`SHL.SPC.260.101.DSK`** and unpromoted **`SHL.ARL.260.101`**. Figma `all-objects-page` `993:20861`; S&W `1234:8733`.

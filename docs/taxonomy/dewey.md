@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 3.0.1**
+**Version: 3.1.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **3.0.1** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **3.1.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -287,11 +287,17 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.TOP.120.401.DSK` Search window "Create note" row: makes a note named after the query (📋)
 - `SHL.TOP.130.201.DSK` Primary + New Object button (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateObject`
 - `SHL.TOP.140.101.DSK` Iroh P2P sync status pill (📋) — prior evidence (unverified, was 🧪): chrome present; not full live peer health
+- `SHL.TOP.140.104.DSK` Notification bell, right of the sync globe in the same cluster; a click opens or closes the Notification Inbox (component `notification-bell`) (📋) — approved 2026-12-26
 - `SHL.TOP.140.401.DSK` Share Object UCAN context trigger (📋) — prior evidence (unverified, was 🧪): share button; placeholder target space
 - `SHL.TOP.140.402.DSK` Vault privacy ("Private vault") in the status bar (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
 - `SHL.TOP.150.101.DSK` Agent activity ("Central agent idle") in the status bar (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
 - `SHL.TOP.150.201.DSK` [🤖 Ask Central Agent] Co-Pilot Drawer toggle (Cmd+J) (📋)
 - `SHL.TOP.180.101.DSK` Object stats in the status bar (word and open-task counts) (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
+
+**SHL.NTF — Notifications**
+
+- `SHL.NTF.010.001.DSK` Notification Inbox panel: in the App Rail, or a popover when the rail is collapsed (component `notification-inbox`) (📋) — approved 2026-12-26
+- `SHL.NTF.310.001.DSK` Notification row; a click opens the notification in the main canvas (component `notification-row`) (📋) — approved 2026-12-26
 
 **SHL.CRL — Context Rail (Zone 5)**
 
@@ -1147,6 +1153,18 @@ Promoted on Powerline approval, 2026-12-26 (#449, CNTRL-F-138). Replaces roadmap
 
 Screens & Workflows frame: `1234:8733`.
 
+### 8.11 Notifications (3.1.0)
+
+Approved by Powerline, 2026-12-26 (#780, #450).
+
+| Code | Figma component | Node | Figma index row |
+|---|---|---|---|
+| `SHL.TOP.140.104.DSK` | notification-bell | `1207:153` | `1241:40314` |
+| `SHL.NTF.010.001.DSK` | notification-inbox | `1221:584` | `1241:40319` |
+| `SHL.NTF.310.001.DSK` | notification-row | `1221:510` | `1242:305` |
+
+Screens & Workflows frames: `1322:7411` (inbox in the App Rail), `1362:5016` (rail collapsed, popover).
+
 ---
 
 ## 9. Core vs extensions and the full legend (promoted in 2.0.0)
@@ -1348,6 +1366,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 3.1.0 (2026-12-26)
+
+**MINOR.** Notification codes on Powerline's approval (#780, #450, §8.11): bell **`SHL.TOP.140.104.DSK`**, inbox **`SHL.NTF.010.001.DSK`**, row **`SHL.NTF.310.001.DSK`**.
 
 ### 3.0.1 (2026-12-26)
 
