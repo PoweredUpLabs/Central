@@ -1,0 +1,17 @@
+// Central — Team Library `menu/divider` component (`SHL.ENT.011.054.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `312:188`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component MenuDivider inherits Rectangle {
+    height: 9px;
+    background: transparent;
+    accessible-role: text;
+    accessible-label: "SHL.ENT.011.054.DSK";
+
+    Rectangle {
+        y: 4px;
+        width: parent.width;
+        height: 1px;
+        background: CentralTokens.color-outline-subtle;
+    }
+}
