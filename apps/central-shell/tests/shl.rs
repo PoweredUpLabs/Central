@@ -213,6 +213,8 @@ mod shl_ttl_115_101;
 mod sprint50_onboarding_settings;
 #[path = "suite/vault_entry_create_space.rs"]
 mod vault_entry_create_space;
+#[path = "suite/vault_entry_just_me.rs"]
+mod vault_entry_just_me;
 #[path = "suite/vault_entry_parts.rs"]
 mod vault_entry_parts;
 
@@ -308,6 +310,18 @@ fn dispatch(module: &str, test: &str) {
         }
         ("vault_entry_create_space", "cntrl_f_286_fits_the_smallest_window") => {
             vault_entry_create_space::cntrl_f_286_fits_the_smallest_window()
+        }
+        ("vault_entry_just_me", "cntrl_f_287_template_can_be_picked_or_skipped") => {
+            vault_entry_just_me::cntrl_f_287_template_can_be_picked_or_skipped()
+        }
+        ("vault_entry_just_me", "cntrl_f_287_basic_setup_by_keyboard") => {
+            vault_entry_just_me::cntrl_f_287_basic_setup_by_keyboard()
+        }
+        ("vault_entry_just_me", "cntrl_f_287_setup_done_continues_with_enter") => {
+            vault_entry_just_me::cntrl_f_287_setup_done_continues_with_enter()
+        }
+        ("vault_entry_just_me", "cntrl_f_287_just_me_screens_match_figma_places") => {
+            vault_entry_just_me::cntrl_f_287_just_me_screens_match_figma_places()
         }
         ("vault_entry_parts", "cntrl_f_268_placeholder_hides_on_the_first_character") => {
             vault_entry_parts::cntrl_f_268_placeholder_hides_on_the_first_character()
@@ -1183,6 +1197,19 @@ const TESTS: &[(&str, &str)] = &[
     (
         "vault_entry_create_space",
         "cntrl_f_286_fits_the_smallest_window",
+    ),
+    (
+        "vault_entry_just_me",
+        "cntrl_f_287_template_can_be_picked_or_skipped",
+    ),
+    ("vault_entry_just_me", "cntrl_f_287_basic_setup_by_keyboard"),
+    (
+        "vault_entry_just_me",
+        "cntrl_f_287_setup_done_continues_with_enter",
+    ),
+    (
+        "vault_entry_just_me",
+        "cntrl_f_287_just_me_screens_match_figma_places",
     ),
     (
         "vault_entry_parts",

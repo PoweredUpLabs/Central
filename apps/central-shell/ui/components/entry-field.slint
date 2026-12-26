@@ -18,17 +18,18 @@ export component EntryField inherits Rectangle {
         y: 0;
         height: 40px;
         border-radius: CentralTokens.radius-lg;
-        background: CentralTokens.color-bg-surface-card;
+        background: CentralTokens.color-surface;
         border-width: 1px;
         border-color: root.error != "" ? CentralTokens.color-status-danger-revoke
-            : input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-strong;
+            : input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-outline-subtle;
         clip: true;
 
         if input.text == "" : hint := Text {
             x: 13px;
             width: parent.width - 26px;
             text: root.placeholder;
-            color: CentralTokens.color-text-secondary;
+            color: CentralTokens.color-on-surface-muted;
+            font-family: "Roboto";
             font-size: CentralTokens.font-body-lg;
             vertical-alignment: center;
             overflow: elide;
@@ -41,7 +42,8 @@ export component EntryField inherits Rectangle {
             text <=> root.text;
             input-type: root.input-type;
             single-line: true;
-            color: CentralTokens.color-text-primary;
+            color: CentralTokens.color-on-surface;
+            font-family: "Roboto";
             selection-background-color: CentralTokens.color-accent-bg-default;
             selection-foreground-color: CentralTokens.color-accent-text-on-filled;
             font-size: CentralTokens.font-body-lg;
