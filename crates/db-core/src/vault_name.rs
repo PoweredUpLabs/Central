@@ -1,11 +1,8 @@
 //! The vault's own name (CNTRL-F-167). Separate from the names of the Spaces inside it.
 //!
 //! Kept on the account settings object, so every device of the account shares it.
-
-use std::collections::BTreeMap;
-use std::path::Path;
-
-use rusqlite::{Connection, OpenFlags, OptionalExtension};
+//! Read it from an opened vault only: before the key is accepted no screen may show it
+//! (CNTRL-F-274).
 
 use crate::profile::check_name;
 use crate::store::account::ACCOUNT_SPACE_ID;
@@ -42,31 +39,6 @@ impl VaultManager {
         )?;
         Ok(())
     }
-}
-
-/// Reads the name of the vault in `vault_dir` without opening the vault or needing its key,
-/// for screens shown while the key is entered and checked. `None` when there is no vault
-/// there or it has no name.
-pub fn read_vault_name(vault_dir: &Path) -> Result<Option<String>, VaultError> {
-    let db = vault_dir.join("vault.sqlite");
-    if !db.is_file() {
-        return Ok(None);
-    }
-    let sql = |err: rusqlite::Error| VaultError::InvalidInput(format!("read vault name: {err}"));
-    let conn = Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(sql)?;
-    let props: Option<String> = conn
-        .query_row(
-            "SELECT public_props_json FROM objects WHERE id = ?1",
-            [ACCOUNT_SETTINGS_ID],
-            |row| row.get(0),
-        )
-        .optional()
-        .map_err(sql)?;
-    let Some(props) = props else {
-        return Ok(None);
-    };
-    let props: BTreeMap<String, PropertyValue> = serde_json::from_str(&props)?;
-    Ok(name_in(props.get(VAULT_NAME_KEY)))
 }
 
 fn name_in(value: Option<&PropertyValue>) -> Option<String> {

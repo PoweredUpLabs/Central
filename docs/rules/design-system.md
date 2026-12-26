@@ -8,10 +8,12 @@ third-party design kit.
 
 - **Figma is the design source.** Components, icons and tokens are designed in
   Central's own Figma design system file. Figma MCP automation rules:
-  [`AGENTS.md` §7 — Figma automation: batch tool calls](../../AGENTS.md#figma-automation-batch-tool-calls).
+  [agent guide §7 — Figma automation: batch tool calls](agent-guide.md#figma-automation-batch-tool-calls).
 - **Slint is the implementation.** Each Figma component becomes a Slint
   component in `apps/central-shell/ui`, styled only through `CentralTokens`
-  (`apps/central-shell/ui/design-tokens.slint`).
+  (`apps/central-shell/ui/design-tokens.slint`). Agents: use the
+  [Figma → Slint pipeline](../design/figma-to-slint-pipeline.md); do not paste
+  Figma MCP React/Tailwind reference into `.slint`.
 - **The WebAssembly web app reuses the same Slint components.** Desktop and web
   share one component library and one token set, so there is no second kit.
 
