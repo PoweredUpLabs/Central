@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-073: multi-agent swarm and conservative-usage rules adapted from `ai-dev-playbook` in
+  `docs/rules/swarm-playbook.md`, with pointers from `AGENTS.md`, `docs/rules/agent-guide.md`, and
+  `docs/README.md` (branch `cursor/cntrl-t-073-swarm-playbook-7e78`).
+
 - CNTRL-F-287, CNTRL-F-288, CNTRL-F-289: the "Choose a template", "Basic setup" and "You're set up" screens, made from their
   Figma frames. The shared text field, switch and button match the Team Library. The app does not open them yet
   (#599, #600, #601, branch `claude/cntrl-f-287-just-me-screens`).

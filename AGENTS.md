@@ -30,4 +30,4 @@ When this file and a linked doc disagree, the linked doc wins, and this file sho
 ## Where to look
 - Repo map, commands and repo gate tests: guide §3 and §4. Find code by Dewey code with `git grep`.
 - In flight: [`docs/status/current-focus.md`](docs/status/current-focus.md). Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-- Codes: [`docs/taxonomy/dewey.md`](docs/taxonomy/dewey.md). QA gates, releases and the board: guide §5.
+- Codes: [`docs/taxonomy/dewey.md`](docs/taxonomy/dewey.md). QA gates, releases, board and swarm lanes: guide §5; swarm pacing and model tiers: [`docs/rules/swarm-playbook.md`](docs/rules/swarm-playbook.md).
