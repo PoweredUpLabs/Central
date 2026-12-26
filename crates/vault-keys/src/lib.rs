@@ -14,11 +14,14 @@ mod phrase;
 mod profile;
 mod seal;
 
+#[cfg(any(windows, target_os = "macos"))]
+pub use credential::KeyringStore;
 #[cfg(windows)]
 pub use credential::WindowsCredentialStore;
 pub use credential::{
     default_host_state_dir, host_device_secrets_path, legacy_sibling_secrets_path,
-    os_vault_key_store, PartitionedSecretStore,
+    locate_vault_key, os_vault_key_store, vault_key_location, windows_credential_target,
+    windows_recovery_script, PartitionedSecretStore, VaultKeyLocation,
 };
 pub use derive::{
     derive_account, derive_space_keys, new_device, new_space_keys, rotate_space_keys,
@@ -26,8 +29,8 @@ pub use derive::{
     SpaceKeys,
 };
 pub use keystore::{
-    pin_verifier, reveal_account_phrase, store_account_phrase, MemoryStore, SealedFileStore,
-    SecretServiceStore, SecretStore, ACCOUNT_PHRASE_SECRET_NAME,
+    pin_verifier, reveal_account_phrase, secret_service_label, store_account_phrase, MemoryStore,
+    SealedFileStore, SecretServiceStore, SecretStore, ACCOUNT_PHRASE_SECRET_NAME, OS_STORE_SERVICE,
 };
 pub use phrase::Phrase;
 pub use profile::{isolated_profile_dir, real_profile_in_use, use_real_profile, TEST_ENTRY_PREFIX};
