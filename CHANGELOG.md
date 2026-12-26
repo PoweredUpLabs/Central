@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-052: `AGENTS.md` cut from 285 to under 40 lines, following the AI Dev Playbook. The detail moved to
+  `docs/rules/agent-guide.md`, with new rules for small tasks, handoffs and QA gates. Branch
+  `claude/cntrl-t-052-short-agents-md`.
+
 - CNTRL-F-272: starter templates (Blank, Projects, Wiki, Journal) that fill a new Space, in `db-core` (`starter_templates`), no UI yet (#584).
 
 - CNTRL-F-273: daily notes on/off setting for a vault, in `db-core` (`daily_notes`), no UI yet. Opening today's journal after a restart no longer makes a second page (#585).
