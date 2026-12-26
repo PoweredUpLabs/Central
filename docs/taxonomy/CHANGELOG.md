@@ -6,12 +6,13 @@ Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved**
 
 ## 3.2.0 — 2026-12-26
 
-MINOR (Powerline, #714, #517): Home Command Center promoted; quick-capture menu retired.
+MINOR (Powerline, #714, #517, #543): Home Command Center promoted; quick-capture and collection chips menus retired.
 
 | Type | Old / code | New / note | Source |
 |---|---|---|---|
 | Added | — | **`CVS.DSH.210.003.DSK`** (Home Command Center) | #714, 2026-12-26 |
 | Retired | `SHL.TOP.130.202.DSK` (quick-capture menu) | Nothing replaces it one-to-one; code and tests still use it until removed | #517, 2026-12-26 |
+| Retired | `CVS.QRY.430.101.DSK` (collection chips menu) | Nothing replaces it | #543, 2026-12-26 |
 
 ## 3.1.0 — 2026-12-26
 

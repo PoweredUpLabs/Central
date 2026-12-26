@@ -862,7 +862,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | type page Templates button | `CVS.SCM.410.104.DSK` |
 | tempo-bento / tempo-bar | `PLG.TPO.310.101.DSK`, `PLG.TPO.150.101.DSK` |
 
-**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517).
+**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517), `CVS.QRY.430.101.DSK` (collection chips menu, 3.2.0, #543).
 
 ### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
@@ -903,7 +903,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | `CVS.QRY.410.204.DSK` | submenu view-settings › Filter | `316:1198` |
 | `CVS.QRY.410.205.DSK` | submenu view-settings › Sort | `316:1216` |
 | `CVS.QRY.420.002.DSK` | time-picker-keyboard | `314:1185` |
-| `CVS.QRY.430.101.DSK` | menu-collection-chips | `250:2121` |
+| ~~`CVS.QRY.430.101.DSK`~~ | menu-collection-chips (retired 3.2.0, #543) | `250:2121` |
 | `CVS.SCM.310.101.DSK` | type-picker-item | `16:52` |
 | `CVS.SCM.420.101.DSK` | property-format-menu | `313:556` |
 | `CVS.TBL.410.101.DSK` | menu-table-column | `313:686` |
@@ -1370,7 +1370,7 @@ Figma "Central — Team Library" **Dewey index** page changelog (its own page si
 
 ### 3.2.0 (2026-12-26)
 
-**MINOR.** On Powerline's approval: **`CVS.DSH.210.003.DSK`** Home Command Center promoted from `dewey-proposed.md` (#714; S&W `1502:6687`). Quick-capture menu **`SHL.TOP.130.202.DSK`** retired (#517); it was never listed here, and its use in code and tests is removed separately.
+**MINOR.** On Powerline's approval: **`CVS.DSH.210.003.DSK`** Home Command Center promoted from `dewey-proposed.md` (#714; S&W `1502:6687`). Quick-capture menu **`SHL.TOP.130.202.DSK`** retired (#517); it was never listed here, and its use in code and tests is removed separately. Collection chips menu **`CVS.QRY.430.101.DSK`** retired (#543).
 
 ### 3.1.0 (2026-12-26)
 
