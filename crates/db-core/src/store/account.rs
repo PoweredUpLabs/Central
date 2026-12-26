@@ -13,6 +13,7 @@ use vault_keys::{
 };
 
 use crate::key_choice::{account_of, recorded_key_choice, vault_account};
+use crate::signed_out::is_signed_out;
 use crate::store::changes::signature_message;
 use crate::store::seal::{account_space_key_id, account_space_read_key};
 use crate::vault::{StoredMasterIdentity, VaultError};
@@ -193,7 +194,11 @@ pub fn load_or_create_crypto(
             .map_err(|_| VaultError::InvalidInput("stored phrase is not utf-8".into()))?;
         let p = Phrase::parse(&words).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         if owner.is_some_and(|owner| owner != account_of(&p)) {
-            // The device has one saved key, and it belongs to another vault.
+            // The saved key that was found belongs to another vault.
+            return Err(VaultError::MissingVaultKey);
+        }
+        if is_signed_out(data_dir, &account_of(&p))? {
+            // The key is still saved, but the owner signed out: they enter it again.
             return Err(VaultError::MissingVaultKey);
         }
         derive_account(&p)

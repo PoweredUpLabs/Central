@@ -4,9 +4,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Once;
 
+use db_core::signed_out::{is_signed_out, SIGNED_OUT_FILE};
 use db_core::VaultManager;
+use ui_bridge::vault_entry::Step;
 use ui_bridge::{
-    apply_settings_intent, refresh_from_vault, NetworkMode, SettingsIntent, SettingsState,
+    apply_settings_intent, refresh_from_vault, sign_out, NetworkMode, SettingsError,
+    SettingsIntent, SettingsState, NEUTRAL_VAULT_NAME,
 };
 
 const PNG: &[u8] = b"\x89PNG\r\n\x1a\npicture";
@@ -93,9 +96,9 @@ fn cntrl_f_167_setup_answers_are_saved_at_creation() {
     assert_eq!(state.vault_name, "Field notes");
     drop(vault);
 
-    // The name shows before the vault is opened; the rest after a restart.
+    // After a restart nothing about the vault shows until it is open.
     let locked = SettingsState::at_saved_location(&default_dir).unwrap();
-    assert_eq!(locked.vault_name, "Field notes");
+    assert_eq!(locked.vault_name, "");
     assert!(locked.vault_ready);
     let (vault, state) = reopen(&default_dir);
     assert_eq!(vault.data_dir(), folder);
@@ -438,4 +441,154 @@ fn cntrl_f_167_app_lock_does_not_change_key_saving() {
             assert_eq!(state.save_key, save);
         }
     }
+}
+
+#[test]
+fn cntrl_f_274_name_shows_only_after_the_key_is_accepted() {
+    let (_root, default_dir) = temp_home();
+    let mut state = SettingsState::at_saved_location(&default_dir).unwrap();
+    setup(&mut state, name("Secret plans")).unwrap();
+    let ada = SettingsIntent::SetDisplayName { name: "Ada".into() };
+    setup(&mut state, ada).unwrap();
+    let (vault, words) = create_with_key(&mut state, Some(false));
+    assert_eq!(state.shown_vault_name(), "Secret plans");
+    let owner = vault.public_key_hex().to_string();
+    drop(vault);
+
+    let mut state = SettingsState::at_saved_location(&default_dir).unwrap();
+    let untouched = state.clone();
+    assert_eq!(state.shown_vault_name(), NEUTRAL_VAULT_NAME);
+    let other_key = vault_keys::Phrase::generate().words();
+    for wrong in [other_key.as_str(), "not a key", ""] {
+        let err = enter_key(&mut state, wrong).map(|_| ()).unwrap_err();
+        for secret in ["Secret plans", "Ada", owner.as_str(), &owner[..8]] {
+            assert!(!err.contains(secret), "{err}");
+        }
+        assert!(!err.contains(default_dir.to_str().unwrap()), "{err}");
+        assert!(state == untouched, "a wrong key changed what screens show");
+        assert_eq!(state.shown_vault_name(), NEUTRAL_VAULT_NAME);
+    }
+
+    let vault = enter_key(&mut state, &words).unwrap();
+    assert_eq!(state.shown_vault_name(), "Secret plans");
+    assert_eq!(vault.vault_name().unwrap().unwrap(), "Secret plans");
+}
+
+#[test]
+fn cntrl_f_274_a_vault_without_a_name_gets_the_neutral_one() {
+    let (_root, default_dir) = temp_home();
+    let mut state = SettingsState::at_saved_location(&default_dir).unwrap();
+    drop(create(&mut state));
+    assert_eq!(state.shown_vault_name(), "My Vault");
+}
+
+fn write_note(vault: &VaultManager, id: &str) -> Result<(), SettingsError> {
+    let note = db_core::ObjectType::Note;
+    vault.create_object_with_id(id, "space-personal-vault", note, "Typed last", None)?;
+    Ok(())
+}
+
+fn key_is_saved(vault_dir: &Path, words: &str) -> bool {
+    let store = db_core::key_choice::open_secret_store(vault_dir, None).unwrap();
+    let key = vault_keys::SecretStore::get(&store, vault_keys::ACCOUNT_PHRASE_SECRET_NAME);
+    key.unwrap().as_deref() == Some(words.as_bytes())
+}
+
+#[test]
+fn cntrl_f_282_sign_out_saves_closes_and_asks_for_the_key_again() {
+    for save in [true, false] {
+        let (root, default_dir) = temp_home();
+        let mut state = SettingsState::at_saved_location(&default_dir).unwrap();
+        setup(&mut state, name("Secret plans")).unwrap();
+        let path = root.path().join("chosen");
+        let choose = SettingsIntent::ChooseVaultFolder { path: path.clone() };
+        setup(&mut state, choose).unwrap();
+        let (vault, words) = create_with_key(&mut state, Some(save));
+        let owner = vault.public_key_hex().to_string();
+        run(&vault, &mut state, SettingsIntent::RevealPhrase).unwrap();
+        let mut open = Some(vault);
+
+        let done = sign_out(&mut open, &mut state, |v| write_note(v, "last"), false).unwrap();
+        assert!(open.is_none());
+        assert_eq!(done.entry.step(), Step::EnterKey);
+        assert_eq!(done.forget_key_error, None);
+        assert_eq!(state.shown_vault_name(), NEUTRAL_VAULT_NAME);
+        assert_eq!(state.phrase_revealed, None);
+        // Kept beside the vault, not in it.
+        assert!(is_signed_out(&path, &owner).unwrap());
+        let inside = all_files(&path);
+        assert!(!inside
+            .iter()
+            .any(|(file, _)| file.ends_with(SIGNED_OUT_FILE)));
+
+        // Restarting, again and again, still asks; a wrong key doesn't sign in.
+        for _ in 0..2 {
+            state = SettingsState::at_saved_location(&default_dir).unwrap();
+            assert_eq!(state.data_dir, path);
+            assert!(needs_key(&path));
+            assert_eq!(key_is_saved(&path, &words), save);
+            let other = vault_keys::Phrase::generate().words();
+            for wrong in [other.as_str(), "not a key"] {
+                assert!(enter_key(&mut state, wrong).is_err());
+                assert!(is_signed_out(&path, &owner).unwrap());
+                assert!(needs_key(&path));
+            }
+        }
+
+        let vault = enter_key(&mut state, &words).unwrap();
+        assert!(vault.get_object("last").unwrap().is_some());
+        assert_eq!(state.shown_vault_name(), "Secret plans");
+        assert!(!is_signed_out(&path, &owner).unwrap());
+        drop(vault);
+        // Signed in again: a restart asks only if the key isn't saved.
+        assert_eq!(needs_key(&path), !save);
+    }
+}
+
+#[test]
+fn cntrl_f_282_a_failed_sign_out_keeps_the_vault_open() {
+    let (_root, default_dir) = temp_home();
+    let mut state = SettingsState::at_saved_location(&default_dir).unwrap();
+    setup(&mut state, name("Mine")).unwrap();
+    let mut open = Some(create(&mut state));
+    let owner = open.as_ref().unwrap().public_key_hex().to_string();
+
+    let cant_save = |_: &VaultManager| Err(SettingsError::Message("disk full".into()));
+    assert!(sign_out(&mut open, &mut state, cant_save, false).is_err());
+    assert!(!is_signed_out(&default_dir, &owner).unwrap());
+
+    // The sign-out can't be recorded: something else has its place.
+    let record = vault_keys::default_host_state_dir(&default_dir).join(SIGNED_OUT_FILE);
+    fs::create_dir(&record).unwrap();
+    assert!(sign_out(&mut open, &mut state, |_| Ok(()), false).is_err());
+    fs::remove_dir(&record).unwrap();
+
+    assert_eq!(state.shown_vault_name(), "Mine");
+    write_note(open.as_ref().expect("still open"), "after").unwrap();
+    drop(open);
+    assert!(!needs_key(&default_dir));
+
+    let mut none = None;
+    assert!(sign_out(&mut none, &mut state, |_| Ok(()), false).is_err());
+}
+
+/// Until #595 is connected the person is told that the key was not removed.
+#[test]
+fn cntrl_f_282_forget_key_removes_it_and_keeps_the_vault() {
+    let (_root, default_dir) = temp_home();
+    let mut state = SettingsState::at_saved_location(&default_dir).unwrap();
+    let (vault, words) = create_with_key(&mut state, None);
+    write_note(&vault, "kept").unwrap();
+    assert!(key_is_saved(&default_dir, &words));
+    let mut open = Some(vault);
+    let done = sign_out(&mut open, &mut state, |_| Ok(()), true).unwrap();
+    assert_eq!(done.forget_key_error, None);
+    assert!(!key_is_saved(&default_dir, &words));
+    assert!(needs_key(&default_dir));
+
+    // The right key still opens it, and is not saved again.
+    let vault = enter_key(&mut state, &words).unwrap();
+    assert!(vault.get_object("kept").unwrap().is_some());
+    drop(vault);
+    assert!(!key_is_saved(&default_dir, &words));
 }

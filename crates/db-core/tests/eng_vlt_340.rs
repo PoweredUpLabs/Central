@@ -26,11 +26,7 @@ fn twin_vaults() -> (
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    std::fs::create_dir_all(dir_b.path()).unwrap();
-    saved_key::share_saved_key(dir_a.path(), dir_b.path());
-    drop(vault_a);
-    let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    let vault_b = VaultManager::init_or_load(dir_b.path()).unwrap();
+    let vault_b = saved_key::open_second_device(&vault_a, dir_b.path());
     (dir_a, dir_b, vault_a, vault_b)
 }
 
