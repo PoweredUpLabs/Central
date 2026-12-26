@@ -65,9 +65,9 @@ export component EntryButton inherits Rectangle {
     }
 }
 
-// Top bar: the brand in the middle, Settings on the right.
+// Top bar: the brand in the middle, the Settings gear on the right. The gear is only a picture
+// until Settings can open without a vault and its Dewey code is approved.
 export component EntryTopBar inherits Rectangle {
-    callback settings();
     height: 72px;
 
     HorizontalLayout {
@@ -97,22 +97,12 @@ export component EntryTopBar inherits Rectangle {
             accessible-role: none;
         }
     }
-    Rectangle {
-        x: root.width - self.width - CentralTokens.spacing-2xl;
-        y: 18px;
-        width: 36px;
-        height: 36px;
-        border-radius: CentralTokens.radius-full;
-        background: gear.has-hover ? CentralTokens.color-accent-bg-muted : transparent;
-        Image {
-            width: 24px;
-            height: 24px;
-            source: @image-url("../icons/settings-outlined.svg");
-            colorize: CentralTokens.color-on-surface;
-        }
-        gear := TouchArea {
-            mouse-cursor: pointer;
-            clicked => { root.settings(); }
-        }
+    Image {
+        x: root.width - 36px - CentralTokens.spacing-2xl + 6px;
+        y: 24px;
+        width: 24px;
+        height: 24px;
+        source: @image-url("../icons/settings-outlined.svg");
+        colorize: CentralTokens.color-on-surface;
     }
 }
