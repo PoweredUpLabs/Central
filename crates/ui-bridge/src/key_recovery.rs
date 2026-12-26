@@ -5,10 +5,11 @@
 
 use std::path::Path;
 
+use db_core::key_choice::saved_key_location;
 use serde::{Deserialize, Serialize};
 use vault_keys::{
-    default_host_state_dir, secret_service_label, vault_key_location, windows_credential_target,
-    windows_recovery_script, VaultKeyLocation, ACCOUNT_PHRASE_SECRET_NAME, OS_STORE_SERVICE,
+    secret_service_label, windows_credential_target, windows_recovery_script, VaultKeyLocation,
+    OS_STORE_SERVICE,
 };
 
 use crate::settings::SettingsError;
@@ -114,12 +115,20 @@ impl KeyRecovery {
 
 /// Recovery result for the vault in `data_dir` on this device.
 pub fn key_recovery(data_dir: &Path) -> Result<KeyRecovery, SettingsError> {
-    let location = vault_key_location(&default_host_state_dir(data_dir))?;
-    Ok(key_recovery_for(RecoverySystem::current(), location))
+    let (location, entry) = saved_key_location(data_dir)?;
+    Ok(key_recovery_for(
+        RecoverySystem::current(),
+        location,
+        &entry,
+    ))
 }
 
-/// Recovery result for a key saved at `location` on `system`.
-pub fn key_recovery_for(system: RecoverySystem, location: VaultKeyLocation) -> KeyRecovery {
+/// Recovery result for a key saved at `location` on `system`, under the name `saved_as`.
+pub fn key_recovery_for(
+    system: RecoverySystem,
+    location: VaultKeyLocation,
+    saved_as: &str,
+) -> KeyRecovery {
     let found = match location {
         VaultKeyLocation::SealedFile => {
             return KeyRecovery::NotInKeyStore(NotInKeyStoreReason::KeptInCentralsFile)
@@ -130,15 +139,14 @@ pub fn key_recovery_for(system: RecoverySystem, location: VaultKeyLocation) -> K
         VaultKeyLocation::OsStore => true,
         VaultKeyLocation::OsStoreUnavailable => false,
     };
-    match guide(system) {
+    match guide(system, saved_as) {
         Some(guide) if found => KeyRecovery::Steps(guide),
         Some(guide) => KeyRecovery::CouldNotCheck(guide),
         None => KeyRecovery::StepsNotAvailableYet(system),
     }
 }
 
-fn guide(system: RecoverySystem) -> Option<KeyRecoveryGuide> {
-    let account = ACCOUNT_PHRASE_SECRET_NAME;
+fn guide(system: RecoverySystem, account: &str) -> Option<KeyRecoveryGuide> {
     Some(match system {
         RecoverySystem::MacOs => KeyRecoveryGuide {
             system,
@@ -202,26 +210,25 @@ fn guide(system: RecoverySystem) -> Option<KeyRecoveryGuide> {
 mod tests {
     use super::*;
 
+    const SAVED_AS: &str = "central.account.phrase.0123456789abcdef";
+
     #[test]
     fn cntrl_f_240_steps_name_the_saved_entry() {
         for (system, entry, account) in [
-            (
-                RecoverySystem::MacOs,
-                "central",
-                Some("central.account.phrase"),
-            ),
+            (RecoverySystem::MacOs, "central", Some(SAVED_AS)),
             (
                 RecoverySystem::LinuxGnome,
-                "central:central.account.phrase",
+                "central:central.account.phrase.0123456789abcdef",
                 None,
             ),
             (
                 RecoverySystem::Windows,
-                "central.account.phrase.central",
+                "central.account.phrase.0123456789abcdef.central",
                 None,
             ),
         ] {
-            let KeyRecovery::Steps(guide) = key_recovery_for(system, VaultKeyLocation::OsStore)
+            let KeyRecovery::Steps(guide) =
+                key_recovery_for(system, VaultKeyLocation::OsStore, SAVED_AS)
             else {
                 panic!("expected steps for {system:?}");
             };
@@ -235,7 +242,7 @@ mod tests {
                 assert!(script.contains(&format!("$target = '{entry}'")));
             }
             assert_eq!(
-                key_recovery_for(system, VaultKeyLocation::OsStoreUnavailable),
+                key_recovery_for(system, VaultKeyLocation::OsStoreUnavailable, SAVED_AS),
                 KeyRecovery::CouldNotCheck(guide)
             );
         }
@@ -257,7 +264,7 @@ mod tests {
                 ),
                 (VaultKeyLocation::NotSaved, NotInKeyStoreReason::NoSavedKey),
             ] {
-                let result = key_recovery_for(system, location);
+                let result = key_recovery_for(system, location, SAVED_AS);
                 assert_eq!(result, KeyRecovery::NotInKeyStore(reason));
                 assert!(result.message().contains("not in this system's key store"));
             }
@@ -273,7 +280,7 @@ mod tests {
         assert_eq!(system(""), RecoverySystem::LinuxOther);
         for system in [RecoverySystem::LinuxKde, RecoverySystem::LinuxOther] {
             assert_eq!(
-                key_recovery_for(system, VaultKeyLocation::OsStore),
+                key_recovery_for(system, VaultKeyLocation::OsStore, SAVED_AS),
                 KeyRecovery::StepsNotAvailableYet(system)
             );
         }

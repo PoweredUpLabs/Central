@@ -15,6 +15,14 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-312: each vault's key is saved under its own name, so a second vault no longer replaces the
+  first one's saved key. A key saved under the old name still opens its vault (#624).
+  Choosing not to save the key no longer removes a key from the old `.secrets` file.
+
+- CNTRL-F-283: remove a vault's saved key from this device, in `db-core` (`forget_saved_key`), no UI yet (#595).
+
+- CNTRL-F-167: vault setup backend in `ui-bridge` and `db-core`: vault name and folder, display name and picture, and a choice to save the key on this device, no UI yet (#478, PR #747).
+
 - CNTRL-T-066: Figma → Slint three-stage GUI pipeline for coding agents
   (`docs/design/figma-to-slint-pipeline.md`), linked from `AGENTS.md`, `CLAUDE.md`,
   and design doc indexes.

@@ -7,10 +7,13 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 use zeroize::Zeroize;
 
+use crate::derive::derive_account;
 use crate::keystore::{SealedFileStore, SecretStore, ACCOUNT_PHRASE_SECRET_NAME, OS_STORE_SERVICE};
+use crate::phrase::Phrase;
 #[cfg(any(windows, target_os = "macos"))]
 use crate::profile::check_os_entry;
 use crate::profile::real_profile_in_use;
@@ -77,6 +80,67 @@ fn vault_key_backend(host_state_dir: &Path) -> Result<Box<dyn SecretStore>, KeyE
     )?))
 }
 
+/// Short public id of the account a vault key opens. Safe to show: it comes from the
+/// account's public key.
+pub fn vault_key_id(phrase: &Phrase) -> String {
+    account_key_id(&hex::encode(
+        derive_account(phrase).signing.verifying_key().to_bytes(),
+    ))
+}
+
+fn account_key_id(account_public_hex: &str) -> String {
+    account_public_hex.chars().take(16).collect()
+}
+
+/// Entry name for the key of one account. Every vault has its own account, so vaults on
+/// one device don't share an entry. `None` gives the one name older versions used.
+pub fn vault_key_entry_name(account_public_hex: Option<&str>) -> String {
+    match account_public_hex {
+        Some(account) => format!("{ACCOUNT_PHRASE_SECRET_NAME}.{}", account_key_id(account)),
+        None => ACCOUNT_PHRASE_SECRET_NAME.to_string(),
+    }
+}
+
+/// Entry name for this key itself, so a key can only be saved under its own account.
+fn entry_name_of(secret: &[u8]) -> String {
+    match key_id_of(secret) {
+        Some(id) => format!("{ACCOUNT_PHRASE_SECRET_NAME}.{id}"),
+        None => ACCOUNT_PHRASE_SECRET_NAME.to_string(),
+    }
+}
+
+fn key_id_of(secret: &[u8]) -> Option<String> {
+    let words = std::str::from_utf8(secret).ok()?;
+    Phrase::parse(words)
+        .ok()
+        .map(|phrase| vault_key_id(&phrase))
+}
+
+/// The saved key of `account` and the entry it is under. The entry with the old shared
+/// name counts only when its key belongs to `account`; it is read, never moved or changed.
+/// With no account to compare with, only the old name can be looked up.
+fn find_vault_key(
+    store: &dyn SecretStore,
+    account: Option<&str>,
+) -> Result<Option<(String, Vec<u8>)>, KeyError> {
+    if account.is_some() {
+        let own = vault_key_entry_name(account);
+        if let Some(secret) = store.get(&own)? {
+            return Ok(Some((own, secret)));
+        }
+    }
+    let Some(mut secret) = store.get(ACCOUNT_PHRASE_SECRET_NAME)? else {
+        return Ok(None);
+    };
+    if let Some(account) = account {
+        if key_id_of(&secret) != Some(account_key_id(account)) {
+            secret.zeroize();
+            return Ok(None);
+        }
+    }
+    Ok(Some((ACCOUNT_PHRASE_SECRET_NAME.to_string(), secret)))
+}
+
 /// Where this device's vault key is saved.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VaultKeyLocation {
@@ -91,41 +155,115 @@ pub enum VaultKeyLocation {
     OsStoreUnavailable,
 }
 
-/// Find where the vault key is saved, without returning it or creating any file.
-pub fn vault_key_location(host_state_dir: &Path) -> Result<VaultKeyLocation, KeyError> {
+/// Find where the key of `account` is saved and the name of its entry, without returning
+/// the key or creating any file.
+pub fn vault_key_location(
+    host_state_dir: &Path,
+    account: Option<&str>,
+) -> Result<(VaultKeyLocation, String), KeyError> {
     let os = if prefer_host_file_vault_key() {
         None
     } else {
         os_vault_key_store().ok()
     };
-    locate_vault_key(os.as_deref(), host_state_dir)
+    locate_vault_key(os.as_deref(), host_state_dir, account)
 }
 
 /// Same as [`vault_key_location`], with a custom OS store (`None` when it is turned off).
 pub fn locate_vault_key(
     os: Option<&dyn SecretStore>,
     host_state_dir: &Path,
-) -> Result<VaultKeyLocation, KeyError> {
-    let os_has_key = os.map(has_vault_key);
-    if matches!(os_has_key, Some(Ok(true))) {
-        return Ok(VaultKeyLocation::OsStore);
+    account: Option<&str>,
+) -> Result<(VaultKeyLocation, String), KeyError> {
+    let in_os = os.map(|os| vault_key_entry(os, account));
+    if let Some(Ok(Some(entry))) = in_os {
+        return Ok((VaultKeyLocation::OsStore, entry));
     }
     let file = host_vault_key_secrets_path(host_state_dir);
     // Opening a missing file would create it.
-    if file.is_file() && has_vault_key(&SealedFileStore::open(file, HOST_VAULT_KEY_PASSPHRASE)?)? {
-        return Ok(VaultKeyLocation::SealedFile);
+    if file.is_file() {
+        let file = SealedFileStore::open(file, HOST_VAULT_KEY_PASSPHRASE)?;
+        if let Some(entry) = vault_key_entry(&file, account)? {
+            return Ok((VaultKeyLocation::SealedFile, entry));
+        }
     }
-    Ok(match os_has_key {
+    let location = match in_os {
         Some(Err(_)) => VaultKeyLocation::OsStoreUnavailable,
         _ => VaultKeyLocation::NotSaved,
-    })
+    };
+    Ok((location, vault_key_entry_name(account)))
 }
 
-fn has_vault_key(store: &dyn SecretStore) -> Result<bool, KeyError> {
-    let mut secret = store.get(ACCOUNT_PHRASE_SECRET_NAME)?;
-    let found = secret.is_some();
-    secret.zeroize();
-    Ok(found)
+fn vault_key_entry(
+    store: &dyn SecretStore,
+    account: Option<&str>,
+) -> Result<Option<String>, KeyError> {
+    Ok(find_vault_key(store, account)?.map(|(entry, mut secret)| {
+        secret.zeroize();
+        entry
+    }))
+}
+
+/// Removes the key of `account` from every place this device may keep it: the OS store,
+/// Central's sealed file and the old file next to the vault. Another account's key stays.
+/// An error means a copy may be left.
+pub fn forget_vault_key(
+    vault_data_dir: &Path,
+    host_state_dir: &Path,
+    account: &str,
+) -> Result<(), KeyError> {
+    let (os, opened) = if prefer_host_file_vault_key() {
+        (None, Ok(()))
+    } else {
+        match os_vault_key_store() {
+            Ok(os) => (Some(os), Ok(())),
+            Err(err) => (None, Err(err)),
+        }
+    };
+    // Clear the files even when the OS store can't be opened, then report it.
+    forget_vault_key_in(os.as_deref(), vault_data_dir, host_state_dir, account).and(opened)
+}
+
+fn forget_vault_key_in(
+    os: Option<&dyn SecretStore>,
+    vault_data_dir: &Path,
+    host_state_dir: &Path,
+    account: &str,
+) -> Result<(), KeyError> {
+    // Try every place before reporting, so one failure doesn't leave the other copies.
+    let mut result = os.map_or(Ok(()), |os| delete_vault_key(os, account));
+    for (path, passphrase) in [
+        (
+            host_vault_key_secrets_path(host_state_dir),
+            HOST_VAULT_KEY_PASSPHRASE,
+        ),
+        (
+            legacy_sibling_secrets_path(vault_data_dir),
+            crate::keystore::LEGACY_SIBLING_SECRETS_PASSPHRASE,
+        ),
+    ] {
+        // Opening a missing file would create it.
+        if path.is_file() {
+            let removed = SealedFileStore::open(path, passphrase)
+                .and_then(|file| delete_vault_key(&file, account));
+            result = result.and(removed);
+        }
+    }
+    result
+}
+
+fn delete_vault_key(store: &dyn SecretStore, account: &str) -> Result<(), KeyError> {
+    // At most two entries: the account's own and the old shared one.
+    for _ in 0..2 {
+        let Some(entry) = vault_key_entry(store, Some(account))? else {
+            return Ok(());
+        };
+        store.delete(&entry)?;
+    }
+    match vault_key_entry(store, Some(account))? {
+        None => Ok(()),
+        Some(_) => Err(KeyError::Store("the saved key is still there".into())),
+    }
 }
 
 /// Legacy sealed store adjacent to vault data (`{vault_dir}.secrets`). Phrase bytes must
@@ -155,8 +293,13 @@ pub fn os_vault_key_store() -> Result<Box<dyn SecretStore>, KeyError> {
 }
 
 /// Routes the vault key to the OS credential manager; everything else to host device secrets.
+///
+/// Callers always use [`ACCOUNT_PHRASE_SECRET_NAME`]; this store turns it into the entry
+/// of the vault's own account (see [`vault_key_entry_name`]).
 pub struct PartitionedSecretStore {
     vault_key: Box<dyn SecretStore>,
+    /// Account of the vault in `vault_data_dir`; for a new vault, set when its key is saved.
+    account: Mutex<Option<String>>,
     local: SealedFileStore,
     vault_data_dir: PathBuf,
 }
@@ -177,16 +320,94 @@ impl PartitionedSecretStore {
         host_state_dir: &Path,
         vault_key: Box<dyn SecretStore>,
     ) -> Result<Self, KeyError> {
+        Self::open_stores(vault_data_dir, host_state_dir, vault_key, true)
+    }
+
+    /// Same as [`Self::open`], for an owner who chose not to save the key: it stays in
+    /// memory until the store is dropped. A key in the old `.secrets` file is not used and
+    /// not removed, because that file may have the only copy.
+    pub fn open_without_saving_key(
+        vault_data_dir: &Path,
+        host_state_dir: &Path,
+    ) -> Result<Self, KeyError> {
+        Self::open_stores(
+            vault_data_dir,
+            host_state_dir,
+            Box::new(crate::MemoryStore::new()),
+            false,
+        )
+    }
+
+    fn open_stores(
+        vault_data_dir: &Path,
+        host_state_dir: &Path,
+        vault_key: Box<dyn SecretStore>,
+        saves_key: bool,
+    ) -> Result<Self, KeyError> {
         fs::create_dir_all(host_state_dir).map_err(|e| KeyError::Store(e.to_string()))?;
         let local_path = host_device_secrets_path(host_state_dir);
         let local = SealedFileStore::open(&local_path, LOCAL_DEVICE_PASSPHRASE)?;
         let store = Self {
             vault_key,
+            account: Mutex::new(None),
             local,
             vault_data_dir: vault_data_dir.to_path_buf(),
         };
-        store.migrate_legacy_sibling()?;
+        store.migrate_legacy_sibling(saves_key)?;
         Ok(store)
+    }
+
+    /// Says whose key this store looks for: the hex public key of the vault's account.
+    pub fn for_account(self, account_public_hex: Option<String>) -> Self {
+        Self {
+            account: Mutex::new(account_public_hex),
+            ..self
+        }
+    }
+
+    fn account(&self) -> Result<Option<String>, KeyError> {
+        self.account
+            .lock()
+            .map(|account| account.clone())
+            .map_err(|_| KeyError::Store("vault key account poisoned".into()))
+    }
+
+    /// With no account and no vault yet, no saved key can be this vault's.
+    fn has_nothing_to_match(&self, account: Option<&str>) -> bool {
+        account.is_none() && !self.vault_data_dir.join("vault.sqlite").exists()
+    }
+
+    fn get_vault_key(&self) -> Result<Option<Vec<u8>>, KeyError> {
+        let account = self.account()?;
+        if self.has_nothing_to_match(account.as_deref()) {
+            return Ok(None);
+        }
+        Ok(find_vault_key(self.vault_key.as_ref(), account.as_deref())?.map(|(_, secret)| secret))
+    }
+
+    fn put_vault_key(&self, secret: &[u8]) -> Result<(), KeyError> {
+        self.vault_key.put(&entry_name_of(secret), secret)?;
+        if let Some(phrase) = std::str::from_utf8(secret)
+            .ok()
+            .and_then(|words| Phrase::parse(words).ok())
+        {
+            let public = derive_account(&phrase).signing.verifying_key().to_bytes();
+            *self
+                .account
+                .lock()
+                .map_err(|_| KeyError::Store("vault key account poisoned".into()))? =
+                Some(hex::encode(public));
+        }
+        Ok(())
+    }
+
+    /// Removes this vault's own entry, and the old shared one only when it holds the same
+    /// account's key.
+    fn delete_vault_key(&self) -> Result<(), KeyError> {
+        match self.account()? {
+            Some(account) => delete_vault_key(self.vault_key.as_ref(), &account),
+            None => Ok(()),
+        }
     }
 
     pub fn vault_data_dir(&self) -> &Path {
@@ -197,17 +418,22 @@ impl PartitionedSecretStore {
         self.local.path()
     }
 
-    fn migrate_legacy_sibling(&self) -> Result<(), KeyError> {
+    fn migrate_legacy_sibling(&self, saves_key: bool) -> Result<(), KeyError> {
         let legacy = legacy_sibling_secrets_path(&self.vault_data_dir);
         if !legacy.is_file() {
             return Ok(());
         }
         let legacy_store =
             SealedFileStore::open(&legacy, crate::keystore::LEGACY_SIBLING_SECRETS_PASSPHRASE)?;
-        let legacy_phrase = legacy_store.get(ACCOUNT_PHRASE_SECRET_NAME)?;
-        if let Some(phrase) = &legacy_phrase {
-            if self.vault_key.get(ACCOUNT_PHRASE_SECRET_NAME)?.is_none() {
-                self.vault_key.put(ACCOUNT_PHRASE_SECRET_NAME, phrase)?;
+        let legacy_phrase = if saves_key {
+            legacy_store.get(ACCOUNT_PHRASE_SECRET_NAME)?
+        } else {
+            None
+        };
+        let entry = legacy_phrase.as_deref().map(entry_name_of);
+        if let (Some(phrase), Some(entry)) = (&legacy_phrase, &entry) {
+            if self.vault_key.get(entry)?.is_none() {
+                self.vault_key.put(entry, phrase)?;
             }
         }
         for name in [
@@ -227,12 +453,12 @@ impl PartitionedSecretStore {
                 }
             }
         }
-        // Drop the phrase from the legacy file only when the saved one is the same. The
-        // saved one can belong to another vault, and then this file has the only copy.
-        if legacy_phrase.is_some()
-            && self.vault_key.get(ACCOUNT_PHRASE_SECRET_NAME)? == legacy_phrase
-        {
-            let _ = legacy_store.delete(ACCOUNT_PHRASE_SECRET_NAME);
+        // Drop the phrase from the legacy file only when the saved one is the same:
+        // otherwise this file has the only copy.
+        if let Some(entry) = entry {
+            if self.vault_key.get(&entry)? == legacy_phrase {
+                let _ = legacy_store.delete(ACCOUNT_PHRASE_SECRET_NAME);
+            }
         }
         Ok(())
     }
@@ -247,7 +473,7 @@ impl std::fmt::Debug for PartitionedSecretStore {
 impl SecretStore for PartitionedSecretStore {
     fn put(&self, name: &str, secret: &[u8]) -> Result<(), KeyError> {
         if name == ACCOUNT_PHRASE_SECRET_NAME {
-            self.vault_key.put(name, secret)
+            self.put_vault_key(secret)
         } else {
             self.local.put(name, secret)
         }
@@ -255,7 +481,7 @@ impl SecretStore for PartitionedSecretStore {
 
     fn get(&self, name: &str) -> Result<Option<Vec<u8>>, KeyError> {
         if name == ACCOUNT_PHRASE_SECRET_NAME {
-            self.vault_key.get(name)
+            self.get_vault_key()
         } else {
             self.local.get(name)
         }
@@ -263,7 +489,7 @@ impl SecretStore for PartitionedSecretStore {
 
     fn delete(&self, name: &str) -> Result<(), KeyError> {
         if name == ACCOUNT_PHRASE_SECRET_NAME {
-            self.vault_key.delete(name)
+            self.delete_vault_key()
         } else {
             self.local.delete(name)
         }
@@ -370,7 +596,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let state = dir.path().join("state");
         let os = MemoryStore::new();
-        let locate = |os: Option<&dyn SecretStore>| locate_vault_key(os, &state).unwrap();
+        let locate = |os: Option<&dyn SecretStore>| locate_vault_key(os, &state, None).unwrap().0;
 
         assert_eq!(locate(Some(&os)), VaultKeyLocation::NotSaved);
         assert_eq!(locate(None), VaultKeyLocation::NotSaved);
@@ -426,9 +652,96 @@ mod tests {
         }
         assert_eq!(key_store().get(ACCOUNT_PHRASE_SECRET_NAME).unwrap(), None);
         assert_eq!(
-            locate_vault_key(Some(&MemoryStore::new()), &state).unwrap(),
+            locate_vault_key(Some(&MemoryStore::new()), &state, None)
+                .unwrap()
+                .0,
             VaultKeyLocation::NotSaved
         );
+    }
+
+    fn account_of(phrase: &Phrase) -> String {
+        hex::encode(derive_account(phrase).signing.verifying_key().to_bytes())
+    }
+
+    #[test]
+    fn cntrl_f_283_forget_removes_every_copy_of_this_key_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let (vault, state) = (dir.path().join("vault"), dir.path().join("state"));
+        let (mine, other) = (Phrase::generate(), Phrase::generate());
+        let (account, other_account) = (account_of(&mine), account_of(&other));
+        let os = MemoryStore::new();
+        let file = || {
+            SealedFileStore::open(
+                host_vault_key_secrets_path(&state),
+                HOST_VAULT_KEY_PASSPHRASE,
+            )
+            .unwrap()
+        };
+        let old_file = || {
+            SealedFileStore::open(
+                legacy_sibling_secrets_path(&vault),
+                crate::keystore::LEGACY_SIBLING_SECRETS_PASSPHRASE,
+            )
+            .unwrap()
+        };
+        let save_everywhere = || {
+            for store in [&os as &dyn SecretStore, &file(), &old_file()] {
+                store_account_phrase(store, &mine).unwrap();
+                for phrase in [&mine, &other] {
+                    let name = vault_key_entry_name(Some(&account_of(phrase)));
+                    store.put(&name, phrase.words().as_bytes()).unwrap();
+                }
+            }
+        };
+        let left = |store: &dyn SecretStore, account: &str| {
+            vault_key_entry(store, Some(account)).unwrap().is_some()
+        };
+
+        save_everywhere();
+        forget_vault_key_in(Some(&os), &vault, &state, &account).unwrap();
+        for store in [&os as &dyn SecretStore, &file(), &old_file()] {
+            assert!(!left(store, &account));
+            assert!(left(store, &other_account));
+        }
+
+        // A key store that can't be reached is reported, and the files are still cleared.
+        save_everywhere();
+        assert!(forget_vault_key_in(Some(&UnavailableStore), &vault, &state, &account).is_err());
+        assert!(!left(&file(), &account) && !left(&old_file(), &account));
+
+        // The old shared entry stays when it holds another vault's key.
+        store_account_phrase(&os, &other).unwrap();
+        forget_vault_key_in(Some(&os), &vault, &state, &account).unwrap();
+        assert!(os.get(ACCOUNT_PHRASE_SECRET_NAME).unwrap().is_some());
+    }
+
+    #[test]
+    fn cntrl_f_283_forgetting_creates_no_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = dir.path().join("state");
+        let account = account_of(&Phrase::generate());
+        forget_vault_key_in(None, &dir.path().join("vault"), &state, &account).unwrap();
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn cntrl_f_312_recovery_names_the_entry_that_has_the_key() {
+        let dir = tempfile::tempdir().unwrap();
+        let (mine, other) = (Phrase::generate(), Phrase::generate());
+        let account = account_of(&mine);
+        let own = vault_key_entry_name(Some(&account));
+        let os = MemoryStore::new();
+        let locate = || locate_vault_key(Some(&os), dir.path(), Some(&account)).unwrap();
+
+        store_account_phrase(&os, &other).unwrap();
+        assert_eq!(locate(), (VaultKeyLocation::NotSaved, own.clone()));
+        store_account_phrase(&os, &mine).unwrap();
+        assert_eq!(
+            locate(),
+            (VaultKeyLocation::OsStore, ACCOUNT_PHRASE_SECRET_NAME.into())
+        );
+        os.put(&own, mine.words().as_bytes()).unwrap();
+        assert_eq!(locate(), (VaultKeyLocation::OsStore, own));
     }
 
     /// Builds the entry without reading or writing Credential Manager.

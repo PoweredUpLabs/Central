@@ -23,7 +23,11 @@ The backend on Windows, macOS and Linux is the **OS credential manager**:
 Implementation lives in `crates/vault-keys` (`PartitionedSecretStore` in
 `src/credential.rs`):
 
-- **Vault key** — `central.account.phrase` in the OS credential store.
+- **Vault key** — `central.account.phrase.<id>` in the OS credential store. `<id>` is the
+  first 16 characters of the vault account's public key, so each vault on a device keeps its
+  own key (CNTRL-F-312). It is not secret. Older versions used one shared entry,
+  `central.account.phrase`; Central still reads it when its key belongs to the vault being
+  opened. Central never moves or overwrites it; only forgetting that same key removes it.
 - **Device keys, app-lock verifier, PIN salt** — passphrase-sealed file under the host
   **state** directory (`device.secrets`), e.g. `$XDG_STATE_HOME/central/state/` on Linux
   or `%LOCALAPPDATA%\Central\state\` on Windows, never under the vault folder.
@@ -56,15 +60,18 @@ never holds the key.
 
 | System | Where | Entry |
 |---|---|---|
-| macOS | Keychain Access, `login` keychain | Name `central`, account `central.account.phrase` |
-| Linux (GNOME) | Passwords and Keys, `Login` keyring | `central:central.account.phrase` |
-| Windows | Credential Manager, Windows Credentials, Generic Credentials | `central.account.phrase.central` |
+| macOS | Keychain Access, `login` keychain | Name `central`, account `central.account.phrase.<id>` |
+| Linux (GNOME) | Passwords and Keys, `Login` keyring | `central:central.account.phrase.<id>` |
+| Windows | Credential Manager, Windows Credentials, Generic Credentials | `central.account.phrase.<id>.central` |
+
+An old key may still be under the name without `.<id>`. The app names the entry it found.
+If the key store can't be read, it names the new one.
 
 **macOS**
 
 1. Open Keychain Access.
 2. Choose the `login` keychain.
-3. Search for `central` and open the entry whose account is `central.account.phrase`.
+3. Search for `central` and open the entry whose account is `central.account.phrase.<id>`.
 4. Turn on **Show password** and enter the Mac password.
 5. Copy the 12 words and paste them into "Open your vault with its key".
 
@@ -72,7 +79,7 @@ never holds the key.
 
 1. Open Passwords and Keys.
 2. Unlock the `Login` keyring.
-3. Right-click `central:central.account.phrase` and choose **Properties**.
+3. Right-click `central:central.account.phrase.<id>` and choose **Properties**.
 4. Reveal the password.
 5. Copy the 12 words and paste them into "Open your vault with its key".
 
@@ -103,6 +110,13 @@ The result tells these apart, from whether each store has a key and never the ke
 Opening the secret stores never creates or saves a new key. An old vault that still has its
 key in the sibling `{vault}.secrets` file has that key moved into the key store on open.
 
+## Forgetting the saved key (CNTRL-F-283)
+
+`db_core::key_choice::forget_saved_key` removes this vault's key from the OS store, Central's
+sealed file and the old file next to the vault. The vault and other vaults' keys are not
+changed. The device also stops saving that key, so Central asks for it at each start. If a
+copy may be left, it returns an error for the app to show.
+
 ## Headless / CI fallback
 
 When the OS credential daemon is unavailable (typical in CI), Central seals the vault key
@@ -122,7 +136,7 @@ A hands-on test of the OS store must be `#[ignore]` and use an entry name that s
 
 ## Old `{vault}.secrets` files
 
-The key moves from the old file to the OS store when the store has none. It is deleted from
+The key moves from the old file to its own entry in the OS store when that entry is empty. It is deleted from
 the old file only when the saved key is the same. If the store holds a different key, the old
 file keeps its own.
 
