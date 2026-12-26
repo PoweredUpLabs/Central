@@ -26,8 +26,9 @@
    which are team documentation, show IDs as text ([`labeling.md`](labeling.md)).
 5. **Flows location (superseded 2026-12-26).** The 2026-12-03 pass put workflows on
    old page 1 Production. Active builds now use **`--- Screens`** (`154:45763`);
-   flow boards stay with their related screens. **`3 · Development`** (`154:27755`)
-   is reference-only; retired Staging (`1:2`) and Production (`55:9349`) are archived.
+   flow boards stay with their related screens. **`References`** (`154:27755`, under
+   **`--- Powerline's World`**) is archive-only. Deleted Figma pages: Staging (`1:2`),
+   Production (`55:9349`), `· Dev` (`158:17242`).
 6. **27 IDs in use are missing from the LOCKED registry.** These appear in
    `docs/roadmap.md`, `docs/sprint-plan.md` and the Slint / Rust code, but not
    in `docs/taxonomy/dewey.md`:

@@ -5,7 +5,7 @@
 > **`--- Screens`** (`154:45763`): Vault Entry `154:45767`, Home Page `264:41266`,
 > Object & Block Editor `1100:15042`, Views `1112:15041`. Frame links below are from
 > the 2026-12-03 Production draw (now migrated or mirrored on **`--- Screens`**; legacy
-> copies on **`3 · Development`** `154:27755`). Built 2026-12-03 (America/Denver).
+> copies on **`References`** `154:27755` under **`--- Powerline's World`**). Built 2026-12-03 (America/Denver).
 
 Shell chrome uses Team Library instances; shell parts carry their own IDs:
 

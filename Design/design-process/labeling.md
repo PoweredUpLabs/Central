@@ -26,7 +26,7 @@ annotations toggle to see them on the canvas.
 
 Dewey IDs are **never** visible text inside a screen, because
 `docs/testing/test-tags.md` keeps IDs out of visible copy. The one exception is
-the `10 · Workflows` section on Production: those boards are documentation for
+the Workflows boards on **`--- Screens`** (or archived copies on **`References`**): those boards are documentation for
 the team, not product UI, so each step shows the IDs it touches.
 
 ## In Slint

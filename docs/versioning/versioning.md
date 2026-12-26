@@ -287,9 +287,13 @@ optional Dewey `kit_components`, and Slint identifiers / file names where practi
 | `2 ∙ Home Page` | `264:41266` | Home, dashboards, inbox |
 | `3 ∙ Object & Block Editor` | `1100:15042` | Object editor, blocks, rail |
 | `4 ∙ Views` | `1112:15041` | Query / view sets |
-| **`3 · Development`** | `154:27755` | **Legacy reference archive only** — do not build new screens |
-| *Retired* **`2 · Staging`** | `1:2` | Removed |
-| *Retired* **`1 · Production`** / ★ Current Central UI | `55:9349` | Archived under **`--- Powerline's World`** |
+| **`--- Apps`** | `234:17620` | In-app product surfaces (e.g. Agent Hub) |
+| `Agent Hub` | `234:17237` | Agent Hub screens (`AGT.*`) |
+| **`--- Powerline's World`** | `167:17237` | Owner reference section |
+| **`References`** | `154:27755` | **Archive only** (formerly `3 · Development`; 27 merged Production frames) — do not build new screens |
+| *Deleted* **`2 · Staging`** | `1:2` | Gone from file |
+| *Deleted* **`1 · Production`** / Archive · 1 · Production (merged) | `55:9349` | Gone from file |
+| *Deleted* **`· Dev`** | `158:17242` | Gone from file |
 
 Reusable GUI kit pieces live in **Central — Team Library** (semver’d with Slint per §3).
 

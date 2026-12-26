@@ -223,8 +223,10 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
   fix Figma and log it in `findings.md`.
 - **Screens & Workflows builds:** New screen and wireframe frames go under **`--- Screens`**
   (`154:45763`) in [`Central — Screens & Workflows`](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu);
-  **`3 · Development`** (`154:27755`) is a legacy reference archive only—not for new work
-  ([`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md)).
+  app surfaces under **`--- Apps`** → **`Agent Hub`** (`234:17237`). **`References`**
+  (`154:27755`, under **`--- Powerline's World`**) is archive-only—not for new work.
+  Deleted Figma pages: **`2 · Staging`** (`1:2`), **`1 · Production`** (`55:9349`), **`· Dev`**
+  (`158:17242`) ([`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md)).
 - **Taxonomy ↔ Figma parity.** Any change to `docs/taxonomy/dewey.md` or
   anything else in `docs/taxonomy/` must be made the same way in the Figma
   "Central — Team Library" file, including the Dewey index on **`DEV.OPS` · Dewey

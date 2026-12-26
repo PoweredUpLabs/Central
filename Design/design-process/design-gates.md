@@ -44,10 +44,11 @@ marketplace shape or NFC auth. Recommended for any new screen.
 - **Same PR rule:** the builder who adds a GUI code adds its frame or layer to
   the right **`--- Screens`** sub-page in the same PR that adds the code to
   `docs/taxonomy/dewey.md`. Nobody waits for a separate design pass.
-- **`3 · Development`** (`154:27755`) is **reference archive only** — do not
-  add new frames there. Retired pages: **`2 · Staging`** (`1:2`, removed) and
-  former **`1 · Production`** / ★ Current Central UI (`55:9349`, archived under
-  **`--- Powerline's World`**).
+- **`--- Apps`** (`234:17620`) → **Agent Hub** (`234:17237`) for `AGT.*` app screens.
+- **`References`** (`154:27755`, under **`--- Powerline's World`** `167:17237`) is
+  **archive only** — do not add new frames there (formerly `3 · Development`).
+- **Deleted** from the file: **`2 · Staging`** (`1:2`), **`1 · Production`** (`55:9349`),
+  **`· Dev`** (`158:17242`).
 - Screens use components from the Central Team Library
   (`NBPi6LZ9HKe2En69WBqo7N`), the source of truth for components; a screen does
   not define its own.
@@ -66,8 +67,8 @@ At a **main release** (checklist in issue #159, `docs/versioning/versioning.md` 
    color/type/spacing-only kit patches can propagate through library instances.
 3. Update [`screen-inventory.md`](screen-inventory.md) if a screen was added,
    renamed or re-coded.
-4. Do **not** treat **`3 · Development`** as a promotion target — it holds legacy
-   reference material from the old Production / Staging pages.
+4. Do **not** treat **`References`** as a promotion target — it holds archived
+   Production frames from the deleted pages.
 
 ## Gate 5 — Slint handoff
 
