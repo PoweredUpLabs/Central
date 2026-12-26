@@ -10,8 +10,8 @@ icon = "sparkles"
 license = "MIT OR Apache-2.0"
 
 [permissions]
-read_types = ["note", "agent", "conversation", "agent_run", "rule", "task", "device"]
-write_types = ["agent", "conversation", "agent_run", "task", "agent_schedule", "agent_trigger"]
+read_types = ["note", "agent", "conversation", "agent_run", "rule", "task", "device", "conversation_message"]
+write_types = ["agent", "conversation", "agent_run", "task", "agent_schedule", "agent_trigger", "conversation_message"]
 network = []
 secrets = true
 serve_mcp = true

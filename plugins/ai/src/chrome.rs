@@ -286,7 +286,15 @@ impl Settings for AiChrome {
             return Err(PluginError::UnknownId(page_id.into()));
         }
         match key {
-            AI_ENABLED | MODEL_CHOICE_KEY => self.refresh_ai_surfaces(host),
+            AI_ENABLED => {
+                // Each stopped run puts its own task back: the caller may hold the vault here.
+                match value {
+                    SettingValue::Bool(true) => crate::agent::hub::dispatch_loop::start(),
+                    _ => crate::agent::hub::dispatch_loop::stop(None),
+                }
+                self.refresh_ai_surfaces(host);
+            }
+            MODEL_CHOICE_KEY => self.refresh_ai_surfaces(host),
             "voice.dashboard" => {
                 crate::voice::ui::run_voice_dashboard().ok();
             }
