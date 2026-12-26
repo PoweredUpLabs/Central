@@ -8,15 +8,17 @@ export component EntryButton inherits Rectangle {
     in property <bool> outlined;
     in property <string> code;
     in property <string> value;
+    in property <bool> enabled: true;
     callback clicked();
 
     height: root.outlined ? 38px : 36px;
     width: max(36px, text.preferred-width + 2 * (CentralTokens.spacing-sm + CentralTokens.spacing-xs) + (root.outlined ? 2px : 0px));
     border-radius: CentralTokens.radius-full;
-    background: root.outlined
+    background: !root.enabled ? CentralTokens.color-bg-disabled
+        : root.outlined
         ? (touch.has-hover ? CentralTokens.color-accent-bg-muted : transparent)
         : (touch.has-hover ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-default);
-    border-width: root.outlined && !touch.has-hover ? 1px : 0px;
+    border-width: root.enabled && root.outlined && !touch.has-hover ? 1px : 0px;
     border-color: CentralTokens.color-accent-border-outline;
     forward-focus: focus;
 
@@ -24,13 +26,15 @@ export component EntryButton inherits Rectangle {
     accessible-label: root.code;
     accessible-value: root.value;
     accessible-description: root.label;
-    accessible-action-default => { root.clicked(); }
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
 
     text := Text {
         width: 100%;
         height: 100%;
         text: root.label;
-        color: root.outlined ? CentralTokens.color-accent-text-accent : CentralTokens.color-accent-text-on-filled;
+        color: !root.enabled ? CentralTokens.color-text-disabled
+            : root.outlined ? CentralTokens.color-accent-text-accent : CentralTokens.color-accent-text-on-filled;
         font-family: "Roboto";
         font-size: CentralTokens.font-body-md;
         font-weight: 500;
@@ -50,6 +54,7 @@ export component EntryButton inherits Rectangle {
         border-color: CentralTokens.color-border-focus;
     }
     focus := FocusScope {
+        enabled: root.enabled;
         focus-on-click: false;
         key-pressed(event) => {
             if (event.text == Key.Return || event.text == " ") {
@@ -60,15 +65,55 @@ export component EntryButton inherits Rectangle {
         }
     }
     touch := TouchArea {
+        enabled: root.enabled;
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
     }
 }
 
-// Top bar: the brand in the middle, the Settings gear on the right. The gear is only a picture
+// Top bar: Back on the left when `show-back`, the brand in the middle, the Settings gear on the right. The gear is only a picture
 // until Settings can open without a vault and its Dewey code is approved.
 export component EntryTopBar inherits Rectangle {
+    in property <bool> show-back;
+    callback back();
     height: 72px;
+
+    if root.show-back : back-button := Rectangle {
+        x: CentralTokens.spacing-2xl;
+        y: 18px;
+        width: 36px;
+        height: 36px;
+        border-radius: CentralTokens.radius-full;
+        background: back-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+        border-width: back-focus.has-focus ? 2px : 0px;
+        border-color: CentralTokens.color-border-focus;
+        accessible-role: button;
+        accessible-label: "Back";
+        accessible-action-default => { root.back(); }
+
+        Image {
+            x: 6px;
+            y: 6px;
+            width: 24px;
+            height: 24px;
+            source: @image-url("../icons/arrow-back-outlined.svg");
+            colorize: CentralTokens.color-on-surface;
+        }
+        back-focus := FocusScope {
+            focus-on-click: false;
+            key-pressed(event) => {
+                if (event.text == Key.Return || event.text == " ") {
+                    root.back();
+                    return accept;
+                }
+                return reject;
+            }
+        }
+        back-touch := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.back(); }
+        }
+    }
 
     HorizontalLayout {
         x: (root.width - self.width) / 2;
@@ -104,5 +149,57 @@ export component EntryTopBar inherits Rectangle {
         height: 24px;
         source: @image-url("../icons/settings-outlined.svg");
         colorize: CentralTokens.color-on-surface;
+    }
+}
+
+// One vault entry step: the top bar, a centred title and a 480px column for the step's own parts.
+// `content-top` is where the column starts in the 900px high Figma frame. The page scrolls when
+// the window is too low to show everything.
+export component EntryPage inherits Rectangle {
+    in property <string> title;
+    in property <length> content-top;
+    in property <bool> show-back: true;
+    callback back();
+
+    property <length> column-y: max(144px, root.content-top + (root.height - 900px) / 2);
+
+    background: CentralTokens.color-surface;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+
+    bar := EntryTopBar {
+        y: 0;
+        width: 100%;
+        show-back: root.show-back;
+        back => { root.back(); }
+    }
+    Flickable {
+        y: bar.height;
+        width: 100%;
+        height: root.height - bar.height;
+        content-width: self.width;
+        content-height: max(self.height, column.y + column.height + CentralTokens.spacing-lg);
+
+        Text {
+            y: column.y - self.height - 28px;
+            width: 100%;
+            height: 36px;
+            text: root.title;
+            color: CentralTokens.color-on-surface;
+            font-family: "Roboto";
+            font-size: CentralTokens.font-hero-title;
+            font-weight: 400;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            overflow: elide;
+            accessible-role: none;
+        }
+        column := VerticalLayout {
+            x: (root.width - self.width) / 2;
+            y: root.column-y - bar.height;
+            width: min(480px, root.width - 2 * CentralTokens.spacing-lg);
+            height: self.preferred-height;
+            @children
+        }
     }
 }
