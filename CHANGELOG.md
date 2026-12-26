@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- #714, #517 (branch `claude/dewey-home-quick-capture`): `CVS.DSH.210.003.DSK` (Home Command
+  Center) approved and `SHL.TOP.130.202.DSK` (quick-capture menu) retired; `dewey.md` **3.2.0**.
+- #543 (same branch): `CVS.QRY.430.101.DSK` (collection chips menu) retired.
 - CNTRL-T-054 (#631): dock (`SHL.DOK`) accessible labels replace retired `SHL.CHN` in channels,
   shell and space-sidebar Slint plus listed shell tests; Agent CC pin `120.201` updated in the AI
   plugin (branch `cursor/tech-debt-631`).
