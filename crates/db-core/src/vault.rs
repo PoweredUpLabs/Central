@@ -905,6 +905,7 @@ impl VaultManager {
         {
             return Err(VaultError::StampReadOnly);
         }
+        self.reject_member_access_write(object_id, prop_key)?;
 
         if matches!(
             prop_type.trim().to_ascii_lowercase().as_str(),
@@ -977,6 +978,7 @@ impl VaultManager {
         object_id: &str,
         prop_key: &str,
     ) -> Result<ObjectDoc, VaultError> {
+        self.reject_member_access_write(object_id, prop_key)?;
         self.apply_local(object_id, |managed| {
             if let Some(val) = managed.doc.public_properties.get(prop_key).cloned() {
                 managed.set_property(true, prop_key.to_string(), val)?;
@@ -1012,6 +1014,7 @@ impl VaultManager {
         } else {
             prop_key
         };
+        self.reject_member_access_write(object_id, &prop_key)?;
 
         let format = match prop_type {
             "number" => PropertyFormat::Number,
@@ -1512,6 +1515,7 @@ impl VaultManager {
             .indexer
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
+        self.reject_member_access_write(object_id, prop_key)?;
         self.reject_locked_schema_write(object_id, prop_key, Some(&value))?;
         let previous = doc
             .public_properties

@@ -257,7 +257,14 @@ fn cntrl_f_276_nobody_can_raise_a_role() {
     let object = f.vault.member_objects(&f.space).unwrap().remove(0);
     for key in ["team_role", "role", "left_at", "ucan_token_json"] {
         let value = PropertyValue::Text("admin".into());
-        refused(f.vault.set_property_value(&object.id, key, value, true));
+        let (vault, id) = (&f.vault, object.id.as_str());
+        refused(vault.set_property_value(id, key, value.clone(), true));
+        refused(vault.set_typed_property(id, key, value, true));
+        refused(vault.set_object_property(id, key, "text", "admin", true));
+        refused(vault.set_object_property(id, key, "objects", "admin", true));
+        refused(vault.apply_object_property_edit(id, key, "admin", true));
+        refused(vault.add_property_to_object(id, key, "text", "admin", true, false));
+        refused(vault.toggle_property_visibility(id, key));
     }
     f.vault.leave_space_member(&record.member_id).unwrap();
     assert_eq!(f.vault.list_space_members(&f.space).unwrap().len(), 2);
@@ -319,6 +326,31 @@ fn cntrl_f_276_old_members_keep_working_and_gain_nothing() {
         .hand_space_root_to_member(&f.space, &f.owner(), &guest.member_id)
         .unwrap();
     assert_eq!(f.role("guest"), Some(SpaceRole::Admin));
+}
+
+#[test]
+fn cntrl_f_276_an_invite_changes_nobody_already_known() {
+    let f = Fixture::new(ChannelType::Team);
+    f.switches(true, true, true);
+    let editor = f.add(SpaceRole::Editor);
+    let viewer = f.add(SpaceRole::Viewer);
+    let invite = |actor: &str| {
+        f.vault
+            .invite_space_member_as(actor, &f.space, "Vee", viewer, SpaceRole::Editor)
+    };
+    refused(invite(editor));
+    assert_eq!(f.role(viewer), Some(SpaceRole::Viewer));
+
+    // Someone who was removed comes back only through the owner or an Admin.
+    let members = f.vault.list_space_members(&f.space).unwrap();
+    let record = members.iter().find(|m| m.audience_pubkey == viewer);
+    f.vault
+        .leave_space_member(&record.unwrap().member_id)
+        .unwrap();
+    refused(invite(editor));
+    assert_eq!(f.role(viewer), None);
+    invite(&f.owner()).unwrap();
+    assert_eq!(f.role(viewer), Some(SpaceRole::Editor));
 }
 
 #[test]

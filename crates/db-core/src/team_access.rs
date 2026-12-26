@@ -350,6 +350,12 @@ impl VaultManager {
         Ok(members)
     }
 
+    /// True for anyone who is or was in the Space.
+    fn was_member(&self, space_id: &str, person: &str) -> Result<bool, VaultError> {
+        let members = self.list_space_members(space_id)?;
+        Ok(members.iter().any(|m| m.audience_pubkey == person))
+    }
+
     /// The saved role, never above the capability the person holds.
     fn member_team_role(&self, member: &SpaceMember) -> Result<SpaceRole, VaultError> {
         let doc = self.get_object(&member_object_id(&member.space_id, &member.member_id))?;
@@ -460,11 +466,17 @@ impl VaultManager {
         if Some(role) > actor_role {
             return Err(denied("you can't give a role above your own"));
         }
+        let person = person_pubkey.trim();
+        // Changing the role of someone already here is up to the owner.
+        if self.space_role(space_id, person)?.is_some() {
+            return Err(denied("this person is already in the Space"));
+        }
         let approve = self
             .community(space_id)?
-            .is_some_and(|c| c.approve_new_members);
+            .is_some_and(|c| c.approve_new_members)
+            || self.was_member(space_id, person)?;
         if approve && actor_role != Some(SpaceRole::Admin) {
-            return Err(denied("new members of this Space need approval"));
+            return Err(denied("the owner or an Admin has to let this person in"));
         }
         self.add_member_with_role(space_id, display_name, person_pubkey, role)
     }
@@ -675,11 +687,8 @@ impl VaultManager {
         };
 
         // Someone who left or was removed can't walk back in through an open door.
-        let was_here = self
-            .list_space_members(space_id)?
-            .iter()
-            .any(|m| m.audience_pubkey == person);
-        let approve = community.is_some_and(|c| c.approve_new_members) || was_here;
+        let approve = community.is_some_and(|c| c.approve_new_members)
+            || self.was_member(space_id, person)?;
         if invite.is_some() {
             // Used up first, so a crash can't leave it open for a second person.
             self.set_list(space_id, INVITES_KEY, &invites)?;
