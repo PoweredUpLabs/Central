@@ -12,10 +12,11 @@ use std::path::{Path, PathBuf};
 use rusqlite::{Connection, OpenFlags};
 use serde::{Deserialize, Serialize};
 use vault_keys::{
-    default_host_state_dir, derive_account, forget_vault_key, vault_key_location,
-    PartitionedSecretStore, Phrase, VaultKeyLocation,
+    default_host_state_dir, derive_account, forget_vault_key, old_host_state_dir,
+    vault_key_location, PartitionedSecretStore, Phrase, VaultKeyLocation,
 };
 
+use crate::host_state::{make_room_for_new_vault, state_dir};
 use crate::store::account::ACCOUNT_SPACE_ID;
 use crate::vault::{VaultError, VaultManager};
 use crate::vault_location::write_atomic;
@@ -36,7 +37,7 @@ pub(crate) fn key_choice_file(vault_dir: &Path) -> PathBuf {
 /// An unreadable record is an error, not "no choice": guessing could save a key the owner
 /// asked us not to save.
 fn read_choices(vault_dir: &Path) -> Result<KeyChoices, VaultError> {
-    match fs::read(key_choice_file(vault_dir)) {
+    match fs::read(state_dir(vault_dir)?.join(KEY_CHOICE_FILE)) {
         Ok(raw) => Ok(serde_json::from_slice(&raw)?),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(KeyChoices::default()),
         Err(err) => Err(err.into()),
@@ -104,7 +105,10 @@ pub fn open_secret_store(
     vault_dir: &Path,
     phrase: Option<&Phrase>,
 ) -> Result<PartitionedSecretStore, VaultError> {
-    let state = default_host_state_dir(vault_dir);
+    if phrase.is_some() {
+        make_room_for_new_vault(vault_dir, phrase)?;
+    }
+    let state = state_dir(vault_dir)?;
     // The vault here decides, not the key being tried: a wrong key must not open a key slot.
     let account = vault_account(vault_dir).or_else(|| phrase.map(account_of));
     let save = match &account {
@@ -123,11 +127,8 @@ pub fn open_secret_store(
 /// Where the key of the vault in `vault_dir` is saved, and the name of its entry. Never
 /// returns the key.
 pub fn saved_key_location(vault_dir: &Path) -> Result<(VaultKeyLocation, String), VaultError> {
-    vault_key_location(
-        &default_host_state_dir(vault_dir),
-        vault_account(vault_dir).as_deref(),
-    )
-    .map_err(|err| VaultError::InvalidInput(err.to_string()))
+    vault_key_location(&state_dir(vault_dir)?, vault_account(vault_dir).as_deref())
+        .map_err(|err| VaultError::InvalidInput(err.to_string()))
 }
 
 /// Forgets the saved key of the vault in `vault_dir` on this device (CNTRL-F-283). The
@@ -145,7 +146,13 @@ pub fn forget_saved_key(vault_dir: &Path) -> Result<(), VaultError> {
     choices.version = 1;
     choices.save_key.insert(account.clone(), false);
     write_choices(vault_dir, &choices)?;
-    forget_vault_key(vault_dir, &default_host_state_dir(vault_dir), &account).map_err(|err| {
+    // The folder older versions used may still have this key too.
+    let states = [Some(state_dir(vault_dir)?), old_host_state_dir(vault_dir)];
+    let mut result = Ok(());
+    for state in states.iter().flatten() {
+        result = result.and(forget_vault_key(vault_dir, state, &account));
+    }
+    result.map_err(|err| {
         VaultError::InvalidInput(format!("Your saved key may still be on this device: {err}"))
     })
 }

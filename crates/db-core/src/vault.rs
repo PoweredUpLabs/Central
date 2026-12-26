@@ -146,6 +146,7 @@ impl VaultManager {
     /// that never had a phrase gets a fresh one on first open (sprint 50 shows it).
     pub fn init_or_load(data_dir: impl AsRef<Path>) -> Result<Self, VaultError> {
         let data_dir = data_dir.as_ref().to_path_buf();
+        crate::host_state::make_room_for_new_vault(&data_dir, None)?;
         let store = crate::key_choice::open_secret_store(&data_dir, None)?;
         Self::init_with_crypto(&data_dir, None, &store)
     }
@@ -167,6 +168,20 @@ impl VaultManager {
         if crate::vault_location::is_unfinished_copy(data_dir) {
             return Err(VaultError::UnfinishedVaultCopy);
         }
+        crate::vault_creation::check_not_unfinished_vault(data_dir)?;
+        let vault = Self::init_unchecked(data_dir, phrase, store)?;
+        if phrase.is_some() {
+            crate::signed_out::clear_signed_out(data_dir, vault.public_key_hex())?;
+        }
+        Ok(vault)
+    }
+
+    /// [`Self::init_with_crypto`] for the run that is making the vault.
+    pub(crate) fn init_unchecked(
+        data_dir: &Path,
+        phrase: Option<&vault_keys::Phrase>,
+        store: &dyn vault_keys::SecretStore,
+    ) -> Result<Self, VaultError> {
         fs::create_dir_all(data_dir)?;
         fs::create_dir_all(data_dir.join("automerge"))?;
 

@@ -194,3 +194,28 @@ fn eng_syn_240_101_reveal_returns_the_original_phrase() {
     let revealed = reveal_account_phrase(&store).unwrap();
     assert_eq!(revealed.words(), phrase.words());
 }
+
+/// Other names keep the folder they had (CNTRL-B-019).
+#[test]
+fn cntrl_b_019_state_folder_uses_the_whole_name() {
+    use std::path::Path;
+    use vault_keys::{default_host_state_dir, old_host_state_dir};
+    for (vault, state, old) in [
+        ("x/vault", "x/state", None),
+        ("x/Central", "x/Central.host-state", None),
+        ("x/Central/", "x/Central.host-state", None),
+        ("x/.hidden", "x/.hidden.host-state", None),
+        ("x.y/Central", "x.y/Central.host-state", None),
+        (
+            "x/Home 1.a",
+            "x/Home 1.a.host-state",
+            Some("x/Home 1.host-state"),
+        ),
+    ] {
+        assert_eq!(default_host_state_dir(Path::new(vault)), Path::new(state));
+        assert_eq!(
+            old_host_state_dir(Path::new(vault)).as_deref(),
+            old.map(Path::new)
+        );
+    }
+}
