@@ -4116,6 +4116,8 @@ mod tests {
             .unwrap();
 
         let rows = build_ui_properties_for_doc(&vault, &doc, &[]);
+        // `shared_with` is appended for every object (access ledger; CNTRL-F-046), not a type
+        // schema property — see `append_shared_with_sidebar_row`.
         assert_eq!(
             property_rows_key(&rows),
             "type,tag,status,assignee,url,due_date,shared_with"

@@ -217,7 +217,7 @@ pub fn apply_mapped_theme(window: &CentralShell, theme: &MappedTheme, follow_ena
     let _fg = parse_hex_color(&theme.foreground);
     let _accent = parse_hex_color(&theme.accent);
     if theme.used_fallback || !follow_enabled {
-        bridge.invoke_apply_accent("blue".into());
+        bridge.invoke_apply_accent("violet".into());
     } else {
         bridge.set_accent_theme("omarchy".into());
         bridge.set_accent_hex(theme.accent.clone().into());

@@ -1,0 +1,81 @@
+// Central — Team Library `section-header` component (`SHL.ENT.011.015.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `5:33`.
+import { CentralIcons, CentralTokens } from "../design-tokens.slint";
+
+export component SectionHeader inherits Rectangle {
+    in property <string> label: "FAVOURITES";
+    in property <bool> show-add: true;
+    callback add-clicked();
+    out property <bool> outline-shown;
+
+    height: 24px;
+    background: transparent;
+    forward-focus: keys;
+    accessible-role: text;
+    accessible-label: "SHL.ENT.011.015.DSK";
+
+    keys := FocusScope {
+        enabled: root.show-add;
+        focus-gained(reason) => {
+            root.outline-shown = reason == FocusReason.tab-navigation;
+        }
+        focus-lost(reason) => {
+            root.outline-shown = false;
+        }
+        key-pressed(event) => {
+            root.outline-shown = true;
+            if event.text == " " || event.text == Key.Return {
+                root.add-clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    HorizontalLayout {
+        padding-top: CentralTokens.spacing-xs;
+        padding-bottom: CentralTokens.spacing-xs;
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-xs;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.label;
+            color: CentralTokens.color-on-surface-variant;
+            font-size: CentralTokens.font-caption;
+            font-weight: 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        if root.show-add : Rectangle {
+            width: 20px;
+            height: 20px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-full;
+            background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+            border-width: root.outline-shown ? 1px : 0px;
+            border-color: CentralTokens.color-border-focus;
+
+            Image {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: 12px;
+                height: 12px;
+                source: CentralIcons.add;
+                colorize: CentralTokens.color-on-surface;
+            }
+
+            touch := TouchArea {
+                mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: "Add";
+                clicked => {
+                    root.add-clicked();
+                }
+            }
+        }
+    }
+}

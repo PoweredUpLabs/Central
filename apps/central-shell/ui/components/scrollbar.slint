@@ -1,0 +1,35 @@
+// Central — Team Library `scrollbar` component (`SHL.ENT.011.099.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `968:260`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component Scrollbar inherits Rectangle {
+    in property <bool> scrolling: false;
+    in property <float> thumb-ratio: 0.35;
+    in property <float> scroll-position: 0.0;
+
+    width: 10px;
+    background: transparent;
+    accessible-role: scrollbar;
+    accessible-label: "SHL.ENT.011.099.DSK";
+
+    property <bool> thumb-visible: root.scrolling || touch.has-hover;
+    property <length> track-height: max(root.height, 1px);
+    property <length> thumb-height: max(24px, root.track-height * clamp(root.thumb-ratio, 0.05, 1.0));
+    property <length> thumb-y: (root.track-height - root.thumb-height) * clamp(root.scroll-position, 0.0, 1.0);
+
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: root.thumb-y;
+        width: 4px;
+        height: root.thumb-height;
+        border-radius: CentralTokens.radius-full;
+        background: touch.has-hover
+            ? CentralTokens.color-bg-surface-active
+            : CentralTokens.color-bg-surface-elevated;
+        opacity: root.thumb-visible ? 1.0 : 0.0;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: default;
+    }
+}

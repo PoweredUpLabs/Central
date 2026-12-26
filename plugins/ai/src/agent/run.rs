@@ -333,12 +333,17 @@ impl RunRecorder {
         if !self.needs_run() {
             return Ok(None);
         }
+        self.save(host).map(Some)
+    }
+
+    /// Save the Agent run even when the turn made no tool call: background runs always leave
+    /// one, with their status and tokens.
+    pub fn save(&self, host: &dyn Host) -> Result<String, HostError> {
         host.create_object(
             &self.ctx.space_id,
             AGENT_RUN_TYPE,
             self.properties(self.status),
         )
-        .map(Some)
     }
 }
 

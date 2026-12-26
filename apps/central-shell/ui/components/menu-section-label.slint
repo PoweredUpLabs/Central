@@ -1,0 +1,31 @@
+// Central — Team Library `menu/section-label` component (`SHL.ENT.011.053.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `312:186`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component MenuSectionLabel inherits Rectangle {
+    in property <string> label: "SECTION";
+
+    height: 24px;
+    background: transparent;
+    accessible-role: text;
+    accessible-label: "SHL.ENT.011.053.DSK";
+
+    HorizontalLayout {
+        padding-top: CentralTokens.spacing-sm;
+        padding-bottom: CentralTokens.spacing-xs;
+        padding-left: CentralTokens.spacing-md;
+        padding-right: CentralTokens.spacing-md;
+        alignment: start;
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.label;
+            color: CentralTokens.color-on-surface-variant;
+            font-size: CentralTokens.font-caption;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}

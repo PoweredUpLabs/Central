@@ -913,7 +913,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `SHL.SPC.250.204.DSK` Turn the open object, or a drop onto the sidebar, into a widget
 - [ ] `SHL.SPC.250.205.DSK` A widget can use a calendar, board, or gallery layout
 - [ ] `SHL.SPC.250.206.DSK` A tree widget can hide icons
-- [ ] `SHL.SPC.260.101.DSK` All-objects browser in the main canvas, with unlinked objects called out
+- [ ] `CVS.QRY.210.101.DSK` All-objects browser in the main canvas, with unlinked objects called out <!-- was SHL.SPC.260.101.DSK; #449, CNTRL-F-138 -->
 - [ ] `SHL.SPC.260.202.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member
 - [ ] `SHL.SPC.270.101.DSK` Optional three-pane layout that keeps a tree visible while editing
 - [ ] `CVS.BLK.260.207.DSK` Pin a chat message, forward it, write a code block in the composer, and download one attachment or all of them

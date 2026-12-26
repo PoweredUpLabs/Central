@@ -1,0 +1,123 @@
+// Central — Team Library `Button` component (`SHL.ENT.011.005.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `371:3243`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export enum ButtonStyle {
+    filled,
+    outline,
+    muted,
+    text,
+    text-neutral,
+}
+
+export component Button inherits Rectangle {
+    in property <string> label: "Button";
+    in property <ButtonStyle> style: ButtonStyle.filled;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    in property <bool> toggled: false;
+    in property <bool> enabled: true;
+    callback clicked();
+    out property <bool> outline-shown;
+
+    property <bool> hovered: touch.has-hover && root.enabled;
+
+    height: 36px;
+    width: row.preferred-width;
+    border-radius: CentralTokens.radius-full;
+    background: !root.enabled
+        ? (root.style == ButtonStyle.filled || root.style == ButtonStyle.muted
+            ? CentralTokens.color-bg-disabled
+            : transparent)
+        : (root.style == ButtonStyle.filled
+            ? (root.toggled
+                ? CentralTokens.color-accent-bg-default
+                : (root.hovered ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-default))
+            : (root.style == ButtonStyle.outline
+                ? (root.hovered
+                    ? CentralTokens.color-bg-surface-active
+                    : (root.toggled ? CentralTokens.color-bg-surface-elevated : transparent))
+                : (root.style == ButtonStyle.muted
+                    ? (root.toggled
+                        ? CentralTokens.color-accent-bg-default
+                        : (root.hovered ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-muted))
+                    : (root.hovered ? CentralTokens.color-bg-surface-active : transparent))));
+    border-width: root.outline-shown && root.enabled
+        ? 2px
+        : (root.style == ButtonStyle.outline ? 1px : 0px);
+    border-color: root.outline-shown && root.enabled
+        ? CentralTokens.color-border-focus
+        : (root.enabled ? CentralTokens.color-text-white : CentralTokens.color-outline-subtle);
+    forward-focus: keys;
+    accessible-role: button;
+    accessible-label: "SHL.ENT.011.005.DSK";
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.clicked();
+        }
+    }
+
+    property <color> fg: !root.enabled
+        ? CentralTokens.color-text-disabled
+        : (root.style == ButtonStyle.filled
+            ? CentralTokens.color-accent-text-on-filled
+            : (root.style == ButtonStyle.outline
+                ? CentralTokens.color-text-white
+                : (root.style == ButtonStyle.muted
+                    ? (root.toggled ? CentralTokens.color-accent-text-on-filled : CentralTokens.color-accent-text-accent)
+                    : (root.style == ButtonStyle.text
+                        ? CentralTokens.color-accent-text-accent
+                        : CentralTokens.color-on-surface))));
+
+    keys := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.outline-shown = reason == FocusReason.tab-navigation;
+        }
+        focus-lost(reason) => {
+            root.outline-shown = false;
+        }
+        key-pressed(event) => {
+            root.outline-shown = true;
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    row := HorizontalLayout {
+        padding-top: CentralTokens.spacing-sm;
+        padding-bottom: CentralTokens.spacing-sm;
+        padding-left: CentralTokens.spacing-md;
+        padding-right: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-xs;
+        alignment: center;
+
+        if root.has-icon : Image {
+            y: (parent.height - self.height) / 2;
+            width: 18px;
+            height: 18px;
+            source: root.icon;
+            colorize: root.fg;
+        }
+
+        Text {
+            text: root.label;
+            color: root.fg;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            root.clicked();
+        }
+    }
+}

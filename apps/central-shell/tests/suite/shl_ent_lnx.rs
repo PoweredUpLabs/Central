@@ -33,12 +33,13 @@ pub fn shl_ent_070_004_no_second_top_level_window() {
     visit_slint(&ui_root, &ui_root, &mut offenders);
     // Baseline: shell root plus harness/tool Window hosts. Product dialogs stay
     // inside the root window; settings-api.slint is the sprint 56 test host only;
+    // settings-privacy.slint is the privacy settings test host only;
     // editor-layout.slint is the unmounted editor layout preview host.
     const BASELINE: &[&str] = &[
-        "agt/workspace.slint",
         "editor-layout.slint",
         "import-export.slint",
         "settings-api.slint",
+        "settings-privacy.slint",
         "shell.slint",
         "tol-bil.slint",
         "tol-ldg.slint",

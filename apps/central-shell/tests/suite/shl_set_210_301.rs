@@ -54,7 +54,7 @@ pub fn shl_set_210_301_theme_toggle() {
         let dark = MappedTheme::central_dark();
         apply_mapped_theme(&window, &dark, false);
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        assert_eq!(bridge.get_accent_theme().as_str(), "blue");
+        assert_eq!(bridge.get_accent_theme().as_str(), "violet");
         assert_eq!(
             bridge.get_accent_hex().as_str(),
             central_shell::CENTRAL_DARK_ACCENT

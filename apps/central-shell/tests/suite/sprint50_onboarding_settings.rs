@@ -8,12 +8,15 @@ use ui_bridge::{
     refuses_non_local_dials, vault_exists, NetworkMode, SettingsIntent, SettingsState,
     MIN_AUTO_LOCK_SECS,
 };
-use vault_keys::{Phrase, SealedFileStore, SecretStore};
+use vault_keys::{
+    default_host_state_dir, host_device_secrets_path, Phrase, SealedFileStore, SecretStore,
+};
 
-fn secrets_path(data_dir: &std::path::Path) -> std::path::PathBuf {
-    let mut p = data_dir.as_os_str().to_os_string();
-    p.push(".secrets");
-    std::path::PathBuf::from(p)
+const DEVICE_SECRETS_PASSPHRASE: &str = "central-host-device-v1";
+
+fn open_device_secrets(data_dir: &std::path::Path) -> SealedFileStore {
+    let path = host_device_secrets_path(&default_host_state_dir(data_dir));
+    SealedFileStore::open(path, DEVICE_SECRETS_PASSPHRASE).unwrap()
 }
 
 /// Dewey: `SHL.ONB.010.201.DSK`
@@ -39,7 +42,7 @@ pub fn shl_onb_010_201_create_shows_phrase_once() {
     .unwrap();
     assert!(dir.path().join("vault.sqlite").exists());
     assert!(!dir.path().join("master_identity.json").exists());
-    assert!(secrets_path(dir.path()).exists());
+    assert!(host_device_secrets_path(&default_host_state_dir(dir.path())).exists());
     let vault = VaultManager::init_or_load(dir.path()).unwrap();
     assert!(!vault.public_key_hex().is_empty());
     let _ = phrase;
@@ -266,7 +269,7 @@ pub fn shl_set_250_303_pin_round_trip() {
     .unwrap();
     assert!(state.pin_set);
     // Ensure PIN bytes are not stored as plaintext in the sealed store.
-    let store = SealedFileStore::open(secrets_path(dir.path()), "central-local-v1").unwrap();
+    let store = open_device_secrets(dir.path());
     let verifier = store.get("central.app.pin.verifier").unwrap().unwrap();
     assert_ne!(verifier.as_slice(), b"4242");
     apply_settings_intent(Some(&vault), &mut state, &SettingsIntent::Lock).unwrap();
@@ -324,7 +327,7 @@ pub fn shl_set_250_305_password_round_trip() {
     .unwrap();
     assert!(state.pin_set);
     assert_eq!(state.lock_kind, "password");
-    let store = SealedFileStore::open(secrets_path(dir.path()), "central-local-v1").unwrap();
+    let store = open_device_secrets(dir.path());
     let verifier = store.get("central.app.pin.verifier").unwrap().unwrap();
     assert_ne!(verifier.as_slice(), b"maple canyon");
 
@@ -379,7 +382,7 @@ pub fn shl_set_250_305_password_round_trip() {
     apply_settings_intent(Some(&vault), &mut state, &SettingsIntent::ClearPin).unwrap();
     assert!(!state.pin_set);
     assert_eq!(state.lock_kind, "pin");
-    let store = SealedFileStore::open(secrets_path(dir.path()), "central-local-v1").unwrap();
+    let store = open_device_secrets(dir.path());
     assert!(store.get("central.app.lock.kind").unwrap().is_none());
 }
 

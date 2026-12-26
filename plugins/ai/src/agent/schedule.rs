@@ -1,6 +1,6 @@
 //! Scheduled and triggered agent runs (`AGT.CMD.210.204.DSK`, `AGT.CMD.220.201.DSK`, #145 Part A).
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 use std::thread;
 use std::time::Duration;
@@ -232,19 +232,28 @@ impl ScheduleEngine {
         if agent_id.is_empty() || prompt.trim().is_empty() {
             return Ok(());
         }
-        let run_id = self
+        // Move Next run on first: a run that fails, or a schedule with no repeat, must not
+        // call the provider again on every tick.
+        let next = match parse_repeat(&text_prop(snap, PROP_REPEAT)) {
+            Some(rule) => format_next_run(next_run_after(&rule, now)),
+            None => String::new(),
+        };
+        if next != text_prop(snap, PROP_NEXT_RUN) {
+            host.update_properties(&snap.id, [(PROP_NEXT_RUN.to_string(), json!(next))].into())?;
+        }
+        match self
             .dispatcher
-            .run_scheduled(host, &snap.space_id, &agent_id, &prompt)?;
-        let mut props = BTreeMap::new();
-        if let Some(run_id) = run_id.filter(|id| !id.is_empty()) {
-            props.insert(PROP_LAST_RUN.into(), json!(run_id));
-        }
-        if let Some(rule) = parse_repeat(&text_prop(snap, PROP_REPEAT)) {
-            let next = next_run_after(&rule, now);
-            props.insert(PROP_NEXT_RUN.into(), json!(format_next_run(next)));
-        }
-        if !props.is_empty() {
-            host.update_properties(&snap.id, props)?;
+            .run_scheduled(host, &snap.space_id, &agent_id, &prompt)
+        {
+            Ok(Some(run_id)) if !run_id.is_empty() => {
+                host.update_properties(
+                    &snap.id,
+                    [(PROP_LAST_RUN.to_string(), json!(run_id))].into(),
+                )?;
+            }
+            Ok(_) => {}
+            // One failing schedule must not hold up the others.
+            Err(e) => tracing::warn!(schedule = %snap.id, "scheduled agent run: {e}"),
         }
         Ok(())
     }

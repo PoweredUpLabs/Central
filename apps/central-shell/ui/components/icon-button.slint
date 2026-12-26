@@ -1,0 +1,61 @@
+// Central — Team Library `icon-button` component (`SHL.ENT.011.142.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `701:2289`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <bool> enabled: true;
+    callback clicked();
+    out property <bool> outline-shown;
+
+    width: 40px;
+    height: 40px;
+    border-radius: CentralTokens.radius-full;
+    background: touch.has-hover && root.enabled ? CentralTokens.color-accent-bg-muted : transparent;
+    border-width: root.outline-shown && root.enabled ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    forward-focus: keys;
+    accessible-role: button;
+    accessible-label: "SHL.ENT.011.142.DSK";
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.clicked();
+        }
+    }
+
+    keys := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.outline-shown = reason == FocusReason.tab-navigation;
+        }
+        focus-lost(reason) => {
+            root.outline-shown = false;
+        }
+        key-pressed(event) => {
+            root.outline-shown = true;
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    Image {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 20px;
+        height: 20px;
+        source: root.icon;
+        colorize: root.enabled ? CentralTokens.color-on-surface : CentralTokens.color-text-disabled;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            root.clicked();
+        }
+    }
+}

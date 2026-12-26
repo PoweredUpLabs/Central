@@ -22,7 +22,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 |---|---|---|---|
 | `CVS.DSH.210.101.DSK` | Global Command Center | CVS.DSH.110.201, 310.101–104 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=5-2) |
 | `CVS.DSH.220.101.DSK` | Space Overview dashboard | CVS.DSH.010.001, 110.201–202, 310.101, 310.103; tool widgets APP.LDG/BIL/TIM/VOT .310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-220) |
-| `SHL.SPC.260.101.DSK` | All Objects | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-590) |
+| `CVS.QRY.210.101.DSK` | All Objects (`all-objects-page`) | — | [open](https://www.figma.com/design/NBPi6LZ9HKe2En69WBqo7N?node-id=993-20861) (was `SHL.SPC.260.101`; S&W `1234:8733`) |
 | `SHL.CHN.240.101.DSK` | Notification inbox | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-888) |
 
 ## 2 · Object editor

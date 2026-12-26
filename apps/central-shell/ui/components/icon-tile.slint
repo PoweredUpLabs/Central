@@ -1,0 +1,84 @@
+// Central — Team Library `icon-tile` component (`SHL.ENT.011.098.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `949:18412`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export enum IconTileSize {
+    s36,
+    s40,
+    s48,
+}
+
+export enum IconTileTone {
+    purple,
+    teal,
+}
+
+export component IconTile inherits Rectangle {
+    in property <image> icon;
+    in property <IconTileSize> size: IconTileSize.s40;
+    in property <IconTileTone> tone: IconTileTone.purple;
+    in property <bool> interactive: false;
+    callback clicked();
+    out property <bool> outline-shown;
+
+    property <length> tile-size: root.size == IconTileSize.s36
+        ? 36px
+        : (root.size == IconTileSize.s48 ? 48px : 40px);
+    property <length> icon-size: root.size == IconTileSize.s36
+        ? 22px
+        : (root.size == IconTileSize.s48 ? 28px : 24px);
+
+    width: root.tile-size;
+    height: root.tile-size;
+    border-radius: CentralTokens.radius-md;
+    background: root.tone == IconTileTone.teal
+        ? CentralTokens.color-tag-teal-bg
+        : CentralTokens.color-tag-violet-bg;
+    border-width: root.outline-shown && root.interactive ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    forward-focus: keys;
+    accessible-role: root.interactive ? button : image;
+    accessible-label: "SHL.ENT.011.098.DSK";
+    accessible-action-default => {
+        if root.interactive {
+            root.clicked();
+        }
+    }
+
+    keys := FocusScope {
+        enabled: root.interactive;
+        focus-gained(reason) => {
+            root.outline-shown = reason == FocusReason.tab-navigation;
+        }
+        focus-lost(reason) => {
+            root.outline-shown = false;
+        }
+        key-pressed(event) => {
+            root.outline-shown = true;
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    Image {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: root.icon-size;
+        height: root.icon-size;
+        source: root.icon;
+        colorize: root.tone == IconTileTone.teal
+            ? CentralTokens.color-tag-teal-fg
+            : CentralTokens.color-tag-violet-fg;
+    }
+
+    touch := TouchArea {
+        enabled: root.interactive;
+        mouse-cursor: root.interactive ? pointer : default;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
