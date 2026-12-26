@@ -111,14 +111,16 @@ fn eng_syn_240_204_debug_output_is_redacted() {
 fn eng_syn_240_205_vault_key_not_written_under_vault_data_dir() {
     use std::fs;
     use vault_keys::{
-        host_device_secrets_path, PartitionedSecretStore, ACCOUNT_PHRASE_SECRET_NAME,
+        host_device_secrets_path, locate_vault_key, secret_service_label,
+        windows_credential_target, PartitionedSecretStore, VaultKeyLocation,
+        ACCOUNT_PHRASE_SECRET_NAME, OS_STORE_SERVICE,
     };
 
     let cred = MemoryStore::new();
     let dir = tempfile::tempdir().unwrap();
     let vault_data = dir.path().join("vault");
     let host_state = dir.path().join("state");
-    fs::create_dir_all(&vault_data.join("automerge")).unwrap();
+    fs::create_dir_all(vault_data.join("automerge")).unwrap();
     fs::write(vault_data.join("vault.sqlite"), b"sqlite").unwrap();
     let store =
         PartitionedSecretStore::open_with_vault_key(&vault_data, &host_state, Box::new(cred))
@@ -163,6 +165,25 @@ fn eng_syn_240_205_vault_key_not_written_under_vault_data_dir() {
         !device_file.starts_with(&vault_data),
         "device secrets must live outside the vault data tree"
     );
+
+    // Recovery looks for the key where the store put it.
+    let os = MemoryStore::new();
+    store_account_phrase(&os, &phrase).unwrap();
+    assert_eq!(
+        locate_vault_key(Some(&os), &host_state, None).unwrap().0,
+        VaultKeyLocation::OsStore
+    );
+    // Saved keys open only while these names stay the same on every system.
+    assert_eq!(OS_STORE_SERVICE, "central");
+    assert_eq!(ACCOUNT_PHRASE_SECRET_NAME, "central.account.phrase");
+    assert_eq!(
+        windows_credential_target(ACCOUNT_PHRASE_SECRET_NAME),
+        "central.account.phrase.central"
+    );
+    assert_eq!(
+        secret_service_label(ACCOUNT_PHRASE_SECRET_NAME),
+        "central:central.account.phrase"
+    );
 }
 
 #[test]
@@ -172,4 +193,29 @@ fn eng_syn_240_101_reveal_returns_the_original_phrase() {
     store_account_phrase(&store, &phrase).unwrap();
     let revealed = reveal_account_phrase(&store).unwrap();
     assert_eq!(revealed.words(), phrase.words());
+}
+
+/// Other names keep the folder they had (CNTRL-B-019).
+#[test]
+fn cntrl_b_019_state_folder_uses_the_whole_name() {
+    use std::path::Path;
+    use vault_keys::{default_host_state_dir, old_host_state_dir};
+    for (vault, state, old) in [
+        ("x/vault", "x/state", None),
+        ("x/Central", "x/Central.host-state", None),
+        ("x/Central/", "x/Central.host-state", None),
+        ("x/.hidden", "x/.hidden.host-state", None),
+        ("x.y/Central", "x.y/Central.host-state", None),
+        (
+            "x/Home 1.a",
+            "x/Home 1.a.host-state",
+            Some("x/Home 1.host-state"),
+        ),
+    ] {
+        assert_eq!(default_host_state_dir(Path::new(vault)), Path::new(state));
+        assert_eq!(
+            old_host_state_dir(Path::new(vault)).as_deref(),
+            old.map(Path::new)
+        );
+    }
 }

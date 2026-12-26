@@ -131,14 +131,8 @@ fn eng_vlt_390_205_two_replicas_converge() {
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
 
-    // Same saved key on both replicas, so the same identity.
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    std::fs::create_dir_all(dir_b.path()).unwrap();
-    saved_key::share_saved_key(dir_a.path(), dir_b.path());
-    drop(vault_a);
-
-    let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    let vault_b = VaultManager::init_or_load(dir_b.path()).unwrap();
+    let vault_b = saved_key::open_second_device(&vault_a, dir_b.path());
     assert_eq!(vault_a.public_key_hex(), vault_b.public_key_hex());
 
     let space = "space-personal-vault";
@@ -217,12 +211,7 @@ fn eng_vlt_390_206_history_survives_150_edits() {
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    std::fs::create_dir_all(dir_b.path()).unwrap();
-    saved_key::share_saved_key(dir_a.path(), dir_b.path());
-    drop(vault_a);
-
-    let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    let vault_b = VaultManager::init_or_load(dir_b.path()).unwrap();
+    let vault_b = saved_key::open_second_device(&vault_a, dir_b.path());
     let space = "space-personal-vault";
     let doc = vault_a
         .create_object_with_id("obj-hist", space, ObjectType::Note, "Hist", None)
