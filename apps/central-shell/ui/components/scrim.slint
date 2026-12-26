@@ -1,0 +1,23 @@
+// Central — Team Library `scrim` component (`SHL.ENT.011.061.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `312:222`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component Scrim inherits Rectangle {
+    in property <bool> open: false;
+    callback dismissed();
+
+    visible: root.open;
+    background: CentralTokens.color-bg-canvas.with-alpha(0.5);
+    accessible-role: button;
+    accessible-label: "SHL.ENT.011.061.DSK";
+    accessible-action-default => {
+        root.dismissed();
+    }
+
+    TouchArea {
+        enabled: root.open;
+        clicked => {
+            root.dismissed();
+        }
+    }
+}
