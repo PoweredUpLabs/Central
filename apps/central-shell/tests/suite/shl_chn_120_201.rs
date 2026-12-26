@@ -1,4 +1,4 @@
-//! Dewey: `SHL.CHN.120.201.DSK` — Agent CC channel pin (plugin slot).
+//! Dewey: `SHL.DOK.120.201.DSK` — Agent CC channel pin (plugin slot).
 
 use central_plugin_sdk::SettingValue;
 use i_slint_backend_testing::ElementHandle;
@@ -29,7 +29,7 @@ pub fn shl_chn_120_201_agent_cc_pin() {
         central_shell::plugin_ui::sync_all(&window, runtime.host());
 
         let pin: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.CHN.120.201.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "SHL.DOK.120.201.DSK").collect();
         assert_eq!(pin.len(), 1);
         pin[0].single_click(PointerEventButton::Left).await;
         assert_eq!(

@@ -1,4 +1,4 @@
-//! Dewey: `SHL.CHN.110.201.DSK`, `SHL.SPC.110.201.DSK`, `CVS.SCM.010.001.DSK` — no
+//! Dewey: `SHL.DOK.110.201.DSK`, `SHL.SPC.110.201.DSK`, `CVS.SCM.010.001.DSK` — no
 //! buttons float over the canvas any more, as in Anytype. The Command Center pin opens
 //! the Command Center dashboard (`CVS.DSH.210.101.DSK`), the Overview row opens the
 //! Space Overview dashboard (`CVS.DSH.220.101.DSK`), going somewhere else or Close
@@ -81,7 +81,7 @@ pub fn shl_spc_dashboard_openers() {
         assert_eq!(opened.get(), 1);
 
         // The Command Center pin opens the Command Center dashboard.
-        one(&window, "SHL.CHN.110.201.DSK")
+        one(&window, "SHL.DOK.110.201.DSK")
             .single_click(PointerEventButton::Left)
             .await;
         settle().await;
@@ -112,7 +112,7 @@ pub fn shl_spc_dashboard_openers() {
         assert!(!dash.get_open());
 
         // Command Center, then opening an object, closes it too.
-        one(&window, "SHL.CHN.110.201.DSK")
+        one(&window, "SHL.DOK.110.201.DSK")
             .single_click(PointerEventButton::Left)
             .await;
         settle().await;

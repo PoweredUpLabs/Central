@@ -190,7 +190,7 @@ export component SpaceSidebar inherits Rectangle {
 
                             space-touch := TouchArea {
                                 accessible-role: button;
-                                accessible-label: "SHL.CHN.210.201.DSK";
+                                accessible-label: "SHL.DOK.210.201.DSK";
                                 accessible-value: "switcher:" + sp.id;
                                 accessible-description: sp.id;
                                 accessible-item-selected: sp.is_active;
@@ -208,7 +208,7 @@ export component SpaceSidebar inherits Rectangle {
                         NavRow {
                             icon: CentralIcons.add;
                             label: "New space";
-                            dewey: "SHL.CHN.410.201.DSK";
+                            dewey: "SHL.DOK.410.201.DSK";
                             value: "switcher:new";
                             clicked => {
                                 CentralUiBridge.space_switcher_open = false;

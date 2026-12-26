@@ -280,7 +280,7 @@ export component CentralShell inherits Window {
 
                                 open-settings := TouchArea {
                                     accessible-role: button;
-                                    accessible-label: "SHL.CHN.130.201.DSK";
+                                    accessible-label: "SHL.DOK.130.201.DSK";
                                     accessible-value: CentralUiBridge.settings_modal_open ? "close" : "open";
                                     clicked => {
                                         CentralUiBridge.settings_modal_open = !CentralUiBridge.settings_modal_open;
@@ -844,7 +844,7 @@ export component CentralShell inherits Window {
     }
 
     // ========================================================================
-    // SHL.CHN.410.201 — New space dialog, as the Team Library's
+    // SHL.DOK.410.201 — New space dialog, as the Team Library's
     // new-space-dialog (Anytype's): 400px card, the space's letter tile beside
     // the name field, "Private to this vault" switch, Cancel / Create space.
     // ========================================================================
@@ -872,7 +872,7 @@ export component CentralShell inherits Window {
             drop-shadow-offset-y: 8px;
             drop-shadow-color: #00000066;
             accessible-role: groupbox;
-            accessible-label: "SHL.CHN.410.201.DSK";
+            accessible-label: "SHL.DOK.410.201.DSK";
             accessible-value: "dialog";
 
             TouchArea { }
@@ -908,7 +908,7 @@ export component CentralShell inherits Window {
 
                         new-space-close := TouchArea {
                             accessible-role: button;
-                            accessible-label: "SHL.CHN.410.201.DSK";
+                            accessible-label: "SHL.DOK.410.201.DSK";
                             accessible-value: "close";
                             clicked => { CentralUiBridge.new_space_modal_open = false; }
                         }
@@ -926,7 +926,7 @@ export component CentralShell inherits Window {
                         border-radius: CentralTokens.radius-md;
                         background: CentralTokens.color-tag-blue-bg;
                         accessible-role: text;
-                        accessible-label: "SHL.CHN.410.201.DSK";
+                        accessible-label: "SHL.DOK.410.201.DSK";
                         accessible-value: "tile:" + CentralUiBridge.space_initial(CentralUiBridge.new_space_name);
 
                         Text {
@@ -970,7 +970,7 @@ export component CentralShell inherits Window {
                                         font-size: CentralTokens.font-body-sm;
                                         vertical-alignment: center;
                                         accessible-role: text-input;
-                                        accessible-label: "SHL.CHN.410.201.DSK";
+                                        accessible-label: "SHL.DOK.410.201.DSK";
                                         accessible-value: "name";
                                         accepted => {
                                             if CentralUiBridge.new_space_name != "" {
@@ -1035,7 +1035,7 @@ export component CentralShell inherits Window {
 
                         TouchArea {
                             accessible-role: checkbox;
-                            accessible-label: "SHL.CHN.410.201.DSK";
+                            accessible-label: "SHL.DOK.410.201.DSK";
                             accessible-value: "private";
                             accessible-checked: CentralUiBridge.new_space_private;
                             clicked => {
@@ -1065,7 +1065,7 @@ export component CentralShell inherits Window {
 
                         new-space-cancel := TouchArea {
                             accessible-role: button;
-                            accessible-label: "SHL.CHN.410.201.DSK";
+                            accessible-label: "SHL.DOK.410.201.DSK";
                             accessible-value: "cancel";
                             clicked => { CentralUiBridge.new_space_modal_open = false; }
                         }
@@ -1088,7 +1088,7 @@ export component CentralShell inherits Window {
 
                         create-space-confirm := TouchArea {
                             accessible-role: button;
-                            accessible-label: "SHL.CHN.410.201.DSK";
+                            accessible-label: "SHL.DOK.410.201.DSK";
                             accessible-value: "create";
                             enabled: CentralUiBridge.new_space_name != "";
                             clicked => {

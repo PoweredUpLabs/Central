@@ -193,7 +193,7 @@ pub trait Topbar: Send + Sync {
     fn launchers(&self, host: &dyn Host) -> Vec<TopbarLauncher>;
 }
 
-/// Channel rail pin below the command center (`SHL.CHN.120.201.DSK`).
+/// Channel rail pin below the command center (`SHL.DOK.120.201.DSK`).
 pub trait ChannelRail: Send + Sync {
     fn pins(&self, host: &dyn Host) -> Vec<ChannelPinItem>;
 }

@@ -212,7 +212,7 @@ pub fn shl_spc_240_201_bin_page() {
             .await;
         settle().await;
         assert!(sidebar.get_bin_open());
-        one(&window, "SHL.CHN.110.201.DSK")
+        one(&window, "SHL.DOK.110.201.DSK")
             .single_click(PointerEventButton::Left)
             .await;
         settle().await;
