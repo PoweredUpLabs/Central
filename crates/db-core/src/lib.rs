@@ -46,6 +46,7 @@ pub mod sprint32;
 pub mod starter_templates;
 pub mod store;
 pub mod surfaces;
+pub mod team_access;
 pub mod templates_ops;
 pub mod types;
 pub mod vault;
@@ -129,6 +130,10 @@ pub use store::{
 pub use surfaces::{
     sidebar_widget_section_title, FavoriteNode, SidebarWidget, SidebarWidgetKind,
     ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID, SIDEBAR_WIDGET_SECTION_IDS,
+};
+pub use team_access::{
+    check_invite_emails, CommunitySettings, CommunityType, JoinOutcome, PendingInvite, SpaceRole,
+    TeamPermission, TeamPermissions, WaitingMember,
 };
 pub use templates_ops::{
     Cover, ObjectChromeFields, Prefill, FULL_WIDTH_KEY, TEMPLATE_LOCKED_KEY,
