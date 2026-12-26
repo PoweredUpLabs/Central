@@ -1,34 +1,11 @@
 // Vault entry · Create a new space: who the first space is for.
 // Made from Figma: Central — Screens & Workflows, frames 207:18849 and 207:19020 "1.1".
 // It has no Dewey code yet (#554), so people's own words are its accessible labels.
-import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
-import { EntryChoices } from "../components/entry-choices.slint";
+import { EntryPickPage } from "../components/entry-steps.slint";
 
-export component OnboardingCreateSpace inherits EntryPage {
-    // Row picked: 0 Just me, 1 Team, 2 Friends and family, 3 Community. -1 when none is.
-    in-out property <int> selected: -1;
-    callback next();
-
+// Rows: 0 Just me, 1 Team, 2 Friends and family, 3 Community.
+export component OnboardingCreateSpace inherits EntryPickPage {
     title: "Create a new space";
-    content-top: 316px;
-
-    VerticalLayout {
-        spacing: 40px;
-        choices := EntryChoices {
-            options: ["Just me", "Team", "Friends and family", "Community"];
-            code: "Who the space is for";
-            selected <=> root.selected;
-            init => { self.focus(); }
-            accepted => { if root.selected >= 0 { root.next(); } }
-        }
-        HorizontalLayout {
-            alignment: center;
-            EntryButton {
-                label: "Continue";
-                code: "Continue";
-                enabled: root.selected >= 0;
-                clicked => { root.next(); }
-            }
-        }
-    }
+    options: ["Just me", "Team", "Friends and family", "Community"];
+    code: "Who the space is for";
 }

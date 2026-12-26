@@ -1,0 +1,87 @@
+// The two page shapes most vault entry steps share: pick one from a list, or set a few switches.
+import { EntryButton, EntryPage } from "entry-chrome.slint";
+import { EntryChoices, EntrySwitchRow } from "entry-choices.slint";
+
+// Continue waits until a row is picked. "Not now" shows when the step can be skipped.
+export component EntryPickPage inherits EntryPage {
+    in property <[string]> options;
+    in property <string> code;
+    // Row picked, from 0. -1 when none is.
+    in-out property <int> selected: -1;
+    in property <bool> can-skip;
+    callback next();
+    callback skipped();
+
+    content-top: 316px;
+
+    VerticalLayout {
+        spacing: 40px;
+        choices := EntryChoices {
+            options: root.options;
+            code: root.code;
+            selected <=> root.selected;
+            init => { self.focus(); }
+            accepted => { if root.selected >= 0 { root.next(); } }
+            changed outline-shown => { if self.outline-shown { root.show-start(); } }
+        }
+        VerticalLayout {
+            spacing: 16px;
+            HorizontalLayout {
+                alignment: center;
+                EntryButton {
+                    label: "Continue";
+                    code: "Continue";
+                    enabled: root.selected >= 0;
+                    clicked => { root.next(); }
+                    tabbed-to => { root.show-end(); }
+                }
+            }
+            if root.can-skip : HorizontalLayout {
+                alignment: center;
+                EntryButton {
+                    label: "Not now";
+                    code: "Not now";
+                    outlined: true;
+                    clicked => { root.skipped(); }
+                    tabbed-to => { root.show-end(); }
+                }
+            }
+        }
+    }
+}
+
+// Three switches, all with a working default, so Continue is always ready.
+export component EntrySwitchPage inherits EntryPage {
+    in property <string> first-label;
+    in property <string> second-label;
+    in property <string> third-label;
+    in-out property <bool> first;
+    in-out property <bool> second;
+    in-out property <bool> third;
+    callback next();
+
+    content-top: 342px;
+
+    VerticalLayout {
+        spacing: 40px;
+        VerticalLayout {
+            spacing: 16px;
+            EntrySwitchRow {
+                label: root.first-label;
+                checked <=> root.first;
+                init => { self.focus(); }
+            }
+            EntrySwitchRow { label: root.second-label; checked <=> root.second; }
+            EntrySwitchRow { label: root.third-label; checked <=> root.third; }
+        }
+        HorizontalLayout {
+            alignment: center;
+            EntryButton {
+                label: "Continue";
+                code: "Continue";
+                clicked => { root.next(); }
+                tabbed-to => { root.show-end(); }
+            }
+        }
+    }
+}

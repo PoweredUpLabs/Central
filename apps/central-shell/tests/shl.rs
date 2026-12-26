@@ -213,6 +213,8 @@ mod shl_ttl_115_101;
 mod sprint50_onboarding_settings;
 #[path = "suite/vault_entry_create_space.rs"]
 mod vault_entry_create_space;
+#[path = "suite/vault_entry_groups.rs"]
+mod vault_entry_groups;
 #[path = "suite/vault_entry_just_me.rs"]
 mod vault_entry_just_me;
 #[path = "suite/vault_entry_parts.rs"]
@@ -322,6 +324,21 @@ fn dispatch(module: &str, test: &str) {
         }
         ("vault_entry_just_me", "cntrl_f_287_just_me_screens_match_figma_places") => {
             vault_entry_just_me::cntrl_f_287_just_me_screens_match_figma_places()
+        }
+        ("vault_entry_groups", "cntrl_f_305_lists_pick_and_continue") => {
+            vault_entry_groups::cntrl_f_305_lists_pick_and_continue()
+        }
+        ("vault_entry_groups", "cntrl_f_305_switches_start_as_in_figma") => {
+            vault_entry_groups::cntrl_f_305_switches_start_as_in_figma()
+        }
+        ("vault_entry_groups", "cntrl_f_305_group_needs_a_name") => {
+            vault_entry_groups::cntrl_f_305_group_needs_a_name()
+        }
+        ("vault_entry_groups", "cntrl_f_305_invites_are_added_and_removed") => {
+            vault_entry_groups::cntrl_f_305_invites_are_added_and_removed()
+        }
+        ("vault_entry_groups", "cntrl_f_305_tab_scrolls_to_the_buttons") => {
+            vault_entry_groups::cntrl_f_305_tab_scrolls_to_the_buttons()
         }
         ("vault_entry_parts", "cntrl_f_268_placeholder_hides_on_the_first_character") => {
             vault_entry_parts::cntrl_f_268_placeholder_hides_on_the_first_character()
@@ -1210,6 +1227,20 @@ const TESTS: &[(&str, &str)] = &[
     (
         "vault_entry_just_me",
         "cntrl_f_287_just_me_screens_match_figma_places",
+    ),
+    ("vault_entry_groups", "cntrl_f_305_lists_pick_and_continue"),
+    (
+        "vault_entry_groups",
+        "cntrl_f_305_switches_start_as_in_figma",
+    ),
+    ("vault_entry_groups", "cntrl_f_305_group_needs_a_name"),
+    (
+        "vault_entry_groups",
+        "cntrl_f_305_invites_are_added_and_removed",
+    ),
+    (
+        "vault_entry_groups",
+        "cntrl_f_305_tab_scrolls_to_the_buttons",
     ),
     (
         "vault_entry_parts",

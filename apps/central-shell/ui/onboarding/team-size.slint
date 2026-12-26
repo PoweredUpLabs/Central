@@ -1,0 +1,12 @@
+// Vault entry · Team size. It can be skipped.
+// Made from Figma: Central — Screens & Workflows, frame 207:19195.
+// It has no Dewey code yet (#555), so people's own words are its accessible labels.
+import { EntryPickPage } from "../components/entry-steps.slint";
+
+// Rows: 0 "2–5", 1 "6–20", 2 "21–100", 3 "100+".
+export component OnboardingTeamSize inherits EntryPickPage {
+    title: "Team size";
+    options: ["2–5", "6–20", "21–100", "100+"];
+    code: "Number of people";
+    can-skip: true;
+}
