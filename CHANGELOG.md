@@ -16,11 +16,17 @@ Every entry names its pull request or branch. "Open" means not merged into
 ## [Unreleased]
 
 - CNTRL-F-286: the "Create a new space" screen, made from Figma frames 207:18849 and 207:19020, and `EntryPage`, the page
-  frame every vault entry step can use. The app doesn't open it yet (#598, branch `claude/cntrl-f-286-create-space`).
-- Marketplace wording: the app now says "Marketplace" instead of "Extension Library", and the naming rule is in `docs/developers/sdk/extension-types.md` (branch `claude/marketplace-wording`).
-- `tools/figma-to-slint`: turns a Figma frame into Slint through the Figma connector, using Slint's own converter (branch `claude/figma-to-slint`).
+  frame every vault entry step can use. The app does not open it yet (#598, branch `claude/cntrl-f-286-create-space`).
 
 - CNTRL-F-285: the vault Welcome page is rebuilt from its Figma frame (207:18815), with the shared top bar and pill buttons in `ui/components/entry-chrome.slint`. The Roboto font is bundled (#597, branch `claude/cntrl-f-285-welcome`).
+
+- Marketplace wording: the app now says "Marketplace" instead of "Extension Library", and the naming rule is in `docs/developers/sdk/extension-types.md` (branch `claude/marketplace-wording`).
+
+- CNTRL-T-052: `AGENTS.md` cut from 285 to under 40 lines, following the AI Dev Playbook. The detail moved to
+  `docs/rules/agent-guide.md`, with new rules for small tasks, handoffs and QA gates. Branch
+  `claude/cntrl-t-052-short-agents-md`.
+
+- `tools/figma-to-slint`: turns a Figma frame into Slint through the Figma connector, using Slint's own converter (branch `claude/figma-to-slint`).
 
 - CNTRL-B-018: a new vault can be made where a deleted one was. The old vault's device keys are kept as
   `device.secrets.old-1` in the state folder, never deleted (branch `claude/cntrl-f-270-create-from-answers`).
@@ -40,6 +46,12 @@ Every entry names its pull request or branch. "Open" means not merged into
   `db-core` (`vault_creation`) is now all or nothing for the existing first-run screen too. Team role
   and permissions, invites and community settings are saved too (#588, #589, #590); no invite is sent.
 
+- CNTRL-F-278: community type (Public, Private, Invite only), invite link, approval and members can invite, enforced in `db-core` (`team_access`), no UI yet (#590) (branch `claude/cntrl-f-276-team-access`).
+
+- CNTRL-F-277: email addresses from setup are checked and saved as pending invites in `db-core` (`team_access`). Nothing is sent: Central has no mail sending yet (#589) (branch `claude/cntrl-f-276-team-access`).
+
+- CNTRL-F-276: five Space roles (Admin, Editor, Member, Viewer, Guest), a default role and three team permissions, enforced in `db-core` (`team_access`), no UI yet. A member's role and access can no longer be changed by editing the member object (#588) (branch `claude/cntrl-f-276-team-access`).
+
 - CNTRL-F-312: each vault's key is saved under its own name, so a second vault no longer replaces the
   first one's saved key. A key saved under the old name still opens its vault (#624).
   Choosing not to save the key no longer removes a key from the old `.secrets` file.
@@ -53,6 +65,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 - CNTRL-F-277: email addresses from setup are checked and saved as pending invites in `db-core` (`team_access`). Nothing is sent: Central has no mail sending yet (#589) (branch `claude/cntrl-f-276-team-access`).
 
 - CNTRL-F-276: five Space roles (Admin, Editor, Member, Viewer, Guest), a default role and three team permissions, enforced in `db-core` (`team_access`), no UI yet. A member's role and access can no longer be changed by editing the member object (#588) (branch `claude/cntrl-f-276-team-access`).
+
 
 - CNTRL-T-066: Figma → Slint three-stage GUI pipeline for coding agents
   (`docs/design/figma-to-slint-pipeline.md`), linked from `AGENTS.md`, `CLAUDE.md`,
@@ -77,9 +90,6 @@ Every entry names its pull request or branch. "Open" means not merged into
 - CNTRL-B-009 (#718): tests can no longer reach the real saved vault key or plugin settings, and
   opening a vault no longer deletes a key from the old `.secrets` file unless the saved key is the
   same.
-- CNTRL-T-052: `AGENTS.md` cut from 285 to under 40 lines, following the AI Dev Playbook. The detail moved to
-  `docs/rules/agent-guide.md`, with new rules for small tasks, handoffs and QA gates. Branch
-  `claude/cntrl-t-052-short-agents-md`.
 
 - CNTRL-T-050: Dewey 2.3.0. 13 shared components (`SHL.ENT.011.077` to `011.089`) and the New object
   menu (`SHL.ARL.420.001`) get codes. PR #446.
