@@ -32,6 +32,13 @@ export global CentralTokens {
     in-out property <color> color-text-primary: #F4F4F6;
     in-out property <color> color-text-secondary: #9E9EA8;
     in-out property <color> color-text-muted: #63636E;
+    // Figma `surface/surface`, `text/primary`, `text/secondary` and `text/white` as published in the
+    // Team Library. The three text tokens above still hold older values, so screens rebuilt from
+    // Figma use these until the whole app moves over.
+    out property <color> color-surface: #18181B;
+    out property <color> color-on-surface: #E7E0E8;
+    out property <color> color-on-surface-variant: #CBC4CF;
+    out property <color> color-text-white: #FFFFFF;
 
     // 3. Border & focus tokens (Figma `color/border/`)
     out property <color> color-border-subtle: #23232A;
@@ -47,6 +54,8 @@ export global CentralTokens {
     // Figma `accent/bg-default`, `text-on-filled`, `border-outline`, `text-accent`: filled and
     // outlined buttons, radio buttons and switches on the vault entry screens.
     out property <color> color-accent-bg-default: #6E0ACD;
+    out property <color> color-accent-bg-hover: #7E1FD8;
+    out property <color> color-accent-bg-muted: #452D5D;
     out property <color> color-accent-text-on-filled: #FFFFFF;
     out property <color> color-accent-border-outline: #A855F7;
     out property <color> color-accent-text-accent: #D8B4FE;
