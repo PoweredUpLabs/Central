@@ -260,10 +260,10 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `CVS.DSH.110.202.DSK` Customize Dashboard Layout
 - `CVS.DSH.210.101.DSK` Global Master Command Center view
 - `CVS.DSH.220.101.DSK` Space Overview Dashboard view
-- `CVS.DSH.310.101.DSK` Built-in widget: QuickCaptureCard
-- `CVS.DSH.310.102.DSK` Built-in widget: TodayScheduleCard
-- `CVS.DSH.310.103.DSK` Built-in widget: PinnedObjectsCard
-- `CVS.DSH.310.104.DSK` Built-in widget: StorageHealthCard
+- `CVS.DSH.310.101.DSK` Built-in Bento: QuickCaptureCard
+- `CVS.DSH.310.102.DSK` Built-in Bento: TodayScheduleCard
+- `CVS.DSH.310.103.DSK` Built-in Bento: PinnedObjectsCard
+- `CVS.DSH.310.104.DSK` Built-in Bento: StorageHealthCard
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 

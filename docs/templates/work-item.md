@@ -52,5 +52,5 @@ Which Dewey-named tests to add or extend (one test per ID).
 
 Branch from `staging`, PR into `staging`, local checks from
 `docs/testing/local-checks.md`, "property" never "relation", update
-`docs/content-model/` in the same PR when a type or property changes.
+[`docs/content-model/`](../content-model/) (Types & Properties catalog) in the same PR when a type or property changes.
 ```

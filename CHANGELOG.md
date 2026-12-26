@@ -19,6 +19,11 @@ Every entry names its pull request or branch. "Open" means not merged into
   (§8.8) — `SHL.ENT.011.005`, `button/action` `.100–.140`, `icon-button` `.142`, top-bar
   `.200–.209` (renumbered from Figma draft `.130–.139`).
 
+- CNTRL-T-067 (#768, audit follow-up): 2026-12-26 Team Library Dewey audit in
+  `docs/taxonomy/dewey-proposed.md`; Bento (`SHL.BNT`) and **Types & Properties** label
+  parity in `dewey.md`; retired `SHL.WGT.110.001` / `310.001`; `AGENTS.md` and `docs/`
+  terminology sync (`DEV.OPS` Dewey index `342:10`; `SHL.CRL` rename stays proposed).
+
 - CNTRL-T-066: Figma → Slint three-stage GUI pipeline for coding agents
   (`docs/design/figma-to-slint-pipeline.md`), linked from `AGENTS.md`, `CLAUDE.md`,
   and design doc indexes.

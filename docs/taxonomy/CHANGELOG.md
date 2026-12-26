@@ -16,6 +16,13 @@ Team Library Buttons page export (CNTRL-T-067, #768). Document semver finalizes 
 | Added | `SHL.ENT.011.140.DSK` | Not now (outline secondary) | CNTRL-T-067, #768, 2026-12-26 |
 | Added | `SHL.ENT.011.142.DSK` | `icon-button` (global settings / toolbar) | CNTRL-T-067, #768, 2026-12-26 |
 | Renamed | `SHL.ENT.011.130–139.DSK` (Figma draft only) | **`SHL.ENT.011.200–209.DSK`** (`button/top-bar`) | CNTRL-T-067, #768, 2026-12-26 |
+| Renamed | `SHL.ENT.011.027.DSK` label `widget-card` | **`bento/command-card`** (same code) | CNTRL-T-067, #768, 2026-12-26 |
+| Renamed | `SHL.ENT.011.045.DSK` label `dashboard-slot-card` | **`bento-slot-card`** (same code) | CNTRL-T-067, #768, 2026-12-26 |
+| Renamed | `PLG.TPO.310.101.DSK` label `tempo-widget` | **`tempo-bento`** (same code) | CNTRL-T-067, #768, 2026-12-26 |
+| Renamed | `SHL.SET.070.014.DSK` label `content-model` | **Types & Properties** (same code) | CNTRL-T-067, #768, 2026-12-26 |
+| Retired | `SHL.WGT.110.001.DSK` | `widget/header` archived `1088:1719` | CNTRL-T-067, #768, 2026-12-26 |
+| Retired | `SHL.WGT.310.001.DSK` | `widget/container` archived `1088:1724` | CNTRL-T-067, #768, 2026-12-26 |
+| Dropped | Stale claim `SHL.ENT.011.143.DSK` removed | **`file-dropzone`** live in Team Library | CNTRL-T-067, #768, 2026-12-26 |
 
 ## 2.3.0 — 2026-12-25
 

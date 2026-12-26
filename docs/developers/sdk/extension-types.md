@@ -730,7 +730,7 @@ A **surface** is where the user sees UI. **Tools** do not own surfaces — **`ce
 | Surface | What it renders | Where it lives (Central shell) | Detach from shell? | Lifecycle · host |
 |---------|-----------------|--------------------------------|--------------------|------------------|
 | **Canvas** | Full Zone 4 body: block editor (`CVS.BLK`), query/board/timeline **views** (`CVS.QRY`), or dashboard canvas (`CVS.DSH` when the layout is the main mode) | Zone 4 · e.g. `PLG.TPO.210.201.DSK` (timeline / auto-scheduler mount), `APP.LDG.210.201.DSK` (ledger view), `CVS.BLK.180.203.DSK` (block chrome) | **No** — always inside the shell window's canvas | **Start:** Space selected + user opens view/object. **Stop:** navigate away or close object tab (`SHL.TTL.115.101.DSK`). **Host:** `central-shell` + `ui-bridge` models |
-| **Widget** | Small card or pill: bento slot on a dashboard, timer chip, status strip | Bento router `CVS.DSH.010.001.DSK`; tool widgets in **300** slots on `CVS.DSH` or tool module **310** (e.g. `PLG.TPO.310.101.DSK` Active Billable Timer); top-bar pill `PLG.TPO.350.201.DSK` (`SHL.TOP`) | **Yes (goal)** — pin to Space dashboard (`CVS.DSH.220.101.DSK`); detached desk/phone/watch widgets use a separate **App** host | **Start:** dashboard visible or top bar shown. **Suspend:** shell minimized (widgets may persist on dashboard layout). **Host:** `central-shell` for in-shell widgets; detached → **App** |
+| **Widget** *(surface kind; product = **Bento**)* | Small card or pill: bento slot on a dashboard, timer chip, status strip | Bento router `CVS.DSH.010.001.DSK`; tool Bentos in **300** slots on `CVS.DSH` or tool module **310** (e.g. `PLG.TPO.310.101.DSK` Active Billable Timer); top-bar pill `PLG.TPO.350.201.DSK` (`SHL.TOP`) | **Yes (goal)** — pin to Space dashboard (`CVS.DSH.220.101.DSK`); detached desk/phone/watch Bentos use a separate **App** host | **Start:** dashboard visible or top bar shown. **Suspend:** shell minimized (Bentos may persist on dashboard layout). **Host:** `central-shell` for in-shell Bentos; detached → **App** |
 | **Sidebar** | Inspector rows, edit-type band, tool shortcut links, plugin **panel** data shown in Zone 5 | Zone 5 `SHL.RSB.*` (properties `SHL.RSB.210.101.DSK`, edit-type `SHL.RSB.220.101.DSK`); Zone 2 `SHL.SPC` widgets rail (`SHL.SPC.230.103.DSK` installed tool shortcuts); Zone 1 `SHL.CHN` when pinned (`SHL.ENT.120.101.DSK` plugin slots) | **No** for `SHL.RSB` / `SHL.SPC` — fixed chrome width (320px RSB, 200px SPC) | **Start:** toggle Properties (`SHL.RSB.110.301.DSK`) or open edit-type mode. **Stop:** close sidebar / switch mode. **Host:** `central-shell` Slint trees under `ui/rsb/`, `ui/space-sidebar.slint` |
 | **Taskbar app** | Standalone OS affordance: dock icon, click opens a **dedicated window** (timer bar, mini ledger) | Dewey index maps **tempo-bar** → `PLG.TPO.150.101.DSK` (taskbar/dock timer); notification/dock badge direction `SHL.CHN.240.101.DSK` *(roadmap)* | **Yes** — separate window/process from main shell frame (`SHL.ENT.010.001.DSK`) | **Start:** user launches from OS dock or shell delegate. **Suspend:** OS background rules. **Stop:** quit window. **Host:** **(proposed)** companion `App` or shell child window — not fully built for Tempo yet |
 | **Wear OS** | Glanceable timer/control surface on Android Wear | Platform `AND` (see `PLG.NFC.410.401.AND` for NFC on Android); no Tempo wearable in tree yet | **Yes** — Wear OS app separate from desktop shell | **Start:** watch app open. **Suspend:** wrist-down / ambient. **Stop:** user exit. **Host:** future Wear **App** + sync via vault/`ENG.SYN` **(proposed)** |
@@ -750,7 +750,7 @@ Ledger: **`tool-ledger-finance`** (**Tool**) + `central-shell` (**Extension**) h
 |-------|------|------|
 | **Engine** | **Tool** | `extensions/tool-time-engine` — `PLG.TPO.110.201.DSK` schema inject, scheduling API, `capability_manifest()` |
 | **Canvas** | **Extension** (shell host) | `PLG.TPO.210.201.DSK` timeline mount in Zone 4 — calls Tool |
-| **Widget** | **Extension** (shell host) | `PLG.TPO.310.101.DSK` bento; `PLG.TPO.350.201.DSK` top-bar pill — calls Tool |
+| **Widget** *(surface)* | **Extension** (shell host) | `PLG.TPO.310.101.DSK` bento; `PLG.TPO.350.201.DSK` top-bar pill — calls Tool |
 | **Sidebar** | **Extension** (shell host) | `SHL.SPC.230.103.DSK` tool shortcut — navigates to Tool-backed views |
 | **Taskbar** | **App** **(proposed)** | `PLG.TPO.150.101.DSK` tempo-bar — own entry point; uses same **Tool** crate |
 | **Wear OS** | **App** **(proposed)** | `PLG.TPO.410.101.AND` — Wear binary; uses same **Tool** crate |
@@ -769,6 +769,8 @@ Future **`plugins/tempo`** or plugin-wrapped Billbot would shift **some** surfac
 ### 3.4 **(proposed)** `plugin.toml` surface declarations
 
 Not parsed by `central-plugin-sdk` today (`Contributes` has seam ids only). Intended shape for Tempo once `plugins/tempo` ships:
+
+> **Schema token decision (CNTRL-T-067):** `kind = "widget"` below is the proposed manifest **surface kind** name. Product UI and Dewey docs use **Bento** (`SHL.BNT`). Renaming the schema token is a follow-up; do not silently change it in manifests without an SDK bump.
 
 ```toml
 # (proposed) [[surfaces]] on a Plugin or Extension host — invokes tool-time-engine (Tool)
@@ -816,7 +818,7 @@ Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from
 | Surface | App | Plugin | Skill | Tool | Connector | Extension | Pack | **Community Template** |
 |---------|-----|--------|-------|------|-----------|-----------|------|------------------------|
 | **Canvas** | **Conditional** — shell is Zone 4 host | **Yes** — `AGT.PRF`, plugin panels | **No** | **No** | **No** | **Yes** — hosts `TOL.*.210.*`, `CVS.QRY` over Tools | **Yes** — injected views (`pack-freelance-ops`); rendered by host | **Yes** — dashboard / view / editor layouts (`CVS.DSH`, `CVS.QRY`, `CVS.BLK`) |
-| **Widget** | **Conditional** — standalone App chrome | **Yes** — Agent CC / bento when plugin hosts | **No** | **No** | **No** | **Yes** — `TOL.*.310/350` widgets over Tools | **Conditional** — via referenced Tools + host | **Yes** — bento card layouts (`CVS.DSH.220.*`) |
+| **Widget** *(surface)* | **Conditional** — standalone App chrome | **Yes** — Agent CC / bento when plugin hosts | **No** | **No** | **No** | **Yes** — `TOL.*.310/350` Bentos over Tools | **Conditional** — via referenced Tools + host | **Yes** — bento card layouts (`CVS.DSH.220.*`) |
 | **Sidebar** | **No** | **Yes** — `SHL.RSB`, `SHL.SPC`, settings | **No** | **No** | **Conditional** — status via Plugin (`PLG.BNK.510.*`) | **Yes** — shortcuts, inspector | **No** | **Conditional** — inspector/layout presets where host allows |
 | **Taskbar** | **Yes** — Tempo dock **App** `PLG.TPO.150` | **No** | **No** | **No** | **No** | **No** — in-shell pill is **widget**, not taskbar | **No** | **No** |
 | **Wear OS** | **Yes** — Wear **App** **(proposed)** | **No** | **No** | **No** | **No** | **No** | **No** | **Conditional** **(proposed)** — glance layouts if Wear host supports apply |
@@ -827,7 +829,7 @@ Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from
 | User job | Surface |
 |----------|---------|
 | Edit objects, boards, timelines, dashboards as the main focus | **Canvas** (`CVS.*`, `TOL.*.210.*`) |
-| At-a-glance status on a Space dashboard or top bar | **Widget** (`CVS.DSH` / `TOL.*.310.*`, `SHL.TOP` / `350`) |
+| At-a-glance status on a Space dashboard or top bar | **Widget** surface / **Bento** (`CVS.DSH` / `TOL.*.310.*`, `SHL.TOP` / `350`) |
 | Properties, type editing, tool shortcuts in chrome | **Sidebar** (`SHL.RSB`, `SHL.SPC`) |
 | Always-visible timer/ledger outside the main window | **Taskbar app** (`PLG.TPO.150.*` pattern) |
 | Wrist glance, NFC-adjacent flows | **Wear OS** (`*.AND`) |

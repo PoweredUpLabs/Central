@@ -1,5 +1,7 @@
 # Central object types
 
+> **Types & Properties** catalog — paths remain `docs/content-model/` until renamed.
+
 > **Source of truth** for every object type Central knows about: which ones are
 > locked into the app, which ones ship as editable defaults, and which ones wait
 > for an installable pack. Properties live in the companion file
@@ -66,7 +68,7 @@ Sorted by name.
 | Organization | `ENG.VLT.310.206.COR` | pack | Page | An organization, client or vendor. Was Company; short form Org. The code enum is `ObjectType::Organization`. | — (Anytype has only a Company property) | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Organization` |
 | Connector | `ENG.VLT.310.207.COR` | system | System | A link to an outside service, such as mail or a calendar, installed from the marketplace. Bank connections (finance plugin, #212) keep only the provider, the secret's name, status and sync counts; the bank secret itself is in the OS secret store, never a property. | — | — | Later | `ObjectType::Connector` |
 | Conversation | `ENG.VLT.310.208.COR` | system | Chat | The message thread that belongs to a Space. | `chatDerived` | — | Later | — |
-| Dashboard | `ENG.VLT.310.209.COR` | system | Dashboard | A Space's home board of widgets. | `dashboard` | — | Later | — |
+| Dashboard | `ENG.VLT.310.209.COR` | system | Dashboard | A Space's home board of Bentos. | `dashboard` | — | Later | — |
 | Date | `ENG.VLT.310.210.COR` | system | Date | One calendar day that gathers every object dated that day. Locked in Anytype; Central adds it when days get their own pages. | `date` | — | Later | — |
 | Discussion | `ENG.VLT.310.211.COR` | system | Chat | Comments on one object, kept apart from the Space conversation. | `discussion` | — | Later | — |
 | Event ticket | `ENG.VLT.310.212.COR` | pack | Page | A ticket for a show or event, checked at the door. | — | `pack-community-events` | With pack | `ObjectType::EventTicket` |

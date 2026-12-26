@@ -371,11 +371,11 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.DSH.110.202.DSK` Customize Dashboard Layout (📋)
 - `CVS.DSH.210.101.DSK` Global Master Command Center view (📋)
 - `CVS.DSH.220.101.DSK` Space Overview Dashboard view (📋)
-- `CVS.DSH.310.101.DSK` Built-in widget: QuickCaptureCard (component `dashboard-slot-card`) (📋)
-- `CVS.DSH.310.102.DSK` Built-in widget: TodayScheduleCard (component `dashboard-slot-card`) (📋)
-- `CVS.DSH.310.103.DSK` Built-in widget: PinnedObjectsCard (component `dashboard-slot-card`) (📋)
-- `CVS.DSH.310.104.DSK` Built-in widget: StorageHealthCard (component `dashboard-slot-card`) (📋)
-- `CVS.DSH.310.105.DSK` Built-in widget: file backup, counting files that are stored, sending or storage-limited (component `dashboard-slot-card`) (📋) — `cvs-dsh.slint`; approved 2026-12-11 (CNTRL-T-025)
+- `CVS.DSH.310.101.DSK` Built-in Bento: QuickCaptureCard (component `bento-slot-card`) (📋)
+- `CVS.DSH.310.102.DSK` Built-in Bento: TodayScheduleCard (component `bento-slot-card`) (📋)
+- `CVS.DSH.310.103.DSK` Built-in Bento: PinnedObjectsCard (component `bento-slot-card`) (📋)
+- `CVS.DSH.310.104.DSK` Built-in Bento: StorageHealthCard (component `bento-slot-card`) (📋)
+- `CVS.DSH.310.105.DSK` Built-in Bento: file backup, counting files that are stored, sending or storage-limited (component `bento-slot-card`) (📋) — `cvs-dsh.slint`; approved 2026-12-11 (CNTRL-T-025)
 
 **CVS.BLK — Block Editor Canvas**
 
@@ -800,7 +800,9 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 **Team Library publishing is BLOCKED until Powerline explicitly approves.** Drafts are still in progress; no Figma publish operations may be queued or attempted — **Approved by Joshua (Powerline), 2026-12-12.**
 
-**Canonical UI inventory:** Figma team library `NBPi6LZ9HKe2En69WBqo7N` → **Getting started** → **Dewey index** (`93:10`). Repo rows below mirror **approved** index strings as of **2026-12-11** (Antigravity qualification + Joshua Figma implementation). Behavior/test IDs on `staging` (e.g. calendar drag `CVS.QRY.260.202`, timeline sort `CVS.QRY.280.201–202`) stay distinct from **UI** rows where the design split them.
+**Canonical UI inventory:** Figma team library `NBPi6LZ9HKe2En69WBqo7N` → **`DEV.OPS` · Dewey index** (`342:10`; was Getting started `93:10`). Repo rows below mirror **approved** index strings as of **2026-12-11** (Antigravity qualification + Joshua Figma implementation). Behavior/test IDs on `staging` (e.g. calendar drag `CVS.QRY.260.202`, timeline sort `CVS.QRY.280.201–202`) stay distinct from **UI** rows where the design split them.
+
+**Terminology (Team Library audit 2026-12-26, CNTRL-T-067):** Product **Bento** (`SHL.BNT` in live Figma) replaces the retired **`SHL.WGT`** module for shell cards (`110.001` and `310.001` archived). Live Figma tags the Context rail **`SHL.CRL`**; this index still uses **`SHL.CXR`** until Powerline approves the MAJOR rename. Unapproved codes stay in `dewey-proposed.md` § Team Library unification audit.
 
 ### 8.1 Layout (index spec)
 
@@ -850,7 +852,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | widget · Space links | `SHL.SPC.110.203.DSK` |
 | New object (rail) + `420` create cluster | `SHL.SPC.120.202.DSK`, `SHL.SPC.420.101–204`, `420.301`, `420.401.DSK` |
 | type page Templates button | `CVS.SCM.410.104.DSK` |
-| tempo-widget / tempo-bar | `PLG.TPO.310.101.DSK`, `PLG.TPO.150.101.DSK` |
+| tempo-bento / tempo-bar | `PLG.TPO.310.101.DSK`, `PLG.TPO.150.101.DSK` |
 
 **Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New).
 
@@ -915,7 +917,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | `SHL.ENT.011.042.DSK` | navigation-drawer | `251:1423` |
 | `SHL.ENT.011.043.DSK` | stacked-card | `251:8808` |
 | `SHL.ENT.011.044.DSK` | horizontal-card | `251:8809` |
-| `SHL.ENT.011.045.DSK` | dashboard-slot-card | `235:6824` |
+| `SHL.ENT.011.045.DSK` | bento-slot-card (was `dashboard-slot-card`) | `235:6824` |
 | `SHL.ENT.011.046.DSK` | carousel | `251:8810` |
 | `SHL.ENT.011.047.DSK` | divider (full width) | `251:8811` |
 | `SHL.ENT.011.048.DSK` | divider (middle inset) | `251:8812` |
@@ -954,9 +956,9 @@ Powerline approved assigning codes to every Team Library component that had none
 | `SHL.TTL.410.106.DSK` | submenu central-menu › Edit | `316:753` |
 | `SHL.TTL.410.107.DSK` | submenu central-menu › Window | `316:805` |
 | `SHL.TTL.410.108.DSK` | submenu central-menu › Help | `316:858` |
-| `SHL.WGT.110.001.DSK` | widget/header | `320:651` |
-| `SHL.WGT.310.001.DSK` | widget/container | `320:656` |
-| `SHL.WGT.410.101.DSK` | menu-widget-appearance | `313:618` |
+| `SHL.WGT.110.001.DSK` | widget/header (**retired**, archived `1088:1719`) | `320:651` |
+| `SHL.WGT.310.001.DSK` | widget/container (**retired**, archived `1088:1724`) | `320:656` |
+| `SHL.WGT.410.101.DSK` | menu-widget-appearance (live; Bento rename follow-up) | `313:618` |
 
 **Mapped to existing codes (no new slot):**
 
@@ -981,7 +983,7 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 | Code | Figma component | Node |
 |---|---|---|
 | `SHL.ARL.110.204.DSK` | app-rail/workspace-header (draft) | `354:9061` |
-| `SHL.ARL.230.106.DSK` | widget · Bin | `110:909` |
+| `SHL.ARL.230.106.DSK` | App rail Bento · Bin (was widget · Bin) | `110:909` |
 | `SHL.ARL.240.201.DSK` | bin-page | `44:564` |
 | `SHL.ARL.420.206.DSK` | app-rail/workspace-menu (draft) | `354:9089` |
 | `SHL.ENT.011.074.DSK` | list-item (primitive, replaces menu/base-row) | `354:78` |
@@ -989,7 +991,7 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 | `SHL.ENT.011.076.DSK` | badge (remote component; tag only, on Row · Badges) | `244:661` |
 | `SHL.CXR.110.101.DSK` | context-rail-section-header (was inspector-section-header) | `14:118` |
 | `SHL.SET.070.013.DSK` | settings-window | `38:165` |
-| `SHL.SET.070.014.DSK` | content-model | `40:316` |
+| `SHL.SET.070.014.DSK` | Types & Properties (Figma `content-model`) | `40:316` |
 | `CVS.BLK.150.102.DSK` | object-row | `14:153` |
 | `CVS.QRY.260.205.DSK` | calendar-day | `35:472` |
 | `CVS.QRY.260.206.DSK` | calendar-event | `35:454` |
@@ -1128,6 +1130,10 @@ Exported from Central — Team Library **Buttons** (`159:10`, Buttons · 2.4.0 �
 | `SHL.ENT.011.208.DSK` | Pin | Top bar |
 | `SHL.ENT.011.209.DSK` | Vault entry settings | One-off for vault entry top bar; opens `vault-entry-settings-menu`; distinct from `011.142` global settings |
 
+### 8.9 Draft audit note (2026-12-26)
+
+Full Team Library Dewey audit (#768): proposed codes, the **`SHL.CXR` → `SHL.CRL`** module rename, **`SHL.BNT`**, label renames, and retirements are recorded only in [`dewey-proposed.md`](dewey-proposed.md) § **Team Library unification audit · 2026-12-26 (proposed)** — not promoted here.
+
 ---
 
 ## 9. Core vs extensions and the full legend (promoted in 2.0.0)
@@ -1146,7 +1152,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 | Part | Layer / module | Today | Notes |
 |---|---|---|---|
-| Shell (dock, app rail, title bar, top bar, context rail, vault entry, settings, widgets, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
+| Shell (dock, app rail, title bar, top bar, context rail, vault entry, settings, Bentos, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
 | Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK` (Block Editor), `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine), `CVS.SCM` (Schema, Types & Templates), plus the views below. Panels moved to `SHL.PNL` (Panels) and sharing split into `ENG.PRM` (Permissions & Sharing Data) and `SHL.SHR` (Share); see **CVS module decisions**. |
 | **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL` (Table View), `CVS.KAN` (Kanban View), `CVS.CAL` (Calendar View), `CVS.GRD` (Grid View), `CVS.GPH` (Graph View) **(proposed)** | Not built as modules | See the view stubs below. |
 | Engines: vault, objects, types, properties | `ENG.VLT` (Vault Core) | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
@@ -1186,8 +1192,9 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL` | `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. |
 | `SHL` | `SHL.TTL` | Title Bar | Title bar: the Central menu, the tab bar and the window controls (close, maximize, minimize). |
 | `SHL` | `SHL.TOP` | Top Bar | The new top bar (second of the two bars). |
-| `SHL` | `SHL.CXR` | Context Rail | The rail on the right for the open object, and anything that pops out of it. |
-| `SHL` | `SHL.WGT` | Widgets | Widgets, defined once and reused by the app rail, context rail, dashboards and other layouts. |
+| `SHL` | `SHL.CXR` | Context Rail | The rail on the right for the open object, and anything that pops out of it. Live Figma module tag **`SHL.CRL`** — MAJOR rename **(proposed)** pending Powerline (#768). |
+| `SHL` | `SHL.BNT` | Bento **(proposed)** | Bento cards and layout primitives in Team Library (e.g. `SHL.BNT.010.101` `bento-card`); product successor to retired **`SHL.WGT`**. |
+| `SHL` | `SHL.WGT` | Widgets *(retired)* | Archived `SHL.WGT.110.001` and `310.001`; use **`SHL.BNT`** in Figma. `410.101` (`menu-widget-appearance`) remains live. |
 | `SHL` | `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. |
 | `SHL` | `SHL.STM` | Start Menu | Start menu (stub). |
 | `SHL` | `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: context rail side (lower section), bottom row, dashboard areas. |
@@ -1328,7 +1335,7 @@ Figma "Central — Team Library" **Dewey index** page changelog (its own page si
 
 ### 2.4.0 — Bundle 1 Buttons (2026-12-26, draft until tracker closeout)
 
-**MINOR (partial).** Team Library **Buttons** page (`159:10`, Buttons · 2.4.0 · 26.12.26b1): documents `SHL.ENT.011.005`, the `button/action` band `.100–.140` (including Marketplace `.126–.129`), `icon-button` `.142`, and top-bar `button/top-bar` `.200–.209` (renumbered off Figma draft `.130–.139`). Full document semver bump with #768 final pass.
+**MINOR (partial).** Team Library **Buttons** page (`159:10`, Buttons · 2.4.0 · 26.12.26b1): documents `SHL.ENT.011.005`, the `button/action` band `.100–.140` (including Marketplace `.126–.129`), `icon-button` `.142`, and top-bar `button/top-bar` `.200–.209` (renumbered off Figma draft `.130–.139`). Label parity / audit notes (Bento, Types & Properties, retired `SHL.WGT`, `DEV.OPS` Dewey index) without promoting proposed codes — see §8.9. Full document semver bump with #768 final pass.
 
 ### 2.3.0 (2026-12-25)
 **MINOR.** 14 codes added on Powerline's approval (§8.7): shared components `SHL.ENT.011.077` to `011.089`, and the New object menu `SHL.ARL.420.001`.

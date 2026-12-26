@@ -1,5 +1,7 @@
 # Central properties
 
+> **Types & Properties** catalog — paths remain `docs/content-model/` until renamed.
+
 > **Source of truth** for every property Central knows about: which ones are
 > locked into the app, which ones ship as editable defaults, and which ones wait
 > for an installable pack. Types live in the companion file

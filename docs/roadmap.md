@@ -133,10 +133,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.DSH.110.202.DSK` Customize Dashboard Layout <!-- tests: cvs_dsh_110_202_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `CVS.DSH.210.101.DSK` Global Master Command Center view <!-- tests: cvs_dsh_210_101_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `CVS.DSH.220.101.DSK` Space Overview Dashboard view <!-- tests: cvs_dsh_220_101_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.101.DSK` Built-in widget: QuickCaptureCard <!-- tests: cvs_dsh_310_101_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.102.DSK` Built-in widget: TodayScheduleCard <!-- tests: cvs_dsh_310_102_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.103.DSK` Built-in widget: PinnedObjectsCard <!-- tests: cvs_dsh_310_103_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.104.DSK` Built-in widget: StorageHealthCard <!-- tests: cvs_dsh_310_104_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.310.101.DSK` Built-in Bento: QuickCaptureCard <!-- tests: cvs_dsh_310_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.310.102.DSK` Built-in Bento: TodayScheduleCard <!-- tests: cvs_dsh_310_102_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.310.103.DSK` Built-in Bento: PinnedObjectsCard <!-- tests: cvs_dsh_310_103_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.310.104.DSK` Built-in Bento: StorageHealthCard <!-- tests: cvs_dsh_310_104_* in apps/central-shell; not promoted pending Joshua review -->
 
 #### `CVS.BLK`
 
@@ -888,8 +888,8 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `CVS.SCM.260.201.DSK` A property can be limited to one collection instead of the whole space
 - [ ] `CVS.SCM.260.202.DSK` Reuse a property, template, or view definition in another space the same owner already belongs to
 - [ ] `CVS.SCM.260.203.DSK` One collection is the object's primary face in search and in the graph
-- [x] `CVS.SCM.210.110.DSK` Space settings > Content model > Object types lists User types first, then System types with a lock (epic #122)
-- [x] `CVS.SCM.230.110.DSK` Space settings > Content model > Properties lists User properties first, then System properties with a lock (epic #122)
+- [x] `CVS.SCM.210.110.DSK` Space settings > Types & Properties > Object types lists User types first, then System types with a lock (epic #122)
+- [x] `CVS.SCM.230.110.DSK` Space settings > Types & Properties > Properties lists User properties first, then System properties with a lock (epic #122)
 - [x] `CVS.SCM.210.204.DSK` Edit-type sidebar saves layout (Basic, Profile, Action), header position (left, center, right), properties view (line, list) and width; System types refuse changes (epic #122)
 - [x] `CVS.SCM.210.120.DSK` Layout preview canvas beside the edit-type sidebar follows layout, header position and properties view (epic #122)
 - [x] `SHL.SET.080.001.DSK` Space settings window opened from the button beside the space name (`SHL.SPC.120.201.DSK`), with nav rows `SHL.SET.080.101.DSK` (epic #122)

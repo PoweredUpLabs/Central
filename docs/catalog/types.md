@@ -10,7 +10,7 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 |---|---|---|---|
 | `ENG.VLT.310.101.COR` | Audio | sound, recording, voice memo, track file | audio file. |
 | `ENG.VLT.310.102.COR` | Collection | set, folder, board, playlist | hand-picked group of objects. |
-| `ENG.VLT.310.103.COR` | Dashboard | home, overview, map, board of widgets | an object you arrange with widgets, views and links to see many things at once. |
+| `ENG.VLT.310.103.COR` | Dashboard | home, overview, map, Bento board | an object you arrange with Bentos, views and links to see many things at once. |
 | `ENG.VLT.310.104.COR` | Date | day, calendar day, daily note, daily hub | automatic object for one calendar date that shows everything linked to it. |
 | `ENG.VLT.310.105.COR` | File | attachment, upload, document file | any stored file. |
 | `ENG.VLT.310.106.COR` | Image | photo, picture, pic, screenshot, graphic | image file. |
@@ -40,7 +40,7 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 |---|---|---|---|
 | `ENG.VLT.310.301.DEV` | API key record | credential entry, token entry | record of a key's name and scope (never the secret). |
 | `ENG.VLT.310.302.DEV` | Bug | defect, error, glitch, regression | something broken. |
-| `ENG.VLT.310.303.DEV` | Component | module, widget, UI piece, element | reusable product part (Dewey-coded). |
+| `ENG.VLT.310.303.DEV` | Component | module, Bento, UI piece, element | reusable product part (Dewey-coded). |
 | `ENG.VLT.310.304.DEV` | Decision | ADR, ruling, resolution, call | recorded choice and why. |
 | `ENG.VLT.310.305.DEV` | Deliverable | output, artifact, handoff | thing promised to someone. |
 | `ENG.VLT.310.306.DEV` | Environment | staging, production, server env | deployment target. |

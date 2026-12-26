@@ -223,17 +223,26 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](docs/taxonomy/dewey-v2-histor
   fix Figma and log it in `findings.md`.
 - **Taxonomy ↔ Figma parity.** Any change to `docs/taxonomy/dewey.md` or
   anything else in `docs/taxonomy/` must be made the same way in the Figma
-  "Central — Team Library" file, including the Dewey index on its Getting
-  started page. Both `dewey.md` and the Figma Getting started Dewey index carry
-  a Changelog at the bottom; every taxonomy change gets an entry in both.
+  "Central — Team Library" file, including the Dewey index on **`DEV.OPS` · Dewey
+  index** (`342:10`). Both `dewey.md` and that Figma page carry a Changelog at
+  the bottom; every taxonomy change gets an entry in both.
+- **Terminology (CNTRL-T-067):** Use **Bento** and module **`SHL.BNT`** for product
+  shell cards (dashboard tiles, app-rail modules). Do not call those **widgets**;
+  **`SHL.WGT.110.001`** and **`SHL.WGT.310.001`** are archived. Slint **`std-widgets`**
+  is only the built-in Slint widget kit — never rename or remove those references.
+  Use **Types & Properties** in UI copy and Dewey titles instead of "Content model";
+  keep repo paths under [`docs/content-model/`](docs/content-model/) until the
+  directory is renamed. Live Figma tags the Context rail **`SHL.CRL`**; the repo
+  index still uses **`SHL.CXR`** until Powerline approves the MAJOR rename.
 
 ## 7. Conventions
 
 - **Say "property", never "relation"** in code, UI text, Dewey titles, docs and
   Figma. A property linking objects is an *object property*
   (`PropertyFormat::Objects`). "Relation" survives only in legacy read paths.
-- **Types and properties**: when you add, change or depend on one, update
-  [`docs/content-model/types.md`](docs/content-model/types.md) or
+- **Types & Properties** (catalog paths [`docs/content-model/`](docs/content-model/)):
+  when you add, change or depend on a type or property, update
+  [`types.md`](docs/content-model/types.md) or
   [`properties.md`](docs/content-model/properties.md) in the same PR. Each
   entry is `required`, `default` or `pack`; new entries default to `pack`.
 - **UI** matches Anytype's look and behaviour, with no Anytype logos, icons or

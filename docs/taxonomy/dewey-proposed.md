@@ -21,14 +21,65 @@
 
 From here on, version bumps on this document follow the rules above.
 
+## Team Library unification audit · 2026-12-26 (proposed)
+
+Central Team Library page-by-page Dewey audit (#768 / CNTRL-T-067). Nothing below promotes into `dewey.md` until Powerline approves; labels and retirements that are already mirrored in `dewey.md` §8–§9 are documentation parity only.
+
+### Proposed live codes **(proposed)**
+
+| Code | Figma / product name | Note |
+|---|---|---|
+| `CVS.QRY.010.010.DSK` | `card-preview-editor` | Query view chrome |
+| `CVS.DSH.210.003.DSK` | `Home Command Center` | Space home dashboard frame |
+| `CVS.QRY.230.003.DSK` | *(Team Library row — confirm label on promotion)* | Query view band |
+| `CVS.QRY.230.004.DSK` | *(Team Library row — confirm label on promotion)* | Query view band |
+| `CVS.QRY.230.005.DSK` | *(Team Library row — confirm label on promotion)* | Query view band |
+| `AGT.CMD.010.002.DSK` | *(Team Library row — confirm label on promotion)* | Agent CC chrome |
+
+### Proposed module rename **(proposed, MAJOR — Powerline approval required)**
+
+Live Team Library tags the Context rail module **`SHL.CRL`**, replacing repo/Figma index **`SHL.CXR`** with the **same `CCC.III.PPP`** on every slot. Until approval, `dewey.md` and code keep **`SHL.CXR`**.
+
+### Proposed module **(proposed)**
+
+| Module | Name | Live example |
+|---|---|---|
+| `SHL.BNT` | Bento | `SHL.BNT.010.101.DSK` — `bento-card` |
+
+Product **Bento** replaces the retired **`SHL.WGT`** shell module name for dashboard tiles, app-rail cards and command cards. **`SHL.WGT`** remains the retired module mnemonic in superseded rows only.
+
+### Proposed label renames (same Dewey code) **(proposed)**
+
+| Code | Old Figma / doc label | New label |
+|---|---|---|
+| `SHL.ENT.011.027.DSK` | `widget-card` | `bento/command-card` |
+| `SHL.ENT.011.045.DSK` | `dashboard-slot-card` | `bento-slot-card` |
+| `PLG.TPO.310.101.DSK` | `tempo-widget` | `tempo-bento` |
+| `SHL.SET.070.014.DSK` | `content-model` | **Types & Properties** |
+| `SHL.SET.080.001.DSK` | `content-model-page` | **Types & Properties** page |
+
+### Retired / archived candidates **(proposed)**
+
+| Code | Component | Figma archive node | Note |
+|---|---|---|---|
+| `SHL.WGT.110.001.DSK` | `widget/header` | `1088:1719` | Archived in Team Library |
+| `SHL.WGT.310.001.DSK` | `widget/container` | `1088:1724` | Archived in Team Library |
+| `CVS.DSH.210.101.DSK` | `Global Command Center` | `1029:8` | Archived — confirm retirement vs `CVS.DSH.210.003` Home Command Center **(proposed)** |
+
+### Corrected live status
+
+`SHL.ENT.011.143.DSK` — **`file-dropzone`** is **live** in Team Library. Any earlier **(proposed) removed** claim in scratch notes is **withdrawn**.
+
+---
+
 ## Legend
 
 Segment codes used in this file. **LLL** = layer, **MMM** = module (written `LLL.MMM`); component (CCC), implementation (III) and platform (PPP) codes follow in the full address `LLL.MMM.CCC.III.PPP`. Status: **Adopted** = in `dewey.md` and the YAML registries today; the other values are **proposed** in this file and not adopted until Powerline approves.
 
-**Definitions (TOL batch, proposed):**
+**Definitions (terminology — CNTRL-T-067, 2026-12-26):**
 
-- **Widget** = a view that only *shows* something (a clock face, an unpaid-invoices list). Lives in the shell: `SHL.WGT`.
-- **Tool** = *interactive*: takes input or changes data (a timer, add entry, a poll). Tools are built on one shared tool crate and can be supplied by apps, plugins, connectors or hubs; each tool records what provides it. The shell shows tools inside widgets.
+- **Bento** = a shell-mounted card or slot surface (dashboard tile, app-rail module, command card). **Proposed** module: **`SHL.BNT`**. Retired product module name: **`SHL.WGT`** (archived `110.001`, `310.001`).
+- **Tool** = *interactive*: takes input or changes data (a timer, add entry, a poll). Tools are built on one shared tool crate and can be supplied by apps, plugins, connectors or hubs; each tool records what provides it. The shell shows tools inside **Bentos**. (Not Slint **`std-widgets`** — that is the built-in Slint widget kit.)
 - **`TOL`** = small tools that plug straight into the shell.
 
 **Platform rule:** platform lives only in the PPP tail suffix (`.DSK`, `.AND`, `.MOB`, ...), never in a module code.
@@ -39,7 +90,7 @@ Segment codes used in this file. **LLL** = layer, **MMM** = module (written `LLL
 
 ### `SHL` — Shell Frame
 
-Persistent chrome of the app: dock, app rail, title and top bars, context rail, settings, widgets, start menu.
+Persistent chrome of the app: dock, app rail, title and top bars, context rail, settings, Bentos (see **`SHL.BNT`**), start menu.
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
@@ -49,11 +100,13 @@ Persistent chrome of the app: dock, app rail, title and top bars, context rail, 
 | `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. Its top right holds the sync pill (`SHL.ARL.140.101`) and the conflict card (`SHL.CFL`); both fold away and hide whenever the rail hides. Was `SHL.SPC` (Zone 2 Space Sidebar). | Proposed rename |
 | `SHL.TTL` | Title Bar | Title bar: the Central menu, the tab bar and the window controls (close, maximize, minimize). Was `SHL.TOP`. Slots `100.101`, `115.101` to `115.103`, `410.101`, `410.102` moved here 2026-12-14. | Proposed rename |
 | `SHL.TOP` | Top Bar | The new top bar (second of the two bars). Reuses the retired code `SHL.TOP`. | Proposed |
-| `SHL.CXR` | Context Rail | The rail on the right for the open object, and anything that pops out of it. Stays on top of the right-hand layout; the Agent CC chat docks below it as an `SHL.PNL` panel. Was `SHL.INS` (Inspector), before that `SHL.RSB` (Zone 5 Right Sidebar). | Approved 2026-12-25 |
-| `SHL.WGT` | Widgets | Widgets, defined once and reused by the app rail, context rail, dashboards and other layouts. A widget only shows something; interactive tools (`TOL`) are shown inside widgets. | Proposed |
+| `SHL.CXR` | Context Rail | The rail on the right for the open object, and anything that pops out of it. Stays on top of the right-hand layout; the Agent CC chat docks below it as an `SHL.PNL` panel. Was `SHL.INS` (Inspector), before that `SHL.RSB` (Zone 5 Right Sidebar). Live Figma module tag **`SHL.CRL`** **(proposed MAJOR rename)** — same `CCC.III.PPP`. | Approved 2026-12-25 |
+| `SHL.CRL` | Context Rail (Figma live tag) | Same slots as `SHL.CXR`; Figma Team Library uses **`CRL`** today. **(proposed)** MAJOR rename pending Powerline. | Proposed |
+| `SHL.BNT` | Bento | Bento cards and layout primitives (`bento-card`, command cards, dashboard slots). **(proposed)**; live example `SHL.BNT.010.101`. | Proposed |
+| `SHL.WGT` | Widgets *(retired module)* | Superseded by **`SHL.BNT`** for product surfaces; `110.001` and `310.001` archived. Keep mnemonic only in historical rows. | Retired **(proposed)** |
 | `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. | Adopted |
 | `SHL.STM` | Start Menu | Start menu (stub). | Proposed |
-| `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: context rail side (lower section), bottom row, dashboard areas. Widgets (`SHL.WGT`), plugin views and the Agent CC chat (`AGT.CMD`) draw inside them. Moved from `CVS.PNL`. | Proposed move |
+| `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: context rail side (lower section), bottom row, dashboard areas. Bentos (`SHL.BNT` **(proposed)**), plugin views and the Agent CC chat (`AGT.CMD`) draw inside them. Moved from `CVS.PNL`. | Proposed move |
 | `SHL.CFL` | Conflict Card | Card at the top right of the app rail (`SHL.ARL`), beside the sync pill, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. Folds away and hides with the rail. Sync arbitration stays in core (`ENG.VLT`, `ENG.SYN`); `AGT` calls this shell card when needed. Was `AGT.ARB`. | Proposed move |
 | `SHL.SHR` | Share | The share dialog (UI): the two-function share button, share out, and view or edit permissions. Part of retired `CVS.SHR`; rules live in `ENG.PRM`. | Approved 2026-12-14 |
 | `SHL.NTF` | Notifications | Notification center in the shell: mentions, invites, replies. Core receives from any source; the chat plugin only posts to it. New. | Approved 2026-12-13 |
@@ -345,7 +398,7 @@ Remaining **`PLG.AIX.*`** (manifest, agent policy, rules, delegate, child superv
 | **Skill** | **`AGT.SKL` (proposed)** | Agent CC only — **not** on **`MKT.*`**. |
 | **Layout / dashboard product** | **`HUB.LYT` (proposed)** | No tab; future **`MKT.TMP` (Templates Tab)** and/or pack paths. |
 | **Extension catch-all** | **`extensions/<id>/`**, **`hw-*`** | Local / pack dep. until listed. |
-| **Unified Library browse** | **`CVS.SCM` (proposed)** | Settings content model — not **`MKT`**. |
+| **Unified Library browse** | **`CVS.SCM` (proposed)** | Settings **Types & Properties** — not **`MKT`**. |
 | **Community template (atomic)** | **`HUB.TMP` (proposed)** | No **`MKT.TMP` (Templates Tab)** UI yet. |
 
 ### Violations (product UI / registry)
@@ -427,15 +480,15 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `SHL.ARL.120.201.DSK` | #122 | Space settings button beside space name. |
 | `SHL.SET.080.001.DSK` | #122 | Space settings window frame. |
 | `SHL.SET.080.101.DSK` | #122 | Space settings nav row. |
-| `CVS.SCM.210.110.DSK` | #122 | Settings › Content model › Object types page. |
-| `CVS.SCM.230.110.DSK` | #122 | Settings › Content model › Properties page. |
+| `CVS.SCM.210.110.DSK` | #122 | Settings › **Types & Properties** › Object types page. |
+| `CVS.SCM.230.110.DSK` | #122 | Settings › **Types & Properties** › Properties page. |
 | `CVS.SCM.210.120.DSK` | #122 | Type layout preview beside edit-type sidebar. |
 | `CVS.SCM.210.204.DSK` | #122 | Layout settings on type. |
 | `CVS.SCM.230.102.DSK` | #122 | Property name field in property sidebar. |
 | `SHL.CXR.320.205.DSK` | #198 | Description show/hide switch on editing type sidebar. |
 | `CVS.BLK.120.103.DSK` | #198 | Header property chip in featured row. |
 | `CVS.BLK.120.301.DSK` | #198 | Header property tip popover. |
-| `SHL.ARL.280.201.DSK` | #233, CNTRL-F-047 | Widgets sidebar Edit widgets / Done control. |
+| `SHL.ARL.280.201.DSK` | #233, CNTRL-F-047 | App rail Bento rail Edit Bentos / Done control. |
 | `SHL.ARL.280.101.DSK` | #233 | Widgets manage-sections control. |
 | `SHL.ENT.040.201.DSK` | #351, CNTRL-F-081 | `VaultKeyField` Gaussian-blur vault key input. |
 | CRATE-PER-ITEM rule | #366, PR #367 | **Normative:** one crate per marketplace-listed item; MKT browse/install only (§1.9). |
@@ -546,7 +599,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 | Part | Layer / module | Today | Notes |
 |---|---|---|---|
-| Shell (dock, app rail, title bar, top bar, inspector, vault entry, settings, widgets, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
+| Shell (dock, app rail, title bar, top bar, context rail, vault entry, settings, Bentos, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
 | Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK` (Block Editor), `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine), `CVS.SCM` (Schema, Types & Templates), plus the views below. Panels moved to `SHL.PNL` (Panels) and sharing split into `ENG.PRM` (Permissions & Sharing Data) and `SHL.SHR` (Share); see **CVS module decisions**. |
 | **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL` (Table View), `CVS.KAN` (Kanban View), `CVS.CAL` (Calendar View), `CVS.GRD` (Grid View), `CVS.GPH` (Graph View) **(proposed)** | Not built as modules | See the view stubs below. |
 | Engines: vault, objects, types, properties | `ENG.VLT` (Vault Core) | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
@@ -571,7 +624,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | Rename | old `SHL.TOP` (Title Bar, old meaning) | `SHL.TTL` (Title Bar) | Title bar: the Central menu and the tab bar |
 | New, reuses a retired code | — | `SHL.TOP` (Top Bar) **(proposed)** | The new top bar (the shell now has two bars: title bar `SHL.TTL`, top bar `SHL.TOP`) |
 | Rename | `SHL.RSB` (Zone 5 Right Sidebar, retired) | `SHL.INS` (Inspector) | Inspector: the right sidebar and anything that pops out of it |
-| New (stub) | — | `SHL.WGT` (Widgets) **(proposed)** | Widgets, defined once and reused by the app rail, inspector, dashboards and other layouts |
+| New (stub) | — | `SHL.BNT` (Bento) **(proposed)** | Bentos defined once and reused by the app rail, context rail, dashboards and other layouts; replaces retired `SHL.WGT` |
 | Unchanged | `SHL.SET` (Settings & Vault Admin) | `SHL.SET` (Settings & Vault Admin) | Settings |
 | New (stub) | — | `SHL.STM` (Start Menu) **(proposed)** | Start menu |
 | Unchanged | `MKT.STR` (Storefront Frame & Search) | `MKT.STR` (Storefront Frame & Search) | Store (storefront frame and search) |
@@ -591,7 +644,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | Rename (stub) | `CVS.CLD` (stub, never adopted) **(proposed)** | `CVS.CAL` (Calendar View) **(proposed)** | Calendar view |
 | Retired, split | `CVS.SHR` (Privacy & Sharing, retired) | `ENG.PRM` (Permissions & Sharing Data) **(proposed)** | Sharing and permissions **data**: a "where it's shared" property on every object, plus a permissions table. Works headless (no UI). |
 | | | `SHL.SHR` (Share) **(proposed)** | The share **button**, with two functions: share out, and view/edit permissions. |
-| Move | `CVS.PNL` (Plugin Panels, retired) | `SHL.PNL` (Panels) | Layout panels and slots that things are pinned to: inspector side, bottom row, dashboard areas. Widgets (`SHL.WGT`) and plugin views draw inside them. |
+| Move | `CVS.PNL` (Plugin Panels, retired) | `SHL.PNL` (Panels) | Layout panels and slots that things are pinned to: context rail side, bottom row, dashboard areas. Bentos (`SHL.BNT` **(proposed)**) and plugin views draw inside them. |
 | Stay | `CVS.SCM` (Schema, Types & Templates), `CVS.TBL` (Table View), `CVS.KAN` (Kanban View), `CVS.GRD` (Grid View), `CVS.GPH` (Graph View), `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine) | unchanged | Schema, table, Kanban, grid, graph, dashboards, query views |
 
 **Adopted codes affected:** `CVS.SHR` and `CVS.PNL` are adopted modules (`v4-modules.yaml`, `dewey.md`); `CVS.CLD` was only a stub in this file. The `CVS.PNL.*` plugin panel and setup modal rows in this file are now `SHL.PNL.*`; the old `CVS.SHR.*` Shared Data row now points at `ENG.PRM`.
@@ -626,8 +679,8 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 **Definitions** (also in the Legend):
 
-- **Widget**: a view that only shows something (clock face, unpaid-invoices list). Lives in the shell (`SHL.WGT`).
-- **Tool**: interactive; takes input or changes data (timer, add entry, poll). Built on one shared tool crate, supplied by apps, plugins, connectors or hubs; each tool records what provides it. The shell shows tools inside widgets.
+- **Bento**: a view that only shows something (clock face, unpaid-invoices list, dashboard tile). Lives in the shell (`SHL.BNT` **(proposed)**; retired module `SHL.WGT`).
+- **Tool**: interactive; takes input or changes data (timer, add entry, poll). Built on one shared tool crate, supplied by apps, plugins, connectors or hubs; each tool records what provides it. The shell shows tools inside Bentos.
 - **`TOL`**: small tools that plug straight into the shell.
 
 | Decision | Old | New | Meaning |
