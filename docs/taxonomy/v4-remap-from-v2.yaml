@@ -364,6 +364,13 @@ mktTabRemap20261212:
     new: MKT.PCK.210.202.DSK
   - old: MKT.TPK.210.203.DSK
     new: MKT.PCK.210.203.DSK
+allObjectsRemap20261226:
+  note: "All Objects canvas page promoted to CVS.QRY (#449, CNTRL-F-138, Powerline 2026-12-26)."
+  mappings:
+  - old: SHL.SPC.260.101.DSK
+    new: CVS.QRY.210.101.DSK
+  - old: SHL.ARL.260.101
+    new: CVS.QRY.210.101.DSK
 omittedBrandSeeds:
   note: >
     Former brand ecosystems are not remapped. HUB and PCK layers remain generic;

@@ -36,7 +36,7 @@
    `CVS.QRY.250.101`, `250.103`, `260.201`, `260.202`, `270.101`, `270.202`;
    `CVS.SCM.210.203`, `230.101`, `400.101`, `400.102`, `410.101`, `410.201`, `410.202`;
    `CVS.SHR.220.201`, `410.401`; `SHL.CHN.240.101`, `410.203`;
-   `SHL.ENT.040.203`; `SHL.SET.220.202`, `230.201`, `240.101`; `SHL.SPC.260.101`
+   `SHL.ENT.040.203`; `SHL.SET.220.202`, `230.201`, `240.101`; `CVS.QRY.210.101.DSK` (was `SHL.SPC.260.101`)
    (all `.DSK`). Figma uses them because the repo does; the registry should get
    rows for them.
 7. **The two-letter registries are superseded.** `area-codes.yaml`,
