@@ -140,15 +140,17 @@ export component EntrySwitchRow inherits Rectangle {
         x: CentralTokens.spacing-md;
         width: parent.width - 80px;
         text: root.label;
-        color: CentralTokens.color-text-primary;
+        color: CentralTokens.color-on-surface;
+        font-family: "Roboto";
         font-size: CentralTokens.font-body-md;
+        letter-spacing: 0.25px;
         vertical-alignment: center;
         overflow: elide;
         accessible-role: none;
     }
     Rectangle {
         x: parent.width - self.width - CentralTokens.spacing-md;
-        width: 33px;
+        width: 32.5px;
         height: 20px;
         border-radius: 10px;
         background: root.checked ? CentralTokens.color-accent-bg-default : CentralTokens.color-bg-surface-active;
@@ -156,9 +158,9 @@ export component EntrySwitchRow inherits Rectangle {
         border-color: CentralTokens.color-text-secondary;
         Rectangle {
             x: root.checked ? parent.width - self.width - 2px : 2px;
-            width: 16px;
-            height: 16px;
-            border-radius: 8px;
+            width: 15px;
+            height: 15px;
+            border-radius: 7.5px;
             background: CentralTokens.color-bg-rail-inner;
             animate x { duration: 120ms; }
         }

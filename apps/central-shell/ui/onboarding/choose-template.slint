@@ -1,0 +1,49 @@
+// Vault entry · Choose a template: what the first space starts with.
+// Made from Figma: Central — Screens & Workflows, frames 207:20831, 207:20076, 207:20596 and, with "Not now", 207:19669.
+// It has no Dewey code yet, so people's own words are its accessible labels.
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+import { EntryChoices } from "../components/entry-choices.slint";
+
+export component OnboardingChooseTemplate inherits EntryPage {
+    // Row picked: 0 Blank, 1 Projects, 2 Wiki, 3 Journal. -1 when none is.
+    in-out property <int> selected: -1;
+    // Teams can skip this step.
+    in property <bool> can-skip;
+    callback next();
+    callback skipped();
+
+    title: "Choose a template";
+    content-top: 316px;
+
+    VerticalLayout {
+        spacing: 40px;
+        choices := EntryChoices {
+            options: ["Blank", "Projects", "Wiki", "Journal"];
+            code: "Template";
+            selected <=> root.selected;
+            init => { self.focus(); }
+            accepted => { if root.selected >= 0 { root.next(); } }
+        }
+        VerticalLayout {
+            spacing: 16px;
+            HorizontalLayout {
+                alignment: center;
+                EntryButton {
+                    label: "Continue";
+                    code: "Continue";
+                    enabled: root.selected >= 0;
+                    clicked => { root.next(); }
+                }
+            }
+            if root.can-skip : HorizontalLayout {
+                alignment: center;
+                EntryButton {
+                    label: "Not now";
+                    code: "Not now";
+                    outlined: true;
+                    clicked => { root.skipped(); }
+                }
+            }
+        }
+    }
+}

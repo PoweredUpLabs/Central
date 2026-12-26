@@ -10,6 +10,8 @@ export component EntryButton inherits Rectangle {
     in property <string> value;
     in property <bool> enabled: true;
     callback clicked();
+    // The focus ring shows only for people using the keyboard, not when a page opens.
+    property <bool> ring-shown;
 
     height: root.outlined ? 38px : 36px;
     width: max(36px, text.preferred-width + 2 * (CentralTokens.spacing-sm + CentralTokens.spacing-xs) + (root.outlined ? 2px : 0px));
@@ -44,7 +46,7 @@ export component EntryButton inherits Rectangle {
         accessible-role: none;
     }
     // Keyboard focus ring, outside the pill so nothing moves.
-    if focus.has-focus : Rectangle {
+    if root.ring-shown : Rectangle {
         x: -3px;
         y: -3px;
         width: root.width + 6px;
@@ -56,6 +58,8 @@ export component EntryButton inherits Rectangle {
     focus := FocusScope {
         enabled: root.enabled;
         focus-on-click: false;
+        focus-gained(reason) => { root.ring-shown = reason == FocusReason.tab-navigation; }
+        focus-lost(reason) => { root.ring-shown = false; }
         key-pressed(event) => {
             if (event.text == Key.Return || event.text == " ") {
                 root.clicked();

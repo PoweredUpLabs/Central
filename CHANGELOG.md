@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-287, CNTRL-F-288, CNTRL-F-289: the "Choose a template", "Basic setup" and "You're set up" screens, made from their
+  Figma frames. The shared text field, switch and button match the Team Library. The app does not open them yet
+  (#599, #600, #601, branch `claude/cntrl-f-287-just-me-screens`).
+
 - CNTRL-F-286: the "Create a new space" screen, made from Figma frames 207:18849 and 207:19020, and `EntryPage`, the page
   frame every vault entry step can use. The app does not open it yet (#598, branch `claude/cntrl-f-286-create-space`).
 
