@@ -1,0 +1,78 @@
+// Central — Team Library `Tooltip` component (`SHL.ENT.011.059.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `943:1318`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export enum TooltipKind {
+    plain,
+    rich,
+}
+
+export component Tooltip inherits Rectangle {
+    in property <TooltipKind> kind: TooltipKind.plain;
+    in property <string> label: "Tooltip";
+    in property <string> hotkey: "";
+    in property <string> body: "";
+    in property <string> meta: "";
+
+    width: root.kind == TooltipKind.rich ? 240px : plain-row.preferred-width;
+    height: root.kind == TooltipKind.rich ? rich-col.preferred-height : 28px;
+    border-radius: root.kind == TooltipKind.rich ? CentralTokens.radius-md : CentralTokens.radius-full;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-width: root.kind == TooltipKind.rich ? 1px : 0px;
+    border-color: CentralTokens.color-outline-subtle;
+    accessible-role: text;
+    accessible-label: "SHL.ENT.011.059.DSK";
+
+    plain-row := HorizontalLayout {
+        visible: root.kind == TooltipKind.plain;
+        padding-top: CentralTokens.spacing-xs;
+        padding-bottom: CentralTokens.spacing-xs;
+        padding-left: CentralTokens.spacing-md;
+        padding-right: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+        alignment: start;
+
+        Text {
+            text: root.label;
+            color: CentralTokens.color-on-surface;
+            font-size: CentralTokens.font-label;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+
+        if root.hotkey != "" : Text {
+            text: root.hotkey;
+            color: CentralTokens.color-on-surface-variant;
+            font-size: CentralTokens.font-caption;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+    }
+
+    rich-col := VerticalLayout {
+        visible: root.kind == TooltipKind.rich;
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-xs;
+
+        Text {
+            text: root.label;
+            color: CentralTokens.color-on-surface;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 500;
+        }
+
+        if root.body != "" : Text {
+            text: root.body;
+            color: CentralTokens.color-on-surface-variant;
+            font-size: CentralTokens.font-label;
+            wrap: word-wrap;
+        }
+
+        if root.meta != "" : Text {
+            text: root.meta;
+            color: CentralTokens.color-on-surface-muted;
+            font-size: CentralTokens.font-caption;
+            font-weight: 500;
+        }
+    }
+}
