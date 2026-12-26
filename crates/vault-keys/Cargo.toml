@@ -12,6 +12,7 @@ bip39.workspace = true
 blake3.workspace = true
 chacha20poly1305.workspace = true
 ed25519-dalek.workspace = true
+hex.workspace = true
 hkdf.workspace = true
 rand.workspace = true
 sha2.workspace = true
@@ -23,7 +24,8 @@ zeroize.workspace = true
 secret-service.workspace = true
 tokio.workspace = true
 
-[target.'cfg(windows)'.dependencies]
+# Windows Credential Manager and macOS Keychain.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
 keyring.workspace = true
 
 [dev-dependencies]

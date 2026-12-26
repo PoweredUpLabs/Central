@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-#[cfg(any(windows, target_os = "linux"))]
+#[cfg(any(windows, target_os = "macos", target_os = "linux"))]
 use crate::seal::KeyError;
 
 /// Start of the names a hands-on test may use in the real OS key store.
@@ -40,7 +40,7 @@ pub fn isolated_profile_dir() -> PathBuf {
     .clone()
 }
 
-#[cfg(any(windows, target_os = "linux"))]
+#[cfg(any(windows, target_os = "macos", target_os = "linux"))]
 pub(crate) fn check_os_entry(name: &str) -> Result<(), KeyError> {
     if real_profile_in_use() || name.starts_with(TEST_ENTRY_PREFIX) {
         return Ok(());
