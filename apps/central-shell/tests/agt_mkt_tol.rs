@@ -90,25 +90,64 @@ mod tol_pol_210_201;
 #[path = "suite/tol_pol_310_101.rs"]
 mod tol_pol_310_101;
 
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/agt_cmd_210_207.rs"]
+mod agt_cmd_210_207;
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/agt_prf_210_503.rs"]
+mod agt_prf_210_503;
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/shl_chn_120_201.rs"]
+mod shl_chn_120_201;
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/shl_spc_210_101.rs"]
+mod shl_spc_210_101;
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/shl_spc_210_201.rs"]
+mod shl_spc_210_201;
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/shl_spc_210_202.rs"]
+mod shl_spc_210_202;
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/shl_top_150_201.rs"]
+mod shl_top_150_201;
+
 use std::process::{Command, ExitCode};
+
+fn for_each_test(mut f: impl FnMut(&str, &str)) {
+    for &(module, test) in TESTS {
+        f(module, test);
+    }
+    #[cfg(feature = "plugin-ai")]
+    for &(module, test) in PLUGIN_AI_TESTS {
+        f(module, test);
+    }
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "--list") {
-        for (module, test) in TESTS {
+        for_each_test(|module, test| {
             println!("{module}::{test}: test");
-        }
+        });
         println!();
         return ExitCode::SUCCESS;
     }
 
     if let Ok(child) = std::env::var("CENTRAL_SHELL_TEST_CHILD") {
-        for (module, test) in TESTS {
+        let mut found = false;
+        for_each_test(|module, test| {
+            if found {
+                return;
+            }
             let key = format!("{module}::{test}");
             if key == child {
                 dispatch(module, test);
-                return ExitCode::SUCCESS;
+                found = true;
             }
+        });
+        if found {
+            return ExitCode::SUCCESS;
         }
         eprintln!("unknown CENTRAL_SHELL_TEST_CHILD={child}");
         return ExitCode::from(2);
@@ -125,15 +164,15 @@ fn main() -> ExitCode {
     let mut passed = 0usize;
     let mut failed = 0usize;
     let mut failures = Vec::new();
-    for (module, test) in TESTS {
+    for_each_test(|module, test| {
         let key = format!("{module}::{test}");
         if let Some(ref f) = filter {
             if exact {
-                if &key != f && *test != f.as_str() {
-                    continue;
+                if &key != f && test != f.as_str() {
+                    return;
                 }
             } else if !key.contains(f) && !test.contains(f) {
-                continue;
+                return;
             }
         }
         print!("test {key} ... ");
@@ -149,7 +188,7 @@ fn main() -> ExitCode {
             failed += 1;
             failures.push(key);
         }
-    }
+    });
 
     println!();
     if !failures.is_empty() {
@@ -300,9 +339,66 @@ fn dispatch(module: &str, test: &str) {
         ("tol_pol_310_101", "tol_pol_310_101_top_active_polls") => {
             tol_pol_310_101::tol_pol_310_101_top_active_polls()
         }
+        #[cfg(feature = "plugin-ai")]
+        ("shl_top_150_201", "shl_top_150_201_central_talk_drawer_toggle") => {
+            shl_top_150_201::shl_top_150_201_central_talk_drawer_toggle()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("shl_chn_120_201", "shl_chn_120_201_agent_cc_pin") => {
+            shl_chn_120_201::shl_chn_120_201_agent_cc_pin()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("shl_spc_210_101", "shl_spc_210_101_agents_section_lists_system_agents") => {
+            shl_spc_210_101::shl_spc_210_101_agents_section_lists_system_agents()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("shl_spc_210_201", "shl_spc_210_201_click_agent_opens_agent_chat") => {
+            shl_spc_210_201::shl_spc_210_201_click_agent_opens_agent_chat()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("shl_spc_210_202", "shl_spc_210_202_new_agent_creates_system_agent") => {
+            shl_spc_210_202::shl_spc_210_202_new_agent_creates_system_agent()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("agt_cmd_210_207", "agt_cmd_210_207_ai_surfaces_absent_until_turned_on") => {
+            agt_cmd_210_207::agt_cmd_210_207_ai_surfaces_absent_until_turned_on()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("agt_prf_210_503", "agt_prf_210_503_create_and_bulk_edit_in_invited_space") => {
+            agt_prf_210_503::agt_prf_210_503_create_and_bulk_edit_in_invited_space()
+        }
         other => panic!("unhandled test {other:?}"),
     }
 }
+
+#[cfg(feature = "plugin-ai")]
+const PLUGIN_AI_TESTS: &[(&str, &str)] = &[
+    (
+        "shl_top_150_201",
+        "shl_top_150_201_central_talk_drawer_toggle",
+    ),
+    ("shl_chn_120_201", "shl_chn_120_201_agent_cc_pin"),
+    (
+        "shl_spc_210_101",
+        "shl_spc_210_101_agents_section_lists_system_agents",
+    ),
+    (
+        "shl_spc_210_201",
+        "shl_spc_210_201_click_agent_opens_agent_chat",
+    ),
+    (
+        "shl_spc_210_202",
+        "shl_spc_210_202_new_agent_creates_system_agent",
+    ),
+    (
+        "agt_cmd_210_207",
+        "agt_cmd_210_207_ai_surfaces_absent_until_turned_on",
+    ),
+    (
+        "agt_prf_210_503",
+        "agt_prf_210_503_create_and_bulk_edit_in_invited_space",
+    ),
+];
 
 const TESTS: &[(&str, &str)] = &[
     (
@@ -320,10 +416,6 @@ const TESTS: &[(&str, &str)] = &[
     (
         "agt_cmd_210_203_procedural",
         "agt_cmd_210_203_procedural_memory_browser",
-    ),
-    (
-        "agt_cmd_210_207",
-        "agt_cmd_210_207_ai_surfaces_absent_until_turned_on",
     ),
     (
         "agt_cmd_310_201_local",
@@ -360,10 +452,6 @@ const TESTS: &[(&str, &str)] = &[
     (
         "agt_prf_210_502_agent",
         "agt_prf_210_502_agent_to_agent_query_hooks",
-    ),
-    (
-        "agt_prf_210_503",
-        "agt_prf_210_503_create_and_bulk_edit_in_invited_space",
     ),
     ("hub_cus_010_401", "hub_cus_010_401_custom_hub_join_host"),
     (
