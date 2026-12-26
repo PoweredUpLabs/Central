@@ -21,8 +21,12 @@ use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use vault_keys::{default_host_state_dir, host_device_secrets_path, legacy_sibling_secrets_path};
+use vault_keys::{
+    default_host_state_dir, host_device_secrets_path, legacy_sibling_secrets_path,
+    old_host_state_dir,
+};
 
+use crate::host_state::state_dir;
 use crate::key_choice::key_choice_file;
 use crate::store::crash::{checkpoint_wal, map_io};
 use crate::vault::{VaultError, VaultManager};
@@ -86,8 +90,13 @@ pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), VaultError> 
     fs::rename(&tmp, path).map_err(map_io)
 }
 
+/// Reads only. The saved location may still be in the folder an older version used.
 fn location_file(default_dir: &Path) -> PathBuf {
-    default_host_state_dir(default_dir).join(LOCATION_FILE)
+    let state = default_host_state_dir(default_dir);
+    let old = old_host_state_dir(default_dir).filter(|_| !state.exists());
+    old.map(|old| old.join(LOCATION_FILE))
+        .filter(|file| file.is_file())
+        .unwrap_or_else(|| state.join(LOCATION_FILE))
 }
 
 /// The folder to open at startup: the saved one, or `default_dir` when none was saved.
@@ -119,7 +128,7 @@ pub fn save_vault_dir(default_dir: &Path, vault_dir: &Path) -> Result<(), VaultE
         vault_dir: path_text(vault_dir)?,
     };
     write_atomic(
-        &location_file(default_dir),
+        &state_dir(default_dir)?.join(LOCATION_FILE),
         &serde_json::to_vec_pretty(&saved)?,
     )
 }
@@ -367,7 +376,7 @@ fn hash_file(path: &Path) -> Result<blake3::Hash, VaultError> {
 }
 
 /// Copies to a file that must not exist yet, and hashes what was read.
-fn copy_file(from: &Path, to: &Path) -> Result<blake3::Hash, VaultError> {
+pub(crate) fn copy_file(from: &Path, to: &Path) -> Result<blake3::Hash, VaultError> {
     let mut source = File::open(from)?;
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);

@@ -139,7 +139,7 @@ pub fn default_secrets_path(data_dir: &Path) -> PathBuf {
 /// Copy the sibling sealed secret store so a relocated vault can reopen with the
 /// same phrase and space keys (sealed change payloads stay readable).
 pub fn copy_vault_secrets(src_data_dir: &Path, dest_data_dir: &Path) -> Result<(), VaultError> {
-    let src_host = vault_keys::default_host_state_dir(src_data_dir);
+    let src_host = crate::host_state::state_dir(src_data_dir)?;
     let dest_host = vault_keys::default_host_state_dir(dest_data_dir);
     let src = vault_keys::host_device_secrets_path(&src_host);
     let dest = vault_keys::host_device_secrets_path(&dest_host);

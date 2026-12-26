@@ -18,6 +18,7 @@ use vault_keys::{
     PartitionedSecretStore, Phrase, SecretStore, ACCOUNT_PHRASE_SECRET_NAME,
 };
 
+use crate::host_state::{set_aside_other_keys, state_dir};
 use crate::key_choice::KEY_CHOICE_FILE;
 use crate::key_choice::{check_no_other_vault, open_secret_store, record_key_choice};
 use crate::vault::{VaultError, VaultManager};
@@ -123,6 +124,7 @@ fn build<E: From<VaultError>>(
     let dir = new.vault_dir;
     at(CreateStep::Marked)?;
     record_key_choice(dir, new.phrase, new.save_key)?;
+    undo.set_aside = set_aside_other_keys(dir, Some(new.phrase))?;
     // Memory only: the key is saved on the device once the vault is finished.
     let store = PartitionedSecretStore::open_with_vault_key(
         dir,
@@ -170,6 +172,8 @@ struct Undo {
     entries: Vec<PathBuf>,
     /// Host files as they were; `None` when there was none.
     host_files: Vec<(PathBuf, Option<Vec<u8>>)>,
+    /// New name of another vault's device keys that were in the way.
+    set_aside: Option<PathBuf>,
     /// The key store, once this run is about to save this vault's key in it.
     key: Option<PartitionedSecretStore>,
 }
@@ -178,7 +182,8 @@ impl Undo {
     fn start(new: &NewVault<'_>) -> Result<Self, VaultError> {
         let dir = new.vault_dir;
         let state = default_host_state_dir(dir);
-        let default_state = new.default_dir.map(default_host_state_dir);
+        // Before the snapshot: an older vault in the default folder may get its own copy now.
+        let default_state = new.default_dir.map(state_dir).transpose()?;
         let mut created_dirs: Vec<PathBuf> = [Some(dir), Some(&state), default_state.as_deref()]
             .into_iter()
             .flatten()
@@ -209,6 +214,7 @@ impl Undo {
             created_dirs,
             entries: Vec::new(),
             host_files,
+            set_aside: None,
             key: None,
         };
         // `create_new`, so of two runs at once only one goes on.
@@ -260,6 +266,10 @@ impl Undo {
             // Removes this vault's key only; other vaults' keys have other names.
             let removed = store.delete(ACCOUNT_PHRASE_SECRET_NAME);
             results.push(removed.map_err(std::io::Error::other));
+        }
+        if let Some(aside) = &self.set_aside {
+            let device = host_device_secrets_path(&default_host_state_dir(&self.dir));
+            results.push(fs::rename(aside, device));
         }
         for (path, before) in &self.host_files {
             results.push(match before {

@@ -21,6 +21,13 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - CNTRL-F-285: the vault Welcome page is rebuilt from its Figma frame (207:18815), with the shared top bar and pill buttons in `ui/components/entry-chrome.slint`. The Roboto font is bundled (#597, branch `claude/cntrl-f-285-welcome`).
 
+- CNTRL-B-018: a new vault can be made where a deleted one was. The old vault's device keys are kept as
+  `device.secrets.old-1` in the state folder, never deleted (branch `claude/cntrl-f-270-create-from-answers`).
+
+- CNTRL-B-019: vault folders whose names differ only after the last dot, such as `Home 1.a` and
+  `Home 1.b`, no longer share one state folder. A vault that is already there gets its own copy
+  (branch `claude/cntrl-f-270-create-from-answers`).
+
 - CNTRL-F-282 (#594): `sign_out` in `ui-bridge` saves, closes the vault and asks for the key again, also
   after a restart. The saved key stays on the device, unless "Forget key on this device" is ticked: then
   it is removed (#595). No UI yet.

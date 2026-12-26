@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use db_core::host_state::state_dir;
 use db_core::key_choice::{check_no_other_vault, open_secret_store};
 use db_core::profile::{check_name, check_profile_picture, MAX_PROFILE_PICTURE_BYTES};
 use db_core::vault_creation::{
@@ -18,8 +19,8 @@ use db_core::{
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use vault_keys::{
-    default_host_state_dir, host_device_secrets_path, legacy_sibling_secrets_path, pin_verifier,
-    PartitionedSecretStore, Phrase, SecretStore,
+    host_device_secrets_path, legacy_sibling_secrets_path, pin_verifier, PartitionedSecretStore,
+    Phrase, SecretStore,
 };
 
 /// Shown for a vault that has no name, or that is not open.
@@ -345,10 +346,6 @@ pub fn vault_exists(data_dir: &Path) -> bool {
         || legacy_sibling_secrets_path(data_dir).exists()
 }
 
-fn host_state_dir_for(data_dir: &Path) -> PathBuf {
-    default_host_state_dir(data_dir)
-}
-
 fn open_store(data_dir: &Path) -> Result<PartitionedSecretStore, SettingsError> {
     Ok(open_secret_store(data_dir, None)?)
 }
@@ -512,7 +509,7 @@ fn read_lock_kind(store: &PartitionedSecretStore) -> Result<String, SettingsErro
 }
 
 fn refresh_pin_flags(data_dir: &Path, state: &mut SettingsState) -> Result<(), SettingsError> {
-    let host = host_state_dir_for(data_dir);
+    let host = state_dir(data_dir)?;
     if !host_device_secrets_path(&host).exists() && !legacy_sibling_secrets_path(data_dir).exists()
     {
         state.pin_set = false;
