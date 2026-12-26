@@ -33,6 +33,12 @@ Every entry names its pull request or branch. "Open" means not merged into
   `db-core` (`vault_creation`) is now all or nothing for the existing first-run screen too. Team role
   and permissions, invites and community settings are saved too (#588, #589, #590); no invite is sent.
 
+- CNTRL-F-278: community type (Public, Private, Invite only), invite link, approval and members can invite, enforced in `db-core` (`team_access`), no UI yet (#590) (branch `claude/cntrl-f-276-team-access`).
+
+- CNTRL-F-277: email addresses from setup are checked and saved as pending invites in `db-core` (`team_access`). Nothing is sent: Central has no mail sending yet (#589) (branch `claude/cntrl-f-276-team-access`).
+
+- CNTRL-F-276: five Space roles (Admin, Editor, Member, Viewer, Guest), a default role and three team permissions, enforced in `db-core` (`team_access`), no UI yet. A member's role and access can no longer be changed by editing the member object (#588) (branch `claude/cntrl-f-276-team-access`).
+
 - CNTRL-F-312: each vault's key is saved under its own name, so a second vault no longer replaces the
   first one's saved key. A key saved under the old name still opens its vault (#624).
   Choosing not to save the key no longer removes a key from the old `.secrets` file.
@@ -46,6 +52,11 @@ Every entry names its pull request or branch. "Open" means not merged into
 - CNTRL-F-277: email addresses from setup are checked and saved as pending invites in `db-core` (`team_access`). Nothing is sent: Central has no mail sending yet (#589) (branch `claude/cntrl-f-276-team-access`).
 
 - CNTRL-F-276: five Space roles (Admin, Editor, Member, Viewer, Guest), a default role and three team permissions, enforced in `db-core` (`team_access`), no UI yet. A member's role and access can no longer be changed by editing the member object (#588) (branch `claude/cntrl-f-276-team-access`).
+
+
+- CNTRL-T-066: Figma → Slint three-stage GUI pipeline for coding agents
+  (`docs/design/figma-to-slint-pipeline.md`), linked from `AGENTS.md`, `CLAUDE.md`,
+  and design doc indexes.
 
 - CNTRL-F-272: starter templates (Blank, Projects, Wiki, Journal) that fill a new Space, in `db-core` (`starter_templates`), no UI yet (#584).
 
