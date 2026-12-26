@@ -105,7 +105,12 @@ impl VaultManager {
         Ok(answer.as_deref().and_then(TeamSize::parse))
     }
 
-    fn set_space_answer(&self, space_id: &str, key: &str, value: &str) -> Result<(), VaultError> {
+    pub(crate) fn set_space_answer(
+        &self,
+        space_id: &str,
+        key: &str,
+        value: &str,
+    ) -> Result<(), VaultError> {
         if !self.list_spaces()?.iter().any(|s| s.space_id == space_id) {
             return Err(VaultError::SpaceNotFound(space_id.to_string()));
         }
@@ -123,7 +128,11 @@ impl VaultManager {
         Ok(())
     }
 
-    fn space_answer(&self, space_id: &str, key: &str) -> Result<Option<String>, VaultError> {
+    pub(crate) fn space_answer(
+        &self,
+        space_id: &str,
+        key: &str,
+    ) -> Result<Option<String>, VaultError> {
         let doc = self.get_object(&setup_object_id(space_id))?;
         Ok(doc.and_then(|d| Some(d.public_properties.get(key)?.as_text()?.to_string())))
     }

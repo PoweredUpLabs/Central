@@ -890,6 +890,7 @@ impl VaultManager {
         raw: &str,
         is_public: bool,
     ) -> Result<ObjectDoc, VaultError> {
+        self.reject_member_access_write(object_id, property_key)?;
         let doc = self
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
