@@ -12,7 +12,8 @@ use std::path::{Path, PathBuf};
 use rusqlite::{Connection, OpenFlags};
 use serde::{Deserialize, Serialize};
 use vault_keys::{
-    default_host_state_dir, derive_account, MemoryStore, PartitionedSecretStore, Phrase,
+    default_host_state_dir, derive_account, forget_vault_key, vault_key_location,
+    PartitionedSecretStore, Phrase, VaultKeyLocation,
 };
 
 use crate::store::account::ACCOUNT_SPACE_ID;
@@ -52,9 +53,13 @@ pub fn record_key_choice(vault_dir: &Path, phrase: &Phrase, save: bool) -> Resul
     let mut choices = read_choices(vault_dir)?;
     choices.version = 1;
     choices.save_key.insert(account_of(phrase), save);
+    write_choices(vault_dir, &choices)
+}
+
+fn write_choices(vault_dir: &Path, choices: &KeyChoices) -> Result<(), VaultError> {
     write_atomic(
         &key_choice_file(vault_dir),
-        &serde_json::to_vec_pretty(&choices)?,
+        &serde_json::to_vec_pretty(choices)?,
     )
 }
 
@@ -102,16 +107,47 @@ pub fn open_secret_store(
     let state = default_host_state_dir(vault_dir);
     // The vault here decides, not the key being tried: a wrong key must not open a key slot.
     let account = vault_account(vault_dir).or_else(|| phrase.map(account_of));
-    let save = match account {
-        Some(account) => recorded_key_choice(vault_dir, &account)?.unwrap_or(true),
+    let save = match &account {
+        Some(account) => recorded_key_choice(vault_dir, account)?.unwrap_or(true),
         None => true,
     };
     if save {
         PartitionedSecretStore::open(vault_dir, &state)
     } else {
-        PartitionedSecretStore::open_with_vault_key(vault_dir, &state, Box::new(MemoryStore::new()))
+        PartitionedSecretStore::open_without_saving_key(vault_dir, &state)
     }
+    .map(|store| store.for_account(account))
     .map_err(|err| VaultError::InvalidInput(err.to_string()))
+}
+
+/// Where the key of the vault in `vault_dir` is saved, and the name of its entry. Never
+/// returns the key.
+pub fn saved_key_location(vault_dir: &Path) -> Result<(VaultKeyLocation, String), VaultError> {
+    vault_key_location(
+        &default_host_state_dir(vault_dir),
+        vault_account(vault_dir).as_deref(),
+    )
+    .map_err(|err| VaultError::InvalidInput(err.to_string()))
+}
+
+/// Forgets the saved key of the vault in `vault_dir` on this device (CNTRL-F-283). The
+/// vault is not changed. The device then stops saving this key, so entering it again
+/// doesn't bring back a copy the owner removed. An error means a copy may be left, and the
+/// person must be told.
+pub fn forget_saved_key(vault_dir: &Path) -> Result<(), VaultError> {
+    let account = vault_account(vault_dir).ok_or_else(|| {
+        VaultError::InvalidInput(
+            "Central can't tell which saved key belongs to this vault, so none was removed.".into(),
+        )
+    })?;
+    // First, so nothing saves the key again while it is being removed.
+    let mut choices = read_choices(vault_dir)?;
+    choices.version = 1;
+    choices.save_key.insert(account.clone(), false);
+    write_choices(vault_dir, &choices)?;
+    forget_vault_key(vault_dir, &default_host_state_dir(vault_dir), &account).map_err(|err| {
+        VaultError::InvalidInput(format!("Your saved key may still be on this device: {err}"))
+    })
 }
 
 impl VaultManager {

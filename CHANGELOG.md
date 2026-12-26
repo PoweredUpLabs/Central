@@ -15,6 +15,14 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-312: each vault's key is saved under its own name, so a second vault no longer replaces the
+  first one's saved key. A key saved under the old name still opens its vault (#624).
+  Choosing not to save the key no longer removes a key from the old `.secrets` file.
+
+- CNTRL-F-283: remove a vault's saved key from this device, in `db-core` (`forget_saved_key`), no UI yet (#595).
+
+- CNTRL-F-167: vault setup backend in `ui-bridge` and `db-core`: vault name and folder, display name and picture, and a choice to save the key on this device, no UI yet (#478, PR #747).
+
 - CNTRL-F-272: starter templates (Blank, Projects, Wiki, Journal) that fill a new Space, in `db-core` (`starter_templates`), no UI yet (#584).
 
 - CNTRL-F-273: daily notes on/off setting for a vault, in `db-core` (`daily_notes`), no UI yet. Opening today's journal after a restart no longer makes a second page (#585).

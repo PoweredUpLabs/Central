@@ -19,9 +19,10 @@ pub use credential::KeyringStore;
 #[cfg(windows)]
 pub use credential::WindowsCredentialStore;
 pub use credential::{
-    default_host_state_dir, host_device_secrets_path, legacy_sibling_secrets_path,
-    locate_vault_key, os_vault_key_store, vault_key_location, windows_credential_target,
-    windows_recovery_script, PartitionedSecretStore, VaultKeyLocation,
+    default_host_state_dir, forget_vault_key, host_device_secrets_path,
+    legacy_sibling_secrets_path, locate_vault_key, os_vault_key_store, vault_key_entry_name,
+    vault_key_location, windows_credential_target, windows_recovery_script, PartitionedSecretStore,
+    VaultKeyLocation,
 };
 pub use derive::{
     derive_account, derive_space_keys, new_device, new_space_keys, rotate_space_keys,

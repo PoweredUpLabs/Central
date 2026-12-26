@@ -170,7 +170,7 @@ fn eng_syn_240_205_vault_key_not_written_under_vault_data_dir() {
     let os = MemoryStore::new();
     store_account_phrase(&os, &phrase).unwrap();
     assert_eq!(
-        locate_vault_key(Some(&os), &host_state).unwrap(),
+        locate_vault_key(Some(&os), &host_state, None).unwrap().0,
         VaultKeyLocation::OsStore
     );
     // Saved keys open only while these names stay the same on every system.
