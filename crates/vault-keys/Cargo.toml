@@ -6,6 +6,9 @@ license.workspace = true
 description = "Vault recovery phrase, account/device/space keys, sealing, and secret stores"
 publish = false
 
+[lints]
+workspace = true
+
 [dependencies]
 argon2.workspace = true
 bip39.workspace = true
