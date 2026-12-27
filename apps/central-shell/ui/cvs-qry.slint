@@ -565,7 +565,7 @@ export component CvsQueryViews inherits Rectangle {
                     }
                 }
 
-                Rectangle {
+                if root.rows.length > 0 : Rectangle {
                     height: 36px;
                     background: CentralTokens.color-bg-surface-card;
                     border-radius: CentralTokens.radius-xs;
@@ -586,28 +586,26 @@ export component CvsQueryViews inherits Rectangle {
                             accessible-label: "CVS.QRY.210.202.DSK";
                             accessible-value: root.title-draft;
                             edited => {
-                                if (root.rows.length > 0) {
-                                    root.commit-title(root.rows[0].id, self.text);
-                                }
+                                root.commit-title(root.rows[0].id, self.text);
                             }
                         }
                         Text {
                             width: 220px;
-                            text: root.rows.length > 0 ? root.rows[0].status : "—";
+                            text: root.rows[0].status;
                             color: CentralTokens.color-text-secondary;
                             font-size: CentralTokens.font-caption;
                             vertical-alignment: center;
                         }
                         Text {
                             width: 80px;
-                            text: root.rows.length > 0 ? root.rows[0].priority : "—";
+                            text: root.rows[0].priority;
                             color: CentralTokens.color-accent-warning;
                             font-size: CentralTokens.font-caption;
                             vertical-alignment: center;
                         }
                         Text {
                             width: 120px;
-                            text: root.rows.length > 0 ? root.rows[0].updated_at_label : "";
+                            text: root.rows[0].updated_at_label;
                             color: CentralTokens.color-text-muted;
                             font-size: 10px;
                             vertical-alignment: center;
