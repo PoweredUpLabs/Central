@@ -27,8 +27,8 @@ fn ctrl_shift_r(window: &central_shell::CentralShell) {
     key_up(window, control);
 }
 
-/// Dewey: `SHL.CRL.110.301.DSK` — the object page's Properties button (Lucide
-/// `info`) and Ctrl+Shift+R open and close the right sidebar.
+/// Dewey: `SHL.CRL.110.301.DSK` — the object page's Properties button (`info`
+/// Material Symbol) and Ctrl+Shift+R open and close the right sidebar.
 pub fn shl_crl_110_301_properties_toggle_and_ctrl_shift_r() {
     let _guard = lock_slint();
     let failure = Rc::new(RefCell::new(String::new()));
