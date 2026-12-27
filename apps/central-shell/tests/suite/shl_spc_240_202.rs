@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.240.202.DSK` — restore an object from the bin (sprint 51 rebind).
+//! Dewey: `SHL.ARL.240.202.DSK` — restore an object from the bin (sprint 51 rebind).
 
 mod common;
 

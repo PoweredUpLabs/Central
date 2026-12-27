@@ -1361,7 +1361,7 @@ export component ObjectPageEditor inherits Flickable {
             label: "Add to favorites";
             icon: CentralIcons.star;
             has-icon: true;
-            dewey: "SHL.SPC.230.101.DSK";
+            dewey: "SHL.ARL.230.101.DSK";
             value: "favorite:" + root.active-object.id;
             clicked => {
                 CentralUiBridge.toggle_favorite(root.active-object.id);
@@ -1449,7 +1449,7 @@ export component ObjectPageEditor inherits Flickable {
             icon: CentralIcons.delete;
             has-icon: true;
             danger: true;
-            dewey: "SHL.SPC.240.203.DSK";
+            dewey: "SHL.ARL.240.203.DSK";
             value: "object:ask";
             clicked => { root.confirm-delete-open = true; }
         }
@@ -1459,7 +1459,7 @@ export component ObjectPageEditor inherits Flickable {
         if root.confirm-delete-open : MenuItem {
             label: "Delete for good";
             danger: true;
-            dewey: "SHL.SPC.240.203.DSK";
+            dewey: "SHL.ARL.240.203.DSK";
             value: "object:confirm";
             clicked => {
                 root.confirm-delete-open = false;
@@ -1469,7 +1469,7 @@ export component ObjectPageEditor inherits Flickable {
         }
         if root.confirm-delete-open : MenuItem {
             label: "Cancel";
-            dewey: "SHL.SPC.240.203.DSK";
+            dewey: "SHL.ARL.240.203.DSK";
             value: "object:cancel";
             clicked => { root.confirm-delete-open = false; }
         }

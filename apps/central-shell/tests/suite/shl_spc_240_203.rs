@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.240.203.DSK` — permanently purge from bin (sprint 51 rebind).
+//! Dewey: `SHL.ARL.240.203.DSK` — permanently purge from bin (sprint 51 rebind).
 
 mod common;
 

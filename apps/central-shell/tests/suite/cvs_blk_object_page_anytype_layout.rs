@@ -54,7 +54,7 @@ pub fn cvs_blk_object_page_anytype_layout() {
                 "CVS.BLK.210.304.DSK",
                 "CVS.BLK.210.305.DSK",
                 "CVS.BLK.210.312.DSK",
-                "SHL.SPC.240.203.DSK",
+                "SHL.ARL.240.203.DSK",
             ] {
                 if !by_label(&window, gone).is_empty() {
                     return Err(format!("{gone} shows on the page without a menu open"));
@@ -92,14 +92,14 @@ pub fn cvs_blk_object_page_anytype_layout() {
                 .await;
             one("CVS.BLK.410.001.DSK@open")?;
             for item in [
-                "SHL.SPC.230.101.DSK@favorite:obj-1",
+                "SHL.ARL.230.101.DSK@favorite:obj-1",
                 "CVS.BLK.160.101.DSK@menu",
                 "CVS.BLK.170.101.DSK@open",
                 "CVS.BLK.210.311.DSK@undo",
                 "CVS.BLK.220.301.DSK@menu",
                 "CVS.BLK.150.101.DSK",
                 "SHL.TOP.140.401.DSK@object:space-shared",
-                "SHL.SPC.240.203.DSK@object:ask",
+                "SHL.ARL.240.203.DSK@object:ask",
             ] {
                 one(item)?;
             }
@@ -119,19 +119,19 @@ pub fn cvs_blk_object_page_anytype_layout() {
             let deleted = Rc::new(RefCell::new(String::new()));
             let deleted_cb = deleted.clone();
             bridge.on_delete_object(move |id| *deleted_cb.borrow_mut() = id.to_string());
-            one("SHL.SPC.240.203.DSK@object:ask")?
+            one("SHL.ARL.240.203.DSK@object:ask")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            one("SHL.SPC.240.203.DSK@object:cancel")?
+            one("SHL.ARL.240.203.DSK@object:cancel")?
                 .single_click(PointerEventButton::Left)
                 .await;
             if !deleted.borrow().is_empty() {
                 return Err("cancel deleted the object".into());
             }
-            one("SHL.SPC.240.203.DSK@object:ask")?
+            one("SHL.ARL.240.203.DSK@object:ask")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            one("SHL.SPC.240.203.DSK@object:confirm")?
+            one("SHL.ARL.240.203.DSK@object:confirm")?
                 .single_click(PointerEventButton::Left)
                 .await;
             if deleted.borrow().as_str() != "obj-1" {
