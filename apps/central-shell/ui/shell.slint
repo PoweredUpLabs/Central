@@ -1476,9 +1476,13 @@ export component CentralShell inherits Window {
             back => { OnboardingUiBridge.step = "welcome"; }
         }
         if OnboardingUiBridge.step == "name-vault" : NameYourVaultScreen {
+            vault-name <=> OnboardingUiBridge.vault_name;
             error: OnboardingUiBridge.last_error;
             back => { OnboardingUiBridge.step = "open-vault"; }
-            next(name) => { OnboardingUiBridge.step = "choose-location"; }
+            next(name) => {
+                OnboardingUiBridge.vault_name = name;
+                OnboardingUiBridge.step = "choose-location";
+            }
         }
         if OnboardingUiBridge.step == "choose-location" : ChooseLocationScreen {
             error: OnboardingUiBridge.last_error;
@@ -1498,6 +1502,7 @@ export component CentralShell inherits Window {
             next => { OnboardingUiBridge.confirm-phrase(); }
         }
         if OnboardingUiBridge.step == "vault-ready" : VaultIsReadyScreen {
+            vault-name: OnboardingUiBridge.vault_name;
             open-vault => { OnboardingUiBridge.onboarding_open = false; }
         }
         if OnboardingUiBridge.step == "enter-key" : EnterYourKeyScreen {
@@ -1510,6 +1515,7 @@ export component CentralShell inherits Window {
             }
         }
         if OnboardingUiBridge.step == "open-vault" : OpenVaultScreen {
+            vault-name: OnboardingUiBridge.vault_name;
             error: OnboardingUiBridge.last_error;
             open-existing => { OnboardingUiBridge.show-restore(); }
             create-new => { OnboardingUiBridge.step = "name-vault"; }

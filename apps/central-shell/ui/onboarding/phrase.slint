@@ -28,6 +28,8 @@ export global OnboardingUiBridge {
     in-out property <bool> notice_key_revealed: false;
     in-out property <string> last_error: "";
     in-out property <string> account_pub: "";
+    // Vault name chosen on NameYourVaultScreen (PR #941 / #937).
+    in-out property <string> vault_name: "My Vault";
 
     callback create-vault();
     callback confirm-phrase();
