@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-B-022 (#800): batch release stamps no longer outrank stable non-0.x app SemVer in
+  `release_is_newer` (branch `cursor/tech-debt-800-97e0`).
+
 - CNTRL-B-017 (#758): empty query table view no longer shows a placeholder row above the
   empty message (`cvs-qry.slint`; branch `cursor/tech-debt-758`).
 
