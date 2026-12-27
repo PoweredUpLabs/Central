@@ -50,7 +50,6 @@ export component AllObjectsPage inherits Rectangle {
                 alignment: start;
 
                 for obj in root.objects : ListItem {
-                    width: parent.width - CentralTokens.spacing-sm * 2;
                     label: obj;
                     code: "UNCODED";
                     clicked => { root.item-clicked(obj); }
