@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.420.201.DSK` — Set as default in New object row menu.
+//! Dewey: `SHL.ARL.420.201.DSK` — Set as default in New object row menu.
 
 use db_core::{ObjectType, VaultManager};
 use ui_bridge::{SidebarIntent, UiIntent, UiViewportSnapshot};
