@@ -4,6 +4,39 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 3.6.0 — 2026-12-27
+
+MINOR: 26 codes added.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`SHL.SET.250.203.DSK`** (Sign out row) | #496, #577, 2026-12-27 |
+| Added | — | **`SHL.SET.080.201.DSK`** (Space settings, Name) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.202.DSK`** (Space settings, Icon) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.203.DSK`** (Space settings, Description) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.301.DSK`** (Notification kinds) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.302.DSK`** (Mute this Space) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.401.DSK`** (Storage used) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.402.DSK`** (Sync through) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.501.DSK`** (Removal history row) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.010.003.DSK`** (Team size) | #555, 2026-12-27 |
+| Added | — | **`SHL.SET.010.004.DSK`** (Team roles) | #556, 2026-12-27 |
+| Added | — | **`SHL.SET.010.005.DSK`** (Team permissions) | #557, 2026-12-27 |
+| Added | — | **`SHL.SET.010.006.DSK`** (Choose a template) | #558, 2026-12-27 |
+| Added | — | **`SHL.SET.010.007.DSK`** (Name your group) | #560, 2026-12-27 |
+| Added | — | **`SHL.SET.010.008.DSK`** (Invite members) | #561, 2026-12-27 |
+| Added | — | **`SHL.SET.010.009.DSK`** (Community type) | #562, 2026-12-27 |
+| Added | — | **`SHL.SET.010.010.DSK`** (Community invite settings) | #563, 2026-12-27 |
+| Added | — | **`SHL.SET.010.011.DSK`** (Basic setup, Just me) | #564, 2026-12-27 |
+| Added | — | **`SHL.SET.010.012.DSK`** (Setup done) | #559, 2026-12-27 |
+| Added | — | **`SHL.SET.020.002.DSK`** (Save your key) | #567, 2026-12-27 |
+| Added | — | **`SHL.SET.030.002.DSK`** (Choose location) | #566, 2026-12-27 |
+| Added | — | **`SHL.SET.050.002.DSK`** (Verifying your key) | #571, 2026-12-27 |
+| Added | — | **`SHL.SET.050.003.DSK`** (Open vault) | #572, 2026-12-27 |
+| Added | — | **`SHL.SET.050.004.DSK`** (Recover your key) | #573, 2026-12-27 |
+| Added | — | **`SHL.SET.060.003.DSK`** (Set a PIN or password) | #574, #575, 2026-12-27 |
+| Added | — | **`SHL.SET.410.005.DSK`** (Lost your key dialog) | #570, 2026-12-27 |
+
 ## 3.5.0 — 2026-12-27
 
 MINOR (#554): one code added.
