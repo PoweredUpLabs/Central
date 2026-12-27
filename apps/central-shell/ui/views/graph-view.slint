@@ -33,14 +33,14 @@ component Toggle inherits Rectangle {
         width: 34px;
         height: 18px;
         border-radius: 9px;
-        background: root.on ? CentralTokens.color-text-primary : CentralTokens.color-bg-surface-active;
+        background: root.on ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-active;
         Rectangle {
             x: root.on ? parent.width - self.width - 2px : 2px;
             y: 2px;
             width: 14px;
             height: 14px;
             border-radius: 7px;
-            background: root.on ? CentralTokens.color-bg-canvas : CentralTokens.color-text-muted;
+            background: root.on ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
             animate x { duration: 120ms; }
         }
     }
@@ -48,6 +48,51 @@ component Toggle inherits Rectangle {
         accessible-role: switch;
         accessible-label: root.dewey;
         accessible-value: root.value;
+        accessible-checked: root.on;
+        accessible-action-default => { root.toggled(); }
+        clicked => { root.toggled(); }
+    }
+}
+
+// A type filter line: a check box and the type's name.
+component TypeCheck inherits Rectangle {
+    in property <string> label;
+    in property <bool> on;
+    in property <string> value;
+    callback toggled();
+
+    height: 28px;
+
+    Rectangle {
+        y: (parent.height - self.height) / 2;
+        width: 14px;
+        height: 14px;
+        border-radius: CentralTokens.radius-xs;
+        border-width: root.on ? 0px : 1px;
+        border-color: CentralTokens.color-text-secondary;
+        background: root.on ? CentralTokens.color-accent-primary : transparent;
+        Text {
+            text: root.on ? "✓" : "";
+            color: CentralTokens.color-on-accent;
+            font-size: CentralTokens.font-caption;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    Text {
+        x: 24px;
+        width: parent.width - self.x;
+        text: root.label;
+        font-size: CentralTokens.font-body-sm;
+        color: CentralTokens.color-text-primary;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    TouchArea {
+        accessible-role: checkbox;
+        accessible-label: "CVS.QRY.270.201.DSK";
+        accessible-value: root.value;
+        accessible-checkable: true;
         accessible-checked: root.on;
         accessible-action-default => { root.toggled(); }
         clicked => { root.toggled(); }
@@ -202,7 +247,8 @@ export component GraphView inherits Rectangle {
             property <bool> faded: ViewsUiBridge.graph_selected_id != "" && !n.near;
             property <length> cx: canvas.width * n.x / 1000;
             property <length> cy: canvas.height * n.y / 1000;
-            visible: !n.unlinked || ViewsUiBridge.graph_show_unlinked;
+            visible: (!n.unlinked || ViewsUiBridge.graph_show_unlinked)
+                && (!ViewsUiBridge.graph_local || ViewsUiBridge.graph_selected_id == "" || picked || n.near);
             x: self.cx - self.width / 2;
             y: self.cy - 12px;
             width: 140px;
@@ -377,8 +423,6 @@ export component GraphView inherits Rectangle {
         height: min(panel.preferred-height, parent.height - 68px);
         border-radius: CentralTokens.radius-lg;
         background: CentralTokens.color-bg-surface-card;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
         drop-shadow-blur: 24px;
         drop-shadow-color: #00000066;
         drop-shadow-offset-y: 8px;
@@ -393,23 +437,29 @@ export component GraphView inherits Rectangle {
                 padding: 12px;
                 spacing: 2px;
 
-                Text {
-                    text: "Graph";
-                    font-size: CentralTokens.font-body-sm;
-                    font-weight: 600;
-                    color: CentralTokens.color-text-primary;
-                    height: 24px;
-                    vertical-alignment: center;
-                }
-                Text {
-                    text: "Show";
-                    font-size: CentralTokens.font-caption;
-                    color: CentralTokens.color-text-muted;
-                    height: 20px;
-                    vertical-alignment: center;
+                // CVS.GPH.410.101 — the graph settings menu (#547).
+                Rectangle {
+                    height: 0px;
+                    accessible-role: groupbox;
+                    accessible-label: "CVS.GPH.410.101.DSK";
+                    accessible-value: ViewsUiBridge.graph_local ? "local" : "global";
                 }
                 Toggle {
-                    label: "Links between objects";
+                    label: "Titles";
+                    on: ViewsUiBridge.graph_show_labels;
+                    dewey: "CVS.QRY.270.201.DSK";
+                    value: "show:labels";
+                    toggled => { ViewsUiBridge.set_graph_opts(!ViewsUiBridge.graph_show_labels, ViewsUiBridge.graph_type_filter_csv, ViewsUiBridge.graph_search); }
+                }
+                Toggle {
+                    label: "Arrows";
+                    on: ViewsUiBridge.graph_show_arrows;
+                    dewey: "CVS.QRY.270.201.DSK";
+                    value: "show:arrows";
+                    toggled => { ViewsUiBridge.graph_show_arrows = !ViewsUiBridge.graph_show_arrows; }
+                }
+                Toggle {
+                    label: "Links";
                     on: ViewsUiBridge.graph_show_links;
                     dewey: "CVS.QRY.270.201.DSK";
                     value: "show:links";
@@ -422,37 +472,18 @@ export component GraphView inherits Rectangle {
                     value: "show:unlinked";
                     toggled => { ViewsUiBridge.graph_show_unlinked = !ViewsUiBridge.graph_show_unlinked; }
                 }
+                Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
                 Toggle {
-                    label: "Labels";
-                    on: ViewsUiBridge.graph_show_labels;
+                    label: "Local graph";
+                    on: ViewsUiBridge.graph_local;
                     dewey: "CVS.QRY.270.201.DSK";
-                    value: "show:labels";
-                    toggled => {
-                        ViewsUiBridge.set_graph_opts(
-                            !ViewsUiBridge.graph_show_labels,
-                            ViewsUiBridge.graph_type_filter_csv,
-                            ViewsUiBridge.graph_search);
-                    }
+                    value: "show:local";
+                    toggled => { ViewsUiBridge.graph_local = !ViewsUiBridge.graph_local; }
                 }
-                Toggle {
-                    label: "Arrows";
-                    on: ViewsUiBridge.graph_show_arrows;
-                    dewey: "CVS.QRY.270.201.DSK";
-                    value: "show:arrows";
-                    toggled => { ViewsUiBridge.graph_show_arrows = !ViewsUiBridge.graph_show_arrows; }
-                }
-
-                if ViewsUiBridge.graph_types.length > 0 : Text {
-                    text: "Filter";
-                    font-size: CentralTokens.font-caption;
-                    color: CentralTokens.color-text-muted;
-                    height: 24px;
-                    vertical-alignment: bottom;
-                }
-                for t in ViewsUiBridge.graph_types : Toggle {
+                if ViewsUiBridge.graph_types.length > 0 : Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
+                for t in ViewsUiBridge.graph_types : TypeCheck {
                     label: t.label;
                     on: t.on;
-                    dewey: "CVS.QRY.270.201.DSK";
                     value: "type:" + t.key;
                     toggled => { ViewsUiBridge.toggle_graph_type(t.key); }
                 }

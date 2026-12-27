@@ -1,4 +1,5 @@
 // Central query views: table, kanban, timeline, gallery, and filters.
+// Source: Figma `6VXAVTK9pJc1hTw0nyKvhu` `1112:15185` / Team Library `NBPi6LZ9HKe2En69WBqo7N` `743:68` (`view-toolbar`).
 // Rows come from the shell bridge, which queries the vault. This file does not
 // open SQLite or Automerge.
 
@@ -17,6 +18,8 @@ import { ListView } from "views/list-view.slint";
 import { GalleryView } from "views/gallery-view.slint";
 import { KanbanView } from "views/kanban-view.slint";
 import { CalendarView } from "views/calendar-view.slint";
+import { ScheduleView } from "views/schedule-view.slint";
+import { TimelineView } from "views/timeline-view.slint";
 import { GraphView } from "views/graph-view.slint";
 
 component QueryLane inherits Rectangle {
@@ -373,7 +376,7 @@ export component CvsQueryViews inherits Rectangle {
                         clicked => { root.choose-tab("kanban"); }
                     }
                     qry-tab-timeline := ViewTabText {
-                        label: "Timeline";
+                        label: "Schedule";
                         active: root.active-tab == "timeline";
                         dewey: "CVS.QRY.010.001.DSK";
                         value: "tab:timeline";
@@ -534,6 +537,12 @@ export component CvsQueryViews inherits Rectangle {
         if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "calendar" : CalendarView {
             vertical-stretch: 1;
         }
+        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "schedule" : ScheduleView {
+            vertical-stretch: 1;
+        }
+        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "timeline" : TimelineView {
+            vertical-stretch: 1;
+        }
         if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "graph" : GraphView {
             vertical-stretch: 1;
         }
@@ -565,7 +574,7 @@ export component CvsQueryViews inherits Rectangle {
                     }
                 }
 
-                Rectangle {
+                if root.rows.length > 0 : Rectangle {
                     height: 36px;
                     background: CentralTokens.color-bg-surface-card;
                     border-radius: CentralTokens.radius-xs;
@@ -586,28 +595,26 @@ export component CvsQueryViews inherits Rectangle {
                             accessible-label: "CVS.QRY.210.202.DSK";
                             accessible-value: root.title-draft;
                             edited => {
-                                if (root.rows.length > 0) {
-                                    root.commit-title(root.rows[0].id, self.text);
-                                }
+                                root.commit-title(root.rows[0].id, self.text);
                             }
                         }
                         Text {
                             width: 220px;
-                            text: root.rows.length > 0 ? root.rows[0].status : "—";
+                            text: root.rows[0].status;
                             color: CentralTokens.color-text-secondary;
                             font-size: CentralTokens.font-caption;
                             vertical-alignment: center;
                         }
                         Text {
                             width: 80px;
-                            text: root.rows.length > 0 ? root.rows[0].priority : "—";
+                            text: root.rows[0].priority;
                             color: CentralTokens.color-accent-warning;
                             font-size: CentralTokens.font-caption;
                             vertical-alignment: center;
                         }
                         Text {
                             width: 120px;
-                            text: root.rows.length > 0 ? root.rows[0].updated_at_label : "";
+                            text: root.rows[0].updated_at_label;
                             color: CentralTokens.color-text-muted;
                             font-size: 10px;
                             vertical-alignment: center;

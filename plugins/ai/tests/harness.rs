@@ -70,7 +70,6 @@ fn assert_value(window: &AgtWorkspaceHost, label: &str, expected: &str) {
 }
 
 #[allow(dead_code)]
-#[allow(dead_code)]
 fn assert_labeled_value(window: &AgtWorkspaceHost, label: &str, expected: &str) {
     let found: Vec<_> = ElementHandle::find_by_accessible_label(window, label).collect();
     let count = found.len();

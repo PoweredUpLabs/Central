@@ -15,6 +15,123 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-048: a date with no time no longer shows as 05:00 (or similar) in
+  Calendar week or Schedule after being dragged or created there.
+- CNTRL-F-048: Timeline bars can be dragged to new days and, with an End
+  property, resized; rows can be grouped into lanes by Status or a select
+  property.
+- CNTRL-F-048: Calendar reads the month or week on screen by date, so busy
+  views no longer drop objects past the first 100.
+- CNTRL-F-048: a Timeline layout with bars from start to end, Day, Week, Month
+  and Quarter scales, a Today line and a No dates tray; Calendar, Schedule and
+  Timeline views pick their Start and End properties in the view menu. The old
+  hour-strip tab is now called Schedule. Dragging is not built yet.
+- CNTRL-F-048: a Schedule layout for one day: hour ticks, timed blocks side by
+  side when they overlap, an all-day strip, an Unscheduled tray, Previous,
+  Today, Next and a now line. Dragging is not built yet.
+- CNTRL-F-048: Calendar views can show a week (Monday first) as well as a month,
+  with timed items first; dragging a timed item keeps its time.
+- CNTRL-T-053 (#627): Dewey 4.1.0 adds `SHL.SET.410.003` and `SHL.ENT.410.102`.
+- CNTRL-F-286 to CNTRL-F-311: the eleven new-space setup screens carry their
+  `SHL.SET.010` codes, and four stale vault entry tests pass again.
+- CNTRL-T-078: Dewey 4.0.0. Both side rails are now `SHL.RAL`; `SHL.ARL`,
+  `SHL.CRL` and `SHL.PNL` are retired; plugin panels are `SHL.BNT.050` (old to new list in `dewey.md` §9.4).
+- CNTRL-F-446 (#893): the graph settings menu follows the design, with a Local
+  graph switch and type check boxes (branch `claude/cntrl-f-446-graph-settings`).
+- CNTRL-F-444 (#889): sidebar widgets have an appearance menu ("…" or
+  right-click) to pick a layout or remove them (branch
+  `claude/cntrl-f-444-widget-menu`).
+- CNTRL-T-030 (#248): headless visual regression harness (`ENG.QAH.060.101`–`301`),
+  Roboto UI font pinning, `testing/fixtures/visual/`, and
+  `scripts/export-figma-visual-fixtures.sh`; strict Figma layout check (`060.201`)
+  gated until reference frames align.
+- CNTRL-F-442 (#887): a Recently opened menu in the top bar (branch
+  `claude/cntrl-f-442-recently-opened`).
+- CNTRL-F-441 (#886): window menu in the top bar (previous and next tab, show
+  tab bar, full screen; branch `claude/cntrl-f-441-window-menu`).
+- CNTRL-F-443 (#888): the search window has type tabs, date headers on recent
+  objects, the type under each title and key hints (branch
+  `claude/cntrl-f-443-search-palette`).
+- CNTRL-F-438 (#883): the calendar view is a month grid with titles, previous,
+  Today and next, hover "+", and drag to another day (branch
+  `claude/cntrl-f-438-calendar-view`).
+- CNTRL-F-445 (#892): the "Who can see this" popover follows the approved
+  design: icon rows, a visible switch and keyboard focus (branch
+  `claude/cntrl-f-445-who-can-see`).
+- CNTRL-F-440 (#885): plugin setup modal restyled to the approved design: pill
+  buttons on the right, accent primary button, larger step title (branch
+  `claude/cntrl-f-440-plugin-setup-modal`).
+- CNTRL-F-447 (#894): the table block draws as a grid, and Copy, Color and
+  Clear moved into a cells menu (right-click or Menu key; branch
+  `claude/cntrl-f-447-table-cells-menu`).
+- CNTRL-F-437 (#882): the gallery view follows the approved drawing: wrapping
+  cards with cover, description, status and date; the development options bar
+  is gone (branch `claude/cntrl-f-437-gallery-view`).
+- CNTRL-F-085 (branch `cursor/material-symbols-icons-b947`, PR #374): Shell UI icons are Material Symbols Outlined (weight 400, 24 px), not Material 3 / Material You; Lucide archived under `apps/central-shell/ui/icons/archived-lucide/`; policy updated in `AGENTS.md`, `agent-guide.md`, and `docs/rules/design-system.md` (2026-12-12, Joshua Paroline); voice-tray icons in shell and `plugins/ai/ui/icons` (`SHL.ENT.010.003.DSK`).
+
+- CNTRL-T-076 (#881): rustc/clippy hygiene — shell test `label_count` uses `.len()`,
+  drop duplicate `#[allow(dead_code)]` in `plugins/ai` harness, remove unused
+  `ext-runtime` crate deps, inherit workspace lints on `vault-keys` and
+  `conn-github-projects`, trim unused workspace dependency entries.
+- CNTRL-T-072 (#780): `dewey.md` 3.7.0 adds five codes, renames three
+  `SHL.SPC.420` codes to `SHL.ARL.420` and updates two entries (branch
+  `claude/dewey-370`).
+- CNTRL-T-075 (#880): mechanical sweep of retired `SHL.CHN`→`SHL.DOK` and `SHL.SPC`→`SHL.ARL`
+  in source, tests and current docs; `SHL.SPC.210.101/.201/.202` left for Powerline; parked
+  #260/#326 files skipped.
+- CNTRL-F-133 (#428): add `docs/catalog/templates.md` documenting starter templates
+  (Blank, Projects, Wiki, Journal) from `starter_templates.rs` (branch
+  `cursor/cntrl-f-133-catalog-templates-67db`).
+- #226 (branch `cursor/getting-started-up-across-67db`): getting-started tutorial section on
+  **Up** (`parent`) and **Across** (`across`) for notes.
+- CNTRL-T-027 (#210): refresh `docs/developers/README.md` (plugins-first, catalog paths, board
+  stages) and add `ENG.OPS.060.101.BLD` gate `eng_ops_060_101_developer_guide_sections_and_links`
+  (branch `cursor/cntrl-t-027-developer-guide-67db`).
+- #554 (branch `claude/dewey-vault-new-space`): `SHL.SET.010.002.DSK` added; `dewey.md` **3.5.0**.
+- Branch `claude/auto-merge-rule`: until the MVP and GUI boards are cleared, agents merge their own
+  PRs into `staging` without asking (`AGENTS.md`).
+- Branch `claude/dewey-new-codes-rule`: agents may create new Dewey codes without asking;
+  six codes added (#641, #646, #655, #674, #676, #678); `dewey.md` **3.4.0**.
+- CNTRL-B-020 (#770): when the vault folder is gone but `{vault}.secrets` remains, a new vault
+  renames it to `{vault}.secrets.old-1` instead of copying its keys on every start (branch
+  `cursor/cntrl-b-020-legacy-secrets-aside-1f19`).
+
+- #467 (branch `claude/dewey-proposed-conflict-card`): `dewey-proposed.md` now places the conflict
+  card (`SHL.CFL`) in the top slot of the app rail, in flow, matching `dewey.md` 3.3.0.
+- #451, #467 (branch `claude/dewey-layout-width-slider`): `CVS.BLK.430.104.DSK` layout-width-slider
+  added; note width and conflict card placement corrected; `dewey.md` **3.3.0**.
+- CNTRL-B-022 (#800): batch release stamps no longer outrank stable non-0.x app SemVer in
+  `release_is_newer` (branch `cursor/tech-debt-800-97e0`).
+
+- CNTRL-B-017 (#758): empty query table view no longer shows a placeholder row above the
+  empty message (`cvs-qry.slint`; branch `cursor/tech-debt-758`).
+
+- CNTRL-B-016 (#757): new vault status bar shows offline local vault, not a bogus peer
+  (`shell-bridge.slint`, `lib.rs`, `ui-bridge` snapshot default; branch `cursor/tech-debt-757`).
+
+- CNTRL-B-011 (#742): backup restore compares object count from restored `vault.sqlite`
+  before `VaultManager::init_or_load`, so open-time migrations do not fail the manifest check
+  (branch `cursor/tech-debt-742`).
+
+- #714, #517 (branch `claude/dewey-home-quick-capture`): `CVS.DSH.210.003.DSK` (Home Command
+  Center) approved and `SHL.TOP.130.202.DSK` (quick-capture menu) retired; `dewey.md` **3.2.0**.
+- #543 (same branch): `CVS.QRY.430.101.DSK` (collection chips menu) retired.
+- CNTRL-T-055 (#633): app rail (`SHL.ARL`) accessible labels replace retired `SHL.SPC` in listed
+  shell Slint, matching tests, and cross-file sidebar/plugin labels (branch `cursor/tech-debt-633`).
+
+- CNTRL-T-058 (#720): Sprint 23 delete-space panel `SHL.CHN.410.202.DSK` → `SHL.DOK.410.202.DSK` in
+  `sprint-23.slint` and `shl_chn_410_202` test (branch `cursor/cntrl-t-058-sprint23-5612`).
+
+- CNTRL-T-057 (#719): widget-section dock labels `SHL.CHN.230.201.DSK` → `SHL.DOK.230.201.DSK` in
+  `widgets-rail-sections.slint`, `sprint-19.slint`, and matching shell tests (branch
+  `cursor/cntrl-t-057-widget-sections-5612`).
+
+- CNTRL-T-054 (#631): dock (`SHL.DOK`) accessible labels replace retired `SHL.CHN` in channels,
+  shell and space-sidebar Slint plus listed shell tests; Agent CC pin `120.201` updated in the AI
+  plugin (branch `cursor/tech-debt-631`).
+
+- #780, #450 (branch `claude/dewey-notification-codes`): notification codes `SHL.TOP.140.104.DSK`,
+  `SHL.NTF.010.001.DSK` and `SHL.NTF.310.001.DSK` added to the taxonomy; `dewey.md` **3.1.0**.
 - CNTRL-F-138 (#449): promote **`CVS.QRY.210.101.DSK`** as the canonical Dewey code for the All
   Objects canvas page (`all-objects-page`, Figma `993:20861`), replacing `SHL.SPC.260.101.DSK`
   and unpromoted `SHL.ARL.260.101`; taxonomy `dewey.md` **3.0.1**.

@@ -132,7 +132,7 @@ pub fn press(window: &CentralShell, text: &str) {
 }
 
 pub fn label_count(window: &CentralShell, label: &str) -> usize {
-    dewey_select(window, label).into_iter().count()
+    dewey_select(window, label).len()
 }
 
 pub fn label_value(window: &CentralShell, label: &str) -> String {

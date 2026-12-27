@@ -1,4 +1,4 @@
-//! Sprint 51 — space sidebar intents (`SHL.SPC.*.DSK`).
+//! Sprint 51 — space sidebar intents (`SHL.RAL.*.DSK`).
 //!
 //! Vault access stays on `VaultManager` query / mutation APIs (no direct SQLite).
 
@@ -16,7 +16,7 @@ const PINNED_PROP: &str = "pinned";
 const WIDGET_LAYOUT_PROP: &str = "widget_layout";
 const FAVORITE_IDS_KEY: &str = "favorite_ids";
 
-/// Space home landing (`SHL.SPC.110.202` / `110.303` path).
+/// Space home landing (`SHL.RAL.210.210` / `110.303` path).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SpaceHome {
@@ -77,7 +77,7 @@ impl SpaceHome {
     }
 }
 
-/// Widget kind for the sidebar board (`SHL.SPC.250.*`).
+/// Widget kind for the sidebar board (`SHL.RAL.350.*`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum WidgetKind {
@@ -217,6 +217,11 @@ pub enum SidebarIntent {
     },
     CycleWidgetLayout {
         widget_id: String,
+    },
+    /// Pick a widget's layout from its appearance menu (SHL.WGT.410.101).
+    SetWidgetLayout {
+        widget_id: String,
+        kind: WidgetKind,
     },
     SetWidgetsEditOpen {
         open: bool,
@@ -869,6 +874,20 @@ pub fn apply_sidebar_intent(
                 true,
             );
             session.opened_widget = format!("layout:{next}|stored:{current}");
+        }
+        SidebarIntent::SetWidgetLayout { widget_id, kind } => {
+            // Keep the widget's place and target; only its layout changes.
+            let widgets = vault.list_sidebar_widgets(&space_id)?;
+            if let Some(w) = widgets.iter().find(|w| &w.id == widget_id) {
+                vault.upsert_sidebar_widget(
+                    &space_id,
+                    &w.id,
+                    &w.title,
+                    kind.storage_kind(),
+                    &w.target,
+                    w.order,
+                )?;
+            }
         }
         SidebarIntent::SetWidgetsEditOpen { open } => {
             session.widgets_edit_open = *open;

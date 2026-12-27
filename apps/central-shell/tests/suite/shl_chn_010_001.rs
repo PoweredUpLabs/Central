@@ -1,6 +1,6 @@
-//! Dewey: `SHL.CHN.010.001.DSK` — channel sidebar surface, right border, and the top-left
+//! Dewey: `SHL.DOK.010.001.DSK` — channel sidebar surface, right border, and the top-left
 //! toggle that steps it 200px -> 64px -> 0px. Also covers the widgets sidebar toggle
-//! (`SHL.SPC.010.001.DSK`) beside it, and that both toggles stay on the canvas.
+//! (`SHL.RAL.020.001.DSK`) beside it, and that both toggles stay on the canvas.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -25,11 +25,11 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         assert!(near(slim, 64.0), "token slim width {slim}");
         assert!(near(widgets_w, 200.0), "token widgets width {widgets_w}");
 
-        let rail: Vec<_> = dewey_select(&window, "SHL.CHN.010.001.DSK#navigation");
+        let rail: Vec<_> = dewey_select(&window, "SHL.DOK.010.001.DSK#navigation");
         assert_eq!(rail.len(), 1, "channel sidebar surface");
         assert_eq!(
             rail[0].accessible_label().as_deref(),
-            Some("SHL.CHN.010.001.DSK")
+            Some("SHL.DOK.010.001.DSK")
         );
         assert_eq!(rail[0].accessible_value().as_deref(), Some("open"));
         assert!(
@@ -61,9 +61,9 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         assert!(near(space[0].size().width, 200.0), "widgets sidebar width");
 
         // Both toggles sit together in the window's top-left corner.
-        let toggle: Vec<_> = dewey_select(&window, "SHL.CHN.010.001.DSK#button");
+        let toggle: Vec<_> = dewey_select(&window, "SHL.DOK.010.001.DSK#button");
         assert_eq!(toggle.len(), 1, "one channel sidebar toggle");
-        let widgets: Vec<_> = dewey_select(&window, "SHL.SPC.010.001.DSK@hide");
+        let widgets: Vec<_> = dewey_select(&window, "SHL.RAL.020.001.DSK@hide");
         assert_eq!(widgets.len(), 1, "one widgets sidebar toggle");
         let corner = |handle: &ElementHandle| {
             let pos = handle.absolute_position();
@@ -94,7 +94,7 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         assert!(near(space[0].size().width, 200.0));
         assert_eq!(toggle[0].accessible_value().as_deref(), Some("hide"));
         // Spaces stay reachable as avatars in the slim rail.
-        let rows: Vec<_> = dewey_select(&window, "SHL.CHN.210.201.DSK");
+        let rows: Vec<_> = dewey_select(&window, "SHL.DOK.210.201.DSK");
         for row in &rows {
             assert!(
                 row.size().width <= 64.0,

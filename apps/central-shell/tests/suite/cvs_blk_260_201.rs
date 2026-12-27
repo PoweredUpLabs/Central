@@ -17,7 +17,7 @@ pub fn cvs_blk_260_201_conversation_messages_authors_mark_read() {
             .expect("ben");
     });
     drive_shell(boot, |window| async move {
-        click_label(&window, "SHL.SPC.320.201.DSK").await?;
+        click_label(&window, "SHL.RAL.210.209.DSK").await?;
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let shown = wait_until(|| {
             bridge.get_s19_messages_value().as_str() == "unread:2|Ada:Hello|Ben:Ping"

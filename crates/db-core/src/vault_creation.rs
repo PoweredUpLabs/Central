@@ -14,11 +14,12 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use vault_keys::{
-    default_host_state_dir, host_device_secrets_path, store_account_phrase, KeyError, MemoryStore,
-    PartitionedSecretStore, Phrase, SecretStore, ACCOUNT_PHRASE_SECRET_NAME,
+    default_host_state_dir, host_device_secrets_path, legacy_sibling_secrets_path,
+    store_account_phrase, KeyError, MemoryStore, PartitionedSecretStore, Phrase, SecretStore,
+    ACCOUNT_PHRASE_SECRET_NAME,
 };
 
-use crate::host_state::{set_aside_other_keys, state_dir};
+use crate::host_state::{set_aside_legacy_sibling_secrets, set_aside_other_keys, state_dir};
 use crate::key_choice::KEY_CHOICE_FILE;
 use crate::key_choice::{check_no_other_vault, open_secret_store, record_key_choice};
 use crate::vault::{VaultError, VaultManager};
@@ -124,6 +125,7 @@ fn build<E: From<VaultError>>(
     let dir = new.vault_dir;
     at(CreateStep::Marked)?;
     record_key_choice(dir, new.phrase, new.save_key)?;
+    undo.legacy_set_aside = set_aside_legacy_sibling_secrets(dir, Some(new.phrase))?;
     undo.set_aside = set_aside_other_keys(dir, Some(new.phrase))?;
     // Memory only: the key is saved on the device once the vault is finished.
     let store = PartitionedSecretStore::open_with_vault_key(
@@ -174,6 +176,8 @@ struct Undo {
     host_files: Vec<(PathBuf, Option<Vec<u8>>)>,
     /// New name of another vault's device keys that were in the way.
     set_aside: Option<PathBuf>,
+    /// New name of a legacy sibling `{vault}.secrets` file that was in the way.
+    legacy_set_aside: Option<PathBuf>,
     /// The key store, once this run is about to save this vault's key in it.
     key: Option<PartitionedSecretStore>,
 }
@@ -215,6 +219,7 @@ impl Undo {
             entries: Vec::new(),
             host_files,
             set_aside: None,
+            legacy_set_aside: None,
             key: None,
         };
         // `create_new`, so of two runs at once only one goes on.
@@ -270,6 +275,9 @@ impl Undo {
         if let Some(aside) = &self.set_aside {
             let device = host_device_secrets_path(&default_host_state_dir(&self.dir));
             results.push(fs::rename(aside, device));
+        }
+        if let Some(aside) = &self.legacy_set_aside {
+            results.push(fs::rename(aside, legacy_sibling_secrets_path(&self.dir)));
         }
         for (path, before) in &self.host_files {
             results.push(match before {

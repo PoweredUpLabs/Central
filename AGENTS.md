@@ -16,11 +16,13 @@ When this file and a linked doc disagrees, the linked doc wins, and this file sh
 
 ## Always
 - Never push to `main` or force-push. GitHub Actions is off, so checks run on the laptop.
+- Until the MVP and GUI project boards are cleared (Powerline, 2026-12-27): commit, push, open PRs, merge your own PRs into `staging` and post handoffs without asking. This does not cover `main`, Team Library publishing, another agent's PR or a parked PR.
 - Never close, delete, unlink or change the visibility of a GitHub Project.
 - Never commit, print or log keys, tokens or vault keys. Never touch a real vault: tests use temporary folders.
 - Rust and Slint only. No WebView, no second UI kit. AI stays in the optional plugin. Core stays light.
+- Shell UI icons use **Material Symbols Outlined** (not Material 3 / Material You as a kit); Lucide lives in `ui/icons/archived-lucide/`. See [`docs/rules/design-system.md`](docs/rules/design-system.md).
 - Colours, sizes and type come from `CentralTokens`. Input fields have placeholders, not labels, and 20px kept free for errors (§7).
-- Never invent a Dewey code. Propose it in `docs/taxonomy/dewey-proposed.md`; only Powerline approves it (§6).
+- New Dewey codes need no approval: check for a clash, then add them to `docs/taxonomy/dewey.md`. Stop for Powerline only on a conflict you can't easily decide. Renaming, moving or retiring a code still needs Powerline (§6).
 - If a rebase conflicts in `docs/taxonomy/`, `docs/catalog/` or `docs/types-and-properties/`, stop and tell Powerline.
 - Figma is the source of truth for the UI right now. Batch changes to the Central Figma files; only Powerline publishes the Team Library (§7).
 - New screens and wireframes: **`--- Screens`** (`154:45763`) in Screens & Workflows; **`References`** (`154:27755`) is archive-only (see [`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md)).
@@ -31,4 +33,4 @@ When this file and a linked doc disagrees, the linked doc wins, and this file sh
 ## Where to look
 - Repo map, commands and repo gate tests: guide §3 and §4. Find code by Dewey code with `git grep`.
 - In flight: [`docs/status/current-focus.md`](docs/status/current-focus.md). Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-- Codes: [`docs/taxonomy/dewey.md`](docs/taxonomy/dewey.md) (**3.0.0**, `SHL.CRL`). QA gates, releases, board and swarm lanes: guide §5; swarm pacing and model tiers: [`docs/rules/swarm-playbook.md`](docs/rules/swarm-playbook.md).
+- Codes: [`docs/taxonomy/dewey.md`](docs/taxonomy/dewey.md) (**4.0.0**, `SHL.RAL`). QA gates, releases, board and swarm lanes: guide §5; swarm pacing and model tiers: [`docs/rules/swarm-playbook.md`](docs/rules/swarm-playbook.md).

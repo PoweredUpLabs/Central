@@ -1,3 +1,4 @@
+// Source: Figma `NBPi6LZ9HKe2En69WBqo7N` node `38:165` (`settings-page`, `680px` column, `padding-top: 36px`).
 // SHL.SET.070.* — Settings window, shown in the content area in Anytype's settings style:
 // a page list on the left and one page of cards on the right. Page codes:
 //   070.001 Security · 070.002 Identity · 070.003 Appearance · 070.004 Editor ·
@@ -5,6 +6,7 @@
 //   070.008 API keys · 070.009 Shortcuts & help · 070.010 Updates.
 // The lock dialogs (SHL.SET.410.*) live in `lock-dialog.slint`.
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { CentralFonts } from "../central-fonts.slint";
 import { CentralUiBridge } from "../shell-bridge.slint";
 import { SettingsUiBridge } from "vault.slint";
 import {
@@ -164,9 +166,9 @@ export component SettingsWindow inherits Rectangle {
             content-height: max(pages.height, page-column.preferred-height);
 
             page-column := VerticalLayout {
-                width: min(pages.width, 900px);
+                width: min(pages.width, 680px);
                 padding: CentralTokens.spacing-xl;
-                padding-top: CentralTokens.spacing-lg + 4px;
+                padding-top: 36px;
                 alignment: start;
 
                 // ---------------------------------------------------- Identity
@@ -337,11 +339,11 @@ export component SettingsWindow inherits Rectangle {
                             description: "The typeface for text in your objects.";
                             SettingsSegmented {
                                 options: ["Sans serif", "Monospace"];
-                                selected: CentralUiBridge.ui_font_family == "monospace" ? 1 : 0;
+                                selected: CentralUiBridge.ui_font_family == CentralFonts.code-family ? 1 : 0;
                                 code: "SHL.SET.210.203.DSK";
                                 picked(i) => {
                                     CentralUiBridge.fonts_loaded = true;
-                                    CentralUiBridge.ui_font_family = i == 1 ? "monospace" : "sans-serif";
+                                    CentralUiBridge.ui_font_family = i == 1 ? CentralFonts.code-family : CentralFonts.ui-family;
                                 }
                             }
                         }

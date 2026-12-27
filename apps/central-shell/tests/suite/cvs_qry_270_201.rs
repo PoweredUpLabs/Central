@@ -1,8 +1,7 @@
-//! Dewey: `CVS.QRY.270.201.DSK` — the Graph settings panel, as in Anytype (Figma page
-//! 6, frame 59:19918). A sliders button at the top right of the card opens a 220px panel
-//! titled "Graph" with Show switches (Links between objects, Unlinked objects, Labels,
-//! Arrows), a Filter switch per type on the graph, and Forces sliders (Link distance,
-//! Repel, Centre pull). Labels, the type filter and the forces are saved with the view.
+//! Dewey: `CVS.QRY.270.201.DSK` — the Graph settings panel. A sliders button at the
+//! top right of the card opens a 220px panel with switches (Titles, Arrows, Links,
+//! Unlinked objects, Local graph), a check box per type on the graph (#547), and
+//! Forces sliders. Titles, the type filter and the forces are saved with the view.
 
 #[path = "support/graph270.rs"]
 mod support;
@@ -49,13 +48,11 @@ pub fn cvs_qry_270_201_graph_settings_panel() {
                 return Err("panel not under the button".into());
             }
             for text in [
-                "Graph",
-                "Show",
-                "Links between objects",
-                "Unlinked objects",
-                "Labels",
+                "Titles",
                 "Arrows",
-                "Filter",
+                "Links",
+                "Unlinked objects",
+                "Local graph",
                 "Tasks",
                 "Forces",
                 "Link distance",

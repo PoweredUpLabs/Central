@@ -1,4 +1,4 @@
-// Zone 1 channel sidebar (`SHL.CHN`): the spaces and channels list, one sidebar.
+// Zone 1 channel sidebar (`SHL.DOK`): the spaces and channels list, one sidebar.
 // Three widths: full 200px, slim 64px icon rail, hidden 0px. The top-left toggles that
 // switch it (and the Zone 2 widgets sidebar) are `SidebarToggles`, drawn by shell.slint
 // over the top-left corner so they stay on the canvas when both sidebars are hidden.
@@ -111,7 +111,7 @@ export component SidebarToggles inherits HorizontalLayout {
 
     channel-sidebar-toggle := SidebarToggleButton {
         icon: CentralIcons.left-panel;
-        dewey: "SHL.CHN.010.001.DSK";
+        dewey: "SHL.DOK.010.001.DSK";
         caption: "Channel sidebar";
         active: !root.channels-hidden;
         // The value names what the next click does.
@@ -121,7 +121,7 @@ export component SidebarToggles inherits HorizontalLayout {
 
     widgets-sidebar-toggle := SidebarToggleButton {
         icon: CentralIcons.widgets;
-        dewey: "SHL.SPC.010.001.DSK";
+        dewey: "SHL.RAL.020.001.DSK";
         caption: "Widgets sidebar";
         active: !root.widgets-hidden;
         action: root.widgets-hidden ? "show" : "hide";
@@ -151,7 +151,7 @@ export component ChannelSidebar inherits Rectangle {
     clip: true;
     background: CentralTokens.color-bg-rail-outer;
     accessible-role: navigation;
-    accessible-label: "SHL.CHN.010.001.DSK";
+    accessible-label: "SHL.DOK.010.001.DSK";
     accessible-expandable: true;
     accessible-expanded: !root.collapsed && !root.hidden;
     accessible-value: root.hidden ? "hidden" : (root.collapsed ? "collapsed" : "open");
@@ -207,7 +207,7 @@ export component ChannelSidebar inherits Rectangle {
 
                 new-space-touch := TouchArea {
                     accessible-role: button;
-                    accessible-label: "SHL.CHN.410.201.DSK";
+                    accessible-label: "SHL.DOK.410.201.DSK";
                     accessible-description: "New Space";
                     clicked => { root.open-new-space(); }
                     accessible-action-default => { root.open-new-space(); }
@@ -221,11 +221,11 @@ export component ChannelSidebar inherits Rectangle {
             ChannelPin {
                 slim: root.collapsed;
                 caption: "Command Center";
-                dewey: "SHL.CHN.110.201.DSK";
+                dewey: "SHL.DOK.110.201.DSK";
                 icon: CentralIcons.home;
                 accent: CentralTokens.color-accent-primary;
                 selected: root.active-pin == "command_center";
-                // SHL.CHN.110.201 opens the Command Center dashboard (CVS.DSH.210.101).
+                // SHL.DOK.110.201 opens the Command Center dashboard (CVS.DSH.210.101).
                 activate => {
                     root.active-pin = "command_center";
                     CvsDsh.scope = "command_center";
@@ -269,7 +269,7 @@ export component ChannelSidebar inherits Rectangle {
                 }
 
                 TextInput {
-                    accessible-label: "SHL.CHN.010.001.DSK";
+                    accessible-label: "SHL.DOK.010.001.DSK";
                     accessible-value: "filter";
                     horizontal-stretch: 1;
                     text <=> root.filter-query;
@@ -284,7 +284,7 @@ export component ChannelSidebar inherits Rectangle {
         channels-spaces-list := Rectangle {
             vertical-stretch: 1;
             accessible-role: list;
-            accessible-label: "SHL.CHN.210.101.DSK";
+            accessible-label: "SHL.DOK.210.101.DSK";
             accessible-item-count: root.spaces.length;
 
             VerticalLayout {
@@ -351,7 +351,7 @@ export component ChannelSidebar inherits Rectangle {
 
                     TouchArea {
                         accessible-role: list-item;
-                        accessible-label: "SHL.CHN.210.201.DSK";
+                        accessible-label: "SHL.DOK.210.201.DSK";
                         accessible-description: sp.id;
                         accessible-item-selected: sp.is_active;
                         clicked => {
@@ -388,7 +388,7 @@ export component ChannelSidebar inherits Rectangle {
 
                 new-space-slim-touch := TouchArea {
                     accessible-role: button;
-                    accessible-label: "SHL.CHN.410.201.DSK";
+                    accessible-label: "SHL.DOK.410.201.DSK";
                     accessible-description: "New Space";
                     clicked => { root.open-new-space(); }
                     accessible-action-default => { root.open-new-space(); }
@@ -409,7 +409,7 @@ export component ChannelSidebar inherits Rectangle {
             channels-hubs-list := Rectangle {
                 height: root.hubs.length == 0 ? 28px : root.hubs.length * 40px;
                 accessible-role: list;
-                accessible-label: "SHL.CHN.220.101.DSK";
+                accessible-label: "SHL.DOK.220.101.DSK";
                 accessible-item-count: root.hubs.length;
 
                 if root.hubs.length == 0 : Text {
@@ -462,7 +462,7 @@ export component ChannelSidebar inherits Rectangle {
 
                         TouchArea {
                             accessible-role: list-item;
-                            accessible-label: "SHL.CHN.220.101.DSK";
+                            accessible-label: "SHL.DOK.220.101.DSK";
                             accessible-value: hub.display_name;
                             accessible-description: hub.hub_id;
                         }

@@ -1,4 +1,4 @@
-//! Agent type pack registration and Space Agents sidebar (`AGT.RUN.110.201.COR`, `SHL.SPC.210.*`).
+//! Agent type pack registration and Space Agents sidebar (`AGT.RUN.110.201.COR`, `SHL.RAL.210.*`).
 
 use std::collections::BTreeMap;
 
@@ -160,15 +160,15 @@ impl SpaceSection for AgentsSpaceSection {
     }
 
     fn header_dewey(&self) -> &str {
-        "SHL.SPC.210.101.DSK"
+        "SHL.RAL.210.001.DSK"
     }
 
     fn row_dewey(&self) -> &str {
-        "SHL.SPC.210.201.DSK"
+        "SHL.RAL.210.203.DSK"
     }
 
     fn add_dewey(&self) -> &str {
-        "SHL.SPC.210.202.DSK"
+        "SHL.RAL.210.204.DSK"
     }
 
     fn rows(&self, host: &dyn Host, space_id: &str) -> Vec<SpaceSectionRow> {

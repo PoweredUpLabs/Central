@@ -84,9 +84,10 @@ GitHub Releases, `scripts/release.sh`, `docs/releases.md`), #75
 - #76: `scripts/release.sh` can't cut `vX.Y.Z` yet; the update notice ignores
   pre-release ordering; PKGBUILDs need `epoch=1`.
 - #77: the Slint `material-dark` build style is gone (`CNTRL-T-004` switched
-  `apps/central-shell/build.rs` to `fluent-dark`). The 17 icons in `ui/icons`
-  are Material Symbols placeholders until the Figma icon set is exported
-  (`CNTRL-T-005`); #72 adds two Material comments.
+  `apps/central-shell/build.rs` to `fluent-dark`). Shell `ui/icons` use Material
+  Symbols Outlined (`CNTRL-F-085`); Lucide originals are archived under
+  `ui/icons/archived-lucide/`. Figma export (`CNTRL-T-005`) may still replace
+  individual glyphs later.
 - `Design/design-process/README.md` still describes page 2 of the Figma file as
   empty and doesn't list page 4 or the team library. Fix it after #72 and #77
   merge.
@@ -120,7 +121,7 @@ Screens on the working file that new work must keep:
 - **Set a PIN dialog** `SHL.SET.410.001.DSK`.
 - **Page 4 "Merged from older files"**: 12 Anytype-style menus, three
   `Central/shadow-*` effect styles, and the screens
-  `CVS.QRY.110.204.DSK`, `CVS.BLK.240.303.DSK`, `SHL.SPC.250.201.DSK`.
+  `CVS.QRY.110.204.DSK`, `CVS.BLK.240.303.DSK`, `SHL.RAL.350.201.DSK`.
 
 These `SHL.SET` codes are in Figma only. They still need rows in
 `docs/taxonomy/` once #72 is merged; don't reuse them for anything else. Some
@@ -131,7 +132,7 @@ sizes) is made up.
 
 | Decision | Source |
 |----------|--------|
-| No Material 3 / Google Material Design. Central builds its own components and icons in Figma, implemented in Slint and reused for the WebAssembly web app. | #77, [`docs/rules/design-system.md`](../rules/design-system.md) |
+| Shell icons: Material **Symbols** Outlined (glyphs only), not Material 3 / MUI / Material Web. Lucide archived under `ui/icons/archived-lucide/` (revoked 2026-12-12). Central still builds its own Slint components and Figma library. | CNTRL-F-085 / PR #374, [`docs/rules/design-system.md`](../rules/design-system.md) |
 | The GUI looks like Anytype (dark, quiet, object-first). | `Design/design-process/README.md` |
 | Every component, page, feature, Slint control and Figma layer carries its Dewey v4 code, so breakages can be found by code. Nobody invents a code; uncoded items are marked `UNCODED · …` and go to `Design/design-process/findings.md`. | **(chat)**, `Design/design-process/README.md`, `Design/design-process/labeling.md` |
 | Source-of-truth order: GitHub docs, then Figma, then Slint. | `Design/design-process/README.md` |

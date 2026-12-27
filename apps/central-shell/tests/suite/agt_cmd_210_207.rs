@@ -39,7 +39,7 @@ pub fn agt_cmd_210_207_ai_surfaces_absent_until_turned_on() {
         assert_eq!(
             i_slint_backend_testing::ElementHandle::find_by_accessible_label(
                 &window,
-                "SHL.CHN.120.201.DSK"
+                "SHL.DOK.120.201.DSK"
             )
             .count(),
             1

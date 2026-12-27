@@ -3,6 +3,7 @@
 #[path = "support/views47.rs"]
 mod support;
 
+use slint::Model;
 use support::{accessible_value, boot_views, drive_views, seed_tasks_47, settle, views_of};
 use ui_bridge::views::{apply_views_intent, ViewsIntent};
 
@@ -10,6 +11,21 @@ pub fn cvs_qry_260_201_calendar_grouped_by_one_date_property() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     let boot = boot_views(|vault| {
         let _ = seed_tasks_47(vault);
+        // More than one page of rows on a single day.
+        let due = db_core::PropertyValue::DateTime(db_core::utc_day_millis(2024, 1, 20));
+        for i in 0..120 {
+            let doc = vault
+                .create_object(
+                    "space-personal-vault",
+                    db_core::ObjectType::Task,
+                    &format!("Busy {i}"),
+                    None,
+                )
+                .expect("task");
+            vault
+                .set_typed_property(&doc.id, "due_date", due.clone(), true)
+                .expect("due");
+        }
     });
     drive_views(
         boot,
@@ -41,6 +57,14 @@ pub fn cvs_qry_260_201_calendar_grouped_by_one_date_property() {
             let label = accessible_value(&window, "CVS.QRY.260.201.DSK")?;
             if !label.contains("due") {
                 return Err(format!("calendar label {label}"));
+            }
+            let day = support::views_bridge(&window)
+                .get_calendar_days()
+                .iter()
+                .find(|cell| cell.day == "2024-01-20")
+                .ok_or("20 January")?;
+            if day.count < 120 {
+                return Err(format!("only {} of 120 on the day", day.count));
             }
             Ok(())
         },

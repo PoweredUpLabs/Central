@@ -136,7 +136,7 @@ pub struct UiProperty {
     /// Select only: every option name, lower case, each between `|` marks
     /// ("|todo|done|"), so the popover can tell an exact match from a new name.
     pub option_names_key: String,
-    /// Where the row sits in the Properties sidebar (`SHL.CRL.210.101.DSK`):
+    /// Where the row sits in the Properties sidebar (`SHL.RAL.270.001.DSK`):
     /// `"header"` and `"panel"` follow the type's sections, `"object"` is a
     /// value the type doesn't list.
     #[serde(default)]
@@ -323,7 +323,7 @@ pub enum UiIntent {
         object_id: ObjectId,
         prop_key: String,
     },
-    /// Local row's "Add to type" (`SHL.CRL.210.202.DSK@to-type:<key>`): attach the
+    /// Local row's "Add to type" (`SHL.RAL.270.002.DSK@to-type:<key>`): attach the
     /// property to the end of the object's type Properties panel.
     MovePropertyToType {
         object_id: ObjectId,
@@ -496,7 +496,7 @@ pub enum UiIntent {
     RevokeShareGrant {
         grant_id: String,
     },
-    /// Exclude or restore one object for a grantee (`SHL.CRL.410.401.DSK`).
+    /// Exclude or restore one object for a grantee (`SHL.RAL.440.401.DSK`).
     ToggleSharedWithGrant {
         object_id: String,
         grant_id: String,
@@ -594,16 +594,16 @@ pub struct UiViewportSnapshot {
     pub active_object_card: Option<UiObjectCard>,
     pub active_object_properties: Vec<UiProperty>,
     /// Properties sidebar row keys, Type first ("type,tag,status"), for
-    /// `SHL.CRL.210.101.DSK`'s accessible value.
+    /// `SHL.RAL.270.001.DSK`'s accessible value.
     #[serde(default)]
     pub active_object_property_rows: String,
-    /// Local section keys (`SHL.CRL.210.202.DSK`), comma-separated.
+    /// Local section keys (`SHL.RAL.270.002.DSK`), comma-separated.
     #[serde(default)]
     pub active_object_local_rows: String,
     /// The active object's type object id, for the sidebar's Edit type button.
     #[serde(default)]
     pub active_object_type_id: String,
-    /// The open object's header, from its type's Layout widget (`SHL.CRL.320`):
+    /// The open object's header, from its type's Layout widget (`SHL.RAL.320`):
     /// `left`, `center` or `right`.
     #[serde(default = "default_header_position")]
     pub active_object_header_position: String,
@@ -623,7 +623,7 @@ pub struct UiViewportSnapshot {
     /// Incoming backlinks for the open object (`CVS.BLK.150.101.DSK`).
     #[serde(default)]
     pub active_object_backlinks: Vec<UiObjectCard>,
-    /// "Who can see this" popover rows (`SHL.CRL.410.401.DSK`).
+    /// "Who can see this" popover rows (`SHL.RAL.440.401.DSK`).
     #[serde(default)]
     pub active_shared_with_rows: Vec<UiSharedWithPopoverRow>,
     #[serde(default)]
@@ -748,7 +748,7 @@ fn default_properties_view() -> String {
 }
 
 impl UiViewportSnapshot {
-    /// The open object's header settings from its type (`SHL.CRL.320.202`-`204`).
+    /// The open object's header settings from its type (`SHL.RAL.320.202`-`204`).
     /// Old `collapsible` and `hidden` views read as `line`.
     fn set_active_header_layout(&mut self, vault: &VaultManager) {
         self.reset_active_header_layout();
@@ -810,7 +810,7 @@ impl UiViewportSnapshot {
             top_bar: TopBarContract {
                 breadcrumbs: Vec::new(),
                 active_view_mode: ViewLayout::Grid,
-                sync_health: SyncHealthState::SyncedUpToDate { connected_peers: 1 },
+                sync_health: SyncHealthState::OfflineLocal,
                 active_conflicts: Vec::new(),
                 search_query: String::new(),
             },
@@ -1056,7 +1056,7 @@ impl UiViewportSnapshot {
             // Keep the selected type visible even when empty so "New Type" can
             // land on a zero-count row; otherwise honour show-empty. Note and Task
             // are always offered, as in Anytype, so a fresh vault can create both
-            // (SHL.SPC.110.302 / SHL.TOP.130.201).
+            // (SHL.RAL.210.102 / SHL.TOP.130.201).
             let always_offered = key == "note" || key == "task";
             if *count == 0 && !show_empty && !is_selected && !always_offered {
                 continue;
@@ -2365,6 +2365,7 @@ impl UiViewportSnapshot {
                         | SidebarIntent::WidgetFromOpenObject
                         | SidebarIntent::WidgetFromDrop { .. }
                         | SidebarIntent::CycleWidgetLayout { .. }
+                        | SidebarIntent::SetWidgetLayout { .. }
                 ) {
                     self.sprint19_opened = self.sidebar_session.opened_widget.clone();
                 }
@@ -3108,7 +3109,7 @@ fn template_block_bytes(raw: &str) -> Vec<u8> {
     machine.to_automerge_bytes()
 }
 
-/// SHL.CRL.330.101 — the start of a template's body for its card: the `body` property
+/// SHL.RAL.330.101 — the start of a template's body for its card: the `body` property
 /// when it has one, otherwise its blocks. At most three non-empty lines.
 pub fn template_card_preview(doc: &db_core::ObjectDoc) -> String {
     let text = doc
@@ -3305,7 +3306,7 @@ fn is_non_row_key(key: &str) -> bool {
     matches!(key, "name" | "title" | "type")
 }
 
-/// Properties sidebar rows (`SHL.CRL.210.101.DSK`): the type's Header section,
+/// Properties sidebar rows (`SHL.RAL.270.001.DSK`): the type's Header section,
 /// then its Properties panel, each in the type's order; Hidden never shows.
 /// Values the type doesn't list follow as `"object"` rows.
 fn build_ui_properties_for_doc(

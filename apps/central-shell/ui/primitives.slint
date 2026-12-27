@@ -579,7 +579,7 @@ export component NavItem inherits Rectangle {
     in property <string> label;
     in property <string> count;
     in property <bool> active: false;
-    // Dewey v4 ID of the nav target (SHL.SPC / SHL.CHN rows). Empty = label.
+    // Dewey v4 ID of the nav target (SHL.RAL / SHL.DOK rows). Empty = label.
     in property <string> dewey;
     callback clicked();
 
@@ -668,7 +668,7 @@ export component PropertyLabel inherits HorizontalLayout {
 export component PropertyRow inherits VerticalLayout {
     in property <UiProperty> property;
     in property <bool> read-only: false;
-    // SHL.CRL.210.101: an empty row's prompt by format ("Add link", "Select date").
+    // SHL.RAL.270.001: an empty row's prompt by format ("Add link", "Select date").
     property <string> empty-prompt: root.property.placeholder != "" ? root.property.placeholder : "Empty";
     in property <bool> show-lock: false;
     in-out property <bool> picking: false;

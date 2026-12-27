@@ -1,10 +1,11 @@
-// SHL.CRL.330 — Templates widget in the editing-type sidebar (#205, CNTRL-F-041).
+// SHL.RAL.330 — Templates widget in the editing-type sidebar (#205, CNTRL-F-041).
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1264:1216`.
 //
 // The type's templates as cards. Codes:
-//   SHL.CRL.330.101.DSK  template cards (list value `cards:<ids>;default:<id>`;
+//   SHL.RAL.330.101.DSK  template cards (list value `cards:<ids>;default:<id>`;
 //                        a card's value is its template id, a click opens it)
-//   SHL.CRL.330.201.DSK  plus adds a template
-//   SHL.CRL.330.202.DSK  set the default template (value is the template id);
+//   SHL.RAL.330.201.DSK  plus adds a template
+//   SHL.RAL.330.202.DSK  set the default template (value is the template id);
 //                        the pick waits for the sidebar's Save
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
@@ -24,7 +25,7 @@ component TemplateCard inherits Rectangle {
 
     open-touch := TouchArea {
         accessible-role: button;
-        accessible-label: "SHL.CRL.330.101.DSK";
+        accessible-label: "SHL.RAL.330.101.DSK";
         accessible-value: root.card.id;
         accessible-description: root.card.name + (root.card.block_preview == "" ? "" : "\n" + root.card.block_preview);
         clicked => { root.open(); }
@@ -80,7 +81,7 @@ component TemplateCard inherits Rectangle {
             }
             default-touch := TouchArea {
                 accessible-role: button;
-                accessible-label: "SHL.CRL.330.202.DSK";
+                accessible-label: "SHL.RAL.330.202.DSK";
                 accessible-value: root.card.id;
                 clicked => { root.make-default(); }
             }
@@ -88,7 +89,7 @@ component TemplateCard inherits Rectangle {
     }
 }
 
-/// SHL.CRL.330 — Templates widget. Adding or opening a template acts at once; the
+/// SHL.RAL.330 — Templates widget. Adding or opening a template acts at once; the
 /// default pick (`default-template`) is part of the sidebar's draft.
 export component TemplatesWidget inherits VerticalLayout {
     in property <[UiTemplateCard]> templates;
@@ -123,7 +124,7 @@ export component TemplatesWidget inherits VerticalLayout {
             }
             add-touch := TouchArea {
                 accessible-role: button;
-                accessible-label: "SHL.CRL.330.201.DSK";
+                accessible-label: "SHL.RAL.330.201.DSK";
                 accessible-value: "add";
                 clicked => { root.add(); }
             }
@@ -133,7 +134,7 @@ export component TemplatesWidget inherits VerticalLayout {
     VerticalLayout {
         spacing: CentralTokens.spacing-xs;
         accessible-role: list;
-        accessible-label: "SHL.CRL.330.101.DSK";
+        accessible-label: "SHL.RAL.330.101.DSK";
         accessible-value: "cards:" + root.template-ids + ";default:" + root.default-template;
         for card in root.templates : TemplateCard {
             card: card;

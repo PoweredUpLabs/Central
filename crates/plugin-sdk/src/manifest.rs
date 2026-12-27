@@ -34,7 +34,7 @@ pub struct PluginInfo {
     pub tier: Tier,
     pub category: Category,
     pub summary: String,
-    /// Lucide icon name.
+    /// Material Symbols glyph name for the shell icon picker.
     pub icon: String,
     pub authors: Vec<String>,
     pub license: String,

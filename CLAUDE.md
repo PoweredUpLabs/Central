@@ -9,3 +9,9 @@ there, not here, so Codex, Cursor and Copilot read the same thing.
 - Run the tests AGENTS.md asks for (until 0.1.0, only the crates you
   touched) and paste their summary lines in the PR, since GitHub Actions is off.
 - Open PRs against `staging`, never `main`.
+
+## Duet autonomy & decision log
+
+- Use your best judgment and keep moving through the Figma queue without pausing to ask Powerline for sign-off on layout, spacing, component choices, or minor spec calls.
+- Only stop and ask Powerline before: publishing the Team Library (`NBPi6LZ9HKe2En69WBqo7N`), modifying Team Library variables, deleting instead of archiving, or resolving a major product contradiction that existing frames, issues, and `AGENTS.md` cannot settle.
+- Log every autonomous judgment call as a comment on [#857 (Duet Autonomous Decision Review Log)](https://github.com/PoweredUpLabs/Central/issues/857) with: issue number, Dewey code, Figma node link, decision made, reasoning and alternatives considered, and how to undo it. Keep moving after logging; Powerline reviews the thread in batches.

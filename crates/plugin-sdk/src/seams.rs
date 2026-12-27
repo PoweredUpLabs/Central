@@ -49,7 +49,7 @@ pub trait Plugin: Send + Sync {
     fn type_registration(&self) -> Option<&dyn TypeRegistration> {
         None
     }
-    /// One block in the Space sidebar widgets rail (`SHL.SPC.210.*`).
+    /// One block in the Space sidebar widgets rail (`SHL.RAL.210.*`).
     fn space_section(&self) -> Option<&dyn SpaceSection> {
         None
     }
@@ -153,7 +153,7 @@ impl ContributedProperty {
     }
 }
 
-/// Space sidebar section from a plugin (`SHL.SPC.210.101.DSK` and kin).
+/// Space sidebar section from a plugin (`SHL.RAL.210.001.DSK` and kin).
 pub trait SpaceSection: Send + Sync {
     fn section_id(&self) -> &str;
     fn title(&self) -> &str;
@@ -193,7 +193,7 @@ pub trait Topbar: Send + Sync {
     fn launchers(&self, host: &dyn Host) -> Vec<TopbarLauncher>;
 }
 
-/// Channel rail pin below the command center (`SHL.CHN.120.201.DSK`).
+/// Channel rail pin below the command center (`SHL.DOK.120.201.DSK`).
 pub trait ChannelRail: Send + Sync {
     fn pins(&self, host: &dyn Host) -> Vec<ChannelPinItem>;
 }
@@ -518,7 +518,7 @@ pub enum EventKind {
 pub struct Command {
     pub id: String,
     pub title: String,
-    /// Lucide icon name.
+    /// Material Symbols glyph name for the shell icon picker.
     pub icon: String,
 }
 

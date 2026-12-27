@@ -5,7 +5,7 @@
 //   Variable names match the properties below; see Design/design-process/token-mapping.md.
 //   Moves to `tokens.json` once that codegen lands (ARCHITECTURE.md).
 // Components and icons: Central's own, designed in Figma, built in Slint, reused for the WebAssembly web app.
-// The SVGs in icons/ are Central Icons (Lucide v1.89.0, ISC); see icons/README.md.
+// The SVGs in icons/ are Material Symbols Outlined; see icons/README.md.
 // Accent: user-selectable (settings/pages). Label palette: ≥10 basic colors.
 // ============================================================================
 
@@ -199,7 +199,7 @@ export global CentralIcons {
     out property <image> lightbulb: @image-url("icons/lightbulb.svg");
     out property <image> check-box-blank: @image-url("icons/check_box_outline_blank.svg");
     out property <image> left-panel: @image-url("icons/left_panel.svg");
-    // Lucide `info` (ISC): the object page's Properties toggle (SHL.CRL.110.301).
+    // Material Symbol `help`/`info`: object page Properties toggle (SHL.RAL.040.301).
     out property <image> info: @image-url("icons/info.svg");
     out property <image> widgets: @image-url("icons/widgets.svg");
     out property <image> chevron-down: @image-url("icons/chevron_down.svg");
@@ -218,7 +218,7 @@ export global CentralIcons {
     out property <image> sort: @image-url("icons/swap_vert.svg");
     out property <image> more-horiz: @image-url("icons/more_horiz.svg");
     out property <image> check: @image-url("icons/check.svg");
-    // Outline (line) icons for the Anytype top bar: 1.6px strokes, no fills.
+    // Top-bar icons (Material Symbols; legacy `line_*` file names).
     out property <image> line-chevron-left: @image-url("icons/line_chevron_left.svg");
     out property <image> line-chevron-right: @image-url("icons/line_chevron_right.svg");
     out property <image> line-share: @image-url("icons/line_share.svg");
@@ -229,6 +229,7 @@ export global CentralIcons {
     out property <image> line-trash: @image-url("icons/line_trash.svg");
     out property <image> line-sliders: @image-url("icons/line_sliders.svg");
     out property <image> line-dashed-circle: @image-url("icons/line_dashed_circle.svg");
+    // Legacy `lucide_*` asset names; glyphs are Material Symbols (see icons/README.md).
     out property <image> lucide-shield: @image-url("icons/lucide_shield.svg");
     out property <image> lucide-users: @image-url("icons/lucide_users.svg");
     out property <image> lucide-layers: @image-url("icons/lucide_layers.svg");

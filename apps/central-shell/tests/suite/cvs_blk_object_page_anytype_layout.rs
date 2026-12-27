@@ -3,8 +3,8 @@ include!("support/cvs_blk_harness.rs");
 
 /// The object page in the Anytype layout: one centred column (title, description,
 /// featured type row, blocks) with the properties panel beside it, and no
-/// per-row buttons. Dewey: `SHL.CRL.210.101.DSK`, `CVS.BLK.410.001.DSK`; the panel toggle is
-/// `SHL.CRL.110.301.DSK`.
+/// per-row buttons. Dewey: `SHL.RAL.270.001.DSK`, `CVS.BLK.410.001.DSK`; the panel toggle is
+/// `SHL.RAL.040.301.DSK`.
 pub fn cvs_blk_object_page_anytype_layout() {
     let _guard = lock_slint();
     let failure = Rc::new(RefCell::new(String::new()));
@@ -35,7 +35,7 @@ pub fn cvs_blk_object_page_anytype_layout() {
             }
 
             // Properties panel to the right of the page, 320px wide.
-            let panel = by_label(&window, "SHL.CRL.210.101.DSK#groupbox");
+            let panel = by_label(&window, "SHL.RAL.270.001.DSK#groupbox");
             if panel.len() != 1 {
                 return Err(format!(
                     "expected 1 properties panel, found {}",
@@ -54,7 +54,7 @@ pub fn cvs_blk_object_page_anytype_layout() {
                 "CVS.BLK.210.304.DSK",
                 "CVS.BLK.210.305.DSK",
                 "CVS.BLK.210.312.DSK",
-                "SHL.SPC.240.203.DSK",
+                "SHL.RAL.240.203.DSK",
             ] {
                 if !by_label(&window, gone).is_empty() {
                     return Err(format!("{gone} shows on the page without a menu open"));
@@ -69,16 +69,16 @@ pub fn cvs_blk_object_page_anytype_layout() {
             }
 
             // The header toggle hides and shows the properties panel.
-            one("SHL.CRL.110.301.DSK@panel:open")?
+            one("SHL.RAL.040.301.DSK@panel:open")?
                 .single_click(PointerEventButton::Left)
                 .await;
             if bridge.get_object_properties_open() {
                 return Err("panel toggle did not close the panel".into());
             }
-            if !by_label(&window, "SHL.CRL.210.101.DSK#groupbox").is_empty() {
+            if !by_label(&window, "SHL.RAL.270.001.DSK#groupbox").is_empty() {
                 return Err("panel still shows after closing".into());
             }
-            one("SHL.CRL.110.301.DSK@panel:closed")?
+            one("SHL.RAL.040.301.DSK@panel:closed")?
                 .single_click(PointerEventButton::Left)
                 .await;
             if !bridge.get_object_properties_open() {
@@ -92,14 +92,14 @@ pub fn cvs_blk_object_page_anytype_layout() {
                 .await;
             one("CVS.BLK.410.001.DSK@open")?;
             for item in [
-                "SHL.SPC.230.101.DSK@favorite:obj-1",
+                "SHL.RAL.210.003.DSK@favorite:obj-1",
                 "CVS.BLK.160.101.DSK@menu",
                 "CVS.BLK.170.101.DSK@open",
                 "CVS.BLK.210.311.DSK@undo",
                 "CVS.BLK.220.301.DSK@menu",
                 "CVS.BLK.150.101.DSK",
                 "SHL.TOP.140.401.DSK@object:space-shared",
-                "SHL.SPC.240.203.DSK@object:ask",
+                "SHL.RAL.240.203.DSK@object:ask",
             ] {
                 one(item)?;
             }
@@ -119,19 +119,19 @@ pub fn cvs_blk_object_page_anytype_layout() {
             let deleted = Rc::new(RefCell::new(String::new()));
             let deleted_cb = deleted.clone();
             bridge.on_delete_object(move |id| *deleted_cb.borrow_mut() = id.to_string());
-            one("SHL.SPC.240.203.DSK@object:ask")?
+            one("SHL.RAL.240.203.DSK@object:ask")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            one("SHL.SPC.240.203.DSK@object:cancel")?
+            one("SHL.RAL.240.203.DSK@object:cancel")?
                 .single_click(PointerEventButton::Left)
                 .await;
             if !deleted.borrow().is_empty() {
                 return Err("cancel deleted the object".into());
             }
-            one("SHL.SPC.240.203.DSK@object:ask")?
+            one("SHL.RAL.240.203.DSK@object:ask")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            one("SHL.SPC.240.203.DSK@object:confirm")?
+            one("SHL.RAL.240.203.DSK@object:confirm")?
                 .single_click(PointerEventButton::Left)
                 .await;
             if deleted.borrow().as_str() != "obj-1" {

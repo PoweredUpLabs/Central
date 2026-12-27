@@ -9,7 +9,7 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use tokio::sync::mpsc;
 use ui_bridge::{apply_search_intent, SearchIntent, SearchPaletteState, SyncPillStatus, UiIntent};
 
-use crate::{CentralShell, CentralUiBridge, UiObjectCard, UiSearchHit};
+use crate::{CentralShell, CentralUiBridge, TitleMenuBridge, UiObjectCard, UiSearchHit};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TopbarDocument {
@@ -142,6 +142,45 @@ fn push_model(docs: &mut Vec<TopbarDocument>, model: ModelRc<UiObjectCard>) {
 struct HitMeta {
     type_name: String,
     done: bool,
+    /// When the object was last edited (ms), and the date header it lists under.
+    edited: i64,
+    group: String,
+}
+
+/// The date header for an object edited at `edited` (ms), seen at `now`.
+fn date_group(edited: i64, now: i64) -> &'static str {
+    const DAY: i64 = 86_400_000;
+    match now / DAY - edited / DAY {
+        ..=0 => "Edited today",
+        1..=7 => "Previous 7 days",
+        8..=30 => "Previous 30 days",
+        _ => "Older",
+    }
+}
+
+/// Date headers for the recent list, newest first. Filtered by the chosen type.
+fn group_recents(
+    vault: &VaultManager,
+    type_filter: &str,
+    hits: Vec<ui_bridge::PaletteHit>,
+    names: Vec<HitMeta>,
+) -> (Vec<ui_bridge::PaletteHit>, Vec<HitMeta>) {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as i64);
+    let mut rows = Vec::new();
+    for (hit, mut meta) in hits.into_iter().zip(names) {
+        if let Ok(Some(doc)) = vault.get_object(&hit.object_id) {
+            if !type_filter.is_empty() && doc.object_type.canonical_name() != type_filter {
+                continue;
+            }
+            meta.edited = doc.updated_at;
+            meta.group = date_group(doc.updated_at, now).into();
+        }
+        rows.push((hit, meta));
+    }
+    rows.sort_by_key(|(_, meta)| std::cmp::Reverse(meta.edited));
+    rows.into_iter().unzip()
 }
 
 /// Type name and done state for each hit.
@@ -160,6 +199,7 @@ fn hit_type_names(vault: &VaultManager, state: &SearchPaletteState) -> Vec<HitMe
                 return HitMeta {
                     type_name: name.clone(),
                     done,
+                    ..HitMeta::default()
                 };
             }
             let name = vault
@@ -172,6 +212,7 @@ fn hit_type_names(vault: &VaultManager, state: &SearchPaletteState) -> Vec<HitMe
             HitMeta {
                 type_name: name,
                 done,
+                ..HitMeta::default()
             }
         })
         .collect()
@@ -201,6 +242,11 @@ fn publish_palette(window: &CentralShell, state: &SearchPaletteState, meta: &[Hi
                 meta.get(idx).map(|m| m.type_name.as_str()).unwrap_or(""),
             ),
             done: meta.get(idx).is_some_and(|m| m.done),
+            // Only the first row under a header carries it.
+            group: SharedString::from(match meta.get(idx) {
+                Some(m) if idx == 0 || meta[idx - 1].group != m.group => m.group.as_str(),
+                _ => "",
+            }),
             selected: idx == state.selected,
         })
         .collect();
@@ -257,6 +303,7 @@ fn recent_hits(bridge: &CentralUiBridge) -> (Vec<ui_bridge::PaletteHit>, Vec<Hit
         names.push(HitMeta {
             type_name: row.type_name.to_string(),
             done: row.is_done,
+            ..HitMeta::default()
         });
     }
     (hits, names)
@@ -394,7 +441,13 @@ fn refresh_palette(
         }
     };
     if state.query.trim().is_empty() {
-        let (hits, recent_names) = recent_hits(&bridge);
+        let (mut hits, mut recent_names) = recent_hits(&bridge);
+        let filter = state.filter_type.clone();
+        if let Some((h, n)) = with_search_vault(vault, |vault| {
+            group_recents(vault, &filter, hits.clone(), recent_names.clone())
+        }) {
+            (hits, recent_names) = (h, n);
+        }
         state.hits = hits;
         state.selected = 0;
         publish_palette(window, &state, &recent_names);
@@ -441,6 +494,7 @@ fn push_command_hits(state: &mut SearchPaletteState, names: &mut Vec<HitMeta>) {
             names.push(HitMeta {
                 type_name: "Command".into(),
                 done: false,
+                ..HitMeta::default()
             });
         }
     });
@@ -628,6 +682,26 @@ pub fn install_topbar_with_vault(
     intents: Option<mpsc::Sender<UiIntent>>,
     vault: Option<Rc<VaultManager>>,
 ) {
+    // SHL.TTL.410.102 — previous / next object tab, wrapping round.
+    let weak = window.as_weak();
+    window.global::<TitleMenuBridge>().on_step(move |delta| {
+        let Some(win) = weak.upgrade() else {
+            return;
+        };
+        let bridge = win.global::<CentralUiBridge>();
+        let tabs = bridge.get_recent_objects();
+        let count = tabs.row_count() as i32;
+        if count == 0 {
+            return;
+        }
+        let active = bridge.get_active_object().id;
+        let at = (0..count).find(|i| tabs.row_data(*i as usize).is_some_and(|t| t.id == active));
+        let next = at.map_or(0, |i| (i + delta).rem_euclid(count));
+        if let Some(tab) = tabs.row_data(next as usize) {
+            bridge.invoke_open_object(tab.id);
+        }
+    });
+
     let bridge = window.global::<CentralUiBridge>();
     let palette = Rc::new(RefCell::new(SearchPaletteState {
         sync_status: SyncPillStatus::Synced,

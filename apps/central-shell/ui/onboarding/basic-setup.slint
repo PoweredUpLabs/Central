@@ -1,11 +1,11 @@
 // Vault entry · Basic setup, for "Just me": your name and daily notes.
 // Made from Figma: Central — Screens & Workflows, frame 207:20997.
-// It has no Dewey code yet, so people's own words are its accessible labels.
 import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
 import { EntrySwitchRow } from "../components/entry-choices.slint";
 import { EntryField } from "../components/entry-field.slint";
 
 export component OnboardingBasicSetup inherits EntryPage {
+    screen-code: "SHL.SET.010.011.DSK";
     in-out property <string> name;
     in property <string> name-error;
     in-out property <bool> daily-notes: true;

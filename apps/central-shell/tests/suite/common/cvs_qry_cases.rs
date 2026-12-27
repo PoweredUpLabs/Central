@@ -10,7 +10,7 @@ use std::rc::Rc;
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
-use slint::ComponentHandle;
+use slint::{ComponentHandle, ModelRc, VecModel};
 
 pub fn run<Fut>(check: impl FnOnce() -> Fut + 'static)
 where
@@ -324,6 +324,27 @@ pub async fn table_grid() -> Result<(), String> {
 
 pub async fn inline_title_edit() -> Result<(), String> {
     let window = open_shell()?;
+    window
+        .global::<central_shell::CentralUiBridge>()
+        .set_query_objects(ModelRc::from(Rc::new(VecModel::from(vec![
+            central_shell::UiObjectCard {
+                id: "task-inline".into(),
+                space_id: "space-personal-vault".into(),
+                title: "Weekly review".into(),
+                type_key: "task".into(),
+                type_name: "Task".into(),
+                status: "Backlog".into(),
+                priority: "Medium".into(),
+                updated_at_label: "just now".into(),
+                summary_props: String::new().into(),
+                is_private: true,
+                start_minute_24h: 540,
+                duration_minutes: 60,
+                thumbnail_cid: "".into(),
+                thumbnail_bytes: 0,
+                is_done: false,
+            },
+        ]))));
     let found: Vec<_> =
         ElementHandle::find_by_element_id(&window, "CvsQueryViews::query-title-input").collect();
     if found.len() != 1 {

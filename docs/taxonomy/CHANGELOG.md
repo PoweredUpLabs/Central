@@ -4,6 +4,142 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 4.5.0 (2026-12-27)
+
+| Change | From | To | Source |
+|---|---|---|---|
+| Added | — | **`CVS.QRY.290.301`** (Timeline drag and resize) | #230 |
+
+## 4.4.0 (2026-12-27)
+
+| Change | From | To | Source |
+|---|---|---|---|
+| Added | — | **`CVS.QRY.230.101`, `290.102`, `290.302`, `290.901`** (date layouts) | #230 |
+
+## 4.3.0 (2026-12-27)
+
+| Change | From | To | Source |
+|---|---|---|---|
+| Added | — | **`CVS.QRY.230.102`, `.302`, `.901`** (Schedule view) | #230 |
+
+## 4.2.0 (2026-12-27)
+
+| Change | From | To | Source |
+|---|---|---|---|
+| Added | — | **`CVS.QRY.260.302.DSK`** (calendar month or week switch, Previous, Today, Next) | #230 |
+
+## 4.1.0 (2026-12-27)
+
+| Change | From | To | Source |
+|---|---|---|---|
+| Added | — | **`SHL.SET.410.003.DSK`** (sign out dialog) | #627 |
+| Added | — | **`SHL.ENT.410.102.DSK`** (key saving warning) | #627 |
+
+## 4.0.0 (2026-12-27)
+
+- `SHL.ARL`, `SHL.CRL` and `SHL.PNL` retired; their codes are now `SHL.RAL` (side rails), `SHL.BNT.050` (plugin panels) and `SHL.SET.420` (plugin setup). Old to new: `dewey.md` §9.4.
+
+## 3.7.0 — 2026-12-27
+
+MINOR (Powerline): five codes added, three renamed, two clarified.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`SHL.ENT.110.101.DSK`** (vault entry top bar) | #780, 2026-12-27 |
+| Added | — | **`SHL.ENT.410.101.DSK`** (vault entry settings menu, items undecided) | #780, 2026-12-27 |
+| Added | — | **`CVS.TBL.410.102.DSK`** (table cells menu) | #780, 2026-12-27 |
+| Added | — | **`CVS.SCM.400.101.DSK`** (template picker) | #780, 2026-12-27 |
+| Added | — | **`CVS.BLK.230.208.DSK`** (select several table cells) | #780, 2026-12-27 |
+| Renamed | `SHL.SPC.420.101.DSK` | **`SHL.ARL.420.101.DSK`** | #780, 2026-12-27 |
+| Renamed | `SHL.SPC.420.201.DSK` | **`SHL.ARL.420.201.DSK`** | #780, 2026-12-27 |
+| Renamed | `SHL.SPC.420.202.DSK` | **`SHL.ARL.420.202.DSK`** | #780, 2026-12-27 |
+| Clarified | `CVS.QRY.410.202.DSK` | Points to `layout-menu` `743:161`, shared with `CVS.QRY.010.002` | #780, 2026-12-27 |
+| Clarified | `SHL.SET.030.001.DSK` | Name your vault; the folder is on `SHL.SET.030.002` | #780, 2026-12-27 |
+
+## 3.6.0 — 2026-12-27
+
+MINOR: 26 codes added.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`SHL.SET.250.203.DSK`** (Sign out row) | #496, #577, 2026-12-27 |
+| Added | — | **`SHL.SET.080.201.DSK`** (Space settings, Name) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.202.DSK`** (Space settings, Icon) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.203.DSK`** (Space settings, Description) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.301.DSK`** (Notification kinds) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.302.DSK`** (Mute this Space) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.401.DSK`** (Storage used) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.402.DSK`** (Sync through) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.080.501.DSK`** (Removal history row) | #498, 2026-12-27 |
+| Added | — | **`SHL.SET.010.003.DSK`** (Team size) | #555, 2026-12-27 |
+| Added | — | **`SHL.SET.010.004.DSK`** (Team roles) | #556, 2026-12-27 |
+| Added | — | **`SHL.SET.010.005.DSK`** (Team permissions) | #557, 2026-12-27 |
+| Added | — | **`SHL.SET.010.006.DSK`** (Choose a template) | #558, 2026-12-27 |
+| Added | — | **`SHL.SET.010.007.DSK`** (Name your group) | #560, 2026-12-27 |
+| Added | — | **`SHL.SET.010.008.DSK`** (Invite members) | #561, 2026-12-27 |
+| Added | — | **`SHL.SET.010.009.DSK`** (Community type) | #562, 2026-12-27 |
+| Added | — | **`SHL.SET.010.010.DSK`** (Community invite settings) | #563, 2026-12-27 |
+| Added | — | **`SHL.SET.010.011.DSK`** (Basic setup, Just me) | #564, 2026-12-27 |
+| Added | — | **`SHL.SET.010.012.DSK`** (Setup done) | #559, 2026-12-27 |
+| Added | — | **`SHL.SET.020.002.DSK`** (Save your key) | #567, 2026-12-27 |
+| Added | — | **`SHL.SET.030.002.DSK`** (Choose location) | #566, 2026-12-27 |
+| Added | — | **`SHL.SET.050.002.DSK`** (Verifying your key) | #571, 2026-12-27 |
+| Added | — | **`SHL.SET.050.003.DSK`** (Open vault) | #572, 2026-12-27 |
+| Added | — | **`SHL.SET.050.004.DSK`** (Recover your key) | #573, 2026-12-27 |
+| Added | — | **`SHL.SET.060.003.DSK`** (Set a PIN or password) | #574, #575, 2026-12-27 |
+| Added | — | **`SHL.SET.410.005.DSK`** (Lost your key dialog) | #570, 2026-12-27 |
+
+## 3.5.0 — 2026-12-27
+
+MINOR (#554): one code added.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`SHL.SET.010.002.DSK`** (Vault entry, Create a new space) | #554, 2026-12-27 |
+
+## 3.4.0 — 2026-12-27
+
+MINOR (Powerline): six codes added. New codes no longer need approval.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`CVS.SCM.210.110.DSK`** (Types settings page) | #674, 2026-12-27 |
+| Added | — | **`CVS.SCM.010.003.DSK`** (type page) | #676, 2026-12-27 |
+| Added | — | **`CVS.SCM.010.004.DSK`** (property page) | #678, 2026-12-27 |
+| Added | — | **`CVS.BLK.120.302.DSK`** (property chip) | #646, 2026-12-27 |
+| Added | — | **`CVS.QRY.010.009.DSK`** (views bar) | #641, 2026-12-27 |
+| Added | — | **`CVS.BLK.110.206.DSK`** (object icon) | #655, 2026-12-27 |
+
+## 3.3.0 — 2026-12-27
+
+MINOR (Powerline, #451, #467): layout width slider added; two descriptions corrected.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`CVS.BLK.430.104.DSK`** (layout-width-slider, 60% to 100%) | #451, 2026-12-27 |
+| Clarified | `SHL.CRL.320.204.DSK` (728px column) | Note text width is set by `CVS.BLK.430.104.DSK` | #451 |
+| Clarified | `SHL.CFL` (top right of the app rail) | Top slot of the app rail, in flow | #467 |
+
+## 3.2.0 — 2026-12-26
+
+MINOR (Powerline, #714, #517, #543): Home Command Center promoted; quick-capture and collection chips menus retired.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`CVS.DSH.210.003.DSK`** (Home Command Center) | #714, 2026-12-26 |
+| Retired | `SHL.TOP.130.202.DSK` (quick-capture menu) | Nothing replaces it one-to-one; code and tests still use it until removed | #517, 2026-12-26 |
+| Retired | `CVS.QRY.430.101.DSK` (collection chips menu) | Nothing replaces it | #543, 2026-12-26 |
+
+## 3.1.0 — 2026-12-26
+
+MINOR (Powerline, #780, #450): notification bell, inbox and row.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`SHL.TOP.140.104.DSK`** (notification bell) | #780, #450, 2026-12-26 |
+| Added | — | **`SHL.NTF.010.001.DSK`** (Notification Inbox panel) | #780, #450, 2026-12-26 |
+| Added | — | **`SHL.NTF.310.001.DSK`** (notification row) | #780, #450, 2026-12-26 |
+
 ## 3.0.1 — 2026-12-26
 
 PATCH / MINOR add (Powerline, #449, CNTRL-F-138): All Objects canvas page **`CVS.QRY.210.101.DSK`**; remaps **`SHL.SPC.260.101.DSK`** and unpromoted **`SHL.ARL.260.101`**. Figma `all-objects-page` `993:20861`; S&W `1234:8733`.
@@ -173,7 +309,8 @@ Label rename only, no code changes (CNTRL-T-040, #368, PR #433). Codes are uncha
 
 ## 2.0.0 — 2026-12-13
 
-Catalog files added (CNTRL-F-133, #428): `docs/catalog/types.md` and `docs/catalog/properties.md` define the `ENG.VLT.310.<NNN>.<SFX>` and `ENG.VLT.320.<NNN>.<SFX>` codes (suffix in the platform slot: COR, DEV, CRT, LIF, CMB, CRM, FIN, MED, GIG, ORG, LAB, LRN, PLN, PHO, RCP). They renumber the old catalog slots; the old codes in `docs/content-model` and in code stay until #428 aligns them.
+Catalog files added (CNTRL-F-133, #428): `docs/catalog/types.md`, `docs/catalog/properties.md`, and
+`docs/catalog/templates.md` (starter templates, 2026-12-27) define the `ENG.VLT.310.<NNN>.<SFX>` and `ENG.VLT.320.<NNN>.<SFX>` codes (suffix in the platform slot: COR, DEV, CRT, LIF, CMB, CRM, FIN, MED, GIG, ORG, LAB, LRN, PLN, PHO, RCP). They renumber the old catalog slots; the old codes in `docs/content-model` and in code stay until #428 aligns them.
 
 Applied in code, tests and docs (#425, PR #376): `SHL.HST`→`SHL.ENT`, `ENG.XRT`→`ENG.EXT`, `TOL.TIM`→`PLG.TPO`, `CVS.PNL`→`SHL.PNL`, `ENG.OPS`→`DEV.OPS`, `ENG.QAH`→`DEV.TST`, `PLG.AIX`→`AGT.RUN`/`AGT.VCE`/`AGT.CTK` (test files renamed to match; registries `v4-modules.yaml` and `v4-platforms.yaml` updated). Not yet applied in code: the other renames and moves in the table (for example `ENG.VEC`→`AGT.VEC`, `PLG.BYK`/`PLG.VCE`/`PLG.CTK`→`AGT.*`, `TOL.LDG`→`APP.LDG`).
 

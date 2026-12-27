@@ -297,15 +297,15 @@ pub fn shl_set_800_801_rtl_interface_language() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_spc_230_104() {
+pub fn shl_ral_210_008() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_spc_240_205() {
+pub fn shl_ral_240_101() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_spc_250_206() {
+pub fn shl_ral_350_206() {
     // Proof/session surface removed in sprint 59.
 }
 
@@ -313,11 +313,11 @@ pub fn shl_spc_260_101() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_spc_260_202() {
+pub fn shl_ral_210_006() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_spc_270_101() {
+pub fn shl_ral_020_101() {
     // Proof/session surface removed in sprint 59.
 }
 

@@ -1,4 +1,5 @@
-// Sprint 47 — kanban layout body (`CVS.QRY.220.*.DSK`).
+// Kanban view (`CVS.QRY.220.201.DSK`) — kanban layout body.
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1112:16022`.
 import { CentralTokens } from "../design-tokens.slint";
 import { ViewsUiBridge } from "views-bridge.slint";
 import { StrikeTitle } from "../strike-title.slint";
@@ -134,7 +135,7 @@ export component KanbanView inherits VerticalLayout {
     }
 
     HorizontalLayout {
-        spacing: CentralTokens.spacing-sm;
+        spacing: 12px;
         vertical-stretch: 1;
         accessible-role: list;
         accessible-label: "CVS.QRY.220.201.DSK";
@@ -143,7 +144,7 @@ export component KanbanView inherits VerticalLayout {
         for col in ViewsUiBridge.kanban_columns : Rectangle {
             visible: !col.hidden;
             horizontal-stretch: 1;
-            min-width: 140px;
+            min-width: 272px;
             background: CentralTokens.color-bg-rail-outer;
             border-radius: CentralTokens.radius-md;
             border-width: 2px;
@@ -153,8 +154,8 @@ export component KanbanView inherits VerticalLayout {
             accessible-value: col.key;
 
             VerticalLayout {
-                padding: CentralTokens.spacing-sm;
-                spacing: CentralTokens.spacing-xs;
+                padding: 8px;
+                spacing: 8px;
 
                 Text {
                     text: col.key;

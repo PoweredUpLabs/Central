@@ -17,8 +17,8 @@ pub fn shl_ent_070_005_scale_factor_change_keeps_layout() {
 
         let measure = |window: &central_shell::CentralShell| {
             [
-                "SHL.CHN.010.001.DSK#navigation",
-                "SHL.SPC.010.001.DSK#text",
+                "SHL.DOK.010.001.DSK#navigation",
+                "SHL.RAL.020.001.DSK#text",
                 "SHL.TOP.010.001.DSK",
             ]
             .into_iter()

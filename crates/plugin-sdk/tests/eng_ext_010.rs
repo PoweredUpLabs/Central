@@ -686,13 +686,13 @@ mod host {
                 "Pack"
             }
             fn header_dewey(&self) -> &str {
-                "SHL.SPC.210.101.DSK"
+                "SHL.RAL.210.001.DSK"
             }
             fn row_dewey(&self) -> &str {
-                "SHL.SPC.210.201.DSK"
+                "SHL.RAL.210.203.DSK"
             }
             fn add_dewey(&self) -> &str {
-                "SHL.SPC.210.202.DSK"
+                "SHL.RAL.210.204.DSK"
             }
             fn rows(&self, _: &dyn Host, _: &str) -> Vec<SpaceSectionRow> {
                 Vec::new()

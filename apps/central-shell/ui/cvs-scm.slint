@@ -73,7 +73,7 @@ export global SchemaUiBridge {
     // SHL.SET.080 — space settings (General … Content model).
     in-out property <bool> space_settings_open: false;
     in-out property <string> space_settings_page: "general";
-    // SHL.CRL.220.101 — editing-type sidebar and its preview canvas.
+    // SHL.RAL.250.001 — editing-type sidebar and its preview canvas.
     in-out property <bool> type_editor_open: false;
     in-out property <bool> type_edit_locked: false;
     in-out property <bool> type_edit_is_default: false;
@@ -85,17 +85,17 @@ export global SchemaUiBridge {
     in-out property <string> type_edit_header_position: "left";
     in-out property <string> type_edit_properties_view: "line";
     in-out property <bool> type_edit_full_width: false;
-    // SHL.CRL.320.205 (proposed, #198) — the type shows Description under the title.
+    // SHL.RAL.320.205 (proposed, #198) — the type shows Description under the title.
     in-out property <bool> type_edit_description_visible: true;
     in-out property <[UiPreviewProperty]> type_edit_header_properties;
-    // SHL.CRL.220.201 — why the last Save stopped; empty when it went through.
+    // SHL.RAL.250.207 — why the last Save stopped; empty when it went through.
     in-out property <string> type_edit_error: "";
-    // SHL.CRL.330 — Templates widget: cards, ids in card order, and the default
+    // SHL.RAL.330 — Templates widget: cards, ids in card order, and the default
     // picked in the sidebar (applied on Save).
     in-out property <[UiTemplateCard]> type_edit_templates;
     in-out property <string> type_edit_template_ids: "";
     in-out property <string> type_edit_default_template: "";
-    // SHL.CRL.340 — Properties widget (draft until Save).
+    // SHL.RAL.340 — Properties widget (draft until Save).
     in-out property <string> type_edit_properties_widget_value: "";
     in-out property <[UiTypePropertyRow]> type_edit_header_property_rows;
     in-out property <[UiTypePropertyRow]> type_edit_panel_property_rows;
@@ -132,10 +132,10 @@ export global SchemaUiBridge {
     callback type-edit-rename(string);
     callback type-edit-set-icon(string);
     callback type-edit-delete();
-    // SHL.CRL.220.201 — Save (name, plural) applies the draft; Cancel drops it.
+    // SHL.RAL.250.207 — Save (name, plural) applies the draft; Cancel drops it.
     callback type-edit-save(string, string);
     callback type-edit-cancel();
-    // SHL.CRL.220.101 — open the editing type sidebar in the right sidebar frame,
+    // SHL.RAL.250.001 — open the editing type sidebar in the right sidebar frame,
     // beside the open object, in place of its properties sidebar.
     callback edit-type-beside(string);
     callback type-edit-set-layout(string, string, string, bool);
@@ -1036,7 +1036,7 @@ export component SchemaWorkspace inherits Rectangle {
     }
 }
 
-/// SHL.CRL.220.101 — the editing type sidebar bound to `SchemaUiBridge`. The
+/// SHL.RAL.250.001 — the editing type sidebar bound to `SchemaUiBridge`. The
 /// space settings overlay and the right sidebar frame both show this one.
 export component BoundTypeEditSidebar inherits TypeEditSidebar {
     type_id: SchemaUiBridge.type_edit_id;

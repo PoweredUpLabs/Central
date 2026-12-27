@@ -33,14 +33,14 @@ mod eng_mbr_220_202;
 mod eng_mbr_230_202;
 #[path = "suite/shl_io_010.rs"]
 mod shl_io_010;
-#[path = "suite/shl_pnl_030_001.rs"]
-mod shl_pnl_030_001;
-#[path = "suite/shl_pnl_030_201.rs"]
-mod shl_pnl_030_201;
 #[path = "suite/shl_set_230_203.rs"]
 mod shl_set_230_203;
 #[path = "suite/shl_set_230_301.rs"]
 mod shl_set_230_301;
+#[path = "suite/shl_set_420_001.rs"]
+mod shl_set_420_001;
+#[path = "suite/shl_set_420_201.rs"]
+mod shl_set_420_201;
 #[path = "suite/shl_shr_110_101.rs"]
 mod shl_shr_110_101;
 #[path = "suite/shl_shr_110_102.rs"]
@@ -178,11 +178,11 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_dsh_310_105", "cvs_dsh_310_105_file_backup_widget_counts") => {
             cvs_dsh_310_105::cvs_dsh_310_105_file_backup_widget_counts()
         }
-        ("shl_pnl_030_001", "shl_pnl_030_001_setup_modal_opens_from_ctrl_k") => {
-            shl_pnl_030_001::shl_pnl_030_001_setup_modal_opens_from_ctrl_k()
+        ("shl_set_420_001", "shl_set_420_001_setup_modal_opens_from_ctrl_k") => {
+            shl_set_420_001::shl_set_420_001_setup_modal_opens_from_ctrl_k()
         }
-        ("shl_pnl_030_201", "shl_pnl_030_201_footer_moves_steps_and_closes") => {
-            shl_pnl_030_201::shl_pnl_030_201_footer_moves_steps_and_closes()
+        ("shl_set_420_201", "shl_set_420_201_footer_moves_steps_and_closes") => {
+            shl_set_420_201::shl_set_420_201_footer_moves_steps_and_closes()
         }
         ("shl_shr_110_101", "shl_shr_110_101_chip_counts_filter_by_kind") => {
             shl_shr_110_101::shl_shr_110_101_chip_counts_filter_by_kind()
@@ -244,12 +244,12 @@ fn dispatch(module: &str, test: &str) {
 
 const TESTS: &[(&str, &str)] = &[
     (
-        "shl_pnl_030_001",
-        "shl_pnl_030_001_setup_modal_opens_from_ctrl_k",
+        "shl_set_420_001",
+        "shl_set_420_001_setup_modal_opens_from_ctrl_k",
     ),
     (
-        "shl_pnl_030_201",
-        "shl_pnl_030_201_footer_moves_steps_and_closes",
+        "shl_set_420_201",
+        "shl_set_420_201_footer_moves_steps_and_closes",
     ),
     (
         "cvs_dsh_010_001",

@@ -2,6 +2,7 @@
 // Surfaces come from CentralTokens. Included by shell.slint.
 // Sprint 54 owns this file plus ui/topbar/*.slint.
 
+import { TitleMenuBridge } from "title-menus.slint";
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiSearchHit } from "topbar/search-palette.slint";
 import { SyncPill } from "topbar/sync-pill.slint";
@@ -43,6 +44,7 @@ component TopIconButton inherits Rectangle {
         accessible-label: root.dewey;
         accessible-value: root.value;
         accessible-description: root.description;
+        accessible-action-default => { root.clicked(); }
         clicked => { root.clicked(); }
     }
 }
@@ -83,7 +85,7 @@ export component ZoneTopbar inherits FocusScope {
     in property <bool> split-available: false;
     in-out property <bool> network-settings-open: false;
 
-    // SHL.CRL.110.301 — Ctrl+Shift+R while the top bar has focus on an object page.
+    // SHL.RAL.040.301 — Ctrl+Shift+R while the top bar has focus on an object page.
     callback toggle-right-sidebar();
     callback search-submitted(string);
     callback go-back();
@@ -120,6 +122,10 @@ export component ZoneTopbar inherits FocusScope {
         } else if ((event.modifiers.control || root.shortcut-mod) && ((event.text == "k") || (event.text == "K") || (event.text == "f") || (event.text == "F"))) {
             root.palette-open = true;
             accept
+        } else if (event.text == Key.F10) {
+            // SHL.TTL.410.102 — the window menu from the keyboard.
+            TitleMenuBridge.open = "window";
+            accept
         } else if (root.palette-open && (event.text == Key.Escape)) {
             root.palette-open = false;
             accept
@@ -127,7 +133,7 @@ export component ZoneTopbar inherits FocusScope {
             root.palette-open-selected(root.split-available);
             accept
         } else if (root.view-mode == "object_editor" && (event.modifiers.control || root.shortcut-mod) && event.modifiers.shift && ((event.text == "r") || (event.text == "R"))) {
-            // SHL.CRL.110.301 — Ctrl+Shift+R opens and closes the object page's right sidebar.
+            // SHL.RAL.040.301 — Ctrl+Shift+R opens and closes the object page's right sidebar.
             root.toggle-right-sidebar();
             accept
         } else if ((event.modifiers.control || root.shortcut-mod) && ((event.text == "n") || (event.text == "N"))) {
@@ -204,6 +210,26 @@ export component ZoneTopbar inherits FocusScope {
                         value: "forward";
                         clicked => { root.go-forward(); }
                     }
+                }
+
+                // SHL.TTL.410.102 — window menu.
+                TopIconButton {
+                    y: (CentralTokens.layout-topbar-height - self.height) / 2;
+                    icon: CentralIcons.more-horiz;
+                    active: TitleMenuBridge.open == "window";
+                    dewey: "SHL.TTL.410.102.DSK";
+                    value: TitleMenuBridge.open == "window" ? "open" : "closed";
+                    clicked => { TitleMenuBridge.open = TitleMenuBridge.open == "window" ? "" : "window"; }
+                }
+
+                // SHL.TTL.410.103 — recently opened.
+                TopIconButton {
+                    y: (CentralTokens.layout-topbar-height - self.height) / 2;
+                    icon: CentralIcons.line-page;
+                    active: TitleMenuBridge.open == "recent";
+                    dewey: "SHL.TTL.410.103.DSK";
+                    value: TitleMenuBridge.open == "recent" ? "open" : "closed";
+                    clicked => { TitleMenuBridge.open = TitleMenuBridge.open == "recent" ? "" : "recent"; }
                 }
 
                 // SHL.TOP.110.101 — plain breadcrumbs: earlier crumbs muted, the open one bright.

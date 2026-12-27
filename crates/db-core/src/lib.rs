@@ -72,11 +72,11 @@ pub use io::{
 pub use model::{
     canonical_task_status, canonical_task_status_owned, display_property_key, doc_property,
     doc_status, is_hidden_task_property, object_is_done, status_storage_aliases, status_values_eq,
-    CardSize, Condition, DateObject, FileObjectMeta, FilterTree, FilterValue, RelativeDate,
-    SortRule as ViewSortRule, Summary, ViewColumn, ViewContext, ViewDef, ViewGroup, ViewLayout,
-    ViewResult, DUE_DATE_KEY, DUE_DATE_LEGACY_KEY, STATUS_BEFORE_DONE_KEY, TASK_STATUS_BACKLOG,
-    TASK_STATUS_DESIGN, TASK_STATUS_DONE, TASK_STATUS_IN_PROGRESS, TASK_STATUS_OPTIONS,
-    TASK_STATUS_TODO,
+    CalendarSpan, CardSize, Condition, DateObject, FileObjectMeta, FilterTree, FilterValue,
+    RelativeDate, SortRule as ViewSortRule, Summary, TimelineScale, ViewColumn, ViewContext,
+    ViewDef, ViewGroup, ViewLayout, ViewResult, DUE_DATE_KEY, DUE_DATE_LEGACY_KEY,
+    STATUS_BEFORE_DONE_KEY, TASK_STATUS_BACKLOG, TASK_STATUS_DESIGN, TASK_STATUS_DONE,
+    TASK_STATUS_IN_PROGRESS, TASK_STATUS_OPTIONS, TASK_STATUS_TODO,
 };
 pub use model::{property_format_of, property_format_slug};
 pub use plugin_registration::{

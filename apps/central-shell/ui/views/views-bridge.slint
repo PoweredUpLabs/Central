@@ -99,9 +99,78 @@ export struct UiCalendarDayCell {
     label: string,
     count: int,
     ids_csv: string,
+    // Month grid (#883): the objects on the day, and where the day falls.
+    items: [UiViewRow],
+    in-month: bool,
+    today: bool,
+}
+
+// One object on a Schedule day (`CVS.QRY.230.*`).
+export struct UiScheduleItem {
+    id: string,
+    title: string,
+    done: bool,
+    start_minute: int,
+    end_minute: int,
+    // `HH:MM-HH:MM`.
+    time: string,
+    column: int,
+    columns: int,
+}
+
+// A date property a layout can bind.
+export struct UiDateProperty {
+    key: string,
+    name: string,
+}
+
+// A date header mark; `at` is its place across the range, 0 to 1.
+export struct UiTimelineTick {
+    at: float,
+    label: string,
+}
+
+// One Timeline bar or undated object; `from` and `to` are 0 to 1 across the range.
+export struct UiTimelineRow {
+    id: string,
+    title: string,
+    done: bool,
+    from: float,
+    to: float,
+    // `YYYY-MM-DD..YYYY-MM-DD`.
+    span: string,
+    // A lane's name row, with no bar.
+    header: bool,
 }
 
 export global ViewsUiBridge {
+    in-out property <string> end_property: "";
+    in-out property <[UiDateProperty]> date_properties: [];
+    in-out property <string> timeline_scale: "week";
+    in-out property <string> timeline_from: "";
+    in-out property <string> timeline_label: "";
+    in-out property <[UiTimelineTick]> timeline_ticks: [];
+    in-out property <[UiTimelineRow]> timeline_rows: [];
+    in-out property <[UiTimelineRow]> timeline_undated: [];
+    // -1 when today is outside the range.
+    in-out property <float> timeline_today: -1;
+    callback set_date_binding(/* which: start|end */ string, /* property */ string);
+    callback set_timeline_scale(/* scale */ string);
+    callback step_timeline(/* delta */ int);
+    in-out property <int> timeline_days: 56;
+    in-out property <string> timeline_group: "";
+    in-out property <[UiDateProperty]> group_properties: [];
+    callback set_timeline_group(/* property */ string);
+    callback move_span(/* object_id */ string, /* start_days */ int, /* end_days */ int);
+    in-out property <string> schedule_day: "";
+    in-out property <string> schedule_day_label: "";
+    in-out property <[UiScheduleItem]> schedule_blocks: [];
+    in-out property <[UiScheduleItem]> schedule_all_day: [];
+    in-out property <[UiScheduleItem]> schedule_unscheduled: [];
+    // -1 when the Schedule shows another day.
+    in-out property <int> schedule_now_minute: -1;
+    callback step_schedule(/* delta */ int);
+    callback tick_schedule();
     in-out property <string> owner_id: "";
     in-out property <string> active_view_id: "";
     // Query source (`ENG.VLT.320.262.COR`): comma-separated type keys.
@@ -153,12 +222,17 @@ export global ViewsUiBridge {
     in-out property <string> kanban_cover: "";
     in-out property <string> calendar_date_property: "due_date";
     in-out property <string> calendar_month: "";
+    in-out property <string> calendar_month_label: "";
+    // `month` or `week`.
+    in-out property <string> calendar_span: "month";
     in-out property <string> calendar_open_day: "";
     in-out property <string> calendar_day_ids_csv: "";
     in-out property <string> calendar_day_titles_csv: "";
     // The open day's objects, one row each, so done tasks can be struck through.
     in-out property <[UiViewRow]> calendar_day_rows: [];
     in-out property <bool> graph_show_labels: true;
+    // CVS.GPH.410.101 — only the picked object and what links to it.
+    in-out property <bool> graph_local: false;
     in-out property <string> graph_type_filter_csv: "";
     in-out property <string> graph_search: "";
     in-out property <string> groups_json: "[]";
@@ -253,6 +327,10 @@ export global ViewsUiBridge {
     callback drag_calendar_card(/* object_id */ string, /* day */ string);
     callback create_on_day(/* day */ string);
     callback open_calendar_day(/* day */ string);
+    // -1 previous month, 1 next, 0 back to today.
+    callback show_calendar_month(/* delta */ int);
+    callback set_calendar_span(/* span */ string);
+    callback close_calendar_day();
     callback set_graph_opts(/* show_labels */ bool, /* type_filter_csv */ string, /* search */ string);
     callback drop_onto_view(/* object_id */ string);
     callback link_graph_nodes(/* source */ string, /* target */ string);

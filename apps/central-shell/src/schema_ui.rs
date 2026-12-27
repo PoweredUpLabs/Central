@@ -864,10 +864,10 @@ fn apply_formats_probe(window: &CentralShell, vault: &VaultManager) -> Result<()
 }
 
 thread_local! {
-    /// The type as it was when the editing type sidebar opened (`SHL.CRL.220.201`):
+    /// The type as it was when the editing type sidebar opened (`SHL.RAL.250.207`):
     /// Cancel puts its layout and Description switch back.
     static TYPE_DRAFT: std::cell::RefCell<Option<TypeDraft>> = const { std::cell::RefCell::new(None) };
-    /// Properties widget section lists (`SHL.CRL.340`), draft until Save.
+    /// Properties widget section lists (`SHL.RAL.340`), draft until Save.
     static TYPE_PROPERTY_DRAFT: std::cell::RefCell<Option<TypePropertyDraft>> =
         const { std::cell::RefCell::new(None) };
 }
@@ -1017,7 +1017,7 @@ fn load_type_editor(
     Ok(())
 }
 
-/// SHL.CRL.220.101 — Edit from the Types panel or space settings: the editing type
+/// SHL.RAL.250.001 — Edit from the Types panel or space settings: the editing type
 /// sidebar with its layout preview, over the window.
 fn open_type_editor(
     window: &CentralShell,
@@ -1029,7 +1029,7 @@ fn open_type_editor(
     Ok(())
 }
 
-/// SHL.CRL.220.101 — Edit type from the object properties sidebar: the same sidebar
+/// SHL.RAL.250.001 — Edit type from the object properties sidebar: the same sidebar
 /// in the right sidebar frame, in place of the properties sidebar.
 fn open_type_editor_beside(
     window: &CentralShell,
@@ -1084,7 +1084,7 @@ fn refresh_open_object(
     Ok(())
 }
 
-/// SHL.CRL.220.201 Save: apply the names typed in the sidebar. On an error the
+/// SHL.RAL.250.207 Save: apply the names typed in the sidebar. On an error the
 /// message shows, the sidebar stays open and its fields keep what was typed.
 fn save_type_draft(
     window: &CentralShell,
@@ -1124,7 +1124,7 @@ fn save_type_draft(
     project(window, vault)
 }
 
-/// SHL.CRL.220.201 Cancel (also × and a click outside): put back what the Layout
+/// SHL.RAL.250.207 Cancel (also × and a click outside): put back what the Layout
 /// widget and Description switch changed, and close.
 fn cancel_type_draft(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let draft = TYPE_DRAFT.with(|slot| slot.borrow().clone());
@@ -1440,7 +1440,7 @@ fn tier_locked(doc: &db_core::ObjectDoc) -> bool {
 }
 
 /// Save the Layout widget's settings for the type in the editing-type sidebar
-/// (`SHL.CRL.320.201`-`204`) and redraw the sidebar, its preview and, when it is of
+/// (`SHL.RAL.320.206`-`204`) and redraw the sidebar, its preview and, when it is of
 /// this type, the open object's header.
 fn save_type_layout(
     window: &CentralShell,
@@ -1509,7 +1509,7 @@ fn project_type_editor(
     project_type_property_draft(window, vault)
 }
 
-/// SHL.CRL.330.101 — the Templates widget's cards: the type's templates in title
+/// SHL.RAL.330.101 — the Templates widget's cards: the type's templates in title
 /// order, each with the start of its body.
 fn project_type_templates(
     window: &CentralShell,
@@ -1536,7 +1536,7 @@ fn project_type_templates(
     Ok(())
 }
 
-/// SHL.CRL.330.201 — plus: a "New ‹type›" template, opened in Zone 4 while the
+/// SHL.RAL.330.201 — plus: a "New ‹type›" template, opened in Zone 4 while the
 /// editing type sidebar and its draft stay open. It is the default only when the
 /// type had no template yet.
 fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<String, VaultError> {
@@ -1569,7 +1569,7 @@ fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<Stri
     Ok(made.id)
 }
 
-/// SHL.CRL.330.101 — open a template in Zone 4; the right sidebar keeps the editing
+/// SHL.RAL.330.101 — open a template in Zone 4; the right sidebar keeps the editing
 /// type sidebar. Called with the vault unlocked: opening an object reads it.
 fn open_template(window: &CentralShell, template_id: &str) {
     let shell = window.global::<crate::CentralUiBridge>();
@@ -1722,7 +1722,7 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
         });
     }
     {
-        // SHL.CRL.320.205 (proposed, #198) — Description switch. Applies to every
+        // SHL.RAL.320.205 (proposed, #198) — Description switch. Applies to every
         // object of the type; an open object of that type updates in place.
         let (weak, vault) = (window.as_weak(), vault.clone());
         bridge.on_type_edit_set_description_visible(move |visible| {

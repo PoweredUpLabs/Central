@@ -28,8 +28,6 @@ members = [
 version = "0.0.2"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-authors = ["Central contributors"]
-
 [workspace.dependencies]
 tokio = { version = "1.40", features = ["full"] }
 serde = { version = "1.0", features = ["derive"] }
@@ -74,7 +72,6 @@ i-slint-backend-testing = "=1.18.1"
 db-core = { path = "crates/db-core" }
 storage-cas = { path = "crates/storage-cas" }
 db-sync = { path = "crates/db-sync" }
-ext-runtime = { path = "crates/ext-runtime" }
 editor-block = { path = "crates/editor-block" }
 ui-bridge = { path = "crates/ui-bridge" }
 installed-surfaces = { path = "crates/installed-surfaces" }
@@ -106,7 +103,6 @@ tool-community-engine = { path = "extensions/tool-community-engine" }
 hw-solana-nfc = { path = "extensions/hw-solana-nfc" }
 hw-media-automation = { path = "extensions/hw-media-automation" }
 conn-anytype-mcp = { path = "extensions/conn-anytype-mcp" }
-conn-github-projects = { path = "extensions/conn-github-projects" }
 central-plugin-ai = { path = "plugins/ai" }
 
 [profile.test]

@@ -1,4 +1,5 @@
-// Sprint 51 — create menu: search types, blank or default template.
+// Create / New object menu (`SHL.RAL.420.001.DSK@create`).
+// Source: Team Library `NBPi6LZ9HKe2En69WBqo7N` `313:1272` (`#683`).
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { CentralUiBridge } from "../shell-bridge.slint";
@@ -11,7 +12,7 @@ export component CreateMenu inherits Rectangle {
     border-width: 1px;
     border-color: CentralTokens.color-accent-primary;
     accessible-role: list;
-    accessible-label: "SHL.SPC.110.301.DSK";
+    accessible-label: "SHL.RAL.420.001.DSK@create";
     accessible-value: SidebarUiBridge.create_digest;
 
     VerticalLayout {
@@ -35,7 +36,7 @@ export component CreateMenu inherits Rectangle {
                 padding-left: CentralTokens.spacing-sm;
                 padding-right: CentralTokens.spacing-sm;
                 TextInput {
-                    accessible-label: "SHL.SPC.110.301.DSK";
+                    accessible-label: "SHL.RAL.420.001.DSK@create";
                     accessible-value: "search";
                     horizontal-stretch: 1;
                     text: SidebarUiBridge.create_search;
@@ -98,14 +99,14 @@ export component CreateMenu inherits Rectangle {
                         }
                         row-touch := TouchArea {
                             accessible-role: button;
-                            accessible-label: "SHL.SPC.220.204.DSK";
+                            accessible-label: "SHL.RAL.210.206.DSK";
                             accessible-value: row.key;
                             clicked => {
                                 SidebarUiBridge.create-object(row.key, "");
                             }
                         }
                     }
-                    // SHL.SPC.420.101 — row "⋯" menu trigger.
+                    // SHL.RAL.420.101 — row "⋯" menu trigger.
                     Rectangle {
                         width: 22px;
                         height: 22px;
@@ -121,7 +122,7 @@ export component CreateMenu inherits Rectangle {
                         }
                         menu-touch := TouchArea {
                             accessible-role: button;
-                            accessible-label: "SHL.SPC.420.101.DSK";
+                            accessible-label: "SHL.RAL.420.101.DSK";
                             accessible-value: row.key;
                             clicked => {
                                 SidebarUiBridge.create_row_menu_key =
@@ -159,7 +160,7 @@ export component CreateMenu inherits Rectangle {
                         }
                         def-touch := TouchArea {
                             accessible-role: button;
-                            accessible-label: "SHL.SPC.420.201.DSK";
+                            accessible-label: "SHL.RAL.420.201.DSK";
                             accessible-value: row.key;
                             clicked => {
                                 SidebarUiBridge.set-default-type(row.key);
@@ -182,7 +183,7 @@ export component CreateMenu inherits Rectangle {
                         }
                         open-touch := TouchArea {
                             accessible-role: button;
-                            accessible-label: "SHL.SPC.420.202.DSK";
+                            accessible-label: "SHL.RAL.420.202.DSK";
                             accessible-value: row.key;
                             clicked => {
                                 SidebarUiBridge.create_row_menu_key = "";
@@ -212,7 +213,7 @@ export component CreateMenu inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: "SHL.SPC.220.204.DSK";
+                accessible-label: "SHL.RAL.210.206.DSK";
                 accessible-value: "blank:" + SidebarUiBridge.default_type_key;
                 clicked => {
                     SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "");

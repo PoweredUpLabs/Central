@@ -47,29 +47,29 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.CHN.220.101.DSK` Joined Public Community Hubs list (generic third-party)
 - [ ] `SHL.CHN.410.201.DSK` + New Space creation modal & UCAN root initialization <!-- prior evidence unverified (✅): `UiIntent::CreateSpace` -->
 
-#### `SHL.SPC`
+#### `SHL.RAL (was SPC)`
 
-- [ ] `SHL.SPC.010.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
-- [ ] `SHL.SPC.110.201.DSK` Space Pin 1: Space Overview Dashboard button
-- [ ] `SHL.SPC.110.301.DSK` Create menu searches types and applies the default template when one is set <!-- sprint 51; not promoted pending Joshua review -->
-- [ ] `SHL.SPC.110.302.DSK` The types section hides empty types until the user shows them <!-- sprint 51; not promoted pending Joshua review -->
-- [ ] `SHL.SPC.110.303.DSK` Deleting a space asks for confirmation and removes it from the account space list <!-- sprint 51; not promoted pending Joshua review -->
-- [ ] `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects
-- [ ] `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`)
-- [ ] `SHL.SPC.210.202.DSK` + New Agent button in Space Agents section
-- [ ] `SHL.SPC.220.101.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
-- [ ] `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
-- [ ] `SHL.SPC.220.202.DSK` + New Type popover / custom type creation <!-- prior evidence unverified (✅): `UiIntent::CreateCustomType` -->
-- [ ] `SHL.SPC.220.204.DSK` Sidebar New object offers Task and opens the new task <!-- tests: shl_spc_220_204_*; not promoted pending Joshua review -->
-- [ ] `SHL.SPC.230.101.DSK` Pinned Favorites list
-- [ ] `SHL.SPC.230.102.DSK` Saved Views nav links
-- [ ] `SHL.SPC.230.103.DSK` Installed Tool shortcut links
-- [ ] `SHL.SPC.240.201.DSK` Trash / Bin soft-delete list
-- [ ] `SHL.SPC.240.202.DSK` Restore from Bin
-- [ ] `SHL.SPC.240.203.DSK` Permanent purge from Bin
-- [ ] `SHL.SPC.240.301.DSK` Bin supports select-all, bulk restore and bulk permanent delete <!-- sprint 51; not promoted pending Joshua review -->
-- [ ] `SHL.SPC.250.301.DSK` A widget is created from the open object or from a drop onto the sidebar <!-- sprint 51; not promoted pending Joshua review -->
-- [ ] `SHL.SPC.250.302.DSK` Widgets support link, tree, list, compact list and type-default view <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.020.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
+- [ ] `SHL.RAL.210.009.DSK` Space Pin 1: Space Overview Dashboard button
+- [ ] `SHL.RAL.420.001.DSK` Create menu searches types and applies the default template when one is set <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.210.102.DSK` The types section hides empty types until the user shows them <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.410.201.DSK` Deleting a space asks for confirmation and removes it from the account space list <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.210.001.DSK` Space Agents section listing `system/agent` objects
+- [ ] `SHL.RAL.210.203.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`)
+- [ ] `SHL.RAL.210.204.DSK` + New Agent button in Space Agents section
+- [ ] `SHL.RAL.210.002.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
+- [ ] `SHL.RAL.210.205.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
+- [ ] `SHL.RAL.430.002.DSK` + New Type popover / custom type creation <!-- prior evidence unverified (✅): `UiIntent::CreateCustomType` -->
+- [ ] `SHL.RAL.210.206.DSK` Sidebar New object offers Task and opens the new task <!-- tests: shl_ral_210_206_*; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.210.003.DSK` Pinned Favorites list
+- [ ] `SHL.RAL.210.004.DSK` Saved Views nav links
+- [ ] `SHL.RAL.210.005.DSK` Installed Tool shortcut links
+- [ ] `SHL.RAL.240.001.DSK` Trash / Bin soft-delete list
+- [ ] `SHL.RAL.240.202.DSK` Restore from Bin
+- [ ] `SHL.RAL.240.203.DSK` Permanent purge from Bin
+- [ ] `SHL.RAL.240.204.DSK` Bin supports select-all, bulk restore and bulk permanent delete <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.350.204.DSK` A widget is created from the open object or from a drop onto the sidebar <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.350.201.DSK` Widgets support link, tree, list, compact list and type-default view <!-- sprint 51; not promoted pending Joshua review -->
 
 #### `SHL.TOP`
 
@@ -85,18 +85,18 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.TOP.140.401.DSK` Share Object UCAN context trigger <!-- tests: shl_top_140_401_* in apps/central-shell/tests; not promoted pending Joshua review -->
 - [ ] `SHL.TOP.150.201.DSK` [🤖 Ask Central Agent] Co-Pilot Drawer toggle (Cmd+J) <!-- tests: shl_top_150_201_* in apps/central-shell/tests; not promoted pending Joshua review -->
 
-#### `SHL.CRL`
+#### `SHL.RAL (was CRL)`
 
-- [ ] `SHL.CRL.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time (properties, edit type or version history) <!-- #200; tests: shl_crl_010_001_*; not promoted pending Joshua review -->
-- [ ] `SHL.CRL.110.301.DSK` Properties button (Lucide info) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_crl_110_301_*; not promoted pending Joshua review -->
-- [ ] `SHL.CRL.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel; Hidden never shows), with an Edit type button; replaces the old object-page properties panel <!-- #201; tests: shl_crl_210_101_*; not promoted pending Joshua review -->
-- [ ] `SHL.CRL.210.401.DSK` Shared with row in the properties sidebar <!-- tests: shl_crl_210_401_* in apps/central-shell/tests; issue #218 -->
-- [ ] `SHL.CRL.410.401.DSK` Who can see this popover on an object <!-- tests: shl_crl_410_401_* in apps/central-shell/tests; issue #218 -->
-- [ ] `SHL.CRL.210.202.DSK` Local section: properties added to this object only, collapsed by default with a hint; Add to type moves one into the type's Properties panel <!-- #202; tests: shl_crl_210_202_*; not promoted pending Joshua review -->
-- [ ] `SHL.CRL.220.101.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired) <!-- #203; tests: shl_crl_220_101_*; not promoted pending Joshua review -->
-- [ ] `SHL.CRL.330.101.DSK` Templates widget: the type's templates as cards with the start of each body; the default is outlined; a click opens one beside the sidebar <!-- #205; tests: shl_crl_330_101_*; not promoted pending Joshua review -->
-- [ ] `SHL.CRL.330.201.DSK` Templates widget plus adds a template for the type <!-- #205; tests: shl_crl_330_201_*; not promoted pending Joshua review -->
-- [ ] `SHL.CRL.330.202.DSK` Set the type's default template from the Templates widget; applies on Save (replaces `CVS.SCM.410.202`, retired) <!-- #205; tests: shl_crl_330_202_*; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.040.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time (properties, edit type or version history) <!-- #200; tests: shl_ral_040_001_*; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.040.301.DSK` Properties button (Material Symbol `info`) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_ral_040_301_*; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.270.001.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel; Hidden never shows), with an Edit type button; replaces the old object-page properties panel <!-- #201; tests: shl_ral_270_001_*; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.270.401.DSK` Shared with row in the properties sidebar <!-- tests: shl_ral_270_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.RAL.440.401.DSK` Who can see this popover on an object <!-- tests: shl_ral_440_401_* in apps/central-shell/tests; issue #218 -->
+- [ ] `SHL.RAL.270.002.DSK` Local section: properties added to this object only, collapsed by default with a hint; Add to type moves one into the type's Properties panel <!-- #202; tests: shl_ral_270_002_*; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.250.001.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired) <!-- #203; tests: shl_ral_250_001_*; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.330.101.DSK` Templates widget: the type's templates as cards with the start of each body; the default is outlined; a click opens one beside the sidebar <!-- #205; tests: shl_ral_330_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.330.201.DSK` Templates widget plus adds a template for the type <!-- #205; tests: shl_ral_330_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.330.202.DSK` Set the type's default template from the Templates widget; applies on Save (replaces `CVS.SCM.410.202`, retired) <!-- #205; tests: shl_ral_330_202_*; not promoted pending Joshua review -->
 
 #### `SHL.ONB`
 
@@ -195,10 +195,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.SHR.420.401.DSK` Privacy & sharing asks before a big switch-off; Cancel changes nothing <!-- tests: shl_shr_420_401_* in apps/central-shell/tests; issue #218 -->
 - [ ] `SHL.SHR.910.101.DSK` Privacy & sharing empty state: Only you can see your objects. <!-- tests: shl_shr_910_101_* in apps/central-shell/tests; issue #218 -->
 
-#### `SHL.PNL`
+#### `SHL.RAL (was PNL)`
 
-- [ ] `SHL.PNL.030.001.DSK` Plugin setup modal: a plugin's setup panel in a centred modal with step header; opens from Ctrl+K <!-- tests: shl_pnl_030_001_* in apps/central-shell/tests; issue #263 -->
-- [ ] `SHL.PNL.030.201.DSK` Setup modal footer: Back, Next, Cancel, Done; typed text sent before Next <!-- tests: shl_pnl_030_201_* in apps/central-shell/tests; issue #263 -->
+- [ ] `SHL.SET.420.001.DSK` Plugin setup modal: a plugin's setup panel in a centred modal with step header; opens from Ctrl+K <!-- tests: shl_set_420_001_* in apps/central-shell/tests; issue #263 -->
+- [ ] `SHL.SET.420.201.DSK` Setup modal footer: Back, Next, Cancel, Done; typed text sent before Next <!-- tests: shl_set_420_201_* in apps/central-shell/tests; issue #263 -->
 
 #### `CVS.SCM`
 
@@ -613,18 +613,18 @@ Each row is reimplemented on Central’s stack: Rust, Slint, the typed object da
 
 A second pass added suggested sprints 21–25 after the protocol and helper repositories were re-read. Sharing in that pass stays on UCAN. Installable packs stay on Central’s marketplace.
 
-The object menu calls existing rows where the behavior is already listed: change type (`CVS.BLK.110.203`), move to the bin (`SHL.SPC.240.201`), share (`SHL.TOP.140.401`), in-Space favorites (`SHL.SPC.230.101`), and add a property (`CVS.BLK.120.202`). `CVS.SCM.210.202` stays the type-inspector shell. `CVS.SCM.220.201` and `CVS.SCM.220.202` stay the template editor and apply action.
+The object menu calls existing rows where the behavior is already listed: change type (`CVS.BLK.110.203`), move to the bin (`SHL.RAL.240.001`), share (`SHL.TOP.140.401`), in-Space favorites (`SHL.RAL.210.003`), and add a property (`CVS.BLK.120.202`). `CVS.SCM.210.202` stays the type-inspector shell. `CVS.SCM.220.201` and `CVS.SCM.220.202` stay the template editor and apply action.
 
 ### Suggested sprint 15 — Object chrome
 
 - [ ] `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
-- [x] `SHL.CRL.340.001.DSK` Properties widget in the editing type sidebar <!-- #206; tests: shl_crl_340_* in apps/central-shell/tests/suite/shl_crl_340.rs -->
-- [x] `SHL.CRL.340.101.DSK` Header section in the Properties widget
-- [x] `SHL.CRL.340.102.DSK` Properties panel section
-- [x] `SHL.CRL.340.103.DSK` Hidden section
-- [x] `SHL.CRL.340.104.DSK` Found in objects section
-- [x] `SHL.CRL.340.201.DSK` Add or remove a property on the type
-- [x] `SHL.CRL.340.301.DSK` Drag a property between sections
+- [x] `SHL.RAL.340.001.DSK` Properties widget in the editing type sidebar <!-- #206; tests: shl_crl_340_* in apps/central-shell/tests/suite/shl_crl_340.rs -->
+- [x] `SHL.RAL.340.101.DSK` Header section in the Properties widget
+- [x] `SHL.RAL.340.102.DSK` Properties panel section
+- [x] `SHL.RAL.340.103.DSK` Hidden section
+- [x] `SHL.RAL.340.104.DSK` Found in objects section
+- [x] `SHL.RAL.340.201.DSK` Add or remove a property on the type
+- [x] `SHL.RAL.340.301.DSK` Drag a property between sections
 - [ ] `CVS.BLK.410.001.DSK` Top-right object menu; omit an action the object is not allowed to perform
 - [ ] `CVS.BLK.410.202.DSK` Menu: open this object with a different layout
 - [ ] `CVS.BLK.410.203.DSK` Menu: duplicate the object, copying property values and the body; file bytes and saved views remain on the source
@@ -669,10 +669,10 @@ The object menu calls existing rows where the behavior is already listed: change
 
 ### Suggested sprint 19 — Sidebar, favorites, conversation, and trees
 
-- [ ] `SHL.SPC.250.101.DSK` Space sidebar switches between a widget board and a compact link list
-- [ ] `SHL.SPC.250.201.DSK` Sidebar widgets open a single link, a tree, a short list, a compact list, or a type’s default view
+- [ ] `SHL.RAL.350.101.DSK` Space sidebar switches between a widget board and a compact link list
+- [ ] `SHL.RAL.350.201.DSK` Sidebar widgets open a single link, a tree, a short list, a compact list, or a type’s default view
 - [ ] `SHL.CHN.230.201.DSK` Account-wide favorites tree with folders, synced across the owner’s devices, separate from a Space pin list
-- [ ] `SHL.SPC.320.201.DSK` Space conversation entry on the Space sidebar
+- [ ] `SHL.RAL.210.209.DSK` Space conversation entry on the Space sidebar
 - [ ] `CVS.BLK.260.201.DSK` Conversation layout with messages, authors, and mark-as-read
 - [ ] `ENG.VLT.250.201.COR` Journal collection: one page per calendar day; when two devices create the same day, the lowest id is the page shown
 - [ ] `ENG.VLT.250.202.COR` Wiki tree on ordinary pages: parent, order, and a folder flag 🗄 (retired in #196; hierarchy is Up #198)
@@ -755,16 +755,16 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `SHL.TOP.140.202.DSK` Sync the open Space now
 - [ ] `SHL.TOP.160.101.DSK` Long-running work, including import and export, shows progress and can be cancelled
 - [ ] `SHL.TOP.170.101.DSK` While the app is open, a new mention or reaction raises a notice, and the notice clears when any of the owner’s devices reads it
-- [ ] `SHL.SPC.010.201.DSK` Edit the Space name, icon, and description
-- [ ] `SHL.SPC.110.202.DSK` Choose the Space home: a widget board, the link graph, or one object
-- [ ] `SHL.SPC.250.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
-- [ ] `SHL.SPC.250.203.DSK` Drag sidebar entries to reorder them
-- [ ] `SHL.SPC.280.101.DSK` Manage widgets-rail sections: reorder, hide, and restore <!-- tests: shl_spc_280_101_* in apps/central-shell -->
-- [ ] `SHL.SPC.280.201.DSK` Edit widgets control on the widgets sidebar <!-- tests: shl_spc_280_201_* in apps/central-shell -->
-- [ ] `SHL.SPC.260.201.DSK` Create a folder in the wiki tree 🗄 (retired in #196; hierarchy is Up #198)
+- [ ] `SHL.RAL.020.201.DSK` Edit the Space name, icon, and description
+- [ ] `SHL.RAL.210.210.DSK` Choose the Space home: a widget board, the link graph, or one object
+- [ ] `SHL.RAL.350.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
+- [ ] `SHL.RAL.350.203.DSK` Drag sidebar entries to reorder them
+- [ ] `SHL.RAL.350.102.DSK` Manage widgets-rail sections: reorder, hide, and restore <!-- tests: shl_ral_350_102_* in apps/central-shell -->
+- [ ] `SHL.RAL.350.207.DSK` Edit widgets control on the widgets sidebar <!-- tests: shl_ral_350_207_* in apps/central-shell -->
+- [ ] `SHL.RAL.020.001.DSK` Create a folder in the wiki tree 🗄 (retired in #196; hierarchy is Up #198)
 - [ ] `SHL.SPC.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings 🗄 (retired in #196; hierarchy is Up #198)
-- [ ] `SHL.SPC.270.201.DSK` Open today’s journal page, creating that day’s page when it is missing
-- [ ] `SHL.SPC.240.204.DSK` Restore or purge several bin items in one action
+- [ ] `SHL.RAL.210.208.DSK` Open today’s journal page, creating that day’s page when it is missing
+- [ ] `SHL.RAL.240.204.DSK` Restore or purge several bin items in one action
 - [ ] `SHL.CHN.410.202.DSK` Delete a Space after the user types its name
 - [ ] `ENG.VLT.250.204.COR` Each Space has one conversation, created with the Space, and that conversation stays for the life of the Space
 - [ ] `CVS.SCM.410.203.DSK` A type can add a second document or a record list, and the editor shows each as its own surface
@@ -892,7 +892,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [x] `CVS.SCM.230.110.DSK` Space settings > Types & Properties > Properties lists User properties first, then System properties with a lock (epic #122)
 - [x] `CVS.SCM.210.204.DSK` Edit-type sidebar saves layout (Basic, Profile, Action), header position (left, center, right), properties view (line, list) and width; System types refuse changes (epic #122)
 - [x] `CVS.SCM.210.120.DSK` Layout preview canvas beside the edit-type sidebar follows layout, header position and properties view (epic #122)
-- [x] `SHL.SET.080.001.DSK` Space settings window opened from the button beside the space name (`SHL.SPC.120.201.DSK`), with nav rows `SHL.SET.080.101.DSK` (epic #122)
+- [x] `SHL.SET.080.001.DSK` Space settings window opened from the button beside the space name (`SHL.RAL.120.201.DSK`), with nav rows `SHL.SET.080.101.DSK` (epic #122)
 - [ ] `CVS.BLK.150.201.DSK` Link two objects from the menu or the graph without inserting a block
 - [ ] `SHL.TOP.120.201.DSK` Save the current search as a new or existing collection
 
@@ -907,15 +907,15 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `SHL.CHN.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
 - [ ] `SHL.CHN.250.101.DSK` Vault contact book of profiles reachable across spaces
 - [ ] `SHL.CHN.410.203.DSK` First launch opens a sandbox space that stays separate from spaces the user creates
-- [ ] `SHL.SPC.220.203.DSK` The user can show empty sections, including the bin and types that have no objects yet
-- [ ] `SHL.SPC.230.104.DSK` Per-member favorites that other members do not see, kept apart from shared pins
-- [ ] `SHL.SPC.240.205.DSK` A cleanup list beside the bin suggests objects to review; dismissing a suggestion leaves the object in place
-- [ ] `SHL.SPC.250.204.DSK` Turn the open object, or a drop onto the sidebar, into a widget
-- [ ] `SHL.SPC.250.205.DSK` A widget can use a calendar, board, or gallery layout
-- [ ] `SHL.SPC.250.206.DSK` A tree widget can hide icons
+- [ ] `SHL.RAL.210.102.DSK` The user can show empty sections, including the bin and types that have no objects yet
+- [ ] `SHL.RAL.210.008.DSK` Per-member favorites that other members do not see, kept apart from shared pins
+- [ ] `SHL.RAL.240.101.DSK` A cleanup list beside the bin suggests objects to review; dismissing a suggestion leaves the object in place
+- [ ] `SHL.RAL.350.204.DSK` Turn the open object, or a drop onto the sidebar, into a widget
+- [ ] `SHL.RAL.350.205.DSK` A widget can use a calendar, board, or gallery layout
+- [ ] `SHL.RAL.350.206.DSK` A tree widget can hide icons
 - [ ] `CVS.QRY.210.101.DSK` All-objects browser in the main canvas, with unlinked objects called out <!-- was SHL.SPC.260.101.DSK; #449, CNTRL-F-138 -->
-- [ ] `SHL.SPC.260.202.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member
-- [ ] `SHL.SPC.270.101.DSK` Optional three-pane layout that keeps a tree visible while editing
+- [ ] `SHL.RAL.210.006.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member
+- [ ] `SHL.RAL.020.101.DSK` Optional three-pane layout that keeps a tree visible while editing
 - [ ] `CVS.BLK.260.207.DSK` Pin a chat message, forward it, write a code block in the composer, and download one attachment or all of them
 - [ ] `CVS.BLK.290.201.DSK` Discussion on an object, with replies, reactions, and attachments, kept apart from the space conversation
 
