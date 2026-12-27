@@ -4,8 +4,7 @@
 mod support;
 
 use support::{
-    accessible_value, boot_views, click_value, drive_views, seed_tasks_47, settle, views_bridge,
-    views_of,
+    accessible_value, boot_views, drive_views, seed_tasks_47, settle, views_bridge, views_of,
 };
 use ui_bridge::views::{apply_views_intent, CardSize, CoverFit, ViewsIntent};
 
@@ -37,7 +36,8 @@ pub fn cvs_qry_240_103_gallery_card_options() {
             views_bridge(&window).set_draft_gallery_size("L".into());
             views_bridge(&window).set_draft_gallery_fit("fill".into());
             views_bridge(&window).set_draft_gallery_show_icon(true);
-            click_value(&window, "CVS.QRY.240.301.DSK", "apply|L|cover|fill|icon").await?;
+            // The drawing (#457) has no apply button; call what it called.
+            views_bridge(&window).invoke_set_gallery_opts();
             settle(&window, &vault, &session, &intent_rx).await;
             let view = views_of(&vault.borrow(), &owner_id)
                 .into_iter()

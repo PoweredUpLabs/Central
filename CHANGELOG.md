@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-437 (#882): the gallery view follows the approved drawing: wrapping
+  cards with cover, description, status and date; the development options bar
+  is gone (branch `claude/cntrl-f-437-gallery-view`).
 - CNTRL-F-085 (branch `cursor/material-symbols-icons-b947`, PR #374): Shell UI icons are Material Symbols Outlined (weight 400, 24 px), not Material 3 / Material You; Lucide archived under `apps/central-shell/ui/icons/archived-lucide/`; policy updated in `AGENTS.md`, `agent-guide.md`, and `docs/rules/design-system.md` (2026-12-12, Joshua Paroline); voice-tray icons in shell and `plugins/ai/ui/icons` (`SHL.ENT.010.003.DSK`).
 
 - CNTRL-T-076 (#881): rustc/clippy hygiene — shell test `label_count` uses `.len()`,

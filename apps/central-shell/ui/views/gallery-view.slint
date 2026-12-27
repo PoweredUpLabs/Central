@@ -2,144 +2,129 @@
 import { CentralTokens } from "../design-tokens.slint";
 import { ViewsUiBridge } from "views-bridge.slint";
 import { StrikeTitle } from "../strike-title.slint";
+import { TagPill } from "../primitives.slint";
 
 export component GalleryView inherits VerticalLayout {
     spacing: CentralTokens.spacing-xs;
     vertical-stretch: 1;
 
+    // The drawing (#457) has no options bar; size, cover and fit belong to
+    // View settings. These stay without a height until that menu takes them.
     Rectangle {
-        height: 28px;
-        background: CentralTokens.color-bg-rail-outer;
-        border-radius: CentralTokens.radius-sm;
+        height: 0px;
         accessible-role: list;
         accessible-label: "CVS.QRY.240.103.DSK";
         accessible-value: ViewsUiBridge.gallery_size + "|" + ViewsUiBridge.gallery_cover + "|" + ViewsUiBridge.gallery_fit + "|" + (ViewsUiBridge.gallery_show_icon ? "icon" : "no-icon");
-
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-xs;
-            padding-right: CentralTokens.spacing-xs;
-            spacing: CentralTokens.spacing-xs;
-            Text {
-                text: "Gallery";
-                color: CentralTokens.color-text-muted;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            Rectangle {
-                width: 96px;
-                height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-accent-primary;
-                Text {
-                    text: "Apply opts";
-                    color: CentralTokens.color-on-accent;
-                    font-size: 10px;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.240.301.DSK";
-                    accessible-value: "apply|" + ViewsUiBridge.draft_gallery_size + "|" + ViewsUiBridge.draft_gallery_cover + "|" + ViewsUiBridge.draft_gallery_fit + "|" + (ViewsUiBridge.draft_gallery_show_icon ? "icon" : "no-icon");
-                    clicked => { ViewsUiBridge.set_gallery_opts(); }
-                }
-            }
-        }
     }
 
     Rectangle {
+        height: 0px;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.240.102.DSK";
+        accessible-value: ViewsUiBridge.gallery_has_any_cover ? "cover|present" : "placeholder";
+    }
+
+    grid := Flickable {
         vertical-stretch: 1;
-        background: CentralTokens.color-bg-surface-card;
-        border-radius: CentralTokens.radius-sm;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
+        property <length> card-width: ViewsUiBridge.gallery_size == "S" ? 220px : (ViewsUiBridge.gallery_size == "L" ? 360px : 284px);
+        property <length> card-height: ViewsUiBridge.gallery_size == "S" ? 220px : (ViewsUiBridge.gallery_size == "L" ? 340px : 280px);
+        property <int> columns: max(1, floor((self.width + CentralTokens.spacing-md) / (self.card-width + CentralTokens.spacing-md)));
+        viewport-height: max(self.height, ceil(ViewsUiBridge.cards.length / self.columns) * (self.card-height + CentralTokens.spacing-md));
         accessible-role: list;
         accessible-label: "CVS.QRY.240.101.DSK";
         accessible-value: ViewsUiBridge.gallery_size + "|" + ViewsUiBridge.total;
 
-        VerticalLayout {
-            padding: CentralTokens.spacing-sm;
-            spacing: CentralTokens.spacing-sm;
-
-            Rectangle {
-                height: 20px;
-                accessible-role: list;
-                accessible-label: "CVS.QRY.240.102.DSK";
-                accessible-value: ViewsUiBridge.gallery_has_any_cover ? "cover|present" : "placeholder";
-                Text {
-                    text: ViewsUiBridge.gallery_has_any_cover ? "cover slot" : "placeholder slot";
-                    color: CentralTokens.color-text-muted;
-                    font-size: 9px;
-                    vertical-alignment: center;
-                }
+        if ViewsUiBridge.empty : Rectangle {
+            height: 80px;
+            Text {
+                text: "Empty gallery — create";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-sm;
+                horizontal-alignment: center;
+                vertical-alignment: center;
             }
-
-            if ViewsUiBridge.empty : Rectangle {
-                height: 80px;
-                Text {
-                    text: "Empty gallery — create";
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-body-sm;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.010.202.DSK";
-                    accessible-value: "new-row";
-                    clicked => { ViewsUiBridge.create_row(); }
-                }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.QRY.010.202.DSK";
+                accessible-value: "new-row";
+                clicked => { ViewsUiBridge.create_row(); }
             }
+        }
 
-            HorizontalLayout {
-                spacing: CentralTokens.spacing-sm;
-                alignment: start;
-                for card in ViewsUiBridge.cards : Rectangle {
-                    width: ViewsUiBridge.gallery_size == "S" ? 96px : (ViewsUiBridge.gallery_size == "L" ? 180px : 132px);
-                    height: ViewsUiBridge.gallery_size == "S" ? 110px : (ViewsUiBridge.gallery_size == "L" ? 200px : 150px);
-                    background: CentralTokens.color-bg-surface-elevated;
-                    border-radius: CentralTokens.radius-sm;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.240.102.DSK";
-                    accessible-value: card.has_cover ? ("cover|" + card.cover) : "placeholder";
+        for card[index] in ViewsUiBridge.cards : Rectangle {
+            x: mod(index, grid.columns) * (grid.card-width + CentralTokens.spacing-md);
+            y: floor(index / grid.columns) * (grid.card-height + CentralTokens.spacing-md);
+            width: grid.card-width;
+            height: grid.card-height;
+            clip: true;
+            background: CentralTokens.color-bg-surface-elevated;
+            border-radius: CentralTokens.radius-lg;
+            border-width: key.has-focus ? 2px : 0px;
+            border-color: CentralTokens.color-accent-primary;
+            accessible-role: button;
+            accessible-label: "CVS.QRY.240.102.DSK";
+            accessible-value: card.has_cover ? ("cover|" + card.cover) : "placeholder";
+            accessible-action-default => { ViewsUiBridge.open_beside(card.id); }
 
-                    VerticalLayout {
-                        spacing: 0px;
-                        Rectangle {
-                            vertical-stretch: 1;
-                            background: card.has_cover ? CentralTokens.color-label-teal : CentralTokens.color-bg-rail-outer;
-                            Text {
-                                text: card.has_cover ? (ViewsUiBridge.gallery_fit == "fill" ? "fill" : "fit") : "No cover";
-                                color: CentralTokens.color-text-primary;
-                                font-size: 10px;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
+            VerticalLayout {
+                Rectangle {
+                    height: grid.card-height * 3 / 7;
+                    background: card.has_cover ? CentralTokens.color-label-teal.with-alpha(0.4) : CentralTokens.color-bg-surface-active;
+                }
+                VerticalLayout {
+                    padding: CentralTokens.spacing-md;
+                    spacing: CentralTokens.spacing-sm;
+                    alignment: start;
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-xs;
+                        if card.show_icon : Text {
+                            text: "◇";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-body-md;
+                            vertical-alignment: center;
                         }
-                        HorizontalLayout {
-                            padding: CentralTokens.spacing-xs;
-                            spacing: 4px;
-                            if card.show_icon : Text {
-                                text: "◇";
-                                color: CentralTokens.color-label-violet;
-                                font-size: 10px;
-                                vertical-alignment: center;
-                            }
-                            StrikeTitle {
-                                text: card.title;
-                                done: card.done;
-                                font-size: CentralTokens.font-caption;
-                                font-weight: 600;
-                            }
+                        StrikeTitle {
+                            text: card.title;
+                            done: card.done;
+                            font-size: CentralTokens.font-body-md;
+                            font-weight: 600;
                         }
                     }
-                    TouchArea {
-                        clicked => { ViewsUiBridge.open_beside(card.id); }
+                    if card.description != "" : Text {
+                        text: card.description;
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                        wrap: word-wrap;
+                        overflow: elide;
+                        max-height: 36px;
                     }
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        alignment: start;
+                        if card.status != "" : TagPill { text: card.status; }
+                        if card.due != "" : Text {
+                            text: card.due;
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+            TouchArea {
+                clicked => {
+                    key.focus();
+                    ViewsUiBridge.open_beside(card.id);
+                }
+            }
+            key := FocusScope {
+                width: 0px;
+                key-pressed(event) => {
+                    if (event.text == Key.Return || event.text == " ") {
+                        ViewsUiBridge.open_beside(card.id);
+                        return accept;
+                    }
+                    reject
                 }
             }
         }
