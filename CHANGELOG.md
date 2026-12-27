@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-443 (#888): the search window has type tabs, date headers on recent
+  objects, the type under each title and key hints (branch
+  `claude/cntrl-f-443-search-palette`).
 - CNTRL-F-438 (#883): the calendar view is a month grid with titles, previous,
   Today and next, hover "+", and drag to another day (branch
   `claude/cntrl-f-438-calendar-view`).
