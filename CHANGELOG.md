@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-076 (#881): rustc/clippy hygiene — shell test `label_count` uses `.len()`,
+  drop duplicate `#[allow(dead_code)]` in `plugins/ai` harness, remove unused
+  `ext-runtime` crate deps, inherit workspace lints on `vault-keys` and
+  `conn-github-projects`, trim unused workspace dependency entries.
 - CNTRL-T-072 (#780): `dewey.md` 3.7.0 adds five codes, renames three
   `SHL.SPC.420` codes to `SHL.ARL.420` and updates two entries (branch
   `claude/dewey-370`).
