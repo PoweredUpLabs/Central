@@ -255,6 +255,7 @@ async fn sidebar_dashboard_and_search() -> Result<(), String> {
         bridge.set_recent_objects(ModelRc::default());
 
         let hit = |id: &str, title: &str, done: bool| central_shell::UiSearchHit {
+            group: Default::default(),
             object_id: id.into(),
             title: title.into(),
             snippet: "".into(),
