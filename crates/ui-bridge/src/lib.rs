@@ -2365,6 +2365,7 @@ impl UiViewportSnapshot {
                         | SidebarIntent::WidgetFromOpenObject
                         | SidebarIntent::WidgetFromDrop { .. }
                         | SidebarIntent::CycleWidgetLayout { .. }
+                        | SidebarIntent::SetWidgetLayout { .. }
                 ) {
                     self.sprint19_opened = self.sidebar_session.opened_widget.clone();
                 }

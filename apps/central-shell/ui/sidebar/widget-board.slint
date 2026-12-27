@@ -6,7 +6,67 @@ import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { SidebarUiBridge } from "sidebar-bridge.slint";
 import { IconButton, NavRow, WidgetSection, EmptyNote } from "rows.slint";
 
+// One line of the appearance menu: a layout choice, or Remove.
+component AppearanceRow inherits Rectangle {
+    in property <string> text;
+    in property <string> value;
+    in property <bool> radio: true;
+    in property <bool> chosen;
+    callback activated();
+
+    height: 32px;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.has-hover || focus.has-focus ? CentralTokens.color-bg-surface-active : transparent;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        if root.radio : Rectangle {
+            width: 14px;
+            height: 14px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-full;
+            border-width: root.chosen ? 4px : 1px;
+            border-color: root.chosen ? CentralTokens.color-accent-primary : CentralTokens.color-text-secondary;
+        }
+        if !root.radio : Image {
+            source: CentralIcons.delete;
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+            colorize: CentralTokens.color-text-secondary;
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: root.text;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+        }
+    }
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: "SHL.WGT.410.101.DSK";
+        accessible-value: root.value;
+        accessible-checked: root.chosen;
+        accessible-action-default => { root.activated(); }
+        clicked => { root.activated(); }
+    }
+    focus := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == " " {
+                root.activated();
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
 export component WidgetBoard inherits WidgetSection {
+    // SHL.WGT.410.101 — the widget whose appearance menu is open.
+    property <string> menu-for: "";
     title: "Widgets";
     dewey: "SHL.ARL.250.302.DSK";
     value: SidebarUiBridge.widget_kinds_digest;
@@ -31,7 +91,8 @@ export component WidgetBoard inherits WidgetSection {
         text: "Add the open object with +";
     }
 
-    for widget[index] in SidebarUiBridge.widgets : Rectangle {
+    for widget[index] in SidebarUiBridge.widgets : VerticalLayout {
+      Rectangle {
         height: 28px;
         border-radius: CentralTokens.radius-sm;
         background: SidebarUiBridge.opened_widget == widget.id
@@ -66,6 +127,9 @@ export component WidgetBoard inherits WidgetSection {
                 vertical-alignment: center;
             }
 
+            // Room for the "…" button laid over the row's right end.
+            Rectangle { width: 24px; }
+
             if SidebarUiBridge.widgets_edit_open : IconButton {
                 icon: CentralIcons.delete;
                 dewey: "SHL.ARL.250.201.DSK";
@@ -82,6 +146,11 @@ export component WidgetBoard inherits WidgetSection {
             accessible-value: SidebarUiBridge.widgets_edit_open
                 ? "row:" + widget.title
                 : (SidebarUiBridge.opened_widget == widget.id ? "open:" + widget.id : widget.id);
+            pointer-event(event) => {
+                if event.button == PointerEventButton.right && event.kind == PointerEventKind.down {
+                    root.menu-for = widget.id;
+                }
+            }
             clicked => {
                 if SidebarUiBridge.widgets_edit_open {
                     if SidebarUiBridge.widget_drag_armed >= 0
@@ -99,6 +168,100 @@ export component WidgetBoard inherits WidgetSection {
                 }
             }
         }
+
+        // "…" (or right-click on the row) opens the appearance menu.
+        Rectangle {
+            x: parent.width - self.width - (SidebarUiBridge.widgets_edit_open ? 32px : 0px);
+            width: 24px;
+            border-radius: CentralTokens.radius-xs;
+            Text {
+                text: "…";
+                color: more.has-hover || more-focus.has-focus ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            more := TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.WGT.410.101.DSK";
+                accessible-value: "more:" + widget.id;
+                accessible-action-default => { root.menu-for = root.menu-for == widget.id ? "" : widget.id; }
+                clicked => { root.menu-for = root.menu-for == widget.id ? "" : widget.id; }
+            }
+            more-focus := FocusScope {
+                width: 0px;
+                key-pressed(event) => {
+                    if event.text == Key.Return || event.text == " " {
+                        root.menu-for = root.menu-for == widget.id ? "" : widget.id;
+                        return accept;
+                    }
+                    reject
+                }
+            }
+        }
+      }
+      if root.menu-for == widget.id : Rectangle {
+        height: options.preferred-height;
+        background: CentralTokens.color-bg-surface-card;
+        border-radius: CentralTokens.radius-md;
+        options := VerticalLayout {
+            padding: CentralTokens.spacing-xs;
+            AppearanceRow {
+                text: "Link";
+                value: "layout:link";
+                chosen: widget.kind == "single_link";
+                activated => {
+                    SidebarUiBridge.set-widget-layout(widget.id, "link");
+                    root.menu-for = "";
+                }
+            }
+            AppearanceRow {
+                text: "Tree";
+                value: "layout:tree";
+                chosen: widget.kind == "tree";
+                activated => {
+                    SidebarUiBridge.set-widget-layout(widget.id, "tree");
+                    root.menu-for = "";
+                }
+            }
+            AppearanceRow {
+                text: "List";
+                value: "layout:list";
+                chosen: widget.kind == "short_list";
+                activated => {
+                    SidebarUiBridge.set-widget-layout(widget.id, "list");
+                    root.menu-for = "";
+                }
+            }
+            AppearanceRow {
+                text: "Compact list";
+                value: "layout:compact_list";
+                chosen: widget.kind == "compact_list";
+                activated => {
+                    SidebarUiBridge.set-widget-layout(widget.id, "compact_list");
+                    root.menu-for = "";
+                }
+            }
+            AppearanceRow {
+                text: "Type view";
+                value: "layout:type_default";
+                chosen: widget.kind == "type_default";
+                activated => {
+                    SidebarUiBridge.set-widget-layout(widget.id, "type_default");
+                    root.menu-for = "";
+                }
+            }
+            Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
+            AppearanceRow {
+                radio: false;
+                text: "Remove widget";
+                value: "remove:" + widget.id;
+                activated => {
+                    SidebarUiBridge.remove-widget(widget.id);
+                    root.menu-for = "";
+                }
+            }
+        }
+      }
     }
 
     if SidebarUiBridge.widgets.length > 0 : NavRow {

@@ -500,6 +500,18 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
     }
     {
         let tx = intent_tx.clone();
+        bridge.on_set_widget_layout(move |widget_id, kind| {
+            let Some(kind) = ui_bridge::sidebar::WidgetKind::parse(&kind) else {
+                return;
+            };
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetWidgetLayout {
+                widget_id: widget_id.to_string(),
+                kind,
+            }));
+        });
+    }
+    {
+        let tx = intent_tx.clone();
         bridge.on_remove_widget(move |widget_id| {
             let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::RemoveWidget {
                 id: widget_id.to_string(),

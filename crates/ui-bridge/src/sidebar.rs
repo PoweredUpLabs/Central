@@ -218,6 +218,11 @@ pub enum SidebarIntent {
     CycleWidgetLayout {
         widget_id: String,
     },
+    /// Pick a widget's layout from its appearance menu (SHL.WGT.410.101).
+    SetWidgetLayout {
+        widget_id: String,
+        kind: WidgetKind,
+    },
     SetWidgetsEditOpen {
         open: bool,
     },
@@ -869,6 +874,20 @@ pub fn apply_sidebar_intent(
                 true,
             );
             session.opened_widget = format!("layout:{next}|stored:{current}");
+        }
+        SidebarIntent::SetWidgetLayout { widget_id, kind } => {
+            // Keep the widget's place and target; only its layout changes.
+            let widgets = vault.list_sidebar_widgets(&space_id)?;
+            if let Some(w) = widgets.iter().find(|w| &w.id == widget_id) {
+                vault.upsert_sidebar_widget(
+                    &space_id,
+                    &w.id,
+                    &w.title,
+                    kind.storage_kind(),
+                    &w.target,
+                    w.order,
+                )?;
+            }
         }
         SidebarIntent::SetWidgetsEditOpen { open } => {
             session.widgets_edit_open = *open;

@@ -99,6 +99,7 @@ export global SidebarUiBridge {
     callback widget-from-open();
     callback widget-from-drop(/* object_id */ string);
     callback cycle-widget-layout(/* widget_id */ string);
+    callback set-widget-layout(/* widget_id */ string, /* kind */ string);
     callback remove-widget(/* widget_id */ string);
     callback toggle-widgets-edit();
     callback close-widgets-edit();
