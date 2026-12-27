@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.220.203.DSK` — show empty types (sprint 51 rebind).
+//! Dewey: `SHL.ARL.220.203.DSK` — show empty types (sprint 51 rebind).
 
 use db_core::{ObjectType, VaultManager};
 use ui_bridge::{SidebarIntent, UiIntent, UiViewportSnapshot};

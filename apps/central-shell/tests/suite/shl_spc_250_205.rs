@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.250.205.DSK` — calendar / board / gallery widget layouts (sprint 51 rebind).
+//! Dewey: `SHL.ARL.250.205.DSK` — calendar / board / gallery widget layouts (sprint 51 rebind).
 
 use db_core::{ObjectType, VaultManager};
 use ui_bridge::{sidebar::WidgetKind, SidebarIntent, UiIntent, UiViewportSnapshot};

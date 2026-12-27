@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.250.101.DSK` — widget board vs compact links (sprint 51 rebind).
+//! Dewey: `SHL.ARL.250.101.DSK` — widget board vs compact links (sprint 51 rebind).
 
 use db_core::VaultManager;
 use ui_bridge::{SidebarIntent, UiIntent, UiViewportSnapshot};

@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.280.101.DSK` — manage widgets-rail sections (reorder, hide, restore).
+//! Dewey: `SHL.ARL.280.101.DSK` — manage widgets-rail sections (reorder, hide, restore).
 
 mod common;
 
@@ -15,7 +15,7 @@ pub fn shl_spc_280_101_manage_widgets_rail_sections() {
         );
         bind(&window, &snapshot);
 
-        let digest = label_value(&window, "SHL.SPC.280.101.DSK#list");
+        let digest = label_value(&window, "SHL.ARL.280.101.DSK#list");
         assert!(digest.contains("order:"), "digest {digest}");
 
         snapshot.apply_intent_with_vault(
@@ -26,7 +26,7 @@ pub fn shl_spc_280_101_manage_widgets_rail_sections() {
             }),
         );
         bind(&window, &snapshot);
-        let reordered = label_value(&window, "SHL.SPC.280.101.DSK#list");
+        let reordered = label_value(&window, "SHL.ARL.280.101.DSK#list");
         assert!(
             reordered.contains("Tools")
                 && reordered
@@ -44,7 +44,7 @@ pub fn shl_spc_280_101_manage_widgets_rail_sections() {
             }),
         );
         bind(&window, &snapshot);
-        let hidden = label_value(&window, "SHL.SPC.280.101.DSK#list");
+        let hidden = label_value(&window, "SHL.ARL.280.101.DSK#list");
         assert!(hidden.contains("Agents"), "{hidden}");
 
         snapshot.apply_intent_with_vault(
