@@ -4,9 +4,9 @@
 //! (`query_view` with page size 100).
 
 use db_core::{
-    CalendarDay, Condition, FilterTree, FilterValue, ObjectDoc, ObjectType, PropertyValue,
-    QueryCapability, RelativeDate, Summary, VaultError, VaultManager, ViewColumn, ViewContext,
-    ViewDef, ViewLayout, ViewResult, ViewSortRule, DUE_DATE_KEY, TASK_STATUS_BACKLOG,
+    CalendarDay, CalendarSpan, Condition, FilterTree, FilterValue, ObjectDoc, ObjectType,
+    PropertyValue, QueryCapability, RelativeDate, Summary, VaultError, VaultManager, ViewColumn,
+    ViewContext, ViewDef, ViewLayout, ViewResult, ViewSortRule, DUE_DATE_KEY, TASK_STATUS_BACKLOG,
     TASK_STATUS_DESIGN, TASK_STATUS_DONE, TASK_STATUS_IN_PROGRESS, TASK_STATUS_TODO,
 };
 use serde::{Deserialize, Serialize};
@@ -285,7 +285,16 @@ pub enum ViewsIntent {
         view_id: String,
         day: CalendarDay,
     },
-    /// Move the calendar by whole months; 0 returns to this month.
+    /// Show a month or a week, saved on the view.
+    SetCalendarSpan {
+        /// Owner object id.
+        owner_id: String,
+        /// View id.
+        view_id: String,
+        /// Month or week.
+        span: CalendarSpan,
+    },
+    /// Move the calendar by whole months or weeks; 0 returns to today.
     ShowCalendarMonth {
         delta: i32,
     },
@@ -359,6 +368,15 @@ pub struct ViewsSession {
     pub kanban_cover: String,
     pub calendar_date_property: String,
     pub calendar_month: String,
+    /// `month` or `week`, from the active view.
+    #[serde(default)]
+    pub calendar_span: String,
+    /// The day whose week is on screen, `YYYY-MM-DD`; empty is today.
+    #[serde(default)]
+    pub calendar_anchor: String,
+    /// `HH:MM` local by object id, for rows whose date carries a time.
+    #[serde(default)]
+    pub calendar_times: BTreeMap<String, String>,
     pub calendar_open_day: String,
     pub calendar_day_ids_csv: String,
     pub calendar_day_titles_csv: String,
@@ -834,7 +852,13 @@ pub fn apply_views_intent(
                 .cloned()
                 .ok_or_else(|| VaultError::ObjectNotFound(view_id.clone()))?;
             let prop_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
-            let ms = day_to_millis(new_day.as_str()).unwrap_or(0);
+            let mut ms = day_to_millis(new_day.as_str()).unwrap_or(0);
+            // A value with a time keeps its local time of day on the new day.
+            if let Some(doc) = vault.get_object(object_id)? {
+                if let Some(timed) = moved_time(&doc, prop_key, new_day.as_str()) {
+                    ms = timed;
+                }
+            }
             vault.set_typed_property(object_id, prop_key, PropertyValue::DateTime(ms), true)?;
             refresh_session(vault, session)?;
         }
@@ -878,8 +902,35 @@ pub fn apply_views_intent(
             refresh_session(vault, session)?;
             publish_day_list(vault, session, day)?;
         }
+        ViewsIntent::SetCalendarSpan {
+            owner_id,
+            view_id,
+            span,
+        } => {
+            mutate_view(vault, owner_id, view_id, |view| view.calendar_span = *span)?;
+            session.owner_id = owner_id.clone();
+            session.active_view_id = view_id.clone();
+            if *span == CalendarSpan::Week {
+                // Keep the month on screen: today's week when that is it, else its first week.
+                let today = today_local().format("%Y-%m-%d").to_string();
+                session.calendar_anchor = if session.calendar_month.is_empty()
+                    || today.starts_with(&session.calendar_month)
+                {
+                    today
+                } else {
+                    format!("{}-01", session.calendar_month)
+                };
+            }
+            session.calendar_open_day.clear();
+            refresh_session(vault, session)?;
+        }
         ViewsIntent::ShowCalendarMonth { delta } => {
-            session.calendar_month = shift_month(&session.calendar_month, *delta);
+            if session.calendar_span == "week" {
+                session.calendar_anchor = shift_week(&session.calendar_anchor, *delta);
+                session.calendar_month = session.calendar_anchor[..7].to_string();
+            } else {
+                session.calendar_month = shift_month(&session.calendar_month, *delta);
+            }
             session.calendar_open_day.clear();
             refresh_session(vault, session)?;
         }
@@ -1067,6 +1118,14 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
     if session.calendar_month.is_empty() {
         session.calendar_month = chrono::Utc::now().format("%Y-%m").to_string();
     }
+    session.calendar_span = match active.calendar_span {
+        CalendarSpan::Month => "month",
+        CalendarSpan::Week => "week",
+    }
+    .into();
+    if session.calendar_anchor.is_empty() {
+        session.calendar_anchor = today_local().format("%Y-%m-%d").to_string();
+    }
     session.graph_show_labels = opts.graph_show_labels;
     session.graph_type_filter_csv = opts.graph_type_filter.join(",");
 
@@ -1102,6 +1161,14 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
         .collect::<Vec<_>>()
         .join(",");
     session.empty = filtered.total == 0;
+    session.calendar_times = filtered
+        .rows
+        .iter()
+        .filter_map(|r| {
+            let local = local_time(r, &session.calendar_date_property)?;
+            Some((r.id.clone(), local.format("%H:%M").to_string()))
+        })
+        .collect();
     session.groups_json = publish_groups(&filtered, active, &opts);
     session.cards_json = publish_cards(&filtered.rows, active, &opts);
     let (nodes, edges, types) = publish_graph(vault, &filtered.rows, session, &opts);
@@ -1115,6 +1182,50 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
     }
     session.last_error.clear();
     Ok(())
+}
+
+fn today_local() -> chrono::NaiveDate {
+    chrono::Local::now().date_naive()
+}
+
+/// A date value that carries a time, as milliseconds and local time. Days at UTC midnight have none.
+fn local_time(doc: &ObjectDoc, key: &str) -> Option<chrono::DateTime<chrono::Local>> {
+    let key = match key {
+        "due" | "due_at" => DUE_DATE_KEY,
+        other => other,
+    };
+    let PropertyValue::DateTime(ms) = db_core::doc_property(doc, key)? else {
+        return None;
+    };
+    let ms = *ms;
+    if ms.rem_euclid(86_400_000) == 0 {
+        return None;
+    }
+    let at = chrono::DateTime::from_timestamp_millis(ms)?;
+    Some(at.with_timezone(&chrono::Local))
+}
+
+/// The same local time of day on `day`, for a value that has one.
+fn moved_time(doc: &ObjectDoc, key: &str, day: &str) -> Option<i64> {
+    let at = local_time(doc, key)?;
+    let day = chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d").ok()?;
+    let moved = day.and_time(at.time()).and_local_timezone(chrono::Local);
+    Some(moved.earliest()?.timestamp_millis())
+}
+
+/// A day moved by `delta` weeks; 0 (or an unreadable day) is today.
+fn shift_week(day: &str, delta: i32) -> String {
+    let today = || today_local().format("%Y-%m-%d").to_string();
+    let Ok(day) = chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d") else {
+        return today();
+    };
+    if delta == 0 {
+        return today();
+    }
+    day.checked_add_signed(chrono::TimeDelta::weeks(i64::from(delta)))
+        .unwrap_or(day)
+        .format("%Y-%m-%d")
+        .to_string()
 }
 
 /// `YYYY-MM` moved by `delta` months; 0 (or an unreadable month) is this month.

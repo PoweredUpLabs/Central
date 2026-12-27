@@ -158,6 +158,8 @@ export global ViewsUiBridge {
     in-out property <string> calendar_date_property: "due_date";
     in-out property <string> calendar_month: "";
     in-out property <string> calendar_month_label: "";
+    // `month` or `week`.
+    in-out property <string> calendar_span: "month";
     in-out property <string> calendar_open_day: "";
     in-out property <string> calendar_day_ids_csv: "";
     in-out property <string> calendar_day_titles_csv: "";
@@ -262,6 +264,7 @@ export global ViewsUiBridge {
     callback open_calendar_day(/* day */ string);
     // -1 previous month, 1 next, 0 back to today.
     callback show_calendar_month(/* delta */ int);
+    callback set_calendar_span(/* span */ string);
     callback close_calendar_day();
     callback set_graph_opts(/* show_labels */ bool, /* type_filter_csv */ string, /* search */ string);
     callback drop_onto_view(/* object_id */ string);

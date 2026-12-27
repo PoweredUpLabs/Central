@@ -43,7 +43,12 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
     bridge.set_kanban_cover(SharedString::from(session.kanban_cover.as_str()));
     bridge.set_calendar_date_property(SharedString::from(session.calendar_date_property.as_str()));
     bridge.set_calendar_month(SharedString::from(session.calendar_month.as_str()));
-    bridge.set_calendar_month_label(SharedString::from(month_label(&session.calendar_month)));
+    bridge.set_calendar_span(SharedString::from(session.calendar_span.as_str()));
+    bridge.set_calendar_month_label(SharedString::from(if session.calendar_span == "week" {
+        week_label(&session.calendar_anchor)
+    } else {
+        month_label(&session.calendar_month)
+    }));
     bridge.set_calendar_open_day(SharedString::from(session.calendar_open_day.as_str()));
     bridge.set_calendar_day_ids_csv(SharedString::from(session.calendar_day_ids_csv.as_str()));
     bridge
@@ -791,6 +796,21 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
         });
     });
 
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_calendar_span(move |span| {
+            let span = match span.as_str() {
+                "week" => db_core::CalendarSpan::Week,
+                _ => db_core::CalendarSpan::Month,
+            };
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetCalendarSpan {
+                owner_id: owner_of(&weak),
+                view_id: active_of(&weak),
+                span,
+            }));
+        });
+    });
+
     bind(window, &intent_tx, |b, tx, _win| {
         b.on_show_calendar_month(move |delta| {
             let _ = tx.try_send(UiIntent::Views(ViewsIntent::ShowCalendarMonth { delta }));
@@ -1414,6 +1434,7 @@ fn parse_calendar_days(session: &ViewsSession) -> Vec<UiCalendarDayCell> {
             );
         }
     }
+    let week = session.calendar_span == "week";
     let Ok(first) =
         NaiveDate::parse_from_str(&format!("{}-01", session.calendar_month), "%Y-%m-%d")
     else {
@@ -1421,14 +1442,32 @@ fn parse_calendar_days(session: &ViewsSession) -> Vec<UiCalendarDayCell> {
     };
     let next = first.checked_add_months(Months::new(1)).unwrap_or(first);
     let done: std::collections::HashSet<&str> = session.done_ids_csv.split(',').collect();
-    let today = chrono::Utc::now().date_naive();
-    let mut date = first
-        .checked_sub_days(Days::new(u64::from(first.weekday().num_days_from_sunday())))
-        .unwrap_or(first);
+    let today = chrono::Local::now().date_naive();
+    // A week starts on Monday, like the date picker; the month grid starts on Sunday.
+    let mut date = match week_start(&session.calendar_anchor) {
+        Some(monday) if week => monday,
+        _ => first
+            .checked_sub_days(Days::new(u64::from(first.weekday().num_days_from_sunday())))
+            .unwrap_or(first),
+    };
     let mut cells = Vec::new();
-    while date < next || cells.len() % 7 != 0 {
+    while if week {
+        cells.len() < 7
+    } else {
+        date < next || cells.len() % 7 != 0
+    } {
         let day = date.format("%Y-%m-%d").to_string();
-        let on_day = items.get(&day).cloned().unwrap_or_default();
+        let mut on_day = items.get(&day).cloned().unwrap_or_default();
+        if week {
+            // Timed items first, by time, with the time shown.
+            let time = |id: &str| session.calendar_times.get(id);
+            on_day.sort_by_key(|(id, _)| (time(id).is_none(), time(id).cloned()));
+            for (id, title) in &mut on_day {
+                if let Some(at) = time(id) {
+                    *title = format!("{at} {title}");
+                }
+            }
+        }
         let ids = on_day.iter().map(|i| i.0.as_str()).collect::<Vec<_>>();
         cells.push(UiCalendarDayCell {
             label: SharedString::from(date.day().to_string()),
@@ -1445,7 +1484,7 @@ fn parse_calendar_days(session: &ViewsSession) -> Vec<UiCalendarDayCell> {
                     })
                     .collect::<Vec<_>>(),
             )),
-            in_month: date >= first && date < next,
+            in_month: week || (date >= first && date < next),
             today: date == today,
             day: SharedString::from(day),
         });
@@ -1455,6 +1494,28 @@ fn parse_calendar_days(session: &ViewsSession) -> Vec<UiCalendarDayCell> {
         date = following;
     }
     cells
+}
+
+/// The Monday of the week holding `day`.
+fn week_start(day: &str) -> Option<chrono::NaiveDate> {
+    use chrono::{Datelike, Days, NaiveDate};
+    let day = NaiveDate::parse_from_str(day, "%Y-%m-%d").ok()?;
+    day.checked_sub_days(Days::new(u64::from(day.weekday().num_days_from_monday())))
+}
+
+/// "28 Dec 2026 – 3 Jan 2027" for the week holding `day`.
+fn week_label(day: &str) -> String {
+    let Some(monday) = week_start(day) else {
+        return String::new();
+    };
+    let sunday = monday
+        .checked_add_days(chrono::Days::new(6))
+        .unwrap_or(monday);
+    format!(
+        "{} – {}",
+        monday.format("%-d %b %Y"),
+        sunday.format("%-d %b %Y")
+    )
 }
 
 /// "December 2026" from `2026-12`.

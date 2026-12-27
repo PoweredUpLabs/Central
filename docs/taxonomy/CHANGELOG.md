@@ -4,6 +4,12 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 4.2.0 (2026-12-27)
+
+| Change | From | To | Source |
+|---|---|---|---|
+| Added | — | **`CVS.QRY.260.302.DSK`** (calendar month or week switch, Previous, Today, Next) | #230 |
+
 ## 4.1.0 (2026-12-27)
 
 | Change | From | To | Source |

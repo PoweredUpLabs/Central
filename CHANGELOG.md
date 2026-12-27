@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-048: Calendar views can show a week (Monday first) as well as a month,
+  with timed items first; dragging a timed item keeps its time.
 - CNTRL-T-053 (#627): Dewey 4.1.0 adds `SHL.SET.410.003` and `SHL.ENT.410.102`.
 - CNTRL-F-286 to CNTRL-F-311: the eleven new-space setup screens carry their
   `SHL.SET.010` codes, and four stale vault entry tests pass again.
