@@ -1551,3 +1551,19 @@ Every change to this file is logged here with its date, newest first. (The versi
 | 2026-12-13 | Folded in **#370** (APP Dewey layer): `APP` placed inside the extensions umbrella of the scaffold. | CNTRL-T-041, #370, #375 |
 | 2026-12-13 | Folded in **PR #372** (rename the AI agent to Central agent, Agent HQ to Agent CC; Dewey 1.0.1 PATCH). Logged only; the rename is applied by #372, not here. | CNTRL-T-040, #372, #375 |
 | 2026-12-13 | Added **Proposed: core vs extensions scaffold** (core and extensions split, view stubs `CVS.TBL`/`KAN`/`CLD`/`GRD`/`GPH`, three open points). Added this **Changelog** section. `dewey.md` not touched. | CNTRL-T-042, #375 |
+
+---
+
+## CNTRL-T-030 visual regression · 2026-12-27 **(proposed)**
+
+Joshua approved #248 specs 2026-12-27. `ENG.QAH.060` module for Figma/screenshot QA (distinct from adopted `ENG.QAH.050` release smoke).
+
+| Code | Meaning |
+|------|---------|
+| `ENG.QAH.060.101.BLD` | Headless screenshot harness (software renderer, bundled fonts, fixed sizes) |
+| `ENG.QAH.060.201.BLD` | Strict Figma layout: Dewey elements within 1px of exported layer boxes (gated) |
+| `ENG.QAH.060.202.BLD` | Pixel regression vs approved app PNGs + diff on failure |
+| `ENG.QAH.060.203.BLD` | Figma pixel similarity score (report only) — implemented in harness helper |
+| `ENG.QAH.060.301.BLD` | `scripts/export-figma-visual-fixtures.sh` one-command Figma export |
+
+Tests: `apps/central-shell/tests/eng.rs`, `tests/suite/eng_qah_060_*`.

@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-030 (#248): headless visual regression harness (`ENG.QAH.060.101`–`301`),
+  Roboto UI font pinning, `testing/fixtures/visual/`, and
+  `scripts/export-figma-visual-fixtures.sh`; strict Figma layout check (`060.201`)
+  gated until reference frames align.
 - CNTRL-F-442 (#887): a Recently opened menu in the top bar (branch
   `claude/cntrl-f-442-recently-opened`).
 - CNTRL-F-441 (#886): window menu in the top bar (previous and next tab, show

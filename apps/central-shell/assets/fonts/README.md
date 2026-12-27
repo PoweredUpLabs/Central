@@ -1,5 +1,9 @@
 # Vendored UI fonts (`central-shell`)
 
+## Roboto (variable) — default UI
+
+Primary shell UI face (`CentralFonts.ui-family`). See the Roboto section below.
+
 ## JetBrains Mono Nerd Font (Regular)
 
 | File | Source |

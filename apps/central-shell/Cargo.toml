@@ -64,7 +64,7 @@ windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
 
 [dev-dependencies]
 tempfile.workspace = true
-i-slint-backend-testing.workspace = true
+i-slint-backend-testing = { workspace = true, features = ["renderer-software"] }
 tokio.workspace = true
 db-core.workspace = true
 ui-bridge.workspace = true
@@ -111,5 +111,9 @@ harness = false
 
 [[test]]
 name = "smoke"
+harness = false
+
+[[test]]
+name = "eng"
 harness = false
 
