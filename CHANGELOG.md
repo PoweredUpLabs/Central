@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-048: Calendar reads the month or week on screen by date, so busy
+  views no longer drop objects past the first 100.
 - CNTRL-F-048: a Timeline layout with bars from start to end, Day, Week, Month
   and Quarter scales, a Today line and a No dates tray; Calendar, Schedule and
   Timeline views pick their Start and End properties in the view menu. The old

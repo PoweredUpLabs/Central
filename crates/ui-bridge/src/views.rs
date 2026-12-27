@@ -1330,15 +1330,10 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
         .collect::<Vec<_>>()
         .join(",");
     session.empty = filtered.total == 0;
-    session.calendar_times = filtered
-        .rows
-        .iter()
-        .filter_map(|r| {
-            let local = local_time(r, &session.calendar_date_property)?;
-            Some((r.id.clone(), local.format("%H:%M").to_string()))
-        })
-        .collect();
     session.groups_json = publish_groups(&filtered, active, &opts);
+    if active.layout == ViewLayout::Calendar {
+        publish_calendar(vault, session, active, &ctx)?;
+    }
     if active.layout == ViewLayout::Schedule {
         publish_schedule(vault, session, active, &ctx)?;
     }
@@ -1561,6 +1556,115 @@ fn day_of(doc: &ObjectDoc, key: &str) -> Option<chrono::NaiveDate> {
         Some(at) => Some(at.date_naive()),
         None => Some(chrono::DateTime::from_timestamp_millis(*ms)?.date_naive()),
     }
+}
+
+/// Read the month grid or week on screen by date, so a view's page size hides nothing.
+fn publish_calendar(
+    vault: &VaultManager,
+    session: &mut ViewsSession,
+    view: &ViewDef,
+    ctx: &ViewContext,
+) -> Result<(), VaultError> {
+    use chrono::{Datelike, Days, Local, NaiveDate, NaiveTime};
+    let first = if session.calendar_span == "week" {
+        NaiveDate::parse_from_str(&session.calendar_anchor, "%Y-%m-%d")
+            .ok()
+            .and_then(|day| {
+                day.checked_sub_days(Days::new(u64::from(day.weekday().num_days_from_monday())))
+            })
+    } else {
+        NaiveDate::parse_from_str(&format!("{}-01", session.calendar_month), "%Y-%m-%d")
+            .ok()
+            .and_then(|day| {
+                day.checked_sub_days(Days::new(u64::from(day.weekday().num_days_from_sunday())))
+            })
+    };
+    let Some(first) = first else {
+        return Ok(());
+    };
+    // A month grid has at most six weeks.
+    let days = if session.calendar_span == "week" {
+        7
+    } else {
+        42
+    };
+    let midnight = |day: NaiveDate| {
+        day.and_time(NaiveTime::MIN)
+            .and_local_timezone(Local)
+            .earliest()
+            .map(|at| at.timestamp_millis())
+    };
+    let end = first.checked_add_days(Days::new(days)).unwrap_or(first);
+    let (Some(from), Some(to)) = (midnight(first), midnight(end)) else {
+        return Ok(());
+    };
+    let window = vault.query_view_window(
+        &session.owner_id,
+        &session.active_view_id,
+        ctx,
+        from,
+        to,
+        1000,
+        &Local,
+        Some(&QueryCapability::owner()),
+    )?;
+    let needle = session.search_text.trim().to_lowercase();
+    let start_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
+    let mut by_day: BTreeMap<NaiveDate, (Vec<&str>, Vec<&str>)> = BTreeMap::new();
+    let mut done: Vec<&str> = Vec::new();
+    session.calendar_times.clear();
+    for doc in window
+        .rows
+        .iter()
+        .filter(|doc| doc.title().to_lowercase().contains(&needle))
+    {
+        let Some(start) = day_of(doc, start_key) else {
+            continue;
+        };
+        let last = view
+            .end_property
+            .as_deref()
+            .and_then(|key| day_of(doc, key))
+            .filter(|last| *last > start)
+            .unwrap_or(start);
+        for day in start
+            .max(first)
+            .iter_days()
+            .take_while(|day| *day <= last && *day < end)
+        {
+            let (ids, titles) = by_day.entry(day).or_default();
+            ids.push(doc.id.as_str());
+            titles.push(doc.title());
+        }
+        if let Some(at) = local_time(doc, start_key) {
+            session
+                .calendar_times
+                .insert(doc.id.clone(), at.format("%H:%M").to_string());
+        }
+        if crate::object_is_done(doc) {
+            done.push(doc.id.as_str());
+        }
+    }
+    let groups: Vec<serde_json::Value> = by_day
+        .into_iter()
+        .map(|(day, (ids, titles))| {
+            serde_json::json!({
+                "key": day.format("%Y-%m-%d").to_string(),
+                "ids": ids,
+                "titles": titles,
+            })
+        })
+        .collect();
+    session.groups_json = serde_json::Value::Array(groups).to_string();
+    for id in done {
+        if !session.done_ids_csv.split(',').any(|known| known == id) {
+            if !session.done_ids_csv.is_empty() {
+                session.done_ids_csv.push(',');
+            }
+            session.done_ids_csv.push_str(id);
+        }
+    }
+    Ok(())
 }
 
 /// Read the Timeline's range: a bar for each dated row, and the rows with no start.
