@@ -411,7 +411,7 @@ export component Sprint23Chrome inherits Rectangle {
                 }
             }
 
-            if Sprint23Bridge.panel == "SHL.CHN.410.202.DSK" : VerticalLayout {
+            if Sprint23Bridge.panel == "SHL.DOK.410.202.DSK" : VerticalLayout {
                 spacing: CentralTokens.spacing-sm;
 
                 Text {
@@ -428,7 +428,7 @@ export component Sprint23Chrome inherits Rectangle {
                     font-size: CentralTokens.font-body-sm;
                     vertical-alignment: center;
                     accessible-role: text;
-                    accessible-label: "SHL.CHN.410.202.DSK";
+                    accessible-label: "SHL.DOK.410.202.DSK";
                     accessible-value: Sprint23Bridge.delete-summary;
                     edited => {
                         Sprint23Bridge.confirm-delete(self.text);

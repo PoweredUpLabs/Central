@@ -47,6 +47,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 - CNTRL-T-055 (#633): app rail (`SHL.ARL`) accessible labels replace retired `SHL.SPC` in listed
   shell Slint, matching tests, and cross-file sidebar/plugin labels (branch `cursor/tech-debt-633`).
 
+- CNTRL-T-058 (#720): Sprint 23 delete-space panel `SHL.CHN.410.202.DSK` → `SHL.DOK.410.202.DSK` in
+  `sprint-23.slint` and `shl_chn_410_202` test (branch `cursor/cntrl-t-058-sprint23-5612`).
+
 - CNTRL-T-057 (#719): widget-section dock labels `SHL.CHN.230.201.DSK` → `SHL.DOK.230.201.DSK` in
   `widgets-rail-sections.slint`, `sprint-19.slint`, and matching shell tests (branch
   `cursor/cntrl-t-057-widget-sections-5612`).
