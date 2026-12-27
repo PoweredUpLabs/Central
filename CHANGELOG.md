@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-B-016 (#757): new vault status bar shows offline local vault, not a bogus peer
+  (`shell-bridge.slint`, `lib.rs`, `ui-bridge` snapshot default; branch `cursor/tech-debt-757`).
+
 - CNTRL-B-011 (#742): backup restore compares object count from restored `vault.sqlite`
   before `VaultManager::init_or_load`, so open-time migrations do not fail the manifest check
   (branch `cursor/tech-debt-742`).

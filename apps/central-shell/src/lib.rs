@@ -890,18 +890,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         .join(" / ");
     topbar::set_breadcrumb(&bridge, &trail);
 
-    let (sync_str, sync_tone) = match &snapshot.top_bar.sync_health {
-        SyncHealthState::OfflineLocal => ("Offline Local Vault".to_string(), "offline"),
-        SyncHealthState::SyncingPeers { connected_peers } => {
-            (format!("Syncing · {connected_peers} Peers"), "syncing")
-        }
-        SyncHealthState::SyncedUpToDate { connected_peers } => {
-            (format!("Iroh QUIC · {connected_peers} Peer"), "synced")
-        }
-        SyncHealthState::ConflictAttentionRequired { conflict_count } => {
-            (format!("Conflicts ({conflict_count})"), "conflict")
-        }
-    };
+    let (sync_str, sync_tone) = sync_status_from_health(&snapshot.top_bar.sync_health);
     bridge.set_sync_status_label(SharedString::from(sync_str));
     bridge.set_sync_tone(SharedString::from(sync_tone));
     record_topbar_navigation(window);
@@ -1672,11 +1661,61 @@ pub fn space_initial(name: &str) -> String {
         .unwrap_or_default()
 }
 
+/// Status bar label and tone for `SHL.TOP.020.001` from the snapshot contract.
+pub(crate) fn sync_status_from_health(health: &SyncHealthState) -> (String, &'static str) {
+    match health {
+        SyncHealthState::OfflineLocal => ("Offline Local Vault".to_string(), "offline"),
+        SyncHealthState::SyncingPeers { connected_peers: 0 } => {
+            ("Offline Local Vault".to_string(), "offline")
+        }
+        SyncHealthState::SyncingPeers { connected_peers: 1 } => {
+            ("Syncing · 1 Peer".to_string(), "syncing")
+        }
+        SyncHealthState::SyncingPeers { connected_peers } => {
+            (format!("Syncing · {connected_peers} Peers"), "syncing")
+        }
+        SyncHealthState::SyncedUpToDate { connected_peers: 0 } => {
+            ("Offline Local Vault".to_string(), "offline")
+        }
+        SyncHealthState::SyncedUpToDate { connected_peers: 1 } => {
+            ("Iroh QUIC · 1 Peer".to_string(), "synced")
+        }
+        SyncHealthState::SyncedUpToDate { connected_peers } => {
+            (format!("Iroh QUIC · {connected_peers} Peers"), "synced")
+        }
+        SyncHealthState::ConflictAttentionRequired { conflict_count } => {
+            (format!("Conflicts ({conflict_count})"), "conflict")
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use tempfile::tempdir;
     use ui_bridge::create_ui_bridge_channels;
+
+    /// Dewey: `SHL.TOP.020.001` — a new vault must not show a fake connected peer.
+    #[test]
+    fn cntrl_b_016_new_vault_sync_label_is_offline_without_peers() {
+        use db_core::VaultManager;
+        use ui_bridge::UiViewportSnapshot;
+
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+        let (label, tone) = sync_status_from_health(&snapshot.top_bar.sync_health);
+        assert_eq!(tone, "offline");
+        assert!(!label.contains("Peer"), "label was {label:?}");
+    }
+
+    #[test]
+    fn cntrl_b_016_sync_label_pluralizes_peer_count() {
+        let (label, tone) =
+            sync_status_from_health(&SyncHealthState::SyncedUpToDate { connected_peers: 2 });
+        assert_eq!(tone, "synced");
+        assert_eq!(label, "Iroh QUIC · 2 Peers");
+    }
 
     /// Dewey: `CVS.BLK.210.301` — one Enter adds exactly one block, and text typed
     /// into the new block is saved and survives reopening the vault.
