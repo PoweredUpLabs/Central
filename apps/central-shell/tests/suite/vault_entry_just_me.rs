@@ -135,7 +135,7 @@ pub fn cntrl_f_287_setup_done_continues_with_enter() {
     open(&host, 1440.0, 900.0);
     press(&host, Key::Return);
     assert_eq!(next.get(), 1);
-    click(&host, "Back");
+    click(&host, "SHL.ENT.011.105.DSK");
     assert_eq!(back.get(), 1);
 }
 

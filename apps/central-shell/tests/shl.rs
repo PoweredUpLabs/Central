@@ -321,6 +321,9 @@ fn dispatch(module: &str, test: &str) {
         ("vault_entry_create_space", "cntrl_f_286_fits_the_smallest_window") => {
             vault_entry_create_space::cntrl_f_286_fits_the_smallest_window()
         }
+        ("vault_entry_create_space", "cntrl_f_286_screen_carries_its_code") => {
+            vault_entry_create_space::cntrl_f_286_screen_carries_its_code()
+        }
         ("vault_entry_just_me", "cntrl_f_287_template_can_be_picked_or_skipped") => {
             vault_entry_just_me::cntrl_f_287_template_can_be_picked_or_skipped()
         }
@@ -1241,6 +1244,10 @@ const TESTS: &[(&str, &str)] = &[
         "cntrl_f_286_continue_waits_for_a_choice",
     ),
     ("vault_entry_create_space", "cntrl_f_286_keyboard_alone"),
+    (
+        "vault_entry_create_space",
+        "cntrl_f_286_screen_carries_its_code",
+    ),
     (
         "vault_entry_create_space",
         "cntrl_f_286_fits_the_smallest_window",

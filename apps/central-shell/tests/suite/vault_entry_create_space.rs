@@ -83,7 +83,7 @@ pub fn cntrl_f_286_continue_waits_for_a_choice() {
     click(&s.host, "Continue");
     assert_eq!(s.next.get(), 1);
 
-    click(&s.host, "Back");
+    click(&s.host, "SHL.ENT.011.105.DSK");
     assert_eq!(s.back.get(), 1);
 }
 
@@ -107,7 +107,7 @@ pub fn cntrl_f_286_keyboard_alone() {
 
 pub fn cntrl_f_286_fits_the_smallest_window() {
     let s = screen(360.0, 480.0);
-    for label in ["Just me", "Community", "Continue", "Back"] {
+    for label in ["Just me", "Community", "Continue", "SHL.ENT.011.105.DSK"] {
         let part = part(&s.host, label);
         let (at, size) = (part.absolute_position(), part.size());
         assert!(
@@ -125,4 +125,10 @@ pub fn cntrl_f_286_fits_the_smallest_window() {
     assert_eq!((first.x, first.y), (480.0, 316.0));
     let cont = part(&s.host, "Continue");
     assert_eq!(cont.absolute_position().y, 596.0);
+}
+
+/// Dewey: `SHL.SET.010.002.DSK`
+pub fn cntrl_f_286_screen_carries_its_code() {
+    let s = screen(1440.0, 900.0);
+    part(&s.host, "SHL.SET.010.002.DSK");
 }

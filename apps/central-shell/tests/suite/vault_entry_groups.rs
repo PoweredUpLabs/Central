@@ -88,6 +88,12 @@ fn click(host: &impl ComponentHandle, label: &str) {
     }
 }
 
+// The remove button of one invited address.
+fn chip(host: &impl ComponentHandle, email: &str) -> Option<ElementHandle> {
+    ElementHandle::find_by_accessible_label(host, "SHL.ENT.011.104.DSK")
+        .find(|e| e.accessible_value().as_deref() == Some(&format!("remove:{email}")))
+}
+
 fn press(host: &impl ComponentHandle, key: impl Into<SharedString>) {
     let text = key.into();
     for event in [
@@ -233,7 +239,9 @@ pub fn cntrl_f_305_invites_are_added_and_removed() {
         "nothing typed is lost"
     );
 
-    click(&host, "Remove mom@example.com");
+    chip(&host, "mom@example.com")
+        .expect("remove button")
+        .invoke_accessible_default_action();
     assert_eq!(invites.row_data(0).unwrap(), "sam@example.com");
     // The focus is back in the field; Tab goes to the chip that is left.
     press(&host, Key::Tab);
@@ -247,9 +255,10 @@ pub fn cntrl_f_305_invites_are_added_and_removed() {
     for name in ["anna", "ben", "carla", "dev"] {
         invites.push(format!("{name}@example.com").into());
     }
-    let last = part(&host, "Remove dev@example.com");
+    let last = chip(&host, "dev@example.com").expect("last chip");
     assert!(last.absolute_position().x + last.size().width <= 344.0);
-    assert!(y(&host, "Remove dev@example.com") > y(&host, "Remove anna@example.com"));
+    let first = chip(&host, "anna@example.com").expect("first chip");
+    assert!(last.absolute_position().y > first.absolute_position().y);
 }
 
 pub fn cntrl_f_305_tab_scrolls_to_the_buttons() {
