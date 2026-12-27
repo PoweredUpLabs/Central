@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 4.0.0**
+**Version: 4.1.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **4.0.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **4.1.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** **new codes** need no approval (Powerline, 2026-12-27): check for a clash, then add them here. Stop for Powerline only on a conflict you can't easily decide. Every **other** change (rename, move, retirement) still needs **Powerline’s explicit approval**. On any change here, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -1221,6 +1221,13 @@ Approved or created under the new-code rule, 2026-12-27.
 | `CVS.SCM.400.101.DSK` | Template picker | `313:1005` |
 | `CVS.BLK.230.208.DSK` | Select several table cells to copy, clear or color them; move between cells with the keyboard | — |
 
+### 8.14 Vault entry codes added 4.1.0 (CNTRL-T-053, #627)
+
+| Code | Name |
+|---|---|
+| `SHL.SET.410.003.DSK` | Sign out dialog |
+| `SHL.ENT.410.102.DSK` | Key saving warning |
+
 ## 9. Core vs extensions and the full legend (promoted in 2.0.0)
 
 Promoted from `dewey-proposed.md` on 2026-12-13 (CNTRL-T-042, #375, PR #376) on Powerline's instruction. Decision detail (the per-layer batches, multiplayer, hub and peer-to-peer decisions) stays in `dewey-proposed.md` as the decision record.
@@ -1556,6 +1563,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 4.1.0 (2026-12-27)
+
+**MINOR.** Added `SHL.SET.410.003` and `SHL.ENT.410.102`, approved 2026-12-25 (§8.14).
 
 ### 4.0.0 (2026-12-27)
 
