@@ -285,6 +285,12 @@ pub enum ViewsIntent {
         view_id: String,
         day: CalendarDay,
     },
+    /// Move the calendar by whole months; 0 returns to this month.
+    ShowCalendarMonth {
+        delta: i32,
+    },
+    /// Close the calendar's day list.
+    CloseCalendarDay,
     /// Graph labels, type filter, and search dimming.
     SetGraphOpts {
         owner_id: String,
@@ -872,6 +878,15 @@ pub fn apply_views_intent(
             refresh_session(vault, session)?;
             publish_day_list(vault, session, day)?;
         }
+        ViewsIntent::ShowCalendarMonth { delta } => {
+            session.calendar_month = shift_month(&session.calendar_month, *delta);
+            session.calendar_open_day.clear();
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::CloseCalendarDay => {
+            session.calendar_open_day.clear();
+            refresh_session(vault, session)?;
+        }
         ViewsIntent::SetGraphOpts {
             owner_id,
             view_id,
@@ -1100,6 +1115,25 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
     }
     session.last_error.clear();
     Ok(())
+}
+
+/// `YYYY-MM` moved by `delta` months; 0 (or an unreadable month) is this month.
+fn shift_month(month: &str, delta: i32) -> String {
+    use chrono::{Months, NaiveDate};
+    let this_month = || chrono::Utc::now().format("%Y-%m").to_string();
+    if delta == 0 {
+        return this_month();
+    }
+    let Ok(first) = NaiveDate::parse_from_str(&format!("{month}-01"), "%Y-%m-%d") else {
+        return this_month();
+    };
+    let months = Months::new(delta.unsigned_abs());
+    let moved = if delta > 0 {
+        first.checked_add_months(months)
+    } else {
+        first.checked_sub_months(months)
+    };
+    moved.unwrap_or(first).format("%Y-%m").to_string()
 }
 
 fn apply_search(mut result: ViewResult, text: &str) -> ViewResult {

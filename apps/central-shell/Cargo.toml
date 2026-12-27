@@ -26,6 +26,7 @@ plugin-ai = ["dep:central-plugin-ai"]
 mic = ["plugin-ai", "central-plugin-ai/mic"]
 
 [dependencies]
+chrono.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true

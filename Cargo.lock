@@ -1233,6 +1233,7 @@ dependencies = [
  "central-plugin-finance",
  "central-plugin-hello",
  "central-plugin-sdk",
+ "chrono",
  "db-core",
  "editor-block",
  "embed-resource",

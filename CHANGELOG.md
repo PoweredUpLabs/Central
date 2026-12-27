@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-438 (#883): the calendar view is a month grid with titles, previous,
+  Today and next, hover "+", and drag to another day (branch
+  `claude/cntrl-f-438-calendar-view`).
 - CNTRL-F-445 (#892): the "Who can see this" popover follows the approved
   design: icon rows, a visible switch and keyboard focus (branch
   `claude/cntrl-f-445-who-can-see`).
