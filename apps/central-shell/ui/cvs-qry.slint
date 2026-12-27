@@ -18,6 +18,7 @@ import { ListView } from "views/list-view.slint";
 import { GalleryView } from "views/gallery-view.slint";
 import { KanbanView } from "views/kanban-view.slint";
 import { CalendarView } from "views/calendar-view.slint";
+import { ScheduleView } from "views/schedule-view.slint";
 import { GraphView } from "views/graph-view.slint";
 
 component QueryLane inherits Rectangle {
@@ -533,6 +534,9 @@ export component CvsQueryViews inherits Rectangle {
             vertical-stretch: 1;
         }
         if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "calendar" : CalendarView {
+            vertical-stretch: 1;
+        }
+        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "schedule" : ScheduleView {
             vertical-stretch: 1;
         }
         if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "graph" : GraphView {

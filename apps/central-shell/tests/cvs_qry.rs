@@ -57,8 +57,14 @@ mod cvs_qry_220_203;
 mod cvs_qry_220_204;
 #[path = "suite/cvs_qry_220_301.rs"]
 mod cvs_qry_220_301;
+#[path = "suite/cvs_qry_230_102.rs"]
+mod cvs_qry_230_102;
 #[path = "suite/cvs_qry_230_201.rs"]
 mod cvs_qry_230_201;
+#[path = "suite/cvs_qry_230_302.rs"]
+mod cvs_qry_230_302;
+#[path = "suite/cvs_qry_230_901.rs"]
+mod cvs_qry_230_901;
 #[path = "suite/cvs_qry_240_101.rs"]
 mod cvs_qry_240_101;
 #[path = "suite/cvs_qry_240_102.rs"]
@@ -237,6 +243,9 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_qry_220_203", "cvs_qry_220_203_board_hide_color_order") => cvs_qry_220_203::cvs_qry_220_203_board_hide_color_order(),
         ("cvs_qry_220_204", "cvs_qry_220_204_kanban_cards_show_object_cover") => cvs_qry_220_204::cvs_qry_220_204_kanban_cards_show_object_cover(),
         ("cvs_qry_220_301", "cvs_qry_220_301_kanban_hide_colour_restore") => cvs_qry_220_301::cvs_qry_220_301_kanban_hide_colour_restore(),
+        ("cvs_qry_230_102", "cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled") => cvs_qry_230_102::cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled(),
+        ("cvs_qry_230_302", "cvs_qry_230_302_step_days_and_now_line") => cvs_qry_230_302::cvs_qry_230_302_step_days_and_now_line(),
+        ("cvs_qry_230_901", "cvs_qry_230_901_empty_day_says_so") => cvs_qry_230_901::cvs_qry_230_901_empty_day_says_so(),
         ("cvs_qry_230_201", "cvs_qry_230_201_timeline_grid") => cvs_qry_230_201::cvs_qry_230_201_timeline_grid(),
         ("cvs_qry_240_101", "cvs_qry_240_101_gallery_grid") => cvs_qry_240_101::cvs_qry_240_101_gallery_grid(),
         ("cvs_qry_240_102", "cvs_qry_240_102_gallery_thumbnail_slot") => cvs_qry_240_102::cvs_qry_240_102_gallery_thumbnail_slot(),
@@ -338,6 +347,12 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_qry_220_301",
         "cvs_qry_220_301_kanban_hide_colour_restore",
     ),
+    (
+        "cvs_qry_230_102",
+        "cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled",
+    ),
+    ("cvs_qry_230_302", "cvs_qry_230_302_step_days_and_now_line"),
+    ("cvs_qry_230_901", "cvs_qry_230_901_empty_day_says_so"),
     ("cvs_qry_230_201", "cvs_qry_230_201_timeline_grid"),
     ("cvs_qry_240_101", "cvs_qry_240_101_gallery_grid"),
     ("cvs_qry_240_102", "cvs_qry_240_102_gallery_thumbnail_slot"),

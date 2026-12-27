@@ -1,0 +1,223 @@
+// Schedule layout body (`CVS.QRY.230.*.DSK`): one day with hour ticks (CNTRL-F-048).
+import { CentralTokens } from "../design-tokens.slint";
+import { ViewsUiBridge, UiScheduleItem } from "views-bridge.slint";
+import { StrikeTitle } from "../strike-title.slint";
+
+component DayButton inherits Rectangle {
+    in property <string> text;
+    in property <string> value;
+    callback clicked();
+
+    width: label.preferred-width + 2 * CentralTokens.spacing-sm;
+    height: 28px;
+    border-radius: CentralTokens.radius-full;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+    border-width: focus.has-focus ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+
+    label := Text {
+        text: root.text;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: "CVS.QRY.230.302.DSK";
+        accessible-value: root.value;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+    focus := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == " " {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
+// One object in the all-day strip or the Unscheduled tray; a click opens it.
+component TrayRow inherits Rectangle {
+    in property <UiScheduleItem> item;
+    in property <string> where;
+
+    height: 22px;
+    border-radius: CentralTokens.radius-xs;
+    background: CentralTokens.color-bg-surface-elevated;
+
+    StrikeTitle {
+        x: CentralTokens.spacing-xs;
+        width: parent.width - 2 * CentralTokens.spacing-xs;
+        text: root.item.title;
+        done: root.item.done;
+        font-size: CentralTokens.font-caption;
+    }
+    TouchArea {
+        accessible-role: button;
+        accessible-label: "CVS.QRY.230.102.DSK";
+        accessible-value: root.where + "|" + root.item.id;
+        accessible-action-default => { ViewsUiBridge.open_beside(root.item.id); }
+        clicked => { ViewsUiBridge.open_beside(root.item.id); }
+    }
+}
+
+export component ScheduleView inherits VerticalLayout {
+    spacing: CentralTokens.spacing-xs;
+    vertical-stretch: 1;
+
+    property <length> hour-height: 48px;
+    property <length> gutter: 48px;
+
+    // Keeps the now line moving.
+    Timer {
+        interval: 60s;
+        running: ViewsUiBridge.schedule_now_minute >= 0;
+        triggered => { ViewsUiBridge.tick_schedule(); }
+    }
+
+    HorizontalLayout {
+        height: 32px;
+        spacing: CentralTokens.spacing-xs;
+        Text {
+            horizontal-stretch: 1;
+            text: ViewsUiBridge.schedule_day_label;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h3;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+        DayButton { text: "‹"; value: "previous"; clicked => { ViewsUiBridge.step_schedule(-1); } }
+        DayButton { text: "Today"; value: "today"; clicked => { ViewsUiBridge.step_schedule(0); } }
+        DayButton { text: "›"; value: "next"; clicked => { ViewsUiBridge.step_schedule(1); } }
+    }
+
+    if ViewsUiBridge.schedule_all_day.length > 0 : VerticalLayout {
+        spacing: CentralTokens.spacing-2xs;
+        Text {
+            text: "All day";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+        }
+        for item in ViewsUiBridge.schedule_all_day : TrayRow {
+            item: item;
+            where: "all-day";
+        }
+    }
+
+    if ViewsUiBridge.schedule_blocks.length == 0 && ViewsUiBridge.schedule_all_day.length == 0 : Text {
+        text: "Nothing scheduled.";
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-body-sm;
+        accessible-label: "CVS.QRY.230.901.DSK";
+        accessible-value: self.text;
+    }
+
+    HorizontalLayout {
+        vertical-stretch: 1;
+        min-height: 240px;
+        spacing: CentralTokens.spacing-sm;
+
+        hours := Flickable {
+            horizontal-stretch: 1;
+            content-width: self.width;
+            content-height: 24 * root.hour-height;
+            // Opens at an hour before now on today, else at 08:00.
+            init => {
+                self.content-y = -min(
+                    (ViewsUiBridge.schedule_now_minute >= 0
+                        ? max(0, ViewsUiBridge.schedule_now_minute - 60)
+                        : 8 * 60) / 60 * root.hour-height,
+                    max(0px, self.content-height - self.height));
+            }
+
+            Rectangle {
+                width: parent.width;
+                height: 24 * root.hour-height;
+                accessible-role: list;
+                accessible-label: "CVS.QRY.230.201.DSK";
+                accessible-value: ViewsUiBridge.schedule_day;
+
+                for hour in 24 : Rectangle {
+                    y: hour * root.hour-height;
+                    width: parent.width;
+                    height: 1px;
+                    background: CentralTokens.color-border-subtle;
+                    Text {
+                        x: 0px;
+                        y: 2px;
+                        text: (hour < 10 ? "0" : "") + hour + ":00";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                    }
+                }
+
+                for block in ViewsUiBridge.schedule_blocks : Rectangle {
+                    property <length> lane: (parent.width - root.gutter) / block.columns;
+                    x: root.gutter + block.column * self.lane;
+                    y: block.start_minute / 60 * root.hour-height;
+                    width: self.lane - 2px;
+                    height: max(18px, (block.end_minute - block.start_minute) / 60 * root.hour-height - 1px);
+                    border-radius: CentralTokens.radius-xs;
+                    background: CentralTokens.color-bg-surface-elevated;
+                    clip: true;
+
+                    StrikeTitle {
+                        x: CentralTokens.spacing-xs;
+                        y: 1px;
+                        width: parent.width - 2 * CentralTokens.spacing-xs;
+                        height: 16px;
+                        text: block.title;
+                        done: block.done;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.230.201.DSK";
+                        accessible-value: block.id + "|" + block.time + "|col:" + (block.column + 1) + "/" + block.columns;
+                        accessible-action-default => { ViewsUiBridge.open_beside(block.id); }
+                        clicked => { ViewsUiBridge.open_beside(block.id); }
+                    }
+                }
+
+                if ViewsUiBridge.schedule_now_minute >= 0 : Rectangle {
+                    x: root.gutter;
+                    y: ViewsUiBridge.schedule_now_minute / 60 * root.hour-height;
+                    width: parent.width - root.gutter;
+                    height: 2px;
+                    background: CentralTokens.color-accent-primary;
+                    accessible-role: groupbox;
+                    accessible-label: "CVS.QRY.230.302.DSK";
+                    accessible-value: "now:" + ViewsUiBridge.schedule_now_minute;
+                }
+            }
+        }
+
+        VerticalLayout {
+            width: 200px;
+            spacing: CentralTokens.spacing-2xs;
+            Text {
+                text: "Unscheduled · " + ViewsUiBridge.schedule_unscheduled.length;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+            }
+            Flickable {
+                vertical-stretch: 1;
+                content-width: self.width;
+                content-height: tray.preferred-height;
+                tray := VerticalLayout {
+                    alignment: start;
+                    spacing: CentralTokens.spacing-2xs;
+                    for item in ViewsUiBridge.schedule_unscheduled : TrayRow {
+                        item: item;
+                        where: "unscheduled";
+                    }
+                }
+            }
+        }
+    }
+}
