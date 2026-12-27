@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- #451, #467 (branch `claude/dewey-layout-width-slider`): `CVS.BLK.430.104.DSK` layout-width-slider
+  added; note width and conflict card placement corrected; `dewey.md` **3.3.0**.
 - CNTRL-B-022 (#800): batch release stamps no longer outrank stable non-0.x app SemVer in
   `release_is_newer` (branch `cursor/tech-debt-800-97e0`).
 

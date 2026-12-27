@@ -4,6 +4,16 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 3.3.0 — 2026-12-27
+
+MINOR (Powerline, #451, #467): layout width slider added; two descriptions corrected.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`CVS.BLK.430.104.DSK`** (layout-width-slider, 60% to 100%) | #451, 2026-12-27 |
+| Clarified | `SHL.CRL.320.204.DSK` (728px column) | Note text width is set by `CVS.BLK.430.104.DSK` | #451 |
+| Clarified | `SHL.CFL` (top right of the app rail) | Top slot of the app rail, in flow | #467 |
+
 ## 3.2.0 — 2026-12-26
 
 MINOR (Powerline, #714, #517, #543): Home Command Center promoted; quick-capture and collection chips menus retired.
