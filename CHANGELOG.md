@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-085 follow-up (branch `cursor/material-icon-rename-b947`): rename privacy/kind icon assets from `lucide_*` to Material Symbol file names (`shield`, `group`, `layers`, `smart_toy`, `power`, `public`); plugin kind uses `extension.svg`; update `CentralIcons` and Privacy UI references.
+
 - CNTRL-T-082: `dewey.md` 5.1.0 adds eleven codes for library parts that had
   none (narrow side rails, grid header, Kanban column, gallery card and others).
   Branch `claude/project-thread-j5kt7r`.

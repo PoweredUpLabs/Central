@@ -79,13 +79,13 @@ Symbols while keeping Lucide restorable in [`archived-lucide/`](archived-lucide/
 | `line_sliders.svg` | `tune` |
 | `line_sparkle.svg` | `auto_awesome` |
 | `line_trash.svg` | `delete` |
-| `lucide_bot.svg` | `smart_toy` |
-| `lucide_globe.svg` | `public` |
-| `lucide_layers.svg` | `layers` |
-| `lucide_plug.svg` | `power` |
-| `lucide_puzzle.svg` | `extension` |
-| `lucide_shield.svg` | `shield` |
-| `lucide_users.svg` | `group` |
+| `smart_toy.svg` | `smart_toy` |
+| `public.svg` | `public` |
+| `layers.svg` | `layers` |
+| `power.svg` | `power` |
+| `shield.svg` | `shield` |
+| `group.svg` | `group` |
+| *(plugin kind in UI)* | `extension` — uses existing `extension.svg` |
 | `eye.svg` | `visibility` |
 | `eye_off.svg` | `visibility_off` |
 | `voice-chat-tray.svg` | `voice_chat` |

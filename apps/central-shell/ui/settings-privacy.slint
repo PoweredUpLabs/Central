@@ -135,12 +135,12 @@ component KindIcon inherits Image {
     width: 16px;
     height: 16px;
     colorize: CentralTokens.color-text-secondary;
-    source: kind == "person" ? CentralIcons.lucide-users
-        : kind == "space" ? CentralIcons.lucide-layers
-        : kind == "ai" ? CentralIcons.lucide-bot
-        : kind == "connector" ? CentralIcons.lucide-plug
-        : kind == "plugin" ? CentralIcons.lucide-puzzle
-        : CentralIcons.lucide-globe;
+    source: kind == "person" ? CentralIcons.group
+        : kind == "space" ? CentralIcons.layers
+        : kind == "ai" ? CentralIcons.smart-toy
+        : kind == "connector" ? CentralIcons.power
+        : kind == "plugin" ? CentralIcons.extension
+        : CentralIcons.public;
 }
 
 component TierChip inherits Rectangle {

@@ -17,7 +17,7 @@ export component SharedWithSidebarRow inherits Rectangle {
         padding-bottom: CentralTokens.spacing-2xs;
 
         PropertyLabel {
-            icon: CentralIcons.lucide-shield;
+            icon: CentralIcons.shield;
             label: "Shared with";
         }
 
@@ -154,7 +154,7 @@ export component SharedWithPopover inherits Rectangle {
                                 padding-right: CentralTokens.spacing-sm;
                                 spacing: CentralTokens.spacing-sm;
                                 Image {
-                                    source: r.kind == "person" ? CentralIcons.person : CentralIcons.lucide-bot;
+                                    source: r.kind == "person" ? CentralIcons.person : CentralIcons.smart-toy;
                                     width: 16px;
                                     height: 16px;
                                     y: (parent.height - self.height) / 2;
@@ -229,7 +229,7 @@ export component SharedWithPopover inherits Rectangle {
             }
 
             PopoverAction {
-                icon: CentralIcons.lucide-shield;
+                icon: CentralIcons.shield;
                 label: "Open in Privacy & sharing";
                 value: "open-privacy";
                 clicked => { root.open-privacy(); }
