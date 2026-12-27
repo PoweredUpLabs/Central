@@ -39,6 +39,9 @@ export global SchemaUiBridge {
     in-out property <string> selected_property_id: "";
     in-out property <string> property_dialog_name: "";
     in-out property <string> property_dialog_format: "text";
+    in-out property <bool> property_dialog_include_time: false;
+    in-out property <bool> property_edit_include_time: false;
+    callback property-edit-set-include-time(bool);
     in-out property <string> property_allowed_types: "";
     in-out property <string> option_property_id: "";
     in-out property <string> option_property_name: "";
@@ -641,6 +644,7 @@ export component SchemaWorkspace inherits Rectangle {
         property_name <=> SchemaUiBridge.property_dialog_name;
         property_format <=> SchemaUiBridge.property_dialog_format;
         allowed_types_csv <=> SchemaUiBridge.property_allowed_types;
+        include_time <=> SchemaUiBridge.property_dialog_include_time;
         cycle-format => { SchemaUiBridge.cycle-property-format(); }
         save => { SchemaUiBridge.save-property-dialog(); }
         cancel => { SchemaUiBridge.cancel-property-dialog(); }
@@ -1130,6 +1134,8 @@ export component PropertyEditorScreen inherits Rectangle {
         usage: SchemaUiBridge.property_edit_usage;
         locked: SchemaUiBridge.property_edit_locked;
         has_options: SchemaUiBridge.property_edit_has_options;
+        include_time: SchemaUiBridge.property_edit_include_time;
+        set-include-time(on) => { SchemaUiBridge.property-edit-set-include-time(on); }
         error_message: SchemaUiBridge.property_edit_error;
         close => { SchemaUiBridge.property_editor_open = false; }
         rename(text) => { SchemaUiBridge.property-edit-rename(text); }

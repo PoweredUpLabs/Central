@@ -1460,6 +1460,22 @@ impl VaultManager {
         })
     }
 
+    /// Say whether a date property's values carry a time of day. Stored values are not changed.
+    pub fn set_property_date_includes_time(
+        &self,
+        property_id: &str,
+        includes_time: bool,
+    ) -> Result<ObjectDoc, VaultError> {
+        self.apply_local(property_id, |managed| {
+            managed.set_property(
+                false,
+                "date_includes_time",
+                PropertyValue::Text(includes_time.to_string()),
+            )?;
+            Ok(())
+        })
+    }
+
     pub fn set_property_object_defaults(
         &self,
         property_id: &str,

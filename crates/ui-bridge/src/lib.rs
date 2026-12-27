@@ -122,6 +122,16 @@ pub struct UiProperty {
     /// `"text"` | `"number"` | `"select"` | `"date"` | `"checkbox"` | `"object"`
     pub prop_type: String,
     pub value: String,
+    /// Date only: the property's values carry a time of day.
+    #[serde(default)]
+    pub includes_time: bool,
+    /// Date with a time: the local day (`YYYY-MM-DD`) and the hour and minute, empty without one.
+    #[serde(default)]
+    pub day: String,
+    #[serde(default)]
+    pub hour: String,
+    #[serde(default)]
+    pub minute: String,
     pub is_public: bool,
     pub target_object_id: String,
     pub target_object_title: String,
@@ -3394,7 +3404,38 @@ fn build_ui_properties_for_doc(
     if !seen.contains(SHARED_WITH_KEY) {
         append_shared_with_sidebar_row(vault, &doc.id, &mut out);
     }
+    fill_date_times(vault, doc, &mut out);
     out
+}
+
+/// Say which date rows carry a time, and show the local time of those that have one.
+fn fill_date_times(vault: &VaultManager, doc: &db_core::ObjectDoc, rows: &mut [UiProperty]) {
+    for row in rows.iter_mut().filter(|row| row.prop_type == "date") {
+        let timed = vault
+            .library_property(&doc.space_id, &row.key)
+            .ok()
+            .flatten()
+            .is_some_and(|p| p.date_includes_time);
+        if !timed {
+            continue;
+        }
+        row.includes_time = true;
+        let Some(PropertyValue::DateTime(ms)) = doc_property(doc, &row.key) else {
+            continue;
+        };
+        let Some(at) = chrono::DateTime::from_timestamp_millis(*ms) else {
+            continue;
+        };
+        if db_core::is_day_value(*ms) {
+            row.day = at.format("%Y-%m-%d").to_string();
+            continue;
+        }
+        let at = at.with_timezone(&chrono::Local);
+        row.value = at.format("%b %-d, %Y %H:%M").to_string();
+        row.day = at.format("%Y-%m-%d").to_string();
+        row.hour = at.format("%H").to_string();
+        row.minute = at.format("%M").to_string();
+    }
 }
 
 /// One row for a property the type lists: the object's value, or an empty
@@ -3580,6 +3621,10 @@ fn empty_date_property(key: &str) -> UiProperty {
         name,
         prop_type: "date".to_string(),
         value: String::new(),
+        includes_time: false,
+        day: String::new(),
+        hour: String::new(),
+        minute: String::new(),
         is_public: true,
         target_object_id: String::new(),
         target_object_title: String::new(),
@@ -3779,6 +3824,10 @@ fn make_ui_property(
         name: display_name,
         prop_type: prop_type.to_string(),
         value: value_str,
+        includes_time: false,
+        day: String::new(),
+        hour: String::new(),
+        minute: String::new(),
         is_public,
         target_object_id: rel_id,
         target_object_title: rel_title,

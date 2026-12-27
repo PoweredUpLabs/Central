@@ -1450,6 +1450,10 @@ fn local_time(
     let PropertyValue::DateTime(ms) = db_core::doc_property(doc, key)? else {
         return None;
     };
+    // A day saved before the property carried times stays a day.
+    if db_core::is_day_value(*ms) {
+        return None;
+    }
     let at = chrono::DateTime::from_timestamp_millis(*ms)?;
     Some(at.with_timezone(&chrono::Local))
 }
@@ -1459,7 +1463,9 @@ fn moved_time(doc: &ObjectDoc, key: &str, day: &str, timed: &BTreeSet<String>) -
     let at = local_time(doc, key, timed)?;
     let day = chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d").ok()?;
     let moved = day.and_time(at.time()).and_local_timezone(chrono::Local);
-    Some(moved.earliest()?.timestamp_millis())
+    Some(db_core::timed_value_ms(
+        moved.earliest()?.timestamp_millis(),
+    ))
 }
 
 /// A day moved by `delta` weeks; 0 (or an unreadable day) is today.

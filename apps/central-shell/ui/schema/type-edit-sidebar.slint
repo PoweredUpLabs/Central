@@ -13,6 +13,7 @@
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { SettingRow } from "../rsb/layout-widget.slint";
+import { Switch } from "../components/switch.slint";
 
 export struct UiPreviewProperty {
     name: string,
@@ -317,6 +318,8 @@ export component PropertyEditSidebar inherits SidebarFrame {
     in property <bool> locked;
     in property <bool> has_options;
     in property <string> error_message: "";
+    in property <bool> include_time: false;
+    callback set-include-time(bool);
     callback rename(string);
     callback cycle-format();
     callback edit-options();
@@ -359,6 +362,17 @@ export component PropertyEditSidebar inherits SidebarFrame {
                 accessible-role: text;
                 accessible-label: "CVS.SCM.230.201.DSK";
                 accessible-value: root.format_label;
+            }
+        }
+    }
+
+    if root.format_label == "date" : SettingRow {
+        title: "Include time";
+        HorizontalLayout {
+            alignment: start;
+            Switch {
+                checked: root.include_time;
+                toggled(on) => { root.set-include-time(on); }
             }
         }
     }

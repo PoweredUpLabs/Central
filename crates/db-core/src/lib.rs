@@ -78,7 +78,7 @@ pub use model::{
     STATUS_BEFORE_DONE_KEY, TASK_STATUS_BACKLOG, TASK_STATUS_DESIGN, TASK_STATUS_DONE,
     TASK_STATUS_IN_PROGRESS, TASK_STATUS_OPTIONS, TASK_STATUS_TODO,
 };
-pub use model::{property_format_of, property_format_slug};
+pub use model::{is_day_value, property_format_of, property_format_slug, timed_value_ms};
 pub use plugin_registration::{
     parse_layout, parse_property_format, register_plugin_types, unregister_plugin_types,
     ContributedPropertySpec, ContributedTypeSpec,

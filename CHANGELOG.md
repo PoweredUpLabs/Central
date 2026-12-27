@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-048: date properties have an "Include time" switch, and the date
+  picker shows hour and minute for properties that have it on. Dates saved
+  before it was switched on stay whole days.
 - CNTRL-F-048: a date with no time no longer shows as 05:00 (or similar) in
   Calendar week or Schedule after being dragged or created there.
 - CNTRL-F-048: Timeline bars can be dragged to new days and, with an End

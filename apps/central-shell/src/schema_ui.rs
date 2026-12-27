@@ -140,6 +140,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         bridge.set_selected_property_id(SharedString::from(""));
         bridge.set_property_dialog_name(SharedString::from(""));
         bridge.set_property_dialog_format(SharedString::from("text"));
+        bridge.set_property_dialog_include_time(false);
         bridge.set_property_allowed_types(SharedString::from(""));
         bridge.set_property_dialog_open(true);
         Ok(())
@@ -753,6 +754,10 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
                 name,
             },
         )?;
+        if format == PropertyFormat::Date {
+            vault
+                .set_property_date_includes_time(&id, bridge.get_property_dialog_include_time())?;
+        }
         if matches!(format, PropertyFormat::Select | PropertyFormat::MultiSelect) {
             open_option_editor(window, vault, &id)?;
         }
@@ -793,6 +798,9 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
             .find(|doc| property_name_of(doc) == name);
         let type_id = bridge.get_selected_type_id().to_string();
         if let Some(prop) = created {
+            if format == PropertyFormat::Date && bridge.get_property_dialog_include_time() {
+                vault.set_property_date_includes_time(&prop.id, true)?;
+            }
             if !type_id.is_empty() {
                 apply_schema_intent(
                     vault,
@@ -1143,6 +1151,12 @@ fn cancel_type_draft(window: &CentralShell, vault: &VaultManager) -> Result<(), 
     Ok(())
 }
 
+fn includes_time(vault: &VaultManager, doc: &db_core::ObjectDoc) -> Result<bool, VaultError> {
+    Ok(vault
+        .library_record_from_property_object(doc)?
+        .date_includes_time)
+}
+
 fn open_property_editor(
     window: &CentralShell,
     vault: &VaultManager,
@@ -1163,6 +1177,7 @@ fn open_property_editor(
     bridge.set_selected_property_id(SharedString::from(property_id));
     bridge.set_property_dialog_name(SharedString::from(property_name_of(&doc)));
     bridge.set_property_dialog_format(SharedString::from(format_token(&property_format_of(&doc))));
+    bridge.set_property_dialog_include_time(includes_time(vault, &doc)?);
     bridge.set_property_dialog_open(true);
     if matches!(
         property_format_of(&doc),
@@ -1589,6 +1604,7 @@ fn project_property_editor(
     bridge.set_property_edit_error(SharedString::from(""));
     bridge.set_property_edit_name(SharedString::from(property_name_of(doc)));
     bridge.set_property_edit_format(SharedString::from(format_token(&format)));
+    bridge.set_property_edit_include_time(includes_time(vault, doc)?);
     bridge.set_property_edit_has_options(matches!(
         format,
         PropertyFormat::Select | PropertyFormat::MultiSelect
@@ -1748,6 +1764,18 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
                 let bridge = window.global::<SchemaUiBridge>();
                 let id = bridge.get_property_edit_id().to_string();
                 let doc = vault.rename_property_object(&id, name.as_str())?;
+                project_property_editor(window, vault, &doc)?;
+                project(window, vault)
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_property_edit_set_include_time(move |on| {
+            with(&weak, &vault, |window, vault| {
+                let bridge = window.global::<SchemaUiBridge>();
+                let id = bridge.get_property_edit_id().to_string();
+                let doc = vault.set_property_date_includes_time(&id, on)?;
                 project_property_editor(window, vault, &doc)?;
                 project(window, vault)
             });
