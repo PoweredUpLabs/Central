@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-B-020 (#770): when the vault folder is gone but `{vault}.secrets` remains, a new vault
+  renames it to `{vault}.secrets.old-1` instead of copying its keys on every start (branch
+  `cursor/cntrl-b-020-legacy-secrets-aside-1f19`).
+
 - #467 (branch `claude/dewey-proposed-conflict-card`): `dewey-proposed.md` now places the conflict
   card (`SHL.CFL`) in the top slot of the app rail, in flow, matching `dewey.md` 3.3.0.
 - #451, #467 (branch `claude/dewey-layout-width-slider`): `CVS.BLK.430.104.DSK` layout-width-slider

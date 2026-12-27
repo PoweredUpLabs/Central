@@ -62,6 +62,41 @@ fn copy_files(from: &Path, to: &Path) -> Result<(), VaultError> {
     Ok(())
 }
 
+/// Before a vault is made in `vault_dir`: when a legacy `{vault}.secrets` file is still
+/// beside the folder, renames it so its keys are not copied in again (CNTRL-B-020). Never
+/// deleted; it may hold the only copy of an old vault key.
+///
+/// Returns the new path when something was set aside.
+pub(crate) fn set_aside_legacy_sibling_secrets(
+    vault_dir: &Path,
+    phrase: Option<&Phrase>,
+) -> Result<Option<PathBuf>, VaultError> {
+    let legacy = legacy_sibling_secrets_path(vault_dir);
+    let no_vault = !vault_dir.join("vault.sqlite").exists();
+    if !no_vault
+        || !legacy.is_file()
+        || custom_state_dir().is_some()
+        || legacy_secrets_match(vault_dir, phrase)?
+    {
+        return Ok(None);
+    }
+    fs::create_dir_all(vault_dir)?;
+    let _lock = VaultLock::acquire(vault_dir)?;
+    if vault_dir.join("vault.sqlite").exists() {
+        return Ok(None);
+    }
+    let aside = (1u32..)
+        .map(|n| {
+            let mut name = vault_dir.as_os_str().to_os_string();
+            name.push(format!(".secrets.old-{n}"));
+            PathBuf::from(name)
+        })
+        .find(|path| !path.exists())
+        .ok_or_else(|| VaultError::InvalidInput("no free name for the old secrets file".into()))?;
+    fs::rename(&legacy, &aside)?;
+    Ok(Some(aside))
+}
+
 /// Before a vault is made in `vault_dir`: when the device keys there belong to another
 /// account, renames their file so the new vault starts with none (CNTRL-B-018). It is never
 /// deleted: that vault may live on in another folder, and only this file may have its space
@@ -79,9 +114,6 @@ pub(crate) fn set_aside_other_keys(
         || !file.is_file()
         // Chosen by hand, so a living vault may share it.
         || custom_state_dir().is_some()
-        // From before the state folder. Its keys would only be copied in again, and it may
-        // have the only copy of the vault key.
-        || legacy_sibling_secrets_path(vault_dir).exists()
         || !belongs_to_other(vault_dir, &state, phrase)?
     {
         return Ok(None);
@@ -115,6 +147,7 @@ pub(crate) fn make_room_for_new_vault(
     phrase: Option<&Phrase>,
 ) -> Result<(), VaultError> {
     if !is_unfinished_vault(vault_dir) && !is_unfinished_copy(vault_dir) {
+        set_aside_legacy_sibling_secrets(vault_dir, phrase)?;
         set_aside_other_keys(vault_dir, phrase)?;
     }
     Ok(())
@@ -122,6 +155,27 @@ pub(crate) fn make_room_for_new_vault(
 
 /// Whether the device certificate in `state` is another account's. Without one there is
 /// nothing a new vault would trip over.
+fn legacy_secrets_match(vault_dir: &Path, phrase: Option<&Phrase>) -> Result<bool, VaultError> {
+    let Some(phrase) = phrase else {
+        return Ok(false);
+    };
+    let legacy = legacy_sibling_secrets_path(vault_dir);
+    if !legacy.is_file() {
+        return Ok(false);
+    }
+    let legacy_store =
+        vault_keys::SealedFileStore::open(&legacy, crate::store::account::LOCAL_SECRETS_PASSPHRASE)
+            .map_err(|err| VaultError::InvalidInput(err.to_string()))?;
+    let Some(cert) = legacy_store
+        .get(DEVICE_CERT_NAME)
+        .map_err(|err| VaultError::InvalidInput(err.to_string()))?
+    else {
+        return Ok(false);
+    };
+    let account = derive_account(phrase).signing.verifying_key();
+    Ok(decode_device_cert(&cert).is_ok_and(|cert| verify_device(&account, &cert).is_ok()))
+}
+
 fn belongs_to_other(
     vault_dir: &Path,
     state: &Path,
