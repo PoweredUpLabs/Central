@@ -1,0 +1,85 @@
+import { CentralTokens } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { Switch } from "../components/switch.slint";
+import { VaultEntryTopBar } from "vault-entry-top-bar.slint";
+
+// #605 · 1.6 Confirm Saved (Figma 207:21434)
+export component SaveYourKeyScreen inherits Rectangle {
+    in-out property <bool> save-key: true;
+    callback toggled(bool);
+    callback back();
+    callback next();
+
+    background: CentralTokens.color-bg-canvas;
+    accessible-role: none;
+    accessible-label: "UNCODED";
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        spacing: 0px;
+
+        VaultEntryTopBar {
+            show-back: true;
+            back => { root.back(); }
+        }
+
+        VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+
+            HorizontalLayout {
+                alignment: center;
+
+                VerticalLayout {
+                    width: 360px;
+                    spacing: 16px;
+                    alignment: center;
+
+                    Text {
+                        text: "Save your vault key";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 28px;
+                        font-weight: 400;
+                        horizontal-alignment: center;
+                    }
+
+                    Rectangle { height: 12px; }
+
+                    Rectangle {
+                        border-radius: CentralTokens.radius-md;
+                        background: CentralTokens.color-bg-surface-elevated;
+
+                        HorizontalLayout {
+                            padding: 16px;
+                            spacing: 12px;
+                            alignment: space-between;
+
+                            Text {
+                                text: "Save my vault key on this device";
+                                color: CentralTokens.color-text-primary;
+                                font-size: 14px;
+                                vertical-alignment: center;
+                                horizontal-stretch: 1;
+                            }
+
+                            Switch {
+                                checked <=> root.save-key;
+                                toggled(v) => { root.toggled(v); }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        alignment: center;
+                        Button {
+                            label: "Continue";
+                            style: ButtonStyle.filled;
+                            clicked => { root.next(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,98 @@
+// Shell · Dock (`CNTRL-F-313`, `#632`).
+import { CentralIcons, CentralTokens } from "design-tokens.slint";
+
+export component ShellDock inherits Rectangle {
+    in property <string> active-space: "Home";
+    callback home-clicked();
+    callback search-clicked();
+    callback settings-clicked();
+
+    width: 64px;
+    background: CentralTokens.color-surface;
+    accessible-role: text;
+    accessible-label: "UNCODED";
+
+    VerticalLayout {
+        padding-top: CentralTokens.spacing-md;
+        padding-bottom: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+        alignment: start;
+
+        Rectangle {
+            width: 40px;
+            height: 40px;
+            x: (parent.width - self.width) / 2;
+            border-radius: CentralTokens.radius-full;
+            background: home-touch.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
+
+            Image {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: 20px;
+                height: 20px;
+                source: CentralIcons.home;
+                colorize: CentralTokens.color-on-surface;
+            }
+
+            home-touch := TouchArea {
+                mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: "Home";
+                clicked => { root.home-clicked(); }
+            }
+        }
+
+        Rectangle {
+            width: 40px;
+            height: 40px;
+            x: (parent.width - self.width) / 2;
+            border-radius: CentralTokens.radius-full;
+            background: search-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+            Image {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: 20px;
+                height: 20px;
+                source: CentralIcons.search;
+                colorize: CentralTokens.color-on-surface-variant;
+            }
+
+            search-touch := TouchArea {
+                mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: "Search";
+                clicked => { root.search-clicked(); }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            background: transparent;
+        }
+
+        Rectangle {
+            width: 40px;
+            height: 40px;
+            x: (parent.width - self.width) / 2;
+            border-radius: CentralTokens.radius-full;
+            background: settings-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+            Image {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: 20px;
+                height: 20px;
+                source: CentralIcons.settings;
+                colorize: CentralTokens.color-on-surface-variant;
+            }
+
+            settings-touch := TouchArea {
+                mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: "Settings";
+                clicked => { root.settings-clicked(); }
+            }
+        }
+    }
+}

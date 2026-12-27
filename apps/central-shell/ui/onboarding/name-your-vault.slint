@@ -1,0 +1,73 @@
+import { CentralTokens } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { TextField } from "../components/text-field.slint";
+import { VaultEntryTopBar } from "vault-entry-top-bar.slint";
+
+// #602 · SHL.SET.030.001.DSK — 1.3 · Name Your Vault (Figma 207:21168)
+export component NameYourVaultScreen inherits Rectangle {
+    in-out property <string> vault-name;
+    in property <string> error;
+    callback back();
+    callback next(string);
+
+    background: CentralTokens.color-bg-canvas;
+    accessible-role: none;
+    accessible-label: "UNCODED";
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        spacing: 0px;
+
+        VaultEntryTopBar {
+            show-back: true;
+            back => { root.back(); }
+        }
+
+        VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+
+            HorizontalLayout {
+                alignment: center;
+
+                VerticalLayout {
+                    width: 360px;
+                    spacing: 16px;
+                    alignment: center;
+
+                    Text {
+                        text: "Name your vault";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 28px;
+                        font-weight: 400;
+                        horizontal-alignment: center;
+                    }
+
+                    Rectangle { height: 12px; }
+
+                    TextField {
+                        text <=> root.vault-name;
+                        placeholder: "Vault name";
+                    }
+
+                    if root.error != "": Text {
+                        text: root.error;
+                        color: CentralTokens.color-status-danger-revoke;
+                        font-size: 12px;
+                        horizontal-alignment: center;
+                    }
+
+                    HorizontalLayout {
+                        alignment: center;
+                        Button {
+                            label: "Continue";
+                            style: ButtonStyle.filled;
+                            clicked => { root.next(root.vault-name); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

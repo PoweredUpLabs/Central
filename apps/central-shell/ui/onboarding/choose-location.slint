@@ -1,0 +1,83 @@
+import { CentralTokens } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { TextField } from "../components/text-field.slint";
+import { VaultEntryTopBar } from "vault-entry-top-bar.slint";
+
+// #603 · SHL.SET.030.001.DSK — 1.4 · Choose Location (Figma 207:21247)
+export component ChooseLocationScreen inherits Rectangle {
+    in property <string> folder-path;
+    in property <string> error;
+    callback browse();
+    callback back();
+    callback next();
+
+    background: CentralTokens.color-bg-canvas;
+    accessible-role: none;
+    accessible-label: "UNCODED";
+
+    VerticalLayout {
+        width: 100%;
+        height: 100%;
+        spacing: 0px;
+
+        VaultEntryTopBar {
+            show-back: true;
+            back => { root.back(); }
+        }
+
+        VerticalLayout {
+            vertical-stretch: 1;
+            alignment: center;
+
+            HorizontalLayout {
+                alignment: center;
+
+                VerticalLayout {
+                    width: 360px;
+                    spacing: 16px;
+                    alignment: center;
+
+                    Text {
+                        text: "Choose location";
+                        color: CentralTokens.color-text-primary;
+                        font-size: 28px;
+                        font-weight: 400;
+                        horizontal-alignment: center;
+                    }
+
+                    Rectangle { height: 12px; }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        TextField {
+                            horizontal-stretch: 1;
+                            text: root.folder-path;
+                            placeholder: "Vault location";
+                        }
+                        Button {
+                            label: "Browse";
+                            style: ButtonStyle.outline;
+                            clicked => { root.browse(); }
+                        }
+                    }
+
+                    if root.error != "": Text {
+                        text: root.error;
+                        color: CentralTokens.color-status-danger-revoke;
+                        font-size: 12px;
+                        horizontal-alignment: center;
+                    }
+
+                    HorizontalLayout {
+                        alignment: center;
+                        Button {
+                            label: "Continue";
+                            style: ButtonStyle.filled;
+                            clicked => { root.next(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
