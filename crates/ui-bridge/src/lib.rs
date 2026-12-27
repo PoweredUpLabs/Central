@@ -810,7 +810,7 @@ impl UiViewportSnapshot {
             top_bar: TopBarContract {
                 breadcrumbs: Vec::new(),
                 active_view_mode: ViewLayout::Grid,
-                sync_health: SyncHealthState::SyncedUpToDate { connected_peers: 1 },
+                sync_health: SyncHealthState::OfflineLocal,
                 active_conflicts: Vec::new(),
                 search_query: String::new(),
             },
