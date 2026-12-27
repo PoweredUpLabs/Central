@@ -5,8 +5,7 @@ mod support;
 
 use db_core::ViewLayout;
 use support::{
-    accessible_value, boot_views, click_value, drive_views, seed_tasks_47, settle, views_bridge,
-    views_of,
+    accessible_value, boot_views, drive_views, seed_tasks_47, settle, views_bridge, views_of,
 };
 use ui_bridge::views::{apply_views_intent, ViewsIntent};
 
@@ -40,7 +39,8 @@ pub fn cvs_qry_240_301_gallery_options() {
             bridge.set_draft_gallery_size("L".into());
             bridge.set_draft_gallery_fit("fill".into());
             bridge.set_draft_gallery_show_icon(false);
-            click_value(&window, "CVS.QRY.240.301.DSK", "apply|L|cover|fill|no-icon").await?;
+            // The drawing (#457) has no apply button; call what it called.
+            bridge.invoke_set_gallery_opts();
             settle(&window, &vault, &session, &intent_rx).await;
 
             let views = views_of(&vault.borrow(), &owner_id);
