@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-446 (#893): the graph settings menu follows the design, with a Local
+  graph switch and type check boxes (branch `claude/cntrl-f-446-graph-settings`).
 - CNTRL-F-444 (#889): sidebar widgets have an appearance menu ("…" or
   right-click) to pick a layout or remove them (branch
   `claude/cntrl-f-444-widget-menu`).

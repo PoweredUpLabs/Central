@@ -164,6 +164,8 @@ export global ViewsUiBridge {
     // The open day's objects, one row each, so done tasks can be struck through.
     in-out property <[UiViewRow]> calendar_day_rows: [];
     in-out property <bool> graph_show_labels: true;
+    // CVS.GPH.410.101 — only the picked object and what links to it.
+    in-out property <bool> graph_local: false;
     in-out property <string> graph_type_filter_csv: "";
     in-out property <string> graph_search: "";
     in-out property <string> groups_json: "[]";

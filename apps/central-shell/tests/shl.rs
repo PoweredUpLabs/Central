@@ -5,6 +5,8 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
+#[path = "suite/cvs_gph_410_101.rs"]
+mod cvs_gph_410_101;
 #[path = "suite/regression_first_launch_wires_shell.rs"]
 mod regression_first_launch_wires_shell;
 #[path = "suite/shl_chn_010_001.rs"]
@@ -727,6 +729,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_wgt_410_101", "shl_wgt_410_101_widget_layout_keeps_place_and_target") => {
             shl_wgt_410_101::shl_wgt_410_101_widget_layout_keeps_place_and_target()
         }
+        ("cvs_gph_410_101", "cvs_gph_410_101_graph_local_toggle_defaults_off") => {
+            cvs_gph_410_101::cvs_gph_410_101_graph_local_toggle_defaults_off()
+        }
         ("shl_top_140_101", "shl_top_140_101_sync_status_pill") => {
             shl_top_140_101::shl_top_140_101_sync_status_pill()
         }
@@ -1174,6 +1179,10 @@ const TESTS: &[(&str, &str)] = &[
         "shl_top_130_202_default_type_used_by_create",
     ),
     ("shl_top_140_101", "shl_top_140_101_sync_status_pill"),
+    (
+        "cvs_gph_410_101",
+        "cvs_gph_410_101_graph_local_toggle_defaults_off",
+    ),
     ("shl_ttl_410_102", "shl_ttl_410_102_window_menu"),
     ("shl_ttl_410_103", "shl_ttl_410_103_recently_opened"),
     (
