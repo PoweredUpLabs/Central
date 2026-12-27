@@ -19,23 +19,23 @@ component SetupButton inherits Rectangle {
     in property <bool> enabled: true;
     callback clicked();
 
-    height: 31px;
-    width: button-text.preferred-width + 28px;
-    border-radius: CentralTokens.radius-sm;
+    height: 36px;
+    width: button-text.preferred-width + 2 * CentralTokens.spacing-lg;
+    border-radius: CentralTokens.radius-full;
     opacity: root.enabled ? 1.0 : 0.5;
     background: root.primary
-        ? (touch.pressed ? CentralTokens.color-text-secondary : CentralTokens.color-text-primary)
+        ? (touch.pressed ? CentralTokens.color-bg-surface-active : CentralTokens.color-accent-primary)
         : (touch.pressed ? CentralTokens.color-bg-surface-active
             : touch.has-hover ? CentralTokens.color-bg-surface-elevated
             : transparent);
-    border-width: root.primary ? 0px : 1px;
-    border-color: CentralTokens.color-border-strong;
+    border-width: focus.has-focus ? 2px : (root.primary ? 0px : 1px);
+    border-color: focus.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-strong;
 
     button-text := Text {
         text: root.label;
         font-size: CentralTokens.font-body-sm;
         font-weight: 600;
-        color: root.primary ? CentralTokens.color-bg-canvas : CentralTokens.color-text-primary;
+        color: root.primary ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
         horizontal-alignment: center;
         vertical-alignment: center;
     }
@@ -47,6 +47,18 @@ component SetupButton inherits Rectangle {
         accessible-value: root.value;
         accessible-action-default => { root.clicked(); }
         clicked => { root.clicked(); }
+    }
+
+    focus := FocusScope {
+        width: 0px;
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == " " {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
     }
 }
 
@@ -81,8 +93,6 @@ component NodeRow inherits Rectangle {
 
     height: max(40px, rows.preferred-height + 16px);
     border-radius: CentralTokens.radius-md;
-    border-width: 1px;
-    border-color: CentralTokens.color-border-subtle;
     background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
 
     rows := VerticalLayout {
@@ -351,8 +361,6 @@ export component PluginSetupModal inherits Rectangle {
         y: max(16px, (parent.height - self.height) / 2);
         background: CentralTokens.color-bg-surface-card;
         border-radius: CentralTokens.radius-lg;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
         drop-shadow-blur: 24px;
         drop-shadow-color: #00000066;
         drop-shadow-offset-y: 8px;
@@ -365,8 +373,8 @@ export component PluginSetupModal inherits Rectangle {
         TouchArea { }
 
         card-layout := VerticalLayout {
-            padding: 17px;
-            spacing: 12px;
+            padding: CentralTokens.spacing-xl;
+            spacing: CentralTokens.spacing-lg;
 
             // Step header.
             VerticalLayout {
@@ -378,7 +386,7 @@ export component PluginSetupModal inherits Rectangle {
                 }
                 Text {
                     text: PluginUiBridge.setup-step-name != "" ? PluginUiBridge.setup-step-name : PluginUiBridge.setup-title;
-                    font-size: CentralTokens.font-h3;
+                    font-size: CentralTokens.font-h1;
                     font-weight: 600;
                     color: CentralTokens.color-text-primary;
                     wrap: word-wrap;
@@ -437,9 +445,10 @@ export component PluginSetupModal inherits Rectangle {
                 }
             }
 
-            // SHL.PNL.030.201 — footer: Back on the left, the rest on the right.
+            // SHL.PNL.030.201 — footer: right-aligned, Back first (#504).
             HorizontalLayout {
-                spacing: 8px;
+                spacing: CentralTokens.spacing-sm;
+                Rectangle { horizontal-stretch: 1; }
                 for button in PluginUiBridge.setup-footer : HorizontalLayout {
                     if button.value == "back" : SetupButton {
                         label: button.text;
@@ -450,7 +459,6 @@ export component PluginSetupModal inherits Rectangle {
                         clicked => { PluginUiBridge.setup-pressed(button.id); }
                     }
                 }
-                Rectangle { horizontal-stretch: 1; }
                 for button in PluginUiBridge.setup-footer : HorizontalLayout {
                     if button.value != "back" : SetupButton {
                         label: button.text;
