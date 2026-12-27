@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Branch `claude/dewey-new-codes-rule`: agents may create new Dewey codes without asking;
+  six codes added (#641, #646, #655, #674, #676, #678); `dewey.md` **3.4.0**.
 - CNTRL-B-020 (#770): when the vault folder is gone but `{vault}.secrets` remains, a new vault
   renames it to `{vault}.secrets.old-1` instead of copying its keys on every start (branch
   `cursor/cntrl-b-020-legacy-secrets-aside-1f19`).

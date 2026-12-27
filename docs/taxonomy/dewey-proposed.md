@@ -479,7 +479,7 @@ Every row is **(proposed)** until Powerline approves and the code moves into `de
 | `SHL.ARL.120.201.DSK` | #122 | Space settings button beside space name. |
 | `SHL.SET.080.001.DSK` | #122 | Space settings window frame. |
 | `SHL.SET.080.101.DSK` | #122 | Space settings nav row. |
-| `CVS.SCM.210.110.DSK` | #122 | Settings › **Types & Properties** › Object types page. |
+| `CVS.SCM.210.110.DSK` | #122 | Settings › **Types & Properties** › Object types page. Promoted in `dewey.md` 3.4.0. |
 | `CVS.SCM.230.110.DSK` | #122 | Settings › **Types & Properties** › Properties page. |
 | `CVS.SCM.210.120.DSK` | #122 | Type layout preview beside edit-type sidebar. |
 | `CVS.SCM.210.204.DSK` | #122 | Layout settings on type. |
@@ -1245,7 +1245,7 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | `SHL.ARL.120.201.DSK` | Settings button | Button beside the space name (top left) that opens space settings |
 | `SHL.SET.080.001.DSK` | `space-settings-window` | Space settings window: General, Notifications, Remote storage, Bin, Removal history, Content model |
 | `SHL.SET.080.101.DSK` | Nav row | One page in the space settings nav (value = page) |
-| `CVS.SCM.210.110.DSK` | Object types page | User types first, then System types with a lock |
+| `CVS.SCM.210.110.DSK` | Object types page | User types first, then System types with a lock (promoted in `dewey.md` 3.4.0) |
 | `CVS.SCM.230.110.DSK` | Properties page | User properties first, then System properties with a lock |
 | `CVS.SCM.210.120.DSK` | `type-layout-preview` | Canvas preview of a type's layout beside the edit-type sidebar |
 | `CVS.SCM.210.204.DSK` | Layout settings | Saved layout, header position, properties view and width of a type |
