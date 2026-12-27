@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- #554 (branch `claude/dewey-vault-new-space`): `SHL.SET.010.002.DSK` added; `dewey.md` **3.5.0**.
 - Branch `claude/auto-merge-rule`: until the MVP and GUI boards are cleared, agents merge their own
   PRs into `staging` without asking (`AGENTS.md`).
 - Branch `claude/dewey-new-codes-rule`: agents may create new Dewey codes without asking;

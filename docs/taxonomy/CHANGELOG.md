@@ -4,6 +4,14 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 3.5.0 — 2026-12-27
+
+MINOR (#554): one code added.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`SHL.SET.010.002.DSK`** (Vault entry, Create a new space) | #554, 2026-12-27 |
+
 ## 3.4.0 — 2026-12-27
 
 MINOR (Powerline): six codes added. New codes no longer need approval.
