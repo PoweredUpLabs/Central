@@ -105,7 +105,29 @@ export struct UiCalendarDayCell {
     today: bool,
 }
 
+// One object on a Schedule day (`CVS.QRY.230.*`).
+export struct UiScheduleItem {
+    id: string,
+    title: string,
+    done: bool,
+    start_minute: int,
+    end_minute: int,
+    // `HH:MM-HH:MM`.
+    time: string,
+    column: int,
+    columns: int,
+}
+
 export global ViewsUiBridge {
+    in-out property <string> schedule_day: "";
+    in-out property <string> schedule_day_label: "";
+    in-out property <[UiScheduleItem]> schedule_blocks: [];
+    in-out property <[UiScheduleItem]> schedule_all_day: [];
+    in-out property <[UiScheduleItem]> schedule_unscheduled: [];
+    // -1 when the Schedule shows another day.
+    in-out property <int> schedule_now_minute: -1;
+    callback step_schedule(/* delta */ int);
+    callback tick_schedule();
     in-out property <string> owner_id: "";
     in-out property <string> active_view_id: "";
     // Query source (`ENG.VLT.320.262.COR`): comma-separated type keys.

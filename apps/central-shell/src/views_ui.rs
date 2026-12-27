@@ -1,8 +1,8 @@
 //! Sprint 43/47 — wire `ViewsUiBridge` ↔ `UiIntent::Views`.
 
 use crate::{
-    CentralShell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiGraphType, UiViewCard, UiViewRow,
-    UiViewsKanbanColumn, ViewsUiBridge,
+    CentralShell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiGraphType, UiScheduleItem,
+    UiViewCard, UiViewRow, UiViewsKanbanColumn, ViewsUiBridge,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::BTreeMap;
@@ -43,6 +43,33 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
     bridge.set_kanban_cover(SharedString::from(session.kanban_cover.as_str()));
     bridge.set_calendar_date_property(SharedString::from(session.calendar_date_property.as_str()));
     bridge.set_calendar_month(SharedString::from(session.calendar_month.as_str()));
+    bridge.set_schedule_day(SharedString::from(session.schedule_day.as_str()));
+    bridge.set_schedule_day_label(SharedString::from(
+        chrono::NaiveDate::parse_from_str(&session.schedule_day, "%Y-%m-%d")
+            .map(|day| day.format("%A %-d %B %Y").to_string())
+            .unwrap_or_default(),
+    ));
+    let items = |list: &[ui_bridge::views::ScheduleItem]| {
+        let clock = |minute: i32| format!("{:02}:{:02}", minute / 60, minute % 60);
+        ModelRc::new(VecModel::from(
+            list.iter()
+                .map(|item| UiScheduleItem {
+                    id: item.id.as_str().into(),
+                    title: item.title.as_str().into(),
+                    done: item.done,
+                    start_minute: item.start,
+                    end_minute: item.end,
+                    time: format!("{}-{}", clock(item.start), clock(item.end)).into(),
+                    column: item.column,
+                    columns: item.columns,
+                })
+                .collect::<Vec<_>>(),
+        ))
+    };
+    bridge.set_schedule_blocks(items(&session.schedule_blocks));
+    bridge.set_schedule_all_day(items(&session.schedule_all_day));
+    bridge.set_schedule_unscheduled(items(&session.schedule_unscheduled));
+    bridge.set_schedule_now_minute(session.schedule_now_minute.unwrap_or(-1));
     bridge.set_calendar_span(SharedString::from(session.calendar_span.as_str()));
     bridge.set_calendar_month_label(SharedString::from(if session.calendar_span == "week" {
         week_label(&session.calendar_anchor)
@@ -814,6 +841,18 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
     bind(window, &intent_tx, |b, tx, _win| {
         b.on_show_calendar_month(move |delta| {
             let _ = tx.try_send(UiIntent::Views(ViewsIntent::ShowCalendarMonth { delta }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_step_schedule(move |delta| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::StepSchedule { delta }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_tick_schedule(move || {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::TickSchedule));
         });
     });
 

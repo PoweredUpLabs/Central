@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-048: a Schedule layout for one day: hour ticks, timed blocks side by
+  side when they overlap, an all-day strip, an Unscheduled tray, Previous,
+  Today, Next and a now line. Dragging is not built yet.
 - CNTRL-F-048: Calendar views can show a week (Monday first) as well as a month,
   with timed items first; dragging a timed item keeps its time.
 - CNTRL-T-053 (#627): Dewey 4.1.0 adds `SHL.SET.410.003` and `SHL.ENT.410.102`.

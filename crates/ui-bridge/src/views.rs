@@ -298,6 +298,13 @@ pub enum ViewsIntent {
     ShowCalendarMonth {
         delta: i32,
     },
+    /// Move the Schedule by whole days; 0 returns to today.
+    StepSchedule {
+        /// Days to move.
+        delta: i32,
+    },
+    /// Redraw the Schedule's now line.
+    TickSchedule,
     /// Close the calendar's day list.
     CloseCalendarDay,
     /// Graph labels, type filter, and search dimming.
@@ -333,6 +340,25 @@ pub enum ViewsIntent {
 }
 
 pub const VIEWS_PAGE_SIZE: usize = 100;
+
+/// One object on a Schedule day.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct ScheduleItem {
+    /// Object id.
+    pub id: String,
+    /// Object title.
+    pub title: String,
+    /// Done objects show struck through.
+    pub done: bool,
+    /// Minutes after local midnight.
+    pub start: i32,
+    /// Minutes after local midnight.
+    pub end: i32,
+    /// Side-by-side place among overlapping blocks, from 0.
+    pub column: i32,
+    /// Columns its group of overlapping blocks needs.
+    pub columns: i32,
+}
 
 /// Live session published to Slint for the query views surface.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -374,6 +400,21 @@ pub struct ViewsSession {
     /// The day whose week is on screen, `YYYY-MM-DD`; empty is today.
     #[serde(default)]
     pub calendar_anchor: String,
+    /// The Schedule's day, `YYYY-MM-DD`; empty is today.
+    #[serde(default)]
+    pub schedule_day: String,
+    /// Timed objects on that day.
+    #[serde(default)]
+    pub schedule_blocks: Vec<ScheduleItem>,
+    /// Objects dated that day with no time.
+    #[serde(default)]
+    pub schedule_all_day: Vec<ScheduleItem>,
+    /// Objects with no start.
+    #[serde(default)]
+    pub schedule_unscheduled: Vec<ScheduleItem>,
+    /// Minutes after midnight now, when the Schedule shows today.
+    #[serde(default)]
+    pub schedule_now_minute: Option<i32>,
     /// `HH:MM` local by object id, for rows whose date carries a time.
     #[serde(default)]
     pub calendar_times: BTreeMap<String, String>,
@@ -701,7 +742,9 @@ pub fn apply_views_intent(
                 if matches!(layout, ViewLayout::Kanban) && view.group_by.is_none() {
                     view.group_by = Some("status".into());
                 }
-                if matches!(layout, ViewLayout::Calendar) && view.date_property.is_none() {
+                if matches!(layout, ViewLayout::Calendar | ViewLayout::Schedule)
+                    && view.date_property.is_none()
+                {
                     view.date_property = Some(DUE_DATE_KEY.into());
                 }
             })?;
@@ -934,6 +977,11 @@ pub fn apply_views_intent(
             session.calendar_open_day.clear();
             refresh_session(vault, session)?;
         }
+        ViewsIntent::StepSchedule { delta } => {
+            session.schedule_day = shift_day(&session.schedule_day, *delta);
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::TickSchedule => refresh_session(vault, session)?,
         ViewsIntent::CloseCalendarDay => {
             session.calendar_open_day.clear();
             refresh_session(vault, session)?;
@@ -1126,6 +1174,9 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
     if session.calendar_anchor.is_empty() {
         session.calendar_anchor = today_local().format("%Y-%m-%d").to_string();
     }
+    if session.schedule_day.is_empty() {
+        session.schedule_day = today_local().format("%Y-%m-%d").to_string();
+    }
     session.graph_show_labels = opts.graph_show_labels;
     session.graph_type_filter_csv = opts.graph_type_filter.join(",");
 
@@ -1170,6 +1221,9 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
         })
         .collect();
     session.groups_json = publish_groups(&filtered, active, &opts);
+    if active.layout == ViewLayout::Schedule {
+        publish_schedule(vault, session, active, &ctx)?;
+    }
     session.cards_json = publish_cards(&filtered.rows, active, &opts);
     let (nodes, edges, types) = publish_graph(vault, &filtered.rows, session, &opts);
     session.graph_nodes_json = nodes;
@@ -1226,6 +1280,123 @@ fn shift_week(day: &str, delta: i32) -> String {
         .unwrap_or(day)
         .format("%Y-%m-%d")
         .to_string()
+}
+
+/// A day moved by `delta` days; 0 (or an unreadable day) is today.
+fn shift_day(day: &str, delta: i32) -> String {
+    let today = today_local();
+    let moved = match chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d") {
+        Ok(day) if delta != 0 => day
+            .checked_add_signed(chrono::TimeDelta::days(i64::from(delta)))
+            .unwrap_or(day),
+        _ => today,
+    };
+    moved.format("%Y-%m-%d").to_string()
+}
+
+/// Read the Schedule's day: timed blocks, all-day objects and those with no start.
+fn publish_schedule(
+    vault: &VaultManager,
+    session: &mut ViewsSession,
+    view: &ViewDef,
+    ctx: &ViewContext,
+) -> Result<(), VaultError> {
+    use chrono::{Days, Local, NaiveDate, NaiveTime, Timelike};
+    let day = NaiveDate::parse_from_str(&session.schedule_day, "%Y-%m-%d")
+        .unwrap_or_else(|_| today_local());
+    let midnight = |day: NaiveDate| {
+        day.and_time(NaiveTime::MIN)
+            .and_local_timezone(Local)
+            .earliest()
+            .map(|at| at.timestamp_millis())
+    };
+    let next = day.checked_add_days(Days::new(1)).unwrap_or(day);
+    let (Some(from), Some(to)) = (midnight(day), midnight(next)) else {
+        return Ok(());
+    };
+    let window = vault.query_view_window(
+        &session.owner_id,
+        &session.active_view_id,
+        ctx,
+        from,
+        to,
+        500,
+        &Local,
+        Some(&QueryCapability::owner()),
+    )?;
+    let needle = session.search_text.trim().to_lowercase();
+    let start_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
+    let item = |doc: &ObjectDoc| ScheduleItem {
+        id: doc.id.clone(),
+        title: doc.title().to_string(),
+        done: crate::object_is_done(doc),
+        columns: 1,
+        ..ScheduleItem::default()
+    };
+    let wanted = |doc: &&ObjectDoc| doc.title().to_lowercase().contains(&needle);
+
+    let mut blocks = Vec::new();
+    let mut all_day = Vec::new();
+    for doc in window.rows.iter().filter(wanted) {
+        let Some(start) = local_time(doc, start_key) else {
+            all_day.push(item(doc));
+            continue;
+        };
+        // Minutes into this day; a block from an earlier day starts at midnight.
+        let into = |ms: i64| ((ms - from) / 60_000).clamp(0, 24 * 60) as i32;
+        let start_ms = start.timestamp_millis();
+        let end_ms = view
+            .end_property
+            .as_deref()
+            .and_then(|key| local_time(doc, key))
+            .map(|end| end.timestamp_millis())
+            .filter(|end| *end > start_ms)
+            .unwrap_or(start_ms + 30 * 60_000);
+        blocks.push(ScheduleItem {
+            start: into(start_ms),
+            end: into(end_ms),
+            ..item(doc)
+        });
+    }
+    pack_columns(&mut blocks);
+
+    session.schedule_blocks = blocks;
+    session.schedule_all_day = all_day;
+    session.schedule_unscheduled = window.undated.iter().filter(wanted).map(item).collect();
+    let now = Local::now();
+    session.schedule_now_minute =
+        (now.date_naive() == day).then(|| (now.hour() * 60 + now.minute()) as i32);
+    Ok(())
+}
+
+/// Give overlapping blocks side-by-side columns, like a calendar day view.
+fn pack_columns(blocks: &mut [ScheduleItem]) {
+    blocks.sort_by_key(|b| (b.start, b.end));
+    let mut group_start = 0;
+    // Where each column of the current group ends.
+    let mut ends: Vec<i32> = Vec::new();
+    for i in 0..blocks.len() {
+        if ends.iter().all(|end| *end <= blocks[i].start) {
+            for block in &mut blocks[group_start..i] {
+                block.columns = ends.len() as i32;
+            }
+            group_start = i;
+            ends.clear();
+        }
+        let column = match ends.iter().position(|end| *end <= blocks[i].start) {
+            Some(column) => column,
+            None => {
+                ends.push(0);
+                ends.len() - 1
+            }
+        };
+        ends[column] = blocks[i].end;
+        blocks[i].column = column as i32;
+    }
+    let columns = ends.len() as i32;
+    for block in &mut blocks[group_start..] {
+        block.columns = columns;
+    }
 }
 
 /// `YYYY-MM` moved by `delta` months; 0 (or an unreadable month) is this month.
