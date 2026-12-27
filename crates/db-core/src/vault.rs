@@ -513,7 +513,7 @@ impl VaultManager {
 
     /// Updates an existing ObjectType layout in a Space (name and/or panel properties).
     /// Dewey: `ENG.VLT.220.201.COR` (update path).
-    /// Sets a type's plural name (`SHL.CRL.310.201`). An empty plural saves as the
+    /// Sets a type's plural name (`SHL.RAL.310.201`). An empty plural saves as the
     /// name plus "s". Allowed on System types too: only the name is locked (#191).
     /// Returns the plural that was saved.
     pub fn set_type_plural_name(&self, type_id: &str, plural: &str) -> Result<String, VaultError> {

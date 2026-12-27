@@ -93,4 +93,4 @@ Rules:
 - **Bento** (`SHL.BNT`) — use for product layout surfaces; not "widget" in docs or UI copy.
   Slint's `std-widgets` crate name is unchanged.
 - **Types & properties** — say this instead of "content model" in agent-facing text.
-- **Context rail** — Dewey module **`SHL.CRL`** (not `SHL.CXR` / "RSB").
+- **Context rail** — Dewey module **`SHL.RAL`** (both side rails; not `SHL.CRL`, `SHL.CXR` or "RSB").

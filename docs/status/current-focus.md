@@ -121,7 +121,7 @@ Screens on the working file that new work must keep:
 - **Set a PIN dialog** `SHL.SET.410.001.DSK`.
 - **Page 4 "Merged from older files"**: 12 Anytype-style menus, three
   `Central/shadow-*` effect styles, and the screens
-  `CVS.QRY.110.204.DSK`, `CVS.BLK.240.303.DSK`, `SHL.SPC.250.201.DSK`.
+  `CVS.QRY.110.204.DSK`, `CVS.BLK.240.303.DSK`, `SHL.RAL.350.201.DSK`.
 
 These `SHL.SET` codes are in Figma only. They still need rows in
 `docs/taxonomy/` once #72 is merged; don't reuse them for anything else. Some

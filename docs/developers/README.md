@@ -71,10 +71,10 @@ The full stack, data model and guardrails are in
 | Zone | Module |
 |---|---|
 | Zone 1, channel sidebar (200 / 64 / 0 px) | `SHL.CHN` |
-| Zone 2, widgets sidebar (200 / 0 px) | `SHL.SPC` |
+| Zone 2, widgets sidebar (200 / 0 px) | `SHL.RAL` |
 | Zone 3, top bar | `SHL.TOP` |
 | Zone 4, main canvas (dashboards, editor, views, types) | `CVS.*` |
-| Right sidebar (properties, edit type) | `SHL.RSB` |
+| Right sidebar (properties, edit type) | `SHL.RAL` |
 
 ### Types and properties
 

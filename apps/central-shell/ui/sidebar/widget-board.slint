@@ -68,10 +68,10 @@ export component WidgetBoard inherits WidgetSection {
     // SHL.WGT.410.101 — the widget whose appearance menu is open.
     property <string> menu-for: "";
     title: "Widgets";
-    dewey: "SHL.ARL.250.302.DSK";
+    dewey: "SHL.RAL.350.201.DSK";
     value: SidebarUiBridge.widget_kinds_digest;
     aside: SidebarUiBridge.sidebar_mode == "compact_links" ? "List" : "Board";
-    aside-dewey: "SHL.ARL.250.101.DSK";
+    aside-dewey: "SHL.RAL.350.101.DSK";
     aside-value: SidebarUiBridge.sidebar_mode;
     aside-clicked => {
         if SidebarUiBridge.sidebar_mode == "compact_links" {
@@ -81,7 +81,7 @@ export component WidgetBoard inherits WidgetSection {
         }
     }
     can-add: true;
-    add-dewey: "SHL.ARL.250.204.DSK";
+    add-dewey: "SHL.RAL.350.204.DSK";
     add-value: SidebarUiBridge.opened_widget;
     add => {
         SidebarUiBridge.widget-from-open();
@@ -132,7 +132,7 @@ export component WidgetBoard inherits WidgetSection {
 
             if SidebarUiBridge.widgets_edit_open : IconButton {
                 icon: CentralIcons.delete;
-                dewey: "SHL.ARL.250.201.DSK";
+                dewey: "SHL.RAL.350.201.DSK";
                 value: "remove:" + widget.id;
                 clicked => {
                     SidebarUiBridge.remove-widget(widget.id);
@@ -142,7 +142,7 @@ export component WidgetBoard inherits WidgetSection {
 
         widget-touch := TouchArea {
             accessible-role: button;
-            accessible-label: "SHL.ARL.250.201.DSK";
+            accessible-label: "SHL.RAL.350.201.DSK";
             accessible-value: SidebarUiBridge.widgets_edit_open
                 ? "row:" + widget.title
                 : (SidebarUiBridge.opened_widget == widget.id ? "open:" + widget.id : widget.id);
@@ -267,7 +267,7 @@ export component WidgetBoard inherits WidgetSection {
     if SidebarUiBridge.widgets.length > 0 : NavRow {
         has-icon: false;
         label: "Change layout";
-        dewey: "SHL.ARL.250.205.DSK";
+        dewey: "SHL.RAL.350.205.DSK";
         value: SidebarUiBridge.opened_widget == ""
             ? "layout:calendar|choices:board,gallery"
             : SidebarUiBridge.opened_widget;
@@ -292,7 +292,7 @@ export component WidgetBoard inherits WidgetSection {
         }
         drop-touch := TouchArea {
             accessible-role: button;
-            accessible-label: "SHL.ARL.250.301.DSK";
+            accessible-label: "SHL.RAL.350.204.DSK@drop";
             accessible-value: SidebarUiBridge.drop_block_ids != "" ? SidebarUiBridge.drop_digest : SidebarUiBridge.opened_widget;
             clicked => {
                 if SidebarUiBridge.drop_block_ids != "" {

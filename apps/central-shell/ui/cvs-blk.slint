@@ -173,10 +173,10 @@ export component ObjectPageEditor inherits Flickable {
     // Header row height (padding + bar) and the featured row's bottom edge, for menus.
     property <length> header-height: 38px;
 
-    // Zone 5 (SHL.CRL.010.001) is open in any mode, version history included.
+    // Zone 5 (SHL.RAL.040.001) is open in any mode, version history included.
     property <bool> sidebar-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
 
-    // SHL.CRL.320.202 / 203 — header position and properties view from the type.
+    // SHL.RAL.320.202 / 203 — header position and properties view from the type.
     property <LayoutAlignment> header-row-align: CentralUiBridge.editor_header_position == "center"
         ? LayoutAlignment.center
         : (CentralUiBridge.editor_header_position == "right" ? LayoutAlignment.end : LayoutAlignment.start);
@@ -187,7 +187,7 @@ export component ObjectPageEditor inherits Flickable {
 
     content-height: max(root.height, page.preferred-height);
 
-    // SHL.CRL.110.301 — Ctrl+Shift+R anywhere on the object page, including while
+    // SHL.RAL.040.301 — Ctrl+Shift+R anywhere on the object page, including while
     // typing in a block, the title or the description: their key handlers reject
     // unhandled chords, which bubble up to here. Control only; Omarchy owns Super.
     // `page` below keeps its old indentation so parallel edits merge cleanly.
@@ -217,12 +217,12 @@ export component ObjectPageEditor inherits Flickable {
             spacing: 2px;
             alignment: end;
 
-            // SHL.CRL.110.301 — Properties (`info` Material Symbol) opens and closes the right
+            // SHL.RAL.040.301 — Properties (`info` Material Symbol) opens and closes the right
             // sidebar; Ctrl+Shift+R does the same (page-keys above).
             BarIconButton {
                 icon: CentralIcons.info;
                 active: root.sidebar-open;
-                dewey: "SHL.CRL.110.301.DSK";
+                dewey: "SHL.RAL.040.301.DSK";
                 value: root.sidebar-open ? "panel:open" : "panel:closed";
                 clicked => { CentralUiBridge.toggle-right-sidebar(); }
             }
@@ -250,8 +250,8 @@ export component ObjectPageEditor inherits Flickable {
                 spacing: 0px;
 
                 // Icon, title, description and featured row sit 64px in (Figma 1100:15509).
-                // SHL.CRL.320.202 — the type's header position puts them left, centred or
-                // right; SHL.CRL.320.203 draws the featured row as a line or a list.
+                // SHL.RAL.320.202 — the type's header position puts them left, centred or
+                // right; SHL.RAL.320.203 draws the featured row as a line or a list.
                 VerticalLayout {
                     padding-left: 64px;
                     padding-right: 64px;
@@ -420,7 +420,7 @@ export component ObjectPageEditor inherits Flickable {
                         }
                     }
 
-                    // SHL.CRL.320.205.DSK: the type's Description switch hides this line
+                    // SHL.RAL.320.205.DSK: the type's Description switch hides this line
                     // (the text is kept and comes back when the type shows it again).
                     if CentralUiBridge.editor_description_visible : description-slot := Rectangle {
                         height: 24px;
@@ -471,7 +471,7 @@ export component ObjectPageEditor inherits Flickable {
                     }
 
                     // Featured row: the type, then when it was last changed. In the List
-                    // view (SHL.CRL.320.203) each item takes its own line.
+                    // view (SHL.RAL.320.203) each item takes its own line.
                     HorizontalLayout {
                         height: 28px;
                         spacing: 6px;
@@ -595,7 +595,7 @@ export component ObjectPageEditor inherits Flickable {
                             font-size: CentralTokens.font-body-sm;
                             vertical-alignment: center;
                             accessible-role: text;
-                            accessible-label: "SHL.CRL.320.203.DSK";
+                            accessible-label: "SHL.RAL.320.203.DSK";
                             accessible-value: "featured:updated|view:line";
                         }
                     }
@@ -608,7 +608,7 @@ export component ObjectPageEditor inherits Flickable {
                             font-size: CentralTokens.font-body-sm;
                             vertical-alignment: center;
                             accessible-role: text;
-                            accessible-label: "SHL.CRL.320.203.DSK";
+                            accessible-label: "SHL.RAL.320.203.DSK";
                             accessible-value: "featured:updated|view:list";
                         }
                     }
@@ -1362,7 +1362,7 @@ export component ObjectPageEditor inherits Flickable {
             label: "Add to favorites";
             icon: CentralIcons.star;
             has-icon: true;
-            dewey: "SHL.ARL.230.101.DSK";
+            dewey: "SHL.RAL.210.003.DSK";
             value: "favorite:" + root.active-object.id;
             clicked => {
                 CentralUiBridge.toggle_favorite(root.active-object.id);
@@ -1450,7 +1450,7 @@ export component ObjectPageEditor inherits Flickable {
             icon: CentralIcons.delete;
             has-icon: true;
             danger: true;
-            dewey: "SHL.ARL.240.203.DSK";
+            dewey: "SHL.RAL.240.203.DSK";
             value: "object:ask";
             clicked => { root.confirm-delete-open = true; }
         }
@@ -1460,7 +1460,7 @@ export component ObjectPageEditor inherits Flickable {
         if root.confirm-delete-open : MenuItem {
             label: "Delete for good";
             danger: true;
-            dewey: "SHL.ARL.240.203.DSK";
+            dewey: "SHL.RAL.240.203.DSK";
             value: "object:confirm";
             clicked => {
                 root.confirm-delete-open = false;
@@ -1470,7 +1470,7 @@ export component ObjectPageEditor inherits Flickable {
         }
         if root.confirm-delete-open : MenuItem {
             label: "Cancel";
-            dewey: "SHL.ARL.240.203.DSK";
+            dewey: "SHL.RAL.240.203.DSK";
             value: "object:cancel";
             clicked => { root.confirm-delete-open = false; }
         }

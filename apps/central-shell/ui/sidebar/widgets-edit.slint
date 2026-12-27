@@ -1,4 +1,4 @@
-// Edit widgets: manage visible widget-rail sections (`SHL.ARL.280.101.DSK`).
+// Edit widgets: manage visible widget-rail sections (`SHL.RAL.350.102.DSK`).
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { SidebarUiBridge } from "./sidebar-bridge.slint";
@@ -30,7 +30,7 @@ component SectionManageRow inherits Rectangle {
 
         if !root.hidden-section : IconButton {
             icon: CentralIcons.delete;
-            dewey: "SHL.ARL.280.101.DSK";
+            dewey: "SHL.RAL.350.102.DSK";
             value: "hide:" + root.section-id;
             clicked => {
                 SidebarUiBridge.set-section-hidden(root.section-id, true);
@@ -50,7 +50,7 @@ component SectionManageRow inherits Rectangle {
             }
             add-touch := TouchArea {
                 accessible-role: button;
-                accessible-label: "SHL.ARL.280.101.DSK";
+                accessible-label: "SHL.RAL.350.102.DSK";
                 accessible-value: "add:" + root.section-id;
                 clicked => {
                     SidebarUiBridge.set-section-hidden(root.section-id, false);
@@ -63,7 +63,7 @@ component SectionManageRow inherits Rectangle {
         width: 100%;
         height: 100%;
         accessible-role: list-item;
-        accessible-label: "SHL.ARL.280.101.DSK";
+        accessible-label: "SHL.RAL.350.102.DSK";
         accessible-value: root.hidden-section ? "hidden:" + root.section-id : "row:" + root.title;
         clicked => {
             if !root.hidden-section {
@@ -87,7 +87,7 @@ export component WidgetsEditPanel inherits VerticalLayout {
     spacing: CentralTokens.spacing-xs;
     padding-top: CentralTokens.spacing-xs;
     accessible-role: list;
-    accessible-label: "SHL.ARL.280.101.DSK";
+    accessible-label: "SHL.RAL.350.102.DSK";
     accessible-value: SidebarUiBridge.sections_digest;
 
     Text {

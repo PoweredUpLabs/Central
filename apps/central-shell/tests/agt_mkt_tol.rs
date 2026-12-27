@@ -100,14 +100,14 @@ mod agt_prf_210_503;
 #[path = "suite/shl_chn_120_201.rs"]
 mod shl_chn_120_201;
 #[cfg(feature = "plugin-ai")]
-#[path = "suite/shl_spc_210_101.rs"]
-mod shl_spc_210_101;
+#[path = "suite/shl_ral_210_001.rs"]
+mod shl_ral_210_001;
 #[cfg(feature = "plugin-ai")]
-#[path = "suite/shl_spc_210_201.rs"]
-mod shl_spc_210_201;
+#[path = "suite/shl_ral_210_203.rs"]
+mod shl_ral_210_203;
 #[cfg(feature = "plugin-ai")]
-#[path = "suite/shl_spc_210_202.rs"]
-mod shl_spc_210_202;
+#[path = "suite/shl_ral_210_204.rs"]
+mod shl_ral_210_204;
 #[cfg(feature = "plugin-ai")]
 #[path = "suite/shl_top_150_201.rs"]
 mod shl_top_150_201;
@@ -348,16 +348,16 @@ fn dispatch(module: &str, test: &str) {
             shl_chn_120_201::shl_chn_120_201_agent_cc_pin()
         }
         #[cfg(feature = "plugin-ai")]
-        ("shl_spc_210_101", "shl_spc_210_101_agents_section_lists_system_agents") => {
-            shl_spc_210_101::shl_spc_210_101_agents_section_lists_system_agents()
+        ("shl_ral_210_001", "shl_ral_210_001_agents_section_lists_system_agents") => {
+            shl_ral_210_001::shl_ral_210_001_agents_section_lists_system_agents()
         }
         #[cfg(feature = "plugin-ai")]
-        ("shl_spc_210_201", "shl_spc_210_201_click_agent_opens_agent_chat") => {
-            shl_spc_210_201::shl_spc_210_201_click_agent_opens_agent_chat()
+        ("shl_ral_210_203", "shl_ral_210_203_click_agent_opens_agent_chat") => {
+            shl_ral_210_203::shl_ral_210_203_click_agent_opens_agent_chat()
         }
         #[cfg(feature = "plugin-ai")]
-        ("shl_spc_210_202", "shl_spc_210_202_new_agent_creates_system_agent") => {
-            shl_spc_210_202::shl_spc_210_202_new_agent_creates_system_agent()
+        ("shl_ral_210_204", "shl_ral_210_204_new_agent_creates_system_agent") => {
+            shl_ral_210_204::shl_ral_210_204_new_agent_creates_system_agent()
         }
         #[cfg(feature = "plugin-ai")]
         ("agt_cmd_210_207", "agt_cmd_210_207_ai_surfaces_absent_until_turned_on") => {
@@ -379,16 +379,16 @@ const PLUGIN_AI_TESTS: &[(&str, &str)] = &[
     ),
     ("shl_chn_120_201", "shl_chn_120_201_agent_cc_pin"),
     (
-        "shl_spc_210_101",
-        "shl_spc_210_101_agents_section_lists_system_agents",
+        "shl_ral_210_001",
+        "shl_ral_210_001_agents_section_lists_system_agents",
     ),
     (
-        "shl_spc_210_201",
-        "shl_spc_210_201_click_agent_opens_agent_chat",
+        "shl_ral_210_203",
+        "shl_ral_210_203_click_agent_opens_agent_chat",
     ),
     (
-        "shl_spc_210_202",
-        "shl_spc_210_202_new_agent_creates_system_agent",
+        "shl_ral_210_204",
+        "shl_ral_210_204_new_agent_creates_system_agent",
     ),
     (
         "agt_cmd_210_207",
