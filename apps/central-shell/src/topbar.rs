@@ -9,7 +9,7 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use tokio::sync::mpsc;
 use ui_bridge::{apply_search_intent, SearchIntent, SearchPaletteState, SyncPillStatus, UiIntent};
 
-use crate::{CentralShell, CentralUiBridge, UiObjectCard, UiSearchHit};
+use crate::{CentralShell, CentralUiBridge, TitleMenuBridge, UiObjectCard, UiSearchHit};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TopbarDocument {
@@ -682,6 +682,26 @@ pub fn install_topbar_with_vault(
     intents: Option<mpsc::Sender<UiIntent>>,
     vault: Option<Rc<VaultManager>>,
 ) {
+    // SHL.TTL.410.102 — previous / next object tab, wrapping round.
+    let weak = window.as_weak();
+    window.global::<TitleMenuBridge>().on_step(move |delta| {
+        let Some(win) = weak.upgrade() else {
+            return;
+        };
+        let bridge = win.global::<CentralUiBridge>();
+        let tabs = bridge.get_recent_objects();
+        let count = tabs.row_count() as i32;
+        if count == 0 {
+            return;
+        }
+        let active = bridge.get_active_object().id;
+        let at = (0..count).find(|i| tabs.row_data(*i as usize).is_some_and(|t| t.id == active));
+        let next = at.map_or(0, |i| (i + delta).rem_euclid(count));
+        if let Some(tab) = tabs.row_data(next as usize) {
+            bridge.invoke_open_object(tab.id);
+        }
+    });
+
     let bridge = window.global::<CentralUiBridge>();
     let palette = Rc::new(RefCell::new(SearchPaletteState {
         sync_status: SyncPillStatus::Synced,
