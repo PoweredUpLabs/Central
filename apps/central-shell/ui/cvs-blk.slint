@@ -68,6 +68,8 @@ export component ObjectPageEditor inherits Flickable {
     // Anytype page chrome: the properties panel beside the page and the object menu.
     in-out property <bool> properties-open: true;
     in-out property <bool> object-menu-open: false;
+    // CVS.BLK.010.001.DSK — layout width slider: 60% default up to 100% (Figma 1100:15276 / 1660:24152).
+    in-out property <float> layout-width-percent: 60.0;
 
     // Sprint 45 editor chrome
     in-out property <string> description-text: "";
@@ -240,20 +242,19 @@ export component ObjectPageEditor inherits Flickable {
             alignment: center;
 
             column := VerticalLayout {
-                // SHL.CRL.320.204 — a 728px column, or the canvas's whole width.
-                // Preferred width lets the layout shrink it on narrow canvases.
-                preferred-width: CentralUiBridge.editor_full_width ? 100000px : 728px;
-                max-width: CentralUiBridge.editor_full_width ? 100000px : 728px;
+                // CVS.BLK.010.001.DSK — 60% default to 100% of canvas width (supersedes fixed 728px / boolean toggle).
+                preferred-width: max(360px, parent.width * (root.layout-width-percent / 100.0));
+                max-width: max(360px, parent.width * (root.layout-width-percent / 100.0));
                 horizontal-stretch: 1;
-                padding-top: 40px;
+                padding-top: 24px;
                 spacing: 0px;
 
-                // Icon, title, description and featured row sit 48px in, level with block text.
+                // Icon, title, description and featured row sit 64px in (Figma 1100:15509).
                 // SHL.CRL.320.202 — the type's header position puts them left, centred or
                 // right; SHL.CRL.320.203 draws the featured row as a line or a list.
                 VerticalLayout {
-                    padding-left: 48px;
-                    padding-right: 48px;
+                    padding-left: 64px;
+                    padding-right: 64px;
                     spacing: 4px;
 
                     HorizontalLayout {
