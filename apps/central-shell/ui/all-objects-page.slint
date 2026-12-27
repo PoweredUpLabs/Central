@@ -6,6 +6,7 @@ import { ListItem } from "components/list-item.slint";
 export component AllObjectsPage inherits Rectangle {
     in-out property <string> query;
     in property <[string]> objects;
+    in property <[string]> object-ids: [];
     callback item-clicked(string);
     callback search-edited(string);
 
@@ -49,10 +50,12 @@ export component AllObjectsPage inherits Rectangle {
                 spacing: CentralTokens.spacing-2xs;
                 alignment: start;
 
-                for obj in root.objects : ListItem {
+                for obj[idx] in root.objects : ListItem {
                     label: obj;
                     code: "UNCODED";
-                    clicked => { root.item-clicked(obj); }
+                    clicked => {
+                        root.item-clicked(idx < root.object-ids.length ? root.object-ids[idx] : obj);
+                    }
                 }
             }
         }

@@ -103,18 +103,15 @@ component TempoControlPill inherits Rectangle {
 export component HomePage inherits Rectangle {
     in property <string> greeting: "Command Center";
     in-out property <string> quick-capture;
-    in property <[string]> pinned;
-    in property <[string]> recent: [
-        "Back up the NAS",
-        "Plan December streams",
-        "Update stream overlay",
-        "Send AV quote to client",
-    ];
-    in property <string> tempo-task: "Edit the stream overlay";
-    in property <string> tempo-remaining: "12:40 left";
-    in property <string> tempo-total: "of 45 min";
-    in property <string> tempo-up-next: "Invoice AVN";
-    in property <float> tempo-progress: 0.72;
+    in property <[string]> pinned: [];
+    in property <[string]> pinned-ids: [];
+    in property <[string]> recent: [];
+    in property <[string]> recent-ids: [];
+    in property <string> tempo-task: "";
+    in property <string> tempo-remaining: "";
+    in property <string> tempo-total: "";
+    in property <string> tempo-up-next: "";
+    in property <float> tempo-progress: 0.0;
     callback capture-submitted(string);
     callback item-clicked(string);
 
@@ -373,9 +370,11 @@ export component HomePage inherits Rectangle {
                                 font-size: 14px;
                             }
 
-                            for item in root.pinned : CommandRow {
+                            for item[idx] in root.pinned : CommandRow {
                                 title: item;
-                                clicked => { root.item-clicked(item); }
+                                clicked => {
+                                    root.item-clicked(idx < root.pinned-ids.length ? root.pinned-ids[idx] : item);
+                                }
                             }
                         }
                     }
@@ -402,7 +401,9 @@ export component HomePage inherits Rectangle {
                             for item[idx] in root.recent : CommandRow {
                                 title: item;
                                 meta: idx < 2 ? "Today" : "Yesterday";
-                                clicked => { root.item-clicked(item); }
+                                clicked => {
+                                    root.item-clicked(idx < root.recent-ids.length ? root.recent-ids[idx] : item);
+                                }
                             }
                         }
                     }
