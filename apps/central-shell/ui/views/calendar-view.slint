@@ -6,12 +6,14 @@ import { StrikeTitle } from "../strike-title.slint";
 component NavButton inherits Rectangle {
     in property <string> text;
     in property <string> value;
+    in property <string> code: "CVS.QRY.260.201.DSK";
+    in property <bool> selected;
     callback clicked();
 
     width: label.preferred-width + 2 * CentralTokens.spacing-sm;
     height: 28px;
     border-radius: CentralTokens.radius-full;
-    background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+    background: touch.has-hover || root.selected ? CentralTokens.color-bg-surface-active : transparent;
     border-width: focus.has-focus ? 2px : 0px;
     border-color: CentralTokens.color-border-focus;
 
@@ -24,8 +26,9 @@ component NavButton inherits Rectangle {
     }
     touch := TouchArea {
         accessible-role: button;
-        accessible-label: "CVS.QRY.260.201.DSK";
+        accessible-label: root.code;
         accessible-value: root.value;
+        accessible-checked: root.selected;
         accessible-action-default => { root.clicked(); }
         clicked => { root.clicked(); }
     }
@@ -61,15 +64,24 @@ export component CalendarView inherits VerticalLayout {
                 font-weight: 600;
                 vertical-alignment: center;
             }
-            NavButton { text: "‹"; value: "previous"; clicked => { ViewsUiBridge.show_calendar_month(-1); } }
-            NavButton { text: "Today"; value: "today"; clicked => { ViewsUiBridge.show_calendar_month(0); } }
-            NavButton { text: "›"; value: "next"; clicked => { ViewsUiBridge.show_calendar_month(1); } }
+            for span in ["month", "week"] : NavButton {
+                text: span == "month" ? "Month" : "Week";
+                code: "CVS.QRY.260.302.DSK";
+                value: span;
+                selected: ViewsUiBridge.calendar_span == span;
+                clicked => { ViewsUiBridge.set_calendar_span(span); }
+            }
+            NavButton { text: "‹"; code: "CVS.QRY.260.302.DSK"; value: "previous"; clicked => { ViewsUiBridge.show_calendar_month(-1); } }
+            NavButton { text: "Today"; code: "CVS.QRY.260.302.DSK"; value: "today"; clicked => { ViewsUiBridge.show_calendar_month(0); } }
+            NavButton { text: "›"; code: "CVS.QRY.260.302.DSK"; value: "next"; clicked => { ViewsUiBridge.show_calendar_month(1); } }
         }
     }
 
     HorizontalLayout {
         height: 20px;
-        for name in ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : Text {
+        for name in ViewsUiBridge.calendar_span == "week"
+            ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+            : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : Text {
             horizontal-stretch: 1;
             width: parent.width / 7;
             text: name;
@@ -77,6 +89,13 @@ export component CalendarView inherits VerticalLayout {
             font-size: CentralTokens.font-caption;
             horizontal-alignment: right;
         }
+    }
+
+    if ViewsUiBridge.calendar_span == "week" : Rectangle {
+        height: 0px;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.260.204.DSK";
+        accessible-value: ViewsUiBridge.calendar_month_label;
     }
 
     grid := Rectangle {

@@ -93,8 +93,12 @@ mod cvs_qry_260_201;
 mod cvs_qry_260_202;
 #[path = "suite/cvs_qry_260_203.rs"]
 mod cvs_qry_260_203;
+#[path = "suite/cvs_qry_260_204.rs"]
+mod cvs_qry_260_204;
 #[path = "suite/cvs_qry_260_301.rs"]
 mod cvs_qry_260_301;
+#[path = "suite/cvs_qry_260_302.rs"]
+mod cvs_qry_260_302;
 #[path = "suite/cvs_qry_270_101.rs"]
 mod cvs_qry_270_101;
 #[path = "suite/cvs_qry_270_201.rs"]
@@ -248,6 +252,8 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_qry_250_206", "cvs_qry_250_206_list_rows_show_properties_beside_or_before_name") => cvs_qry_250_206::cvs_qry_250_206_list_rows_show_properties_beside_or_before_name(),
         ("cvs_qry_250_301", "cvs_qry_250_301_list_styles_switch") => cvs_qry_250_301::cvs_qry_250_301_list_styles_switch(),
         ("cvs_qry_260_102", "cvs_qry_260_102_open_calendar_day") => cvs_qry_260_102::cvs_qry_260_102_open_calendar_day(),
+        ("cvs_qry_260_204", "cvs_qry_260_204_week_lists_seven_days_with_times") => cvs_qry_260_204::cvs_qry_260_204_week_lists_seven_days_with_times(),
+        ("cvs_qry_260_302", "cvs_qry_260_302_switch_and_step_by_week") => cvs_qry_260_302::cvs_qry_260_302_switch_and_step_by_week(),
         ("cvs_qry_260_201", "cvs_qry_260_201_calendar_grouped_by_one_date_property") => cvs_qry_260_201::cvs_qry_260_201_calendar_grouped_by_one_date_property(),
         ("cvs_qry_260_202", "cvs_qry_260_202_drag_calendar_card_changes_date") => cvs_qry_260_202::cvs_qry_260_202_drag_calendar_card_changes_date(),
         ("cvs_qry_260_203", "cvs_qry_260_203_create_object_on_chosen_calendar_day") => cvs_qry_260_203::cvs_qry_260_203_create_object_on_chosen_calendar_day(),
@@ -365,6 +371,11 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("cvs_qry_250_301", "cvs_qry_250_301_list_styles_switch"),
     ("cvs_qry_260_102", "cvs_qry_260_102_open_calendar_day"),
+    (
+        "cvs_qry_260_204",
+        "cvs_qry_260_204_week_lists_seven_days_with_times",
+    ),
+    ("cvs_qry_260_302", "cvs_qry_260_302_switch_and_step_by_week"),
     (
         "cvs_qry_260_201",
         "cvs_qry_260_201_calendar_grouped_by_one_date_property",
