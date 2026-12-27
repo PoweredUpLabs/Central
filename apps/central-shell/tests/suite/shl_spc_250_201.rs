@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.250.201.DSK` — widget kinds open targets (sprint 51 rebind).
+//! Dewey: `SHL.ARL.250.201.DSK` — widget kinds open targets (sprint 51 rebind).
 
 use db_core::{ObjectType, SidebarWidgetKind, VaultManager};
 use ui_bridge::{SidebarIntent, UiIntent, UiViewportSnapshot};

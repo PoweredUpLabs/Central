@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.250.204.DSK` — widget from open object or drop (sprint 51 rebind).
+//! Dewey: `SHL.ARL.250.204.DSK` — widget from open object or drop (sprint 51 rebind).
 
 use db_core::{ObjectType, VaultManager};
 use ui_bridge::{SidebarIntent, UiIntent, UiViewportSnapshot};
