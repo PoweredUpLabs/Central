@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-445 (#892): the "Who can see this" popover follows the approved
+  design: icon rows, a visible switch and keyboard focus (branch
+  `claude/cntrl-f-445-who-can-see`).
 - CNTRL-F-440 (#885): plugin setup modal restyled to the approved design: pill
   buttons on the right, accent primary button, larger step title (branch
   `claude/cntrl-f-440-plugin-setup-modal`).
