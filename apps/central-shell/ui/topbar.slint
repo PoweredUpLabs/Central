@@ -2,6 +2,7 @@
 // Surfaces come from CentralTokens. Included by shell.slint.
 // Sprint 54 owns this file plus ui/topbar/*.slint.
 
+import { TitleMenuBridge } from "title-menus.slint";
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiSearchHit } from "topbar/search-palette.slint";
 import { SyncPill } from "topbar/sync-pill.slint";
@@ -43,6 +44,7 @@ component TopIconButton inherits Rectangle {
         accessible-label: root.dewey;
         accessible-value: root.value;
         accessible-description: root.description;
+        accessible-action-default => { root.clicked(); }
         clicked => { root.clicked(); }
     }
 }
@@ -119,6 +121,10 @@ export component ZoneTopbar inherits FocusScope {
             reject
         } else if ((event.modifiers.control || root.shortcut-mod) && ((event.text == "k") || (event.text == "K") || (event.text == "f") || (event.text == "F"))) {
             root.palette-open = true;
+            accept
+        } else if (event.text == Key.F10) {
+            // SHL.TTL.410.102 — the window menu from the keyboard.
+            TitleMenuBridge.open = "window";
             accept
         } else if (root.palette-open && (event.text == Key.Escape)) {
             root.palette-open = false;
@@ -204,6 +210,16 @@ export component ZoneTopbar inherits FocusScope {
                         value: "forward";
                         clicked => { root.go-forward(); }
                     }
+                }
+
+                // SHL.TTL.410.102 — window menu.
+                TopIconButton {
+                    y: (CentralTokens.layout-topbar-height - self.height) / 2;
+                    icon: CentralIcons.more-horiz;
+                    active: TitleMenuBridge.open == "window";
+                    dewey: "SHL.TTL.410.102.DSK";
+                    value: TitleMenuBridge.open == "window" ? "open" : "closed";
+                    clicked => { TitleMenuBridge.open = TitleMenuBridge.open == "window" ? "" : "window"; }
                 }
 
                 // SHL.TOP.110.101 — plain breadcrumbs: earlier crumbs muted, the open one bright.

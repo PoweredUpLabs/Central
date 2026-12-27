@@ -35,6 +35,8 @@ import {
 import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen, BoundTypeEditSidebar } from "cvs-scm.slint";
 import { SpaceSettingsWindow } from "space-settings.slint";
 import { ZoneTopbar } from "topbar.slint";
+import { TitleMenuBridge, WindowMenu } from "title-menus.slint";
+export { TitleMenuBridge }
 import { PluginUiBridge } from "plugin-slots.slint";
 export { PluginUiBridge, UiPluginTopbarBtn, UiPluginStatusItem, UiPluginChannelPin, UiPluginSpaceSection, UiPluginSpaceRow, UiPanelNode } from "plugin-slots.slint";
 import { PluginSetupModal } from "plugin-setup-modal.slint";
@@ -428,7 +430,7 @@ export component CentralShell inherits Window {
                         horizontal-stretch: 1;
                         vertical-stretch: 1;
 
-                        if CentralUiBridge.recent_objects.length > 0 : ObjectTabStrip {
+                        if CentralUiBridge.recent_objects.length > 0 && TitleMenuBridge.show-tabs : ObjectTabStrip {
                             tabs: CentralUiBridge.recent_objects;
                             active-id: CentralUiBridge.active_object.id;
                             open(id) => { CentralUiBridge.open_object(id); }
@@ -617,7 +619,7 @@ export component CentralShell inherits Window {
                         padding: CentralTokens.spacing-lg;
                         spacing: CentralTokens.spacing-md;
 
-                        if CentralUiBridge.recent_objects.length > 0 : ObjectTabStrip {
+                        if CentralUiBridge.recent_objects.length > 0 && TitleMenuBridge.show-tabs : ObjectTabStrip {
                             tabs: CentralUiBridge.recent_objects;
                             active-id: CentralUiBridge.active_object.id;
                             open(id) => { CentralUiBridge.open_object(id); }
@@ -1366,6 +1368,19 @@ export component CentralShell inherits Window {
     }
 
     Sprint16Library {}
+
+    // SHL.TTL.410.102 — window menu, under its top bar button.
+    if TitleMenuBridge.open == "window" : WindowMenu {
+        width: 100%;
+        height: 100%;
+        z: 65;
+        anchor-x: self.width * 0.15;
+        anchor-y: CentralTokens.layout-topbar-height;
+        full-screen: root.full-screen;
+        previous-tab => { TitleMenuBridge.step(-1); }
+        next-tab => { TitleMenuBridge.step(1); }
+        toggle-full-screen => { root.full-screen = !root.full-screen; }
+    }
 
     // SHL.TOP.120.301 — Ctrl+K search window over the whole shell, as in Anytype.
     if CentralUiBridge.search_palette_open : SearchPalette {
