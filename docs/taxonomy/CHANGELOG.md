@@ -19,7 +19,7 @@ MINOR (Powerline): five codes added, three renamed, two clarified.
 | Renamed | `SHL.SPC.420.201.DSK` | **`SHL.ARL.420.201.DSK`** | #780, 2026-12-27 |
 | Renamed | `SHL.SPC.420.202.DSK` | **`SHL.ARL.420.202.DSK`** | #780, 2026-12-27 |
 | Clarified | `CVS.QRY.410.202.DSK` | Points to `layout-menu` `743:161`, shared with `CVS.QRY.010.002` | #780, 2026-12-27 |
-| Clarified | `SHL.SET.030.001.DSK` | Name and folder only; the rest is in Settings | #780, 2026-12-27 |
+| Clarified | `SHL.SET.030.001.DSK` | Name your vault; the folder is on `SHL.SET.030.002` | #780, 2026-12-27 |
 
 ## 3.6.0 — 2026-12-27
 

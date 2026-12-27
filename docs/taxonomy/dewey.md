@@ -359,7 +359,7 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.CRL`, not `CVS` (
 - `SHL.SET.010.012.DSK` Vault entry · Setup done (📋) — #559
 - `SHL.SET.020.001.DSK` Vault · Your vault key: shown once, copy or save to notes (📋) — feature: `SHL.ONB.010.201`
 - `SHL.SET.020.002.DSK` Vault entry · Save your key (📋) — #567
-- `SHL.SET.030.001.DSK` Vault · Make it yours: name and vault folder only; the rest is in Settings (📋)
+- `SHL.SET.030.001.DSK` Vault entry · Name your vault (📋) — #478
 - `SHL.SET.030.002.DSK` Vault entry · Choose location (📋) — #566
 - `SHL.SET.040.001.DSK` Vault · Setting up your vault: progress while the vault is made, then the dashboard opens (📋) — feature: `SHL.ONB.010.201`
 - `SHL.SET.050.001.DSK` Vault · Open your vault with its key, on a new device, new install or full reinstall (📋) — feature: `SHL.ONB.010.202`
@@ -1421,7 +1421,7 @@ Figma "Central — Team Library" **Dewey index** page changelog (its own page si
 
 ### 3.7.0 (2026-12-27)
 
-**MINOR.** Added `SHL.ENT.110.101`, `SHL.ENT.410.101`, `CVS.TBL.410.102`, `CVS.SCM.400.101` and `CVS.BLK.230.208` (§8.13). `SHL.SPC.420.101`, `.201`, `.202` renamed to `SHL.ARL.420.101`, `.201`, `.202`. `CVS.QRY.410.202` points to `743:161`. `SHL.SET.030.001` asks for name and folder only.
+**MINOR.** Added `SHL.ENT.110.101`, `SHL.ENT.410.101`, `CVS.TBL.410.102`, `CVS.SCM.400.101` and `CVS.BLK.230.208` (§8.13). `SHL.SPC.420.101`, `.201`, `.202` renamed to `SHL.ARL.420.101`, `.201`, `.202`. `CVS.QRY.410.202` points to `743:161`. `SHL.SET.030.001` is Name your vault; the folder is chosen on `SHL.SET.030.002`.
 
 ### 3.6.0 (2026-12-27)
 
