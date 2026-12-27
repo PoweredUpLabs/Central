@@ -402,8 +402,8 @@ const PLUGIN_AI_TESTS: &[(&str, &str)] = &[
 
 const TESTS: &[(&str, &str)] = &[
     (
-        "agt_arb_410_501_conflict",
-        "agt_arb_410_501_conflict_pick_winner_card",
+        "shl_cfl_410_501_conflict",
+        "shl_cfl_410_501_conflict_pick_winner_card",
     ),
     (
         "agt_cmd_210_201_multi",
@@ -422,12 +422,12 @@ const TESTS: &[(&str, &str)] = &[
         "agt_cmd_310_201_local_gguf_model_manager",
     ),
     (
-        "agt_drw_010_001",
-        "agt_drw_010_001_central_talk_drawer_chrome",
+        "agt_cmd_010_001",
+        "agt_cmd_010_001_central_talk_drawer_chrome",
     ),
     (
-        "agt_drw_210_501_context",
-        "agt_drw_210_501_context_aware_chat",
+        "agt_cmd_210_501_context",
+        "agt_cmd_210_501_context_aware_chat",
     ),
     (
         "agt_prf_110_401_system",

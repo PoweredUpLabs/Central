@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-080: `dewey.md` 5.0.0, the Figma Dewey index and the app code use the
+  same Dewey codes, and the proposed inbox is empty. Some Figma labels still
+  show an old code. Branch `claude/project-thread-j5kt7r`.
 - CNTRL-F-048: on the Schedule, drag over empty time to create, drag a block to
   move or resize it, and drag an all-day or unscheduled row onto the hours.
 - CNTRL-F-048: date properties have an "Include time" switch, and the date

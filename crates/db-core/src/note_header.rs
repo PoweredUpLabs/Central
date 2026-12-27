@@ -4,7 +4,7 @@
 //!
 //! Dewey: `ENG.VLT.320.220.COR` (Description), `ENG.VLT.320.226.COR` (Featured
 //! properties), `ENG.VLT.320.280.COR` (Type properties), and `ENG.VLT.320.284`–
-//! `286.COR` Up, Across and Library (see `docs/taxonomy/dewey-proposed.md`).
+//! `286.COR` Up, Across and Library (see `docs/taxonomy/dewey.md`).
 
 use crate::model::property_object::{property_key_of, property_name_of};
 use crate::model::type_object::{type_featured_properties, type_panel_properties};

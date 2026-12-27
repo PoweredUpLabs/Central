@@ -46,7 +46,7 @@ component AppearanceRow inherits Rectangle {
     }
     touch := TouchArea {
         accessible-role: button;
-        accessible-label: "SHL.WGT.410.101.DSK";
+        accessible-label: "SHL.BNT.410.101.DSK";
         accessible-value: root.value;
         accessible-checked: root.chosen;
         accessible-action-default => { root.activated(); }
@@ -65,7 +65,7 @@ component AppearanceRow inherits Rectangle {
 }
 
 export component WidgetBoard inherits WidgetSection {
-    // SHL.WGT.410.101 — the widget whose appearance menu is open.
+    // SHL.BNT.410.101 — the widget whose appearance menu is open.
     property <string> menu-for: "";
     title: "Widgets";
     dewey: "SHL.RAL.350.201.DSK";
@@ -182,7 +182,7 @@ export component WidgetBoard inherits WidgetSection {
             }
             more := TouchArea {
                 accessible-role: button;
-                accessible-label: "SHL.WGT.410.101.DSK";
+                accessible-label: "SHL.BNT.410.101.DSK";
                 accessible-value: "more:" + widget.id;
                 accessible-action-default => { root.menu-for = root.menu-for == widget.id ? "" : widget.id; }
                 clicked => { root.menu-for = root.menu-for == widget.id ? "" : widget.id; }

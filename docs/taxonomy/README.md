@@ -2,7 +2,7 @@
 
 Product features, UI surfaces, tests, and Figma library rows are addressed with **Dewey v4** grammar `LLL.MMM.CCC.III.PPP[-NNN]`. This folder is the **source of truth** for how those addresses are defined and registered.
 
-**Two-file workflow:** draft incremental codes in [`dewey-proposed.md`](dewey-proposed.md) **(proposed)**; promote into [`dewey.md`](dewey.md) only after Powerline approves (see **Workflow** at the top of each file).
+**Two files:** [`dewey.md`](dewey.md) is the index. [`dewey-proposed.md`](dewey-proposed.md) is the inbox for changes that need a decision, and is empty right after a version closes. Current version: **5.0.0** for both.
 
 ## Dewey documents
 
@@ -10,18 +10,18 @@ Product features, UI surfaces, tests, and Figma library rows are addressed with 
 | --- | --- |
 | [`dewey.md`](dewey.md) | **Canonical SoT** — locked grammar (§3), full ID registry (§4), Figma mirror spec (§8), decisions log. Human-readable taxonomy narrative. |
 | [`CHANGELOG.md`](CHANGELOG.md) | **Dewey changelog** — every code added, renamed, moved, retired or dropped, by date. Updated with every Dewey change. |
-| [`dewey-proposed.md`](dewey-proposed.md) | **Working scratchpad** — incremental codes **(proposed)** until promoted into `dewey.md` after owner approval. |
+| [`dewey-proposed.md`](dewey-proposed.md) | **Inbox** for renames, moves, retirements and clashes that need Powerline, plus the record of older decisions. |
 | [`dewey-draft.md`](dewey-draft.md) | **Deprecated** redirect stub (former draft filename). |
 | [`dewey-index.md`](dewey-index.md) | **Deprecated** redirect stub (former index filename; removable after #308). |
 | [`dewey-v2-historical.md`](dewey-v2-historical.md) | Superseded **v2** two-letter scheme (`APP.PP.AA.SSS.FFF`) for history only. |
 
 ### Proposal inbox policy
 
-1. **Nobody invents a code in `dewey.md` without approval.** Propose in the issue `## Dewey` block with `(proposed)` and add a row to **`dewey-proposed.md`**.
-2. After **Powerline** approves, move the code into **`dewey.md`** §4 (and update `v4-*.yaml` if a new segment slot is needed) in the same PR that first uses it.
+1. **New codes need no approval** (Powerline, 2026-12-27). Check for a clash, then add the code to `dewey.md` and to `CHANGELOG.md` in the same commit. Stop for Powerline only on a clash you can't easily decide.
+2. **Renaming, moving or retiring a code** still needs Powerline. Add a row to the inbox in `dewey-proposed.md`, and move it to `dewey.md` after the yes. Update `v4-*.yaml` when a layer or module changes.
 3. Promote to **Features / Roadmap** only on **passing Rust test + review** (see `dewey.md` promotion rule).
 
-Prefix **legend segment names:** **layer (LLL)**, **module (MMM)**, **component (CCC)**, **implementation (III)**, **platform (PPP)** — see `dewey.md` §8.1. System layers include **`APP`** (applications on the dock; CNTRL-T-041, #370) alongside `SHL`, `CVS`, `AGT`, `MKT`, `TOL`, `PCK`, `PLG`, `HUB`, and `ENG`.
+Prefix **legend segment names:** **layer (LLL)**, **module (MMM)**, **component (CCC)**, **implementation (III)**, **platform (PPP)** — see `dewey.md` §8.1. System layers include **`APP`** (applications on the dock; CNTRL-T-041, #370) alongside `SHL`, `CVS`, `AGT`, `MKT`, `TOL`, `PCK`, `PLG`, `HUB`, `ENG` and `DEV` (developer tools, not shipped).
 
 **Taxonomy ↔ Figma parity** is **active** per [`AGENTS.md`](../../AGENTS.md) §6: repo `dewey.md` and the Figma Team Library Dewey index stay aligned when codes change; the PREFIX LEGEND mirrors segment names as of **2026-12-12** ([#360](https://github.com/PoweredUpLabs/Central/issues/360)). [#306](https://github.com/PoweredUpLabs/Central/issues/306) is closed.
 

@@ -1,4 +1,4 @@
-# Visual regression fixtures (CNTRL-T-030 / ENG.QAH.060)
+# Visual regression fixtures (CNTRL-T-030 / DEV.TST.060)
 
 Offline inputs for headless Slint screenshot tests in `central-shell`.
 

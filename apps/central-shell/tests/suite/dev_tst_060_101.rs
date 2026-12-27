@@ -1,9 +1,9 @@
-// Dewey: `ENG.QAH.060.101.BLD` — headless software-renderer visual harness (CNTRL-T-030).
+// Dewey: `DEV.TST.060.101.BLD` — headless software-renderer visual harness (CNTRL-T-030).
 
 include!("support/visual_harness.rs");
 
-/// Dewey: `ENG.QAH.060.101.BLD`
-pub fn eng_qah_060_101_software_renderer_produces_snapshot() {
+/// Dewey: `DEV.TST.060.101.BLD`
+pub fn dev_tst_060_101_software_renderer_produces_snapshot() {
     run_visual(
         VisualScreen::MainShell,
         VisualProfile::Desktop2560x1440,

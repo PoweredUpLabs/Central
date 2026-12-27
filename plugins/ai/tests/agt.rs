@@ -1,7 +1,7 @@
 //! Grouped AGT UI tests for the AI plugin (`plugins/ai/ui/agt/`).
 
-#[path = "suite/agt_arb_410_501_conflict.rs"]
-mod agt_arb_410_501_conflict;
+#[path = "suite/agt_cmd_010_001_central_talk.rs"]
+mod agt_cmd_010_001_central_talk;
 #[path = "suite/agt_cmd_110_201_stop_all.rs"]
 mod agt_cmd_110_201_stop_all;
 #[path = "suite/agt_cmd_110_202_front_desk.rs"]
@@ -18,6 +18,8 @@ mod agt_cmd_210_204_device_picker;
 mod agt_cmd_210_205_run_trace;
 #[path = "suite/agt_cmd_210_208_waiting.rs"]
 mod agt_cmd_210_208_waiting;
+#[path = "suite/agt_cmd_210_501_context.rs"]
+mod agt_cmd_210_501_context;
 #[path = "suite/agt_cmd_220_201_schedules_list.rs"]
 mod agt_cmd_220_201_schedules_list;
 #[path = "suite/agt_cmd_230_101_board.rs"]
@@ -30,16 +32,6 @@ mod agt_cmd_310_103_usage;
 mod agt_cmd_310_201_local;
 #[path = "suite/agt_cmd_320_201_front_chat.rs"]
 mod agt_cmd_320_201_front_chat;
-#[path = "suite/agt_drw_010_001_central_talk.rs"]
-mod agt_drw_010_001_central_talk;
-#[path = "suite/agt_drw_110_101_focus_badge.rs"]
-mod agt_drw_110_101_focus_badge;
-#[path = "suite/agt_drw_150_301_voice_bar.rs"]
-mod agt_drw_150_301_voice_bar;
-#[path = "suite/agt_drw_210_501_context.rs"]
-mod agt_drw_210_501_context;
-#[path = "suite/agt_drw_210_502_voice_loop.rs"]
-mod agt_drw_210_502_voice_loop;
 #[path = "suite/agt_prf_110_401_system.rs"]
 mod agt_prf_110_401_system;
 #[path = "suite/agt_prf_110_402_temperature.rs"]
@@ -54,6 +46,14 @@ mod agt_prf_210_501_persistent;
 mod agt_prf_210_502_agent;
 #[path = "suite/agt_prf_310_201_approval.rs"]
 mod agt_prf_310_201_approval;
+#[path = "suite/plg_cht_110_101_focus_badge.rs"]
+mod plg_cht_110_101_focus_badge;
+#[path = "suite/plg_cht_150_301_voice_bar.rs"]
+mod plg_cht_150_301_voice_bar;
+#[path = "suite/plg_cht_210_502_voice_loop.rs"]
+mod plg_cht_210_502_voice_loop;
+#[path = "suite/shl_cfl_410_501_conflict.rs"]
+mod shl_cfl_410_501_conflict;
 
 fn main() {
     let (target, case): (Option<String>, Option<String>) =
@@ -63,8 +63,8 @@ fn main() {
             _ => (None, None),
         };
     match (target.as_deref(), case.as_deref()) {
-        (Some("agt_arb_410_501"), Some("agt_arb_410_501_conflict_pick_winner_card")) => {
-            agt_arb_410_501_conflict::agt_arb_410_501_conflict_pick_winner_card()
+        (Some("shl_cfl_410_501"), Some("shl_cfl_410_501_conflict_pick_winner_card")) => {
+            shl_cfl_410_501_conflict::shl_cfl_410_501_conflict_pick_winner_card()
         }
         (Some("agt_cmd_210_201"), Some("agt_cmd_210_201_multi_agent_command_center")) => {
             agt_cmd_210_201_multi::agt_cmd_210_201_multi_agent_command_center()
@@ -78,20 +78,20 @@ fn main() {
         (Some("agt_cmd_310_201"), Some("agt_cmd_310_201_local_gguf_model_manager")) => {
             agt_cmd_310_201_local::agt_cmd_310_201_local_gguf_model_manager()
         }
-        (Some("agt_drw_010_001"), Some("agt_drw_010_001_central_talk_drawer_chrome")) => {
-            agt_drw_010_001_central_talk::agt_drw_010_001_central_talk_drawer_chrome()
+        (Some("agt_cmd_010_001"), Some("agt_cmd_010_001_central_talk_drawer_chrome")) => {
+            agt_cmd_010_001_central_talk::agt_cmd_010_001_central_talk_drawer_chrome()
         }
-        (Some("agt_drw_210_501"), Some("agt_drw_210_501_context_aware_chat")) => {
-            agt_drw_210_501_context::agt_drw_210_501_context_aware_chat()
+        (Some("agt_cmd_210_501"), Some("agt_cmd_210_501_context_aware_chat")) => {
+            agt_cmd_210_501_context::agt_cmd_210_501_context_aware_chat()
         }
-        (Some("agt_drw_110_101"), Some("agt_drw_110_101_focus_audio_badge")) => {
-            agt_drw_110_101_focus_badge::agt_drw_110_101_focus_audio_badge()
+        (Some("plg_cht_110_101"), Some("plg_cht_110_101_focus_audio_badge")) => {
+            plg_cht_110_101_focus_badge::plg_cht_110_101_focus_audio_badge()
         }
-        (Some("agt_drw_150_301"), Some("agt_drw_150_301_voice_control_bar")) => {
-            agt_drw_150_301_voice_bar::agt_drw_150_301_voice_control_bar()
+        (Some("plg_cht_150_301"), Some("plg_cht_150_301_voice_control_bar")) => {
+            plg_cht_150_301_voice_bar::plg_cht_150_301_voice_control_bar()
         }
-        (Some("agt_drw_210_502"), Some("agt_drw_210_502_voice_turn_loop_ui")) => {
-            agt_drw_210_502_voice_loop::agt_drw_210_502_voice_turn_loop_ui()
+        (Some("plg_cht_210_502"), Some("plg_cht_210_502_voice_turn_loop_ui")) => {
+            plg_cht_210_502_voice_loop::plg_cht_210_502_voice_turn_loop_ui()
         }
         (Some("agt_prf_110_401"), Some("agt_prf_110_401_system_prompt_editor")) => {
             agt_prf_110_401_system::agt_prf_110_401_system_prompt_editor()

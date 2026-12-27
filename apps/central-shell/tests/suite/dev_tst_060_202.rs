@@ -1,4 +1,4 @@
-// Dewey: `ENG.QAH.060.202.BLD` — pixel regression against approved PNGs (CNTRL-T-030).
+// Dewey: `DEV.TST.060.202.BLD` — pixel regression against approved PNGs (CNTRL-T-030).
 
 include!("support/visual_harness.rs");
 include!("support/visual_pixel.rs");
@@ -30,7 +30,7 @@ fn pixel_test(screen: VisualScreen, profile: VisualProfile) {
 
 macro_rules! pixel_case {
     ($name:ident, $screen:expr, $profile:expr) => {
-        #[doc = "Dewey: `ENG.QAH.060.202.BLD`"]
+        #[doc = "Dewey: `DEV.TST.060.202.BLD`"]
         pub fn $name() {
             pixel_test($screen, $profile);
         }
@@ -38,32 +38,32 @@ macro_rules! pixel_case {
 }
 
 pixel_case!(
-    eng_qah_060_202_main_shell_desktop,
+    dev_tst_060_202_main_shell_desktop,
     VisualScreen::MainShell,
     VisualProfile::Desktop2560x1440
 );
 pixel_case!(
-    eng_qah_060_202_main_shell_ultrawide,
+    dev_tst_060_202_main_shell_ultrawide,
     VisualScreen::MainShell,
     VisualProfile::Ultrawide3440x1440
 );
 pixel_case!(
-    eng_qah_060_202_main_shell_phone,
+    dev_tst_060_202_main_shell_phone,
     VisualScreen::MainShell,
     VisualProfile::Phone390x844At3x
 );
 pixel_case!(
-    eng_qah_060_202_object_editor_desktop,
+    dev_tst_060_202_object_editor_desktop,
     VisualScreen::ObjectEditorContextRail,
     VisualProfile::Desktop2560x1440
 );
 pixel_case!(
-    eng_qah_060_202_object_editor_ultrawide,
+    dev_tst_060_202_object_editor_ultrawide,
     VisualScreen::ObjectEditorContextRail,
     VisualProfile::Ultrawide3440x1440
 );
 pixel_case!(
-    eng_qah_060_202_object_editor_phone,
+    dev_tst_060_202_object_editor_phone,
     VisualScreen::ObjectEditorContextRail,
     VisualProfile::Phone390x844At3x
 );

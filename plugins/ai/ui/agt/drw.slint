@@ -8,7 +8,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
     border-width: 1px;
     border-color: CentralTokens.color-border-subtle;
     accessible-role: button;
-    accessible-label: "AGT.DRW.010.001.DSK";
+    accessible-label: "AGT.CMD.010.001.DSK";
     accessible-value: AgtBridge.drawer-open ? "open" : "collapsed";
 
     function voice-border-color() -> color {
@@ -89,7 +89,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                     border-width: 1px;
                     border-color: CentralTokens.color-border-subtle;
                     accessible-role: text;
-                    accessible-label: "AGT.DRW.110.101.DSK";
+                    accessible-label: "PLG.CHT.110.101.DSK";
                     accessible-value: AgtBridge.voice-focus-label;
                     Text {
                         text: AgtBridge.voice-focus-label;
@@ -107,7 +107,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                 border-width: 1px;
                 border-color: CentralTokens.color-border-subtle;
                 accessible-role: list;
-                accessible-label: "AGT.DRW.210.501.DSK";
+                accessible-label: "AGT.CMD.210.501.DSK";
                 accessible-value: AgtBridge.central-talk-value();
                 VerticalLayout {
                     padding: CentralTokens.spacing-md;
@@ -153,7 +153,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                     }
                     voice-loop := Rectangle {
                         accessible-role: region;
-                        accessible-label: "AGT.DRW.210.502.DSK";
+                        accessible-label: "PLG.CHT.210.502.DSK";
                         accessible-value: AgtBridge.voice-bar-value;
                         VerticalLayout {
                             spacing: CentralTokens.spacing-xs;
@@ -166,7 +166,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                                     ? CentralTokens.color-bg-canvas
                                     : CentralTokens.color-accent-primary-soft;
                                 accessible-role: region;
-                                accessible-label: "AGT.DRW.150.301.DSK";
+                                accessible-label: "PLG.CHT.150.301.DSK";
                                 accessible-value: AgtBridge.voice-bar-value;
                                 HorizontalLayout {
                                     padding: CentralTokens.spacing-sm;
@@ -206,7 +206,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                                         }
                                         TouchArea {
                                             accessible-role: button;
-                                            accessible-label: "AGT.DRW.150.301.DSK";
+                                            accessible-label: "PLG.CHT.150.301.DSK";
                                             accessible-value: "mute";
                                             clicked => { AgtBridge.voice-mute-toggle(); }
                                         }
@@ -225,7 +225,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                                         }
                                         TouchArea {
                                             accessible-role: button;
-                                            accessible-label: "AGT.DRW.150.301.DSK";
+                                            accessible-label: "PLG.CHT.150.301.DSK";
                                             accessible-value: "stop";
                                             clicked => { AgtBridge.voice-stop(); }
                                         }
@@ -245,7 +245,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                                         }
                                         TouchArea {
                                             accessible-role: button;
-                                            accessible-label: "AGT.DRW.150.301.DSK";
+                                            accessible-label: "PLG.CHT.150.301.DSK";
                                             accessible-value: "interrupt";
                                             clicked => { AgtBridge.voice-interrupt(); }
                                         }

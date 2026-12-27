@@ -1,6 +1,6 @@
 # Web app releases
 
-**Dewey:** platform `WEB` · proposed `DEV.OPS.060.107.WEB`
+**Dewey:** platform `WEB` · `DEV.OPS.060.107.WEB`
 
 **Status:** Stub. There is no web build yet.
 

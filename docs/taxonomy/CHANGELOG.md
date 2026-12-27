@@ -4,6 +4,61 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 5.0.0 (2026-12-27)
+
+`dewey.md`, the Figma Dewey index and the app code use the same codes, and the inbox is empty. Some labels on the Figma library and screens still show an old code; the Figma diff stays open until those are fixed. Source for all rows: Powerline, 2026-12-27, unless a row says otherwise.
+
+| Change | From | To | Source |
+|---|---|---|---|
+| Renamed | `SHL.WGT.410.101` | **`SHL.BNT.410.101`** | Bento rename, 2026-12-26 |
+| Moved | `AGT.ARB.410.501` | **`SHL.CFL.410.501`** | #375 |
+| Renamed | `AGT.DRW.010.001`, `.210.501` | **`AGT.CMD.010.001`, `.210.501`** | #375 |
+| Moved | `AGT.DRW.110.101`, `.150.301`, `.210.502` | **`PLG.CHT.110.101`, `.150.301`, `.210.502`** | #375, CNTRL-T-048 |
+| Moved | `ENG.QAH.060.*` | **`DEV.TST.060.*`** | #375, #248 |
+| Moved | `ENG.OPS.060.*` | **`DEV.OPS.060.*`** | #375, #210 |
+| Renamed | `SHL.CHN.*` rows in `dewey.md` §4 and `docs/roadmap.md` | **`SHL.DOK.*`**, same numbers | #375 |
+| Renamed | `SHL.ARL.*` and `SHL.CRL.*` rows in `docs/sprint-plan.md` | **`SHL.RAL.*`**, as mapped in `dewey.md` | 4.0.0 |
+| Moved | `TOL.TMP.*` (Tempo controls in Figma) | **`PLG.TPO.*`**, same numbers | §9.2 |
+| Renamed | `CVS.BLK.210.107` (to-do) | **`CVS.BLK.210.201`** | Powerline, 2026-12-25 |
+| Renamed | `CVS.BLK.210.201` (code) | **`CVS.BLK.210.202`** | Powerline, 2026-12-25 |
+| Retired | `CVS.BLK.210.202` (quote) | part of `CVS.BLK.210.306` | Powerline, 2026-12-25 |
+| Retired | `SHL.ENT.011.077`, `.079`, `.084` | `SHL.ENT.011.001`, `.098`, `.016` | same part had two codes |
+| Retired | `SHL.ENT.011.007`, `.008`, `.011`, `.073` | `SHL.ENT.011.096`, `.142`, `.074`, `.059` | merged in Figma already |
+| Retired | `SHL.ENT.011.012`, `.072`, `.075` | none | parts archived in Figma already |
+| Retired | `SHL.SET.070.014`, `CVS.SCM.210.110`, `CVS.SCM.230.110` (old settings pages) | `CVS.SCM.210.203`, `CVS.SCM.230.101` (catalogs) | Powerline, 2026-12-27 |
+| Retired | `CVS.SCM.110.201` | `SHL.RAL.260.001` | archived in Figma |
+| Renamed | Figma chat header `AGT.PRF.110.405`, message `.210.503` | **`AGT.PRF.110.406`, `.210.505`** | the old numbers are roadmap features |
+| Added | — | **`SHL.RAL.001.002`, `.260.203`, `.260.204`, `.360.001`, `.360.002`** | #938 |
+| Added | — | **`SHL.SET.080.001`–`.006`** (Space settings pages) | — |
+| Added | — | modules **`MKT.CON`**, **`MKT.INS`** (marketplace tabs) | — |
+| Added | — | library parts: `SHL.TOP` 110.103; `SHL.ENT` 110.102, 110.103, 410.103, 011.002, 011.003, 011.004, 011.006, 011.013, 011.014, 011.015, 011.016, 011.017, 011.021, 011.022, 011.024, 011.025, 011.026, 011.027, 011.096, 011.098, 011.099, 011.143, 011.144, 011.145, 011.210; `SHL.DOK` 310.101; `SHL.BNT` 010.101, 010.102, 210.101, 410.001; `SHL.SHR` 210.009; `SHL.SET` 410.004; `CVS.BLK` 010.003, 150.101, 160.101, 400.301; `CVS.QRY` 010.003, 010.010, 110.207, 210.206, 280.203, 280.204, 410.206, 220.301, 270.201, 290.101; `CVS.SCM` 110.101, 230.211, 230.212, 310.102, 410.104, 410.105, 210.120, 210.203, 220.205, 230.101, 230.201, 230.209, 250.201, 260.201; `ENG.MBR` 220.009; `AGT.CMD` 110.203, 310.104, 310.105, 310.106, 310.107, 310.202; `AGT.PRF` 110.406, 210.504, 210.505, 310.202; `MKT.APP` 210.201; `MKT.CON` 210.201; `MKT.INS` 210.201, 310.101, 910.101; `MKT.PCK` 210.001; `PLG.TPO` 150.301, 150.302, 310.301, 310.302, 310.303, 310.304, 310.305 | §8.15 |
+| Added | — | draft frames: `CVS.QRY` 230.003, 230.004, 230.005; `AGT.CMD` 010.002, 210.002, 210.003, 210.004 | §8.15 |
+| Added | — | already used in the app: `ENG.MBR` 220.201.COR; `AGT.RUN` 010.201.DSK; `CVS.BLK` 120.103.DSK, 120.301.DSK; `CVS.QRY` 130.101.DSK, 210.106.DSK, 910.001.DSK; `CVS.SCM` 110.202.DSK, 110.203.DSK, 210.204.DSK, 230.102.DSK, 240.201.DSK; `SHL.ENT` 040.201.DSK, 070.001.LNX, 070.002.LNX, 070.003.LNX, 070.004.LNX, 070.005.LNX, 070.006.LNX, 080.201.LNX, 080.202.LNX, 080.203.LNX, 090.201.LNX, 090.202.LNX, 095.001.LNX, 095.002.LNX, 095.201.LNX, 095.202.LNX, 900.201.LNX; `ENG.SYN` 230.201.COR, 230.202.COR, 230.203.COR, 230.204.COR, 230.401.COR, 230.402.COR, 240.101.COR, 240.201.COR, 240.202.COR, 240.203.COR, 240.204.COR, 240.205.COR; `ENG.VLT` 320.284.COR, 320.285.COR, 320.286.COR, 320.287.COR, 320.288.COR, 320.290.COR, 321.201.COR, 321.202.COR, 330.101.COR, 330.201.COR, 330.202.COR, 330.203.COR, 330.204.COR, 330.205.COR, 330.206.COR, 330.207.COR, 340.101.COR, 340.102.COR, 340.103.COR, 340.201.COR, 340.202.COR, 340.203.COR, 340.204.COR, 340.205.COR, 350.101.COR, 350.201.COR, 350.202.COR, 350.203.COR, 350.204.COR, 350.205.COR, 350.206.COR, 350.207.COR, 350.208.COR; `DEV.TST` 060.101.BLD, 060.201.BLD, 060.202.BLD, 060.203.BLD, 060.301.BLD; `DEV.OPS` 030.101.BLD, 030.201.BLD, 030.202.BLD, 030.203.BLD, 030.204.BLD, 060.101.BLD, 060.102.LNX, 060.103.MAC, 060.104.AND, 060.105.IOS, 060.106.SVR, 060.107.WEB | §8.15 |
+| Added | — | from the inbox, not built: `AGT.SKL.210.201.DSK`, `PLG.TPO.410.101.AND`, `PLG.TPO.210.201.MOB`, `DEV.OPS.070.101.BLD`, `PLG.GIT.610.201.DSK` | — |
+
+### Inbox rows closed in 5.0.0
+
+Every row that was still open in `dewey-proposed.md` 3.0.0 and in the Figma diff.
+
+| Row | Outcome |
+|---|---|
+| `APP`, `AGT.BYK`, `AGT.VCE`, `AGT.SKL`, `HUB.TMP`, `HUB.COM`, `HUB.SWS`, `HUB.PCK`, `HUB.LYT`, `HUB.TOL`, `MKT.APP`, `PLG.GIT`, `SHL.BNT` | Adopted, in `dewey.md` §9.2 |
+| `APP.AGT`, `PLG.AIX`, `AGT.CTK`, `APP.TIM`, `APP.GIT` | Retired; successors are in `dewey.md` §9.3 |
+| `APP.AGT.210.201` | Now `AGT.CMD.210.209` |
+| `APP.HST`, `APP.SRV`, `COM` layer | Dropped |
+| `HUB.TMP.DSH.110.201`, `HUB.TMP.CVS.110.201`, `SHL.ENT.010.003.ARC` | Dropped: these don't fit the five-part grammar. Give a new code when one is built |
+| `MKT.PCK.210.202`, `.203` | Adopted, in `dewey.md` §4 |
+| `ENG.SYN.240.205`, `ENG.VLT.320.284`–`.288`, `.290`–`.299`, `.321.201`, `.321.202` | Added, §8.15 |
+| `DEV.OPS.060.101`, `DEV.TST.060.101`, `.201`, `.202`, `.203`, `.301` | Added, §8.15 |
+| `CVS.BLK.120.103`, `.120.301`, `CVS.SCM.210.120`, `.210.204`, `.230.102`, `SHL.ENT.040.201` | Added, §8.15 |
+| `SHL.RAL.120.201`, `.320.205`, `.350.102`, `.350.207` | Already in §9.4 |
+| `SHL.SET.080.101` (Space settings nav row) | Stays in the roadmap |
+| `CVS.QRY.010.010`, `CVS.DSH.210.003`, `CVS.QRY.230.003`–`.005`, `AGT.CMD.010.002` | Adopted (`CVS.DSH.210.003` in 3.2.0) |
+| Label changes: `SHL.ENT.011.027` `bento/command-card`, `SHL.ENT.011.045` `bento-slot-card`, `PLG.TPO.310.101` `tempo-bento` | Adopted, same codes |
+| `SHL.WGT.110.001`, `SHL.WGT.310.001`, the frame of `CVS.DSH.210.101` | Archived in Figma |
+| `plugin.toml` `[[surfaces]]` and `distribution`, `library_id`, `packs/unified-library/registry.json`, Unified Library intake, one crate per item | Not Dewey codes. The rules stay in the decision record and the developer docs |
+| Other draft numbers in the Figma diff 2.4.0-draft | Kept if a live library part or a roadmap feature uses the number, otherwise dropped. The diff itself is archived on the Dewey index page |
+
 ## 4.7.0 (2026-12-27)
 
 | Change | From | To | Source |

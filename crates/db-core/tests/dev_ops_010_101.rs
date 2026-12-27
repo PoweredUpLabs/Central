@@ -78,7 +78,7 @@ fn assert_contains(haystack: &str, needle: &str, file: &str) {
     );
 }
 
-/// `SHL.DOK` / `SHL.ARL` in live code until `dewey.md` §4 renames the module headings (Powerline).
+/// Names these modules had before `SHL.DOK` and `SHL.RAL`, for rows written before `dewey.md` 5.0.0.
 fn dewey_legacy_module_id(id: &str) -> String {
     id.replace("SHL.DOK.", "SHL.CHN.")
         .replace("SHL.ARL.", "SHL.SPC.")

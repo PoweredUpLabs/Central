@@ -1,4 +1,4 @@
-//! Dewey: `ENG.OPS.060.101.BLD` — developer guide sections and link gate (#210).
+//! Dewey: `DEV.OPS.060.101.BLD` — developer guide sections and link gate (#210).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -63,9 +63,9 @@ fn line_disallows_bare_extensions_tool(line: &str) -> bool {
     line.contains("moving to `plugins/`") || line.contains("moving to `plugins`")
 }
 
-/// Dewey: `ENG.OPS.060.101.BLD`
+/// Dewey: `DEV.OPS.060.101.BLD`
 #[test]
-fn eng_ops_060_101_developer_guide_sections_and_links() {
+fn dev_ops_060_101_developer_guide_sections_and_links() {
     let root = workspace_root();
     let guide_rel = "docs/developers/README.md";
     let guide = read(&root, guide_rel);
