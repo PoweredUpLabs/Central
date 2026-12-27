@@ -2,14 +2,14 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 3.3.0**
+**Version: 3.4.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **3.3.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **3.4.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
-3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
+3. **Promotion:** **new codes** need no approval (Powerline, 2026-12-27): check for a clash, then add them here. Stop for Powerline only on a conflict you can't easily decide. Every **other** change (rename, move, retirement) still needs **Powerline’s explicit approval**. On any change here, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
 4. **Code-reuse rule (Joshua, 2026-12-12):** A product concept uses the **same three-letter `MMM` mnemonic** whether it appears as a **layer**, a **module** on another layer, or a **Marketplace tab** — always with the full qualified prefix (`PCK.*` vs `HUB.PCK` vs `MKT.PCK`). Canonical examples: **`TMP`** = templates, **`PCK`** = packs, **`PLG`** = plugins (layer **`PLG`** incl. connector subtype; tab **`MKT.PLG`**), **`TOL`** = tools (layer **`TOL`**; hub **`HUB.TOL` (proposed)**), **`LYT`** = layouts. **`TPL`** and **`TUL`** retired. New **(proposed)** codes MUST follow this; renames to **established** codes require semver **MAJOR** and Powerline approval.
 5. **Strict Marketplace tab scoping (Joshua, 2026-12-12):** Each adopted **`MKT.<MMM>`** tab lists **one extension kind only** — no mixed-type chips, filters, or install rows. **`MKT.HUB`** = hubs only · **`MKT.PCK`** = packs only · **`MKT.TMP`** = templates only *(deferred)* · **`MKT.PLG`** = plugins only (connector-subtype **`PLG.*`** stays) · **`MKT.TOL`** = tools only. **`MKT.STR`** = storefront chrome/search *(frame, not a type tab)*. Remaining cross-type UI → `dewey-proposed.md` § Strict tab scoping audit.
 
@@ -1167,6 +1167,19 @@ Approved by Powerline, 2026-12-26 (#780, #450).
 
 Screens & Workflows frames: `1322:7411` (inbox in the App Rail), `1362:5016` (rail collapsed, popover).
 
+### 8.12 Codes added 3.4.0
+
+Approved or created under the new-code rule, 2026-12-27.
+
+| Code | What it is | Issue |
+|---|---|---|
+| `CVS.SCM.210.110.DSK` | Types settings page (object types page in space settings) | #674, #122 |
+| `CVS.SCM.010.003.DSK` | Type page | #676 |
+| `CVS.SCM.010.004.DSK` | Property page | #678 |
+| `CVS.BLK.120.302.DSK` | Property chip | #646 |
+| `CVS.QRY.010.009.DSK` | Views bar | #641 |
+| `CVS.BLK.110.206.DSK` | Object icon | #655 |
+
 ---
 
 ## 9. Core vs extensions and the full legend (promoted in 2.0.0)
@@ -1368,6 +1381,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 3.4.0 (2026-12-27)
+
+**MINOR.** Six codes added (§8.12): `CVS.SCM.210.110`, `CVS.SCM.010.003`, `CVS.SCM.010.004`, `CVS.BLK.120.302`, `CVS.QRY.010.009`, `CVS.BLK.110.206`. New codes no longer need Powerline's approval; only a conflict that isn't easy to decide does.
 
 ### 3.3.0 (2026-12-27)
 

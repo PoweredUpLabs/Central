@@ -20,7 +20,7 @@ When this file and a linked doc disagrees, the linked doc wins, and this file sh
 - Never commit, print or log keys, tokens or vault keys. Never touch a real vault: tests use temporary folders.
 - Rust and Slint only. No WebView, no second UI kit. AI stays in the optional plugin. Core stays light.
 - Colours, sizes and type come from `CentralTokens`. Input fields have placeholders, not labels, and 20px kept free for errors (§7).
-- Never invent a Dewey code. Propose it in `docs/taxonomy/dewey-proposed.md`; only Powerline approves it (§6).
+- New Dewey codes need no approval: check for a clash, then add them to `docs/taxonomy/dewey.md`. Stop for Powerline only on a conflict you can't easily decide. Renaming, moving or retiring a code still needs Powerline (§6).
 - If a rebase conflicts in `docs/taxonomy/`, `docs/catalog/` or `docs/types-and-properties/`, stop and tell Powerline.
 - Figma is the source of truth for the UI right now. Batch changes to the Central Figma files; only Powerline publishes the Team Library (§7).
 - New screens and wireframes: **`--- Screens`** (`154:45763`) in Screens & Workflows; **`References`** (`154:27755`) is archive-only (see [`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md)).

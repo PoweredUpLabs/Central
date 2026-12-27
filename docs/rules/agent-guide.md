@@ -220,17 +220,17 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](../taxonomy/dewey-v2-historic
 
 - **Two-file workflow.** [`dewey.md`](../taxonomy/dewey.md) is the **canonical**
   versioned index; [`dewey-proposed.md`](../taxonomy/dewey-proposed.md) is the
-  **scratchpad** for incremental changes marked **(proposed)**. **Agents propose in
-  `dewey-proposed.md` and never promote into `dewey.md` without Powerline’s explicit
-  approval** — then bump semver, changelog both files, and mirror Figma (§6 parity).
+  **scratchpad** for incremental changes marked **(proposed)**. **Agents may add new codes
+  to `dewey.md` without asking** (Powerline, 2026-12-27), with a semver bump and
+  a changelog entry in both files. Renames, moves and retirements still need
+  Powerline’s explicit approval.
   Every code change also gets a row in [`docs/taxonomy/CHANGELOG.md`](../taxonomy/CHANGELOG.md)
   (the Dewey changelog) in the same commit. See **Workflow** at the top of each taxonomy file.
-- **Nobody invents a code.** A new code is proposed: write it in the issue's
-  `## Dewey` block with `(proposed)` and in
-  [`docs/taxonomy/dewey-proposed.md`](../taxonomy/dewey-proposed.md). It is
-  used only after Powerline (the owner) approves it, then moves into
-  `dewey.md`. Check `docs/`, `apps/`, `crates/` and open branches first so
-  you don't reuse a slot. Uncoded items are marked `UNCODED · …` and listed in
+- **Creating a code.** Check `docs/`, `apps/`, `crates/` and open branches first
+  so you don't reuse a slot, then add it to `dewey.md`, the changelogs and the
+  issue's `## Dewey` block. No approval is needed. Stop for Powerline only on a
+  conflict you can't easily decide. Uncoded items are marked `UNCODED · …` and
+  listed in
   [`Design/design-process/findings.md`](../../Design/design-process/findings.md).
 - **Slint**: the interactive element carries the code as `accessible-label`
   (never in visible text); sub-actions share the code and differ by

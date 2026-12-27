@@ -4,6 +4,19 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 3.4.0 — 2026-12-27
+
+MINOR (Powerline): six codes added. New codes no longer need approval.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`CVS.SCM.210.110.DSK`** (Types settings page) | #674, 2026-12-27 |
+| Added | — | **`CVS.SCM.010.003.DSK`** (type page) | #676, 2026-12-27 |
+| Added | — | **`CVS.SCM.010.004.DSK`** (property page) | #678, 2026-12-27 |
+| Added | — | **`CVS.BLK.120.302.DSK`** (property chip) | #646, 2026-12-27 |
+| Added | — | **`CVS.QRY.010.009.DSK`** (views bar) | #641, 2026-12-27 |
+| Added | — | **`CVS.BLK.110.206.DSK`** (object icon) | #655, 2026-12-27 |
+
 ## 3.3.0 — 2026-12-27
 
 MINOR (Powerline, #451, #467): layout width slider added; two descriptions corrected.
