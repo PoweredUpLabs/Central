@@ -97,7 +97,7 @@ Persistent chrome of the app: dock, app rail, title and top bars, context rail, 
 | `SHL.ENT` | Vault Entry | Vault unlock and entry: vault key field and the first window the user sees. Was `SHL.HST` (Window Host & Design Tokens). | Proposed rename |
 | `SHL.TUT` | Tutorial | Tutorial and getting-started flow (stub). | Proposed |
 | `SHL.DOK` | Dock | The dock of apps and channels (leftmost rail). Was `SHL.CHN` (Zone 1 Channels Rail). | Proposed rename |
-| `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. Its top right holds the sync pill (`SHL.ARL.140.101`) and the conflict card (`SHL.CFL`); both fold away and hide whenever the rail hides. Was `SHL.SPC` (Zone 2 Space Sidebar). | Proposed rename |
+| `SHL.ARL` | App Rail | The rail for the open app: spaces, types and nav links. Its top right holds the sync pill (`SHL.ARL.140.101`) and its top slot holds the conflict card (`SHL.CFL`), in flow; both fold away and hide whenever the rail hides. Was `SHL.SPC` (Zone 2 Space Sidebar). | Proposed rename |
 | `SHL.TTL` | Title Bar | Title bar: the Central menu, the tab bar and the window controls (close, maximize, minimize). Was `SHL.TOP`. Slots `100.101`, `115.101` to `115.103`, `410.101`, `410.102` moved here 2026-12-14. | Proposed rename |
 | `SHL.TOP` | Top Bar | The new top bar (second of the two bars). Reuses the retired code `SHL.TOP`. | Proposed |
 | `SHL.CRL` | Context Rail | The rail on the right for the open object, and anything that pops out of it. Stays on top of the right-hand layout; the Agent CC chat docks below it as an `SHL.PNL` panel. Was `SHL.RSB`, `SHL.INS`, `SHL.CXR`. | Adopted 3.0.0 |
@@ -106,7 +106,7 @@ Persistent chrome of the app: dock, app rail, title and top bars, context rail, 
 | `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. | Adopted |
 | `SHL.STM` | Start Menu | Start menu (stub). | Proposed |
 | `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: context rail side (lower section), bottom row, dashboard areas. Bentos (`SHL.BNT` **(proposed)**), plugin views and the Agent CC chat (`AGT.CMD`) draw inside them. Moved from `CVS.PNL`. | Proposed move |
-| `SHL.CFL` | Conflict Card | Card at the top right of the app rail (`SHL.ARL`), beside the sync pill, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. Folds away and hides with the rail. Sync arbitration stays in core (`ENG.VLT`, `ENG.SYN`); `AGT` calls this shell card when needed. Was `AGT.ARB`. | Proposed move |
+| `SHL.CFL` | Conflict Card | Card in the top slot of the app rail (`SHL.ARL`), in flow, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. Folds away and hides with the rail. Sync arbitration stays in core (`ENG.VLT`, `ENG.SYN`); `AGT` calls this shell card when needed. Was `AGT.ARB`. | Proposed move |
 | `SHL.SHR` | Share | The share dialog (UI): the two-function share button, share out, and view or edit permissions. Part of retired `CVS.SHR`; rules live in `ENG.PRM`. | Approved 2026-12-14 |
 | `SHL.NTF` | Notifications | Notification center in the shell: mentions, invites, replies. Core receives from any source; the chat plugin only posts to it. New. | Approved 2026-12-13 |
 
@@ -839,12 +839,12 @@ Both overlap flags from the previous batch are resolved: the drawer no longer co
 
 ### Sync pill and conflict card placement (2026-12-13)
 
-**(proposed)** The sync pill and its conflict card (`SHL.CFL`) sit at the **top right of the app rail** (`SHL.ARL`), not in the title bar (`SHL.TTL`) or the canvas top bar (`SHL.TOP`). They fold away and hide whenever the app rail hides.
+**(proposed)** The sync pill sits at the **top right of the app rail** (`SHL.ARL`) and its conflict card (`SHL.CFL`) takes the rail's **top slot**, in flow. Neither is in the title bar (`SHL.TTL`) or the canvas top bar (`SHL.TOP`). They fold away and hide whenever the app rail hides.
 
 | Old | New | What it is |
 |---|---|---|
 | `SHL.TOP.140.101.DSK` (old title bar code; `SHL.TTL.140.101.DSK` after the SHL batch) | `SHL.ARL.140.101.DSK` | Iroh P2P sync status pill |
-| `SHL.CFL.410.501.DSK` | unchanged | Conflict card, same rail corner as the pill |
+| `SHL.CFL.410.501.DSK` | unchanged | Conflict card, top slot of the app rail, in flow |
 
 **Check:** `SHL.ARL.140.101` is free (the old `SHL.SPC` has no `140` codes in `dewey.md`). The share trigger (`140.401`, now `SHL.SHR`) and the vault-privacy status bar item (`140.402`) are not moved by this note.
 
