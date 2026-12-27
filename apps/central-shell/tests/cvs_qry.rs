@@ -63,6 +63,10 @@ mod cvs_qry_230_101;
 mod cvs_qry_230_102;
 #[path = "suite/cvs_qry_230_201.rs"]
 mod cvs_qry_230_201;
+#[path = "suite/cvs_qry_230_202.rs"]
+mod cvs_qry_230_202;
+#[path = "suite/cvs_qry_230_301.rs"]
+mod cvs_qry_230_301;
 #[path = "suite/cvs_qry_230_302.rs"]
 mod cvs_qry_230_302;
 #[path = "suite/cvs_qry_230_901.rs"]
@@ -258,6 +262,8 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_qry_220_204", "cvs_qry_220_204_kanban_cards_show_object_cover") => cvs_qry_220_204::cvs_qry_220_204_kanban_cards_show_object_cover(),
         ("cvs_qry_220_301", "cvs_qry_220_301_kanban_hide_colour_restore") => cvs_qry_220_301::cvs_qry_220_301_kanban_hide_colour_restore(),
         ("cvs_qry_230_102", "cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled") => cvs_qry_230_102::cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled(),
+        ("cvs_qry_230_202", "cvs_qry_230_202_drag_creates_a_block") => cvs_qry_230_202::cvs_qry_230_202_drag_creates_a_block(),
+        ("cvs_qry_230_301", "cvs_qry_230_301_drag_moves_resizes_and_places") => cvs_qry_230_301::cvs_qry_230_301_drag_moves_resizes_and_places(),
         ("cvs_qry_230_302", "cvs_qry_230_302_step_days_and_now_line") => cvs_qry_230_302::cvs_qry_230_302_step_days_and_now_line(),
         ("cvs_qry_230_901", "cvs_qry_230_901_empty_day_says_so") => cvs_qry_230_901::cvs_qry_230_901_empty_day_says_so(),
         ("cvs_qry_280_203", "cvs_qry_280_203_timeline_shows_the_range") => cvs_qry_280_203::cvs_qry_280_203_timeline_shows_the_range(),
@@ -371,6 +377,11 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_qry_230_102",
         "cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled",
+    ),
+    ("cvs_qry_230_202", "cvs_qry_230_202_drag_creates_a_block"),
+    (
+        "cvs_qry_230_301",
+        "cvs_qry_230_301_drag_moves_resizes_and_places",
     ),
     ("cvs_qry_230_302", "cvs_qry_230_302_step_days_and_now_line"),
     ("cvs_qry_230_901", "cvs_qry_230_901_empty_day_says_so"),

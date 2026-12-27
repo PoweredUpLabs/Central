@@ -169,6 +169,10 @@ export global ViewsUiBridge {
     in-out property <[UiScheduleItem]> schedule_unscheduled: [];
     // -1 when the Schedule shows another day.
     in-out property <int> schedule_now_minute: -1;
+    in-out property <string> schedule_notice: "";
+    callback create_block(/* start_minute */ int, /* end_minute */ int);
+    callback drop_on_hours(/* object_id */ string, /* minute */ int);
+    callback move_block(/* object_id */ string, /* start_minutes */ int, /* end_minutes */ int);
     callback step_schedule(/* delta */ int);
     callback tick_schedule();
     in-out property <string> owner_id: "";

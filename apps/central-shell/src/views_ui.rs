@@ -67,6 +67,7 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
                 .collect::<Vec<_>>(),
         ))
     };
+    bridge.set_schedule_notice(SharedString::from(session.schedule_notice.as_str()));
     bridge.set_schedule_blocks(items(&session.schedule_blocks));
     bridge.set_schedule_all_day(items(&session.schedule_all_day));
     bridge.set_schedule_unscheduled(items(&session.schedule_unscheduled));
@@ -939,6 +940,34 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
                 object_id: object_id.to_string(),
                 start_days,
                 end_days,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_create_block(move |start_minute, end_minute| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::CreateBlock {
+                start_minute,
+                end_minute,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_drop_on_hours(move |object_id, minute| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::DropOnHours {
+                object_id: object_id.to_string(),
+                minute,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_move_block(move |object_id, start_minutes, end_minutes| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::MoveBlock {
+                object_id: object_id.to_string(),
+                start_minutes,
+                end_minutes,
             }));
         });
     });

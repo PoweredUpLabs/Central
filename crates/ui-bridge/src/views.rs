@@ -349,6 +349,29 @@ pub enum ViewsIntent {
         /// Days to move the end.
         end_days: i32,
     },
+    /// Create an object over a span of the Schedule's day, in minutes after midnight.
+    CreateBlock {
+        /// Start minute.
+        start_minute: i32,
+        /// End minute.
+        end_minute: i32,
+    },
+    /// Give an all-day or unscheduled object a start on the Schedule's day.
+    DropOnHours {
+        /// Object id.
+        object_id: String,
+        /// Start minute.
+        minute: i32,
+    },
+    /// Move or resize a Schedule block by minutes.
+    MoveBlock {
+        /// Object id.
+        object_id: String,
+        /// Minutes to move the start.
+        start_minutes: i32,
+        /// Minutes to move the end.
+        end_minutes: i32,
+    },
     /// Close the calendar's day list.
     CloseCalendarDay,
     /// Graph labels, type filter, and search dimming.
@@ -462,6 +485,8 @@ pub struct ViewsSession {
     /// The day whose week is on screen, `YYYY-MM-DD`; empty is today.
     #[serde(default)]
     pub calendar_anchor: String,
+    /// Why the last drag on the Schedule was refused.
+    pub schedule_notice: String,
     /// The Schedule's day, `YYYY-MM-DD`; empty is today.
     #[serde(default)]
     pub schedule_day: String,
@@ -784,31 +809,26 @@ pub fn apply_views_intent(
         ViewsIntent::CreateRow { owner_id, view_id } => {
             session.owner_id = owner_id.clone();
             session.active_view_id = view_id.clone();
-            let views = vault.views_of(owner_id)?;
-            let view = views
-                .iter()
-                .find(|v| &v.id == view_id)
-                .cloned()
-                .ok_or_else(|| VaultError::ObjectNotFound(view_id.clone()))?;
-            let space_id = vault
-                .get_object(owner_id)?
-                .map(|d| d.space_id)
-                .unwrap_or_else(|| "space-personal-vault".into());
-            let type_key = view.default_type_id.as_deref().unwrap_or("task");
-            let object_type = ObjectType::from_canonical_name(type_key)
-                .unwrap_or_else(|| ObjectType::Custom(type_key.to_string()));
-            let created = if let Some(template_id) = view.default_template_id.as_deref() {
-                vault
-                    .create_object_from_type_template(&space_id, template_id, Some("Untitled"))
-                    .unwrap_or_else(|_| {
-                        vault
-                            .create_object(&space_id, object_type.clone(), "Untitled", None)
-                            .expect("create row")
-                    })
-            } else {
-                vault.create_object(&space_id, object_type, "Untitled", None)?
-            };
-            apply_filter_defaults(vault, &created.id, &view.filter)?;
+            create_row(vault, session)?;
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::CreateBlock {
+            start_minute,
+            end_minute,
+        } => {
+            create_block(vault, session, *start_minute, *end_minute)?;
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::DropOnHours { object_id, minute } => {
+            drop_on_hours(vault, session, object_id, *minute)?;
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::MoveBlock {
+            object_id,
+            start_minutes,
+            end_minutes,
+        } => {
+            move_block(vault, session, object_id, *start_minutes, *end_minutes)?;
             refresh_session(vault, session)?;
         }
         ViewsIntent::OpenBeside { object_id } => {
@@ -1070,6 +1090,7 @@ pub fn apply_views_intent(
             refresh_session(vault, session)?;
         }
         ViewsIntent::StepSchedule { delta } => {
+            session.schedule_notice.clear();
             session.schedule_day = shift_day(&session.schedule_day, *delta);
             refresh_session(vault, session)?;
         }
@@ -1493,6 +1514,172 @@ fn shift_day(day: &str, delta: i32) -> String {
         _ => today,
     };
     moved.format("%Y-%m-%d").to_string()
+}
+
+fn active_view(vault: &VaultManager, session: &ViewsSession) -> Result<ViewDef, VaultError> {
+    vault
+        .views_of(&session.owner_id)?
+        .into_iter()
+        .find(|v| v.id == session.active_view_id)
+        .ok_or_else(|| VaultError::ObjectNotFound(session.active_view_id.clone()))
+}
+
+/// A new object of the view's default type that passes the view's filters.
+fn create_row(vault: &mut VaultManager, session: &ViewsSession) -> Result<String, VaultError> {
+    let view = active_view(vault, session)?;
+    let space_id = vault
+        .get_object(&session.owner_id)?
+        .map(|d| d.space_id)
+        .unwrap_or_else(|| "space-personal-vault".into());
+    let type_key = view.default_type_id.as_deref().unwrap_or("task");
+    let object_type = ObjectType::from_canonical_name(type_key)
+        .unwrap_or_else(|| ObjectType::Custom(type_key.to_string()));
+    let from_template = view.default_template_id.as_deref().and_then(|template_id| {
+        vault
+            .create_object_from_type_template(&space_id, template_id, Some("Untitled"))
+            .ok()
+    });
+    let created = match from_template {
+        Some(created) => created,
+        None => vault.create_object(&space_id, object_type, "Untitled", None)?,
+    };
+    apply_filter_defaults(vault, &created.id, &view.filter)?;
+    Ok(created.id)
+}
+
+/// The Schedule's Start property, and its End property when that one carries a time too.
+/// `None`, with the reason on the session, when Start has no time to write.
+fn schedule_keys(
+    vault: &VaultManager,
+    session: &mut ViewsSession,
+) -> Result<Option<(String, Option<String>)>, VaultError> {
+    let view = active_view(vault, session)?;
+    let start = date_key(view.date_property.as_deref().unwrap_or(DUE_DATE_KEY)).to_string();
+    let timed = timed_keys(vault, &session.owner_id)?;
+    if !timed.contains(&start) {
+        let name = date_properties(vault, session)?
+            .into_iter()
+            .find(|(key, _)| *key == start)
+            .map(|(_, name)| name)
+            .unwrap_or(start);
+        session.schedule_notice =
+            format!("{name} has no time. Pick a start property that includes time.");
+        return Ok(None);
+    }
+    session.schedule_notice.clear();
+    let end = view
+        .end_property
+        .as_deref()
+        .map(date_key)
+        .filter(|key| *key != start && timed.contains(*key))
+        .map(str::to_string);
+    Ok(Some((start, end)))
+}
+
+/// The stored value for a minute of the Schedule's day, in local time.
+fn minute_ms(session: &ViewsSession, minute: i32) -> Option<i64> {
+    let day = chrono::NaiveDate::parse_from_str(&session.schedule_day, "%Y-%m-%d").ok()?;
+    let at = day.and_time(chrono::NaiveTime::MIN)
+        + chrono::TimeDelta::minutes(i64::from(minute.clamp(0, 24 * 60)));
+    let at = at.and_local_timezone(chrono::Local).earliest()?;
+    Some(db_core::timed_value_ms(at.timestamp_millis()))
+}
+
+fn set_time(
+    vault: &mut VaultManager,
+    object_id: &str,
+    key: &str,
+    ms: i64,
+) -> Result<(), VaultError> {
+    vault.set_typed_property(object_id, key, PropertyValue::DateTime(ms), true)?;
+    Ok(())
+}
+
+fn create_block(
+    vault: &mut VaultManager,
+    session: &mut ViewsSession,
+    start_minute: i32,
+    end_minute: i32,
+) -> Result<(), VaultError> {
+    let Some((start_key, end_key)) = schedule_keys(vault, session)? else {
+        return Ok(());
+    };
+    let start_minute = start_minute.clamp(0, 24 * 60 - 15);
+    let (Some(start), Some(end)) = (
+        minute_ms(session, start_minute),
+        minute_ms(session, end_minute.max(start_minute + 15)),
+    ) else {
+        return Ok(());
+    };
+    let id = create_row(vault, session)?;
+    set_time(vault, &id, &start_key, start)?;
+    if let Some(end_key) = end_key {
+        set_time(vault, &id, &end_key, end)?;
+    }
+    Ok(())
+}
+
+fn drop_on_hours(
+    vault: &mut VaultManager,
+    session: &mut ViewsSession,
+    object_id: &str,
+    minute: i32,
+) -> Result<(), VaultError> {
+    let Some((start_key, end_key)) = schedule_keys(vault, session)? else {
+        return Ok(());
+    };
+    let minute = minute.clamp(0, 24 * 60 - 15);
+    let (Some(start), Some(end)) = (minute_ms(session, minute), minute_ms(session, minute + 30))
+    else {
+        return Ok(());
+    };
+    set_time(vault, object_id, &start_key, start)?;
+    if let Some(end_key) = end_key {
+        set_time(vault, object_id, &end_key, end)?;
+    }
+    Ok(())
+}
+
+/// Move a block's Start and End. The end stays at least 15 minutes after the start.
+fn move_block(
+    vault: &mut VaultManager,
+    session: &mut ViewsSession,
+    object_id: &str,
+    start_minutes: i32,
+    end_minutes: i32,
+) -> Result<(), VaultError> {
+    let Some((start_key, end_key)) = schedule_keys(vault, session)? else {
+        return Ok(());
+    };
+    let Some(doc) = vault.get_object(object_id)? else {
+        return Ok(());
+    };
+    let timed = timed_keys(vault, &session.owner_id)?;
+    let Some(start) = local_time(&doc, &start_key, &timed).map(|at| at.timestamp_millis()) else {
+        return Ok(());
+    };
+    let new_start = start + i64::from(start_minutes) * 60_000;
+    if start_minutes != 0 {
+        set_time(
+            vault,
+            object_id,
+            &start_key,
+            db_core::timed_value_ms(new_start),
+        )?;
+    }
+    let Some(end_key) = end_key else {
+        return Ok(());
+    };
+    let end = local_time(&doc, &end_key, &timed)
+        .map(|at| at.timestamp_millis())
+        .filter(|end| *end > start);
+    // A block with no End stays that way when only moved.
+    if end.is_none() && end_minutes == start_minutes {
+        return Ok(());
+    }
+    let new_end = (end.unwrap_or(start + 30 * 60_000) + i64::from(end_minutes) * 60_000)
+        .max(new_start + 15 * 60_000);
+    set_time(vault, object_id, &end_key, db_core::timed_value_ms(new_end))
 }
 
 /// Read the Schedule's day: timed blocks, all-day objects and those with no start.
