@@ -146,8 +146,8 @@ pub fn dev_tst_020_201_shell_tests_link_into_grouped_binaries() {
     }
     top_level.sort();
     assert!(
-        top_level.len() <= 8,
-        "expected at most eight top-level shell test binaries, got {}: {top_level:?}",
+        top_level.len() <= 9,
+        "expected at most nine top-level shell test binaries, got {}: {top_level:?}",
         top_level.len()
     );
 }

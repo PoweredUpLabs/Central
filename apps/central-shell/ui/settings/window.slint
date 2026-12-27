@@ -6,6 +6,7 @@
 //   070.008 API keys · 070.009 Shortcuts & help · 070.010 Updates.
 // The lock dialogs (SHL.SET.410.*) live in `lock-dialog.slint`.
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { CentralFonts } from "../central-fonts.slint";
 import { CentralUiBridge } from "../shell-bridge.slint";
 import { SettingsUiBridge } from "vault.slint";
 import {
@@ -338,11 +339,11 @@ export component SettingsWindow inherits Rectangle {
                             description: "The typeface for text in your objects.";
                             SettingsSegmented {
                                 options: ["Sans serif", "Monospace"];
-                                selected: CentralUiBridge.ui_font_family == "monospace" ? 1 : 0;
+                                selected: CentralUiBridge.ui_font_family == CentralFonts.code-family ? 1 : 0;
                                 code: "SHL.SET.210.203.DSK";
                                 picked(i) => {
                                     CentralUiBridge.fonts_loaded = true;
-                                    CentralUiBridge.ui_font_family = i == 1 ? "monospace" : "sans-serif";
+                                    CentralUiBridge.ui_font_family = i == 1 ? CentralFonts.code-family : CentralFonts.ui-family;
                                 }
                             }
                         }
