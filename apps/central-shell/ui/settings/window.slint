@@ -1,3 +1,4 @@
+// Source: Figma `NBPi6LZ9HKe2En69WBqo7N` node `38:165` (`settings-page`, `680px` column, `padding-top: 36px`).
 // SHL.SET.070.* — Settings window, shown in the content area in Anytype's settings style:
 // a page list on the left and one page of cards on the right. Page codes:
 //   070.001 Security · 070.002 Identity · 070.003 Appearance · 070.004 Editor ·
@@ -164,9 +165,9 @@ export component SettingsWindow inherits Rectangle {
             content-height: max(pages.height, page-column.preferred-height);
 
             page-column := VerticalLayout {
-                width: min(pages.width, 900px);
+                width: min(pages.width, 680px);
                 padding: CentralTokens.spacing-xl;
-                padding-top: CentralTokens.spacing-lg + 4px;
+                padding-top: 36px;
                 alignment: start;
 
                 // ---------------------------------------------------- Identity
