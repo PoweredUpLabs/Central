@@ -139,6 +139,8 @@ export struct UiTimelineRow {
     to: float,
     // `YYYY-MM-DD..YYYY-MM-DD`.
     span: string,
+    // A lane's name row, with no bar.
+    header: bool,
 }
 
 export global ViewsUiBridge {
@@ -155,6 +157,11 @@ export global ViewsUiBridge {
     callback set_date_binding(/* which: start|end */ string, /* property */ string);
     callback set_timeline_scale(/* scale */ string);
     callback step_timeline(/* delta */ int);
+    in-out property <int> timeline_days: 56;
+    in-out property <string> timeline_group: "";
+    in-out property <[UiDateProperty]> group_properties: [];
+    callback set_timeline_group(/* property */ string);
+    callback move_span(/* object_id */ string, /* start_days */ int, /* end_days */ int);
     in-out property <string> schedule_day: "";
     in-out property <string> schedule_day_label: "";
     in-out property <[UiScheduleItem]> schedule_blocks: [];

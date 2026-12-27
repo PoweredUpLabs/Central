@@ -14,6 +14,18 @@ pub fn cvs_qry_260_204_week_lists_seven_days_with_times() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     let boot = boot_views(|vault| {
         let _ = seed_tasks_47(vault);
+        let draft = db_core::LibraryPropertyDraft {
+            name: "Starts at".into(),
+            format: db_core::PropertyFormat::Date,
+            options: Vec::new(),
+            date_includes_time: true,
+            allowed_type_keys: Vec::new(),
+            display_format: None,
+            type_keys: vec!["task".into()],
+        };
+        vault
+            .define_library_property("space-personal-vault", draft)
+            .expect("timed property");
     });
     drive_views(
         boot,
@@ -38,7 +50,7 @@ pub fn cvs_qry_260_204_week_lists_seven_days_with_times() {
                     ViewsIntent::SetCalendarProperty {
                         owner_id: owner_id.clone(),
                         view_id: view_id.clone(),
-                        date_property: "due_date".into(),
+                        date_property: "starts_at".into(),
                     },
                 )?;
                 id = s
@@ -47,7 +59,7 @@ pub fn cvs_qry_260_204_week_lists_seven_days_with_times() {
                     .next()
                     .ok_or("a seeded task")?
                     .to_string();
-                v.set_typed_property(&id, "due_date", PropertyValue::DateTime(at), true)
+                v.set_typed_property(&id, "starts_at", PropertyValue::DateTime(at), true)
                     .map_err(|e| e.to_string())?;
                 set(
                     &mut v,
@@ -91,7 +103,7 @@ pub fn cvs_qry_260_204_week_lists_seven_days_with_times() {
                 .get_object(&id)
                 .map_err(|e| e.to_string())?
                 .ok_or("task")?;
-            match db_core::doc_property(&moved, "due_date") {
+            match db_core::doc_property(&moved, "starts_at") {
                 Some(PropertyValue::DateTime(ms))
                     if Local
                         .timestamp_millis_opt(*ms)

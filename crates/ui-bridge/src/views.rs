@@ -11,7 +11,7 @@ use db_core::{
     TASK_STATUS_IN_PROGRESS, TASK_STATUS_TODO,
 };
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// How `SetOnSelected` applies a value across the current selection.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -331,6 +331,24 @@ pub enum ViewsIntent {
         /// -1, 0 or 1.
         delta: i32,
     },
+    /// Group the Timeline's rows into lanes by a property; empty for none.
+    SetTimelineGroup {
+        /// Owner object id.
+        owner_id: String,
+        /// View id.
+        view_id: String,
+        /// Property key.
+        group_by: String,
+    },
+    /// Move a Timeline bar's dates by whole days.
+    MoveSpan {
+        /// Object id.
+        object_id: String,
+        /// Days to move the start.
+        start_days: i32,
+        /// Days to move the end.
+        end_days: i32,
+    },
     /// Close the calendar's day list.
     CloseCalendarDay,
     /// Graph labels, type filter, and search dimming.
@@ -399,6 +417,9 @@ pub struct TimelineRow {
     pub start: String,
     /// Last day, inclusive.
     pub end: String,
+    /// The lane's name when the Timeline is grouped; empty otherwise.
+    #[serde(default)]
+    pub lane: String,
 }
 
 /// Live session published to Slint for the query views surface.
@@ -459,6 +480,12 @@ pub struct ViewsSession {
     /// The view's end property, empty for none.
     #[serde(default)]
     pub end_property: String,
+    /// The property the Timeline's lanes come from, empty for none.
+    #[serde(default)]
+    pub timeline_group: String,
+    /// Properties the Timeline can group by, as key and name.
+    #[serde(default)]
+    pub group_properties: Vec<(String, String)>,
     /// Date properties a layout can bind, as key and name.
     #[serde(default)]
     pub date_properties: Vec<(String, String)>,
@@ -962,8 +989,9 @@ pub fn apply_views_intent(
             let mut ms = day_to_millis(new_day.as_str()).unwrap_or(0);
             // A value with a time keeps its local time of day on the new day.
             if let Some(doc) = vault.get_object(object_id)? {
-                if let Some(timed) = moved_time(&doc, prop_key, new_day.as_str()) {
-                    ms = timed;
+                let timed = timed_keys(vault, &owner_id)?;
+                if let Some(at) = moved_time(&doc, prop_key, new_day.as_str(), &timed) {
+                    ms = at;
                 }
             }
             vault.set_typed_property(object_id, prop_key, PropertyValue::DateTime(ms), true)?;
@@ -1089,6 +1117,26 @@ pub fn apply_views_intent(
                         .to_string(),
                     _ => String::new(),
                 };
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::SetTimelineGroup {
+            owner_id,
+            view_id,
+            group_by,
+        } => {
+            mutate_view(vault, owner_id, view_id, |view| {
+                view.group_by = (!group_by.is_empty()).then(|| group_by.clone());
+            })?;
+            session.owner_id = owner_id.clone();
+            session.active_view_id = view_id.clone();
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::MoveSpan {
+            object_id,
+            start_days,
+            end_days,
+        } => {
+            move_span(vault, session, object_id, *start_days, *end_days)?;
             refresh_session(vault, session)?;
         }
         ViewsIntent::CloseCalendarDay => {
@@ -1337,7 +1385,9 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
     if active.layout == ViewLayout::Schedule {
         publish_schedule(vault, session, active, &ctx)?;
     }
+    session.timeline_group = active.group_by.clone().unwrap_or_default();
     if active.layout == ViewLayout::Timeline {
+        session.group_properties = group_properties(vault, session)?;
         publish_timeline(vault, session, active, &ctx)?;
     }
     if matches!(
@@ -1364,26 +1414,49 @@ fn today_local() -> chrono::NaiveDate {
     chrono::Local::now().date_naive()
 }
 
-/// A date value that carries a time, as milliseconds and local time. Days at UTC midnight have none.
-fn local_time(doc: &ObjectDoc, key: &str) -> Option<chrono::DateTime<chrono::Local>> {
-    let key = match key {
+/// The Space's date properties that carry a time. Every other date is a whole day, saved at noon
+/// or midnight UTC.
+fn timed_keys(vault: &VaultManager, owner_id: &str) -> Result<BTreeSet<String>, VaultError> {
+    let space_id = vault
+        .get_object(owner_id)?
+        .map(|d| d.space_id)
+        .unwrap_or_else(|| "space-personal-vault".into());
+    Ok(vault
+        .list_library_properties(&space_id, true)?
+        .into_iter()
+        .filter(|p| p.format == PropertyFormat::Date && p.date_includes_time)
+        .map(|p| p.key)
+        .collect())
+}
+
+/// Older views name Due date "due".
+fn date_key(key: &str) -> &str {
+    match key {
         "due" | "due_at" => DUE_DATE_KEY,
         other => other,
-    };
+    }
+}
+
+/// The local time of a value on a property that carries one.
+fn local_time(
+    doc: &ObjectDoc,
+    key: &str,
+    timed: &BTreeSet<String>,
+) -> Option<chrono::DateTime<chrono::Local>> {
+    let key = date_key(key);
+    if !timed.contains(key) {
+        return None;
+    }
     let PropertyValue::DateTime(ms) = db_core::doc_property(doc, key)? else {
         return None;
     };
-    let ms = *ms;
-    if ms.rem_euclid(86_400_000) == 0 {
-        return None;
-    }
-    let at = chrono::DateTime::from_timestamp_millis(ms)?;
+    let at = chrono::DateTime::from_timestamp_millis(*ms)?;
     Some(at.with_timezone(&chrono::Local))
 }
 
 /// The same local time of day on `day`, for a value that has one.
-fn moved_time(doc: &ObjectDoc, key: &str, day: &str) -> Option<i64> {
-    let at = local_time(doc, key)?;
+fn moved_time(doc: &ObjectDoc, key: &str, day: &str, timed: &BTreeSet<String>) -> Option<i64> {
+    let at = local_time(doc, key, timed)?;
     let day = chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d").ok()?;
     let moved = day.and_time(at.time()).and_local_timezone(chrono::Local);
     Some(moved.earliest()?.timestamp_millis())
@@ -1446,6 +1519,7 @@ fn publish_schedule(
         &Local,
         Some(&QueryCapability::owner()),
     )?;
+    let timed = timed_keys(vault, &session.owner_id)?;
     let needle = session.search_text.trim().to_lowercase();
     let start_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
     let item = |doc: &ObjectDoc| ScheduleItem {
@@ -1460,7 +1534,7 @@ fn publish_schedule(
     let mut blocks = Vec::new();
     let mut all_day = Vec::new();
     for doc in window.rows.iter().filter(wanted) {
-        let Some(start) = local_time(doc, start_key) else {
+        let Some(start) = local_time(doc, start_key, &timed) else {
             all_day.push(item(doc));
             continue;
         };
@@ -1470,7 +1544,7 @@ fn publish_schedule(
         let end_ms = view
             .end_property
             .as_deref()
-            .and_then(|key| local_time(doc, key))
+            .and_then(|key| local_time(doc, key, &timed))
             .map(|end| end.timestamp_millis())
             .filter(|end| *end > start_ms)
             .unwrap_or(start_ms + 30 * 60_000);
@@ -1543,16 +1617,97 @@ fn date_properties(
     Ok(out)
 }
 
-/// The calendar day a date value names; timed values use local time.
-fn day_of(doc: &ObjectDoc, key: &str) -> Option<chrono::NaiveDate> {
-    let key = match key {
-        "due" | "due_at" => DUE_DATE_KEY,
-        other => other,
+/// Status first, then the Space's select properties.
+fn group_properties(
+    vault: &VaultManager,
+    session: &ViewsSession,
+) -> Result<Vec<(String, String)>, VaultError> {
+    let space_id = vault
+        .get_object(&session.owner_id)?
+        .map(|d| d.space_id)
+        .unwrap_or_else(|| "space-personal-vault".into());
+    let mut out = vec![("status".to_string(), "Status".to_string())];
+    let mut rest: Vec<(String, String)> = vault
+        .list_library_properties(&space_id, false)?
+        .into_iter()
+        .filter(|p| p.format == PropertyFormat::Select && p.key != "status")
+        .map(|p| (p.key, p.name))
+        .collect();
+    rest.sort_by(|a, b| a.1.cmp(&b.1));
+    out.extend(rest);
+    Ok(out)
+}
+
+/// Move a bar's Start and End by whole days, keeping any time of day. The end never passes before
+/// the start, and without an End property only the start moves.
+fn move_span(
+    vault: &mut VaultManager,
+    session: &ViewsSession,
+    object_id: &str,
+    start_days: i32,
+    end_days: i32,
+) -> Result<(), VaultError> {
+    let view = vault
+        .views_of(&session.owner_id)?
+        .into_iter()
+        .find(|v| v.id == session.active_view_id)
+        .ok_or_else(|| VaultError::ObjectNotFound(session.active_view_id.clone()))?;
+    // Older views name Due date "due"; write the property itself.
+    let start_key = match view.date_property.as_deref() {
+        None | Some("due" | "due_at") => DUE_DATE_KEY,
+        Some(key) => key,
     };
+    let Some(doc) = vault.get_object(object_id)? else {
+        return Ok(());
+    };
+    let timed = timed_keys(vault, &session.owner_id)?;
+    let Some(start) = day_of(&doc, start_key, &timed) else {
+        return Ok(());
+    };
+    let shift = |day: chrono::NaiveDate, days: i32| {
+        day.checked_add_signed(chrono::TimeDelta::days(i64::from(days)))
+            .unwrap_or(day)
+    };
+    // A value on the new day, at the old time of day when there was one.
+    let value = |key: &str, day: chrono::NaiveDate| {
+        let text = day.format("%Y-%m-%d").to_string();
+        moved_time(&doc, key, &text, &timed).or_else(|| day_to_millis(&text))
+    };
+    let new_start = shift(start, start_days);
+    if start_days != 0 {
+        if let Some(ms) = value(start_key, new_start) {
+            vault.set_typed_property(object_id, start_key, PropertyValue::DateTime(ms), true)?;
+        }
+    }
+    let Some(end_key) = view.end_property.as_deref().filter(|k| *k != start_key) else {
+        return Ok(());
+    };
+    if end_days == 0 {
+        return Ok(());
+    }
+    let end = day_of(&doc, end_key, &timed);
+    // Resizing a bar with no end yet counts from its start; moving one leaves the end empty.
+    if end.is_none() && start_days != 0 {
+        return Ok(());
+    }
+    let new_end = shift(end.unwrap_or(start), end_days).max(new_start);
+    let ms = match end {
+        Some(_) => value(end_key, new_end),
+        None => day_to_millis(&new_end.format("%Y-%m-%d").to_string()),
+    };
+    if let Some(ms) = ms {
+        vault.set_typed_property(object_id, end_key, PropertyValue::DateTime(ms), true)?;
+    }
+    Ok(())
+}
+
+/// The calendar day a date value names; timed values use local time.
+fn day_of(doc: &ObjectDoc, key: &str, timed: &BTreeSet<String>) -> Option<chrono::NaiveDate> {
+    let key = date_key(key);
     let PropertyValue::DateTime(ms) = db_core::doc_property(doc, key)? else {
         return None;
     };
-    match local_time(doc, key) {
+    match local_time(doc, key, timed) {
         Some(at) => Some(at.date_naive()),
         None => Some(chrono::DateTime::from_timestamp_millis(*ms)?.date_naive()),
     }
@@ -1608,6 +1763,7 @@ fn publish_calendar(
         &Local,
         Some(&QueryCapability::owner()),
     )?;
+    let timed = timed_keys(vault, &session.owner_id)?;
     let needle = session.search_text.trim().to_lowercase();
     let start_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
     let mut by_day: BTreeMap<NaiveDate, (Vec<&str>, Vec<&str>)> = BTreeMap::new();
@@ -1618,13 +1774,13 @@ fn publish_calendar(
         .iter()
         .filter(|doc| doc.title().to_lowercase().contains(&needle))
     {
-        let Some(start) = day_of(doc, start_key) else {
+        let Some(start) = day_of(doc, start_key, &timed) else {
             continue;
         };
         let last = view
             .end_property
             .as_deref()
-            .and_then(|key| day_of(doc, key))
+            .and_then(|key| day_of(doc, key, &timed))
             .filter(|last| *last > start)
             .unwrap_or(start);
         for day in start
@@ -1636,7 +1792,7 @@ fn publish_calendar(
             ids.push(doc.id.as_str());
             titles.push(doc.title());
         }
-        if let Some(at) = local_time(doc, start_key) {
+        if let Some(at) = local_time(doc, start_key, &timed) {
             session
                 .calendar_times
                 .insert(doc.id.clone(), at.format("%H:%M").to_string());
@@ -1665,6 +1821,18 @@ fn publish_calendar(
         }
     }
     Ok(())
+}
+
+/// The lane a row belongs to: its value of the grouping property.
+fn lane_of(doc: &ObjectDoc, key: &str) -> String {
+    let value = prop_text(doc, key);
+    if value.is_empty() {
+        "(empty)".into()
+    } else if key == "status" {
+        db_core::canonical_task_status_owned(&value)
+    } else {
+        value
+    }
 }
 
 /// Read the Timeline's range: a bar for each dated row, and the rows with no start.
@@ -1702,14 +1870,15 @@ fn publish_timeline(
         &Local,
         Some(&QueryCapability::owner()),
     )?;
+    let timed = timed_keys(vault, &session.owner_id)?;
     let needle = session.search_text.trim().to_lowercase();
     let start_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
     let row = |doc: &ObjectDoc| {
-        let start = day_of(doc, start_key);
+        let start = day_of(doc, start_key, &timed);
         let end = view
             .end_property
             .as_deref()
-            .and_then(|key| day_of(doc, key))
+            .and_then(|key| day_of(doc, key, &timed))
             .filter(|end| start.is_some_and(|start| *end > start))
             .or(start);
         let text = |day: Option<NaiveDate>| {
@@ -1722,10 +1891,32 @@ fn publish_timeline(
             done: crate::object_is_done(doc),
             start: text(start),
             end: text(end),
+            lane: view
+                .group_by
+                .as_deref()
+                .map(|key| lane_of(doc, key))
+                .unwrap_or_default(),
         }
     };
     let wanted = |doc: &&ObjectDoc| doc.title().to_lowercase().contains(&needle);
     session.timeline_rows = window.rows.iter().filter(wanted).map(row).collect();
+    // Lanes in Status order, else by name, with "(empty)" last; rows keep the view's order.
+    session.timeline_rows.sort_by_key(|row| {
+        let rank = [
+            TASK_STATUS_BACKLOG,
+            TASK_STATUS_DESIGN,
+            TASK_STATUS_TODO,
+            TASK_STATUS_IN_PROGRESS,
+            TASK_STATUS_DONE,
+        ]
+        .iter()
+        .position(|status| *status == row.lane);
+        (
+            row.lane == "(empty)",
+            rank.unwrap_or(usize::MAX),
+            row.lane.clone(),
+        )
+    });
     session.timeline_undated = window.undated.iter().filter(wanted).map(row).collect();
     Ok(())
 }

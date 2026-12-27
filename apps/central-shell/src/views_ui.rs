@@ -82,6 +82,18 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
             })
             .collect::<Vec<_>>(),
     )));
+    bridge.set_timeline_group(session.timeline_group.as_str().into());
+    bridge.set_group_properties(ModelRc::new(VecModel::from(
+        session
+            .group_properties
+            .iter()
+            .map(|(key, name)| UiDateProperty {
+                key: key.as_str().into(),
+                name: name.as_str().into(),
+            })
+            .collect::<Vec<_>>(),
+    )));
+    bridge.set_timeline_days(session.timeline_days.max(1) as i32);
     publish_timeline(&bridge, session);
     bridge.set_calendar_span(SharedString::from(session.calendar_span.as_str()));
     bridge.set_calendar_month_label(SharedString::from(if session.calendar_span == "week" {
@@ -910,6 +922,27 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
         });
     });
 
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_timeline_group(move |property| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetTimelineGroup {
+                owner_id: owner_of(&weak),
+                view_id: active_of(&weak),
+                group_by: property.to_string(),
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_move_span(move |object_id, start_days, end_days| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::MoveSpan {
+                object_id: object_id.to_string(),
+                start_days,
+                end_days,
+            }));
+        });
+    });
+
     bind(window, &intent_tx, |b, tx, _win| {
         b.on_close_calendar_day(move || {
             let _ = tx.try_send(UiIntent::Views(ViewsIntent::CloseCalendarDay));
@@ -1648,12 +1681,31 @@ fn publish_timeline(bridge: &ViewsUiBridge, session: &ViewsSession) {
                         from: from_at.clamp(0.0, 1.0),
                         to: to_at.clamp(0.0, 1.0),
                         span: format!("{}..{}", row.start, row.end).into(),
+                        header: false,
                     }
                 })
                 .collect::<Vec<_>>(),
         ))
     };
-    bridge.set_timeline_rows(rows(&session.timeline_rows));
+    // A name row goes in front of each lane.
+    let mut lanes = Vec::new();
+    let mut last_lane = "";
+    for (row, ui) in session
+        .timeline_rows
+        .iter()
+        .zip(rows(&session.timeline_rows).iter())
+    {
+        if !row.lane.is_empty() && row.lane != last_lane {
+            last_lane = &row.lane;
+            lanes.push(UiTimelineRow {
+                title: row.lane.as_str().into(),
+                header: true,
+                ..UiTimelineRow::default()
+            });
+        }
+        lanes.push(ui);
+    }
+    bridge.set_timeline_rows(ModelRc::new(VecModel::from(lanes)));
     bridge.set_timeline_undated(rows(&session.timeline_undated));
     let today = chrono::Local::now().date_naive();
     let today = place(today);
