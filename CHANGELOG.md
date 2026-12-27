@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-442 (#887): a Recently opened menu in the top bar (branch
+  `claude/cntrl-f-442-recently-opened`).
 - CNTRL-F-441 (#886): window menu in the top bar (previous and next tab, show
   tab bar, full screen; branch `claude/cntrl-f-441-window-menu`).
 - CNTRL-F-443 (#888): the search window has type tabs, date headers on recent

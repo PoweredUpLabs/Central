@@ -222,6 +222,16 @@ export component ZoneTopbar inherits FocusScope {
                     clicked => { TitleMenuBridge.open = TitleMenuBridge.open == "window" ? "" : "window"; }
                 }
 
+                // SHL.TTL.410.103 — recently opened.
+                TopIconButton {
+                    y: (CentralTokens.layout-topbar-height - self.height) / 2;
+                    icon: CentralIcons.line-page;
+                    active: TitleMenuBridge.open == "recent";
+                    dewey: "SHL.TTL.410.103.DSK";
+                    value: TitleMenuBridge.open == "recent" ? "open" : "closed";
+                    clicked => { TitleMenuBridge.open = TitleMenuBridge.open == "recent" ? "" : "recent"; }
+                }
+
                 // SHL.TOP.110.101 — plain breadcrumbs: earlier crumbs muted, the open one bright.
                 crumbs := Rectangle {
                     horizontal-stretch: 1;
