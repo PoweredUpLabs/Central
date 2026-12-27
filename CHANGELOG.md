@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-440 (#885): plugin setup modal restyled to the approved design: pill
+  buttons on the right, accent primary button, larger step title (branch
+  `claude/cntrl-f-440-plugin-setup-modal`).
 - CNTRL-F-447 (#894): the table block draws as a grid, and Copy, Color and
   Clear moved into a cells menu (right-click or Menu key; branch
   `claude/cntrl-f-447-table-cells-menu`).
