@@ -78,8 +78,9 @@ The full stack, data model and guardrails are in
 
 ### Types and properties
 
-The built-in catalog is [`docs/catalog/types.md`](../catalog/types.md)
-and [`docs/catalog/properties.md`](../catalog/properties.md). Change a type or property
+The built-in catalog is [`docs/catalog/types.md`](../catalog/types.md),
+[`docs/catalog/properties.md`](../catalog/properties.md), and
+[`docs/catalog/templates.md`](../catalog/templates.md). Change a type or property
 there in the same PR as the code.
 
 ## 5. Dewey codes
