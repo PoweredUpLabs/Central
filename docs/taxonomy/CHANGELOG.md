@@ -4,6 +4,19 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 5.1.0 (2026-12-27)
+
+Eleven new codes, each checked for a clash. The labels on the Figma library and screens that still showed an old code are fixed, so the 5.0.0 Figma diff is archived and the next one starts empty.
+
+| Change | From | To | Source |
+|---|---|---|---|
+| Added | — | **`SHL.RAL.001.302`**, **`SHL.RAL.360.003`** (narrow side rails, draft) | Team Library, `dewey.md` §8.16 |
+| Added | — | **`CVS.QRY.010.011`**, **`CVS.QRY.210.207`**, **`CVS.QRY.220.206`**, **`CVS.QRY.240.105`** (view name button, grid header, Kanban column, gallery card) | Team Library, `dewey.md` §8.16 |
+| Added | — | **`CVS.SCM.010.102`** (type row) | Team Library, `dewey.md` §8.16 |
+| Added | — | **`CVS.BLK.120.303`**, **`CVS.BLK.210.004`** (header property button, block handle) | Team Library, `dewey.md` §8.16 |
+| Added | — | **`PLG.TPO.210.202`**, **`PLG.TPO.210.203`** (Tempo unscheduled header and card, draft) | Team Library, `dewey.md` §8.16 |
+| Label only | Local MCP Server on the Agent Hub screen, `AGT.MCP.010.101` | **`AGT.CMD.010.501`** | `docs/roadmap.md`; `AGT.MCP` was never a module |
+
 ## 5.0.0 (2026-12-27)
 
 `dewey.md`, the Figma Dewey index and the app code use the same codes, and the inbox is empty. Some labels on the Figma library and screens still show an old code; the Figma diff stays open until those are fixed. Source for all rows: Powerline, 2026-12-27, unless a row says otherwise.
