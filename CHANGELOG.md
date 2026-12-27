@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- #226 (branch `cursor/getting-started-up-across-67db`): getting-started tutorial section on
+  **Up** (`parent`) and **Across** (`across`) for notes.
 - CNTRL-T-027 (#210): refresh `docs/developers/README.md` (plugins-first, catalog paths, board
   stages) and add `ENG.OPS.060.101.BLD` gate `eng_ops_060_101_developer_guide_sections_and_links`
   (branch `cursor/cntrl-t-027-developer-guide-67db`).
