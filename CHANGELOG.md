@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-B-017 (#758): empty query table view no longer shows a placeholder row above the
+  empty message (`cvs-qry.slint`; branch `cursor/tech-debt-758`).
+
 - CNTRL-B-016 (#757): new vault status bar shows offline local vault, not a bogus peer
   (`shell-bridge.slint`, `lib.rs`, `ui-bridge` snapshot default; branch `cursor/tech-debt-757`).
 
