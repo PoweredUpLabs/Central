@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.270.201.DSK` — open today's journal page, creating it when missing.
+//! Dewey: `SHL.ARL.270.201.DSK` — open today's journal page, creating it when missing.
 
 mod common;
 
@@ -16,22 +16,22 @@ pub fn shl_spc_270_201_open_todays_journal_page() {
     ));
     let vault_ui = vault.clone();
     common::with_shell(move |window| async move {
-        prepare(&window, &vault_ui, SPACE, "SHL.SPC.270.201.DSK");
-        let initial = label_value(&window, "SHL.SPC.270.201.DSK");
+        prepare(&window, &vault_ui, SPACE, "SHL.ARL.270.201.DSK");
+        let initial = label_value(&window, "SHL.ARL.270.201.DSK");
         let today = initial
             .strip_prefix("date:")
             .and_then(|rest| rest.strip_suffix("|title:|created:no|id:"))
             .expect(&initial)
             .to_string();
-        click_label(&window, "SHL.SPC.270.201.DSK").await;
-        let created = label_value(&window, "SHL.SPC.270.201.DSK");
+        click_label(&window, "SHL.ARL.270.201.DSK").await;
+        let created = label_value(&window, "SHL.ARL.270.201.DSK");
         let id = created
             .strip_prefix(&format!("date:{today}|title:{today}|created:yes|id:"))
             .expect(&created);
         assert!(!id.is_empty(), "{created}");
-        click_label(&window, "SHL.SPC.270.201.DSK").await;
+        click_label(&window, "SHL.ARL.270.201.DSK").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.270.201.DSK"),
+            label_value(&window, "SHL.ARL.270.201.DSK"),
             format!("date:{today}|title:{today}|created:no|id:{id}")
         );
     });
