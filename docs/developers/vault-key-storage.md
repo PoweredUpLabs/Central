@@ -143,6 +143,10 @@ The key moves from the old file to its own entry in the OS store when that entry
 the old file only when the saved key is the same. If the store holds a different key, the old
 file keeps its own.
 
+When the vault folder is gone but this file is still there, a new vault renames it to
+`{vault}.secrets.old-1` (then `.old-2`, and so on), the same idea as `device.secrets.old-*` in
+the host state folder (CNTRL-B-020). The file is never deleted.
+
 ## Related code
 
 - `VaultManager::init_or_load` — `crates/db-core/src/vault.rs`

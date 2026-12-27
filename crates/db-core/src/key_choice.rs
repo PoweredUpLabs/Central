@@ -89,9 +89,9 @@ pub(crate) fn vault_account(vault_dir: &Path) -> Option<String> {
 
 /// Refuses to create a vault with a new key where another vault already is.
 pub fn check_no_other_vault(vault_dir: &Path, phrase: &Phrase) -> Result<(), VaultError> {
-    let database = vault_dir.join("vault.sqlite").exists();
-    let old_keys = vault_keys::legacy_sibling_secrets_path(vault_dir).exists();
-    if (database || old_keys) && vault_account(vault_dir) != Some(account_of(phrase)) {
+    if vault_dir.join("vault.sqlite").exists()
+        && vault_account(vault_dir) != Some(account_of(phrase))
+    {
         return Err(VaultError::UnsafeVaultFolder(
             "There is already a vault here. Open it with its key.".into(),
         ));
