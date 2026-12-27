@@ -1,11 +1,11 @@
-//! Dewey: `SHL.SPC.280.101.DSK` — widgets-rail section order and visibility persist per Space.
+//! Dewey: `SHL.RAL.350.102.DSK` — widgets-rail section order and visibility persist per Space.
 
 use db_core::{sidebar_widget_section_title, VaultManager, SIDEBAR_WIDGET_SECTION_IDS};
 
 const SPACE: &str = "space-personal-vault";
 
 #[test]
-fn shl_spc_280_101_sidebar_section_order_hide_and_restore() {
+fn shl_ral_350_102_sidebar_section_order_hide_and_restore() {
     let dir = tempfile::tempdir().expect("vault dir");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
 

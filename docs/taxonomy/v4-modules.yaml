@@ -5,12 +5,14 @@ segment: MMM
 modules:
   SHL:
     - { code: ENT, name: Vault Entry (was HST Window Host & Design Tokens) }
-    - { code: PNL, name: Panels (was CVS.PNL Plugin panels) }
+    - { code: PNL, name: Panels (retired 4.0.0, now RAL) }
+    - { code: RAL, name: Side rails (left and right; was ARL, CRL and PNL) }
+    - { code: BNT, name: Bento grid and cards (proposed module; hosts plugin panels) }
     - { code: CHN, name: Zone 1 Channels Rail }
     - { code: SPC, name: Zone 2 Space Sidebar }
     - { code: TTL, name: Title Bar (Central menu, tabs, window controls; was the old TOP) }
     - { code: TOP, name: Zone 3 Topbar }
-    - { code: CRL, name: Context Rail (was RSB Zone 5 Right Sidebar; SHL.CXR 2.2.1–2.4) }
+    - { code: CRL, name: Context Rail (retired 4.0.0, now RAL) }
     - { code: SHR, name: Share dialog and Privacy & sharing (was CVS.SHR) }
     - { code: SET, name: Settings & Vault Admin }
   CVS:

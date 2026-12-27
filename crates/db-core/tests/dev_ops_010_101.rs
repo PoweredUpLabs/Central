@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 /// Owner-approved 2026-12-03 / 2026-12-04; moved into `dewey.md` by CNTRL-T-006.
 const APPROVED_CNTRL_T_006_IDS: &[&str] = &[
     "SHL.DOK.130.201.DSK",
-    "SHL.ARL.220.204.DSK",
-    "SHL.ARL.230.105.DSK",
+    "SHL.RAL.210.206.DSK",
+    "SHL.RAL.210.207.DSK",
     "CVS.SCM.010.001.DSK",
     "CVS.SCM.010.002.DSK",
     "CVS.BLK.010.002.DSK",
@@ -27,13 +27,13 @@ const APPROVED_CNTRL_T_006_IDS: &[&str] = &[
 /// block-menu code is left out on purpose.
 const APPROVED_CNTRL_T_025_IDS: &[&str] = &[
     "SHL.TTL.115.101.DSK",
-    "SHL.ARL.410.101.DSK",
+    "SHL.RAL.410.101.DSK",
     "CVS.BLK.180.203.DSK",
     "CVS.BLK.180.201.DSK",
     "CVS.BLK.180.202.DSK",
     "CVS.BLK.180.204.DSK",
     "CVS.BLK.180.301.DSK",
-    "SHL.ARL.220.202.DSK",
+    "SHL.RAL.430.002.DSK",
     "SHL.SET.410.001.DSK",
     "SHL.SET.410.002.DSK",
     "CVS.DSH.310.101.DSK",
@@ -46,9 +46,9 @@ const APPROVED_CNTRL_T_025_IDS: &[&str] = &[
     "SHL.TOP.180.101.DSK",
     "SHL.SET.270.101.DSK",
     "PLG.TPO.350.201.DSK",
-    "SHL.ARL.220.201.DSK",
+    "SHL.RAL.210.205.DSK",
     "CVS.SCM.010.001.DSK",
-    "SHL.ARL.260.202.DSK",
+    "SHL.RAL.210.006.DSK",
     "CVS.QRY.110.204.DSK",
     "CVS.QRY.120.201.DSK",
     "CVS.QRY.120.202.DSK",

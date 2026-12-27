@@ -4,6 +4,10 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 4.0.0 (2026-12-27)
+
+- `SHL.ARL`, `SHL.CRL` and `SHL.PNL` retired; their codes are now `SHL.RAL` (side rails), `SHL.BNT.050` (plugin panels) and `SHL.SET.420` (plugin setup). Old to new: `dewey.md` §9.4.
+
 ## 3.7.0 — 2026-12-27
 
 MINOR (Powerline): five codes added, three renamed, two clarified.

@@ -1,4 +1,4 @@
-// Central object inspector (Zone 5, the right-hand properties panel, `SHL.CRL.210.101.DSK`).
+// Central object inspector (Zone 5, the right-hand properties panel, `SHL.RAL.270.001.DSK`).
 // Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1254:1669`.
 // Properties (type, properties incl. object properties, visibility, add property,
 // backlinks). Version history opens as its own panel in this place
@@ -10,7 +10,7 @@ import { UiObjectCard, UiProperty, UiSharedWithPopoverRow } from "models.slint";
 import { IconButton, PropertyLabel, PropertyRow, ObjectRow, CentralGlyphs } from "primitives.slint";
 import { SharedWithSidebarRow, SharedWithPopover } from "rsb/shared-with.slint";
 
-// SHL.CRL.210.101.DSK@edit-type: opens the editing type sidebar for the object's type.
+// SHL.RAL.270.001.DSK@edit-type: opens the editing type sidebar for the object's type.
 component EditTypeButton inherits Rectangle {
     callback clicked();
 
@@ -31,7 +31,7 @@ component EditTypeButton inherits Rectangle {
 
     touch := TouchArea {
         accessible-role: button;
-        accessible-label: "SHL.CRL.210.101.DSK";
+        accessible-label: "SHL.RAL.270.001.DSK";
         accessible-value: "edit-type";
         mouse-cursor: pointer;
         clicked => {
@@ -83,7 +83,7 @@ export component ObjectInspector inherits Rectangle {
     in property <bool> show-locks: false;
     // Row keys, Type first ("type,tag,status"), from the bridge.
     in property <string> rows-key: "type";
-    // Local section keys (SHL.CRL.210.202.DSK), comma-separated.
+    // Local section keys (SHL.RAL.270.002.DSK), comma-separated.
     in property <string> local-key: "";
     // Local starts collapsed each time the sidebar opens.
     in-out property <bool> local-open: false;
@@ -116,10 +116,10 @@ export component ObjectInspector inherits Rectangle {
     vertical-stretch: 1;
     background: CentralTokens.color-bg-rail-outer;
     accessible-role: groupbox;
-    // SHL.CRL.210.101.DSK Properties sidebar: rows in the type's Header then
+    // SHL.RAL.270.001.DSK Properties sidebar: rows in the type's Header then
     // Properties panel order (Hidden never shows). Backlinks CVS.BLK.150.101.DSK
     // sit under the properties; menu CVS.BLK.410.001.DSK.
-    accessible-label: "SHL.CRL.210.101.DSK";
+    accessible-label: "SHL.RAL.270.001.DSK";
     accessible-value: "rows:" + root.rows-key;
 
     SharedWithPopover {
@@ -347,11 +347,11 @@ export component ObjectInspector inherits Rectangle {
                         }
                     }
 
-                    // SHL.CRL.210.202.DSK Local: properties on this object only, not on
+                    // SHL.RAL.270.002.DSK Local: properties on this object only, not on
                     // its type. Collapsed when the sidebar opens; plus adds one here.
                     Rectangle {
                         accessible-role: groupbox;
-                        accessible-label: "SHL.CRL.210.202.DSK";
+                        accessible-label: "SHL.RAL.270.002.DSK";
                         accessible-value: "local:" + root.local-key;
 
                         VerticalLayout {
@@ -366,7 +366,7 @@ export component ObjectInspector inherits Rectangle {
 
                                     local-touch := TouchArea {
                                         accessible-role: button;
-                                        accessible-label: "SHL.CRL.210.202.DSK";
+                                        accessible-label: "SHL.RAL.270.002.DSK";
                                         accessible-value: root.local-open ? "expanded" : "collapsed";
                                         mouse-cursor: pointer;
                                         clicked => {
@@ -401,7 +401,7 @@ export component ObjectInspector inherits Rectangle {
 
                                     hint-touch := TouchArea {
                                         accessible-role: button;
-                                        accessible-label: "SHL.CRL.210.202.DSK";
+                                        accessible-label: "SHL.RAL.270.002.DSK";
                                         accessible-value: "hint";
                                         mouse-cursor: pointer;
                                         clicked => {
@@ -423,7 +423,7 @@ export component ObjectInspector inherits Rectangle {
 
                                     local-add := TouchArea {
                                         accessible-role: button;
-                                        accessible-label: "SHL.CRL.210.202.DSK";
+                                        accessible-label: "SHL.RAL.270.002.DSK";
                                         accessible-value: "add";
                                         mouse-cursor: pointer;
                                         clicked => {
@@ -481,7 +481,7 @@ export component ObjectInspector inherits Rectangle {
 
                                             to-type-touch := TouchArea {
                                                 accessible-role: button;
-                                                accessible-label: "SHL.CRL.210.202.DSK";
+                                                accessible-label: "SHL.RAL.270.002.DSK";
                                                 accessible-value: "to-type:" + prop.key;
                                                 mouse-cursor: pointer;
                                                 clicked => {

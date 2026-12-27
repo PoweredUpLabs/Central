@@ -3,7 +3,7 @@
 // Removal history, then a Content model section with Object types and Properties.
 //
 // Codes (proposed, flagged to the owner):
-//   SHL.ARL.120.201.DSK  settings button beside the space name
+//   SHL.RAL.120.201.DSK  settings button beside the space name
 //   SHL.SET.080.001.DSK  space settings window
 //   SHL.SET.080.101.DSK  nav row (value = page)
 //   CVS.SCM.210.110.DSK  Object types page: User types first, then System (locked)
@@ -79,7 +79,7 @@ component ModelRow inherits Rectangle {
             }
             edit-touch := TouchArea {
                 accessible-role: button;
-                accessible-label: "SHL.CRL.220.101.DSK";
+                accessible-label: "SHL.RAL.250.001.DSK";
                 accessible-value: "edit:" + root.item.id;
                 clicked => { root.open(root.item.id); }
             }

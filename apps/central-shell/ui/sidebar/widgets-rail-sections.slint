@@ -18,7 +18,7 @@ export component WidgetsRailSections inherits VerticalLayout {
             spacing: 0px;
                         WidgetSection {
                             title: "Favorites";
-                            dewey: "SHL.ARL.230.101.DSK";
+                            dewey: "SHL.RAL.210.003.DSK";
                             value: CentralUiBridge.space_favorites_summary;
 
                             if CentralUiBridge.space_favorites.length == 0 && CentralUiBridge.s19_favorites.length == 0 : EmptyNote {
@@ -29,7 +29,7 @@ export component WidgetsRailSections inherits VerticalLayout {
                                 icon: CentralIcons.star;
                                 label: fav.title;
                                 done: fav.done;
-                                dewey: "SHL.ARL.230.101.DSK";
+                                dewey: "SHL.RAL.210.003.DSK";
                                 value: "open:" + fav.id;
                                 clicked => {
                                     CentralUiBridge.active_view_mode = "object_editor";
@@ -61,16 +61,16 @@ export component WidgetsRailSections inherits VerticalLayout {
             spacing: 0px;
                         WidgetSection {
                             title: "Types";
-                            dewey: "SHL.ARL.220.101.DSK";
+                            dewey: "SHL.RAL.210.002.DSK";
                             value: CentralUiBridge.space_type_counts;
                             aside: SidebarUiBridge.show_empty_types ? "Hide empty" : "Show empty";
-                            aside-dewey: "SHL.ARL.220.203.DSK";
+                            aside-dewey: "SHL.RAL.210.102.DSK";
                             aside-value: SidebarUiBridge.types_digest;
                             aside-clicked => {
                                 SidebarUiBridge.toggle-show-empty-types();
                             }
                             can-add: true;
-                            add-dewey: "SHL.ARL.220.202.DSK";
+                            add-dewey: "SHL.RAL.430.002.DSK";
                             add-value: CentralUiBridge.new_type_modal_open ? "open" : "closed";
                             add => {
                                 CentralUiBridge.new_type_name = "";
@@ -81,7 +81,7 @@ export component WidgetsRailSections inherits VerticalLayout {
                             Rectangle {
                                 height: 0px;
                                 accessible-role: text;
-                                accessible-label: "SHL.ARL.110.302.DSK";
+                                accessible-label: "SHL.RAL.210.102.DSK@show";
                                 accessible-value: SidebarUiBridge.types_digest;
                             }
 
@@ -89,7 +89,7 @@ export component WidgetsRailSections inherits VerticalLayout {
                                 icon: CentralIcons.label;
                                 label: kind.plural_name;
                                 meta: "\{kind.object_count}";
-                                dewey: "SHL.ARL.220.201.DSK";
+                                dewey: "SHL.RAL.210.205.DSK";
                                 value: kind.key;
                                 selected: kind.key == CentralUiBridge.selected_type_key
                                     && CentralUiBridge.active_view_mode == "query_view";
@@ -225,20 +225,20 @@ export component WidgetsRailSections inherits VerticalLayout {
             spacing: 0px;
                         WidgetSection {
                             title: "Saved views";
-                            dewey: "SHL.ARL.230.102.DSK";
+                            dewey: "SHL.RAL.210.004.DSK";
                             value: "section";
 
                             if CentralUiBridge.space_saved_views.length == 0 : EmptyNote {
                                 text: "No saved views";
                                 accessible-role: text;
-                                accessible-label: "SHL.ARL.230.102.DSK";
+                                accessible-label: "SHL.RAL.210.004.DSK";
                                 accessible-value: CentralUiBridge.space_saved_views_summary;
                             }
                             for saved in CentralUiBridge.space_saved_views : NavRow {
                                 icon: CentralIcons.widgets;
                                 label: saved.title;
                                 meta: saved.detail;
-                                dewey: "SHL.ARL.230.102.DSK";
+                                dewey: "SHL.RAL.210.004.DSK";
                                 value: saved.id;
                                 selected: CentralUiBridge.active_saved_view_id == saved.id;
                                 clicked => {
@@ -255,20 +255,20 @@ export component WidgetsRailSections inherits VerticalLayout {
             spacing: 0px;
                         WidgetSection {
                             title: "Tools";
-                            dewey: "SHL.ARL.230.103.DSK";
+                            dewey: "SHL.RAL.210.005.DSK";
                             value: "section";
 
                             if CentralUiBridge.space_tools.length == 0 : EmptyNote {
                                 text: "No installed tools";
                                 accessible-role: text;
-                                accessible-label: "SHL.ARL.230.103.DSK";
+                                accessible-label: "SHL.RAL.210.005.DSK";
                                 accessible-value: CentralUiBridge.space_tools_summary;
                             }
                             for tool in CentralUiBridge.space_tools : NavRow {
                                 icon: CentralIcons.extension;
                                 label: tool.title;
                                 meta: tool.detail;
-                                dewey: "SHL.ARL.230.103.DSK";
+                                dewey: "SHL.RAL.210.005.DSK";
                                 value: tool.id;
                                 selected: CentralUiBridge.active_tool_id == tool.id;
                                 clicked => {
@@ -284,7 +284,7 @@ export component WidgetsRailSections inherits VerticalLayout {
             spacing: 0px;
                         WidgetSection {
                             title: "Recent";
-                            dewey: "SHL.ARL.260.202.DSK";
+                            dewey: "SHL.RAL.210.006.DSK";
                             value: "section";
 
                             if CentralUiBridge.recent_objects.length == 0 : EmptyNote {
@@ -318,7 +318,7 @@ export component WidgetsRailSections inherits VerticalLayout {
                                         }
                                         recent-touch := TouchArea {
                                             accessible-role: button;
-                                            accessible-label: "SHL.ARL.260.202.DSK";
+                                            accessible-label: "SHL.RAL.210.006.DSK";
                                             accessible-value: "open:" + item.id;
                                             clicked => {
                                                 CentralUiBridge.open_object(item.id);
@@ -327,7 +327,7 @@ export component WidgetsRailSections inherits VerticalLayout {
                                     }
                                     IconButton {
                                         icon: CentralIcons.star;
-                                        dewey: "SHL.ARL.230.101.DSK";
+                                        dewey: "SHL.RAL.210.003.DSK";
                                         value: "pin:" + item.id;
                                         clicked => {
                                             SidebarUiBridge.toggle-pin(item.id);

@@ -118,7 +118,7 @@ export component CentralShell inherits Window {
         }
     }
 
-    // The Bin page (SHL.ARL.240.201) closes when you go anywhere else.
+    // The Bin page (SHL.RAL.240.001) closes when you go anywhere else.
     function close-bin() {
         if SidebarUiBridge.bin_open {
             SidebarUiBridge.bin_open = false;
@@ -534,7 +534,7 @@ export component CentralShell inherits Window {
                         }
                         }
 
-                        // SHL.CRL.010.001 — Zone 5, the right sidebar frame beside the page, as in
+                        // SHL.RAL.040.001 — Zone 5, the right sidebar frame beside the page, as in
                         // Anytype. It shows one panel, chosen by its mode: version history
                         // (CVS.BLK.160.101.DSK) takes the properties sidebar's place while open.
                         if CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open : RightSidebar {
@@ -602,7 +602,7 @@ export component CentralShell inherits Window {
                                     SchemaUiBridge.edit-options(id);
                                 }
                             }
-                            // SHL.CRL.220.101 — the editing type sidebar takes the properties
+                            // SHL.RAL.250.001 — the editing type sidebar takes the properties
                             // sidebar's place; Save or Cancel brings it back.
                             if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "edit-type" : BoundTypeEditSidebar {
                                 width: CentralTokens.layout-inspector-width;
@@ -702,7 +702,7 @@ export component CentralShell inherits Window {
                         schedule-objects: CentralUiBridge.query_objects;
                         pinned-objects: CentralUiBridge.recent_objects;
                     }
-                    // Bin (SHL.ARL.240.201): a page over the canvas while it is open.
+                    // Bin (SHL.RAL.240.001): a page over the canvas while it is open.
                     if SidebarUiBridge.bin_open : BinPage {
                         z: 3;
                         width: 100%;
@@ -1114,7 +1114,7 @@ export component CentralShell inherits Window {
     }
 
     // ========================================================================
-    // SHL.ARL.220.202 — New type dialog, in the New space dialog's style:
+    // SHL.RAL.430.002 — New type dialog, in the New space dialog's style:
     // 400px card, Name and Default properties fields, Cancel / accent Save.
     // ========================================================================
     if CentralUiBridge.new_type_modal_open : Rectangle {
@@ -1140,7 +1140,7 @@ export component CentralShell inherits Window {
             drop-shadow-offset-y: 8px;
             drop-shadow-color: #00000066;
             accessible-role: groupbox;
-            accessible-label: "SHL.ARL.220.202.DSK";
+            accessible-label: "SHL.RAL.430.002.DSK";
             accessible-value: "dialog";
 
             TouchArea { }
@@ -1181,7 +1181,7 @@ export component CentralShell inherits Window {
                                     width: 100%;
                                     height: 100%;
                                     accessible-role: text-input;
-                                    accessible-label: "SHL.ARL.220.202.DSK";
+                                    accessible-label: "SHL.RAL.430.002.DSK";
                                     accessible-value: "name";
                                     text <=> CentralUiBridge.new_type_name;
                                     single-line: true;
@@ -1222,7 +1222,7 @@ export component CentralShell inherits Window {
                                     width: 100%;
                                     height: 100%;
                                     accessible-role: text-input;
-                                    accessible-label: "SHL.ARL.220.202.DSK";
+                                    accessible-label: "SHL.RAL.430.002.DSK";
                                     accessible-value: "properties";
                                     text <=> CentralUiBridge.new_type_props_csv;
                                     single-line: true;
@@ -1261,7 +1261,7 @@ export component CentralShell inherits Window {
 
                         new-type-cancel := TouchArea {
                             accessible-role: button;
-                            accessible-label: "SHL.ARL.220.202.DSK";
+                            accessible-label: "SHL.RAL.430.002.DSK";
                             accessible-value: "cancel";
                             clicked => { CentralUiBridge.new_type_modal_open = false; }
                         }
@@ -1284,7 +1284,7 @@ export component CentralShell inherits Window {
 
                         save-custom-type := TouchArea {
                             accessible-role: button;
-                            accessible-label: "SHL.ARL.220.202.DSK";
+                            accessible-label: "SHL.RAL.430.002.DSK";
                             accessible-value: "save";
                             enabled: CentralUiBridge.new_type_name != "";
                             clicked => {
@@ -1429,7 +1429,7 @@ export component CentralShell inherits Window {
         }
     }
 
-    // SHL.PNL.030.001 — plugin setup modal (bank setup and other plugin setup flows).
+    // SHL.SET.420.001 — plugin setup modal (bank setup and other plugin setup flows).
     if PluginUiBridge.setup-open : PluginSetupModal {
         width: 100%;
         height: 100%;

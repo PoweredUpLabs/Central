@@ -25,28 +25,6 @@ mod shl_chn_230_201;
 mod shl_chn_410_201;
 #[path = "suite/shl_chn_410_202.rs"]
 mod shl_chn_410_202;
-#[path = "suite/shl_crl_010_001.rs"]
-mod shl_crl_010_001;
-#[path = "suite/shl_crl_110_301.rs"]
-mod shl_crl_110_301;
-#[path = "suite/shl_crl_210_101.rs"]
-mod shl_crl_210_101;
-#[path = "suite/shl_crl_210_202.rs"]
-mod shl_crl_210_202;
-#[path = "suite/shl_crl_210_401.rs"]
-mod shl_crl_210_401;
-#[path = "suite/shl_crl_220.rs"]
-mod shl_crl_220;
-#[path = "suite/shl_crl_320.rs"]
-mod shl_crl_320;
-#[path = "suite/shl_crl_320_205.rs"]
-mod shl_crl_320_205;
-#[path = "suite/shl_crl_330.rs"]
-mod shl_crl_330;
-#[path = "suite/shl_crl_340.rs"]
-mod shl_crl_340;
-#[path = "suite/shl_crl_410_401.rs"]
-mod shl_crl_410_401;
 #[path = "suite/shl_ent_010_001.rs"]
 mod shl_ent_010_001;
 #[path = "suite/shl_ent_010_002.rs"]
@@ -75,6 +53,98 @@ mod shl_ent_097;
 mod shl_ent_410_201;
 #[path = "suite/shl_ent_lnx.rs"]
 mod shl_ent_lnx;
+#[path = "suite/shl_ral_020_001.rs"]
+mod shl_ral_020_001;
+#[path = "suite/shl_ral_020_001_b.rs"]
+mod shl_ral_020_001_b;
+#[path = "suite/shl_ral_020_201.rs"]
+mod shl_ral_020_201;
+#[path = "suite/shl_ral_040_001.rs"]
+mod shl_ral_040_001;
+#[path = "suite/shl_ral_040_301.rs"]
+mod shl_ral_040_301;
+#[path = "suite/shl_ral_210_002.rs"]
+mod shl_ral_210_002;
+#[path = "suite/shl_ral_210_003.rs"]
+mod shl_ral_210_003;
+#[path = "suite/shl_ral_210_004.rs"]
+mod shl_ral_210_004;
+#[path = "suite/shl_ral_210_005.rs"]
+mod shl_ral_210_005;
+#[path = "suite/shl_ral_210_009.rs"]
+mod shl_ral_210_009;
+#[path = "suite/shl_ral_210_102.rs"]
+mod shl_ral_210_102;
+#[path = "suite/shl_ral_210_205.rs"]
+mod shl_ral_210_205;
+#[path = "suite/shl_ral_210_206.rs"]
+mod shl_ral_210_206;
+#[path = "suite/shl_ral_210_207.rs"]
+mod shl_ral_210_207;
+#[path = "suite/shl_ral_210_208.rs"]
+mod shl_ral_210_208;
+#[path = "suite/shl_ral_210_209.rs"]
+mod shl_ral_210_209;
+#[path = "suite/shl_ral_210_210.rs"]
+mod shl_ral_210_210;
+#[path = "suite/shl_ral_240_001.rs"]
+mod shl_ral_240_001;
+#[path = "suite/shl_ral_240_001_bin_page.rs"]
+mod shl_ral_240_001_bin_page;
+#[path = "suite/shl_ral_240_202.rs"]
+mod shl_ral_240_202;
+#[path = "suite/shl_ral_240_203.rs"]
+mod shl_ral_240_203;
+#[path = "suite/shl_ral_240_204.rs"]
+mod shl_ral_240_204;
+#[path = "suite/shl_ral_250.rs"]
+mod shl_ral_250;
+#[path = "suite/shl_ral_270_001.rs"]
+mod shl_ral_270_001;
+#[path = "suite/shl_ral_270_002.rs"]
+mod shl_ral_270_002;
+#[path = "suite/shl_ral_270_401.rs"]
+mod shl_ral_270_401;
+#[path = "suite/shl_ral_320.rs"]
+mod shl_ral_320;
+#[path = "suite/shl_ral_320_205.rs"]
+mod shl_ral_320_205;
+#[path = "suite/shl_ral_330.rs"]
+mod shl_ral_330;
+#[path = "suite/shl_ral_340.rs"]
+mod shl_ral_340;
+#[path = "suite/shl_ral_350_101.rs"]
+mod shl_ral_350_101;
+#[path = "suite/shl_ral_350_102.rs"]
+mod shl_ral_350_102;
+#[path = "suite/shl_ral_350_201.rs"]
+mod shl_ral_350_201;
+#[path = "suite/shl_ral_350_202.rs"]
+mod shl_ral_350_202;
+#[path = "suite/shl_ral_350_203.rs"]
+mod shl_ral_350_203;
+#[path = "suite/shl_ral_350_204.rs"]
+mod shl_ral_350_204;
+#[path = "suite/shl_ral_350_205.rs"]
+mod shl_ral_350_205;
+#[path = "suite/shl_ral_350_207.rs"]
+mod shl_ral_350_207;
+#[path = "suite/shl_ral_410_101.rs"]
+mod shl_ral_410_101;
+#[path = "suite/shl_ral_420_101.rs"]
+mod shl_ral_420_101;
+#[path = "suite/shl_ral_420_201.rs"]
+mod shl_ral_420_201;
+#[path = "suite/shl_ral_420_202.rs"]
+mod shl_ral_420_202;
+#[path = "suite/shl_ral_430_002.rs"]
+mod shl_ral_430_002;
+#[path = "suite/shl_ral_440_401.rs"]
+mod shl_ral_440_401;
+#[path = "suite/shl_ral_dashboard_openers.rs"]
+mod shl_ral_dashboard_openers;
+#[path = "suite/shl_ral_sprint51.rs"]
+mod shl_ral_sprint51;
 #[path = "suite/shl_set_010_vault_screens.rs"]
 mod shl_set_010_vault_screens;
 #[path = "suite/shl_set_070_012.rs"]
@@ -93,78 +163,8 @@ mod shl_set_220_101;
 mod shl_set_220_201;
 #[path = "suite/shl_set_230_201.rs"]
 mod shl_set_230_201;
-#[path = "suite/shl_spc_010_001.rs"]
-mod shl_spc_010_001;
-#[path = "suite/shl_spc_010_201.rs"]
-mod shl_spc_010_201;
-#[path = "suite/shl_spc_110_201.rs"]
-mod shl_spc_110_201;
-#[path = "suite/shl_spc_110_202.rs"]
-mod shl_spc_110_202;
-#[path = "suite/shl_spc_220_101.rs"]
-mod shl_spc_220_101;
-#[path = "suite/shl_spc_220_201.rs"]
-mod shl_spc_220_201;
-#[path = "suite/shl_spc_220_202.rs"]
-mod shl_spc_220_202;
-#[path = "suite/shl_spc_220_203.rs"]
-mod shl_spc_220_203;
-#[path = "suite/shl_spc_220_204.rs"]
-mod shl_spc_220_204;
-#[path = "suite/shl_spc_230_101.rs"]
-mod shl_spc_230_101;
-#[path = "suite/shl_spc_230_102.rs"]
-mod shl_spc_230_102;
-#[path = "suite/shl_spc_230_103.rs"]
-mod shl_spc_230_103;
-#[path = "suite/shl_spc_230_105.rs"]
-mod shl_spc_230_105;
-#[path = "suite/shl_spc_240_201.rs"]
-mod shl_spc_240_201;
-#[path = "suite/shl_spc_240_201_bin_page.rs"]
-mod shl_spc_240_201_bin_page;
-#[path = "suite/shl_spc_240_202.rs"]
-mod shl_spc_240_202;
-#[path = "suite/shl_spc_240_203.rs"]
-mod shl_spc_240_203;
-#[path = "suite/shl_spc_240_204.rs"]
-mod shl_spc_240_204;
-#[path = "suite/shl_spc_250_101.rs"]
-mod shl_spc_250_101;
-#[path = "suite/shl_spc_250_201.rs"]
-mod shl_spc_250_201;
-#[path = "suite/shl_spc_250_202.rs"]
-mod shl_spc_250_202;
-#[path = "suite/shl_spc_250_203.rs"]
-mod shl_spc_250_203;
-#[path = "suite/shl_spc_250_204.rs"]
-mod shl_spc_250_204;
-#[path = "suite/shl_spc_250_205.rs"]
-mod shl_spc_250_205;
-#[path = "suite/shl_spc_260_201.rs"]
-mod shl_spc_260_201;
 #[path = "suite/shl_spc_260_301.rs"]
 mod shl_spc_260_301;
-#[path = "suite/shl_spc_270_201.rs"]
-mod shl_spc_270_201;
-#[path = "suite/shl_spc_280_101.rs"]
-mod shl_spc_280_101;
-#[path = "suite/shl_spc_280_201.rs"]
-mod shl_spc_280_201;
-#[path = "suite/shl_spc_320_201.rs"]
-mod shl_spc_320_201;
-#[path = "suite/shl_spc_410_101.rs"]
-mod shl_spc_410_101;
-#[path = "suite/shl_spc_420_101.rs"]
-mod shl_spc_420_101;
-#[path = "suite/shl_spc_420_201.rs"]
-mod shl_spc_420_201;
-#[path = "suite/shl_spc_420_202.rs"]
-mod shl_spc_420_202;
-#[path = "suite/shl_spc_dashboard_openers.rs"]
-mod shl_spc_dashboard_openers;
-#[path = "suite/shl_spc_sprint51.rs"]
-mod shl_spc_sprint51;
 #[path = "suite/shl_text_input_appends.rs"]
 mod shl_text_input_appends;
 #[path = "suite/shl_top_010_001.rs"]
@@ -545,128 +545,128 @@ fn dispatch(module: &str, test: &str) {
         ("sprint50_onboarding_settings", "shl_set_sprint50_no_separate_sprint_vault_dirs") => {
             sprint50_onboarding_settings::shl_set_sprint50_no_separate_sprint_vault_dirs()
         }
-        ("shl_spc_010_001", "shl_spc_010_001_widgets_sidebar_anytype_layout") => {
-            shl_spc_010_001::shl_spc_010_001_widgets_sidebar_anytype_layout()
+        ("shl_ral_020_001", "shl_ral_020_001_widgets_sidebar_anytype_layout") => {
+            shl_ral_020_001::shl_ral_020_001_widgets_sidebar_anytype_layout()
         }
-        ("shl_spc_010_201", "shl_spc_010_201_edit_space_name_icon_and_description") => {
-            shl_spc_010_201::shl_spc_010_201_edit_space_name_icon_and_description()
+        ("shl_ral_020_201", "shl_ral_020_201_edit_space_name_icon_and_description") => {
+            shl_ral_020_201::shl_ral_020_201_edit_space_name_icon_and_description()
         }
-        ("shl_spc_dashboard_openers", "shl_spc_dashboard_openers") => {
-            shl_spc_dashboard_openers::shl_spc_dashboard_openers()
+        ("shl_ral_dashboard_openers", "shl_ral_dashboard_openers") => {
+            shl_ral_dashboard_openers::shl_ral_dashboard_openers()
         }
         ("shl_top_020_001_status_bar", "shl_top_020_001_status_bar") => {
             shl_top_020_001_status_bar::shl_top_020_001_status_bar()
         }
-        ("shl_spc_240_201_bin_page", "shl_spc_240_201_bin_page") => {
-            shl_spc_240_201_bin_page::shl_spc_240_201_bin_page()
+        ("shl_ral_240_001_bin_page", "shl_ral_240_001_bin_page") => {
+            shl_ral_240_001_bin_page::shl_ral_240_001_bin_page()
         }
-        ("shl_spc_110_201", "shl_spc_110_201_space_overview_opens_from_pin") => {
-            shl_spc_110_201::shl_spc_110_201_space_overview_opens_from_pin()
+        ("shl_ral_210_009", "shl_ral_210_009_space_overview_opens_from_pin") => {
+            shl_ral_210_009::shl_ral_210_009_space_overview_opens_from_pin()
         }
-        ("shl_spc_110_202", "shl_spc_110_202_choose_space_home_board_graph_or_object") => {
-            shl_spc_110_202::shl_spc_110_202_choose_space_home_board_graph_or_object()
+        ("shl_ral_210_210", "shl_ral_210_210_choose_space_home_board_graph_or_object") => {
+            shl_ral_210_210::shl_ral_210_210_choose_space_home_board_graph_or_object()
         }
-        ("shl_spc_sprint51", "shl_spc_110_301_create_menu_uses_default_template") => {
-            shl_spc_sprint51::shl_spc_110_301_create_menu_uses_default_template()
+        ("shl_ral_sprint51", "shl_ral_420_001_create_menu_uses_default_template") => {
+            shl_ral_sprint51::shl_ral_420_001_create_menu_uses_default_template()
         }
-        ("shl_spc_sprint51", "shl_spc_110_302_empty_types_hidden_by_default") => {
-            shl_spc_sprint51::shl_spc_110_302_empty_types_hidden_by_default()
+        ("shl_ral_sprint51", "shl_ral_210_102_empty_types_hidden_by_default") => {
+            shl_ral_sprint51::shl_ral_210_102_empty_types_hidden_by_default()
         }
-        ("shl_spc_sprint51", "shl_spc_250_301_widget_from_drop") => {
-            shl_spc_sprint51::shl_spc_250_301_widget_from_drop()
+        ("shl_ral_sprint51", "shl_ral_350_204_widget_from_drop") => {
+            shl_ral_sprint51::shl_ral_350_204_widget_from_drop()
         }
-        ("shl_spc_sprint51", "shl_spc_250_302_widget_kinds_open_targets") => {
-            shl_spc_sprint51::shl_spc_250_302_widget_kinds_open_targets()
+        ("shl_ral_sprint51", "shl_ral_350_201_widget_kinds_open_targets") => {
+            shl_ral_sprint51::shl_ral_350_201_widget_kinds_open_targets()
         }
-        ("shl_spc_sprint51", "shl_spc_240_301_bin_bulk_actions") => {
-            shl_spc_sprint51::shl_spc_240_301_bin_bulk_actions()
+        ("shl_ral_sprint51", "shl_ral_240_204_bin_bulk_actions") => {
+            shl_ral_sprint51::shl_ral_240_204_bin_bulk_actions()
         }
-        ("shl_spc_sprint51", "shl_spc_110_303_delete_space_confirmed") => {
-            shl_spc_sprint51::shl_spc_110_303_delete_space_confirmed()
+        ("shl_ral_sprint51", "shl_ral_410_201_delete_space_confirmed") => {
+            shl_ral_sprint51::shl_ral_410_201_delete_space_confirmed()
         }
-        ("shl_spc_220_203", "shl_spc_220_203_show_empty_types_toggle") => {
-            shl_spc_220_203::shl_spc_220_203_show_empty_types_toggle()
+        ("shl_ral_210_102", "shl_ral_210_102_show_empty_types_toggle") => {
+            shl_ral_210_102::shl_ral_210_102_show_empty_types_toggle()
         }
-        ("shl_spc_220_204", "shl_spc_220_204_new_object_creates_and_opens_task") => {
-            shl_spc_220_204::shl_spc_220_204_new_object_creates_and_opens_task()
+        ("shl_ral_210_206", "shl_ral_210_206_new_object_creates_and_opens_task") => {
+            shl_ral_210_206::shl_ral_210_206_new_object_creates_and_opens_task()
         }
-        ("shl_spc_220_101", "shl_spc_220_101_type_tree_shows_live_sqlite_counts") => {
-            shl_spc_220_101::shl_spc_220_101_type_tree_shows_live_sqlite_counts()
+        ("shl_ral_210_002", "shl_ral_210_002_type_tree_shows_live_sqlite_counts") => {
+            shl_ral_210_002::shl_ral_210_002_type_tree_shows_live_sqlite_counts()
         }
-        ("shl_spc_220_201", "shl_spc_220_201_click_type_routes_zone4_to_query_view") => {
-            shl_spc_220_201::shl_spc_220_201_click_type_routes_zone4_to_query_view()
+        ("shl_ral_210_205", "shl_ral_210_205_click_type_routes_zone4_to_query_view") => {
+            shl_ral_210_205::shl_ral_210_205_click_type_routes_zone4_to_query_view()
         }
-        ("shl_spc_220_202", "shl_spc_220_202_new_type_popover_creates_custom_type") => {
-            shl_spc_220_202::shl_spc_220_202_new_type_popover_creates_custom_type()
+        ("shl_ral_430_002", "shl_ral_430_002_new_type_popover_creates_custom_type") => {
+            shl_ral_430_002::shl_ral_430_002_new_type_popover_creates_custom_type()
         }
-        ("shl_spc_230_101", "shl_spc_230_101_pinned_favorites_list") => {
-            shl_spc_230_101::shl_spc_230_101_pinned_favorites_list()
+        ("shl_ral_210_003", "shl_ral_210_003_pinned_favorites_list") => {
+            shl_ral_210_003::shl_ral_210_003_pinned_favorites_list()
         }
-        ("shl_spc_230_102", "shl_spc_230_102_saved_view_nav_opens_layout") => {
-            shl_spc_230_102::shl_spc_230_102_saved_view_nav_opens_layout()
+        ("shl_ral_210_004", "shl_ral_210_004_saved_view_nav_opens_layout") => {
+            shl_ral_210_004::shl_ral_210_004_saved_view_nav_opens_layout()
         }
-        ("shl_spc_230_103", "shl_spc_230_103_installed_tool_shortcut_opens") => {
-            shl_spc_230_103::shl_spc_230_103_installed_tool_shortcut_opens()
+        ("shl_ral_210_005", "shl_ral_210_005_installed_tool_shortcut_opens") => {
+            shl_ral_210_005::shl_ral_210_005_installed_tool_shortcut_opens()
         }
-        ("shl_spc_230_105", "shl_spc_230_105_shared_data_opens_privacy") => {
-            shl_spc_230_105::shl_spc_230_105_shared_data_opens_privacy()
+        ("shl_ral_210_207", "shl_ral_210_207_shared_data_opens_privacy") => {
+            shl_ral_210_207::shl_ral_210_207_shared_data_opens_privacy()
         }
-        ("shl_spc_240_202", "shl_spc_240_202_restore_from_bin") => {
-            shl_spc_240_202::shl_spc_240_202_restore_from_bin()
+        ("shl_ral_240_202", "shl_ral_240_202_restore_from_bin") => {
+            shl_ral_240_202::shl_ral_240_202_restore_from_bin()
         }
-        ("shl_spc_240_203", "shl_spc_240_203_purge_from_bin") => {
-            shl_spc_240_203::shl_spc_240_203_purge_from_bin()
+        ("shl_ral_240_203", "shl_ral_240_203_purge_from_bin") => {
+            shl_ral_240_203::shl_ral_240_203_purge_from_bin()
         }
-        ("shl_spc_240_204", "shl_spc_240_204_restore_or_purge_several_bin_items") => {
-            shl_spc_240_204::shl_spc_240_204_restore_or_purge_several_bin_items()
+        ("shl_ral_240_204", "shl_ral_240_204_restore_or_purge_several_bin_items") => {
+            shl_ral_240_204::shl_ral_240_204_restore_or_purge_several_bin_items()
         }
-        ("shl_spc_250_101", "shl_spc_250_101_sidebar_widget_board_or_compact_links") => {
-            shl_spc_250_101::shl_spc_250_101_sidebar_widget_board_or_compact_links()
+        ("shl_ral_350_101", "shl_ral_350_101_sidebar_widget_board_or_compact_links") => {
+            shl_ral_350_101::shl_ral_350_101_sidebar_widget_board_or_compact_links()
         }
-        ("shl_spc_250_201", "shl_spc_250_201_sidebar_widgets_open_link_tree_or_list") => {
-            shl_spc_250_201::shl_spc_250_201_sidebar_widgets_open_link_tree_or_list()
+        ("shl_ral_350_201", "shl_ral_350_201_sidebar_widgets_open_link_tree_or_list") => {
+            shl_ral_350_201::shl_ral_350_201_sidebar_widgets_open_link_tree_or_list()
         }
-        ("shl_spc_250_202", "shl_spc_250_202_type_widget_can_be_hidden_or_removed") => {
-            shl_spc_250_202::shl_spc_250_202_type_widget_can_be_hidden_or_removed()
+        ("shl_ral_350_202", "shl_ral_350_202_type_widget_can_be_hidden_or_removed") => {
+            shl_ral_350_202::shl_ral_350_202_type_widget_can_be_hidden_or_removed()
         }
-        ("shl_spc_250_203", "shl_spc_250_203_drag_sidebar_entries_to_reorder_them") => {
-            shl_spc_250_203::shl_spc_250_203_drag_sidebar_entries_to_reorder_them()
+        ("shl_ral_350_203", "shl_ral_350_203_drag_sidebar_entries_to_reorder_them") => {
+            shl_ral_350_203::shl_ral_350_203_drag_sidebar_entries_to_reorder_them()
         }
-        ("shl_spc_250_204", "shl_spc_250_204_widget_from_open_or_drop") => {
-            shl_spc_250_204::shl_spc_250_204_widget_from_open_or_drop()
+        ("shl_ral_350_204", "shl_ral_350_204_widget_from_open_or_drop") => {
+            shl_ral_350_204::shl_ral_350_204_widget_from_open_or_drop()
         }
-        ("shl_spc_250_205", "shl_spc_250_205_widget_calendar_board_gallery") => {
-            shl_spc_250_205::shl_spc_250_205_widget_calendar_board_gallery()
+        ("shl_ral_350_205", "shl_ral_350_205_widget_calendar_board_gallery") => {
+            shl_ral_350_205::shl_ral_350_205_widget_calendar_board_gallery()
         }
-        ("shl_spc_260_201", "shl_spc_260_201_create_a_folder_in_the_wiki_tree") => {
-            shl_spc_260_201::shl_spc_260_201_create_a_folder_in_the_wiki_tree()
+        ("shl_ral_020_001_b", "shl_ral_020_001_create_a_folder_in_the_wiki_tree") => {
+            shl_ral_020_001_b::shl_ral_020_001_create_a_folder_in_the_wiki_tree()
         }
         ("shl_spc_260_301", "shl_spc_260_301_drag_a_wiki_page_to_a_new_parent_or_position") => {
             shl_spc_260_301::shl_spc_260_301_drag_a_wiki_page_to_a_new_parent_or_position()
         }
-        ("shl_spc_270_201", "shl_spc_270_201_open_todays_journal_page") => {
-            shl_spc_270_201::shl_spc_270_201_open_todays_journal_page()
+        ("shl_ral_210_208", "shl_ral_210_208_open_todays_journal_page") => {
+            shl_ral_210_208::shl_ral_210_208_open_todays_journal_page()
         }
-        ("shl_spc_280_101", "shl_spc_280_101_manage_widgets_rail_sections") => {
-            shl_spc_280_101::shl_spc_280_101_manage_widgets_rail_sections()
+        ("shl_ral_350_102", "shl_ral_350_102_manage_widgets_rail_sections") => {
+            shl_ral_350_102::shl_ral_350_102_manage_widgets_rail_sections()
         }
-        ("shl_spc_280_201", "shl_spc_280_201_edit_widgets_control_opens_manage_sections") => {
-            shl_spc_280_201::shl_spc_280_201_edit_widgets_control_opens_manage_sections()
+        ("shl_ral_350_207", "shl_ral_350_207_edit_widgets_control_opens_manage_sections") => {
+            shl_ral_350_207::shl_ral_350_207_edit_widgets_control_opens_manage_sections()
         }
-        ("shl_spc_320_201", "shl_spc_320_201_space_conversation_entry") => {
-            shl_spc_320_201::shl_spc_320_201_space_conversation_entry()
+        ("shl_ral_210_209", "shl_ral_210_209_space_conversation_entry") => {
+            shl_ral_210_209::shl_ral_210_209_space_conversation_entry()
         }
-        ("shl_spc_410_101", "shl_spc_410_101_space_switcher_popover") => {
-            shl_spc_410_101::shl_spc_410_101_space_switcher_popover()
+        ("shl_ral_410_101", "shl_ral_410_101_space_switcher_popover") => {
+            shl_ral_410_101::shl_ral_410_101_space_switcher_popover()
         }
-        ("shl_spc_420_101", "shl_spc_420_101_create_menu_row_actions") => {
-            shl_spc_420_101::shl_spc_420_101_create_menu_row_actions()
+        ("shl_ral_420_101", "shl_ral_420_101_create_menu_row_actions") => {
+            shl_ral_420_101::shl_ral_420_101_create_menu_row_actions()
         }
-        ("shl_spc_420_201", "shl_spc_420_201_set_default_type_and_create") => {
-            shl_spc_420_201::shl_spc_420_201_set_default_type_and_create()
+        ("shl_ral_420_201", "shl_ral_420_201_set_default_type_and_create") => {
+            shl_ral_420_201::shl_ral_420_201_set_default_type_and_create()
         }
-        ("shl_spc_420_202", "shl_spc_420_202_open_type_page") => {
-            shl_spc_420_202::shl_spc_420_202_open_type_page()
+        ("shl_ral_420_202", "shl_ral_420_202_open_type_page") => {
+            shl_ral_420_202::shl_ral_420_202_open_type_page()
         }
         (
             "regression_first_launch_wires_shell",
@@ -756,77 +756,77 @@ fn dispatch(module: &str, test: &str) {
         ("shl_top_170_101", "shl_top_170_101_notice_clears_when_any_owner_device_reads_it") => {
             shl_top_170_101::shl_top_170_101_notice_clears_when_any_owner_device_reads_it()
         }
-        ("shl_crl_010_001", "shl_crl_010_001_right_sidebar_frame") => {
-            shl_crl_010_001::shl_crl_010_001_right_sidebar_frame()
+        ("shl_ral_040_001", "shl_ral_040_001_right_sidebar_frame") => {
+            shl_ral_040_001::shl_ral_040_001_right_sidebar_frame()
         }
-        ("shl_crl_110_301", "shl_crl_110_301_properties_toggle_and_ctrl_shift_r") => {
-            shl_crl_110_301::shl_crl_110_301_properties_toggle_and_ctrl_shift_r()
+        ("shl_ral_040_301", "shl_ral_040_301_properties_toggle_and_ctrl_shift_r") => {
+            shl_ral_040_301::shl_ral_040_301_properties_toggle_and_ctrl_shift_r()
         }
-        ("shl_crl_210_101", "shl_crl_210_101_properties_sidebar") => {
-            shl_crl_210_101::shl_crl_210_101_properties_sidebar()
+        ("shl_ral_270_001", "shl_ral_270_001_properties_sidebar") => {
+            shl_ral_270_001::shl_ral_270_001_properties_sidebar()
         }
-        ("shl_crl_210_401", "shl_crl_210_401_shared_with_row") => {
-            shl_crl_210_401::shl_crl_210_401_shared_with_row()
+        ("shl_ral_270_401", "shl_ral_270_401_shared_with_row") => {
+            shl_ral_270_401::shl_ral_270_401_shared_with_row()
         }
-        ("shl_crl_410_401", "shl_crl_410_401_shared_with_popover") => {
-            shl_crl_410_401::shl_crl_410_401_shared_with_popover()
+        ("shl_ral_440_401", "shl_ral_440_401_shared_with_popover") => {
+            shl_ral_440_401::shl_ral_440_401_shared_with_popover()
         }
         ("shl_set_070_012", "shl_set_070_012_privacy_sharing_page") => {
             shl_set_070_012::shl_set_070_012_privacy_sharing_page()
         }
-        ("shl_crl_220", "shl_crl_220_101_editing_type_sidebar") => {
-            shl_crl_220::shl_crl_220_101_editing_type_sidebar()
+        ("shl_ral_250", "shl_ral_250_001_editing_type_sidebar") => {
+            shl_ral_250::shl_ral_250_001_editing_type_sidebar()
         }
-        ("shl_crl_220", "shl_crl_220_201_save_and_cancel") => {
-            shl_crl_220::shl_crl_220_201_save_and_cancel()
+        ("shl_ral_250", "shl_ral_250_207_save_and_cancel") => {
+            shl_ral_250::shl_ral_250_207_save_and_cancel()
         }
-        ("shl_crl_220", "shl_crl_310_201_type_names") => shl_crl_220::shl_crl_310_201_type_names(),
-        ("shl_crl_320", "shl_crl_320_001_layout_widget") => {
-            shl_crl_320::shl_crl_320_001_layout_widget()
+        ("shl_ral_250", "shl_ral_310_201_type_names") => shl_ral_250::shl_ral_310_201_type_names(),
+        ("shl_ral_320", "shl_ral_320_001_layout_widget") => {
+            shl_ral_320::shl_ral_320_001_layout_widget()
         }
-        ("shl_crl_320", "shl_crl_320_201_layout") => shl_crl_320::shl_crl_320_201_layout(),
-        ("shl_crl_330", "shl_crl_330_101_template_cards") => {
-            shl_crl_330::shl_crl_330_101_template_cards()
+        ("shl_ral_320", "shl_ral_320_206_layout") => shl_ral_320::shl_ral_320_206_layout(),
+        ("shl_ral_330", "shl_ral_330_101_template_cards") => {
+            shl_ral_330::shl_ral_330_101_template_cards()
         }
-        ("shl_crl_330", "shl_crl_330_201_add_template") => {
-            shl_crl_330::shl_crl_330_201_add_template()
+        ("shl_ral_330", "shl_ral_330_201_add_template") => {
+            shl_ral_330::shl_ral_330_201_add_template()
         }
-        ("shl_crl_330", "shl_crl_330_202_set_default_template") => {
-            shl_crl_330::shl_crl_330_202_set_default_template()
+        ("shl_ral_330", "shl_ral_330_202_set_default_template") => {
+            shl_ral_330::shl_ral_330_202_set_default_template()
         }
-        ("shl_crl_340", "shl_crl_340_001_properties_widget") => {
-            shl_crl_340::shl_crl_340_001_properties_widget()
+        ("shl_ral_340", "shl_ral_340_001_properties_widget") => {
+            shl_ral_340::shl_ral_340_001_properties_widget()
         }
-        ("shl_crl_340", "shl_crl_340_101_header_section") => {
-            shl_crl_340::shl_crl_340_101_header_section()
+        ("shl_ral_340", "shl_ral_340_101_header_section") => {
+            shl_ral_340::shl_ral_340_101_header_section()
         }
-        ("shl_crl_340", "shl_crl_340_102_properties_panel_section") => {
-            shl_crl_340::shl_crl_340_102_properties_panel_section()
+        ("shl_ral_340", "shl_ral_340_102_properties_panel_section") => {
+            shl_ral_340::shl_ral_340_102_properties_panel_section()
         }
-        ("shl_crl_340", "shl_crl_340_103_hidden_section") => {
-            shl_crl_340::shl_crl_340_103_hidden_section()
+        ("shl_ral_340", "shl_ral_340_103_hidden_section") => {
+            shl_ral_340::shl_ral_340_103_hidden_section()
         }
-        ("shl_crl_340", "shl_crl_340_104_found_in_objects") => {
-            shl_crl_340::shl_crl_340_104_found_in_objects()
+        ("shl_ral_340", "shl_ral_340_104_found_in_objects") => {
+            shl_ral_340::shl_ral_340_104_found_in_objects()
         }
-        ("shl_crl_340", "shl_crl_340_201_add_and_remove") => {
-            shl_crl_340::shl_crl_340_201_add_and_remove()
+        ("shl_ral_340", "shl_ral_340_201_add_and_remove") => {
+            shl_ral_340::shl_ral_340_201_add_and_remove()
         }
-        ("shl_crl_340", "shl_crl_340_301_drag_between_sections") => {
-            shl_crl_340::shl_crl_340_301_drag_between_sections()
+        ("shl_ral_340", "shl_ral_340_301_drag_between_sections") => {
+            shl_ral_340::shl_ral_340_301_drag_between_sections()
         }
-        ("shl_crl_320", "shl_crl_320_202_header_position") => {
-            shl_crl_320::shl_crl_320_202_header_position()
+        ("shl_ral_320", "shl_ral_320_202_header_position") => {
+            shl_ral_320::shl_ral_320_202_header_position()
         }
-        ("shl_crl_320", "shl_crl_320_203_properties_view") => {
-            shl_crl_320::shl_crl_320_203_properties_view()
+        ("shl_ral_320", "shl_ral_320_203_properties_view") => {
+            shl_ral_320::shl_ral_320_203_properties_view()
         }
-        ("shl_crl_320", "shl_crl_320_204_full_width") => shl_crl_320::shl_crl_320_204_full_width(),
-        ("shl_crl_320_205", "shl_crl_320_205_description_switch_and_note_header") => {
-            shl_crl_320_205::shl_crl_320_205_description_switch_and_note_header()
+        ("shl_ral_320", "shl_ral_320_204_full_width") => shl_ral_320::shl_ral_320_204_full_width(),
+        ("shl_ral_320_205", "shl_ral_320_205_description_switch_and_note_header") => {
+            shl_ral_320_205::shl_ral_320_205_description_switch_and_note_header()
         }
-        ("shl_crl_210_202", "shl_crl_210_202_local_properties") => {
-            shl_crl_210_202::shl_crl_210_202_local_properties()
+        ("shl_ral_270_002", "shl_ral_270_002_local_properties") => {
+            shl_ral_270_002::shl_ral_270_002_local_properties()
         }
         other => panic!("unhandled test {other:?}"),
     }
@@ -1011,130 +1011,130 @@ const TESTS: &[(&str, &str)] = &[
         "shl_set_sprint50_no_separate_sprint_vault_dirs",
     ),
     (
-        "shl_spc_010_001",
-        "shl_spc_010_001_widgets_sidebar_anytype_layout",
+        "shl_ral_020_001",
+        "shl_ral_020_001_widgets_sidebar_anytype_layout",
     ),
     (
-        "shl_spc_010_201",
-        "shl_spc_010_201_edit_space_name_icon_and_description",
+        "shl_ral_020_201",
+        "shl_ral_020_201_edit_space_name_icon_and_description",
     ),
     (
-        "shl_spc_110_201",
-        "shl_spc_110_201_space_overview_opens_from_pin",
+        "shl_ral_210_009",
+        "shl_ral_210_009_space_overview_opens_from_pin",
     ),
-    ("shl_spc_dashboard_openers", "shl_spc_dashboard_openers"),
-    ("shl_spc_240_201_bin_page", "shl_spc_240_201_bin_page"),
+    ("shl_ral_dashboard_openers", "shl_ral_dashboard_openers"),
+    ("shl_ral_240_001_bin_page", "shl_ral_240_001_bin_page"),
     ("shl_top_020_001_status_bar", "shl_top_020_001_status_bar"),
     (
-        "shl_spc_110_202",
-        "shl_spc_110_202_choose_space_home_board_graph_or_object",
+        "shl_ral_210_210",
+        "shl_ral_210_210_choose_space_home_board_graph_or_object",
     ),
     (
-        "shl_spc_sprint51",
-        "shl_spc_110_301_create_menu_uses_default_template",
+        "shl_ral_sprint51",
+        "shl_ral_420_001_create_menu_uses_default_template",
     ),
     (
-        "shl_spc_sprint51",
-        "shl_spc_110_302_empty_types_hidden_by_default",
+        "shl_ral_sprint51",
+        "shl_ral_210_102_empty_types_hidden_by_default",
     ),
-    ("shl_spc_sprint51", "shl_spc_250_301_widget_from_drop"),
+    ("shl_ral_sprint51", "shl_ral_350_204_widget_from_drop"),
     (
-        "shl_spc_sprint51",
-        "shl_spc_250_302_widget_kinds_open_targets",
+        "shl_ral_sprint51",
+        "shl_ral_350_201_widget_kinds_open_targets",
     ),
-    ("shl_spc_sprint51", "shl_spc_240_301_bin_bulk_actions"),
-    ("shl_spc_sprint51", "shl_spc_110_303_delete_space_confirmed"),
-    ("shl_spc_220_203", "shl_spc_220_203_show_empty_types_toggle"),
+    ("shl_ral_sprint51", "shl_ral_240_204_bin_bulk_actions"),
+    ("shl_ral_sprint51", "shl_ral_410_201_delete_space_confirmed"),
+    ("shl_ral_210_102", "shl_ral_210_102_show_empty_types_toggle"),
     (
-        "shl_spc_220_204",
-        "shl_spc_220_204_new_object_creates_and_opens_task",
-    ),
-    (
-        "shl_spc_220_101",
-        "shl_spc_220_101_type_tree_shows_live_sqlite_counts",
+        "shl_ral_210_206",
+        "shl_ral_210_206_new_object_creates_and_opens_task",
     ),
     (
-        "shl_spc_220_201",
-        "shl_spc_220_201_click_type_routes_zone4_to_query_view",
+        "shl_ral_210_002",
+        "shl_ral_210_002_type_tree_shows_live_sqlite_counts",
     ),
     (
-        "shl_spc_220_202",
-        "shl_spc_220_202_new_type_popover_creates_custom_type",
-    ),
-    ("shl_spc_230_101", "shl_spc_230_101_pinned_favorites_list"),
-    (
-        "shl_spc_230_102",
-        "shl_spc_230_102_saved_view_nav_opens_layout",
+        "shl_ral_210_205",
+        "shl_ral_210_205_click_type_routes_zone4_to_query_view",
     ),
     (
-        "shl_spc_230_103",
-        "shl_spc_230_103_installed_tool_shortcut_opens",
+        "shl_ral_430_002",
+        "shl_ral_430_002_new_type_popover_creates_custom_type",
+    ),
+    ("shl_ral_210_003", "shl_ral_210_003_pinned_favorites_list"),
+    (
+        "shl_ral_210_004",
+        "shl_ral_210_004_saved_view_nav_opens_layout",
     ),
     (
-        "shl_spc_230_105",
-        "shl_spc_230_105_shared_data_opens_privacy",
-    ),
-    ("shl_spc_240_202", "shl_spc_240_202_restore_from_bin"),
-    ("shl_spc_240_203", "shl_spc_240_203_purge_from_bin"),
-    (
-        "shl_spc_240_204",
-        "shl_spc_240_204_restore_or_purge_several_bin_items",
+        "shl_ral_210_005",
+        "shl_ral_210_005_installed_tool_shortcut_opens",
     ),
     (
-        "shl_spc_250_101",
-        "shl_spc_250_101_sidebar_widget_board_or_compact_links",
+        "shl_ral_210_207",
+        "shl_ral_210_207_shared_data_opens_privacy",
+    ),
+    ("shl_ral_240_202", "shl_ral_240_202_restore_from_bin"),
+    ("shl_ral_240_203", "shl_ral_240_203_purge_from_bin"),
+    (
+        "shl_ral_240_204",
+        "shl_ral_240_204_restore_or_purge_several_bin_items",
     ),
     (
-        "shl_spc_250_201",
-        "shl_spc_250_201_sidebar_widgets_open_link_tree_or_list",
+        "shl_ral_350_101",
+        "shl_ral_350_101_sidebar_widget_board_or_compact_links",
     ),
     (
-        "shl_spc_250_202",
-        "shl_spc_250_202_type_widget_can_be_hidden_or_removed",
+        "shl_ral_350_201",
+        "shl_ral_350_201_sidebar_widgets_open_link_tree_or_list",
     ),
     (
-        "shl_spc_250_203",
-        "shl_spc_250_203_drag_sidebar_entries_to_reorder_them",
+        "shl_ral_350_202",
+        "shl_ral_350_202_type_widget_can_be_hidden_or_removed",
     ),
     (
-        "shl_spc_250_204",
-        "shl_spc_250_204_widget_from_open_or_drop",
+        "shl_ral_350_203",
+        "shl_ral_350_203_drag_sidebar_entries_to_reorder_them",
     ),
     (
-        "shl_spc_250_205",
-        "shl_spc_250_205_widget_calendar_board_gallery",
+        "shl_ral_350_204",
+        "shl_ral_350_204_widget_from_open_or_drop",
     ),
     (
-        "shl_spc_260_201",
-        "shl_spc_260_201_create_a_folder_in_the_wiki_tree",
+        "shl_ral_350_205",
+        "shl_ral_350_205_widget_calendar_board_gallery",
+    ),
+    (
+        "shl_ral_020_001_b",
+        "shl_ral_020_001_create_a_folder_in_the_wiki_tree",
     ),
     (
         "shl_spc_260_301",
         "shl_spc_260_301_drag_a_wiki_page_to_a_new_parent_or_position",
     ),
     (
-        "shl_spc_270_201",
-        "shl_spc_270_201_open_todays_journal_page",
+        "shl_ral_210_208",
+        "shl_ral_210_208_open_todays_journal_page",
     ),
     (
-        "shl_spc_280_101",
-        "shl_spc_280_101_manage_widgets_rail_sections",
+        "shl_ral_350_102",
+        "shl_ral_350_102_manage_widgets_rail_sections",
     ),
     (
-        "shl_spc_280_201",
-        "shl_spc_280_201_edit_widgets_control_opens_manage_sections",
+        "shl_ral_350_207",
+        "shl_ral_350_207_edit_widgets_control_opens_manage_sections",
     ),
     (
-        "shl_spc_320_201",
-        "shl_spc_320_201_space_conversation_entry",
+        "shl_ral_210_209",
+        "shl_ral_210_209_space_conversation_entry",
     ),
-    ("shl_spc_410_101", "shl_spc_410_101_space_switcher_popover"),
-    ("shl_spc_420_101", "shl_spc_420_101_create_menu_row_actions"),
+    ("shl_ral_410_101", "shl_ral_410_101_space_switcher_popover"),
+    ("shl_ral_420_101", "shl_ral_420_101_create_menu_row_actions"),
     (
-        "shl_spc_420_201",
-        "shl_spc_420_201_set_default_type_and_create",
+        "shl_ral_420_201",
+        "shl_ral_420_201_set_default_type_and_create",
     ),
-    ("shl_spc_420_202", "shl_spc_420_202_open_type_page"),
+    ("shl_ral_420_202", "shl_ral_420_202_open_type_page"),
     (
         "shl_text_input_appends",
         "text_fields_append_past_the_first_character",
@@ -1204,38 +1204,38 @@ const TESTS: &[(&str, &str)] = &[
         "shl_top_170_101",
         "shl_top_170_101_notice_clears_when_any_owner_device_reads_it",
     ),
-    ("shl_crl_010_001", "shl_crl_010_001_right_sidebar_frame"),
+    ("shl_ral_040_001", "shl_ral_040_001_right_sidebar_frame"),
     (
-        "shl_crl_110_301",
-        "shl_crl_110_301_properties_toggle_and_ctrl_shift_r",
+        "shl_ral_040_301",
+        "shl_ral_040_301_properties_toggle_and_ctrl_shift_r",
     ),
-    ("shl_crl_210_101", "shl_crl_210_101_properties_sidebar"),
-    ("shl_crl_210_401", "shl_crl_210_401_shared_with_row"),
-    ("shl_crl_410_401", "shl_crl_410_401_shared_with_popover"),
+    ("shl_ral_270_001", "shl_ral_270_001_properties_sidebar"),
+    ("shl_ral_270_401", "shl_ral_270_401_shared_with_row"),
+    ("shl_ral_440_401", "shl_ral_440_401_shared_with_popover"),
     ("shl_set_070_012", "shl_set_070_012_privacy_sharing_page"),
-    ("shl_crl_220", "shl_crl_220_101_editing_type_sidebar"),
-    ("shl_crl_220", "shl_crl_220_201_save_and_cancel"),
-    ("shl_crl_220", "shl_crl_310_201_type_names"),
-    ("shl_crl_320", "shl_crl_320_001_layout_widget"),
-    ("shl_crl_320", "shl_crl_320_201_layout"),
-    ("shl_crl_330", "shl_crl_330_101_template_cards"),
-    ("shl_crl_330", "shl_crl_330_202_set_default_template"),
-    ("shl_crl_330", "shl_crl_330_201_add_template"),
-    ("shl_crl_340", "shl_crl_340_001_properties_widget"),
-    ("shl_crl_340", "shl_crl_340_101_header_section"),
-    ("shl_crl_340", "shl_crl_340_102_properties_panel_section"),
-    ("shl_crl_340", "shl_crl_340_103_hidden_section"),
-    ("shl_crl_340", "shl_crl_340_104_found_in_objects"),
-    ("shl_crl_340", "shl_crl_340_201_add_and_remove"),
-    ("shl_crl_340", "shl_crl_340_301_drag_between_sections"),
-    ("shl_crl_320", "shl_crl_320_202_header_position"),
-    ("shl_crl_320", "shl_crl_320_203_properties_view"),
-    ("shl_crl_320", "shl_crl_320_204_full_width"),
+    ("shl_ral_250", "shl_ral_250_001_editing_type_sidebar"),
+    ("shl_ral_250", "shl_ral_250_207_save_and_cancel"),
+    ("shl_ral_250", "shl_ral_310_201_type_names"),
+    ("shl_ral_320", "shl_ral_320_001_layout_widget"),
+    ("shl_ral_320", "shl_ral_320_206_layout"),
+    ("shl_ral_330", "shl_ral_330_101_template_cards"),
+    ("shl_ral_330", "shl_ral_330_202_set_default_template"),
+    ("shl_ral_330", "shl_ral_330_201_add_template"),
+    ("shl_ral_340", "shl_ral_340_001_properties_widget"),
+    ("shl_ral_340", "shl_ral_340_101_header_section"),
+    ("shl_ral_340", "shl_ral_340_102_properties_panel_section"),
+    ("shl_ral_340", "shl_ral_340_103_hidden_section"),
+    ("shl_ral_340", "shl_ral_340_104_found_in_objects"),
+    ("shl_ral_340", "shl_ral_340_201_add_and_remove"),
+    ("shl_ral_340", "shl_ral_340_301_drag_between_sections"),
+    ("shl_ral_320", "shl_ral_320_202_header_position"),
+    ("shl_ral_320", "shl_ral_320_203_properties_view"),
+    ("shl_ral_320", "shl_ral_320_204_full_width"),
     (
-        "shl_crl_320_205",
-        "shl_crl_320_205_description_switch_and_note_header",
+        "shl_ral_320_205",
+        "shl_ral_320_205_description_switch_and_note_header",
     ),
-    ("shl_crl_210_202", "shl_crl_210_202_local_properties"),
+    ("shl_ral_270_002", "shl_ral_270_002_local_properties"),
     (
         "vault_entry_create_space",
         "cntrl_f_286_continue_waits_for_a_choice",

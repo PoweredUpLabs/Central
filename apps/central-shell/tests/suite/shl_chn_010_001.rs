@@ -1,6 +1,6 @@
 //! Dewey: `SHL.DOK.010.001.DSK` — channel sidebar surface, right border, and the top-left
 //! toggle that steps it 200px -> 64px -> 0px. Also covers the widgets sidebar toggle
-//! (`SHL.ARL.010.001.DSK`) beside it, and that both toggles stay on the canvas.
+//! (`SHL.RAL.020.001.DSK`) beside it, and that both toggles stay on the canvas.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -63,7 +63,7 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         // Both toggles sit together in the window's top-left corner.
         let toggle: Vec<_> = dewey_select(&window, "SHL.DOK.010.001.DSK#button");
         assert_eq!(toggle.len(), 1, "one channel sidebar toggle");
-        let widgets: Vec<_> = dewey_select(&window, "SHL.ARL.010.001.DSK@hide");
+        let widgets: Vec<_> = dewey_select(&window, "SHL.RAL.020.001.DSK@hide");
         assert_eq!(widgets.len(), 1, "one widgets sidebar toggle");
         let corner = |handle: &ElementHandle| {
             let pos = handle.absolute_position();
