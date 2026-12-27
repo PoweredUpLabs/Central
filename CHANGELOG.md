@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-027 (#210): refresh `docs/developers/README.md` (plugins-first, catalog paths, board
+  stages) and add `ENG.OPS.060.101.BLD` gate `eng_ops_060_101_developer_guide_sections_and_links`
+  (branch `cursor/cntrl-t-027-developer-guide-67db`).
 - #554 (branch `claude/dewey-vault-new-space`): `SHL.SET.010.002.DSK` added; `dewey.md` **3.5.0**.
 - Branch `claude/auto-merge-rule`: until the MVP and GUI boards are cleared, agents merge their own
   PRs into `staging` without asking (`AGENTS.md`).
