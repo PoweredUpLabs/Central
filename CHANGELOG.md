@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-286 to CNTRL-F-311: the eleven new-space setup screens carry their
+  `SHL.SET.010` codes, and four stale vault entry tests pass again.
 - CNTRL-T-078: Dewey 4.0.0. Both side rails are now `SHL.RAL`; `SHL.ARL`,
   `SHL.CRL` and `SHL.PNL` are retired; plugin panels are `SHL.BNT.050` (old to new list in `dewey.md` §9.4).
 - CNTRL-F-446 (#893): the graph settings menu follows the design, with a Local

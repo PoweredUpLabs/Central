@@ -169,6 +169,8 @@ export component EntryPage inherits Rectangle {
     in property <string> title;
     in property <length> content-top;
     in property <bool> show-back: true;
+    // The screen's Dewey code, carried by an empty marker so the title stays the page's label.
+    in property <string> screen-code;
     callback back();
 
     // Scroll to the last or the first part, for keyboard use in a low window.
@@ -184,6 +186,13 @@ export component EntryPage inherits Rectangle {
     background: CentralTokens.color-surface;
     accessible-role: groupbox;
     accessible-label: root.title;
+
+    if root.screen-code != "" : Rectangle {
+        width: 0;
+        height: 0;
+        accessible-role: groupbox;
+        accessible-label: root.screen-code;
+    }
 
     bar := EntryTopBar {
         y: 0;

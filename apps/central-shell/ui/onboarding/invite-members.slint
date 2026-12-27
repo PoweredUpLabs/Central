@@ -1,6 +1,5 @@
 // Vault entry · Invite members, for friends and family. Nobody has to be invited.
 // Made from Figma: Central — Screens & Workflows, frame 207:19987.
-// It has no Dewey code yet (#561), so people's own words are its accessible labels.
 import { CentralTokens } from "../design-tokens.slint";
 import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
 import { EntryField } from "../components/entry-field.slint";
@@ -63,6 +62,7 @@ component InviteChip inherits Rectangle {
 }
 
 export component OnboardingInviteMembers inherits EntryPage {
+    screen-code: "SHL.SET.010.008.DSK";
     // Being typed. The app empties it once `add` took the address, or sets `email-error`.
     in-out property <string> email;
     in-out property <string> email-error;
