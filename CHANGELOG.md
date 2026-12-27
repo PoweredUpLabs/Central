@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-072 (#780): `dewey.md` 3.7.0 adds five codes, renames three
+  `SHL.SPC.420` codes to `SHL.ARL.420` and updates two entries (branch
+  `claude/dewey-370`).
 - CNTRL-T-072 (#780): `dewey.md` 3.6.0 adds 26 Settings, Space settings and vault
   entry codes (branch `claude/dewey-settings-vault-codes`).
 - CNTRL-F-133 (#428): add `docs/catalog/templates.md` documenting starter templates

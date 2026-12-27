@@ -4,6 +4,23 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 3.7.0 — 2026-12-27
+
+MINOR (Powerline): five codes added, three renamed, two clarified.
+
+| Type | Old / code | New / note | Source |
+|---|---|---|---|
+| Added | — | **`SHL.ENT.110.101.DSK`** (vault entry top bar) | #780, 2026-12-27 |
+| Added | — | **`SHL.ENT.410.101.DSK`** (vault entry settings menu, items undecided) | #780, 2026-12-27 |
+| Added | — | **`CVS.TBL.410.102.DSK`** (table cells menu) | #780, 2026-12-27 |
+| Added | — | **`CVS.SCM.400.101.DSK`** (template picker) | #780, 2026-12-27 |
+| Added | — | **`CVS.BLK.230.208.DSK`** (select several table cells) | #780, 2026-12-27 |
+| Renamed | `SHL.SPC.420.101.DSK` | **`SHL.ARL.420.101.DSK`** | #780, 2026-12-27 |
+| Renamed | `SHL.SPC.420.201.DSK` | **`SHL.ARL.420.201.DSK`** | #780, 2026-12-27 |
+| Renamed | `SHL.SPC.420.202.DSK` | **`SHL.ARL.420.202.DSK`** | #780, 2026-12-27 |
+| Clarified | `CVS.QRY.410.202.DSK` | Points to `layout-menu` `743:161`, shared with `CVS.QRY.010.002` | #780, 2026-12-27 |
+| Clarified | `SHL.SET.030.001.DSK` | Name and folder only; the rest is in Settings | #780, 2026-12-27 |
+
 ## 3.6.0 — 2026-12-27
 
 MINOR: 26 codes added.
