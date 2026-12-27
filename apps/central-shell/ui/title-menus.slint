@@ -101,6 +101,7 @@ export component TitleMenuCard inherits Rectangle {
             reject
         }
     }
+    // dewey-exempt: backdrop, a click outside closes what is in front
     TouchArea { clicked => { TitleMenuBridge.open = ""; } }
 
     Rectangle {

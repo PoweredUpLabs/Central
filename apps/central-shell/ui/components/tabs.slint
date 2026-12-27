@@ -80,7 +80,8 @@ export component Tab inherits Rectangle {
             close-touch := TouchArea {
                 mouse-cursor: pointer;
                 accessible-role: button;
-                accessible-label: "Close tab";
+                accessible-label: "SHL.ENT.011.022.DSK";
+                accessible-value: "close";
                 clicked => {
                     root.closed();
                 }
@@ -150,7 +151,8 @@ export component TabBar inherits Rectangle {
             plus-touch := TouchArea {
                 mouse-cursor: pointer;
                 accessible-role: button;
-                accessible-label: "New tab";
+                accessible-label: "SHL.ENT.011.037.DSK";
+                accessible-value: "new-tab";
                 clicked => {
                     root.new-tab();
                 }

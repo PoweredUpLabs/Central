@@ -27,9 +27,6 @@ export component SearchBar inherits Rectangle {
             ? CentralTokens.color-accent-border-outline
             : CentralTokens.color-outline-subtle);
     forward-focus: input;
-    accessible-role: text-input;
-    accessible-label: "SHL.ENT.011.014.DSK";
-    accessible-enabled: root.enabled;
 
     HorizontalLayout {
         padding-left: CentralTokens.spacing-md;
@@ -64,6 +61,9 @@ export component SearchBar inherits Rectangle {
                 height: parent.height;
                 text <=> root.text;
                 enabled: root.enabled;
+                accessible-role: text-input;
+                accessible-label: "SHL.ENT.011.014.DSK";
+                accessible-enabled: root.enabled;
                 color: root.enabled ? CentralTokens.color-on-surface : CentralTokens.color-text-disabled;
                 font-size: CentralTokens.font-body-md;
                 vertical-alignment: center;

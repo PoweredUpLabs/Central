@@ -16,9 +16,6 @@ export component TextField inherits Rectangle {
     height: 60px;
     background: transparent;
     forward-focus: input;
-    accessible-role: text-input;
-    accessible-label: "SHL.ENT.011.025.DSK";
-    accessible-enabled: root.enabled;
 
     VerticalLayout {
         spacing: 0px;
@@ -51,6 +48,9 @@ export component TextField inherits Rectangle {
                 height: parent.height;
                 text <=> root.text;
                 enabled: root.enabled;
+                accessible-role: text-input;
+                accessible-label: "SHL.ENT.011.025.DSK";
+                accessible-enabled: root.enabled;
                 color: root.enabled ? CentralTokens.color-on-surface : CentralTokens.color-text-disabled;
                 font-size: CentralTokens.font-body-md;
                 vertical-alignment: center;

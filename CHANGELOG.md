@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-081: the 14 clickable parts and text fields of the Pass 1 screens that
+  had no Dewey code now carry one, so the Dewey check
+  (`dev_ops_010_101`) passes again. Branch `claude/project-thread-j5kt7r`.
 - CNTRL-T-080: `dewey.md` 5.0.0, the Figma Dewey index and the app code use the
   same Dewey codes, and the proposed inbox is empty. Some Figma labels still
   show an old code. Branch `claude/project-thread-j5kt7r`.

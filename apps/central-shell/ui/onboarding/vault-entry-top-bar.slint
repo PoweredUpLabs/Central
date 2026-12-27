@@ -9,7 +9,7 @@ export component VaultEntryTopBar inherits Rectangle {
     height: 72px;
     background: transparent;
     accessible-role: none;
-    accessible-label: "UNCODED";
+    accessible-label: "SHL.ENT.110.101.DSK";
 
     HorizontalLayout {
         padding-left: 32px;
@@ -39,6 +39,8 @@ export component VaultEntryTopBar inherits Rectangle {
 
                 back-ta := TouchArea {
                     mouse-cursor: pointer;
+                    accessible-role: button;
+                    accessible-label: "SHL.ENT.011.200.DSK";
                     clicked => { root.back(); }
                 }
             }
