@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-082: `dewey.md` 5.1.0 adds eleven codes for library parts that had
+  none (narrow side rails, grid header, Kanban column, gallery card and others).
+  Branch `claude/project-thread-j5kt7r`.
 - CNTRL-T-081: the 14 clickable parts and text fields of the Pass 1 screens that
   had no Dewey code now carry one, so the Dewey check
   (`dev_ops_010_101`) passes again. Branch `claude/project-thread-j5kt7r`.

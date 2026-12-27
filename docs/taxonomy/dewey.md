@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 5.0.0**
+**Version: 5.1.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **5.0.0** (paired with `dewey-proposed.md` **5.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **5.1.0** (paired with `dewey-proposed.md` **5.1.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -777,7 +777,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **823** live codes in 5.0.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **834** live codes in 5.1.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -1454,6 +1454,24 @@ Every code in the Figma library or the app code that no Dewey document listed, c
 | `DEV.OPS.070.101.BLD` | Central promo video |
 | `PLG.GIT.610.201.DSK` | GitHub Projects connector |
 
+### 8.16 Codes added 5.1.0
+
+Library parts that had no code of their own. "Draft" parts wait for Powerline's review in Figma.
+
+| Code | What it is | Figma node |
+|---|---|---|
+| `SHL.RAL.001.302.DSK` | Side rail at three, two or one column (`side-rail/icon-rail`, draft) | `1840:14668` |
+| `SHL.RAL.360.003.DSK` | A rail list or editor as one button, for rails under four columns (`side-rail/icon-button`, draft) | `1840:14501` |
+| `CVS.QRY.010.011.DSK` | View name button in the view toolbar (`view-name-button`) | `759:456` |
+| `CVS.QRY.210.207.DSK` | Header row of the grid (`grid-header`) | `771:1753` |
+| `CVS.QRY.220.206.DSK` | Kanban column (`kanban-column`) | `34:236` |
+| `CVS.QRY.240.105.DSK` | Gallery card (`gallery-card`) | `34:136` |
+| `CVS.SCM.010.102.DSK` | Type row in the types list (`type-list-row`) | `16:80` |
+| `CVS.BLK.120.303.DSK` | Text button for a property in the object header (`header-prop-button`) | `884:420` |
+| `CVS.BLK.210.004.DSK` | Block handle at the left edge of a block (`editor/block-handle`) | `883:418` |
+| `PLG.TPO.210.202.DSK` | Title and total time of unscheduled tasks (`tempo/unscheduled-header`, draft) | `1883:33058` |
+| `PLG.TPO.210.203.DSK` | Unscheduled tasks card (`tempo/unscheduled`, draft) | `1883:33067` |
+
 ## 9. Core vs extensions and the full legend (promoted in 2.0.0)
 
 Promoted from `dewey-proposed.md` on 2026-12-13 (CNTRL-T-042, #375, PR #376) on Powerline's instruction. Decision detail (the per-layer batches, multiplayer, hub and peer-to-peer decisions) stays in `dewey-proposed.md` as the decision record.
@@ -1818,6 +1836,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 5.1.0 (2026-12-27)
+
+**MINOR.** Added eleven codes for library parts (§8.16): `SHL.RAL.001.302`, `SHL.RAL.360.003`, `CVS.QRY.010.011`, `CVS.QRY.210.207`, `CVS.QRY.220.206`, `CVS.QRY.240.105`, `CVS.SCM.010.102`, `CVS.BLK.120.303`, `CVS.BLK.210.004`, `PLG.TPO.210.202`, `PLG.TPO.210.203`. The Figma labels left on old codes in 5.0.0 are fixed.
 
 ### 5.0.0 (2026-12-27)
 

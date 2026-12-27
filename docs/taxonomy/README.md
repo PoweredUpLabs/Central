@@ -2,7 +2,7 @@
 
 Product features, UI surfaces, tests, and Figma library rows are addressed with **Dewey v4** grammar `LLL.MMM.CCC.III.PPP[-NNN]`. This folder is the **source of truth** for how those addresses are defined and registered.
 
-**Two files:** [`dewey.md`](dewey.md) is the index. [`dewey-proposed.md`](dewey-proposed.md) is the inbox for changes that need a decision, and is empty right after a version closes. Current version: **5.0.0** for both.
+**Two files:** [`dewey.md`](dewey.md) is the index. [`dewey-proposed.md`](dewey-proposed.md) is the inbox for changes that need a decision, and is empty right after a version closes. Current version: **5.1.0** for both.
 
 ## Dewey documents
 
