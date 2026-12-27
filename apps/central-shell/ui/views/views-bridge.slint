@@ -99,6 +99,10 @@ export struct UiCalendarDayCell {
     label: string,
     count: int,
     ids_csv: string,
+    // Month grid (#883): the objects on the day, and where the day falls.
+    items: [UiViewRow],
+    in-month: bool,
+    today: bool,
 }
 
 export global ViewsUiBridge {
@@ -153,6 +157,7 @@ export global ViewsUiBridge {
     in-out property <string> kanban_cover: "";
     in-out property <string> calendar_date_property: "due_date";
     in-out property <string> calendar_month: "";
+    in-out property <string> calendar_month_label: "";
     in-out property <string> calendar_open_day: "";
     in-out property <string> calendar_day_ids_csv: "";
     in-out property <string> calendar_day_titles_csv: "";
@@ -253,6 +258,9 @@ export global ViewsUiBridge {
     callback drag_calendar_card(/* object_id */ string, /* day */ string);
     callback create_on_day(/* day */ string);
     callback open_calendar_day(/* day */ string);
+    // -1 previous month, 1 next, 0 back to today.
+    callback show_calendar_month(/* delta */ int);
+    callback close_calendar_day();
     callback set_graph_opts(/* show_labels */ bool, /* type_filter_csv */ string, /* search */ string);
     callback drop_onto_view(/* object_id */ string);
     callback link_graph_nodes(/* source */ string, /* target */ string);

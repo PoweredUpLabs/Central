@@ -1,7 +1,7 @@
 //! Sprint 43/47 — wire `ViewsUiBridge` ↔ `UiIntent::Views`.
 
 use crate::{
-    CentralShell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiGraphType, UiViewCard,
+    CentralShell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiGraphType, UiViewCard, UiViewRow,
     UiViewsKanbanColumn, ViewsUiBridge,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -43,6 +43,7 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
     bridge.set_kanban_cover(SharedString::from(session.kanban_cover.as_str()));
     bridge.set_calendar_date_property(SharedString::from(session.calendar_date_property.as_str()));
     bridge.set_calendar_month(SharedString::from(session.calendar_month.as_str()));
+    bridge.set_calendar_month_label(SharedString::from(month_label(&session.calendar_month)));
     bridge.set_calendar_open_day(SharedString::from(session.calendar_open_day.as_str()));
     bridge.set_calendar_day_ids_csv(SharedString::from(session.calendar_day_ids_csv.as_str()));
     bridge
@@ -790,6 +791,18 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
         });
     });
 
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_show_calendar_month(move |delta| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::ShowCalendarMonth { delta }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_close_calendar_day(move || {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::CloseCalendarDay));
+        });
+    });
+
     bind(window, &intent_tx, |b, tx, win| {
         let weak = win.as_weak();
         b.on_open_calendar_day(move |day| {
@@ -1378,59 +1391,77 @@ pub fn toggled_graph_filter(current_csv: &str, all_types: &[String], key: &str) 
 /// The type filter value that matches no type.
 const GRAPH_FILTER_NONE: &str = "none";
 
+/// Every day of the weeks (Sunday first) that cover the shown month.
 fn parse_calendar_days(session: &ViewsSession) -> Vec<UiCalendarDayCell> {
-    // Build a compact month strip from groups_json calendar keys + draft day.
-    let mut days: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    use chrono::{Datelike, Days, Months, NaiveDate};
+    let mut items: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     if let Ok(groups) = serde_json::from_str::<Vec<serde_json::Value>>(&session.groups_json) {
         for g in groups {
             let Some(key) = g.get("key").and_then(|k| k.as_str()) else {
                 continue;
             };
-            if key.len() != 10 || key.as_bytes().get(4) != Some(&b'-') {
-                continue;
-            }
-            let count = g
-                .get("ids")
-                .and_then(|i| i.as_array())
-                .map(|a| a.len())
-                .unwrap_or(0);
-            let ids = g
-                .get("ids")
-                .and_then(|i| i.as_array())
-                .cloned()
-                .unwrap_or_default()
-                .into_iter()
-                .filter_map(|x| x.as_str().map(str::to_string))
-                .collect::<Vec<_>>()
-                .join(",");
-            days.insert(key.to_string(), (count, ids));
+            let strings = |field: &str| {
+                g.get(field)
+                    .and_then(|v| v.as_array())
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|x| x.as_str().map(str::to_string))
+                    .collect::<Vec<_>>()
+            };
+            items.insert(
+                key.to_string(),
+                strings("ids").into_iter().zip(strings("titles")).collect(),
+            );
         }
     }
-    if days.is_empty() {
-        let seed = if session.calendar_open_day.is_empty() {
-            format!("{}-15", session.calendar_month)
-        } else {
-            session.calendar_open_day.clone()
-        };
-        if seed.len() == 10 {
-            days.insert(seed, (0, String::new()));
-        }
-        // Ensure the draft day exists for create/open tests.
-        if !session.calendar_month.is_empty() {
-            for day in [1u32, 8, 15, 22] {
-                let key = format!("{}-{:02}", session.calendar_month, day);
-                days.entry(key).or_insert((0, String::new()));
-            }
-        }
-    }
-    days.into_iter()
-        .map(|(day, (count, ids))| UiCalendarDayCell {
-            label: SharedString::from(day.get(8..).unwrap_or(day.as_str())),
+    let Ok(first) =
+        NaiveDate::parse_from_str(&format!("{}-01", session.calendar_month), "%Y-%m-%d")
+    else {
+        return Vec::new();
+    };
+    let next = first.checked_add_months(Months::new(1)).unwrap_or(first);
+    let done: std::collections::HashSet<&str> = session.done_ids_csv.split(',').collect();
+    let today = chrono::Utc::now().date_naive();
+    let mut date = first
+        .checked_sub_days(Days::new(u64::from(first.weekday().num_days_from_sunday())))
+        .unwrap_or(first);
+    let mut cells = Vec::new();
+    while date < next || cells.len() % 7 != 0 {
+        let day = date.format("%Y-%m-%d").to_string();
+        let on_day = items.get(&day).cloned().unwrap_or_default();
+        let ids = on_day.iter().map(|i| i.0.as_str()).collect::<Vec<_>>();
+        cells.push(UiCalendarDayCell {
+            label: SharedString::from(date.day().to_string()),
+            count: on_day.len() as i32,
+            ids_csv: SharedString::from(ids.join(",")),
+            items: ModelRc::new(VecModel::from(
+                on_day
+                    .iter()
+                    .map(|(id, title)| UiViewRow {
+                        id: SharedString::from(id.as_str()),
+                        title: SharedString::from(title.as_str()),
+                        selected: false,
+                        done: done.contains(id.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            in_month: date >= first && date < next,
+            today: date == today,
             day: SharedString::from(day),
-            count: count as i32,
-            ids_csv: SharedString::from(ids),
-        })
-        .collect()
+        });
+        let Some(following) = date.succ_opt() else {
+            break;
+        };
+        date = following;
+    }
+    cells
+}
+
+/// "December 2026" from `2026-12`.
+fn month_label(month: &str) -> String {
+    chrono::NaiveDate::parse_from_str(&format!("{month}-01"), "%Y-%m-%d")
+        .map(|d| d.format("%B %Y").to_string())
+        .unwrap_or_default()
 }
 
 #[allow(dead_code)]
