@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 3.5.0**
+**Version: 3.6.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **3.5.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **3.6.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** **new codes** need no approval (Powerline, 2026-12-27): check for a clash, then add them here. Stop for Powerline only on a conflict you can't easily decide. Every **other** change (rename, move, retirement) still needs **Powerline’s explicit approval**. On any change here, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -347,13 +347,30 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.CRL`, not `CVS` (
 
 - `SHL.SET.010.001.DSK` Vault · Welcome: create a vault or open an existing one (📋) — features: `SHL.ONB.010.201`, `SHL.ONB.010.202`
 - `SHL.SET.010.002.DSK` Vault entry · Create a new space: Just me, Team, Friends and family, or Community (📋) — #554
+- `SHL.SET.010.003.DSK` Vault entry · Team size (📋) — #555
+- `SHL.SET.010.004.DSK` Vault entry · Team roles (📋) — #556
+- `SHL.SET.010.005.DSK` Vault entry · Team permissions (📋) — #557
+- `SHL.SET.010.006.DSK` Vault entry · Choose a template (📋) — #558
+- `SHL.SET.010.007.DSK` Vault entry · Name your group (📋) — #560
+- `SHL.SET.010.008.DSK` Vault entry · Invite members (📋) — #561
+- `SHL.SET.010.009.DSK` Vault entry · Community type (📋) — #562
+- `SHL.SET.010.010.DSK` Vault entry · Community invite settings (📋) — #563
+- `SHL.SET.010.011.DSK` Vault entry · Basic setup, Just me (📋) — #564
+- `SHL.SET.010.012.DSK` Vault entry · Setup done (📋) — #559
 - `SHL.SET.020.001.DSK` Vault · Your vault key: shown once, copy or save to notes (📋) — feature: `SHL.ONB.010.201`
+- `SHL.SET.020.002.DSK` Vault entry · Save your key (📋) — #567
 - `SHL.SET.030.001.DSK` Vault · Make it yours: name, picture, vault folder, local-network sync (📋) — needs features `SHL.SET.220.204`, `SHL.SET.240.202`, `SHL.SET.240.203`; skipped in the build until they exist
+- `SHL.SET.030.002.DSK` Vault entry · Choose location (📋) — #566
 - `SHL.SET.040.001.DSK` Vault · Setting up your vault: progress while the vault is made, then the dashboard opens (📋) — feature: `SHL.ONB.010.201`
 - `SHL.SET.050.001.DSK` Vault · Open your vault with its key, on a new device, new install or full reinstall (📋) — feature: `SHL.ONB.010.202`
+- `SHL.SET.050.002.DSK` Vault entry · Verifying your key (📋) — #571
+- `SHL.SET.050.003.DSK` Vault entry · Open vault (📋) — #572
+- `SHL.SET.050.004.DSK` Vault entry · Recover your key (📋) — #573
 - `SHL.SET.060.001.DSK` Vault · Unlock with PIN, only when the app lock is a PIN (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.303`
 - `SHL.SET.060.002.DSK` Vault · Unlock with password, only when the app lock is a password (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.305`
-- `SHL.SET.070.001.DSK` Settings window · Security (📋) — features: `SHL.SET.250.202`, `250.301`, `250.303`, `250.304`, `250.305`
+- `SHL.SET.060.003.DSK` Vault entry · Add login security, set a PIN or password (📋) — #574, #575
+- `SHL.SET.070.001.DSK` Settings window · Security (📋) — features: `SHL.SET.250.202`, `250.301`, `250.303`, `250.304`, `250.305`, `250.203`
+- `SHL.SET.250.203.DSK` Sign out row, on the Settings window and the vault screens (📋) — #496, #577
 - `SHL.SET.070.002.DSK` Settings window · Identity (📋) — features: `SHL.SET.220.101`, `220.201`–`220.204`
 - `SHL.SET.070.003.DSK` Settings window · Appearance (📋) — features: `SHL.SET.210.201`, `210.202`, `210.205`, `210.301`, `500.801`
 - `SHL.SET.070.004.DSK` Settings window · Editor (📋) — features: `SHL.SET.210.203`, `210.204`
@@ -364,8 +381,17 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.CRL`, not `CVS` (
 - `SHL.SET.070.009.DSK` Settings window · Shortcuts & help (📋) — features: `SHL.SET.800.301`, `260.101`
 - `SHL.SET.070.010.DSK` Settings window · Updates (📋) — feature: `SHL.SET.270.201`
 - `SHL.SET.070.012.DSK` Settings window · Privacy & sharing, the only sharing page (Simple, Table, Shared with you, Activity) (📋) — #218, features: `SHL.SHR.*`
+- `SHL.SET.080.201.DSK` Space settings · Name (📋) — #498
+- `SHL.SET.080.202.DSK` Space settings · Icon (📋) — #498
+- `SHL.SET.080.203.DSK` Space settings · Description (📋) — #498
+- `SHL.SET.080.301.DSK` Space settings · Notification kinds (📋) — #498
+- `SHL.SET.080.302.DSK` Space settings · Mute this Space (📋) — #498
+- `SHL.SET.080.401.DSK` Space settings · Storage used (📋) — #498
+- `SHL.SET.080.402.DSK` Space settings · Sync through (📋) — #498
+- `SHL.SET.080.501.DSK` Space settings · Removal history row (📋) — #498
 - `SHL.SET.410.001.DSK` Lock Central dialog · PIN (component `lock-central-dialog`) (📋) — feature: `SHL.SET.250.202`
 - `SHL.SET.410.002.DSK` Lock Central dialog · Password (component `lock-central-dialog`) (📋) — features: `SHL.SET.250.202`, `SHL.SET.250.305`
+- `SHL.SET.410.005.DSK` Lost your key dialog (📋) — #570
 
 Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on a new device, a new build or a full reinstall, never after an update. It is kept offline (notes, a text file or a password manager) and can't be recovered if lost. An optional PIN or password lock, off by default, guards day-to-day opening. The key is 12 words (Powerline, 2026-12-03), the BIP-39 length the backend already uses.
 
@@ -1382,6 +1408,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 3.6.0 (2026-12-27)
+
+**MINOR.** 26 codes added: `SHL.SET.250.203` (Sign out row), eight Space settings codes `SHL.SET.080.201`–`080.203`, `080.301`, `080.302`, `080.401`, `080.402`, `080.501` (#498), and 17 vault entry codes `SHL.SET.010.003`–`010.012`, `020.002`, `030.002`, `050.002`–`050.004`, `060.003`, `410.005` (#555–#575).
 
 ### 3.5.0 (2026-12-27)
 

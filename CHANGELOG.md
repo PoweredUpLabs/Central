@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T-072 (#780): `dewey.md` 3.6.0 adds 26 Settings, Space settings and vault
+  entry codes (branch `claude/dewey-settings-vault-codes`).
 - CNTRL-F-133 (#428): add `docs/catalog/templates.md` documenting starter templates
   (Blank, Projects, Wiki, Journal) from `starter_templates.rs` (branch
   `cursor/cntrl-f-133-catalog-templates-67db`).
