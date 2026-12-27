@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 3.2.0**
+**Version: 3.3.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **3.2.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **3.3.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -320,7 +320,7 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.CRL`, not `CVS` (
 - `SHL.CRL.320.201.DSK` Layout choices (Basic, Profile, Task; Bookmark, Set and others) (📋) — `ui/rsb/layout-widget.slint`; #204
 - `SHL.CRL.320.202.DSK` Header position (Left, Center, Right) (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
 - `SHL.CRL.320.203.DSK` Properties view (Line, List) (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
-- `SHL.CRL.320.204.DSK` Full width: a 728px column or the canvas's whole width (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
+- `SHL.CRL.320.204.DSK` Full width, a type setting (📋); note text width is now set by `CVS.BLK.430.104.DSK`, not a 728px column — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #204
 - `SHL.CRL.320.205.DSK` Description switch: the type shows Description under the title (📋) — `ui/rsb/layout-widget.slint`, `ui/cvs-blk.slint`; #198
 - `SHL.CRL.330.101.DSK` Templates widget cards: the type's templates in title order, each with its icon, name and the start of its body; the default card is outlined; a click opens the template in Zone 4 and keeps the sidebar and its draft (list value `cards:<ids>;default:<id>`, card value `<template id>`) (📋) — `ui/rsb/templates-widget.slint`; #205
 - `SHL.CRL.330.201.DSK` Plus adds a "New ‹type›" template and opens it; it is the default only when the type had none (value `add`) (📋) — `ui/rsb/templates-widget.slint`; #205
@@ -896,6 +896,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | `CVS.BLK.430.101.DSK` | object-menu | `313:517` |
 | `CVS.BLK.430.102.DSK` | submenu object-menu › Link to | `316:1001` |
 | `CVS.BLK.430.103.DSK` | submenu object-menu › Export | `316:1019` |
+| `CVS.BLK.430.104.DSK` | layout-width-slider: opened by "Set layout width" in the object menu (`CVS.BLK.430.101`); centered on the canvas, 60% (default) to 100%; clicking off it closes it and saves the width | — |
 | `CVS.GPH.410.101.DSK` | menu-graph-settings | `313:802` |
 | `CVS.QRY.410.201.DSK` | menu-view-settings | `313:651` |
 | `CVS.QRY.410.202.DSK` | submenu view-settings › Layout | `316:1162` |
@@ -1230,7 +1231,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL` | `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. |
 | `SHL` | `SHL.STM` | Start Menu | Start menu (stub). |
 | `SHL` | `SHL.PNL` | Panels | Layout panels and slots that things are pinned to: context rail side (lower section), bottom row, dashboard areas. |
-| `SHL` | `SHL.CFL` | Conflict Card | Card at the top right of the app rail (`SHL.ARL`), beside the sync pill, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. |
+| `SHL` | `SHL.CFL` | Conflict Card | Card in the top slot of the app rail (`SHL.ARL`), in flow, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. |
 | `SHL` | `SHL.SHR` | Share | The share dialog (UI): the two-function share button, share out, and view or edit permissions. The rules behind it live in `ENG.PRM`. |
 | `SHL` | `SHL.NTF` | Notifications | Notification center in the shell: mentions, invites, replies. |
 | `CVS` | `CVS.BLK` | Block Editor | Block editor canvas: notes, blocks, object header and properties. |
@@ -1367,6 +1368,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 3.3.0 (2026-12-27)
+
+**MINOR.** Added **`CVS.BLK.430.104.DSK`** layout-width-slider (approved by Powerline). Note text width is no longer the 728px column under `SHL.CRL.320.204`. `SHL.CFL` conflict card placement: top slot of the app rail, in flow (#451, #467).
 
 ### 3.2.0 (2026-12-26)
 
