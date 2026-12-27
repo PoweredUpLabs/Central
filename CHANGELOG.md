@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-133 (#428): add `docs/catalog/templates.md` documenting starter templates
+  (Blank, Projects, Wiki, Journal) from `starter_templates.rs` (branch
+  `cursor/cntrl-f-133-catalog-templates-67db`).
 - #226 (branch `cursor/getting-started-up-across-67db`): getting-started tutorial section on
   **Up** (`parent`) and **Across** (`across`) for notes.
 - CNTRL-T-027 (#210): refresh `docs/developers/README.md` (plugins-first, catalog paths, board
