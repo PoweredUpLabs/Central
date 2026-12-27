@@ -282,10 +282,15 @@ export component OverhaulDemoWindow inherits Window {
                 }
                 HomePage {
                     horizontal-stretch: 1;
-                    greeting: "Good afternoon, Powerline";
+                    greeting: "Command Center";
                     quick-capture <=> root.quick-capture;
-                    pinned: ["Pass 1 MVP Checklist", "Bento Library Spec", "SHL.BNT Architecture"];
-                    recent: ["Vault Entry Flow", "All Objects Grid", "Design Tokens v2"];
+                    pinned: [];
+                    recent: [
+                        "Back up the NAS",
+                        "Plan December streams",
+                        "Update stream overlay",
+                        "Send AV quote to client",
+                    ];
                     capture-submitted(text) => {
                         root.status-text = "Captured: " + text;
                         root.quick-capture = "";

@@ -1,86 +1,400 @@
-// Home and All objects · Home (`CNTRL-F-394`, `#715`).
+// Home · Command Center (`CVS.DSH.210.003.DSK`, `#714` / `#715`).
+// Rebuilt from Figma `6VXAVTK9pJc1hTw0nyKvhu` node `1502:6687` (Canvas `1502:6693`).
 import { CentralTokens } from "design-tokens.slint";
-import { SearchBar, SearchBarStyle } from "components/search-bar.slint";
+
+component PropertyPill inherits Rectangle {
+    in property <string> label;
+
+    height: 24px;
+    border-radius: 6px;
+    background: CentralTokens.color-bg-surface-elevated;
+
+    HorizontalLayout {
+        padding-left: 6px;
+        padding-right: 6px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        alignment: center;
+
+        Text {
+            text: root.label;
+            color: CentralTokens.color-text-secondary;
+            font-size: 12px;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component CommandRow inherits Rectangle {
+    in property <string> title;
+    in property <string> meta;
+    callback clicked();
+
+    height: 36px;
+    border-radius: 8px;
+    background: ta.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 12px;
+        alignment: start;
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.title;
+            color: CentralTokens.color-text-primary;
+            font-size: 14px;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        if root.meta != "": Text {
+            text: root.meta;
+            color: CentralTokens.color-text-muted;
+            font-size: 11px;
+            vertical-alignment: center;
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component TempoControlPill inherits Rectangle {
+    in property <string> label;
+    callback clicked();
+
+    height: 26px;
+    border-radius: 8px;
+    background: ta.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        alignment: center;
+
+        Text {
+            text: root.label;
+            color: CentralTokens.color-text-primary;
+            font-size: 12px;
+            vertical-alignment: center;
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
 
 export component HomePage inherits Rectangle {
-    in property <string> greeting: "Good afternoon";
+    in property <string> greeting: "Command Center";
     in-out property <string> quick-capture;
     in property <[string]> pinned;
-    in property <[string]> recent;
+    in property <[string]> recent: [
+        "Back up the NAS",
+        "Plan December streams",
+        "Update stream overlay",
+        "Send AV quote to client",
+    ];
+    in property <string> tempo-task: "Edit the stream overlay";
+    in property <string> tempo-remaining: "12:40 left";
+    in property <string> tempo-total: "of 45 min";
+    in property <string> tempo-up-next: "Invoice AVN";
+    in property <float> tempo-progress: 0.72;
     callback capture-submitted(string);
     callback item-clicked(string);
 
     background: CentralTokens.color-bg-canvas;
     accessible-role: text;
-    accessible-label: "UNCODED";
+    accessible-label: "CVS.DSH.210.003.DSK";
 
-    VerticalLayout {
-        padding: CentralTokens.spacing-xl;
-        spacing: CentralTokens.spacing-lg;
-        alignment: start;
+    Flickable {
+        content-height: content.preferred-height;
 
-        Text {
-            text: root.greeting;
-            color: CentralTokens.color-on-surface;
-            font-size: CentralTokens.font-hero-title;
-            font-weight: 500;
-        }
+        content := VerticalLayout {
+            padding: 24px;
+            spacing: 16px;
+            alignment: start;
 
-        SearchBar {
-            width: 560px;
-            text <=> root.quick-capture;
-            placeholder: "Quick capture: type a thought, press Enter";
-            style: SearchBarStyle.query;
-            accepted(val) => { root.capture-submitted(val); }
-        }
+            // object-header (1502:7110)
+            VerticalLayout {
+                spacing: 12px;
 
-        HorizontalLayout {
-            spacing: CentralTokens.spacing-lg;
+                HorizontalLayout {
+                    spacing: 12px;
+                    height: 40px;
+                    alignment: start;
 
-            Rectangle {
-                horizontal-stretch: 1;
-                height: 180px;
-                border-radius: CentralTokens.radius-lg;
-                background: CentralTokens.color-bg-surface-elevated;
+                    Rectangle {
+                        width: 40px;
+                        height: 40px;
+                        border-radius: 8px;
+                        background: CentralTokens.color-bg-surface-elevated;
 
-                VerticalLayout {
-                    padding: CentralTokens.spacing-lg;
-                    spacing: CentralTokens.spacing-sm;
+                        Text {
+                            text: "📝";
+                            font-size: 24px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
 
                     Text {
-                        text: "Pinned";
-                        color: CentralTokens.color-on-surface;
-                        font-size: CentralTokens.font-h3;
-                        font-weight: 500;
+                        text: root.greeting;
+                        color: CentralTokens.color-text-primary;
+                        font-size: 28px;
+                        font-weight: 600;
+                        vertical-alignment: center;
                     }
-                    for item in root.pinned : Text {
-                        text: item;
-                        color: CentralTokens.color-on-surface-variant;
-                        font-size: CentralTokens.font-body-sm;
-                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 4px;
+                    height: 24px;
+                    alignment: start;
+
+                    PropertyPill { label: "Dashboard"; }
+                    Text { text: "·"; color: CentralTokens.color-text-muted; font-size: 12px; vertical-alignment: center; }
+                    PropertyPill { label: "Up: Central"; }
+                    Text { text: "·"; color: CentralTokens.color-text-muted; font-size: 12px; vertical-alignment: center; }
+                    PropertyPill { label: "X: Views bar"; }
+                    Text { text: "·"; color: CentralTokens.color-text-muted; font-size: 12px; vertical-alignment: center; }
+                    PropertyPill { label: "design"; }
+                    Text { text: "·"; color: CentralTokens.color-text-muted; font-size: 12px; vertical-alignment: center; }
+                    PropertyPill { label: "MVP"; }
                 }
             }
 
+            // tempo-bar (1502:7132)
             Rectangle {
-                horizontal-stretch: 1;
-                height: 180px;
-                border-radius: CentralTokens.radius-lg;
-                background: CentralTokens.color-bg-surface-elevated;
+                height: 40px;
+                border-radius: 12px;
+                background: CentralTokens.color-surface;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
 
-                VerticalLayout {
-                    padding: CentralTokens.spacing-lg;
-                    spacing: CentralTokens.spacing-sm;
+                HorizontalLayout {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    padding-top: 6px;
+                    padding-bottom: 6px;
+                    spacing: 8px;
+                    alignment: start;
 
                     Text {
-                        text: "Recent across Spaces";
-                        color: CentralTokens.color-on-surface;
-                        font-size: CentralTokens.font-h3;
+                        text: root.tempo-task;
+                        color: CentralTokens.color-text-primary;
+                        font-size: 14px;
                         font-weight: 500;
+                        vertical-alignment: center;
                     }
-                    for item in root.recent : Text {
-                        text: item;
-                        color: CentralTokens.color-on-surface-variant;
-                        font-size: CentralTokens.font-body-sm;
+
+                    Rectangle {
+                        width: 120px;
+                        height: 6px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: 4px;
+                        background: CentralTokens.color-bg-surface-active;
+
+                        Rectangle {
+                            x: 0px;
+                            y: 0px;
+                            width: parent.width * root.tempo-progress;
+                            height: parent.height;
+                            border-radius: 4px;
+                            background: CentralTokens.color-accent-primary;
+                        }
+                    }
+
+                    Text {
+                        text: root.tempo-remaining;
+                        color: CentralTokens.color-text-secondary;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+
+                    Rectangle { horizontal-stretch: 1; }
+
+                    Text {
+                        text: "Up next: " + root.tempo-up-next;
+                        color: CentralTokens.color-text-muted;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+
+                    TempoControlPill { label: "Pause"; }
+                    TempoControlPill { label: "Skip"; }
+                    TempoControlPill { label: "+ 5 min"; }
+                }
+            }
+
+            // Row (1502:7159) — Tempo Bento + Favorites/Recent column
+            HorizontalLayout {
+                spacing: 16px;
+
+                // tempo-bento (1502:7160)
+                Rectangle {
+                    width: 320px;
+                    border-radius: 12px;
+                    background: CentralTokens.color-surface;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+
+                    VerticalLayout {
+                        padding-left: 16px;
+                        padding-right: 16px;
+                        padding-top: 14px;
+                        padding-bottom: 14px;
+                        spacing: 12px;
+                        alignment: start;
+
+                        Text {
+                            text: "Tempo";
+                            color: CentralTokens.color-text-muted;
+                            font-size: 12px;
+                            font-weight: 500;
+                        }
+
+                        Text {
+                            text: root.tempo-task;
+                            color: CentralTokens.color-text-primary;
+                            font-size: 16px;
+                            font-weight: 600;
+                        }
+
+                        Rectangle {
+                            height: 6px;
+                            border-radius: 4px;
+                            background: CentralTokens.color-bg-surface-active;
+
+                            Rectangle {
+                                x: 0px;
+                                y: 0px;
+                                width: parent.width * root.tempo-progress;
+                                height: parent.height;
+                                border-radius: 4px;
+                                background: CentralTokens.color-accent-primary;
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+
+                            Text {
+                                text: root.tempo-remaining;
+                                color: CentralTokens.color-text-primary;
+                                font-size: 14px;
+                                font-weight: 500;
+                            }
+                            Text {
+                                text: root.tempo-total;
+                                color: CentralTokens.color-text-muted;
+                                font-size: 12px;
+                                vertical-alignment: bottom;
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+
+                            TempoControlPill { label: "Pause"; }
+                            TempoControlPill { label: "Skip"; }
+                            TempoControlPill { label: "+ 5 min"; }
+                        }
+
+                        VerticalLayout {
+                            spacing: 4px;
+
+                            Text {
+                                text: "Up next";
+                                color: CentralTokens.color-text-muted;
+                                font-size: 11px;
+                            }
+                            CommandRow {
+                                title: "Invoice AVN";
+                                meta: "30 min";
+                                clicked => { root.item-clicked("Invoice AVN"); }
+                            }
+                            CommandRow {
+                                title: "Team Library pass";
+                                meta: "45 min";
+                                clicked => { root.item-clicked("Team Library pass"); }
+                            }
+                        }
+                    }
+                }
+
+                // Column (1502:7220)
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 16px;
+                    alignment: start;
+
+                    // bento/command-card · Favorites (1502:7221)
+                    Rectangle {
+                        border-radius: 12px;
+                        background: CentralTokens.color-surface;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-subtle;
+
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 8px;
+                            alignment: start;
+
+                            Text {
+                                text: "Favorites";
+                                color: CentralTokens.color-text-primary;
+                                font-size: 16px;
+                                font-weight: 600;
+                            }
+
+                            if root.pinned.length == 0: Text {
+                                text: "Star an object to keep it here";
+                                color: CentralTokens.color-text-muted;
+                                font-size: 14px;
+                            }
+
+                            for item in root.pinned : CommandRow {
+                                title: item;
+                                clicked => { root.item-clicked(item); }
+                            }
+                        }
+                    }
+
+                    // bento/command-card · Recent (1502:7231)
+                    Rectangle {
+                        border-radius: 12px;
+                        background: CentralTokens.color-surface;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-subtle;
+
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 8px;
+                            alignment: start;
+
+                            Text {
+                                text: "Recent";
+                                color: CentralTokens.color-text-primary;
+                                font-size: 16px;
+                                font-weight: 600;
+                            }
+
+                            for item[idx] in root.recent : CommandRow {
+                                title: item;
+                                meta: idx < 2 ? "Today" : "Yesterday";
+                                clicked => { root.item-clicked(item); }
+                            }
+                        }
                     }
                 }
             }
