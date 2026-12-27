@@ -1,0 +1,84 @@
+// Space bentos edit mode (#940, CNTRL-F-450).
+// Source: Team Library `NBPi6LZ9HKe2En69WBqo7N` `1760:9444`, frame `1472:9359`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component SpaceBentos inherits Rectangle {
+    in property <string> title: "Edit space rail";
+    callback add-section();
+    callback done();
+
+    width: 256px;
+    background: CentralTokens.color-bg-rail-outer;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: groupbox;
+    accessible-label: "SHL.RAL.020.002.DSK";
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+
+            Text {
+                horizontal-stretch: 1;
+                text: root.title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                font-weight: 600;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            Rectangle {
+                height: 24px;
+                border-radius: CentralTokens.radius-xs;
+                background: done-ta.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-xs;
+                    padding-right: CentralTokens.spacing-xs;
+                    Text {
+                        text: "Done";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        vertical-alignment: center;
+                    }
+                }
+
+                done-ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.done(); }
+                }
+            }
+        }
+
+        VerticalLayout {
+            vertical-stretch: 1;
+            spacing: CentralTokens.spacing-xs;
+            @children
+        }
+
+        Rectangle {
+            height: 30px;
+            border-radius: CentralTokens.radius-sm;
+            background: add-ta.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
+
+            Text {
+                text: "+ Add bento";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-sm;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            add-ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.add-section(); }
+            }
+        }
+    }
+}
