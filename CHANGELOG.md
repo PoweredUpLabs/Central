@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- #467 (branch `claude/dewey-proposed-conflict-card`): `dewey-proposed.md` now places the conflict
+  card (`SHL.CFL`) in the top slot of the app rail, in flow, matching `dewey.md` 3.3.0.
 - #451, #467 (branch `claude/dewey-layout-width-slider`): `CVS.BLK.430.104.DSK` layout-width-slider
   added; note width and conflict card placement corrected; `dewey.md` **3.3.0**.
 - CNTRL-B-022 (#800): batch release stamps no longer outrank stable non-0.x app SemVer in
