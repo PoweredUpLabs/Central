@@ -1056,7 +1056,7 @@ impl UiViewportSnapshot {
             // Keep the selected type visible even when empty so "New Type" can
             // land on a zero-count row; otherwise honour show-empty. Note and Task
             // are always offered, as in Anytype, so a fresh vault can create both
-            // (SHL.SPC.110.302 / SHL.TOP.130.201).
+            // (SHL.ARL.110.302 / SHL.TOP.130.201).
             let always_offered = key == "note" || key == "task";
             if *count == 0 && !show_empty && !is_selected && !always_offered {
                 continue;

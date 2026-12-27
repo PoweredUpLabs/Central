@@ -41,4 +41,4 @@ MKT.PCK.210.203.DSK  # several matches: mkt_pck_210_203_* cases in crates/instal
 CVS.SCM.210.120.DSK  # covered by cvs_scm_210_110 UI test (preview follows settings)
 SHL.SET.080.001.DSK  # covered by cvs_scm_210_110 and cvs_scm_230_110 UI tests
 SHL.SET.080.101.DSK  # covered by cvs_scm_210_110 and cvs_scm_230_110 UI tests
-SHL.SPC.120.201.DSK  # settings button; manual test in #159
+SHL.ARL.120.201.DSK  # settings button; manual test in #159

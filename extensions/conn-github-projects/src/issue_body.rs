@@ -151,7 +151,7 @@ mod tests {
     #[test]
     fn round_trip() {
         let doc = CanonicalIssueBody {
-            dewey_codes: vec!["ENG.VLT.310.232.COR".into(), "SHL.CHN.010.001.DSK".into()],
+            dewey_codes: vec!["ENG.VLT.310.232.COR".into(), "SHL.DOK.010.001.DSK".into()],
             cntrl_id: Some("CNTRL-F-008".into()),
             narrative: "Create notes and wire type library.".into(),
             cursor_task_key: Some("CT-114".into()),
