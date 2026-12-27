@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-447 (#894): the table block draws as a grid, and Copy, Color and
+  Clear moved into a cells menu (right-click or Menu key; branch
+  `claude/cntrl-f-447-table-cells-menu`).
 - CNTRL-F-437 (#882): the gallery view follows the approved drawing: wrapping
   cards with cover, description, status and date; the development options bar
   is gone (branch `claude/cntrl-f-437-gallery-view`).
