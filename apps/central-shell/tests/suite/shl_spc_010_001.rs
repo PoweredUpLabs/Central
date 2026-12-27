@@ -117,7 +117,7 @@ pub fn shl_spc_010_001_widgets_sidebar_anytype_layout() {
         assert!(top(&widgets) > top(&agents), "Widgets after Agents");
 
         // Former overlay controls now live in their sections.
-        let account_tree = one(&window, "SHL.CHN.230.201.DSK");
+        let account_tree = one(&window, "SHL.DOK.230.201.DSK");
         assert!(
             top(&account_tree) > top(&favorites) && top(&account_tree) < top(&types),
             "account favorites sit in Favorites"
