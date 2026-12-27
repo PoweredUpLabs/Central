@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.420.101.DSK` — New object menu row "⋯" menu.
+//! Dewey: `SHL.ARL.420.101.DSK` — New object menu row "⋯" menu.
 
 use db_core::VaultManager;
 use ui_bridge::UiViewportSnapshot;
@@ -21,7 +21,7 @@ pub fn shl_spc_420_101_create_menu_row_actions() {
     );
 
     let slint = include_str!("../../ui/sidebar/create-menu.slint");
-    assert!(slint.contains("SHL.SPC.420.101.DSK"));
-    assert!(slint.contains("SHL.SPC.420.201.DSK"));
-    assert!(slint.contains("SHL.SPC.420.202.DSK"));
+    assert!(slint.contains("SHL.ARL.420.101.DSK"));
+    assert!(slint.contains("SHL.ARL.420.201.DSK"));
+    assert!(slint.contains("SHL.ARL.420.202.DSK"));
 }

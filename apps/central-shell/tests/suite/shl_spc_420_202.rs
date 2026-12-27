@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.420.202.DSK` — Open type in New object row menu.
+//! Dewey: `SHL.ARL.420.202.DSK` — Open type in New object row menu.
 
 use db_core::{ObjectType, VaultManager};
 use ui_bridge::{UiIntent, UiViewportSnapshot};
