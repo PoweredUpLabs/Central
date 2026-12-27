@@ -976,7 +976,7 @@ pub fn wire_live_vault(
         wire_settings_ui(window, vault);
         return;
     }
-    let (ui_handle, backend_handle) = ui_bridge::create_ui_bridge_channels(128);
+    let (ui_handle, backend_handle) = ui_bridge::create_ui_bridge_channels(1024);
     let initial_snapshot = spawn_backend_bridge_actor(vault.clone(), backend_handle);
     bind_snapshot_to_slint(window, &initial_snapshot);
     wire_ui_callbacks_to_bridge(window, ui_handle);
@@ -999,6 +999,102 @@ pub fn wire_live_vault(
     wire_tol_tools(window);
 }
 
+type SaveWorker = (
+    tokio::sync::oneshot::Sender<()>,
+    tokio::task::JoinHandle<()>,
+);
+
+fn save_workers() -> &'static std::sync::Mutex<Vec<SaveWorker>> {
+    static WORKERS: std::sync::OnceLock<std::sync::Mutex<Vec<SaveWorker>>> =
+        std::sync::OnceLock::new();
+    WORKERS.get_or_init(Default::default)
+}
+
+/// CVS.BLK.210.301 — call after the window closes: saves every edit still queued,
+/// so quitting right after typing loses nothing.
+pub async fn flush_pending_edits() {
+    let workers: Vec<SaveWorker> =
+        std::mem::take(&mut *save_workers().lock().expect("save workers"));
+    for (stop, worker) in workers {
+        let _ = stop.send(());
+        if tokio::time::timeout(std::time::Duration::from_secs(30), worker)
+            .await
+            .is_err()
+        {
+            tracing::warn!("gave up waiting for queued edits to save");
+        }
+    }
+}
+
+/// Typing queues one save per keystroke, each holding the block's whole text, so
+/// only the last of a run for the same block needs writing.
+fn drop_superseded_text_edits(queue: &mut std::collections::VecDeque<UiIntent>) {
+    while queue.len() > 1
+        && matches!(
+            (&queue[0], &queue[1]),
+            (
+                UiIntent::UpdateBlockText { object_id: a_obj, block_id: a_block, .. },
+                UiIntent::UpdateBlockText { object_id: b_obj, block_id: b_block, .. },
+            ) if a_obj == b_obj && a_block == b_block
+        )
+    {
+        queue.pop_front();
+    }
+}
+
+async fn run_save_worker(
+    vault: std::sync::Arc<std::sync::Mutex<VaultManager>>,
+    mut backend_handle: BackendBridgeHandle,
+    mut active_snapshot: UiViewportSnapshot,
+    mut stop_rx: tokio::sync::oneshot::Receiver<()>,
+) {
+    let mut queue = std::collections::VecDeque::new();
+    let mut stopping = false;
+    loop {
+        if queue.is_empty() {
+            if stopping {
+                match backend_handle.intent_rx.try_recv() {
+                    Ok(intent) => queue.push_back(intent),
+                    Err(_) => break,
+                }
+            } else {
+                tokio::select! {
+                    biased;
+                    _ = &mut stop_rx => {
+                        stopping = true;
+                        backend_handle.intent_rx.close();
+                        continue;
+                    }
+                    intent = backend_handle.intent_rx.recv() => match intent {
+                        Some(intent) => queue.push_back(intent),
+                        None => break,
+                    },
+                }
+            }
+        }
+        while let Ok(intent) = backend_handle.intent_rx.try_recv() {
+            queue.push_back(intent);
+        }
+        drop_superseded_text_edits(&mut queue);
+        let Some(intent) = queue.pop_front() else {
+            continue;
+        };
+        {
+            let mut vault = vault.lock().expect("vault");
+            active_snapshot.apply_intent_with_vault(&mut vault, &intent);
+        }
+        // A closed window stops reading snapshots; keep saving regardless.
+        if stopping {
+            let _ = backend_handle.snapshot_tx.try_send(active_snapshot.clone());
+        } else {
+            let _ = backend_handle
+                .snapshot_tx
+                .send(active_snapshot.clone())
+                .await;
+        }
+    }
+}
+
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
 pub fn spawn_backend_bridge_actor(
     vault: std::sync::Arc<std::sync::Mutex<VaultManager>>,
@@ -1008,24 +1104,17 @@ pub fn spawn_backend_bridge_actor(
         let vault = vault.lock().expect("vault");
         UiViewportSnapshot::from_vault(&vault, "space-personal-vault")
     };
-    let mut active_snapshot = initial_snapshot.clone();
-
-    tokio::spawn(async move {
-        while let Some(intent) = backend_handle.intent_rx.recv().await {
-            {
-                let mut vault = vault.lock().expect("vault");
-                active_snapshot.apply_intent_with_vault(&mut vault, &intent);
-            }
-            if backend_handle
-                .snapshot_tx
-                .send(active_snapshot.clone())
-                .await
-                .is_err()
-            {
-                break;
-            }
-        }
-    });
+    let (stop_tx, stop_rx) = tokio::sync::oneshot::channel();
+    let worker = tokio::spawn(run_save_worker(
+        vault,
+        backend_handle,
+        initial_snapshot.clone(),
+        stop_rx,
+    ));
+    save_workers()
+        .lock()
+        .expect("save workers")
+        .push((stop_tx, worker));
 
     initial_snapshot
 }
@@ -1959,5 +2048,50 @@ mod tests {
         let snap3 = ui_handle.snapshot_rx.recv().await.unwrap();
         assert!(snap3.ui_query_objects.is_empty());
         assert_eq!(snap3.ui_spaces.len(), 1);
+    }
+}
+
+#[cfg(test)]
+mod save_worker_tests {
+    use super::*;
+
+    /// Dewey: `CVS.BLK.210.301.DSK` — a burst of keystrokes followed by an
+    /// immediate quit keeps the last text.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn cvs_blk_210_301_quit_right_after_typing_keeps_the_text() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let mut snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::CreateObject {
+                type_key: "note".to_string(),
+                title: "Quit fast".to_string(),
+                initial_status: None,
+            },
+        );
+        let object_id = snapshot.active_object_card.as_ref().unwrap().id.clone();
+        let block_id = snapshot.active_object_blocks[0].id.clone();
+        let vault = std::sync::Arc::new(std::sync::Mutex::new(vault));
+
+        let (ui, backend) = ui_bridge::create_ui_bridge_channels(1024);
+        let (stop_tx, stop_rx) = tokio::sync::oneshot::channel();
+        let text = "Body text that should survive a restart. ".repeat(5);
+        for end in 1..=text.len() {
+            ui.intent_tx
+                .try_send(UiIntent::UpdateBlockText {
+                    object_id: object_id.clone(),
+                    block_id: block_id.clone(),
+                    new_text: text[..end].to_string(),
+                })
+                .unwrap();
+        }
+        stop_tx.send(()).unwrap();
+        drop(ui.snapshot_rx);
+        run_save_worker(vault.clone(), backend, snapshot.clone(), stop_rx).await;
+
+        let mut vault = vault.lock().unwrap();
+        snapshot.apply_intent_with_vault(&mut vault, &UiIntent::OpenObject { object_id });
+        assert_eq!(snapshot.active_object_blocks[0].text, text);
     }
 }

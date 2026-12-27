@@ -54,7 +54,8 @@ pub fn wire_onboarding(
         set_notice_key(&bridge, &notice);
         bridge.set_key_copied(false);
     } else if !state.vault_ready {
-        bridge.set_step(SharedString::from("open-vault"));
+        // The #937 screens stay behind this until their controls are connected (#962).
+        bridge.set_step(SharedString::from("welcome"));
     } else {
         bridge.set_step(SharedString::from("welcome"));
         bridge.set_onboarding_open(false);
