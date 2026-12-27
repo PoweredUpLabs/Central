@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-B-011 (#742): backup restore compares object count from restored `vault.sqlite`
+  before `VaultManager::init_or_load`, so open-time migrations do not fail the manifest check
+  (branch `cursor/tech-debt-742`).
+
 - #714, #517 (branch `claude/dewey-home-quick-capture`): `CVS.DSH.210.003.DSK` (Home Command
   Center) approved and `SHL.TOP.130.202.DSK` (quick-capture menu) retired; `dewey.md` **3.2.0**.
 - #543 (same branch): `CVS.QRY.430.101.DSK` (collection chips menu) retired.

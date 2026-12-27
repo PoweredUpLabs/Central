@@ -171,6 +171,19 @@ pub fn restore_backup(backup_dir: &Path, dest_dir: &Path) -> Result<(), VaultErr
     // Do not keep the lock file from a backup copy.
     let _ = fs::remove_file(dest_dir.join("central.lock"));
 
+    // Compare against the backup contents, not against what opening may migrate in.
+    let restored_db = dest_dir.join("vault.sqlite");
+    let verify_conn = Connection::open(&restored_db)
+        .map_err(|e| VaultError::InvalidInput(format!("open restored vault: {e}")))?;
+    let count = count_objects(&verify_conn)?;
+    if count != manifest.object_count {
+        return Err(VaultError::InvalidInput(format!(
+            "restored object count {count} != manifest {}",
+            manifest.object_count
+        )));
+    }
+    drop(verify_conn);
+
     // Verify by opening and running integrity.
     let vault = VaultManager::init_or_load(dest_dir)?;
     let report = vault.check_integrity()?;
@@ -178,13 +191,6 @@ pub fn restore_backup(backup_dir: &Path, dest_dir: &Path) -> Result<(), VaultErr
         return Err(VaultError::InvalidInput(format!(
             "restored vault failed integrity: {}",
             report.sqlite_message
-        )));
-    }
-    let count = count_objects(vault.indexer.connection())?;
-    if count != manifest.object_count {
-        return Err(VaultError::InvalidInput(format!(
-            "restored object count {count} != manifest {}",
-            manifest.object_count
         )));
     }
     drop(vault);
