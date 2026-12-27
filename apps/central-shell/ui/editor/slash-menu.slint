@@ -1,4 +1,5 @@
-// Sprint 45 — slash menu for inserting block kinds (CVS.BLK.180.201).
+// Slash menu for inserting block kinds (CVS.BLK.180.201.DSK).
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1100:15963`.
 
 import { CentralTokens } from "../design-tokens.slint";
 
@@ -15,7 +16,7 @@ export component SlashMenu inherits Rectangle {
     callback insert-kind(/* kind */ string);
 
     width: 280px;
-    height: open ? min(320px, 40px + rows.length * 28px) : 0px;
+    height: open ? min(410px, 40px + rows.length * 28px) : 0px;
     visible: open;
     background: CentralTokens.color-bg-surface-elevated;
     border-radius: CentralTokens.radius-md;
