@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-048: on the Schedule, drag over empty time to create, drag a block to
+  move or resize it, and drag an all-day or unscheduled row onto the hours.
 - CNTRL-F-048: date properties have an "Include time" switch, and the date
   picker shows hour and minute for properties that have it on. Dates saved
   before it was switched on stay whole days.

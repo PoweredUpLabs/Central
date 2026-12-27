@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 4.6.0**
+**Version: 4.7.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **4.6.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **4.7.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** **new codes** need no approval (Powerline, 2026-12-27): check for a clash, then add them here. Stop for Powerline only on a conflict you can't easily decide. Every **other** change (rename, move, retirement) still needs **Powerline’s explicit approval**. On any change here, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -878,6 +878,8 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | view-layout-picker | `CVS.QRY.010.002.DSK` |
 | schedule-view | `CVS.QRY.230.201.DSK` |
 | Schedule all-day strip and Unscheduled tray (CNTRL-F-048, #230) | `CVS.QRY.230.102.DSK` |
+| Schedule drag over empty time to create a block (CNTRL-F-048, #230) | `CVS.QRY.230.202.DSK` |
+| Schedule drag to move and resize a block (CNTRL-F-048, #230) | `CVS.QRY.230.301.DSK` |
 | Schedule Previous, Today, Next and now line (CNTRL-F-048, #230) | `CVS.QRY.230.302.DSK` |
 | Schedule empty state (CNTRL-F-048, #230) | `CVS.QRY.230.901.DSK` |
 | calendar-week-view (UI) | `CVS.QRY.260.204.DSK` |
@@ -1573,6 +1575,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 4.7.0 (2026-12-27)
+
+**MINOR.** Added `CVS.QRY.230.202` and `.301` (Schedule dragging).
 
 ### 4.6.0 (2026-12-27)
 
