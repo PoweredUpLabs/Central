@@ -35,7 +35,7 @@ import {
 import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen, BoundTypeEditSidebar } from "cvs-scm.slint";
 import { SpaceSettingsWindow } from "space-settings.slint";
 import { ZoneTopbar } from "topbar.slint";
-import { TitleMenuBridge, WindowMenu } from "title-menus.slint";
+import { TitleMenuBridge, WindowMenu, RecentMenu } from "title-menus.slint";
 export { TitleMenuBridge }
 import { PluginUiBridge } from "plugin-slots.slint";
 export { PluginUiBridge, UiPluginTopbarBtn, UiPluginStatusItem, UiPluginChannelPin, UiPluginSpaceSection, UiPluginSpaceRow, UiPanelNode } from "plugin-slots.slint";
@@ -1380,6 +1380,17 @@ export component CentralShell inherits Window {
         previous-tab => { TitleMenuBridge.step(-1); }
         next-tab => { TitleMenuBridge.step(1); }
         toggle-full-screen => { root.full-screen = !root.full-screen; }
+    }
+
+    // SHL.TTL.410.103 — recently opened, under its top bar button.
+    if TitleMenuBridge.open == "recent" : RecentMenu {
+        width: 100%;
+        height: 100%;
+        z: 65;
+        anchor-x: self.width * 0.15;
+        anchor-y: CentralTokens.layout-topbar-height;
+        objects: CentralUiBridge.recent_objects;
+        pick(id) => { CentralUiBridge.open_object(id); }
     }
 
     // SHL.TOP.120.301 — Ctrl+K search window over the whole shell, as in Anytype.

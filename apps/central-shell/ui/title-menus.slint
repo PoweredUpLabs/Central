@@ -1,8 +1,10 @@
 // SHL.TTL.410.102.DSK — window menu (#511).
+// SHL.TTL.410.103.DSK — recently opened (#512).
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { UiObjectCard } from "models.slint";
 
 export global TitleMenuBridge {
-    // Which menu is open: "", "window".
+    // Which menu is open: "", "window", "recent".
     in-out property <string> open: "";
     in-out property <bool> show-tabs: true;
     // Previous (-1) or next (1) object tab from the open one.
@@ -155,5 +157,29 @@ export component WindowMenu inherits TitleMenuCard {
         code: "SHL.TTL.410.102.DSK";
         value: "full-screen";
         activated => { root.toggle-full-screen(); TitleMenuBridge.open = ""; }
+    }
+}
+
+export component RecentMenu inherits TitleMenuCard {
+    in property <[UiObjectCard]> objects;
+    callback pick(string);
+    card-width: 328px;
+
+    if root.objects.length == 0 : Text {
+        height: 36px;
+        text: "Nothing opened yet";
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-body-sm;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    for object[index] in root.objects : TitleMenuRow {
+        visible: index < 10;
+        height: index < 10 ? 36px : 0px;
+        icon: CentralIcons.line-page;
+        text: object.title == "" ? "Untitled" : object.title;
+        code: "SHL.TTL.410.103.DSK";
+        value: "open|" + object.id;
+        activated => { root.pick(object.id); TitleMenuBridge.open = ""; }
     }
 }

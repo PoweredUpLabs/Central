@@ -211,6 +211,8 @@ mod shl_top_anytype_layout;
 mod shl_ttl_115_101;
 #[path = "suite/shl_ttl_410_102.rs"]
 mod shl_ttl_410_102;
+#[path = "suite/shl_ttl_410_103.rs"]
+mod shl_ttl_410_103;
 #[path = "suite/sprint50_onboarding_settings.rs"]
 mod sprint50_onboarding_settings;
 #[path = "suite/vault_entry_create_space.rs"]
@@ -717,6 +719,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_ttl_410_102", "shl_ttl_410_102_window_menu") => {
             shl_ttl_410_102::shl_ttl_410_102_window_menu()
         }
+        ("shl_ttl_410_103", "shl_ttl_410_103_recently_opened") => {
+            shl_ttl_410_103::shl_ttl_410_103_recently_opened()
+        }
         ("shl_top_140_101", "shl_top_140_101_sync_status_pill") => {
             shl_top_140_101::shl_top_140_101_sync_status_pill()
         }
@@ -1165,6 +1170,7 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("shl_top_140_101", "shl_top_140_101_sync_status_pill"),
     ("shl_ttl_410_102", "shl_ttl_410_102_window_menu"),
+    ("shl_ttl_410_103", "shl_ttl_410_103_recently_opened"),
     ("shl_top_140_301", "shl_top_140_301_pill_tracks_status"),
     (
         "shl_top_140_102",
