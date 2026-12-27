@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-B-026 (#964): text typed just before quitting is no longer lost; first launch opens the welcome screen again until the #937 screens are finished.
+
 - CNTRL-F-085 follow-up (branch `cursor/material-icon-rename-b947`): rename privacy/kind icon assets from `lucide_*` to Material Symbol file names (`shield`, `group`, `layers`, `smart_toy`, `power`, `public`); plugin kind uses `extension.svg`; update `CentralIcons` and Privacy UI references.
 
 - CNTRL-T-082: `dewey.md` 5.1.0 adds eleven codes for library parts that had

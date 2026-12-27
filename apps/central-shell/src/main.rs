@@ -123,6 +123,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         bridge.set_icon_count(catalog.icon_count as i32);
         info!("Central first-run onboarding at {:?}", data_dir);
         window.run()?;
+        central_shell::flush_pending_edits().await;
         return Ok(());
     }
 
@@ -148,6 +149,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 data_dir
             );
             window.run()?;
+            central_shell::flush_pending_edits().await;
             return Ok(());
         }
         Err(err) => return Err(err.into()),
@@ -237,6 +239,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         data_dir
     );
     window.run()?;
+    central_shell::flush_pending_edits().await;
     Ok(())
 }
 
