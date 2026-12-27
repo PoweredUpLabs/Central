@@ -29,6 +29,21 @@ pub(crate) struct DateSpan {
     pub end_ms: i64,
 }
 
+/// Days are saved at exactly midnight or noon UTC.
+pub fn is_day_value(ms: i64) -> bool {
+    ms.rem_euclid(DAY_MS / 2) == 0
+}
+
+/// A moment as it is stored: one that falls exactly on midnight or noon UTC moves a millisecond on,
+/// so it is not taken for a whole day.
+pub fn timed_value_ms(ms: i64) -> i64 {
+    if is_day_value(ms) {
+        ms + 1
+    } else {
+        ms
+    }
+}
+
 /// Read a stored value as a day or a moment.
 ///
 /// `includes_time` is the property's own setting. Without one, a value at exactly UTC midnight is
@@ -47,7 +62,13 @@ pub(crate) fn date_mark(value: &PropertyValue, includes_time: Option<bool>) -> O
     if !in_range(utc_day) {
         return None;
     }
-    if includes_time.unwrap_or(ms.rem_euclid(DAY_MS) != 0) {
+    let timed = match includes_time {
+        // A property can carry times and still hold days saved before it did.
+        Some(true) => !is_day_value(ms),
+        Some(false) => false,
+        None => ms.rem_euclid(DAY_MS) != 0,
+    };
+    if timed {
         Some(DateMark::At(ms))
     } else {
         Some(DateMark::Day(utc_day))

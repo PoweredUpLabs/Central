@@ -2,6 +2,7 @@
 // Source: Team Library `NBPi6LZ9HKe2En69WBqo7N` `313:556` (`#680`).
 
 import { CentralTokens } from "../design-tokens.slint";
+import { Switch } from "../components/switch.slint";
 
 export component PropertyDialog inherits Rectangle {
     in-out property <bool> open: false;
@@ -10,6 +11,7 @@ export component PropertyDialog inherits Rectangle {
     in-out property <string> property_name: "";
     in-out property <string> property_format: "text";
     in-out property <string> allowed_types_csv: "";
+    in-out property <bool> include_time: false;
     in-out property <string> format_disabled_label: "enabled";
     callback save();
     callback cancel();
@@ -113,6 +115,21 @@ export component PropertyDialog inherits Rectangle {
                                 root.cycle-format();
                             }
                         }
+                    }
+                }
+
+                if root.property_format == "date" : HorizontalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    Text {
+                        horizontal-stretch: 1;
+                        text: "Include time";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                    }
+                    Switch {
+                        checked: root.include_time;
+                        toggled(on) => { root.include_time = on; }
                     }
                 }
 

@@ -61,6 +61,11 @@ export struct UiProperty {
     // "text" | "number" | "select" | "date" | "checkbox" | "object"
     prop_type: string,
     value: string,
+    // Date only: values carry a time; its local day (YYYY-MM-DD), hour and minute.
+    includes_time: bool,
+    day: string,
+    hour: string,
+    minute: string,
     is_public: bool,
     target_object_id: string,
     target_object_title: string,

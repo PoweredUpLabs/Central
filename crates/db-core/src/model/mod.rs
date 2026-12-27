@@ -4,6 +4,7 @@
 //! - Sprint 39: views, links, dates, and files as objects.
 
 pub(crate) mod date_span;
+pub use date_span::{is_day_value, timed_value_ms};
 pub mod dates;
 pub mod file_object;
 pub mod links;

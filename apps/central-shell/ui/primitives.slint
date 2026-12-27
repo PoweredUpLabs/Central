@@ -934,7 +934,10 @@ export component PropertyRow inherits VerticalLayout {
         alignment: start;
         padding-top: CentralTokens.spacing-xs;
         DatePickerCard {
-            value: root.property.value;
+            value: root.property.includes_time ? root.property.day : root.property.value;
+            includes-time: root.property.includes_time;
+            hour: root.property.hour;
+            minute: root.property.minute;
             today-year: CentralUiBridge.today_year;
             today-month: CentralUiBridge.today_month;
             today-day: CentralUiBridge.today_day;

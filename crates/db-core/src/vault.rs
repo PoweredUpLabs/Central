@@ -1813,6 +1813,13 @@ pub fn parse_date_input(value_str: &str) -> Option<i64> {
     if let Ok(ms) = text.parse::<i64>() {
         return Some(ms);
     }
+    // A date with a time is in the device's time zone.
+    for format in ["%Y-%m-%dT%H:%M", "%b %d, %Y %H:%M"] {
+        if let Ok(local) = chrono::NaiveDateTime::parse_from_str(text, format) {
+            let at = local.and_local_timezone(Local).earliest()?;
+            return Some(crate::timed_value_ms(at.timestamp_millis()));
+        }
+    }
     let day = match text.to_ascii_lowercase().as_str() {
         "today" => Some(Local::now().date_naive()),
         "tomorrow" => Some(Local::now().date_naive() + Duration::days(1)),
