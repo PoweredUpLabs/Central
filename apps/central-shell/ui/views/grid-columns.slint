@@ -1,4 +1,5 @@
-// Sprint 43 — grid column manager, selection, summaries, empty state.
+// Grid view (`CVS.QRY.210.201.DSK`) — column manager, selection, summaries, empty state.
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1112:15185`.
 import { CentralTokens } from "../design-tokens.slint";
 import { ViewsUiBridge } from "views-bridge.slint";
 import { StrikeTitle } from "../strike-title.slint";
@@ -9,7 +10,7 @@ export component GridColumns inherits VerticalLayout {
 
     // Column header controls
     Rectangle {
-        height: 30px;
+        height: 36px;
         background: CentralTokens.color-bg-rail-outer;
         border-radius: CentralTokens.radius-sm;
         accessible-role: list;
