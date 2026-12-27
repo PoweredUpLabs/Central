@@ -118,7 +118,43 @@ export struct UiScheduleItem {
     columns: int,
 }
 
+// A date property a layout can bind.
+export struct UiDateProperty {
+    key: string,
+    name: string,
+}
+
+// A date header mark; `at` is its place across the range, 0 to 1.
+export struct UiTimelineTick {
+    at: float,
+    label: string,
+}
+
+// One Timeline bar or undated object; `from` and `to` are 0 to 1 across the range.
+export struct UiTimelineRow {
+    id: string,
+    title: string,
+    done: bool,
+    from: float,
+    to: float,
+    // `YYYY-MM-DD..YYYY-MM-DD`.
+    span: string,
+}
+
 export global ViewsUiBridge {
+    in-out property <string> end_property: "";
+    in-out property <[UiDateProperty]> date_properties: [];
+    in-out property <string> timeline_scale: "week";
+    in-out property <string> timeline_from: "";
+    in-out property <string> timeline_label: "";
+    in-out property <[UiTimelineTick]> timeline_ticks: [];
+    in-out property <[UiTimelineRow]> timeline_rows: [];
+    in-out property <[UiTimelineRow]> timeline_undated: [];
+    // -1 when today is outside the range.
+    in-out property <float> timeline_today: -1;
+    callback set_date_binding(/* which: start|end */ string, /* property */ string);
+    callback set_timeline_scale(/* scale */ string);
+    callback step_timeline(/* delta */ int);
     in-out property <string> schedule_day: "";
     in-out property <string> schedule_day_label: "";
     in-out property <[UiScheduleItem]> schedule_blocks: [];

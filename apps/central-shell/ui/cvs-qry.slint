@@ -19,6 +19,7 @@ import { GalleryView } from "views/gallery-view.slint";
 import { KanbanView } from "views/kanban-view.slint";
 import { CalendarView } from "views/calendar-view.slint";
 import { ScheduleView } from "views/schedule-view.slint";
+import { TimelineView } from "views/timeline-view.slint";
 import { GraphView } from "views/graph-view.slint";
 
 component QueryLane inherits Rectangle {
@@ -375,7 +376,7 @@ export component CvsQueryViews inherits Rectangle {
                         clicked => { root.choose-tab("kanban"); }
                     }
                     qry-tab-timeline := ViewTabText {
-                        label: "Timeline";
+                        label: "Schedule";
                         active: root.active-tab == "timeline";
                         dewey: "CVS.QRY.010.001.DSK";
                         value: "tab:timeline";
@@ -537,6 +538,9 @@ export component CvsQueryViews inherits Rectangle {
             vertical-stretch: 1;
         }
         if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "schedule" : ScheduleView {
+            vertical-stretch: 1;
+        }
+        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "timeline" : TimelineView {
             vertical-stretch: 1;
         }
         if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "graph" : GraphView {

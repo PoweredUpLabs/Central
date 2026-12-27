@@ -1,8 +1,9 @@
 //! Sprint 43/47 — wire `ViewsUiBridge` ↔ `UiIntent::Views`.
 
 use crate::{
-    CentralShell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiGraphType, UiScheduleItem,
-    UiViewCard, UiViewRow, UiViewsKanbanColumn, ViewsUiBridge,
+    CentralShell, UiCalendarDayCell, UiDateProperty, UiGraphEdge, UiGraphNode, UiGraphType,
+    UiScheduleItem, UiTimelineRow, UiTimelineTick, UiViewCard, UiViewRow, UiViewsKanbanColumn,
+    ViewsUiBridge,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::BTreeMap;
@@ -70,6 +71,18 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
     bridge.set_schedule_all_day(items(&session.schedule_all_day));
     bridge.set_schedule_unscheduled(items(&session.schedule_unscheduled));
     bridge.set_schedule_now_minute(session.schedule_now_minute.unwrap_or(-1));
+    bridge.set_end_property(session.end_property.as_str().into());
+    bridge.set_date_properties(ModelRc::new(VecModel::from(
+        session
+            .date_properties
+            .iter()
+            .map(|(key, name)| UiDateProperty {
+                key: key.as_str().into(),
+                name: name.as_str().into(),
+            })
+            .collect::<Vec<_>>(),
+    )));
+    publish_timeline(&bridge, session);
     bridge.set_calendar_span(SharedString::from(session.calendar_span.as_str()));
     bridge.set_calendar_month_label(SharedString::from(if session.calendar_span == "week" {
         week_label(&session.calendar_anchor)
@@ -856,6 +869,47 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
         });
     });
 
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_date_binding(move |which, property| {
+            let property = Some(property.to_string());
+            let (start, end) = if which == "start" {
+                (property, None)
+            } else {
+                (None, property)
+            };
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetDateBinding {
+                owner_id: owner_of(&weak),
+                view_id: active_of(&weak),
+                start,
+                end,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_timeline_scale(move |scale| {
+            let scale = match scale.as_str() {
+                "day" => db_core::TimelineScale::Day,
+                "month" => db_core::TimelineScale::Month,
+                "quarter" => db_core::TimelineScale::Quarter,
+                _ => db_core::TimelineScale::Week,
+            };
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetTimelineScale {
+                owner_id: owner_of(&weak),
+                view_id: active_of(&weak),
+                scale,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_step_timeline(move |delta| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::StepTimeline { delta }));
+        });
+    });
+
     bind(window, &intent_tx, |b, tx, _win| {
         b.on_close_calendar_day(move || {
             let _ = tx.try_send(UiIntent::Views(ViewsIntent::CloseCalendarDay));
@@ -1533,6 +1587,81 @@ fn parse_calendar_days(session: &ViewsSession) -> Vec<UiCalendarDayCell> {
         date = following;
     }
     cells
+}
+
+/// Place the Timeline's header marks, bars and today line across its range.
+fn publish_timeline(bridge: &ViewsUiBridge, session: &ViewsSession) {
+    use chrono::{Datelike, NaiveDate};
+    bridge.set_timeline_scale(session.timeline_scale.as_str().into());
+    bridge.set_timeline_from(session.timeline_from.as_str().into());
+    let parse = |day: &str| NaiveDate::parse_from_str(day, "%Y-%m-%d").ok();
+    let days = session.timeline_days.max(1);
+    let Some(from) = parse(&session.timeline_from) else {
+        return;
+    };
+    let place = |day: NaiveDate| (day - from).num_days() as f32 / days as f32;
+    let range: Vec<NaiveDate> = from
+        .iter_days()
+        .take(days.unsigned_abs() as usize)
+        .collect();
+    let last = range.last().copied().unwrap_or(from);
+    bridge.set_timeline_label(
+        format!(
+            "{} – {}",
+            from.format("%-d %b %Y"),
+            last.format("%-d %b %Y")
+        )
+        .into(),
+    );
+    let ticks: Vec<UiTimelineTick> = range
+        .iter()
+        .filter_map(|day| {
+            let label = match session.timeline_scale.as_str() {
+                "day" => day.format("%-d").to_string(),
+                "week" if day.weekday() == chrono::Weekday::Mon => day.format("%-d %b").to_string(),
+                "month" if day.day() == 1 => day.format("%b").to_string(),
+                "quarter" if day.day() == 1 && day.month0() % 3 == 0 => {
+                    format!("Q{} {}", day.month0() / 3 + 1, day.year())
+                }
+                _ => return None,
+            };
+            Some(UiTimelineTick {
+                at: place(*day),
+                label: label.into(),
+            })
+        })
+        .collect();
+    bridge.set_timeline_ticks(ModelRc::new(VecModel::from(ticks)));
+    let rows = |list: &[ui_bridge::views::TimelineRow]| {
+        ModelRc::new(VecModel::from(
+            list.iter()
+                .map(|row| {
+                    // The end day is inclusive; bars are clipped to the range.
+                    let from_at = parse(&row.start).map(place).unwrap_or(0.0);
+                    let to_at = parse(&row.end)
+                        .map(|d| place(d) + 1.0 / days as f32)
+                        .unwrap_or(0.0);
+                    UiTimelineRow {
+                        id: row.id.as_str().into(),
+                        title: row.title.as_str().into(),
+                        done: row.done,
+                        from: from_at.clamp(0.0, 1.0),
+                        to: to_at.clamp(0.0, 1.0),
+                        span: format!("{}..{}", row.start, row.end).into(),
+                    }
+                })
+                .collect::<Vec<_>>(),
+        ))
+    };
+    bridge.set_timeline_rows(rows(&session.timeline_rows));
+    bridge.set_timeline_undated(rows(&session.timeline_undated));
+    let today = chrono::Local::now().date_naive();
+    let today = place(today);
+    bridge.set_timeline_today(if (0.0..1.0).contains(&today) {
+        today
+    } else {
+        -1.0
+    });
 }
 
 /// The Monday of the week holding `day`.

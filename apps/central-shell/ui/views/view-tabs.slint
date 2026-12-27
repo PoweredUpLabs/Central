@@ -93,12 +93,45 @@ export component ViewSettingsMenu inherits VerticalLayout {
         { id: "calendar", label: "Calendar" },
         { id: "graph", label: "Graph" },
         { id: "schedule", label: "Schedule" },
+        { id: "timeline", label: "Timeline" },
     ] : MenuItem {
         label: lay.label;
         selected: ViewsUiBridge.layout == lay.id;
         dewey: "CVS.QRY.120.203.DSK";
         value: "layout:" + lay.id;
         clicked => { ViewsUiBridge.set_layout(lay.id); }
+    }
+
+    // Date layouts: which properties give each object its start and end.
+    if ViewsUiBridge.layout == "calendar" || ViewsUiBridge.layout == "schedule" || ViewsUiBridge.layout == "timeline" : VerticalLayout {
+        MenuDivider { }
+        MenuHeading {
+            text: ViewsUiBridge.layout == "calendar" ? "Date" : "Start";
+        }
+        for property in ViewsUiBridge.date_properties : MenuItem {
+            label: property.name;
+            selected: ViewsUiBridge.calendar_date_property == property.key;
+            dewey: "CVS.QRY.230.101.DSK";
+            value: "start:" + property.key;
+            clicked => { ViewsUiBridge.set_date_binding("start", property.key); }
+        }
+        MenuHeading {
+            text: "End";
+        }
+        MenuItem {
+            label: "None";
+            selected: ViewsUiBridge.end_property == "";
+            dewey: "CVS.QRY.230.101.DSK";
+            value: "end:";
+            clicked => { ViewsUiBridge.set_date_binding("end", ""); }
+        }
+        for property in ViewsUiBridge.date_properties : MenuItem {
+            label: property.name;
+            selected: ViewsUiBridge.end_property == property.key;
+            dewey: "CVS.QRY.230.101.DSK";
+            value: "end:" + property.key;
+            clicked => { ViewsUiBridge.set_date_binding("end", property.key); }
+        }
     }
 
     MenuDivider { }

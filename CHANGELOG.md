@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-048: a Timeline layout with bars from start to end, Day, Week, Month
+  and Quarter scales, a Today line and a No dates tray; Calendar, Schedule and
+  Timeline views pick their Start and End properties in the view menu. The old
+  hour-strip tab is now called Schedule. Dragging is not built yet.
 - CNTRL-F-048: a Schedule layout for one day: hour ticks, timed blocks side by
   side when they overlap, an all-day strip, an Unscheduled tray, Previous,
   Today, Next and a now line. Dragging is not built yet.
