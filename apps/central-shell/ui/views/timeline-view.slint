@@ -108,26 +108,70 @@ export component TimelineView inherits VerticalLayout {
             height: root.row-height;
 
             Rectangle { y: parent.height - 1px; height: 1px; background: CentralTokens.color-border-subtle; }
-            StrikeTitle {
+            if row.header : Text {
+                x: 0px;
+                text: row.title;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                vertical-alignment: center;
+                accessible-label: "CVS.QRY.290.102.DSK";
+                accessible-value: "lane|" + row.title;
+            }
+            if !row.header : StrikeTitle {
                 x: 0px;
                 width: root.gutter - CentralTokens.spacing-sm;
                 text: row.title;
                 done: row.done;
                 font-size: CentralTokens.font-caption;
             }
-            Rectangle {
-                x: root.gutter + row.from * (parent.width - root.gutter);
+            if !row.header : Rectangle {
+                property <length> lane-width: parent.width - root.gutter;
+                property <length> day-width: self.lane-width / ViewsUiBridge.timeline_days;
+                property <length> moved: move.pressed ? move.mouse-x - move.pressed-x : 0px;
+                property <length> stretched: resize.pressed ? resize.mouse-x - resize.pressed-x : 0px;
+                x: root.gutter + row.from * self.lane-width + self.moved;
                 y: 4px;
-                width: max(6px, (row.to - row.from) * (parent.width - root.gutter));
+                width: max(6px, (row.to - row.from) * self.lane-width + self.stretched);
                 height: parent.height - 8px;
                 border-radius: CentralTokens.radius-xs;
                 background: CentralTokens.color-bg-surface-active;
-                TouchArea {
+
+                // Drag to move both dates by whole days; a click opens the object.
+                move := TouchArea {
                     accessible-role: button;
                     accessible-label: "CVS.QRY.280.204.DSK";
                     accessible-value: row.id + "|" + row.span;
                     accessible-action-default => { ViewsUiBridge.open_beside(row.id); }
-                    clicked => { ViewsUiBridge.open_beside(row.id); }
+                    mouse-cursor: self.pressed ? MouseCursor.grabbing : MouseCursor.pointer;
+                    pointer-event(event) => {
+                        if event.kind != PointerEventKind.up || event.button != PointerEventButton.left {
+                            return;
+                        }
+                        if abs((self.mouse-x - self.pressed-x) / 1px) < 6 {
+                            ViewsUiBridge.open_beside(row.id);
+                            return;
+                        }
+                        ViewsUiBridge.move_span(row.id,
+                            round((self.mouse-x - self.pressed-x) / parent.day-width),
+                            round((self.mouse-x - self.pressed-x) / parent.day-width));
+                    }
+                }
+                // The right end changes only the end date.
+                resize := TouchArea {
+                    x: parent.width - self.width;
+                    width: 8px;
+                    enabled: ViewsUiBridge.end_property != "";
+                    visible: self.enabled;
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.290.301.DSK";
+                    accessible-value: "resize|" + row.id;
+                    mouse-cursor: MouseCursor.ew-resize;
+                    pointer-event(event) => {
+                        if event.kind == PointerEventKind.up && event.button == PointerEventButton.left {
+                            ViewsUiBridge.move_span(row.id, 0, round((self.mouse-x - self.pressed-x) / parent.day-width));
+                        }
+                    }
                 }
             }
         }

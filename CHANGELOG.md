@@ -15,6 +15,11 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-048: a date with no time no longer shows as 05:00 (or similar) in
+  Calendar week or Schedule after being dragged or created there.
+- CNTRL-F-048: Timeline bars can be dragged to new days and, with an End
+  property, resized; rows can be grouped into lanes by Status or a select
+  property.
 - CNTRL-F-048: Calendar reads the month or week on screen by date, so busy
   views no longer drop objects past the first 100.
 - CNTRL-F-048: a Timeline layout with bars from start to end, Day, Week, Month

@@ -17,6 +17,18 @@ pub fn cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled() {
     i_slint_backend_testing::init_integration_test_with_system_time();
     let boot = boot_views(|vault| {
         let _ = seed_tasks_47(vault);
+        let draft = db_core::LibraryPropertyDraft {
+            name: "Starts at".into(),
+            format: db_core::PropertyFormat::Date,
+            options: Vec::new(),
+            date_includes_time: true,
+            allowed_type_keys: Vec::new(),
+            display_format: None,
+            type_keys: vec!["task".into()],
+        };
+        vault
+            .define_library_property("space-personal-vault", draft)
+            .expect("timed property");
     });
     drive_views(
         boot,
@@ -33,15 +45,8 @@ pub fn cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled() {
                 let mut s = session.borrow_mut();
                 let ids: Vec<String> = s.row_ids_csv.split(',').map(String::from).collect();
                 // Two overlapping blocks, one all-day and one with no date.
-                for (id, value) in [
-                    (&ids[0], at(9, 0)?),
-                    (&ids[1], at(9, 15)?),
-                    (
-                        &ids[2],
-                        PropertyValue::DateTime(db_core::utc_day_millis(2024, 3, 5)),
-                    ),
-                ] {
-                    v.set_typed_property(id, "due_date", value, true)
+                for (id, value) in [(&ids[0], at(9, 0)?), (&ids[1], at(9, 15)?)] {
+                    v.set_typed_property(id, "starts_at", value, true)
                         .map_err(|e| e.to_string())?;
                 }
                 v.set_typed_property(
@@ -51,6 +56,9 @@ pub fn cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled() {
                     true,
                 )
                 .map_err(|e| e.to_string())?;
+                let noon = db_core::utc_day_millis(2024, 3, 5) + 12 * 3_600_000;
+                v.set_typed_property(&ids[2], "due_date", PropertyValue::DateTime(noon), true)
+                    .map_err(|e| e.to_string())?;
                 s.schedule_day = "2024-03-05".into();
                 apply_views_intent(
                     &mut v,
@@ -59,6 +67,17 @@ pub fn cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled() {
                         owner_id: owner_id.clone(),
                         view_id: view_id.clone(),
                         layout: ViewLayout::Schedule,
+                    },
+                )
+                .map_err(|e| e.to_string())?;
+                apply_views_intent(
+                    &mut v,
+                    &mut s,
+                    &ViewsIntent::SetDateBinding {
+                        owner_id: owner_id.clone(),
+                        view_id: view_id.clone(),
+                        start: Some("starts_at".into()),
+                        end: None,
                     },
                 )
                 .map_err(|e| e.to_string())?;
@@ -80,11 +99,18 @@ pub fn cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled() {
             {
                 return Err(format!("blocks {places:?}"));
             }
-            if bridge.get_schedule_all_day().row_count() != 1 {
-                return Err("one all-day row".into());
-            }
             if bridge.get_schedule_unscheduled().row_count() == 0 {
                 return Err("an unscheduled row".into());
+            }
+            // Back on Due date, that day has one all-day row and no blocks.
+            bridge.invoke_set_date_binding("start".into(), "due_date".into());
+            settle(&window, &vault, &session, &intent_rx).await;
+            let (blocks, all_day) = (
+                bridge.get_schedule_blocks().row_count(),
+                bridge.get_schedule_all_day().row_count(),
+            );
+            if blocks != 0 || all_day != 1 {
+                return Err(format!("due date gave {blocks} blocks, {all_day} all day"));
             }
             let trays = ElementHandle::find_by_accessible_label(&window, "CVS.QRY.230.102.DSK")
                 .filter_map(|e| e.accessible_value())
