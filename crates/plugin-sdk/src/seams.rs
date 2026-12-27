@@ -518,7 +518,7 @@ pub enum EventKind {
 pub struct Command {
     pub id: String,
     pub title: String,
-    /// Lucide icon name.
+    /// Material Symbols glyph name for the shell icon picker.
     pub icon: String,
 }
 

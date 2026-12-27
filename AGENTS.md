@@ -20,6 +20,7 @@ When this file and a linked doc disagrees, the linked doc wins, and this file sh
 - Never close, delete, unlink or change the visibility of a GitHub Project.
 - Never commit, print or log keys, tokens or vault keys. Never touch a real vault: tests use temporary folders.
 - Rust and Slint only. No WebView, no second UI kit. AI stays in the optional plugin. Core stays light.
+- Shell UI icons use **Material Symbols Outlined** (not Material 3 / Material You as a kit); Lucide lives in `ui/icons/archived-lucide/`. See [`docs/rules/design-system.md`](docs/rules/design-system.md).
 - Colours, sizes and type come from `CentralTokens`. Input fields have placeholders, not labels, and 20px kept free for errors (§7).
 - New Dewey codes need no approval: check for a clash, then add them to `docs/taxonomy/dewey.md`. Stop for Powerline only on a conflict you can't easily decide. Renaming, moving or retiring a code still needs Powerline (§6).
 - If a rebase conflicts in `docs/taxonomy/`, `docs/catalog/` or `docs/types-and-properties/`, stop and tell Powerline.

@@ -88,7 +88,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 #### `SHL.CRL`
 
 - [ ] `SHL.CRL.010.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time (properties, edit type or version history) <!-- #200; tests: shl_crl_010_001_*; not promoted pending Joshua review -->
-- [ ] `SHL.CRL.110.301.DSK` Properties button (Lucide info) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_crl_110_301_*; not promoted pending Joshua review -->
+- [ ] `SHL.CRL.110.301.DSK` Properties button (Material Symbol `info`) and Ctrl+Shift+R open and close the right sidebar <!-- #200; tests: shl_crl_110_301_*; not promoted pending Joshua review -->
 - [ ] `SHL.CRL.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel; Hidden never shows), with an Edit type button; replaces the old object-page properties panel <!-- #201; tests: shl_crl_210_101_*; not promoted pending Joshua review -->
 - [ ] `SHL.CRL.210.401.DSK` Shared with row in the properties sidebar <!-- tests: shl_crl_210_401_* in apps/central-shell/tests; issue #218 -->
 - [ ] `SHL.CRL.410.401.DSK` Who can see this popover on an object <!-- tests: shl_crl_410_401_* in apps/central-shell/tests; issue #218 -->
