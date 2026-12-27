@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.010.201.DSK` — edit the Space name, icon, and description.
+//! Dewey: `SHL.ARL.010.201.DSK` — edit the Space name, icon, and description.
 
 mod common;
 
@@ -16,17 +16,17 @@ pub fn shl_spc_010_201_edit_space_name_icon_and_description() {
     ));
     let vault_ui = vault.clone();
     common::with_shell(move |window| async move {
-        prepare(&window, &vault_ui, SPACE, "SHL.SPC.010.201.DSK");
+        prepare(&window, &vault_ui, SPACE, "SHL.ARL.010.201.DSK");
         assert_eq!(
-            label_value(&window, "SHL.SPC.010.201.DSK#button"),
+            label_value(&window, "SHL.ARL.010.201.DSK#button"),
             "name:Personal Vault|icon:P|description:"
         );
-        replace_text(&window, "SHL.SPC.010.201.DSK@name=*", "Field Lab").await;
-        replace_text(&window, "SHL.SPC.010.201.DSK@icon=*", "flask").await;
-        replace_text(&window, "SHL.SPC.010.201.DSK@description=*", "Lab notes").await;
-        click_label(&window, "SHL.SPC.010.201.DSK#button").await;
+        replace_text(&window, "SHL.ARL.010.201.DSK@name=*", "Field Lab").await;
+        replace_text(&window, "SHL.ARL.010.201.DSK@icon=*", "flask").await;
+        replace_text(&window, "SHL.ARL.010.201.DSK@description=*", "Lab notes").await;
+        click_label(&window, "SHL.ARL.010.201.DSK#button").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.010.201.DSK#button"),
+            label_value(&window, "SHL.ARL.010.201.DSK#button"),
             "name:Field Lab|icon:flask|description:Lab notes"
         );
         let spaces = vault_ui.borrow().list_spaces().expect("spaces");

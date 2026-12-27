@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.240.204.DSK` — restore or purge several bin items in one action.
+//! Dewey: `SHL.ARL.240.204.DSK` — restore or purge several bin items in one action.
 
 mod common;
 
@@ -24,24 +24,24 @@ pub fn shl_spc_240_204_restore_or_purge_several_bin_items() {
     let vault_ui = vault.clone();
     let ids_ui = ids.clone();
     common::with_shell(move |window| async move {
-        prepare(&window, &vault_ui, SPACE, "SHL.SPC.240.204.DSK");
-        click_value(&window, "SHL.SPC.240.204.DSK", "row:Alpha").await;
-        click_value(&window, "SHL.SPC.240.204.DSK", "row:Bravo").await;
+        prepare(&window, &vault_ui, SPACE, "SHL.ARL.240.204.DSK");
+        click_value(&window, "SHL.ARL.240.204.DSK", "row:Alpha").await;
+        click_value(&window, "SHL.ARL.240.204.DSK", "row:Bravo").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.240.204.DSK@action:*"),
+            label_value(&window, "SHL.ARL.240.204.DSK@action:*"),
             "action:restore|selected:Alpha,Bravo|done:"
         );
-        click_label(&window, "SHL.SPC.240.204.DSK@action:*").await;
+        click_label(&window, "SHL.ARL.240.204.DSK@action:*").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.240.204.DSK@action:*"),
+            label_value(&window, "SHL.ARL.240.204.DSK@action:*"),
             "action:restore|selected:|done:Alpha,Bravo"
         );
-        click_label(&window, "SHL.SPC.240.204.DSK@purge").await;
-        click_value(&window, "SHL.SPC.240.204.DSK", "row:Charlie").await;
-        click_value(&window, "SHL.SPC.240.204.DSK", "row:Delta").await;
-        click_label(&window, "SHL.SPC.240.204.DSK@action:*").await;
+        click_label(&window, "SHL.ARL.240.204.DSK@purge").await;
+        click_value(&window, "SHL.ARL.240.204.DSK", "row:Charlie").await;
+        click_value(&window, "SHL.ARL.240.204.DSK", "row:Delta").await;
+        click_label(&window, "SHL.ARL.240.204.DSK@action:*").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.240.204.DSK@action:*"),
+            label_value(&window, "SHL.ARL.240.204.DSK@action:*"),
             "action:purge|selected:|done:Charlie,Delta"
         );
         let vault = vault_ui.borrow();

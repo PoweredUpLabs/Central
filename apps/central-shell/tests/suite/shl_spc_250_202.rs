@@ -1,4 +1,4 @@
-//! Dewey: `SHL.SPC.250.202.DSK` — a new type is a sidebar widget that can be hidden or removed.
+//! Dewey: `SHL.ARL.250.202.DSK` — a new type is a sidebar widget that can be hidden or removed.
 
 mod common;
 
@@ -25,19 +25,19 @@ pub fn shl_spc_250_202_type_widget_can_be_hidden_or_removed() {
     let vault = Rc::new(RefCell::new(vault));
     let vault_ui = vault.clone();
     common::with_shell(move |window| async move {
-        prepare(&window, &vault_ui, SPACE, "SHL.SPC.250.202.DSK");
+        prepare(&window, &vault_ui, SPACE, "SHL.ARL.250.202.DSK");
         assert_eq!(
-            label_value(&window, "SHL.SPC.250.202.DSK"),
+            label_value(&window, "SHL.ARL.250.202.DSK"),
             "type:Recipe|widget:visible|rows:A,B|cap:2|type-remains:yes"
         );
-        click_label(&window, "SHL.SPC.250.202.DSK").await;
+        click_label(&window, "SHL.ARL.250.202.DSK").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.250.202.DSK"),
+            label_value(&window, "SHL.ARL.250.202.DSK"),
             "type:Recipe|widget:hidden|rows:|cap:2|type-remains:yes"
         );
-        click_label(&window, "SHL.SPC.250.202.DSK").await;
+        click_label(&window, "SHL.ARL.250.202.DSK").await;
         assert_eq!(
-            label_value(&window, "SHL.SPC.250.202.DSK"),
+            label_value(&window, "SHL.ARL.250.202.DSK"),
             "type:Recipe|widget:removed|rows:|cap:2|type-remains:yes"
         );
         let types = vault_ui
