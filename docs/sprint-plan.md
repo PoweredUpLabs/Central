@@ -199,20 +199,20 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `SHL.ARL.010.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
-- `SHL.ARL.110.201.DSK` Space Pin 1: Space Overview Dashboard button
+- `SHL.RAL.020.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
+- `SHL.RAL.210.009.DSK` Space Pin 1: Space Overview Dashboard button
 - `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects
 - `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`)
 - `SHL.SPC.210.202.DSK` + New Agent button in Space Agents section
-- `SHL.ARL.220.101.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
-- `SHL.ARL.220.201.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
-- `SHL.ARL.220.202.DSK` + New Type popover / custom type creation <!-- prior evidence unverified (✅): `UiIntent::CreateCustomType` -->
-- `SHL.ARL.230.101.DSK` Pinned Favorites list
-- `SHL.ARL.230.102.DSK` Saved Views nav links
-- `SHL.ARL.230.103.DSK` Installed Tool shortcut links
-- `SHL.ARL.240.201.DSK` Trash / Bin soft-delete list
-- `SHL.ARL.240.202.DSK` Restore from Bin
-- `SHL.ARL.240.203.DSK` Permanent purge from Bin
+- `SHL.RAL.210.002.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
+- `SHL.RAL.210.205.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
+- `SHL.RAL.430.002.DSK` + New Type popover / custom type creation <!-- prior evidence unverified (✅): `UiIntent::CreateCustomType` -->
+- `SHL.RAL.210.003.DSK` Pinned Favorites list
+- `SHL.RAL.210.004.DSK` Saved Views nav links
+- `SHL.RAL.210.005.DSK` Installed Tool shortcut links
+- `SHL.RAL.240.001.DSK` Trash / Bin soft-delete list
+- `SHL.RAL.240.202.DSK` Restore from Bin
+- `SHL.RAL.240.203.DSK` Permanent purge from Bin
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -377,10 +377,10 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `AGT.PRF.110.404.DSK` MCP tool grant checkboxes
 - `AGT.PRF.210.501.DSK` Persistent conversation thread UI
 - `AGT.PRF.210.502.DSK` Agent-to-agent query hooks
-- `AGT.DRW.010.001.DSK` Collapsible right-hand split drawer chrome
-- `AGT.DRW.210.501.DSK` Context-aware chat grounded on open ObjectDoc / View
+- `AGT.CMD.010.001.DSK` Collapsible right-hand split drawer chrome
+- `AGT.CMD.210.501.DSK` Context-aware chat grounded on open ObjectDoc / View
 - `AGT.RTR.210.201.COR` Route between local GGUF and cloud API <!-- prior evidence unverified (🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps** -->
-- `AGT.ARB.410.501.DSK` Interactive merge / pick-winner card for `MultiValueConflict`
+- `SHL.CFL.410.501.DSK` Interactive merge / pick-winner card for `MultiValueConflict`
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -495,22 +495,22 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Goal.** Open an object in the layout its type recommends, and give it a type-settings sidebar, object menu, history, and cover.
 
-**Out of scope.** Do not rebuild sprint 8’s title, type badge, or property editor. Menu actions that already have IDs stay on those IDs: change type `CVS.BLK.110.203`, bin `SHL.ARL.240.201`, share `SHL.TOP.140.401`, favorites `SHL.ARL.230.101`, add property `CVS.BLK.120.202`. Publish is a read-only snapshot, not an ACL invite.
+**Out of scope.** Do not rebuild sprint 8’s title, type badge, or property editor. Menu actions that already have IDs stay on those IDs: change type `CVS.BLK.110.203`, bin `SHL.RAL.240.001`, share `SHL.TOP.140.401`, favorites `SHL.RAL.210.003`, add property `CVS.BLK.120.202`. Publish is a read-only snapshot, not an ACL invite.
 
 **Sprint gate.** History restore writes a new change forward. It does not rewrite past revisions.
 
 **In scope.**
 
 - `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
-- `SHL.CRL.210.101.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel), with an Edit type button (replaces the retired `CVS.BLK.130.101.DSK`; #201)
-- `SHL.CRL.220.101.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired)
-- `SHL.CRL.340.001.DSK` Properties widget in the editing type sidebar (#206)
-- `SHL.CRL.340.101.DSK`–`SHL.CRL.340.104.DSK` Header, panel, hidden, and found-in-objects sections
-- `SHL.CRL.340.201.DSK` Add, found-add, and remove property writes
-- `SHL.CRL.340.301.DSK` Drag between sections
-- `SHL.CRL.330.101.DSK` Templates widget cards in the editing type sidebar (#205)
-- `SHL.CRL.330.201.DSK` Templates widget plus adds a template (#205)
-- `SHL.CRL.330.202.DSK` Set the type's default template from the Templates widget, on Save (replaces `CVS.SCM.410.202`, retired; #205)
+- `SHL.RAL.270.001.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel), with an Edit type button (replaces the retired `CVS.BLK.130.101.DSK`; #201)
+- `SHL.RAL.250.001.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired)
+- `SHL.RAL.340.001.DSK` Properties widget in the editing type sidebar (#206)
+- `SHL.RAL.340.101.DSK`–`SHL.RAL.340.104.DSK` Header, panel, hidden, and found-in-objects sections
+- `SHL.RAL.340.201.DSK` Add, found-add, and remove property writes
+- `SHL.RAL.340.301.DSK` Drag between sections
+- `SHL.RAL.330.101.DSK` Templates widget cards in the editing type sidebar (#205)
+- `SHL.RAL.330.201.DSK` Templates widget plus adds a template (#205)
+- `SHL.RAL.330.202.DSK` Set the type's default template from the Templates widget, on Save (replaces `CVS.SCM.410.202`, retired; #205)
 - `CVS.BLK.410.001.DSK` Top-right object menu; omit an action the object is not allowed to perform
 - `CVS.BLK.410.202.DSK` Menu: open this object with a different layout
 - `CVS.BLK.410.203.DSK` Menu: duplicate the object, copying property values and the body; file bytes and saved views remain on the source
@@ -611,10 +611,10 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `SHL.ARL.250.101.DSK` Space sidebar switches between a widget board and a compact link list
-- `SHL.ARL.250.201.DSK` Sidebar widgets open a single link, a tree, a short list, a compact list, or a type’s default view
+- `SHL.RAL.350.101.DSK` Space sidebar switches between a widget board and a compact link list
+- `SHL.RAL.350.201.DSK` Sidebar widgets open a single link, a tree, a short list, a compact list, or a type’s default view
 - `SHL.DOK.230.201.DSK` Account-wide favorites tree with folders, synced across the owner’s devices, separate from a Space pin list
-- `SHL.ARL.320.201.DSK` Space conversation entry on the Space sidebar
+- `SHL.RAL.210.209.DSK` Space conversation entry on the Space sidebar
 - `CVS.BLK.260.201.DSK` Conversation layout with messages, authors, and mark-as-read
 - `ENG.VLT.250.201.COR` Journal collection: one page per calendar day; when two devices create the same day, the lowest id is the page shown
 - `ENG.VLT.250.202.COR` Wiki tree on ordinary pages: parent, order, and a folder flag
@@ -752,14 +752,14 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.TOP.140.202.DSK` Sync the open Space now
 - `SHL.TOP.160.101.DSK` Long-running work, including import and export, shows progress and can be cancelled
 - `SHL.TOP.170.101.DSK` While the app is open, a new mention or reaction raises a notice, and the notice clears when any of the owner’s devices reads it
-- `SHL.ARL.010.201.DSK` Edit the Space name, icon, and description
-- `SHL.ARL.110.202.DSK` Choose the Space home: a widget board, the link graph, or one object
-- `SHL.ARL.250.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
-- `SHL.ARL.250.203.DSK` Drag sidebar entries to reorder them
-- `SHL.ARL.260.201.DSK` Create a folder in the wiki tree
+- `SHL.RAL.020.201.DSK` Edit the Space name, icon, and description
+- `SHL.RAL.210.210.DSK` Choose the Space home: a widget board, the link graph, or one object
+- `SHL.RAL.350.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
+- `SHL.RAL.350.203.DSK` Drag sidebar entries to reorder them
+- `SHL.RAL.020.001.DSK` Create a folder in the wiki tree
 - `SHL.ARL.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings
-- `SHL.ARL.270.201.DSK` Open today’s journal page, creating that day’s page when it is missing
-- `SHL.ARL.240.204.DSK` Restore or purge several bin items in one action
+- `SHL.RAL.210.208.DSK` Open today’s journal page, creating that day’s page when it is missing
+- `SHL.RAL.240.204.DSK` Restore or purge several bin items in one action
 - `SHL.DOK.410.202.DSK` Delete a Space after the user types its name
 - `ENG.VLT.250.204.COR` Each Space has one conversation, created with the Space, and that conversation stays for the life of the Space
 - `CVS.SCM.410.203.DSK` A type can add a second document or a record list, and the editor shows each as its own surface
@@ -964,15 +964,15 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.DOK.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
 - `SHL.DOK.250.101.DSK` Vault contact book of profiles reachable across spaces
 - `SHL.DOK.410.203.DSK` First launch opens a sandbox space that stays separate from spaces the user creates
-- `SHL.ARL.220.203.DSK` The user can show empty sections, including the bin and types that have no objects yet
-- `SHL.ARL.230.104.DSK` Per-member favorites that other members do not see, kept apart from shared pins
-- `SHL.ARL.240.205.DSK` A cleanup list beside the bin suggests objects to review; dismissing a suggestion leaves the object in place
-- `SHL.ARL.250.204.DSK` Turn the open object, or a drop onto the sidebar, into a widget
-- `SHL.ARL.250.205.DSK` A widget can use a calendar, board, or gallery layout
-- `SHL.ARL.250.206.DSK` A tree widget can hide icons
+- `SHL.RAL.210.102.DSK` The user can show empty sections, including the bin and types that have no objects yet
+- `SHL.RAL.210.008.DSK` Per-member favorites that other members do not see, kept apart from shared pins
+- `SHL.RAL.240.101.DSK` A cleanup list beside the bin suggests objects to review; dismissing a suggestion leaves the object in place
+- `SHL.RAL.350.204.DSK` Turn the open object, or a drop onto the sidebar, into a widget
+- `SHL.RAL.350.205.DSK` A widget can use a calendar, board, or gallery layout
+- `SHL.RAL.350.206.DSK` A tree widget can hide icons
 - `CVS.QRY.210.101.DSK` All-objects browser in the main canvas, with unlinked objects called out <!-- was CVS.QRY.210.101.DSK; #449, CNTRL-F-138 -->
-- `SHL.ARL.260.202.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member
-- `SHL.ARL.270.101.DSK` Optional three-pane layout that keeps a tree visible while editing
+- `SHL.RAL.210.006.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member
+- `SHL.RAL.020.101.DSK` Optional three-pane layout that keeps a tree visible while editing
 - `CVS.BLK.260.207.DSK` Pin a chat message, forward it, write a code block in the composer, and download one attachment or all of them
 - `CVS.BLK.290.201.DSK` Discussion on an object, with replies, reactions, and attachments, kept apart from the space conversation
 
@@ -1088,8 +1088,8 @@ Owner-approved on 2026-12-03 and 2026-12-04. Moved from `docs/taxonomy/dewey-pro
 **In scope.**
 
 - `SHL.DOK.130.201.DSK` Open settings (gear) in the channel sidebar
-- `SHL.ARL.220.204.DSK` New object of the type selected in Object Types
-- `SHL.ARL.230.105.DSK` Shared data sidebar link to the Shared Data ledger
+- `SHL.RAL.210.206.DSK` New object of the type selected in Object Types
+- `SHL.RAL.210.207.DSK` Shared data sidebar link to the Shared Data ledger
 - `SHL.TOP.020.001.DSK` Status bar strip along the bottom of the canvas
 - `SHL.TOP.140.402.DSK` Vault privacy in the status bar
 - `SHL.TOP.150.101.DSK` Agent activity in the status bar

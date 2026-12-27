@@ -1,6 +1,6 @@
 # Docker releases
 
-**Dewey:** platform `SVR` · proposed `DEV.OPS.060.106.SVR` (the server itself is `ENG.SRV.010.201.SVR`)
+**Dewey:** platform `SVR` · `DEV.OPS.060.106.SVR` (the server itself is `ENG.SRV.010.201.SVR`)
 
 **Status:** The image builds from the repository root; it is not part of a release yet.
 

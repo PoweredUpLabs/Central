@@ -1,10 +1,10 @@
-//! Dewey test `agt_arb_410_501_conflict_pick_winner_card`.
+//! Dewey test `shl_cfl_410_501_conflict_pick_winner_card`.
 
 use db_core::{ManagedDoc, ObjectType, PropertyValue, Visibility};
 
 include!("../harness.rs");
 
-pub fn agt_arb_410_501_conflict_pick_winner_card() {
+pub fn shl_cfl_410_501_conflict_pick_winner_card() {
     run(|window| async move {
         let mut node_a = ManagedDoc::new(
             "person-alice",
@@ -51,12 +51,12 @@ pub fn agt_arb_410_501_conflict_pick_winner_card() {
         bridge.set_conflict_branch_1(branches[1].clone().into());
         bridge.set_conflict_open(true);
         bridge.set_conflict_resolution("open".into());
-        assert_value(&window, "AGT.ARB.410.501.DSK", "open|email|2");
+        assert_value(&window, "SHL.CFL.410.501.DSK", "open|email|2");
 
         click_id(&window, "AgtConflictCard::pick-branch-0").await;
         assert_value(
             &window,
-            "AGT.ARB.410.501.DSK",
+            "SHL.CFL.410.501.DSK",
             &format!("winner|{}", branches[0]),
         );
         let winner = bridge.get_conflict_winner().to_string();
@@ -73,7 +73,7 @@ pub fn agt_arb_410_501_conflict_pick_winner_card() {
         click_id(&window, "AgtConflictCard::merge-branches").await;
         assert_value(
             &window,
-            "AGT.ARB.410.501.DSK",
+            "SHL.CFL.410.501.DSK",
             &format!("merged|{} · {}", branches[0], branches[1]),
         );
     });

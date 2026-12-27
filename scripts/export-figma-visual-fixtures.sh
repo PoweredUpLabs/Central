@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ENG.QAH.060.301 — export Figma reference frames into testing/fixtures/visual/
+# DEV.TST.060.301 — export Figma reference frames into testing/fixtures/visual/
 # Requires FIGMA_ACCESS_TOKEN in the environment (never commit the token).
 
 set -euo pipefail

@@ -1,4 +1,4 @@
-// Dewey: `ENG.QAH.060.201.BLD` — strict Figma layer boxes within 1px (gated, CNTRL-T-030).
+// Dewey: `DEV.TST.060.201.BLD` — strict Figma layer boxes within 1px (gated, CNTRL-T-030).
 // Enabled only when `CENTRAL_VISUAL_LAYOUT_CHECK=1` and fixture boxes exist.
 
 include!("support/visual_harness.rs");
@@ -21,7 +21,7 @@ fn layout_allowed() -> bool {
 fn check_layout(screen: VisualScreen, profile: VisualProfile) {
     if !layout_allowed() {
         eprintln!(
-            "skip ENG.QAH.060.201 {}/{} (set CENTRAL_VISUAL_LAYOUT_CHECK=1 when Figma frames align)",
+            "skip DEV.TST.060.201 {}/{} (set CENTRAL_VISUAL_LAYOUT_CHECK=1 when Figma frames align)",
             screen.slug(),
             profile.slug()
         );
@@ -67,7 +67,7 @@ fn check_layout(screen: VisualScreen, profile: VisualProfile) {
     });
 }
 
-/// Dewey: `ENG.QAH.060.201.BLD` (gated)
-pub fn eng_qah_060_201_main_shell_desktop_layout() {
+/// Dewey: `DEV.TST.060.201.BLD` (gated)
+pub fn dev_tst_060_201_main_shell_desktop_layout() {
     check_layout(VisualScreen::MainShell, VisualProfile::Desktop2560x1440);
 }

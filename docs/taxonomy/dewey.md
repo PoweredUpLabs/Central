@@ -2,15 +2,16 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 4.7.0**
+**Version: 5.0.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **4.7.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **5.0.0** (paired with `dewey-proposed.md` **5.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
-2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
+2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
+2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
 3. **Promotion:** **new codes** need no approval (Powerline, 2026-12-27): check for a clash, then add them here. Stop for Powerline only on a conflict you can't easily decide. Every **other** change (rename, move, retirement) still needs **Powerline’s explicit approval**. On any change here, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
-4. **Code-reuse rule (Joshua, 2026-12-12):** A product concept uses the **same three-letter `MMM` mnemonic** whether it appears as a **layer**, a **module** on another layer, or a **Marketplace tab** — always with the full qualified prefix (`PCK.*` vs `HUB.PCK` vs `MKT.PCK`). Canonical examples: **`TMP`** = templates, **`PCK`** = packs, **`PLG`** = plugins (layer **`PLG`** incl. connector subtype; tab **`MKT.PLG`**), **`TOL`** = tools (layer **`TOL`**; hub **`HUB.TOL` (proposed)**), **`LYT`** = layouts. **`TPL`** and **`TUL`** retired. New **(proposed)** codes MUST follow this; renames to **established** codes require semver **MAJOR** and Powerline approval.
+4. **Code-reuse rule (Joshua, 2026-12-12):** A product concept uses the **same three-letter `MMM` mnemonic** whether it appears as a **layer**, a **module** on another layer, or a **Marketplace tab** — always with the full qualified prefix (`PCK.*` vs `HUB.PCK` vs `MKT.PCK`). Canonical examples: **`TMP`** = templates, **`PCK`** = packs, **`PLG`** = plugins (layer **`PLG`** incl. connector subtype; tab **`MKT.PLG`**), **`TOL`** = tools (layer **`TOL`**; hub **`HUB.TOL`**), **`LYT`** = layouts. **`TPL`** and **`TUL`** retired. New **(proposed)** codes MUST follow this; renames to **established** codes require semver **MAJOR** and Powerline approval.
 5. **Strict Marketplace tab scoping (Joshua, 2026-12-12):** Each adopted **`MKT.<MMM>`** tab lists **one extension kind only** — no mixed-type chips, filters, or install rows. **`MKT.HUB`** = hubs only · **`MKT.PCK`** = packs only · **`MKT.TMP`** = templates only *(deferred)* · **`MKT.PLG`** = plugins only (connector-subtype **`PLG.*`** stays) · **`MKT.TOL`** = tools only. **`MKT.STR`** = storefront chrome/search *(frame, not a type tab)*. Remaining cross-type UI → `dewey-proposed.md` § Strict tab scoping audit.
 
 ### Semantic versioning (this document)
@@ -64,22 +65,22 @@ Central separates global identity from isolated UCAN-scoped Spaces, so both the 
 
 ### A. Dashboards: both rails (macro vs scoped)
 
-- **Global Master Command Center Dashboard → top of Channel Rail (SHL.CHN).** Pinned permanently at the top of Zone 1 above the Spaces list. Renders a cross-workspace morning briefing in Zone 4: aggregated high-priority tasks, pending CRDT property collisions, local vs cloud AI status, and a global timeline across personal and work spaces.
-- **Scoped Space Overview Dashboard → top of Space Sidebar (SHL.SPC).** First item in Zone 2 for the selected Space. Renders a customizable Bento-grid dashboard in Zone 4 scoped strictly to that Space's objects and installed tools (e.g. a finance Space shows unpaid-invoice and timer widgets from installed Tools).
+- **Global Master Command Center Dashboard → top of Dock (SHL.DOK).** Pinned permanently at the top of Zone 1 above the Spaces list. Renders a cross-workspace morning briefing in Zone 4: aggregated high-priority tasks, pending CRDT property collisions, local vs cloud AI status, and a global timeline across personal and work spaces.
+- **Scoped Space Overview Dashboard → top of left side rail (SHL.RAL).** First item in Zone 2 for the selected Space. Renders a customizable Bento-grid dashboard in Zone 4 scoped strictly to that Space's objects and installed tools (e.g. a finance Space shows unpaid-invoice and timer widgets from installed Tools).
 
 ### B. AI agent: three access points
 
 Agents are both a global orchestrator ("Jarvis" / Central agent) and first-class database objects (`system/agent`) with UCAN-scoped memory.
 
-1. **Global Agent CC Space → pinned on Channel Rail (SHL.CHN)**, directly below Master Command Center. Dedicated AI command environment: multi-agent workflows, procedural memory notes, local GGUF model downloads, MCP server permissions.
-2. **Space-scoped Agent objects → Space Sidebar (SHL.SPC)**, a Space Agents section right above Object Types. Custom agents created or installed via Packs. Clicking one opens chat in Zone 4 with RAG vector memory and tool permissions cryptographically restricted to that single Space.
-3. **Contextual Co-Pilot Drawer → Topbar toggle (SHL.TOP).** `[🤖 Ask Central Agent]` button or Cmd+J slides open a narrow right-hand Co-Pilot Drawer (AGT.DRW) preloaded with the active object's context.
+1. **Global Agent CC Space → pinned on Dock (SHL.DOK)**, directly below Master Command Center. Dedicated AI command environment: multi-agent workflows, procedural memory notes, local GGUF model downloads, MCP server permissions.
+2. **Space-scoped Agent objects → left side rail (SHL.RAL)**, a Space Agents section right above Object Types. Custom agents created or installed via Packs. Clicking one opens chat in Zone 4 with RAG vector memory and tool permissions cryptographically restricted to that single Space.
+3. **Contextual Co-Pilot Drawer → Topbar toggle (SHL.TOP).** `[🤖 Ask Central Agent]` button or Cmd+J slides open a narrow right-hand Agent CC chat panel (AGT.CMD.010.001) preloaded with the active object's context.
 
 ---
 
 ## 2. Why 3-letter codes (`<LLL>.<MMM>.<CCC>.<III>.<PPP>`)
 
-- **Code-reuse (Joshua, 2026-12-12):** **`MMM`** is stable per concept across layer / module / tab — e.g. **`PCK`** on layer **`PCK`**, hub module **`HUB.PCK` (proposed)**, tab **`MKT.PCK`**; **`PLG`** plugins on layer **`PLG`**, tab **`MKT.PLG`**; **`TMP`** templates on **`HUB.TMP` (proposed)**, tab **`MKT.TMP`** *(deferred)*. Marketplace tabs always use the full **`MKT.<MMM>`** prefix. Retired **`MKT.THB`** / **`MKT.TPK`** / **`MKT.TPL`** → `v4-remap-from-v2.yaml`. **`MKT.TTL`** retired (#213).
+- **Code-reuse (Joshua, 2026-12-12):** **`MMM`** is stable per concept across layer / module / tab — e.g. **`PCK`** on layer **`PCK`**, hub module **`HUB.PCK`**, tab **`MKT.PCK`**; **`PLG`** plugins on layer **`PLG`**, tab **`MKT.PLG`**; **`TMP`** templates on **`HUB.TMP`**, tab **`MKT.TMP`** *(deferred)*. Marketplace tabs always use the full **`MKT.<MMM>`** prefix. Retired **`MKT.THB`** / **`MKT.TPK`** / **`MKT.TPL`** → `v4-remap-from-v2.yaml`. **`MKT.TTL`** retired (#213).
 - **Marketplace growth:** 26³ = 17,576 three-letter combos; every Tool, Pack, Plugin, Hub gets a clean mnemonic when published (e.g. BIL Billbot, LDG Ledger, TIM Time-Engine).
 - **Strict grep (with optional incident):**  
   `\b[A-Z]{3}\.(?:[A-Z]{3}|X\d{4})\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b`
@@ -98,7 +99,7 @@ Agents are both a global orchestrator ("Jarvis" / Central agent) and first-class
 
 | Pos | Segment | Format | Role & rule |
 |---|---|---|---|
-| 1 | LLL | 3 letters | System layer: one of 10 layers (SHL, CVS, AGT, MKT, TOL, PCK, PLG, HUB, APP, ENG). |
+| 1 | LLL | 3 letters | System layer: one of 11 layers (SHL, CVS, AGT, MKT, TOL, PCK, PLG, HUB, APP, ENG, DEV). |
 | 2 | MMM | 3 letters (first-party) or `X` + 4 digits (third-party, registry-assigned) | Region or module ID: UI zone, canvas mode, installed Tool/Pack/Plugin/Hub, or Rust crate. |
 | 3 | CCC | 3 digits | Component / shell mount point: faceted hundreds digit for component role (core UI) or shell mount point (installed modules). |
 | 4 | III | 3 digits | Implementation layer: 0xx wireframe, 1xx read/query, 2xx write/CRUD, 3xx micro-UX/keys, 4xx privacy/UCAN, 5xx agent/MCP hook. |
@@ -111,7 +112,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 | Code | Target platform | When to use |
 |---|---|---|
-| COR | Shared Rust core | Headless crates used by Desktop, Mobile, Web, and Docker (`ENG.VLT` / `SYN` / `CAS` / `VEC` / `EXT`, plus `AGT.RTR`). Not shell screens. |
+| COR | Shared Rust core | Headless crates used by Desktop, Mobile, Web, and Docker (`ENG.VLT` / `SYN` / `CAS` / `EXT`, plus `AGT.RTR` and `AGT.VEC`). Not shell screens. |
 | DSK | Desktop shell & screens | Desktop Slint shell, zones, canvas screens, and desktop-only UI chrome. **Not** shared backend crates. |
 | WIN | Windows 11 native | Only Windows-specific `.exe` packaging, Win32 DPI scaling, OS file-association hooks. |
 | MAC | macOS native | Only macOS Metal window chrome, `.dmg`/notarization, Apple Keychain hooks. |
@@ -128,8 +129,8 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 | Layer + module | Platform |
 |---|---|
-| `ENG` + `VLT` / `SYN` / `CAS` / `VEC` / `EXT` | `COR` |
-| `AGT` + `RTR` | `COR` |
+| `ENG` + `VLT` / `SYN` / `CAS` / `EXT` | `COR` |
+| `AGT` + `RTR` / `VEC` | `COR` |
 | `ENG` + `SRV` | `SVR` |
 | `DEV` + `TST` / `OPS` | `BLD` |
 | All other modules | Keep the surface platform (`DSK`, `MOB`, `WIN`, …) as the trailing `PPP` |
@@ -138,18 +139,21 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 ### 3.3 System layers (`LLL`) and their modules (`MMM`)
 
+Current modules only; §9.2 describes each one and §9.3 lists the retired names.
+
 | Layer | Name | Module / region codes |
 |---|---|---|
-| SHL | Shell Frame (persistent rails) | ENT Vault Entry (was HST Window Host & Design Tokens) · CHN Zone 1 Channel Sidebar · SPC Zone 2 Widgets Sidebar · TOP Zone 3 Topbar · RSB Zone 5 Right Sidebar · SET Settings & Vault Admin |
-| CVS | Core Canvas (Zone 4 modes) | DSH Dashboard Canvas · BLK Block Editor Canvas · QRY Query Views Engine · SHR Shared Data UCAN Ledger · SCM Schema, Types & Templates |
-| AGT | Central agent & Agent Spaces | CMD Global Agent CC · PRF Space-Scoped Agent Profile · DRW Co-Pilot Drawer · RTR Dual Model Router · ARB CRDT Conflict Arbiter · **`SKL` Agent skills *(proposed, `AGT.SKL` — not `MKT`)* ** |
-| MKT | Marketplace — universal discovery & install for all extension crates | **STR** frame/search · **HUB** · **PCK** · **TMP** *(deferred)* · **PLG** · **TOL** — five type tabs (Joshua 2026-12-12). **TTL** / **TPL** **(retired)**. **Skills (`AGT.SKL` proposed)** are **not** `MKT` listings. |
-| TOL | Installed Tools (in-shell) | LDG Ledger-Finance · BIL Billbot · TIM Time-Engine · VOT Community-Engine Voting · CAL Finance & Tax Calculators |
-| PCK | Installed Packs (templates) | CRM Sovereign CRM · JRN Second-Brain Journal · *(third-party pack `MMM` codes registered when published)* |
-| PLG | Installed Plugins & Connectors *(connectors are a plugin subtype)* | **Connector subtype:** BNK · GML · GCL · NFC · MED · ATP *(+ proposed GIT, BYK, VCE)*. **CTK** Central Talk — **full companion plugin** *(not connector)* **(proposed, Joshua 2026-12-12)**. **AIX** — migrate to **APP.AGT**; **Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR)** |
-| HUB | Community hub & contributions — hosted hubs, templates, schema, workspaces, packs, layouts, tools; all feed the Unified Library | **CUS** Custom User-Hosted Hub *(adopted)* · **`HUB.TMP` / `HUB.COM` / `HUB.SWS` / `HUB.PCK` / `HUB.LYT` / `HUB.TOL` *(proposed)* → `dewey-proposed.md`*. There is still **no `COM` layer** (`HUB.COM` is a HUB module, not that layer). |
-| APP | Applications (dock & companions) | **AGT** Agent CC / Central agent app **(proposed)** (#369) · TIM Tempo companions **(proposed)** · *(third-party app `MMM` codes registered when published)* — **Skills** live on **`AGT.SKL` (proposed)**, surfaced in Agent CC, not here |
-| ENG | Headless Rust Engines & Ops | VLT Vault Core · SYN P2P Sync & UCAN · CAS Media · VEC Vector Store · EXT Extension Host (was XRT Wasm/IPC Host) · SRV Server/NAS Node · (QAH and OPS moved to the DEV layer in 2.0.0) |
+| SHL | Shell Frame (rails, bars and windows) | ENT Vault Entry · TUT Tutorial · DOK Dock · RAL Side rails · TTL Title Bar · TOP Top Bar · BNT Bento · SET Settings & Vault Admin · STM Start Menu · CFL Conflict Card · SHR Share · NTF Notifications |
+| CVS | Core Canvas | BLK Block Editor · COE Co-editing · DSH Dashboard Canvas · QRY Query Views Engine · SCM Schema, Types & Templates · TBL Table View · KAN Kanban View · CAL Calendar View · GRD Grid View · GPH Graph View |
+| AGT | Agent & Agent Spaces | CMD Agent CC Command Center · PRF Agent Profile · RTR Model Router & Memory · BYK Bring-Your-Own Keys · VCE Voice Providers · VEC Vector Store · RUN Agent Run · SKL Skills |
+| MKT | Marketplace: discover and install extensions | STR Storefront Frame & Search · HUB Hubs Tab · PCK Packs Tab · PLG Plugins Tab · TOL Tools Tab · TMP Templates Tab · APP Apps Tab · CON Connectors Tab · INS Installed Tab |
+| TOL | Installed Tools (in-shell) | CLK Clock · TMR Timer · CLC Finance & Tax Calculators · POL Polls |
+| PCK | Installed Packs | CRM Sovereign CRM Pack · JRN Second-Brain Journal Pack |
+| PLG | Installed Plugins & Connectors *(connectors are a plugin subtype)* | BNK Bank Connect · INV Invoicing · PAY Payroll · TAX Tax · GML Gmail · GCL Google Calendar · NFC Solana-NFC Hardware · MED Media-Automation · ATP Anytype MCP · GIT GitHub · CHT Chat · BRD Boards · TPO Tempo |
+| HUB | Community Hub: hosted hubs and community contributions | CUS Custom User-Hosted Hub · HST Hub Host · TMP Community Templates · COM Community Types & Properties · SWS Shared Workspaces · PCK Community Packs · LYT Layouts & Dashboards · TOL Community Tools |
+| APP | Applications | LDG Ledger |
+| ENG | Headless Rust Engines | VLT Vault Core · SYN P2P Sync & UCAN · PRS Presence · MBR Members & Roles · SWM Swarm · RDV Rendezvous · RET Retention & Expiry · CAS CAS Media · EXT Extension Host · SRH Vault Search · SRV Headless Server Node · PRM Permissions & Sharing Data |
+| DEV | Dev Tooling (not shipped) | OPS DevOps & Docs · TST Smoke Tests |
 
 ### 3.4 Faceted `CCC` and `III` matrices
 
@@ -237,16 +241,16 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.ENT.030.001.WIN` Windows 11 native `.exe` build without WebView2 (📋) — built locally via `scripts/release.sh windows`
 - `SHL.ENT.030.002.WIN` Windows app folders: vault (`%APPDATA%\Central`), config, state, cache (`%LOCALAPPDATA%\Central\{config,state,cache}`) and crash reports (📋)
 
-**SHL.CHN — Zone 1: Channel Sidebar** (one sidebar for spaces and channels; 200px full, 64px slim icon rail, or hidden)
+**SHL.DOK — Zone 1: Dock (was SHL.CHN: Channel Sidebar)** (one sidebar for spaces and channels; 200px full, 64px slim icon rail, or hidden)
 
-- `SHL.CHN.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) (📋) — prior evidence (unverified, was ✅): `shell.slint` ZONE 1
-- `SHL.CHN.110.201.DSK` Global Pin 1: Master Command Center Dashboard button (📋)
-- `SHL.CHN.120.201.DSK` Global Pin 2: Agent CC Agent Space button (📋)
-- `SHL.CHN.130.201.DSK` Open settings (gear) in the channel sidebar (📋) — `shell.slint`; approved 2026-12-03
-- `SHL.CHN.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` (📋) — prior evidence (unverified, was ✅): `main.rs` bind spaces
-- `SHL.CHN.210.201.DSK` `select_space(space_id)` switching active vault partition (📋) — prior evidence (unverified, was ✅): `UiIntent::SwitchSpace`
-- `SHL.CHN.220.101.DSK` Joined Public Community Hubs list (generic third-party) (📋)
-- `SHL.CHN.410.201.DSK` + New Space creation modal & UCAN root initialization (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateSpace`
+- `SHL.DOK.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) (📋) — prior evidence (unverified, was ✅): `shell.slint` ZONE 1
+- `SHL.DOK.110.201.DSK` Global Pin 1: Master Command Center Dashboard button (📋)
+- `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button (📋)
+- `SHL.DOK.130.201.DSK` Open settings (gear) in the channel sidebar (📋) — `shell.slint`; approved 2026-12-03
+- `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` (📋) — prior evidence (unverified, was ✅): `main.rs` bind spaces
+- `SHL.DOK.210.201.DSK` `select_space(space_id)` switching active vault partition (📋) — prior evidence (unverified, was ✅): `UiIntent::SwitchSpace`
+- `SHL.DOK.220.101.DSK` Joined Public Community Hubs list (generic third-party) (📋)
+- `SHL.DOK.410.201.DSK` + New Space creation modal & UCAN root initialization (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateSpace`
 
 **SHL.RAL — Side rails (left and right)**
 
@@ -303,7 +307,7 @@ Full list with names and old codes: §9.4.
 
 **SHL.RAL — Right side rail (was SHL.CRL)**
 
-Right-sidebar parts don't live on the canvas, so they use `SHL.CRL`, not `CVS` (Powerline, 2026-12-11). Codes approved 2026-12-11 (epic #122, spec #198).
+Right-sidebar parts don't live on the canvas, so they use `SHL.RAL` (was `SHL.CRL`), not `CVS` (Powerline, 2026-12-11). Codes approved 2026-12-11 (epic #122, spec #198).
 
 - `SHL.RAL.040.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time, chosen by mode (`properties`, `edit-type`, `history`) (📋) — `ui/rsb/right-sidebar.slint`; #200
 - `SHL.RAL.040.301.DSK` Properties button (Material Symbol `info`) and Ctrl+Shift+R open and close the right sidebar; replaces the `CVS.BLK.130.101.DSK@panel:*` toggle (📋) — `ui/cvs-blk.slint`, `ui/topbar.slint`; #200
@@ -335,7 +339,11 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.CRL`, not `CVS` (
 - `SHL.RAL.340.104.DSK` Found in objects section (value `found:<keys>`; hidden when empty) (📋) — `ui/rsb/properties-widget.slint`; #206
 - `SHL.RAL.340.201.DSK` Add, found-add, or remove a property on the type (values `add:`, `found:<key>`, `remove:<key>`) (📋) — `ui/rsb/properties-widget.slint`; #206
 - `SHL.RAL.340.301.DSK` Drag or menu-move a property between sections (value `drag:<property id>`) (📋) — `ui/rsb/properties-widget.slint`; #206
-- ~~`CVS.SCM.410.201.DSK`~~ In type settings, assign each property to featured, sidebar, files, or hidden — **retired** 2026-12-11, replaced by `SHL.CRL.340.*` (#206); not reused
+- ~~`CVS.SCM.410.201.DSK`~~ In type settings, assign each property to featured, sidebar, files, or hidden — **retired** 2026-12-11, replaced by `SHL.RAL.340.*` (#206); not reused
+
+**SHL.CFL — Conflict Card (was AGT.ARB)**
+
+- `SHL.CFL.410.501.DSK` Pick a winner for a `MultiValueConflict`, in the top slot of the left side rail (component `conflict-card`, Figma `1376:472`) (📋)
 
 **SHL.SET — Settings & Vault Admin**
 
@@ -383,6 +391,12 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.CRL`, not `CVS` (
 - `SHL.SET.070.009.DSK` Settings window · Shortcuts & help (📋) — features: `SHL.SET.800.301`, `260.101`
 - `SHL.SET.070.010.DSK` Settings window · Updates (📋) — feature: `SHL.SET.270.201`
 - `SHL.SET.070.012.DSK` Settings window · Privacy & sharing, the only sharing page (Simple, Table, Shared with you, Activity) (📋) — #218, features: `SHL.SHR.*`
+- `SHL.SET.080.001.DSK` Space settings window (component `space-settings-window`, Figma `98:958`) (📋)
+- `SHL.SET.080.002.DSK` Space settings page · Notifications (📋)
+- `SHL.SET.080.003.DSK` Space settings page · Remote storage (📋)
+- `SHL.SET.080.004.DSK` Space settings page · Bin (📋)
+- `SHL.SET.080.005.DSK` Space settings page · Removal history (📋)
+- `SHL.SET.080.006.DSK` Space settings page · General (📋)
 - `SHL.SET.080.201.DSK` Space settings · Name (📋) — #498
 - `SHL.SET.080.202.DSK` Space settings · Icon (📋) — #498
 - `SHL.SET.080.203.DSK` Space settings · Description (📋) — #498
@@ -481,7 +495,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `SHL.SHR.420.401.DSK` Confirm dialog before a big switch-off (📋) — tests: `shl_shr_420_401_*`
 - `SHL.SHR.910.101.DSK` Empty state: "Only you can see your objects." (📋) — tests: `shl_shr_910_101_*`
 
-**SHL.PNL — Plugin panels**
+**SHL.SET.420 — Plugin setup (was SHL.PNL: Plugin panels)**
 
 - `SHL.SET.420.001.DSK` Plugin setup modal: centred frame that dims the app behind it, step header and body; value `<plugin-id>/<panel-id>;step:<n>` (📋) — `ui/plugin-setup-modal.slint`, `src/plugin_setup.rs`; approved 2026-12-11 (CNTRL-F-050, #263) — tests: `shl_set_420_001_*`
 - `SHL.SET.420.201.DSK` Setup modal footer: Back, Next, Cancel, Done (values `back`, `next`, `cancel`, `done`) (📋) — approved 2026-12-11 (CNTRL-F-050, #263) — tests: `shl_set_420_201_*`
@@ -500,6 +514,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **AGT.CMD — Global Agent CC**
 
+- `AGT.CMD.010.001.DSK` Agent CC chat panel beside the open object (was `AGT.DRW.010.001`) (📋)
+- `AGT.CMD.210.501.DSK` Chat grounded on the open object or view (was `AGT.DRW.210.501`) (📋)
 - `AGT.CMD.110.201.DSK` Stop all button in the Agent CC header: cancels every agent session and declines every waiting approval (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`SessionRegistry::stop_all`)
 - `AGT.CMD.110.202.DSK` Front-desk agent picker in the Agent CC header (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_110_202_*` (#143)
 - `AGT.CMD.210.201.DSK` Multi-agent command center UI (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_210_201_*`
@@ -526,14 +542,6 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.PRF.210.502.DSK` Agent-to-agent query hooks (📋)
 - `AGT.PRF.310.201.DSK` Approval card in the agent chat: Allow once or Decline, no "always allow" (📋) — #141
 
-**AGT.DRW — Co-Pilot Drawer**
-
-- `AGT.DRW.010.001.DSK` Collapsible right-hand split drawer chrome (📋)
-- `AGT.DRW.210.501.DSK` Context-aware chat grounded on open ObjectDoc / View (📋)
-- `AGT.DRW.110.101.DSK` Focused-conversation audio badge (Central Talk) (🧪)
-- `AGT.DRW.150.301.DSK` Central Talk voice control bar (🧪)
-- `AGT.DRW.210.502.DSK` Central Talk voice turn loop UI (🧪)
-
 **AGT.RTR — Dual Inference Router (`plugins/ai/src/agent/central_agent.rs`)**
 
 - `AGT.RTR.210.201.COR` Route between local GGUF and cloud API (📋) — prior evidence (unverified, was 🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps**
@@ -543,13 +551,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.RTR.210.503.COR` MCP client for outside servers, tools offered under per-agent grants (📋) — `plugins/ai/src/agent/mcp_client.rs` (#142)
 - `AGT.RTR.210.504.COR` One-shot CLI fallback for CLIs with no ACP mode: template like `claude -p {prompt}`, stdout as one reply, 120 s timeout, no tools (🧪) — `plugins/ai/src/agent/oneshot.rs`; tests: `agt_rtr_210_504_*` (#142)
 
-**AGT.ARB — CRDT Conflict Arbiter**
-
-- `AGT.ARB.410.501.DSK` Interactive merge / pick-winner card for `MultiValueConflict` (📋)
-
 ### Layer 4: MKT — Marketplace (universal discovery & install)
 
-**MKT** is the **universal discovery and install surface** for Central **extensions** (umbrella term). **Adopted type tabs (Joshua 2026-12-12):** **`MKT.STR`** frame/search · **`MKT.HUB`** · **`MKT.PCK`** · **`MKT.TMP`** templates *(deferred — no UI yet)* · **`MKT.PLG`** plugins (incl. connector-subtype **`PLG.*`**) · **`MKT.TOL`** tools (`category = tools` registry rows). **Strict tab scoping:** each type tab is **single-kind**; see workflow rule §5 and audit in [`dewey-proposed.md`](dewey-proposed.md). **Skills** are **not** on **`MKT.*`** — **`AGT.SKL` (proposed)** lives in Agent CC only. Runtime stays on source layers (`PLG`, `TOL`, `PCK`, `HUB`, …). Marketplace decisions → `dewey-proposed.md`.
+**MKT** is the **universal discovery and install surface** for Central **extensions** (umbrella term). **Adopted type tabs (Joshua 2026-12-12):** **`MKT.STR`** frame/search · **`MKT.HUB`** · **`MKT.PCK`** · **`MKT.TMP`** templates *(deferred — no UI yet)* · **`MKT.PLG`** plugins (incl. connector-subtype **`PLG.*`**) · **`MKT.TOL`** tools (`category = tools` registry rows). **Strict tab scoping:** each type tab is **single-kind**; see workflow rule §5 and audit in [`dewey-proposed.md`](dewey-proposed.md). **Skills** are **not** on **`MKT.*`** — **`AGT.SKL`** lives in Agent CC only. Runtime stays on source layers (`PLG`, `TOL`, `PCK`, `HUB`, …). Marketplace decisions → `dewey-proposed.md`.
 
 **MKT.STR**
 
@@ -563,7 +567,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 **MKT.PCK**
 
 - `MKT.PCK.210.201.DSK` Tab 2: preview & inject signed packs (📋)
-- `MKT.PCK.210.202.DSK` Quick-add type pack install/remove (🧪) — `apps/central-shell` Packs tab; listed in `dewey-proposed.md` until promotion review
+- `MKT.PCK.210.202.DSK` Quick-add type pack install/remove (🧪) — `apps/central-shell` Packs tab
 - `MKT.PCK.210.203.DSK` Plugin install offers dependent type packs first (🧪) — `plugin.toml` `[requires] packs`; tests `mkt_pck_210_203_*`
 
 **MKT.TOL**
@@ -639,7 +643,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **Unified concept:** **`PLG`** is one layer for **plugins**; **connectors are a plugin subtype**, not a separate extension type or `MMM` family. Storefront: connector-subtype plugins **appear on adopted `MKT.PLG`** alongside other plugin listings (**no Connectors storefront filter** — decision §1 withdrawn Joshua 2026-12-12).
 
-**Connector-subtype modules (six adopted + proposed):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** **`AGT.BYK`**, **`AGT.VCE`** — [#369](https://github.com/PoweredUpLabs/Central/issues/369), **Approved by Joshua (Powerline), 2026-12-12**. Subtype metadata excludes **`AGT.RUN`** (→ **`APP.AGT`**) and **`PLG.CHT`** (full plugin). **`PLG.CHT` Central Talk** is a **separate full plugin** companion to **`APP.AGT`** (GUI, backend binaries, own crate) — **Approved Joshua 2026-12-12**; migration candidates from **`AGT.RUN.65x` / `610` / `630`** → `dewey-proposed.md` §6. Other general plugins: e.g. **`plugins/hello`**.
+**Connector-subtype modules:** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`** and **`PLG.GIT`** (GitHub). **`PLG.CHT`** (Chat, which carries Central Talk voice) is a full plugin of its own, not a connector. Bring-your-own keys and voice providers are `AGT.BYK` and `AGT.VCE`. Other general plugins: e.g. **`plugins/hello`**.
 
 **`AGT.RUN`** (Central AI) is **not** a connector-subtype plugin. It is **approved to migrate to `APP.AGT`** (Agent CC / Central agent app) — **Approved by Joshua (Powerline), 2026-12-12**. **Do not renumber** `AGT.RUN.*` codes in this PR; promotion to **`APP.AGT.*`** is a follow-up **MAJOR** migration (next major semver, e.g. **1.0.0**).
 
@@ -677,7 +681,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 - `PLG.ATP.610.201.DSK` Anytype MCP connector client (📋) — prior evidence (unverified, was 🧪): `conn-anytype-mcp`; not Extension Library UX
 
-**AGT.RUN** — *Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR). Not connector-subtype.*
+**AGT.RUN** — Agent run core, with the voice codes that live in the same crate
 
 - `AGT.RUN.010.101.COR` AI plugin manifest and registration (`plugins/ai`, `plugin.toml`) (🧪)
 - `AGT.RUN.510.401.COR` Agent policy gate: effect classes, defaults, per-tool overrides, Space scope; Agent runs with Undo, approvals and Stop all (🧪) — `plugins/ai/src/agent/policy.rs`, `run.rs`; Agent run type `ENG.VLT.310.242.COR`; tests: `agt_run_510_401_*` (#141)
@@ -685,6 +689,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.RUN.510.502.COR` `delegate` tool and task dispatcher for Agent Hub delegation (🧪) — `plugins/ai/src/agent/hub/`; tests: `agt_run_510_502_*` (#143)
 - `AGT.VCE.610.103.COR` OpenAI-compatible remote speech-to-text (`POST /v1/audio/transcriptions`) (🧪) — `plugins/ai/src/voice/core/stt_openai.rs`; tests: `agt_vce_610_103_*`
 - `AGT.VCE.630.104.COR` OpenAI-compatible remote text-to-speech (`POST /v1/audio/speech`) (🧪) — `plugins/ai/src/voice/core/tts/openai.rs`; tests: `agt_vce_630_104_*`
+- `PLG.CHT.110.101.DSK` Focused-conversation audio badge (was `AGT.DRW.110.101`) (🧪)
+- `PLG.CHT.150.301.DSK` Voice control bar (was `AGT.DRW.150.301`) (🧪)
+- `PLG.CHT.210.502.DSK` Voice turn loop UI (was `AGT.DRW.210.502`) (🧪)
 - `PLG.CHT.650.101.COR` Central Talk voice turn loop (STT → agent → TTS, no mic) (🧪) — `plugins/ai/src/voice/app/turn_loop.rs`; tests: `plg_cht_650_101_*`
 - `PLG.CHT.650.102.COR` Barge-in cancels in-flight reply (200 ms) (🧪) — tests: `plg_cht_650_102_*`
 - `PLG.CHT.650.103.COR` Voice grantees read STT/TTS enablement from plugin host (🧪) — tests: `plg_cht_650_103_*`
@@ -694,9 +701,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Layer 8: HUB — Community hub & contributions
 
-**HUB** covers all **community-contributed** artifacts and **hosted hub** products (not first-party `PCK` / `TOL` install rows). Scope: **(1)** hosted hubs **`HUB.CUS`**; **(2)** community surface templates **`HUB.TMP` (proposed)**; **(3)** community-uploaded object types and properties **`HUB.COM` (proposed)** *(formerly proposed as `HUB.CTM`, renamed by Joshua, 2026-12-12; `HUB.COM` is a HUB module, not the withdrawn COM layer)*; **(4)** shared community workspaces **`HUB.SWS` (proposed)** *(formerly proposed as `HUB.WSP`, renamed by Joshua, 2026-12-12)*; **(5)** community-uploaded packs and bundled contents **`HUB.PCK` (proposed)** *(formerly proposed as `HUB.UPK`, renamed per code-reuse rule, Joshua 2026-12-12)*; **(6)** community layout/dashboard **product** contributions (e.g. CRM or budgeting layout packs bundling templates, schema, and layout definition) **`HUB.LYT` (proposed)**; **(7)** community-contributed tools (upload alongside other hub artifacts) **`HUB.TOL` (proposed)** *(formerly proposed as `HUB.UTL`, renamed per code-reuse rule, Joshua 2026-12-12)*. **All contributions normalize into the Unified Object Type and Property Library** (`lib:*` ids — `docs/developers/sdk/extension-types.md` §9). **`PCK.*` / `MKT.PCK`** remain the **installed pack runtime** after publish; **`HUB.*`** owns **upload, publish, and library intake**. **`TOL.*`** remains **installed tool runtime**; **`HUB.TOL`** owns **community tool publish**. There is still **no `COM` layer** — community content lives under **`HUB`**. Proposed modules → [`dewey-proposed.md`](dewey-proposed.md).
+**HUB** covers all **community-contributed** artifacts and **hosted hub** products (not first-party `PCK` / `TOL` install rows). Scope: **(1)** hosted hubs **`HUB.CUS`**; **(2)** community surface templates **`HUB.TMP`**; **(3)** community-uploaded object types and properties **`HUB.COM`** *(formerly proposed as `HUB.CTM`, renamed by Joshua, 2026-12-12; `HUB.COM` is a HUB module, not the withdrawn COM layer)*; **(4)** shared community workspaces **`HUB.SWS`** *(formerly proposed as `HUB.WSP`, renamed by Joshua, 2026-12-12)*; **(5)** community-uploaded packs and bundled contents **`HUB.PCK`** *(formerly proposed as `HUB.UPK`, renamed per code-reuse rule, Joshua 2026-12-12)*; **(6)** community layout/dashboard **product** contributions (e.g. CRM or budgeting layout packs bundling templates, schema, and layout definition) **`HUB.LYT`**; **(7)** community-contributed tools (upload alongside other hub artifacts) **`HUB.TOL`** *(formerly proposed as `HUB.UTL`, renamed per code-reuse rule, Joshua 2026-12-12)*. **All contributions normalize into the Unified Object Type and Property Library** (`lib:*` ids — `docs/developers/sdk/extension-types.md` §9). **`PCK.*` / `MKT.PCK`** remain the **installed pack runtime** after publish; **`HUB.*`** owns **upload, publish, and library intake**. **`TOL.*`** remains **installed tool runtime**; **`HUB.TOL`** owns **community tool publish**. There is still **no `COM` layer** — community content lives under **`HUB`**. Every `HUB` module is adopted in §9.2.
 
-**HUB.CUS** *(only adopted `HUB` module today)*
+**HUB.CUS** *(the only `HUB` module with item codes today)*
 
 - `HUB.CUS.010.401.DSK` Custom User-Hosted Hub join/host flow (📋)
 
@@ -770,12 +777,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-| Status | Count |
-|---|---|
-| 📋 | **208** |
-| ✅ | **0** (reset — awaiting tests) |
-| 🧪 | **0** (reset — awaiting tests) |
-| **Total IDs** | **208** |
+This file defines **823** live codes in 5.0.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -840,7 +842,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 
 **Canonical UI inventory:** Figma team library `NBPi6LZ9HKe2En69WBqo7N` → **`DEV.OPS` · Dewey index** (`342:10`; was Getting started `93:10`). Repo rows below mirror **approved** index strings as of **2026-12-11** (Antigravity qualification + Joshua Figma implementation). Behavior/test IDs on `staging` (e.g. calendar drag `CVS.QRY.260.202`, timeline sort `CVS.QRY.280.201–202`) stay distinct from **UI** rows where the design split them.
 
-**Terminology (Team Library audit 2026-12-26, CNTRL-T-067):** Product **Bento** (`SHL.BNT` in live Figma) replaces the retired **`SHL.WGT`** module for shell cards (`110.001` and `310.001` archived). Side rails module is **`SHL.RAL`** (4.0.0; was `SHL.ARL` and `SHL.CRL`). Further audit-only codes stay in `dewey-proposed.md` § Team Library unification audit.
+**Terminology (Team Library audit 2026-12-26, CNTRL-T-067):** Product **Bento** (`SHL.BNT` in live Figma) replaces the retired **`SHL.WGT`** module for shell cards (`110.001` and `310.001` archived). Side rails module is **`SHL.RAL`** (4.0.0; was `SHL.ARL` and `SHL.CRL`). Codes from that audit are settled in §8.15 and §9.
 
 ### 8.1 Layout (index spec)
 
@@ -895,7 +897,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | object-description | `CVS.BLK.110.205.DSK` |
 | object-page Title-first | `CVS.BLK.140.003.DSK` |
 | text-block / heading-block | `CVS.BLK.210.102.DSK` / `CVS.BLK.210.103.DSK` |
-| code / quote / divider blocks | `CVS.BLK.210.201.DSK` / `.210.202` / `.210.203` |
+| to-do / code / divider blocks | `CVS.BLK.210.201.DSK` / `.210.202` / `.210.203` (settled 2026-12-25; quote is part of `.210.306`) |
 | widgets-sidebar / widgets-rail | `SHL.RAL.020.001.DSK` (single merged row) |
 | widget edit band | `SHL.RAL.350.207–404.DSK` |
 | widget · Space links | `SHL.RAL.210.010.DSK` |
@@ -928,7 +930,6 @@ Powerline approved assigning codes to every Team Library component that had none
 | `CVS.BLK.210.003.DSK` | editor/insert-between | `269:114` |
 | `CVS.BLK.210.104.DSK` | editor/bullet | `269:123` |
 | `CVS.BLK.210.105.DSK` | editor/numbered | `269:127` |
-| `CVS.BLK.210.107.DSK` | editor/to-do | `269:130` |
 | `CVS.BLK.230.001.DSK` | layout/full-width | `269:189` |
 | `CVS.BLK.230.002.DSK` | layout/2-col | `269:196` |
 | `CVS.BLK.230.003.DSK` | layout/3-col | `269:202` |
@@ -937,13 +938,13 @@ Powerline approved assigning codes to every Team Library component that had none
 | `CVS.BLK.430.101.DSK` | object-menu | `313:517` |
 | `CVS.BLK.430.102.DSK` | submenu object-menu › Link to | `316:1001` |
 | `CVS.BLK.430.103.DSK` | submenu object-menu › Export | `316:1019` |
-| `CVS.BLK.430.104.DSK` | layout-width-slider: opened by "Set layout width" in the object menu (`CVS.BLK.430.101`); centered on the canvas, 60% (default) to 100%; clicking off it closes it and saves the width | — |
+| `CVS.BLK.430.104.DSK` | layout-width-slider: opened by "Set layout width" in the object menu (`CVS.BLK.430.101`); centered on the canvas, 60% (default) to 100%; clicking off it closes it and saves the width | `1387:316` |
 | `CVS.GPH.410.101.DSK` | menu-graph-settings | `313:802` |
-| `CVS.QRY.410.201.DSK` | menu-view-settings | `313:651` |
+| `CVS.QRY.410.201.DSK` | menu-view-settings | `743:216` |
 | `CVS.QRY.410.202.DSK` | submenu view-settings › Layout: the `layout-menu` part, shared with `CVS.QRY.010.002` | `743:161` |
 | `CVS.QRY.410.203.DSK` | submenu view-settings › Properties | `316:1180` |
-| `CVS.QRY.410.204.DSK` | submenu view-settings › Filter | `316:1198` |
-| `CVS.QRY.410.205.DSK` | submenu view-settings › Sort | `316:1216` |
+| `CVS.QRY.410.204.DSK` | submenu view-settings › Filter | `747:548` |
+| `CVS.QRY.410.205.DSK` | submenu view-settings › Sort | `747:564` |
 | `CVS.QRY.420.002.DSK` | time-picker-keyboard | `314:1185` |
 | ~~`CVS.QRY.430.101.DSK`~~ | menu-collection-chips (retired 3.2.0, #543) | `250:2121` |
 | `CVS.SCM.310.101.DSK` | type-picker-item | `16:52` |
@@ -994,8 +995,8 @@ Powerline approved assigning codes to every Team Library component that had none
 | `SHL.ENT.011.069.DSK` | scrollable list dialog | `314:846` |
 | `SHL.ENT.011.070.DSK` | bottom sheet | `314:906` |
 | `SHL.ENT.011.071.DSK` | side sheet | `314:939` |
-| `SHL.ENT.011.072.DSK` | snackbar | `251:4331` |
-| `SHL.ENT.011.073.DSK` | hover helper (tooltip + shortcut) | `251:4574` |
+| `SHL.ENT.011.072.DSK` | snackbar (**retired**, archived in Figma) | archived |
+| `SHL.ENT.011.073.DSK` | hover helper (**retired**, merged into Tooltip `011.059`) | archived |
 | `SHL.STM.410.001.DSK` | start-menu | `313:892` |
 | `SHL.STM.410.002.DSK` | submenu start-menu › Recent | `319:1894` |
 | `SHL.STM.410.003.DSK` | submenu start-menu › Help | `319:1917` |
@@ -1008,7 +1009,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | `SHL.TTL.410.108.DSK` | submenu central-menu › Help | `316:858` |
 | `SHL.WGT.110.001.DSK` | widget/header (**retired**, archived `1088:1719`) | `320:651` |
 | `SHL.WGT.310.001.DSK` | widget/container (**retired**, archived `1088:1724`) | `320:656` |
-| `SHL.WGT.410.101.DSK` | menu-widget-appearance (live; Bento rename follow-up) | `313:618` |
+| `SHL.BNT.410.101.DSK` | menu-widget-appearance (was `SHL.WGT.410.101`) | `313:618` |
 
 **Mapped to existing codes (no new slot):**
 
@@ -1022,9 +1023,9 @@ Powerline approved assigning codes to every Team Library component that had none
 Notes:
 
 - `SHL.ENT.011.028–073` extend the §8.3 atom band (028–030 were the open toggle-button, split-button and button-group proposals).
-- Editor to-do takes `CVS.BLK.210.107` because `210.201` is the code block in §8.2; the §4 line "To-do block checkbox" on `210.201` stays until the shell code is renamed.
+- Editor to-do is `CVS.BLK.210.201`, code is `210.202` and divider is `210.203` (Powerline, 2026-12-25). `CVS.BLK.210.107` is retired and not reused (5.0.0).
 - The view settings menu uses `CVS.QRY.410.2xx` because `410.101` is the side peek (roadmap).
-- `SHL.WGT`, `SHL.STM`, `CVS.TBL` and `CVS.GPH` are modules from the §9.2 legend; these are their first component slots.
+- `SHL.STM`, `CVS.TBL` and `CVS.GPH` are modules from the §9.2 legend; these are their first component slots. `SHL.WGT` is retired.
 
 ### 8.6 Figma component codes assigned 2026-12-14 (2.2.0)
 
@@ -1037,11 +1038,11 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 | `SHL.RAL.240.001.DSK` | bin-page | `44:564` |
 | `SHL.RAL.410.102.DSK` | app-rail/workspace-menu (draft) | `354:9089` |
 | `SHL.ENT.011.074.DSK` | list-item (primitive, replaces menu/base-row) | `354:78` |
-| `SHL.ENT.011.075.DSK` | app-pin (Start menu; dock stays icons only) | `354:9058` |
+| `SHL.ENT.011.075.DSK` | app-pin (**retired**, archived in Figma) | archived |
 | `SHL.ENT.011.076.DSK` | badge (remote component; tag only, on Row · Badges) | `244:661` |
 | `SHL.RAL.130.002.DSK` | context-rail-section-header (was inspector-section-header) | `14:118` |
 | `SHL.SET.070.013.DSK` | settings-window | `38:165` |
-| `SHL.SET.070.014.DSK` | Types & Properties (Figma `content-model`) | `40:316` |
+| `SHL.SET.070.014.DSK` | Types & Properties (**retired** 2026-12-27; the catalogs `CVS.SCM.210.203` and `CVS.SCM.230.101` replace it) | archived |
 | `CVS.BLK.150.102.DSK` | object-row | `14:153` |
 | `CVS.QRY.260.205.DSK` | calendar-day | `35:472` |
 | `CVS.QRY.260.206.DSK` | calendar-event | `35:454` |
@@ -1057,8 +1058,9 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 | Figma component | Existing code | Node |
 |---|---|---|
 | token/accent-user, -user-muted, -user-dark, -on-user | `SHL.ENT.010.002.DSK` | `320:844–859` |
-| editor/code | `CVS.BLK.210.201.DSK` | `269:143` |
-| property-editor | `CVS.SCM.110.201.DSK` | `40:416` |
+| editor/to-do | `CVS.BLK.210.201.DSK` | `269:130` |
+| editor/code | `CVS.BLK.210.202.DSK` | `269:143` |
+| property-editor (**retired** 2026-12-27, now Property options `SHL.RAL.260.001`) | `CVS.SCM.110.201.DSK` | `40:416` |
 | space-settings-window | `SHL.SET.080.001.DSK` | `98:958` |
 | list-view | `CVS.QRY.250.101.DSK` | `32:216` |
 | calendar-view | `CVS.QRY.260.201.DSK` | `35:473` |
@@ -1086,14 +1088,14 @@ Shared Slint components that had no code, and the New object menu itself. Approv
 
 | Code | Component | Slint today | Note |
 |---|---|---|---|
-| `SHL.ENT.011.077.DSK` | avatar | `Avatar` (`primitives.slint`) | Confirm in Figma that `011.001–027` does not already hold it |
+| `SHL.ENT.011.077.DSK` | avatar (**folded** into `SHL.ENT.011.001`, 5.0.0) | `Avatar` (`primitives.slint`) | Not reused |
 | `SHL.ENT.011.078.DSK` | tag-pill | `TagPill` (`primitives.slint`) | Confirm in Figma that `011.001–027` does not already hold it |
-| `SHL.ENT.011.079.DSK` | icon-tile | `RowIcon` (`sidebar/rows.slint`), `KindIcon` (`settings-privacy.slint`) |  |
+| `SHL.ENT.011.079.DSK` | icon-tile (**folded** into `SHL.ENT.011.098`, 5.0.0) | `RowIcon` (`sidebar/rows.slint`), `KindIcon` (`settings-privacy.slint`) | Not reused |
 | `SHL.ENT.011.080.DSK` | empty-note | `EmptyNote` (`sidebar/rows.slint`, `inspector.slint`), `Placeholder` (`space-settings.slint`) |  |
 | `SHL.ENT.011.081.DSK` | key-cap | `SettingsKey` (`settings/kit.slint`) | A keyboard key |
 | `SHL.ENT.011.082.DSK` | pin-cells | `PinCells` (`settings/lock-dialog.slint`) |  |
 | `SHL.ENT.011.083.DSK` | color-swatch | `Swatch` (`settings/window.slint`) |  |
-| `SHL.ENT.011.084.DSK` | settings-row | `SettingsRow` (`settings/kit.slint`), `SettingRow` (`rsb/layout-widget.slint`) | Label, description and one control |
+| `SHL.ENT.011.084.DSK` | settings-row (**folded** into `SHL.ENT.011.016`, 5.0.0) | `SettingsRow` (`settings/kit.slint`), `SettingRow` (`rsb/layout-widget.slint`) | Not reused |
 | `SHL.ENT.011.085.DSK` | settings-card | `SettingsCard` (`settings/kit.slint`), `SectionCard`, `SurfaceCard` (`plugins/ai/ui`) |  |
 | `SHL.ENT.011.086.DSK` | section-title | `SettingsSection`, `SettingsPageTitle`, `SectionTitle`, `GroupTitle`, `PageTitle` |  |
 | `SHL.ENT.011.087.DSK` | menu-surface | `MenuCard` (`views/view-menu.slint`) | The container the `menu/*` rows sit in |
@@ -1184,7 +1186,7 @@ Exported from Central — Team Library **Buttons** (`159:10`, Buttons · 2.4.0 �
 
 ### 8.9 Draft audit note (2026-12-26)
 
-Team Library audit (#768): the rail module (now `SHL.RAL`) and label parity are canonical here. Remaining proposed codes (`CVS.QRY.010.010`, extra `SHL.BNT` slots, etc.) stay in [`dewey-proposed.md`](dewey-proposed.md) § **Team Library unification audit · 2026-12-26 (proposed)** until promoted.
+Team Library audit (#768): every code from that audit is settled and listed in §8.15 or §9 since 5.0.0.
 
 ### 8.10 All Objects page (`CVS.QRY.210.101`, 3.0.1)
 
@@ -1214,7 +1216,7 @@ Approved or created under the new-code rule, 2026-12-27.
 
 | Code | What it is | Issue |
 |---|---|---|
-| `CVS.SCM.210.110.DSK` | Types settings page (object types page in space settings) | #674, #122 |
+| `CVS.SCM.210.110.DSK` | Types settings page (**retired** 2026-12-27; replaced by the Object type catalog `CVS.SCM.210.203`) | #674, #122 |
 | `CVS.SCM.010.003.DSK` | Type page | #676 |
 | `CVS.SCM.010.004.DSK` | Property page | #678 |
 | `CVS.BLK.120.302.DSK` | Property chip | #646 |
@@ -1228,7 +1230,7 @@ Approved or created under the new-code rule, 2026-12-27.
 | Code | What | Figma node |
 |---|---|---|
 | `SHL.ENT.110.101.DSK` | Vault entry top bar | `1493:2667` |
-| `SHL.ENT.410.101.DSK` | Vault entry settings menu (items undecided) | — |
+| `SHL.ENT.410.101.DSK` | Vault preferences window, opened from the vault entry screens (`vault-preferences-modal`) | `1581:1042` |
 | `CVS.TBL.410.102.DSK` | Table cells menu | `1493:1479` |
 | `CVS.SCM.400.101.DSK` | Template picker | `313:1005` |
 | `CVS.BLK.230.208.DSK` | Select several table cells to copy, clear or color them; move between cells with the keyboard | — |
@@ -1238,7 +1240,219 @@ Approved or created under the new-code rule, 2026-12-27.
 | Code | Name |
 |---|---|
 | `SHL.SET.410.003.DSK` | Sign out dialog |
-| `SHL.ENT.410.102.DSK` | Key saving warning |
+| `SHL.ENT.410.102.DSK` | Key saving warning (`key-saving-off-dialog`, Figma `688:2826`) |
+
+### 8.15 Codes added 5.0.0
+
+Every code in the Figma library or the app code that no Dewey document listed, checked 2026-12-27 against all 397 live library codes and every code under `apps/`, `crates/`, `extensions/` and `plugins/`.
+
+**Library parts**
+
+| Code | What it is | Figma node |
+|---|---|---|
+| `SHL.TOP.110.103.DSK` | Top bar inside settings (`top-bar/in-settings`) | `1579:3950` |
+| `SHL.ENT.110.102.DSK` | Vault entry heading (`vault-entry/heading`) | `1604:405` |
+| `SHL.ENT.110.103.DSK` | Vault entry text (`vault-entry/text`) | `1604:415` |
+| `SHL.ENT.410.103.DSK` | Network menu in vault preferences (`vault-preferences/network-menu`) | `1581:745` |
+| `SHL.ENT.011.002.DSK` | brand/lockup | `9:754` |
+| `SHL.ENT.011.003.DSK` | brand/mark | `9:749` |
+| `SHL.ENT.011.004.DSK` | brand/wordmark | `9:752` |
+| `SHL.ENT.011.006.DSK` | checkboxes | `640:95` |
+| `SHL.ENT.011.013.DSK` | property-row | `6:21` |
+| `SHL.ENT.011.014.DSK` | search-bar | `243:86` |
+| `SHL.ENT.011.015.DSK` | section-header | `5:33` |
+| `SHL.ENT.011.016.DSK` | settings-row | `38:155` |
+| `SHL.ENT.011.017.DSK` | settings-section | `38:162` |
+| `SHL.ENT.011.021.DSK` | switch | `670:20250` |
+| `SHL.ENT.011.022.DSK` | tab | `106:350` |
+| `SHL.ENT.011.024.DSK` | task-row | `641:197` |
+| `SHL.ENT.011.025.DSK` | text-field | `243:70` |
+| `SHL.ENT.011.026.DSK` | type-tile | `16:25` |
+| `SHL.ENT.011.027.DSK` | bento/command-card | `235:6800` |
+| `SHL.ENT.011.096.DSK` | Dewey code chip (`dewey-code`) | `5:128` |
+| `SHL.ENT.011.098.DSK` | icon-tile | `949:18412` |
+| `SHL.ENT.011.099.DSK` | scrollbar | `968:260` |
+| `SHL.ENT.011.143.DSK` | file-dropzone | `725:496` |
+| `SHL.ENT.011.144.DSK` | A to Z jump strip (`az-strip`) | `1616:633` |
+| `SHL.ENT.011.145.DSK` | Review arrow, design file only (`.review-arrow`) | `1739:28` |
+| `SHL.ENT.011.210.DSK` | Forward button in the top bar | `1534:2878` |
+| `SHL.DOK.310.101.DSK` | App tile: Start menu, Home and Dock placements (`app`) | `389:261` |
+| `SHL.BNT.010.101.DSK` | Bento card, all sizes (`bento-card`) | `1019:58` |
+| `SHL.BNT.010.102.DSK` | Bento layout manager slot (`bento/grid-slot-64`) | `1040:34036` |
+| `SHL.BNT.210.101.DSK` | Bento panel in a side rail (`side-rail/bento-panel`) | `1623:4233` |
+| `SHL.BNT.410.001.DSK` | Bento layout manager overlay (`bento/layout-manager-overlay`) | `1040:34037` |
+| `SHL.SHR.210.009.DSK` | Toolbar over shared data (`shared-data-toolbar`) | `993:1095` |
+| `SHL.SET.410.004.DSK` | Vault key window (`vault-key-modal`) | `711:494` |
+| `CVS.BLK.010.003.DSK` | One line of text, stand-in for the editor (`text-line`) | `1575:8082` |
+| `CVS.QRY.010.003.DSK` | View menu (`view-menu`) | `392:4378` |
+| `CVS.QRY.010.010.DSK` | Card properties editor (`card-preview-editor`) | `1116:5445` |
+| `CVS.QRY.110.207.DSK` | Date presets in a filter (`menu-filter-date-presets`) | `313:731` |
+| `CVS.QRY.210.206.DSK` | table-row | `599:774` |
+| `CVS.QRY.280.203.DSK` | Timeline view part (`timeline-view`); the feature is `CVS.QRY.290.101` | `35:703` |
+| `CVS.QRY.280.204.DSK` | Timeline bar part (`timeline-bar`) | `35:697` |
+| `CVS.QRY.410.206.DSK` | New object menu in a view (`new-menu`) | `747:580` |
+| `CVS.SCM.110.101.DSK` | Header of a property opened as an object (`.property-header`) | `1751:790` |
+| `CVS.SCM.230.211.DSK` | Add an option to a property | `1751:35` |
+| `CVS.SCM.230.212.DSK` | Include time, on a date property | `1769:18629` |
+| `CVS.SCM.310.102.DSK` | Catalog row, shared by both catalogs (`catalog-row`) | `1789:1079` |
+| `CVS.SCM.410.104.DSK` | Templates button in the type header | `278:15816` |
+| `CVS.SCM.410.105.DSK` | Property format warning (`.property-format-warning`) | `1751:13` |
+| `ENG.MBR.220.009.DSK` | Members toolbar (`members-toolbar`) | `994:1047` |
+| `AGT.CMD.110.203.DSK` | Agent page header | `1584:1418` |
+| `AGT.CMD.310.104.DSK` | Waiting row | `1584:1504` |
+| `AGT.CMD.310.105.DSK` | Agent row | `1584:1555` |
+| `AGT.CMD.310.106.DSK` | Run step | `1584:1577` |
+| `AGT.CMD.310.107.DSK` | Agent card | `1584:1578` |
+| `AGT.CMD.310.202.DSK` | Model row | `1584:1668` |
+| `AGT.PRF.110.406.DSK` | Chat header (`agent/chat-header`). `110.405` stays "credentials stay on the host" (roadmap) | `1584:1432` |
+| `AGT.PRF.210.504.DSK` | Composer (`agent/composer`) | `1584:1457` |
+| `AGT.PRF.210.505.DSK` | Message (`agent/message`). `210.503` stays "assistant creates objects" (roadmap) | `1584:1456` |
+| `AGT.PRF.310.202.DSK` | Tool permission row (`agent/tool-grant-row`) | `1584:1628` |
+| `MKT.APP.210.201.DSK` | Marketplace tab: Apps | `936:21079` |
+| `MKT.CON.210.201.DSK` | Marketplace tab: Connectors | `936:21079` |
+| `MKT.INS.210.201.DSK` | Marketplace tab: Installed | `936:21079` |
+| `MKT.INS.310.101.DSK` | Installed extension card | `42:52` |
+| `MKT.INS.910.101.DSK` | Empty marketplace (`marketplace-empty-state`) | `932:221` |
+| `MKT.PCK.210.001.DSK` | Pack preview (`pack-preview`) | `940:1655` |
+| `PLG.TPO.150.301.DSK` | Tempo: pin as header bar | `103:25` |
+| `PLG.TPO.150.302.DSK` | Tempo: turn Tempo off | `103:28` |
+| `PLG.TPO.310.301.DSK` | Tempo: pause | `103:37` |
+| `PLG.TPO.310.302.DSK` | Tempo: skip | `103:41` |
+| `PLG.TPO.310.303.DSK` | Tempo: more time | `103:45` |
+| `PLG.TPO.310.304.DSK` | Tempo: up next | `103:49` |
+| `PLG.TPO.310.305.DSK` | Tempo: nudge | `103:171` |
+| `CVS.BLK.150.101.DSK` | Links and backlinks panel | `14:153` |
+| `CVS.BLK.160.101.DSK` | Version history panel | `14:118` |
+| `CVS.BLK.400.301.DSK` | Lock template | `41:231` |
+| `CVS.QRY.220.301.DSK` | Kanban column menu | `278:15566` |
+| `CVS.QRY.270.201.DSK` | Search the graph | `37:222` |
+| `CVS.SCM.210.120.DSK` | Layout preview of a type (`type-layout-preview`, `type-template-preview`) | `98:567` |
+| `CVS.SCM.210.203.DSK` | Object type catalog, on the Types page (`object-type-catalog`) | `1616:1006` |
+| `CVS.SCM.220.205.DSK` | Template label (`template-card`) | `41:149` |
+| `CVS.SCM.230.101.DSK` | Property catalog, on the Properties page (`property-catalog`) | `1616:667` |
+| `CVS.SCM.230.201.DSK` | Property format | `1613:782` |
+| `CVS.SCM.230.209.DSK` | Select options | `1613:784` |
+| `CVS.SCM.250.201.DSK` | Optional type packs | Types page |
+| `CVS.SCM.260.201.DSK` | Limit a property to one collection | `1613:809` |
+| `CVS.QRY.290.101.DSK` | Timeline view, the feature behind `280.203` and `280.204` | `35:703` |
+
+**Draft frames** (in the library file, not published)
+
+| Code | What it is | Figma node |
+|---|---|---|
+| `CVS.QRY.230.003.DSK` | Schedule lane on the Tempo page | `651:3338` |
+| `CVS.QRY.230.004.DSK` | Schedule lane on the Tempo page | `651:3348` |
+| `CVS.QRY.230.005.DSK` | Schedule lane on the Tempo page | `651:3359` |
+| `AGT.CMD.010.002.DSK` | Agent panel docked low in the right side rail | `464:6017` |
+| `AGT.CMD.210.002.DSK` | Agent console | `464:6747` |
+| `AGT.CMD.210.003.DSK` | Agent HQ dashboard | `464:6753` |
+| `AGT.CMD.210.004.DSK` | Agent command center | `464:6759` |
+
+**Codes already used in the app**
+
+| Code | What it is |
+|---|---|
+| `ENG.MBR.220.201.COR` | Space members list, invite and leave, as access rights in the vault |
+| `AGT.RUN.010.201.DSK` | Plugin settings hold no AI switch; the old settings file moves over on first start |
+| `CVS.BLK.120.103.DSK` | The type's Header properties show after the type name |
+| `CVS.BLK.120.301.DSK` | Tip on a header property |
+| `CVS.QRY.130.101.DSK` | Filter chips and Clear all |
+| `CVS.QRY.210.106.DSK` | More column summaries |
+| `CVS.QRY.910.001.DSK` | Empty view creates a row |
+| `CVS.SCM.110.202.DSK` | Delete type dialog |
+| `CVS.SCM.110.203.DSK` | Removing a property from a type keeps its values |
+| `CVS.SCM.210.204.DSK` | Layout settings are saved on the type |
+| `CVS.SCM.230.102.DSK` | Property name field |
+| `CVS.SCM.240.201.DSK` | Default type menu for a Space |
+| `SHL.ENT.040.201.DSK` | Vault key field |
+| `SHL.ENT.070.001.LNX` | Wayland is the preferred display backend |
+| `SHL.ENT.070.002.LNX` | The app id stays the same |
+| `SHL.ENT.070.003.LNX` | The layout holds from 360 × 480 |
+| `SHL.ENT.070.004.LNX` | No second top-level window |
+| `SHL.ENT.070.005.LNX` | A scale factor keeps the logical layout |
+| `SHL.ENT.070.006.LNX` | No shortcuts on the Super key |
+| `SHL.ENT.080.201.LNX` | System folders follow their overrides |
+| `SHL.ENT.080.202.LNX` | An older vault moves over once |
+| `SHL.ENT.080.203.LNX` | A second start passes its link to the first |
+| `SHL.ENT.090.201.LNX` | File dialogs use the system portal |
+| `SHL.ENT.090.202.LNX` | Clipboard round trip |
+| `SHL.ENT.095.001.LNX` | The desktop entry matches the app id |
+| `SHL.ENT.095.002.LNX` | App icons exist and are valid |
+| `SHL.ENT.095.201.LNX` | `central:` links open the app |
+| `SHL.ENT.095.202.LNX` | `central --version` works on a release build |
+| `SHL.ENT.900.201.LNX` | A crash report holds no object content |
+| `ENG.SYN.230.201.COR` | The recovery phrase has 12 words and a checksum |
+| `ENG.SYN.230.202.COR` | The same phrase gives the same identity |
+| `ENG.SYN.230.203.COR` | A device certificate verifies |
+| `ENG.SYN.230.204.COR` | Space keys wrap and unwrap |
+| `ENG.SYN.230.401.COR` | A changed or misplaced payload fails |
+| `ENG.SYN.230.402.COR` | A routing key cannot open content |
+| `ENG.SYN.240.101.COR` | Showing the phrase returns the original |
+| `ENG.SYN.240.201.COR` | Secret store round trip |
+| `ENG.SYN.240.202.COR` | The sealed file store needs a passphrase and is private to the user |
+| `ENG.SYN.240.203.COR` | The PIN itself is not stored |
+| `ENG.SYN.240.204.COR` | Debug output hides secrets |
+| `ENG.SYN.240.205.COR` | The vault key stays in the system's key store for this person only, apart from the vault data |
+| `ENG.VLT.320.284.COR` | Property: Up |
+| `ENG.VLT.320.285.COR` | Property: Across |
+| `ENG.VLT.320.286.COR` | Property: Library |
+| `ENG.VLT.320.287.COR` | Property: Full width |
+| `ENG.VLT.320.288.COR` | Property: Properties view |
+| `ENG.VLT.320.290.COR` | Properties of an agent run, `290` to `299` |
+| `ENG.VLT.321.201.COR` | Property: Rule text |
+| `ENG.VLT.321.202.COR` | Property: Rule agent |
+| `ENG.VLT.330.101.COR` | System properties have stable keys |
+| `ENG.VLT.330.201.COR` | Type as an object |
+| `ENG.VLT.330.202.COR` | Property as an object |
+| `ENG.VLT.330.203.COR` | Select option as an object |
+| `ENG.VLT.330.204.COR` | Object lists respect types and limits |
+| `ENG.VLT.330.205.COR` | Property formats are checked |
+| `ENG.VLT.330.206.COR` | Space member as an object |
+| `ENG.VLT.330.207.COR` | The old side tables are gone |
+| `ENG.VLT.340.101.COR` | A view filters, sorts, groups and sums |
+| `ENG.VLT.340.102.COR` | Derived object links |
+| `ENG.VLT.340.103.COR` | Dates as objects |
+| `ENG.VLT.340.201.COR` | Views merge across devices |
+| `ENG.VLT.340.202.COR` | Collection order merges |
+| `ENG.VLT.340.203.COR` | Bin and favorites sync |
+| `ENG.VLT.340.204.COR` | Files as objects |
+| `ENG.VLT.340.205.COR` | Older view tests still pass |
+| `ENG.VLT.350.101.COR` | Outline, headings, count and find |
+| `ENG.VLT.350.201.COR` | Tree order, and no loops |
+| `ENG.VLT.350.202.COR` | Two people typing in one block merges |
+| `ENG.VLT.350.203.COR` | A text mark survives an insert before it |
+| `ENG.VLT.350.204.COR` | Each edit is one change |
+| `ENG.VLT.350.205.COR` | Undo and redo |
+| `ENG.VLT.350.206.COR` | Container blocks hold children |
+| `ENG.VLT.350.207.COR` | The old flat list migrates |
+| `ENG.VLT.350.208.COR` | Markdown round trip |
+| `DEV.TST.060.101.BLD` | Screenshot tests without a window |
+| `DEV.TST.060.201.BLD` | Layout matches Figma within 1px |
+| `DEV.TST.060.202.BLD` | Pixels match the approved pictures |
+| `DEV.TST.060.203.BLD` | Figma likeness score, report only |
+| `DEV.TST.060.301.BLD` | Script that exports the Figma pictures |
+| `DEV.OPS.030.101.BLD` | Arch package info matches its build file |
+| `DEV.OPS.030.201.BLD` | Arch source package installs the expected files |
+| `DEV.OPS.030.202.BLD` | Arch binary package has a real checksum |
+| `DEV.OPS.030.203.BLD` | Arch git package follows `staging` |
+| `DEV.OPS.030.204.BLD` | Contents of the release archive |
+| `DEV.OPS.060.101.BLD` | Developer guide sections and link check (#210) |
+| `DEV.OPS.060.102.LNX` | Linux package folder |
+| `DEV.OPS.060.103.MAC` | Mac package folder |
+| `DEV.OPS.060.104.AND` | Android package folder |
+| `DEV.OPS.060.105.IOS` | iPhone package folder |
+| `DEV.OPS.060.106.SVR` | Server package folder |
+| `DEV.OPS.060.107.WEB` | Web package folder |
+
+**Approved from the inbox, not built yet**
+
+| Code | What it is |
+|---|---|
+| `AGT.SKL.210.201.DSK` | Skill details and the switch that turns a skill on, in Agent CC |
+| `PLG.TPO.410.101.AND` | Tempo on a Wear OS watch |
+| `PLG.TPO.210.201.MOB` | Tempo on a phone |
+| `DEV.OPS.070.101.BLD` | Central promo video |
+| `PLG.GIT.610.201.DSK` | GitHub Projects connector |
 
 ## 9. Core vs extensions and the full legend (promoted in 2.0.0)
 
@@ -1257,12 +1471,12 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | Part | Layer / module | Today | Notes |
 |---|---|---|---|
 | Shell (dock, app rail, title bar, top bar, context rail, vault entry, settings, Bentos, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
-| Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK` (Block Editor), `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine), `CVS.SCM` (Schema, Types & Templates), plus the views below. Panels moved to `SHL.PNL` (Panels) and sharing split into `ENG.PRM` (Permissions & Sharing Data) and `SHL.SHR` (Share); see **CVS module decisions**. |
-| **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL` (Table View), `CVS.KAN` (Kanban View), `CVS.CAL` (Calendar View), `CVS.GRD` (Grid View), `CVS.GPH` (Graph View) **(proposed)** | Not built as modules | See the view stubs below. |
+| Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK` (Block Editor), `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine), `CVS.SCM` (Schema, Types & Templates), plus the views below. Panels moved to `SHL.BNT` (Bento) and `SHL.SET.420`, and sharing split into `ENG.PRM` (Permissions & Sharing Data) and `SHL.SHR` (Share); see **CVS module decisions**. |
+| **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL` (Table View), `CVS.KAN` (Kanban View), `CVS.CAL` (Calendar View), `CVS.GRD` (Grid View), `CVS.GPH` (Graph View) | Not built as modules | See the view stubs below. |
 | Engines: vault, objects, types, properties | `ENG.VLT` (Vault Core) | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
 | Engines: sync | `ENG.SYN` (P2P Sync & UCAN) | Adopted | `crates/db-sync`. |
-| Engines: sharing and permissions data | `ENG.PRM` (Permissions & Sharing Data) **(proposed)** | Not built as a module | Data half of the retired `CVS.SHR` (Privacy & Sharing, retired); works headless. See **CVS module decisions**. |
-| Engines: media and file storage, extension host, local search | `ENG.CAS` (CAS Media), `ENG.EXT` (Extension Host), `ENG.SRH` (Vault Search) **(proposed)** | `CAS` adopted; `EXT` renamed from `ENG.XRT`; `SRH` not built | Supporting engines, stay core. The vector store moved out to `AGT.VEC` (AI memory). |
+| Engines: sharing and permissions data | `ENG.PRM` (Permissions & Sharing Data) | Not built as a module | Data half of the retired `CVS.SHR` (Privacy & Sharing, retired); works headless. See **CVS module decisions**. |
+| Engines: media and file storage, extension host, local search | `ENG.CAS` (CAS Media), `ENG.EXT` (Extension Host), `ENG.SRH` (Vault Search) | `CAS` adopted; `EXT` renamed from `ENG.XRT`; `SRH` not built | Supporting engines, stay core. The vector store moved out to `AGT.VEC` (AI memory). |
 | Shell binary | `apps/central-shell` hosts every `SHL.*` module | Adopted | Its old window-host code `SHL.HST` (Window Host & Design Tokens, retired) is now `SHL.ENT` (vault entry); the binary itself has no module code in this proposal. |
 | Server | `ENG.SRV` (Headless Server Node) | Adopted | `apps/server-node`. |
 
@@ -1298,12 +1512,12 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL` | `SHL.CRL` | Context Rail *(retired)* | Now `SHL.RAL` (§9.4). Was `SHL.RSB` / `SHL.INS` / `SHL.CXR`. |
 | `SHL` | `SHL.TTL` | Title Bar | Title bar: the Central menu, the tab bar and the window controls (close, maximize, minimize). |
 | `SHL` | `SHL.TOP` | Top Bar | The new top bar (second of the two bars). |
-| `SHL` | `SHL.BNT` | Bento **(proposed)** | Bento cards and layout primitives in Team Library (e.g. `SHL.BNT.010.101` `bento-card`); product successor to retired **`SHL.WGT`**. |
-| `SHL` | `SHL.WGT` | Widgets *(retired)* | Archived `SHL.WGT.110.001` and `310.001`; use **`SHL.BNT`** in Figma. `410.101` (`menu-widget-appearance`) remains live. |
+| `SHL` | `SHL.BNT` | Bento | Bento cards and layout primitives in Team Library (e.g. `SHL.BNT.010.101` `bento-card`); product successor to retired **`SHL.WGT`**. |
+| `SHL` | `SHL.WGT` | Widgets *(retired)* | Now `SHL.BNT`. `110.001` and `310.001` are archived in Figma; `410.101` is `SHL.BNT.410.101` since 5.0.0. |
 | `SHL` | `SHL.SET` | Settings & Vault Admin | Settings windows and vault administration. |
 | `SHL` | `SHL.STM` | Start Menu | Start menu (stub). |
 | `SHL` | `SHL.PNL` | Panels *(retired)* | Plugin panels are now `SHL.BNT.050`; plugin setup is `SHL.SET.420` (§9.4). |
-| `SHL` | `SHL.CFL` | Conflict Card | Card in the top slot of the app rail (`SHL.ARL`), in flow, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. |
+| `SHL` | `SHL.CFL` | Conflict Card | Card in the top slot of the left side rail (`SHL.RAL.020.003`), in flow, shown only when sync cannot settle a clash itself: pick a winner for a multi-value conflict. |
 | `SHL` | `SHL.SHR` | Share | The share dialog (UI): the two-function share button, share out, and view or edit permissions. The rules behind it live in `ENG.PRM`. |
 | `SHL` | `SHL.NTF` | Notifications | Notification center in the shell: mentions, invites, replies. |
 | `CVS` | `CVS.BLK` | Block Editor | Block editor canvas: notes, blocks, object header and properties. |
@@ -1353,7 +1567,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `AGT` | `AGT.PRF` | Agent Profile | Each agent's own profile (`plugins/ai/ui/agt/prf.slint`, component `AgtProfileView`): system prompt, routing and temperature, Space memory lock, tool grants, conversation thread, approval card. |
 | `AGT` | `AGT.RTR` | Model Router & Memory | Dual-model router, provider layer, ACP adapter, outside MCP client, one-shot CLI (`plugins/ai/src/agent/`). |
 | `AGT` | `AGT.BYK` | Bring-Your-Own Keys | Bring-your-own AI provider keys for the agent. |
-| `AGT` | `AGT.VCE` | Voice Providers | Voice model providers: STT and TTS, including the remote speech endpoints (`PLG.AIX.610.103`, `630.104`). |
+| `AGT` | `AGT.VCE` | Voice Providers | Voice model providers: STT and TTS, including the remote speech endpoints (`AGT.VCE.610.103`, `630.104`). |
 | `AGT` | `AGT.VEC` | Vector Store | Vector and semantic search for AI memory; lives with the AI (`plugins/ai/src/memory`). |
 | `AGT` | `AGT.RUN` | Agent Run | Agent run core: crate manifest and registration, policy gate, rules, delegation, child-process supervisor. |
 | `AGT` | `AGT.SKL` | Skills | Agent skills; agent-only, not listed in the Marketplace. |
@@ -1365,6 +1579,8 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `MKT` | `MKT.TOL` | Tools Tab | Tools tab: tools only. |
 | `MKT` | `MKT.TMP` | Templates Tab | Templates tab, templates only. |
 | `MKT` | `MKT.APP` | Apps Tab | Apps tab: hosts the apps and the `AGT` crate (beside Ledger, `APP.LDG`); not deferred. |
+| `MKT` | `MKT.CON` | Connectors Tab | Connectors tab of the marketplace in the Figma library (5.0.0). Connectors keep their `PLG.*` codes; only the tab has its own module. |
+| `MKT` | `MKT.INS` | Installed Tab | What is already installed on this device, and the empty state (5.0.0). |
 | `HUB` | `HUB.CUS` | Custom User-Hosted Hub | User-hosted community hub. |
 | `HUB` | `HUB.HST` | Hub Host | The hub server role: holds the full chat history for its Spaces, is the source of truth, and acts as the rendezvous point (via `ENG.RDV`). |
 | `HUB` | `HUB.TMP` | Community Templates | Community surface templates (dashboards, canvas presets). |
@@ -1379,18 +1595,18 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | Withdrawn | Superseded by | Source |
 |---|---|---|
 | `SHL.APP` (module) | **`APP`** layer + per-app `APP.<MMM>` modules | #366, PR #367 |
-| `MKT.SKL` (module) | **`AGT.SKL` (proposed)** | #366, PR #367; Joshua 2026-12-12 |
-| `APP.SKL` (module) | **`AGT.SKL` (proposed)** | #366, PR #367; **Approved by Joshua (Powerline), 2026-12-12** |
-| `MKT.CNP` (module) | **(withdrawn)** — no separate Connectors tab; list on **`MKT.PLG` (Plugins Tab)** with other plugins | #366, PR #367; decision §1 withdrawn Joshua 2026-12-12 |
+| `MKT.SKL` (module) | **`AGT.SKL`** | #366, PR #367; Joshua 2026-12-12 |
+| `APP.SKL` (module) | **`AGT.SKL`** | #366, PR #367; **Approved by Joshua (Powerline), 2026-12-12** |
+| `MKT.CNP` (module) | **(withdrawn)** — connectors are plugins and keep `PLG.*` codes. The marketplace window has a Connectors tab in the Figma library, coded `MKT.CON` (5.0.0) | #366, PR #367; decision §1 withdrawn Joshua 2026-12-12 |
 | `MKT.EXT` (module) | **(withdrawn)** — unified Marketplace; no separate Extensions tab/view | #366, PR #367; decision §2 revised Joshua 2026-12-12 |
 | `COM` layer | **`HUB` layer** | #366, PR #367 |
 | `SHL.HST` (Window Host & Design Tokens, retired) | **`SHL.ENT`** (Vault Entry) | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.CHN` (Zone 1 Channels Rail, retired) | **`SHL.DOK`** (Dock) | CNTRL-T-042, #375, 2026-12-13 |
-| `SHL.SPC` (Zone 2 Space Sidebar, retired) | **`SHL.ARL`** (App Rail) | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.SPC` (Zone 2 Space Sidebar, retired) | `SHL.ARL` (App Rail), then **`SHL.RAL`** (Side rails, 4.0.0) | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.TOP` (old title bar meaning) | **`SHL.TTL`** (Title Bar); `SHL.TOP` (Top Bar) is reused for the new top bar | CNTRL-T-042, #375, 2026-12-13 |
-| `SHL.RSB` (Zone 5 Right Sidebar, retired) | **`SHL.CRL`** (Context Rail), by way of `SHL.INS` / `SHL.CXR` | CNTRL-T-042, #375, 2026-12-13; CNTRL-T-050, 2026-12-25; CNTRL-T-067, 2026-12-26 |
-| `SHL.INS` (Inspector, retired) | **`SHL.CXR`** then **`SHL.CRL`**, same CCC.III.PPP | CNTRL-T-050, 2026-12-25; CNTRL-T-067, 2026-12-26 |
-| `SHL.CXR` (Context Rail module, 2.2.1–2.4) | **`SHL.CRL`** (Figma Team Library 3.0.0) | CNTRL-T-067, #768, 2026-12-26 |
+| `SHL.RSB` (Zone 5 Right Sidebar, retired) | `SHL.INS` / `SHL.CXR` / `SHL.CRL` (Context Rail), then **`SHL.RAL`** (Side rails, 4.0.0) | CNTRL-T-042, #375, 2026-12-13; CNTRL-T-050, 2026-12-25; CNTRL-T-067, 2026-12-26 |
+| `SHL.INS` (Inspector, retired) | `SHL.CXR`, `SHL.CRL`, then **`SHL.RAL`** (Side rails, 4.0.0) | CNTRL-T-050, 2026-12-25; CNTRL-T-067, 2026-12-26 |
+| `SHL.CXR` (Context Rail module, 2.2.1–2.4) | `SHL.CRL` (3.0.0), then **`SHL.RAL`** (Side rails, 4.0.0) | CNTRL-T-067, #768, 2026-12-26 |
 | `SHL.ARL.110.201.DSK` as workspace-header (2.2.0) | **`SHL.ARL.110.204.DSK`** | CNTRL-T-050, 2026-12-25 |
 | `SHL.ARL.230.104.DSK` as widget · Bin (2.2.0) | **`SHL.ARL.230.106.DSK`** | CNTRL-T-050, 2026-12-25 |
 | `CVS.QRY.270.102.DSK` as graph-node (2.2.0) | **`CVS.QRY.270.105.DSK`** | CNTRL-T-050, 2026-12-25 |
@@ -1401,7 +1617,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `CVS.SHR.*` UI slots `110.101`, `110.102`, `210.101` to `210.103`, `210.401`, `230.201`, `250.101`, `250.401`, `270.101`, `410.401`, `420.401`, `910.101` (renumbered 2026-12-14, CNTRL-T-049) | **`SHL.SHR.*`** (same CCC.III.PPP, `.DSK`); no slot duplicated an existing `SHL.SHR` or `ENG.PRM` slot, so nothing was folded | CNTRL-T-049, 2026-12-14 |
 | `CVS.SHR.*` member slots `220.101`, `220.201`, `220.202`, `230.202` (renumbered 2026-12-14, CNTRL-T-049) | **`ENG.MBR.*`** (same CCC.III, `.COR`): member card, members list, hand space root, remove member | CNTRL-T-049, 2026-12-14 |
 | `CVS.SHR` (Privacy & Sharing, retired) | **`ENG.PRM`** (permission rules, security logic) + **`SHL.SHR`** (share dialog, UI) | CNTRL-T-042, #375, 2026-12-13; split approved 2026-12-14 |
-| `CVS.PNL` (Plugin Panels, retired) | **`SHL.PNL`** (Panels) | CNTRL-T-042, #375, 2026-12-13 |
+| `CVS.PNL` (Plugin Panels, retired) | `SHL.PNL`, then **`SHL.BNT.050`** and **`SHL.SET.420`** (4.0.0) | CNTRL-T-042, #375, 2026-12-13 |
 | `ENG.XRT` (Wasm/IPC Host, retired) | **`ENG.EXT`** (Extension Host) | CNTRL-T-042, #375, 2026-12-13 |
 | `ENG.VEC` (Vector Store, retired) | **`AGT.VEC`** (Vector Store) | CNTRL-T-042, #375, 2026-12-13 |
 | `ENG.OPS` (DevOps & Docs, retired) | **`DEV.OPS`** (DevOps & Docs) | CNTRL-T-042, #375, 2026-12-13 |
@@ -1420,7 +1636,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `AGT.ARB` (CRDT Conflict Arbiter, retired) | **`SHL.CFL`** (Conflict Card) | CNTRL-T-042, #375, 2026-12-13 |
 | `AGT.CTK` (Central Talk, retired) | **`PLG.CHT`** (Chat): agents join the chat plugin as participants; voice slots `650.101` to `650.105` move with it | CNTRL-T-048, 2026-12-14 |
 | `SHL.TOP.100.101`, `SHL.TOP.115.101` to `115.103`, `SHL.TOP.410.101`, `SHL.TOP.410.102` (title bar slots) | **`SHL.TTL.*`** (same CCC.III.PPP) | CNTRL-T-048, 2026-12-14 |
-| `AGT.DRW` (Co-Pilot Drawer, retired) | **`AGT.CTK`** (voice parts) and **`AGT.CMD`** (drawer chrome, object-context chat) | CNTRL-T-042, #375, 2026-12-13 |
+| `AGT.DRW` (Co-Pilot Drawer, retired) | **`AGT.CMD`** (chat panel, object chat) and **`PLG.CHT`** (voice parts, by way of `AGT.CTK`) | CNTRL-T-042, #375, 2026-12-13 |
 | `AGT.OBJ` (Agent Object View) | **`AGT.PRF`** (Agent Profile); all `AGT.OBJ.*` sub-codes keep CCC.III.PPP | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.HST` (Shell App, candidate) | dropped; the shell stays core (`SHL`) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.SRV` (Server App, candidate) | dropped; the server stays core (`ENG.SRV`) | CNTRL-T-042, #375, 2026-12-13 |
@@ -1428,13 +1644,35 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `MKT.THB`, `MKT.TPK`, `MKT.TTL`, `MKT.TPL` (the four old tab codes) | `MKT.HUB`, `MKT.PCK`, `MKT.TOL`, `MKT.PLG` (plugins) or `MKT.TMP` (templates) | PR #367, folded into one row 2026-12-13 |
 | Company (type, `ENG.VLT.310.206`) | **Organization** (short form Org), same slot | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.SHR.220.201.DSK` (Members list, #137) | **`ENG.MBR.220.201`** (members, data) with a Members page in Space settings (`SHL.SET`) | CNTRL-T-042, #375, 2026-12-13 (approved 2026-12-14) |
-| `SHL.TOP.140.101.DSK` (sync pill, old title bar code) | **`SHL.ARL.140.101.DSK`** (top right of the app rail) | CNTRL-T-042, #375, 2026-12-13 |
+| `SHL.TOP.140.101.DSK` (sync pill, old title bar code) | `SHL.ARL.140.101.DSK`, then its `SHL.RAL` code in §9.4 | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.LDG` (Ledger-Finance, retired) | **`APP.LDG`** (Ledger) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.BIL` (Billbot Invoicing, retired) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.BIL` (proposed earlier the same day, withdrawn) | **`PLG.INV`** (Invoicing) | CNTRL-T-042, #375, 2026-12-13 |
 | `TOL.VOT` (Community-Engine Voting, retired) | **`TOL.POL`** (Polls) | CNTRL-T-042, #375, 2026-12-13 |
 
 ---
+
+**Codes changed in 5.0.0** (the module moves above now reach every code, test and file name in the app):
+
+| Old | New | Source |
+|---|---|---|
+| `SHL.WGT.410.101.DSK` | `SHL.BNT.410.101.DSK` | Bento rename, 2026-12-26 |
+| `AGT.ARB.410.501.DSK` | `SHL.CFL.410.501.DSK` | #375 |
+| `AGT.DRW.010.001.DSK` / `.210.501` | `AGT.CMD.010.001.DSK` / `.210.501` | #375 |
+| `AGT.DRW.110.101.DSK` / `.150.301` / `.210.502` | `PLG.CHT.110.101.DSK` / `.150.301` / `.210.502` | #375, then `AGT.CTK` → `PLG.CHT` |
+| `ENG.QAH.060.*` | `DEV.TST.060.*` | #375 |
+| `ENG.OPS.060.*` | `DEV.OPS.060.*` | #375 |
+| `SHL.CHN.*` rows in §4 | `SHL.DOK.*` (same numbers) | #375 |
+| `CVS.BLK.210.107.DSK` (to-do) | `CVS.BLK.210.201.DSK` | Powerline, 2026-12-25 |
+| `CVS.BLK.210.201.DSK` (code) / `.210.202` (quote) | `CVS.BLK.210.202.DSK` (code) / part of `.210.306` (quote) | Powerline, 2026-12-25 |
+| `SHL.ENT.011.077` / `.079` / `.084.DSK` | `SHL.ENT.011.001` / `.098` / `.016.DSK` | Same part, two codes |
+| `SHL.ENT.011.007` / `.008.DSK` | `SHL.ENT.011.096` / `.142.DSK` | Dewey chip and icon button, one code each |
+| `SHL.ENT.011.011.DSK` (menu base row) | `SHL.ENT.011.074.DSK` (list item) | §8.6 |
+| `SHL.ENT.011.012.DSK` (nav row) | none, archived | Figma component archive, 2026-12-26 |
+| `SHL.ENT.011.072` / `.075.DSK` (snackbar, app-pin) | none, archived | Figma component archive, 2026-12-26 |
+| `SHL.ENT.011.073.DSK` (hover helper) | `SHL.ENT.011.059.DSK` (Tooltip) | Merged in Figma, 2026-12-26 |
+| `CVS.DSH.210.101.DSK` (Global Command Center) | `CVS.DSH.210.003.DSK` (Home) for the drawn frame; `210.101` stays a planned feature | Archived in Figma, 2026-12-26 |
+| `TOL.TMP.*` on the Tempo page | `PLG.TPO.*` (same numbers) | Tempo is a plugin (§9.2) |
 
 ### 9.4 Side rail codes (4.0.0)
 
@@ -1443,10 +1681,11 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | Code | Name | Was |
 |---|---|---|
 | `SHL.RAL.001.001.DSK` | Shared side rail frame, left or right | new |
+| `SHL.RAL.001.002.DSK` | Both side rails around the canvas | new |
 | `SHL.RAL.001.301.DSK` | Side rail resize handle | new |
-| `SHL.RAL.020.001.DSK` | Left side rail: the Space's rail, default mode | `SHL.ARL.010.001`, `SHL.ARL.260.201` |
-| `SHL.RAL.020.002.DSK` | Left side rail, Edit mode | `SHL.ARL.260.227` |
-| `SHL.RAL.020.003.DSK` | Left side rail, Conflict card mode | `SHL.ARL.260.228` |
+| `SHL.RAL.020.001.DSK` | Space rail: the left side rail in its default mode | `SHL.ARL.010.001`, `SHL.ARL.260.201` |
+| `SHL.RAL.020.002.DSK` | Space bentos: the left side rail in Edit mode | `SHL.ARL.260.227` |
+| `SHL.RAL.020.003.DSK` | Conflict card: the left side rail with a conflict in the top slot | `SHL.ARL.260.228` |
 | `SHL.RAL.020.101.DSK` | Optional three-pane layout that keeps a tree visible | `SHL.ARL.270.101` |
 | `SHL.RAL.020.201.DSK` | Edit the Space name, icon and description | `SHL.ARL.010.201` |
 | `SHL.RAL.040.001.DSK` | Right side rail frame, one panel at a time | `SHL.CRL.010.001` |
@@ -1454,7 +1693,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.BNT.050.001.DSK` | Plugin panel host | `SHL.PNL.010.001` |
 | `SHL.BNT.050.201.DSK` | Plugin panel node event (button, input, toggle, select) | `SHL.PNL.210.201` |
 | `SHL.RAL.110.001.DSK` | Space header | `SHL.ARL.110.204` |
-| `SHL.RAL.110.002.DSK` | Level header: Back row and level title | `SHL.ARL.110.205` |
+| `SHL.RAL.110.002.DSK` | Level header: Back row and level title (archived in Figma 2026-12-27; Menu header `110.003` replaces it) | `SHL.ARL.110.205` |
 | `SHL.RAL.110.003.DSK` | Menu header: Back and New on one row | `SHL.ARL.110.206` |
 | `SHL.RAL.120.201.DSK` | Space settings button beside the Space name | `SHL.ARL.120.201` |
 | `SHL.RAL.120.202.DSK` | New object button | `SHL.ARL.120.202` |
@@ -1503,8 +1742,8 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.220.026.DSK` | Space page: Removal history | `SHL.ARL.260.225` |
 | `SHL.RAL.230.001.DSK` | Object types list | `SHL.ARL.260.206` |
 | `SHL.RAL.230.002.DSK` | Properties list | `SHL.ARL.260.208` |
-| `SHL.RAL.230.003.DSK` | Object types list with search, Added and Add | new |
-| `SHL.RAL.230.004.DSK` | Properties list with search, Added and Add | new |
+| `SHL.RAL.230.003.DSK` | Object types list with search, Added and Add (search reference) | new |
+| `SHL.RAL.230.004.DSK` | Properties list with search, Added and Add (search reference) | new |
 | `SHL.RAL.240.001.DSK` | Bin page | `SHL.ARL.240.201` |
 | `SHL.RAL.240.002.DSK` | Bin toolbar | `SHL.ARL.240.009` |
 | `SHL.RAL.240.101.DSK` | Cleanup list beside the Bin | `SHL.ARL.240.205` |
@@ -1512,11 +1751,13 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.240.203.DSK` | Delete from the Bin for good | `SHL.ARL.240.203` |
 | `SHL.RAL.240.204.DSK` | Restore or delete several Bin items | `SHL.ARL.240.204`, `SHL.ARL.240.301` |
 | `SHL.RAL.250.001.DSK` | Type editor | `SHL.CRL.220.101`, `SHL.ARL.260.207` |
-| `SHL.RAL.250.002.DSK` | Type editor, new draft | new |
+| `SHL.RAL.250.002.DSK` | Type editor, new draft (archived in Figma 2026-12-27; `250.001` covers it) | new |
 | `SHL.RAL.250.207.DSK` | Cancel and Save the type editor | `SHL.CRL.220.201` |
 | `SHL.RAL.250.208.DSK` | Delete type | `SHL.CRL.220.202` |
-| `SHL.RAL.260.001.DSK` | Property editor | `SHL.CRL.220.102` |
-| `SHL.RAL.260.002.DSK` | Property options | `SHL.CRL.220.103`, `SHL.ARL.260.209` |
+| `SHL.RAL.260.001.DSK` | Property options, one menu | `SHL.CRL.220.102` |
+| `SHL.RAL.260.002.DSK` | Property options, older copy (archived in Figma 2026-12-27; `260.001` replaces it) | `SHL.CRL.220.103`, `SHL.ARL.260.209` |
+| `SHL.RAL.260.203.DSK` | Open a property as an object | new |
+| `SHL.RAL.260.204.DSK` | Duplicate a property | new |
 | `SHL.RAL.270.001.DSK` | Object properties panel | `SHL.CRL.210.101` |
 | `SHL.RAL.270.002.DSK` | Properties on this object only | `SHL.CRL.210.202` |
 | `SHL.RAL.270.202.DSK` | Edit a property value | `SHL.CRL.210.201` |
@@ -1531,7 +1772,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.320.001.DSK` | Layout settings in the type editor | `SHL.CRL.320.001` |
 | `SHL.RAL.320.202.DSK` | Header position | `SHL.CRL.320.202` |
 | `SHL.RAL.320.203.DSK` | Properties view: Line or List | `SHL.CRL.320.203` |
-| `SHL.RAL.320.204.DSK` | Full width by default | `SHL.CRL.320.204` |
+| `SHL.RAL.320.204.DSK` | Layout width | `SHL.CRL.320.204` |
 | `SHL.RAL.320.205.DSK` | Description switch | `SHL.CRL.320.205` |
 | `SHL.RAL.320.206.DSK` | Layout choices | `SHL.CRL.320.201` |
 | `SHL.RAL.330.101.DSK` | Template cards | `SHL.CRL.330.101` |
@@ -1556,6 +1797,8 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.350.207.DSK` | Edit widgets and Done | `SHL.ARL.280.201`, `SHL.ARL.260.401`, `SHL.ARL.260.402`, `SHL.ARL.260.403`, `SHL.ARL.260.404` |
 | `SHL.RAL.350.301.DSK` | Drag handle in Edit mode | `SHL.ARL.260.302` |
 | `SHL.RAL.350.302.DSK` | Show or hide eye in Edit mode | `SHL.ARL.260.303` |
+| `SHL.RAL.360.001.DSK` | Side rail row, shared by both rails (`side-rail/row`) | new |
+| `SHL.RAL.360.002.DSK` | Section arrow beside a section heading (`side-rail/section-arrow`) | new |
 | `SHL.RAL.410.101.DSK` | Space switcher | `SHL.ARL.410.101` |
 | `SHL.RAL.410.102.DSK` | Space menu | `SHL.ARL.420.206` |
 | `SHL.RAL.410.201.DSK` | Delete a Space, name typed to confirm | `SHL.ARL.110.303` |
@@ -1575,6 +1818,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 5.0.0 (2026-12-27)
+
+**MAJOR.** Every part in the Figma library now has its code here, and the Figma Dewey index and the app code use the same codes. Some Figma labels still show an old code. Codes left on retired modules moved to their successors (§9.3): `SHL.WGT` → `SHL.BNT`, `AGT.ARB` → `SHL.CFL`, `AGT.DRW` → `AGT.CMD` / `PLG.CHT`, `ENG.QAH` → `DEV.TST`, `ENG.OPS` → `DEV.OPS`, `SHL.CHN` → `SHL.DOK`. To-do is `CVS.BLK.210.201`, code `210.202`, divider `210.203`; `210.107` retired. `SHL.ENT.011.077`, `.079`, `.084` folded into `.001`, `.098`, `.016`. Added §8.15, `SHL.RAL.001.002`, `.260.203`, `.260.204`, `.360.001`, `.360.002`, `SHL.SET.080.001`–`.006`, and the modules `MKT.CON` and `MKT.INS`. Module table §3.3 now follows §9.2. The proposed inbox is empty.
 
 ### 4.7.0 (2026-12-27)
 

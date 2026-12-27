@@ -37,15 +37,15 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.ENT.097.201.LNX` The root shell type and window title are Central with no Windows product naming <!-- sprint 59; tests: shl_ent_097_201_*; not promoted pending Joshua review -->
 - [ ] `SHL.ENT.097.202.LNX` The parity acceptance document lists the Omarchy smoke path and is linked from install-omarchy.md <!-- sprint 59; tests: shl_ent_097_202_*; not promoted pending Joshua review -->
 
-#### `SHL.CHN`
+#### `SHL.DOK`
 
-- [ ] `SHL.CHN.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
-- [ ] `SHL.CHN.110.201.DSK` Global Pin 1: Master Command Center Dashboard button
-- [ ] `SHL.CHN.120.201.DSK` Global Pin 2: Agent CC Agent Space button
-- [ ] `SHL.CHN.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
-- [ ] `SHL.CHN.210.201.DSK` `select_space(space_id)` switching active vault partition <!-- prior evidence unverified (✅): `UiIntent::SwitchSpace` -->
-- [ ] `SHL.CHN.220.101.DSK` Joined Public Community Hubs list (generic third-party)
-- [ ] `SHL.CHN.410.201.DSK` + New Space creation modal & UCAN root initialization <!-- prior evidence unverified (✅): `UiIntent::CreateSpace` -->
+- [ ] `SHL.DOK.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
+- [ ] `SHL.DOK.110.201.DSK` Global Pin 1: Master Command Center Dashboard button
+- [ ] `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button
+- [ ] `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
+- [ ] `SHL.DOK.210.201.DSK` `select_space(space_id)` switching active vault partition <!-- prior evidence unverified (✅): `UiIntent::SwitchSpace` -->
+- [ ] `SHL.DOK.220.101.DSK` Joined Public Community Hubs list (generic third-party)
+- [ ] `SHL.DOK.410.201.DSK` + New Space creation modal & UCAN root initialization <!-- prior evidence unverified (✅): `UiIntent::CreateSpace` -->
 
 #### `SHL.RAL (was SPC)`
 
@@ -230,13 +230,13 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `AGT.PRF.210.501.DSK` Persistent conversation thread UI
 - [ ] `AGT.PRF.210.502.DSK` Agent-to-agent query hooks
 
-#### `AGT.DRW`
+#### `AGT.CMD` · `PLG.CHT` (chat panel and voice; was `AGT.DRW`)
 
-- [ ] `AGT.DRW.010.001.DSK` Collapsible right-hand split drawer chrome
-- [ ] `AGT.DRW.210.501.DSK` Context-aware chat grounded on open ObjectDoc / View
-- [x] `AGT.DRW.110.101.DSK` Focused-conversation audio badge (Central Talk)
-- [x] `AGT.DRW.150.301.DSK` Central Talk voice control bar
-- [x] `AGT.DRW.210.502.DSK` Central Talk voice turn loop UI
+- [ ] `AGT.CMD.010.001.DSK` Collapsible right-hand split drawer chrome
+- [ ] `AGT.CMD.210.501.DSK` Context-aware chat grounded on open ObjectDoc / View
+- [x] `PLG.CHT.110.101.DSK` Focused-conversation audio badge (Central Talk)
+- [x] `PLG.CHT.150.301.DSK` Central Talk voice control bar
+- [x] `PLG.CHT.210.502.DSK` Central Talk voice turn loop UI
 
 #### `AGT.RTR`
 
@@ -245,9 +245,9 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `AGT.RTR.210.203.COR` Local runtime plugins (Ollama, llama.cpp, LM Studio) <!-- tests: agt_rtr_210_203_* in extensions/ai-hub -->
 - [ ] `AGT.RTR.210.504.COR` One-shot CLI fallback for CLIs with no ACP mode (#142) <!-- tests: agt_rtr_210_504_* in plugins/ai -->
 
-#### `AGT.ARB`
+#### `SHL.CFL` (was `AGT.ARB`)
 
-- [ ] `AGT.ARB.410.501.DSK` Interactive merge / pick-winner card for `MultiValueConflict`
+- [ ] `SHL.CFL.410.501.DSK` Interactive merge / pick-winner card for `MultiValueConflict`
 
 ### MKT — Marketplace Storefront UI
 
@@ -671,7 +671,7 @@ The object menu calls existing rows where the behavior is already listed: change
 
 - [ ] `SHL.RAL.350.101.DSK` Space sidebar switches between a widget board and a compact link list
 - [ ] `SHL.RAL.350.201.DSK` Sidebar widgets open a single link, a tree, a short list, a compact list, or a type’s default view
-- [ ] `SHL.CHN.230.201.DSK` Account-wide favorites tree with folders, synced across the owner’s devices, separate from a Space pin list
+- [ ] `SHL.DOK.230.201.DSK` Account-wide favorites tree with folders, synced across the owner’s devices, separate from a Space pin list
 - [ ] `SHL.RAL.210.209.DSK` Space conversation entry on the Space sidebar
 - [ ] `CVS.BLK.260.201.DSK` Conversation layout with messages, authors, and mark-as-read
 - [ ] `ENG.VLT.250.201.COR` Journal collection: one page per calendar day; when two devices create the same day, the lowest id is the page shown
@@ -765,7 +765,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `SHL.SPC.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings 🗄 (retired in #196; hierarchy is Up #198)
 - [ ] `SHL.RAL.210.208.DSK` Open today’s journal page, creating that day’s page when it is missing
 - [ ] `SHL.RAL.240.204.DSK` Restore or purge several bin items in one action
-- [ ] `SHL.CHN.410.202.DSK` Delete a Space after the user types its name
+- [ ] `SHL.DOK.410.202.DSK` Delete a Space after the user types its name
 - [ ] `ENG.VLT.250.204.COR` Each Space has one conversation, created with the Space, and that conversation stays for the life of the Space
 - [ ] `CVS.SCM.410.203.DSK` A type can add a second document or a record list, and the editor shows each as its own surface
 
@@ -903,10 +903,10 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `SHL.ENT.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
 - [ ] `SHL.ENT.040.203.DSK` Show two objects side by side
 - [ ] `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar widgets
-- [ ] `SHL.CHN.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
-- [ ] `SHL.CHN.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
-- [ ] `SHL.CHN.250.101.DSK` Vault contact book of profiles reachable across spaces
-- [ ] `SHL.CHN.410.203.DSK` First launch opens a sandbox space that stays separate from spaces the user creates
+- [ ] `SHL.DOK.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
+- [ ] `SHL.DOK.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
+- [ ] `SHL.DOK.250.101.DSK` Vault contact book of profiles reachable across spaces
+- [ ] `SHL.DOK.410.203.DSK` First launch opens a sandbox space that stays separate from spaces the user creates
 - [ ] `SHL.RAL.210.102.DSK` The user can show empty sections, including the bin and types that have no objects yet
 - [ ] `SHL.RAL.210.008.DSK` Per-member favorites that other members do not see, kept apart from shared pins
 - [ ] `SHL.RAL.240.101.DSK` A cleanup list beside the bin suggests objects to review; dismissing a suggestion leaves the object in place

@@ -30,7 +30,7 @@ priorV4ToTrailing:
   - old: BLD.ENG.OPS.010.101
     new: DEV.OPS.010.101.BLD
   - old: DSK.AGT.ARB.410.501
-    new: AGT.ARB.410.501.DSK
+    new: SHL.CFL.410.501.DSK
   - old: DSK.AGT.CMD.210.201
     new: AGT.CMD.210.201.DSK
   - old: DSK.AGT.CMD.210.202
@@ -40,9 +40,9 @@ priorV4ToTrailing:
   - old: DSK.AGT.CMD.310.201
     new: AGT.CMD.310.201.DSK
   - old: DSK.AGT.DRW.010.001
-    new: AGT.DRW.010.001.DSK
+    new: AGT.CMD.010.001.DSK
   - old: DSK.AGT.DRW.210.501
-    new: AGT.DRW.210.501.DSK
+    new: AGT.CMD.210.501.DSK
   - old: DSK.AGT.OBJ.110.401
     new: AGT.PRF.110.401.DSK
   - old: DSK.AGT.OBJ.110.402

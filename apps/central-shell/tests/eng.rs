@@ -1,17 +1,17 @@
-//! Grouped central-shell visual harness (`eng`, ENG.QAH.060 / CNTRL-T-030).
+//! Grouped central-shell visual harness (`eng`, DEV.TST.060 / CNTRL-T-030).
 //! One test case per process (Slint testing backend + software renderer).
 
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
-#[path = "suite/eng_qah_060_101.rs"]
-mod eng_qah_060_101;
-#[path = "suite/eng_qah_060_201.rs"]
-mod eng_qah_060_201;
-#[path = "suite/eng_qah_060_202.rs"]
-mod eng_qah_060_202;
-#[path = "suite/eng_qah_060_301.rs"]
-mod eng_qah_060_301;
+#[path = "suite/dev_tst_060_101.rs"]
+mod dev_tst_060_101;
+#[path = "suite/dev_tst_060_201.rs"]
+mod dev_tst_060_201;
+#[path = "suite/dev_tst_060_202.rs"]
+mod dev_tst_060_202;
+#[path = "suite/dev_tst_060_301.rs"]
+mod dev_tst_060_301;
 
 use std::process::{Command, ExitCode};
 
@@ -97,32 +97,32 @@ fn main() -> ExitCode {
 
 fn dispatch(module: &str, test: &str) {
     match (module, test) {
-        ("eng_qah_060_101", "eng_qah_060_101_software_renderer_produces_snapshot") => {
-            eng_qah_060_101::eng_qah_060_101_software_renderer_produces_snapshot()
+        ("dev_tst_060_101", "dev_tst_060_101_software_renderer_produces_snapshot") => {
+            dev_tst_060_101::dev_tst_060_101_software_renderer_produces_snapshot()
         }
-        ("eng_qah_060_201", "eng_qah_060_201_main_shell_desktop_layout") => {
-            eng_qah_060_201::eng_qah_060_201_main_shell_desktop_layout()
+        ("dev_tst_060_201", "dev_tst_060_201_main_shell_desktop_layout") => {
+            dev_tst_060_201::dev_tst_060_201_main_shell_desktop_layout()
         }
-        ("eng_qah_060_202", "eng_qah_060_202_main_shell_desktop") => {
-            eng_qah_060_202::eng_qah_060_202_main_shell_desktop()
+        ("dev_tst_060_202", "dev_tst_060_202_main_shell_desktop") => {
+            dev_tst_060_202::dev_tst_060_202_main_shell_desktop()
         }
-        ("eng_qah_060_202", "eng_qah_060_202_main_shell_ultrawide") => {
-            eng_qah_060_202::eng_qah_060_202_main_shell_ultrawide()
+        ("dev_tst_060_202", "dev_tst_060_202_main_shell_ultrawide") => {
+            dev_tst_060_202::dev_tst_060_202_main_shell_ultrawide()
         }
-        ("eng_qah_060_202", "eng_qah_060_202_main_shell_phone") => {
-            eng_qah_060_202::eng_qah_060_202_main_shell_phone()
+        ("dev_tst_060_202", "dev_tst_060_202_main_shell_phone") => {
+            dev_tst_060_202::dev_tst_060_202_main_shell_phone()
         }
-        ("eng_qah_060_202", "eng_qah_060_202_object_editor_desktop") => {
-            eng_qah_060_202::eng_qah_060_202_object_editor_desktop()
+        ("dev_tst_060_202", "dev_tst_060_202_object_editor_desktop") => {
+            dev_tst_060_202::dev_tst_060_202_object_editor_desktop()
         }
-        ("eng_qah_060_202", "eng_qah_060_202_object_editor_ultrawide") => {
-            eng_qah_060_202::eng_qah_060_202_object_editor_ultrawide()
+        ("dev_tst_060_202", "dev_tst_060_202_object_editor_ultrawide") => {
+            dev_tst_060_202::dev_tst_060_202_object_editor_ultrawide()
         }
-        ("eng_qah_060_202", "eng_qah_060_202_object_editor_phone") => {
-            eng_qah_060_202::eng_qah_060_202_object_editor_phone()
+        ("dev_tst_060_202", "dev_tst_060_202_object_editor_phone") => {
+            dev_tst_060_202::dev_tst_060_202_object_editor_phone()
         }
-        ("eng_qah_060_301", "eng_qah_060_301_export_script_and_manifest_present") => {
-            eng_qah_060_301::eng_qah_060_301_export_script_and_manifest_present()
+        ("dev_tst_060_301", "dev_tst_060_301_export_script_and_manifest_present") => {
+            dev_tst_060_301::dev_tst_060_301_export_script_and_manifest_present()
         }
         other => panic!("unhandled test {other:?}"),
     }
@@ -130,21 +130,21 @@ fn dispatch(module: &str, test: &str) {
 
 const TESTS: &[(&str, &str)] = &[
     (
-        "eng_qah_060_101",
-        "eng_qah_060_101_software_renderer_produces_snapshot",
+        "dev_tst_060_101",
+        "dev_tst_060_101_software_renderer_produces_snapshot",
     ),
     (
-        "eng_qah_060_201",
-        "eng_qah_060_201_main_shell_desktop_layout",
+        "dev_tst_060_201",
+        "dev_tst_060_201_main_shell_desktop_layout",
     ),
-    ("eng_qah_060_202", "eng_qah_060_202_main_shell_desktop"),
-    ("eng_qah_060_202", "eng_qah_060_202_main_shell_ultrawide"),
-    ("eng_qah_060_202", "eng_qah_060_202_main_shell_phone"),
-    ("eng_qah_060_202", "eng_qah_060_202_object_editor_desktop"),
-    ("eng_qah_060_202", "eng_qah_060_202_object_editor_ultrawide"),
-    ("eng_qah_060_202", "eng_qah_060_202_object_editor_phone"),
+    ("dev_tst_060_202", "dev_tst_060_202_main_shell_desktop"),
+    ("dev_tst_060_202", "dev_tst_060_202_main_shell_ultrawide"),
+    ("dev_tst_060_202", "dev_tst_060_202_main_shell_phone"),
+    ("dev_tst_060_202", "dev_tst_060_202_object_editor_desktop"),
+    ("dev_tst_060_202", "dev_tst_060_202_object_editor_ultrawide"),
+    ("dev_tst_060_202", "dev_tst_060_202_object_editor_phone"),
     (
-        "eng_qah_060_301",
-        "eng_qah_060_301_export_script_and_manifest_present",
+        "dev_tst_060_301",
+        "dev_tst_060_301_export_script_and_manifest_present",
     ),
 ];

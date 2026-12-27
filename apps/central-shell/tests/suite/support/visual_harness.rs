@@ -1,4 +1,4 @@
-// Headless software-renderer harness for ENG.QAH.060 visual tests (CNTRL-T-030 / #248).
+// Headless software-renderer harness for DEV.TST.060 visual tests (CNTRL-T-030 / #248).
 
 use std::cell::RefCell;
 use std::future::Future;

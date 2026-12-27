@@ -1,10 +1,10 @@
-//! Dewey: `SHL.WGT.410.101.DSK` — widget appearance menu.
+//! Dewey: `SHL.BNT.410.101.DSK` — widget appearance menu.
 
 use db_core::VaultManager;
 use ui_bridge::sidebar::{apply_sidebar_intent, SidebarIntent, SidebarSession, WidgetKind};
 
-/// Dewey: `SHL.WGT.410.101.DSK`
-pub fn shl_wgt_410_101_widget_layout_keeps_place_and_target() {
+/// Dewey: `SHL.BNT.410.101.DSK`
+pub fn shl_bnt_410_101_widget_layout_keeps_place_and_target() {
     let dir = tempfile::tempdir().expect("vault");
     let mut vault = VaultManager::init_or_load(dir.path()).expect("vault");
     let space = "space-personal-vault";

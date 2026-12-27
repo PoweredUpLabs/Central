@@ -9,6 +9,8 @@ mod i_slint_backend_testing;
 mod cvs_gph_410_101;
 #[path = "suite/regression_first_launch_wires_shell.rs"]
 mod regression_first_launch_wires_shell;
+#[path = "suite/shl_bnt_410_101.rs"]
+mod shl_bnt_410_101;
 #[path = "suite/shl_chn_010_001.rs"]
 mod shl_chn_010_001;
 #[path = "suite/shl_chn_110_201.rs"]
@@ -215,8 +217,6 @@ mod shl_ttl_115_101;
 mod shl_ttl_410_102;
 #[path = "suite/shl_ttl_410_103.rs"]
 mod shl_ttl_410_103;
-#[path = "suite/shl_wgt_410_101.rs"]
-mod shl_wgt_410_101;
 #[path = "suite/sprint50_onboarding_settings.rs"]
 mod sprint50_onboarding_settings;
 #[path = "suite/vault_entry_create_space.rs"]
@@ -729,8 +729,8 @@ fn dispatch(module: &str, test: &str) {
         ("shl_ttl_410_103", "shl_ttl_410_103_recently_opened") => {
             shl_ttl_410_103::shl_ttl_410_103_recently_opened()
         }
-        ("shl_wgt_410_101", "shl_wgt_410_101_widget_layout_keeps_place_and_target") => {
-            shl_wgt_410_101::shl_wgt_410_101_widget_layout_keeps_place_and_target()
+        ("shl_bnt_410_101", "shl_bnt_410_101_widget_layout_keeps_place_and_target") => {
+            shl_bnt_410_101::shl_bnt_410_101_widget_layout_keeps_place_and_target()
         }
         ("cvs_gph_410_101", "cvs_gph_410_101_graph_local_toggle_defaults_off") => {
             cvs_gph_410_101::cvs_gph_410_101_graph_local_toggle_defaults_off()
@@ -1189,8 +1189,8 @@ const TESTS: &[(&str, &str)] = &[
     ("shl_ttl_410_102", "shl_ttl_410_102_window_menu"),
     ("shl_ttl_410_103", "shl_ttl_410_103_recently_opened"),
     (
-        "shl_wgt_410_101",
-        "shl_wgt_410_101_widget_layout_keeps_place_and_target",
+        "shl_bnt_410_101",
+        "shl_bnt_410_101_widget_layout_keeps_place_and_target",
     ),
     ("shl_top_140_301", "shl_top_140_301_pill_tracks_status"),
     (

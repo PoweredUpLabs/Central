@@ -1,76 +1,25 @@
 # Dewey proposed codes inbox
 
-**Version: 3.0.0** (paired with `dewey.md` **3.0.0**).
-
-> **Promoted 2026-12-13.** The scaffold below was promoted into `dewey.md` 2.0.0 (§9: rule, X-ID grammar, full legend, crosswalk) on Powerline's instruction. This file stays as the decision record and the scratchpad for the next proposals.
+**Version: 5.0.0** (paired with `dewey.md` **5.0.0**).
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **3.0.0** (paired with this file). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
-2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
-2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated here first, marked **(proposed)**.
-3. **Promotion:** a change moves from `dewey-proposed.md` into `dewey.md` **only** after **Powerline’s explicit approval**. On promotion, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in this file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
-4. **Code-reuse rule (Joshua, 2026-12-12):** One concept → one three-letter **`MMM`**, reused at layer, module, and Marketplace tab (full prefix required). **`TMP`** = templates, **`PCK`** = packs, **`PLG`** = plugins (tab **`MKT.PLG`**), **`TOL`** = tools (layer **`TOL`**; hub **`HUB.TOL` (proposed)**), **`LYT`** = layouts. **`TPL`** and **`TUL`** **withdrawn**. Resolved in § Code-reuse resolutions below.
-5. **Strict Marketplace tab scoping (Joshua, 2026-12-12):** Five type tabs — **`MKT.HUB`** · **`MKT.PCK`** · **`MKT.TMP`** *(deferred)* · **`MKT.PLG`** · **`MKT.TOL`** — each **single-kind**; **`MKT.STR`** = frame/search only. Remaining violations → § Strict tab scoping audit.
+1. The rules are in [`dewey.md`](dewey.md) (Workflow and semantic versioning). They are not repeated here.
+2. **New codes** go straight into `dewey.md` after a check for a clash (Powerline, 2026-12-27). They don't wait here.
+3. **This inbox** holds a rename, move or retirement, or a clash that needs Powerline. Add a row below marked **(proposed)**.
+4. **When a version closes,** each row gets an outcome in [`CHANGELOG.md`](CHANGELOG.md) and leaves the inbox. The Figma Dewey index page is updated in the same round, and its diff is archived there.
 
-### Semantic versioning (this document)
+## Inbox for the next version
 
-- **MAJOR**: an established code breaks, meaning an existing code's meaning or address changes so that existing references break.
-- **MINOR**: codes are added without breaking anything (new codes, types or layers).
-- **PATCH**: fixes and clarifications.
-
-From here on, version bumps on this document follow the rules above.
-
-## Team Library unification audit · 2026-12-26 (proposed)
-
-Central Team Library page-by-page Dewey audit (#768 / CNTRL-T-067). Nothing below promotes into `dewey.md` until Powerline approves; labels and retirements that are already mirrored in `dewey.md` §8–§9 are documentation parity only.
-
-### Proposed live codes **(proposed)**
-
-| Code | Figma / product name | Note |
+| Code | Source | What it would change |
 |---|---|---|
-| `CVS.QRY.010.010.DSK` | `card-preview-editor` | Query view chrome |
-| `CVS.DSH.210.003.DSK` | `Home Command Center` | Space home dashboard frame. **Promoted to `dewey.md` 3.2.0, 2026-12-26** |
-| `CVS.QRY.230.003.DSK` | *(Team Library row — confirm label on promotion)* | Query view band |
-| `CVS.QRY.230.004.DSK` | *(Team Library row — confirm label on promotion)* | Query view band |
-| `CVS.QRY.230.005.DSK` | *(Team Library row — confirm label on promotion)* | Query view band |
-| `AGT.CMD.010.002.DSK` | *(Team Library row — confirm label on promotion)* | Agent CC chrome |
-
-### Module rename **(promoted to `dewey.md` 3.0.0, 2026-12-26)**
-
-**`SHL.CXR` → `SHL.CRL`** (Context Rail; Powerline, 2026-12-26). Same `CCC.III.PPP` on every slot; live code and tests updated.
-
-### Proposed module **(proposed)**
-
-| Module | Name | Live example |
-|---|---|---|
-| `SHL.BNT` | Bento | `SHL.BNT.010.101.DSK` — `bento-card` |
-
-Product **Bento** replaces the retired **`SHL.WGT`** shell module name for dashboard tiles, app-rail cards and command cards. **`SHL.WGT`** remains the retired module mnemonic in superseded rows only.
-
-### Proposed label renames (same Dewey code) **(proposed)**
-
-| Code | Old Figma / doc label | New label |
-|---|---|---|
-| `SHL.ENT.011.027.DSK` | `widget-card` | `bento/command-card` |
-| `SHL.ENT.011.045.DSK` | `dashboard-slot-card` | `bento-slot-card` |
-| `PLG.TPO.310.101.DSK` | `tempo-widget` | `tempo-bento` |
-| `SHL.SET.070.014.DSK` | `content-model` | **Types & Properties** |
-| `SHL.SET.080.001.DSK` | `content-model-page` | **Types & Properties** page |
-
-### Retired / archived candidates **(proposed)**
-
-| Code | Component | Figma archive node | Note |
-|---|---|---|---|
-| `SHL.WGT.110.001.DSK` | `widget/header` | `1088:1719` | Archived in Team Library |
-| `SHL.WGT.310.001.DSK` | `widget/container` | `1088:1724` | Archived in Team Library |
-| `CVS.DSH.210.101.DSK` | `Global Command Center` | `1029:8` | Archived — confirm retirement vs `CVS.DSH.210.003` Home Command Center **(proposed)** |
-
-### Corrected live status
-
-`SHL.ENT.011.143.DSK` — **`file-dropzone`** is **live** in Team Library. Any earlier **(proposed) removed** claim in scratch notes is **withdrawn**.
+| *(empty since 5.0.0, 2026-12-27)* | | |
 
 ---
+
+# Decision record (closed)
+
+Everything below is history. The outcome of every row that was still open is in [`CHANGELOG.md`](CHANGELOG.md) under 5.0.0. Old codes and **(proposed)** marks are kept as they were written; `dewey.md` is what counts.
 
 ## Legend
 
@@ -424,74 +373,6 @@ Remaining **`PLG.AIX.*`** (manifest, agent policy, rules, delegate, child superv
 - **Options:** (A) Hub tab = join/browse **hub host** only; all publishes go to type tabs. (B) **`MKT.HUB`** = hub **portal** with deep links to **`MKT.TMP`/`PCK`/`TOL`** installs *(frame, not mixed lists)*. (C) Defer strict scoping for hub **publish** until hub product ships.
 
 ---
-
-## Pending proposals (master list)
-
-Every row is **(proposed)** until Powerline approves and the code moves into `dewey.md`. Source = work item / PR that introduced the proposal.
-
-| Code | Source | One-line meaning |
-|---|---|---|
-| `APP` (Applications) | #370, CNTRL-T-041 | **LLL layer** — first- and third-party **applications** with own lifecycle and UI surfaces (dock, taskbar, Wear OS, phone). |
-| `APP.AGT` (Agent CC) | #369, CNTRL-F-083; AGT batch | **Deprecated 2026-12-13** — everything moves into the `AGT` layer; the Agent CC command center is `AGT.CMD`. |
-| `PLG.AIX` (Central AI Plugin) → `AGT` (Agent CC) | #369, PR #367 | **Migration plan** — `PLG.AIX.*` slot map to `AGT.*` drafted in follow-up; **MAJOR** at promotion. Codes unchanged this PR — **Approved by Joshua (Powerline), 2026-12-12**. |
-| `AGT.BYK` (Bring-Your-Own Keys) | #369, PR #367; Plugins batch | **MMM (proposed)** — bring-your-own AI provider keys, inside the optional `AGT` crate. Was `PLG.BYK` (connector subtype). *Powerline decision.* |
-| `AGT.VCE` (Voice Providers) | #369, PR #367; Plugins batch | **MMM (proposed)** — voice model providers (STT/TTS), inside the optional `AGT` crate. Was `PLG.VCE` (connector subtype). *Powerline decision.* |
-| `AGT.CTK` (Central Talk, **retired 2026-12-14**, now `PLG.CHT`) | #369, PR #367; Plugins batch | **MMM (proposed)** — **Central Talk**: GUI, backend binaries, binary distribution (`binary_distribution`), inside the optional `AGT` crate. Was `PLG.CTK`. **Approved by Joshua (Powerline), 2026-12-12** as a companion; moved under `AGT` 2026-12-13. |
-| `APP.AGT.210.201.DSK` | #369, PR #367; AGT batch | **Deprecated** — Agent CC command center / hub canvas surface slot; now `AGT.CMD.210.209.DSK` (210.201 is already taken in `AGT.CMD`). |
-| `AGT.SKL` (Skills) | #366, PR #367 | **MMM (proposed)** — agent **Skill** extension artifacts on **`AGT`** layer (agent runtime). **Approved by Joshua (Powerline), 2026-12-12** — not a Marketplace listing. |
-| `AGT.SKL.210.201.DSK` | #366, PR #367 | Skill detail + enable in **Agent CC** (`AGT.*`) — pre-install summary **(proposed)**. |
-| `APP.HST.*` | #370, PR #367 | **Dropped 2026-12-13** — the shell is core (`SHL`), not a dock app. |
-| `APP.SRV.*` | #370, PR #367 | **Dropped 2026-12-13** — the server is core (`ENG.SRV`), not a dock app. |
-| `APP.GIT.*` | #370, PR #367 | **Moved 2026-12-13** to the plugin `PLG.GIT` (GitHub). |
-| `APP.TIM.*` | #366, PR #367 | **Retired candidate (2026-12-13)** — folded into the plugin `PLG.TPO`; watch and phone builds are platform suffixes (`.AND`, `.MOB`), not modules. |
-| `HUB.TMP` (Community Templates) | #366, PR #367 | **MMM module** — Community **surface template** families under hubs. |
-| `HUB.TMP.DSH.110.201.DSK` | #366, PR #367 | Community dashboard / bento layout publish slot. |
-| `HUB.TMP.CVS.110.201.DSK` | #366, PR #367 | Cross-module Zone 4 canvas preset bundle slot. |
-| `HUB.COM` (Community Types & Properties) | #366, PR #367 | **MMM (proposed)** — community-uploaded **object types & properties**; intake → Unified Library (`lib:*`). *Powerline decision.* Formerly proposed as `HUB.CTM` (renamed by Joshua, 2026-12-12). `HUB.COM` (Community Types & Properties) is a HUB module, not the withdrawn COM layer; there is still no COM layer. |
-| `HUB.SWS` (Shared Workspaces) | #366, PR #367 | **MMM (proposed)** — **shared community workspaces**. *Powerline decision.* Formerly proposed as `HUB.WSP` (renamed by Joshua, 2026-12-12). Collision check: no `HUB.SWS` (Shared Workspaces) or other `*.SWS` MMM in `v4-modules.yaml` or adopted codes (historical `HUB.SUB` remap only). |
-| `HUB.PCK` (Community Packs) | #366, PR #367 | **MMM (proposed)** — **community pack upload/publish**; bundled types/properties → Library; installed runtime stays **`PCK`/`MKT.PCK` (Packs Tab)**. *Powerline decision.* Formerly proposed as `HUB.UPK` (renamed per code-reuse rule, Joshua 2026-12-12). |
-| `HUB.LYT` (Layouts & Dashboards) | #366, PR #367 | **MMM (proposed)** — **layout/dashboard product** contributions (e.g. CRM/budgeting layout packs bundling templates, schema, layout). *Powerline decision.* Distinct from atomic **`HUB.TMP` (Community Templates)** singles. |
-| `HUB.TOL` (Community Tools) | #366, PR #367 | **MMM (proposed)** — **community tool upload/publish**; installed runtime **`TOL`**; install **`MKT.TOL` (Tools Tab)**. Formerly `HUB.UTL`. **`TUL` withdrawn**. |
-| Unified Library HUB intake | #366, PR #367 | All **`HUB`** contributions (templates, objects, properties, packs, layouts, tools) **MUST** normalize to **`lib:type:*` / `lib:prop:*`** (§9 extension guide). |
-| `MKT.APP` (Apps Tab) | #366, PR #367 | **MMM (proposed)** — **Apps** storefront tab (`APP.*` crates only; **no Skills**). No `MKT.APP` (Apps Tab) in `v4-modules.yaml` today. |
-| `MKT.PCK.210.202.DSK` | #138, #214, PR #367 | **Pending promotion.** Quick-add type pack (install/remove); implemented 🧪, missing from `dewey.md` adoption list until review. |
-| `MKT.PCK.210.203.DSK` | PR #367 | **Pending promotion.** Plugin install offers dependent type packs first; implemented 🧪 (tests `mkt_pck_210_203_*`), in `dewey.md` but its home tab is under review (see the open question on the pack offer). |
-| `COM` layer | #366, PR #367 | **Withdrawn** — community content uses **`HUB`**, not a separate **`COM`** layer. |
-| `PLG.GIT` (GitHub Projects) | #366, PR #367 | **MMM module** — GitHub Projects connector (`conn-github-projects`; allow-list uses id today). **`subtype: connector`** when adopted — **Approved by Joshua (Powerline), 2026-12-12**. |
-| `PLG.GIT.610.201.DSK` | CNTRL-T-010, `docs/roadmap.md` | GitHub Projects Kanban bridge (operator sync). |
-| `PLG.TPO.410.101.AND` | #366, PR #367; TOL batch | Tempo **Wear OS** surface (`AND` platform). Was `TOL.TIM.410.101.AND`. |
-| `PLG.TPO.210.201.MOB` | #366, PR #367; TOL batch | Tempo **phone** canvas surface (`MOB` platform). Was `TOL.TIM.210.201.MOB`. |
-| `plugin.toml` `[[surfaces]]` | #366, PR #367 | Explicit surface declarations on Plugin/Extension hosts (product model; seams today). |
-| `plugin.toml` `distribution` | #366, PR #367 | `local` \| `marketplace` \| `hub` distribution trust separation. |
-| `library_id` | #366, PR #367 | Canonical `lib:type:*` / `lib:prop:*` on pack/template manifest rows (§9 unified library). |
-| `SHL.ENT.010.003.ARC.DSK` | CNTRL-F-085 | **(proposed)** Archived Lucide icon SVG snapshots (`ui/icons/archived-lucide/`). |
-| `packs/unified-library/registry.json` | #366, PR #367 | Versioned machine registry for canonical types/properties. |
-| `ENG.SYN.240.205.COR` | CNTRL-F-080, #350 | Vault key in OS credential manager (`PartitionedSecretStore`). |
-| `ENG.VLT.320.284.COR` | #198, CNTRL-F-035 | Up property (Zettelkasten parent note). |
-| `ENG.VLT.320.285.COR` | #198 | Across property (related notes). |
-| `ENG.VLT.320.286.COR` | #198 | Library property (library code select). |
-| `ENG.VLT.320.287.COR` | #204, CNTRL-F-040 | Full width type property (`full_width`). |
-| `ENG.VLT.320.288.COR` | #204 | Properties view type property (`properties_view`). |
-| `ENG.VLT.320.290.COR`–`299.COR` | #141, CNTRL-F-015 | Agent run object properties (`run_agent`, …, `run_conversation`). |
-| `ENG.VLT.321.201.COR` | #141 | Rule text property. |
-| `ENG.VLT.321.202.COR` | #141 | Rule agent property. |
-| `DEV.OPS.060.101.BLD` | #210 | Developer guide document slot (`docs/developers/README.md`). |
-| `DEV.OPS.070.101.BLD` | #211 | Central promo video (TikTok / Instagram). |
-| `SHL.RAL.120.201.DSK` | #122 | Space settings button beside space name. |
-| `SHL.SET.080.001.DSK` | #122 | Space settings window frame. |
-| `SHL.SET.080.101.DSK` | #122 | Space settings nav row. |
-| `CVS.SCM.210.110.DSK` | #122 | Settings › **Types & Properties** › Object types page. Promoted in `dewey.md` 3.4.0. |
-| `CVS.SCM.230.110.DSK` | #122 | Settings › **Types & Properties** › Properties page. |
-| `CVS.SCM.210.120.DSK` | #122 | Type layout preview beside edit-type sidebar. |
-| `CVS.SCM.210.204.DSK` | #122 | Layout settings on type. |
-| `CVS.SCM.230.102.DSK` | #122 | Property name field in property sidebar. |
-| `SHL.RAL.320.205.DSK` | #198 | Description show/hide switch on editing type sidebar. |
-| `CVS.BLK.120.103.DSK` | #198 | Header property chip in featured row. |
-| `CVS.BLK.120.301.DSK` | #198 | Header property tip popover. |
-| `SHL.RAL.350.207.DSK` | #233, CNTRL-F-047 | App rail Bento rail Edit Bentos / Done control. |
-| `SHL.RAL.350.102.DSK` | #233 | Widgets manage-sections control. |
-| `SHL.ENT.040.201.DSK` | #351, CNTRL-F-081 | `VaultKeyField` Gaussian-blur vault key input. |
-| CRATE-PER-ITEM rule | #366, PR #367 | **Normative:** one crate per marketplace-listed item; MKT browse/install only (§1.9). |
 
 ### Superseded (do not use)
 
@@ -1513,6 +1394,7 @@ Every change to this file is logged here with its date, newest first. (The versi
 
 | Date | Change | Source |
 |---|---|---|
+| 2026-12-27 | **5.0.0. Inbox cleared.** The Team Library audit block, the pending list and the visual regression table left this file; each row has its outcome in `CHANGELOG.md` 5.0.0. | Powerline, 2026-12-27 |
 | 2026-12-25 | **14 codes approved and promoted** to `dewey.md` 2.3.0 (§8.7): `SHL.ENT.011.077` to `011.089` and `SHL.RAL.420.001`. | CNTRL-T-050, #446 |
 | 2026-12-25 | **Uncoded components listed.** 13 shared Slint components proposed as `SHL.ENT.011.077` to `011.089`, and the New object menu as `SHL.RAL.420.001`. All waiting on Powerline. | CNTRL-T-050, #446 |
 | 2026-12-25 | **Context Rail.** `SHL.INS` (Inspector) renamed `SHL.CRL`; Legend, crosswalk and slot tables updated, numbers carry over. Three 2.2.0 component codes renumbered in `dewey.md` §8.6: `SHL.RAL.110.001`, `SHL.RAL.210.007`, `CVS.QRY.270.105`. | CNTRL-T-050, #446 |
@@ -1551,19 +1433,3 @@ Every change to this file is logged here with its date, newest first. (The versi
 | 2026-12-13 | Folded in **#370** (APP Dewey layer): `APP` placed inside the extensions umbrella of the scaffold. | CNTRL-T-041, #370, #375 |
 | 2026-12-13 | Folded in **PR #372** (rename the AI agent to Central agent, Agent HQ to Agent CC; Dewey 1.0.1 PATCH). Logged only; the rename is applied by #372, not here. | CNTRL-T-040, #372, #375 |
 | 2026-12-13 | Added **Proposed: core vs extensions scaffold** (core and extensions split, view stubs `CVS.TBL`/`KAN`/`CLD`/`GRD`/`GPH`, three open points). Added this **Changelog** section. `dewey.md` not touched. | CNTRL-T-042, #375 |
-
----
-
-## CNTRL-T-030 visual regression · 2026-12-27 **(proposed)**
-
-Joshua approved #248 specs 2026-12-27. `ENG.QAH.060` module for Figma/screenshot QA (distinct from adopted `ENG.QAH.050` release smoke).
-
-| Code | Meaning |
-|------|---------|
-| `ENG.QAH.060.101.BLD` | Headless screenshot harness (software renderer, bundled fonts, fixed sizes) |
-| `ENG.QAH.060.201.BLD` | Strict Figma layout: Dewey elements within 1px of exported layer boxes (gated) |
-| `ENG.QAH.060.202.BLD` | Pixel regression vs approved app PNGs + diff on failure |
-| `ENG.QAH.060.203.BLD` | Figma pixel similarity score (report only) — implemented in harness helper |
-| `ENG.QAH.060.301.BLD` | `scripts/export-figma-visual-fixtures.sh` one-command Figma export |
-
-Tests: `apps/central-shell/tests/eng.rs`, `tests/suite/eng_qah_060_*`.

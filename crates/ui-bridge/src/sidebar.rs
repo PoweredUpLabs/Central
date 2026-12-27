@@ -218,7 +218,7 @@ pub enum SidebarIntent {
     CycleWidgetLayout {
         widget_id: String,
     },
-    /// Pick a widget's layout from its appearance menu (SHL.WGT.410.101).
+    /// Pick a widget's layout from its appearance menu (SHL.BNT.410.101).
     SetWidgetLayout {
         widget_id: String,
         kind: WidgetKind,

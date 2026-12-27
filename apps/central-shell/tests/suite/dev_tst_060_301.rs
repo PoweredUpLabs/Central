@@ -1,4 +1,4 @@
-// Dewey: `ENG.QAH.060.301.BLD` — Figma export script & fixture manifest (CNTRL-T-030).
+// Dewey: `DEV.TST.060.301.BLD` — Figma export script & fixture manifest (CNTRL-T-030).
 
 use std::fs;
 use std::path::PathBuf;
@@ -10,8 +10,8 @@ fn workspace_root() -> PathBuf {
         .expect("workspace root")
 }
 
-/// Dewey: `ENG.QAH.060.301.BLD`
-pub fn eng_qah_060_301_export_script_and_manifest_present() {
+/// Dewey: `DEV.TST.060.301.BLD`
+pub fn dev_tst_060_301_export_script_and_manifest_present() {
     let root = workspace_root();
     let script = root.join("scripts/export-figma-visual-fixtures.sh");
     assert!(

@@ -1,4 +1,4 @@
-# Visual regression vs Figma (ENG.QAH.060 / CNTRL-T-030)
+# Visual regression vs Figma (DEV.TST.060 / CNTRL-T-030)
 
 Headless Slint software-renderer screenshots at fixed window sizes. Tests live in `apps/central-shell/tests/eng.rs` (one case per process).
 
@@ -8,10 +8,10 @@ Headless Slint software-renderer screenshots at fixed window sizes. Tests live i
 SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-shell --test eng
 ```
 
-Strict Figma 1px layout (`ENG.QAH.060.201`) is **off** until screens match reference frames:
+Strict Figma 1px layout (`DEV.TST.060.201`) is **off** until screens match reference frames:
 
 ```bash
-CENTRAL_VISUAL_LAYOUT_CHECK=1 cargo test -p central-shell --test eng -- eng_qah_060_201
+CENTRAL_VISUAL_LAYOUT_CHECK=1 cargo test -p central-shell --test eng -- dev_tst_060_201
 ```
 
 ## Update approved PNGs

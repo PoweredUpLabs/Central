@@ -3,7 +3,7 @@
 **Work item:** [CNTRL-F-018 / #144](https://github.com/PoweredUpLabs/Central/issues/144)  
 **Epic:** [CNTRL-F-022 / #169](https://github.com/PoweredUpLabs/Central/issues/169)  
 **Design owner:** Grok (spec + design; draft PRs to `staging`)  
-**Dewey:** `AGT.DRW.210.502.DSK`, `AGT.DRW.150.301.DSK`, `AGT.DRW.110.101.DSK`, `AGT.VCE.610.103.COR`, `AGT.VCE.630.104.COR`
+**Dewey:** `PLG.CHT.210.502.DSK`, `PLG.CHT.150.301.DSK`, `PLG.CHT.110.101.DSK`, `AGT.VCE.610.103.COR`, `AGT.VCE.630.104.COR`
 
 ## Architecture overview
 
@@ -12,8 +12,8 @@ In-app voice is a **plugin-only** turn loop in the AI plugin Central Talk window
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │ plugins/ai/ui/agt/drw.slint (Central Talk window)                    │
-│  AGT.DRW.110.101 focus badge │ AGT.DRW.150.301 voice bar       │
-│  AGT.DRW.210.502 turn loop UI                                  │
+│  PLG.CHT.110.101 focus badge │ PLG.CHT.150.301 voice bar       │
+│  PLG.CHT.210.502 turn loop UI                                  │
 └───────────────────────────┬─────────────────────────────────────┘
                             │ bridge callbacks / properties
 ┌───────────────────────────▼─────────────────────────────────────┐
@@ -155,17 +155,17 @@ cargo test -p central-plugin-ai voice_app
 
 - `capture.rs` / `playback.rs` with `cpal` behind plugin feature `mic`.
 - `hotkey.rs`: `Alt+V` PTT in Central Talk; toggle via shell shortcut routing when implemented.
-- `drw.slint`: `AGT.DRW.210.502`, `150.301`, `110.101` with Figma states and Lucide icons.
+- `drw.slint`: `PLG.CHT.210.502`, `150.301`, `110.101` with Figma states and Lucide icons.
 - Grouped UI binary `plugins/ai/tests/agt.rs`.
 
 **Dewey**
 
-- `AGT.DRW.210.502.DSK`, `AGT.DRW.150.301.DSK`, `AGT.DRW.110.101.DSK`.
+- `PLG.CHT.210.502.DSK`, `PLG.CHT.150.301.DSK`, `PLG.CHT.110.101.DSK`.
 
 **Tests**
 
 ```bash
-SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-plugin-ai --test agt -- agt_drw_210_502 agt_drw_150_301 agt_drw_110_101
+SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-plugin-ai --test agt -- plg_cht_210_502 plg_cht_150_301 plg_cht_110_101
 cargo build -p central-shell --features plugin-ai,mic
 cargo tree -p central-shell -e normal | grep -c cpal   # expect 0 without features
 ```
@@ -224,7 +224,7 @@ SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-shell --features plugin-ai --all-t
 - [ ] STT/TTS grantees visible on Privacy & sharing; disabling blocks next turn with a clear message.
 - [ ] Secrets only via `Host::set_secret`; non-secrets in `voice.env`.
 - [ ] `cargo build -p central-shell` without `plugin-ai` links no `cpal` / voice code.
-- [ ] Dewey UI tests: `agt_drw_210_502`, `agt_drw_150_301`, `agt_drw_110_101`; Rust tests `agt_vce_610_103_*`, `agt_vce_630_104_*`.
+- [ ] Dewey UI tests: `plg_cht_210_502`, `plg_cht_150_301`, `plg_cht_110_101`; Rust tests `agt_vce_610_103_*`, `agt_vce_630_104_*`.
 - [ ] Manual: new section in `docs/testing/voice-staging-manual-checklist.md`; line added to #159.
 
 ## Out of scope

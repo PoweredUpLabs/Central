@@ -1,4 +1,4 @@
-// Pixel diff helpers for ENG.QAH.060.202 (Slint screenshot tolerance, CNTRL-T-030).
+// Pixel diff helpers for DEV.TST.060.202 (Slint screenshot tolerance, CNTRL-T-030).
 
 use image::ColorType;
 

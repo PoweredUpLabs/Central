@@ -1,8 +1,8 @@
-//! Dewey test `agt_drw_150_301_voice_control_bar`.
+//! Dewey test `plg_cht_150_301_voice_control_bar`.
 
 include!("../harness.rs");
 
-pub fn agt_drw_150_301_voice_control_bar() {
+pub fn plg_cht_150_301_voice_control_bar() {
     run(|window| async move {
         let bridge = window.global::<central_plugin_ai::agt_ui::AgtBridge>();
         bridge.set_voice_state("listening".into());

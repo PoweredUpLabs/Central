@@ -1,6 +1,6 @@
 # Central developer guide
 
-> **Dewey:** `ENG.OPS.060.101.BLD` · **Work item:** `CNTRL-T-027` (#210)
+> **Dewey:** `DEV.OPS.060.101.BLD` · **Work item:** `CNTRL-T-027` (#210)
 >
 > This guide explains how Central fits together, so you can build tools, plugins
 > or packs for it, or work on the code base. It is not a full SDK. It points to
@@ -62,7 +62,7 @@ The full stack, data model and guardrails are in
 | `plugins/` | First-party plugin crates (`ai`, `finance`, …), one crate each | `PLG`, `AGT` |
 | `extensions/` | Legacy tools and connectors (moving to `plugins/`) | `TOL`, `PLG` |
 | `packs/` | Installable packs of types, views and templates | `PCK` |
-| `docs/` | Governance, catalog, roadmap and tests ([`docs/README.md`](../README.md)) | `ENG.OPS` |
+| `docs/` | Governance, catalog, roadmap and tests ([`docs/README.md`](../README.md)) | `DEV.OPS` |
 
 `docs/taxonomy/v4-modules.yaml` gives the `localPath` for each module that has one.
 
@@ -70,7 +70,7 @@ The full stack, data model and guardrails are in
 
 | Zone | Module |
 |---|---|
-| Zone 1, channel sidebar (200 / 64 / 0 px) | `SHL.CHN` |
+| Zone 1, channel sidebar (200 / 64 / 0 px) | `SHL.DOK` |
 | Zone 2, widgets sidebar (200 / 0 px) | `SHL.RAL` |
 | Zone 3, top bar | `SHL.TOP` |
 | Zone 4, main canvas (dashboards, editor, views, types) | `CVS.*` |
