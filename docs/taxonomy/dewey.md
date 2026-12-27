@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 3.6.0**
+**Version: 3.7.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **3.6.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **3.7.0** (paired with `dewey-proposed.md` **3.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the working scratchpad.** All incremental Dewey changes are drafted and iterated there first, marked **(proposed)**.
 3. **Promotion:** **new codes** need no approval (Powerline, 2026-12-27): check for a clash, then add them here. Stop for Powerline only on a conflict you can't easily decide. Every **other** change (rename, move, retirement) still needs **Powerline’s explicit approval**. On any change here, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
@@ -268,9 +268,9 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 - `SHL.SPC.240.203.DSK` Permanent purge from Bin (📋)
 - `SHL.SPC.260.202.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member (component `widgets-sidebar`, row) (📋) — `space-sidebar.slint`; test is still a name stub; approved 2026-12-11 (CNTRL-T-025)
 - `SHL.SPC.410.101.DSK` Space switcher popover opened from the widgets sidebar header (component `space-switcher-popover`) (📋) — `space-sidebar.slint`; approved 2026-12-11 (CNTRL-T-022)
-- `SHL.SPC.420.101.DSK` New object menu row "⋯" trigger (📋) — `sidebar/create-menu.slint` (#196)
-- `SHL.SPC.420.201.DSK` Set as default action in the New object menu row menu (📋) — `sidebar/create-menu.slint` (#196)
-- `SHL.SPC.420.202.DSK` Open type action in the New object menu row menu (opens type page via `SHL.SPC.220.201`) (📋) — `sidebar/create-menu.slint` (#196)
+- `SHL.ARL.420.101.DSK` New object menu row "⋯" trigger (📋) — `sidebar/create-menu.slint` (#196)
+- `SHL.ARL.420.201.DSK` Set as default action in the New object menu row menu (📋) — `sidebar/create-menu.slint` (#196)
+- `SHL.ARL.420.202.DSK` Open type action in the New object menu row menu (opens type page via `SHL.SPC.220.201`) (📋) — `sidebar/create-menu.slint` (#196)
 
 **SHL.TTL — Title Bar**
 
@@ -359,7 +359,7 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.CRL`, not `CVS` (
 - `SHL.SET.010.012.DSK` Vault entry · Setup done (📋) — #559
 - `SHL.SET.020.001.DSK` Vault · Your vault key: shown once, copy or save to notes (📋) — feature: `SHL.ONB.010.201`
 - `SHL.SET.020.002.DSK` Vault entry · Save your key (📋) — #567
-- `SHL.SET.030.001.DSK` Vault · Make it yours: name, picture, vault folder, local-network sync (📋) — needs features `SHL.SET.220.204`, `SHL.SET.240.202`, `SHL.SET.240.203`; skipped in the build until they exist
+- `SHL.SET.030.001.DSK` Vault entry · Name your vault (📋) — #478
 - `SHL.SET.030.002.DSK` Vault entry · Choose location (📋) — #566
 - `SHL.SET.040.001.DSK` Vault · Setting up your vault: progress while the vault is made, then the dashboard opens (📋) — feature: `SHL.ONB.010.201`
 - `SHL.SET.050.001.DSK` Vault · Open your vault with its key, on a new device, new install or full reinstall (📋) — feature: `SHL.ONB.010.202`
@@ -926,7 +926,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | `CVS.BLK.430.104.DSK` | layout-width-slider: opened by "Set layout width" in the object menu (`CVS.BLK.430.101`); centered on the canvas, 60% (default) to 100%; clicking off it closes it and saves the width | — |
 | `CVS.GPH.410.101.DSK` | menu-graph-settings | `313:802` |
 | `CVS.QRY.410.201.DSK` | menu-view-settings | `313:651` |
-| `CVS.QRY.410.202.DSK` | submenu view-settings › Layout | `316:1162` |
+| `CVS.QRY.410.202.DSK` | submenu view-settings › Layout: the `layout-menu` part, shared with `CVS.QRY.010.002` | `743:161` |
 | `CVS.QRY.410.203.DSK` | submenu view-settings › Properties | `316:1180` |
 | `CVS.QRY.410.204.DSK` | submenu view-settings › Filter | `316:1198` |
 | `CVS.QRY.410.205.DSK` | submenu view-settings › Sort | `316:1216` |
@@ -1209,6 +1209,16 @@ Approved or created under the new-code rule, 2026-12-27.
 
 ---
 
+### 8.13 Codes added 3.7.0
+
+| Code | What | Figma node |
+|---|---|---|
+| `SHL.ENT.110.101.DSK` | Vault entry top bar | `1493:2667` |
+| `SHL.ENT.410.101.DSK` | Vault entry settings menu (items undecided) | — |
+| `CVS.TBL.410.102.DSK` | Table cells menu | `1493:1479` |
+| `CVS.SCM.400.101.DSK` | Template picker | `313:1005` |
+| `CVS.BLK.230.208.DSK` | Select several table cells to copy, clear or color them; move between cells with the keyboard | — |
+
 ## 9. Core vs extensions and the full legend (promoted in 2.0.0)
 
 Promoted from `dewey-proposed.md` on 2026-12-13 (CNTRL-T-042, #375, PR #376) on Powerline's instruction. Decision detail (the per-layer batches, multiplayer, hub and peer-to-peer decisions) stays in `dewey-proposed.md` as the decision record.
@@ -1408,6 +1418,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 3.7.0 (2026-12-27)
+
+**MINOR.** Added `SHL.ENT.110.101`, `SHL.ENT.410.101`, `CVS.TBL.410.102`, `CVS.SCM.400.101` and `CVS.BLK.230.208` (§8.13). `SHL.SPC.420.101`, `.201`, `.202` renamed to `SHL.ARL.420.101`, `.201`, `.202`. `CVS.QRY.410.202` points to `743:161`. `SHL.SET.030.001` is Name your vault; the folder is chosen on `SHL.SET.030.002`.
 
 ### 3.6.0 (2026-12-27)
 
