@@ -248,14 +248,14 @@ cargo test -p central-plugin-ai --test voice_embedded_smoke
 
 - `ui/agt/*.slint` → `plugins/ai/ui/agt/`; Agent CC + Central Talk windows (plugin-owned panels).
 - `db-core/src/sprint33.rs` → `plugins/ai/src/assistant.rs`; `AGT.RUN.010.201` migrates `sprint33_ai.json` on first start.
-- `AiPlugin` contributes: Ask Central Agent + Ctrl+J (`SHL.TOP.150.201`), status (`SHL.TOP.150.101`), HQ pin (`SHL.CHN.120.201`), `pepper` command, Settings › AI rows (voice dashboard/settings buttons).
+- `AiPlugin` contributes: Ask Central Agent + Ctrl+J (`SHL.TOP.150.201`), status (`SHL.TOP.150.101`), HQ pin (`SHL.DOK.120.201`), `pepper` command, Settings › AI rows (voice dashboard/settings buttons).
 - Delete from core: `ai_enabled`, `CentralTalkDrawer`, embedded Central agent chrome, `topbar.rs` pepper query, sprint30 central_talk shortcut row where moved.
 - Decision 12 renames in core (`pepper_suggestion` → `suggestion`, colours).
 - Move AGT UI tests to `plugins/ai/tests/agt.rs`; shell `tests/plugin_ai.rs` for integration with `required-features = ["plugin-ai"]`.
 
 **Dewey**
 
-- `SHL.TOP.150.101.DSK`, `SHL.TOP.150.201.DSK`, `SHL.CHN.120.201.DSK`, `AGT.CMD.210.207.DSK`, `AGT.RUN.010.201.COR`, existing `AGT.*` in moved tests.
+- `SHL.TOP.150.101.DSK`, `SHL.TOP.150.201.DSK`, `SHL.DOK.120.201.DSK`, `AGT.CMD.210.207.DSK`, `AGT.RUN.010.201.COR`, existing `AGT.*` in moved tests.
 
 **Tests**
 

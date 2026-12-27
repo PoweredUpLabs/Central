@@ -1,4 +1,4 @@
-//! Sprint 51 — space sidebar intents (`SHL.SPC.*.DSK`).
+//! Sprint 51 — space sidebar intents (`SHL.ARL.*.DSK`).
 //!
 //! Vault access stays on `VaultManager` query / mutation APIs (no direct SQLite).
 
@@ -16,7 +16,7 @@ const PINNED_PROP: &str = "pinned";
 const WIDGET_LAYOUT_PROP: &str = "widget_layout";
 const FAVORITE_IDS_KEY: &str = "favorite_ids";
 
-/// Space home landing (`SHL.SPC.110.202` / `110.303` path).
+/// Space home landing (`SHL.ARL.110.202` / `110.303` path).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SpaceHome {
@@ -77,7 +77,7 @@ impl SpaceHome {
     }
 }
 
-/// Widget kind for the sidebar board (`SHL.SPC.250.*`).
+/// Widget kind for the sidebar board (`SHL.ARL.250.*`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum WidgetKind {

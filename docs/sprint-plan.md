@@ -175,13 +175,13 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `SHL.CHN.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
-- `SHL.CHN.110.201.DSK` Global Pin 1: Master Command Center Dashboard button
-- `SHL.CHN.120.201.DSK` Global Pin 2: Agent CC Agent Space button
-- `SHL.CHN.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
-- `SHL.CHN.210.201.DSK` `select_space(space_id)` switching active vault partition <!-- prior evidence unverified (✅): `UiIntent::SwitchSpace` -->
-- `SHL.CHN.220.101.DSK` Joined Public Community Hubs list (generic third-party)
-- `SHL.CHN.410.201.DSK` + New Space creation modal & UCAN root initialization <!-- prior evidence unverified (✅): `UiIntent::CreateSpace` -->
+- `SHL.DOK.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
+- `SHL.DOK.110.201.DSK` Global Pin 1: Master Command Center Dashboard button
+- `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button
+- `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
+- `SHL.DOK.210.201.DSK` `select_space(space_id)` switching active vault partition <!-- prior evidence unverified (✅): `UiIntent::SwitchSpace` -->
+- `SHL.DOK.220.101.DSK` Joined Public Community Hubs list (generic third-party)
+- `SHL.DOK.410.201.DSK` + New Space creation modal & UCAN root initialization <!-- prior evidence unverified (✅): `UiIntent::CreateSpace` -->
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -199,20 +199,20 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `SHL.SPC.010.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
-- `SHL.SPC.110.201.DSK` Space Pin 1: Space Overview Dashboard button
+- `SHL.ARL.010.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
+- `SHL.ARL.110.201.DSK` Space Pin 1: Space Overview Dashboard button
 - `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects
 - `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`)
 - `SHL.SPC.210.202.DSK` + New Agent button in Space Agents section
-- `SHL.SPC.220.101.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
-- `SHL.SPC.220.201.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
-- `SHL.SPC.220.202.DSK` + New Type popover / custom type creation <!-- prior evidence unverified (✅): `UiIntent::CreateCustomType` -->
-- `SHL.SPC.230.101.DSK` Pinned Favorites list
-- `SHL.SPC.230.102.DSK` Saved Views nav links
-- `SHL.SPC.230.103.DSK` Installed Tool shortcut links
-- `SHL.SPC.240.201.DSK` Trash / Bin soft-delete list
-- `SHL.SPC.240.202.DSK` Restore from Bin
-- `SHL.SPC.240.203.DSK` Permanent purge from Bin
+- `SHL.ARL.220.101.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
+- `SHL.ARL.220.201.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
+- `SHL.ARL.220.202.DSK` + New Type popover / custom type creation <!-- prior evidence unverified (✅): `UiIntent::CreateCustomType` -->
+- `SHL.ARL.230.101.DSK` Pinned Favorites list
+- `SHL.ARL.230.102.DSK` Saved Views nav links
+- `SHL.ARL.230.103.DSK` Installed Tool shortcut links
+- `SHL.ARL.240.201.DSK` Trash / Bin soft-delete list
+- `SHL.ARL.240.202.DSK` Restore from Bin
+- `SHL.ARL.240.203.DSK` Permanent purge from Bin
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -495,7 +495,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Goal.** Open an object in the layout its type recommends, and give it a type-settings sidebar, object menu, history, and cover.
 
-**Out of scope.** Do not rebuild sprint 8’s title, type badge, or property editor. Menu actions that already have IDs stay on those IDs: change type `CVS.BLK.110.203`, bin `SHL.SPC.240.201`, share `SHL.TOP.140.401`, favorites `SHL.SPC.230.101`, add property `CVS.BLK.120.202`. Publish is a read-only snapshot, not an ACL invite.
+**Out of scope.** Do not rebuild sprint 8’s title, type badge, or property editor. Menu actions that already have IDs stay on those IDs: change type `CVS.BLK.110.203`, bin `SHL.ARL.240.201`, share `SHL.TOP.140.401`, favorites `SHL.ARL.230.101`, add property `CVS.BLK.120.202`. Publish is a read-only snapshot, not an ACL invite.
 
 **Sprint gate.** History restore writes a new change forward. It does not rewrite past revisions.
 
@@ -611,10 +611,10 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `SHL.SPC.250.101.DSK` Space sidebar switches between a widget board and a compact link list
-- `SHL.SPC.250.201.DSK` Sidebar widgets open a single link, a tree, a short list, a compact list, or a type’s default view
-- `SHL.CHN.230.201.DSK` Account-wide favorites tree with folders, synced across the owner’s devices, separate from a Space pin list
-- `SHL.SPC.320.201.DSK` Space conversation entry on the Space sidebar
+- `SHL.ARL.250.101.DSK` Space sidebar switches between a widget board and a compact link list
+- `SHL.ARL.250.201.DSK` Sidebar widgets open a single link, a tree, a short list, a compact list, or a type’s default view
+- `SHL.DOK.230.201.DSK` Account-wide favorites tree with folders, synced across the owner’s devices, separate from a Space pin list
+- `SHL.ARL.320.201.DSK` Space conversation entry on the Space sidebar
 - `CVS.BLK.260.201.DSK` Conversation layout with messages, authors, and mark-as-read
 - `ENG.VLT.250.201.COR` Journal collection: one page per calendar day; when two devices create the same day, the lowest id is the page shown
 - `ENG.VLT.250.202.COR` Wiki tree on ordinary pages: parent, order, and a folder flag
@@ -752,15 +752,15 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.TOP.140.202.DSK` Sync the open Space now
 - `SHL.TOP.160.101.DSK` Long-running work, including import and export, shows progress and can be cancelled
 - `SHL.TOP.170.101.DSK` While the app is open, a new mention or reaction raises a notice, and the notice clears when any of the owner’s devices reads it
-- `SHL.SPC.010.201.DSK` Edit the Space name, icon, and description
-- `SHL.SPC.110.202.DSK` Choose the Space home: a widget board, the link graph, or one object
-- `SHL.SPC.250.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
-- `SHL.SPC.250.203.DSK` Drag sidebar entries to reorder them
-- `SHL.SPC.260.201.DSK` Create a folder in the wiki tree
-- `SHL.SPC.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings
-- `SHL.SPC.270.201.DSK` Open today’s journal page, creating that day’s page when it is missing
-- `SHL.SPC.240.204.DSK` Restore or purge several bin items in one action
-- `SHL.CHN.410.202.DSK` Delete a Space after the user types its name
+- `SHL.ARL.010.201.DSK` Edit the Space name, icon, and description
+- `SHL.ARL.110.202.DSK` Choose the Space home: a widget board, the link graph, or one object
+- `SHL.ARL.250.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
+- `SHL.ARL.250.203.DSK` Drag sidebar entries to reorder them
+- `SHL.ARL.260.201.DSK` Create a folder in the wiki tree
+- `SHL.ARL.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings
+- `SHL.ARL.270.201.DSK` Open today’s journal page, creating that day’s page when it is missing
+- `SHL.ARL.240.204.DSK` Restore or purge several bin items in one action
+- `SHL.DOK.410.202.DSK` Delete a Space after the user types its name
 - `ENG.VLT.250.204.COR` Each Space has one conversation, created with the Space, and that conversation stays for the life of the Space
 - `CVS.SCM.410.203.DSK` A type can add a second document or a record list, and the editor shows each as its own surface
 
@@ -960,19 +960,19 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.ENT.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
 - `SHL.ENT.040.203.DSK` Show two objects side by side
 - `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar widgets
-- `SHL.CHN.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
-- `SHL.CHN.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
-- `SHL.CHN.250.101.DSK` Vault contact book of profiles reachable across spaces
-- `SHL.CHN.410.203.DSK` First launch opens a sandbox space that stays separate from spaces the user creates
-- `SHL.SPC.220.203.DSK` The user can show empty sections, including the bin and types that have no objects yet
-- `SHL.SPC.230.104.DSK` Per-member favorites that other members do not see, kept apart from shared pins
-- `SHL.SPC.240.205.DSK` A cleanup list beside the bin suggests objects to review; dismissing a suggestion leaves the object in place
-- `SHL.SPC.250.204.DSK` Turn the open object, or a drop onto the sidebar, into a widget
-- `SHL.SPC.250.205.DSK` A widget can use a calendar, board, or gallery layout
-- `SHL.SPC.250.206.DSK` A tree widget can hide icons
-- `CVS.QRY.210.101.DSK` All-objects browser in the main canvas, with unlinked objects called out <!-- was SHL.SPC.260.101.DSK; #449, CNTRL-F-138 -->
-- `SHL.SPC.260.202.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member
-- `SHL.SPC.270.101.DSK` Optional three-pane layout that keeps a tree visible while editing
+- `SHL.DOK.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
+- `SHL.DOK.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
+- `SHL.DOK.250.101.DSK` Vault contact book of profiles reachable across spaces
+- `SHL.DOK.410.203.DSK` First launch opens a sandbox space that stays separate from spaces the user creates
+- `SHL.ARL.220.203.DSK` The user can show empty sections, including the bin and types that have no objects yet
+- `SHL.ARL.230.104.DSK` Per-member favorites that other members do not see, kept apart from shared pins
+- `SHL.ARL.240.205.DSK` A cleanup list beside the bin suggests objects to review; dismissing a suggestion leaves the object in place
+- `SHL.ARL.250.204.DSK` Turn the open object, or a drop onto the sidebar, into a widget
+- `SHL.ARL.250.205.DSK` A widget can use a calendar, board, or gallery layout
+- `SHL.ARL.250.206.DSK` A tree widget can hide icons
+- `CVS.QRY.210.101.DSK` All-objects browser in the main canvas, with unlinked objects called out <!-- was CVS.QRY.210.101.DSK; #449, CNTRL-F-138 -->
+- `SHL.ARL.260.202.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member
+- `SHL.ARL.270.101.DSK` Optional three-pane layout that keeps a tree visible while editing
 - `CVS.BLK.260.207.DSK` Pin a chat message, forward it, write a code block in the composer, and download one attachment or all of them
 - `CVS.BLK.290.201.DSK` Discussion on an object, with replies, reactions, and attachments, kept apart from the space conversation
 
@@ -1087,9 +1087,9 @@ Owner-approved on 2026-12-03 and 2026-12-04. Moved from `docs/taxonomy/dewey-pro
 
 **In scope.**
 
-- `SHL.CHN.130.201.DSK` Open settings (gear) in the channel sidebar
-- `SHL.SPC.220.204.DSK` New object of the type selected in Object Types
-- `SHL.SPC.230.105.DSK` Shared data sidebar link to the Shared Data ledger
+- `SHL.DOK.130.201.DSK` Open settings (gear) in the channel sidebar
+- `SHL.ARL.220.204.DSK` New object of the type selected in Object Types
+- `SHL.ARL.230.105.DSK` Shared data sidebar link to the Shared Data ledger
 - `SHL.TOP.020.001.DSK` Status bar strip along the bottom of the canvas
 - `SHL.TOP.140.402.DSK` Vault privacy in the status bar
 - `SHL.TOP.150.101.DSK` Agent activity in the status bar
