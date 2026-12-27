@@ -19,7 +19,7 @@ export component CentralMenu inherits Rectangle {
     border-width: 1px;
     border-color: CentralTokens.color-border-subtle;
     accessible-role: list;
-    accessible-label: "Central menu";
+    accessible-label: "SHL.TTL.410.101.DSK";
 
     menu-col := VerticalLayout {
         padding: CentralTokens.spacing-xs;
@@ -48,7 +48,8 @@ export component CentralMenu inherits Rectangle {
             ta := TouchArea {
                 mouse-cursor: pointer;
                 accessible-role: button;
-                accessible-label: item;
+                accessible-label: "SHL.TTL.410.101.DSK";
+                accessible-value: item;
                 clicked => {
                     if idx == 0 { root.new-window(); }
                     if idx == 1 { root.settings(); }

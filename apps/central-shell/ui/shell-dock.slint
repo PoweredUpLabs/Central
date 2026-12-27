@@ -10,7 +10,7 @@ export component ShellDock inherits Rectangle {
     width: 64px;
     background: CentralTokens.color-surface;
     accessible-role: text;
-    accessible-label: "UNCODED";
+    accessible-label: "SHL.DOK.010.001.DSK";
 
     VerticalLayout {
         padding-top: CentralTokens.spacing-md;
@@ -37,7 +37,7 @@ export component ShellDock inherits Rectangle {
             home-touch := TouchArea {
                 mouse-cursor: pointer;
                 accessible-role: button;
-                accessible-label: "Home";
+                accessible-label: "SHL.DOK.110.201.DSK";
                 clicked => { root.home-clicked(); }
             }
         }
@@ -61,7 +61,8 @@ export component ShellDock inherits Rectangle {
             search-touch := TouchArea {
                 mouse-cursor: pointer;
                 accessible-role: button;
-                accessible-label: "Search";
+                accessible-label: "SHL.TOP.120.301.DSK";
+                accessible-value: "open";
                 clicked => { root.search-clicked(); }
             }
         }
@@ -90,7 +91,7 @@ export component ShellDock inherits Rectangle {
             settings-touch := TouchArea {
                 mouse-cursor: pointer;
                 accessible-role: button;
-                accessible-label: "Settings";
+                accessible-label: "SHL.DOK.130.201.DSK";
                 clicked => { root.settings-clicked(); }
             }
         }
