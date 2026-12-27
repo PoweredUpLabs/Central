@@ -72,6 +72,14 @@ import { OnboardingWelcome } from "onboarding/welcome.slint";
 import { OnboardingPhrase, OnboardingSetup, OnboardingNotice, OnboardingUiBridge } from "onboarding/phrase.slint";
 import { OnboardingRestore } from "onboarding/restore.slint";
 import { VaultUnlock } from "onboarding/unlock.slint";
+import { VaultEntryTopBar } from "onboarding/vault-entry-top-bar.slint";
+import { NameYourVaultScreen } from "onboarding/name-your-vault.slint";
+import { ChooseLocationScreen } from "onboarding/choose-location.slint";
+import { YourKeyScreen } from "onboarding/your-key.slint";
+import { SaveYourKeyScreen } from "onboarding/save-your-key.slint";
+import { VaultIsReadyScreen } from "onboarding/vault-is-ready.slint";
+import { EnterYourKeyScreen } from "onboarding/enter-your-key.slint";
+import { OpenVaultScreen } from "onboarding/open-vault.slint";
 export { OnboardingUiBridge } from "onboarding/phrase.slint";
 import { SettingsUiBridge, UiDeviceRow } from "settings/vault.slint";
 import { SettingsWindow } from "settings/window.slint";
@@ -1462,6 +1470,50 @@ export component CentralShell inherits Window {
         if OnboardingUiBridge.step == "restore" : OnboardingRestore { }
         if OnboardingUiBridge.step == "setup" : OnboardingSetup { }
         if OnboardingUiBridge.step == "notice" : OnboardingNotice { }
+        // New Pass 1 Vault Entry screens (#937) wired to OnboardingUiBridge
+        if OnboardingUiBridge.step == "top-bar" : VaultEntryTopBar {
+            show-back: true;
+            back => { OnboardingUiBridge.step = "welcome"; }
+        }
+        if OnboardingUiBridge.step == "name-vault" : NameYourVaultScreen {
+            error: OnboardingUiBridge.last_error;
+            back => { OnboardingUiBridge.step = "open-vault"; }
+            next(name) => { OnboardingUiBridge.step = "choose-location"; }
+        }
+        if OnboardingUiBridge.step == "choose-location" : ChooseLocationScreen {
+            error: OnboardingUiBridge.last_error;
+            back => { OnboardingUiBridge.step = "name-vault"; }
+            next => { OnboardingUiBridge.create-vault(); }
+        }
+        if OnboardingUiBridge.step == "your-key" : YourKeyScreen {
+            recovery-phrase: OnboardingUiBridge.pending_phrase;
+            revealed: OnboardingUiBridge.phrase_key_revealed;
+            acknowledged <=> OnboardingUiBridge.phrase_ack;
+            toggle-reveal => { OnboardingUiBridge.phrase_key_revealed = !OnboardingUiBridge.phrase_key_revealed; }
+            back => { OnboardingUiBridge.step = "choose-location"; }
+            next => { OnboardingUiBridge.step = "save-key"; }
+        }
+        if OnboardingUiBridge.step == "save-key" : SaveYourKeyScreen {
+            back => { OnboardingUiBridge.step = "your-key"; }
+            next => { OnboardingUiBridge.confirm-phrase(); }
+        }
+        if OnboardingUiBridge.step == "vault-ready" : VaultIsReadyScreen {
+            open-vault => { OnboardingUiBridge.onboarding_open = false; }
+        }
+        if OnboardingUiBridge.step == "enter-key" : EnterYourKeyScreen {
+            words <=> OnboardingUiBridge.restore_words;
+            error: OnboardingUiBridge.last_error;
+            back => { OnboardingUiBridge.step = "open-vault"; }
+            submit(w) => {
+                OnboardingUiBridge.restore-key-edited(w);
+                OnboardingUiBridge.restore-vault();
+            }
+        }
+        if OnboardingUiBridge.step == "open-vault" : OpenVaultScreen {
+            error: OnboardingUiBridge.last_error;
+            open-existing => { OnboardingUiBridge.show-restore(); }
+            create-new => { OnboardingUiBridge.step = "name-vault"; }
+        }
     }
 
     // SHL.SET.060.001/002.DSK — unlock with PIN or password when the optional app lock is on
