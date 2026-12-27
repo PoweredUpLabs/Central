@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-444 (#889): sidebar widgets have an appearance menu ("…" or
+  right-click) to pick a layout or remove them (branch
+  `claude/cntrl-f-444-widget-menu`).
 - CNTRL-T-030 (#248): headless visual regression harness (`ENG.QAH.060.101`–`301`),
   Roboto UI font pinning, `testing/fixtures/visual/`, and
   `scripts/export-figma-visual-fixtures.sh`; strict Figma layout check (`060.201`)
