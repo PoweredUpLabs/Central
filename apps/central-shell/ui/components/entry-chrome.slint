@@ -9,6 +9,8 @@ export component EntryButton inherits Rectangle {
     in property <string> code;
     in property <string> value;
     in property <bool> enabled: true;
+    // `Text neutral`: no fill or outline until hovered.
+    in property <bool> plain;
     callback clicked();
     // The focus ring shows only for people using the keyboard, not when a page opens.
     property <bool> ring-shown;
@@ -19,7 +21,7 @@ export component EntryButton inherits Rectangle {
     width: max(36px, text.preferred-width + 2 * (CentralTokens.spacing-sm + CentralTokens.spacing-xs) + (root.outlined ? 2px : 0px));
     border-radius: CentralTokens.radius-full;
     background: !root.enabled ? CentralTokens.color-bg-disabled
-        : root.outlined
+        : root.outlined || root.plain
         ? (touch.has-hover ? CentralTokens.color-accent-bg-muted : transparent)
         : (touch.has-hover ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-default);
     border-width: root.enabled && root.outlined && !touch.has-hover ? 1px : 0px;
@@ -80,10 +82,25 @@ export component EntryButton inherits Rectangle {
     }
 }
 
-// Top bar: Back on the left when `show-back`, the brand in the middle, the Settings gear on the right. The gear is only a picture
-// until Settings can open without a vault and its Dewey code is approved.
+// The Preferences window behind the gear. The drafts are saved only by Save.
+export global PreferencesUiBridge {
+    in-out property <bool> open;
+    // 0 Central, 1 Local only, 2 Self-hosted.
+    in-out property <int> network-row;
+    in-out property <bool> server-file-imported;
+    // The folder picked with Change. Empty is the standard one.
+    in-out property <string> location;
+    in-out property <string> error;
+    callback show();
+    callback import-server-file();
+    callback change-location();
+    callback save();
+}
+
+// Top bar: Back on the left when `show-back`, the brand in the middle, the Preferences gear on the right.
 export component EntryTopBar inherits Rectangle {
     in property <bool> show-back;
+    in property <bool> show-settings: true;
     callback back();
     height: 72px;
 
@@ -152,13 +169,42 @@ export component EntryTopBar inherits Rectangle {
             accessible-role: none;
         }
     }
-    Image {
-        x: root.width - 36px - CentralTokens.spacing-2xl + 6px;
-        y: 24px;
-        width: 24px;
-        height: 24px;
-        source: @image-url("../icons/settings-outlined.svg");
-        colorize: CentralTokens.color-on-surface;
+    if root.show-settings : Rectangle {
+        x: root.width - self.width - CentralTokens.spacing-2xl;
+        y: 16px;
+        width: 40px;
+        height: 40px;
+        border-radius: CentralTokens.radius-full;
+        background: PreferencesUiBridge.open || gear-touch.has-hover ? CentralTokens.color-accent-bg-muted : transparent;
+        border-width: gear-focus.has-focus ? 2px : 0px;
+        border-color: CentralTokens.color-border-focus;
+        accessible-role: button;
+        accessible-label: "SHL.ENT.011.209.DSK";
+        accessible-description: "Preferences";
+        accessible-action-default => { PreferencesUiBridge.show(); }
+
+        Image {
+            x: 8px;
+            y: 8px;
+            width: 24px;
+            height: 24px;
+            source: @image-url("../icons/settings-outlined.svg");
+            colorize: CentralTokens.color-on-surface;
+        }
+        gear-focus := FocusScope {
+            focus-on-click: false;
+            key-pressed(event) => {
+                if (event.text == Key.Return || event.text == " ") {
+                    PreferencesUiBridge.show();
+                    return accept;
+                }
+                return reject;
+            }
+        }
+        gear-touch := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { PreferencesUiBridge.show(); }
+        }
     }
 }
 
@@ -169,6 +215,7 @@ export component EntryPage inherits Rectangle {
     in property <string> title;
     in property <length> content-top;
     in property <bool> show-back: true;
+    in property <bool> show-settings: true;
     in property <length> column-width: 480px;
     // The screen's Dewey code, carried by an empty marker so the title stays the page's label.
     in property <string> screen-code;
@@ -199,6 +246,7 @@ export component EntryPage inherits Rectangle {
         y: 0;
         width: 100%;
         show-back: root.show-back;
+        show-settings: root.show-settings;
         back => { root.back(); }
     }
     page := Flickable {

@@ -6,6 +6,8 @@ import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
 export component VaultIsReadyScreen inherits EntryPage {
     screen-code: "SHL.SET.040.001.DSK";
     show-back: false;
+    // Preferences set up the vault to be made, so they end here.
+    show-settings: false;
     in property <string> vault-name;
     callback open-vault();
 

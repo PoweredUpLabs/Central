@@ -401,3 +401,62 @@ pub fn shl_set_060_001_unlock_screen_follows_the_lock() {
         assert!(found(&window, "SHL.SET.060.001.DSK").is_empty());
     });
 }
+
+async fn click(window: &CentralShell, code: &str) {
+    one(window, code)
+        .single_click(PointerEventButton::Left)
+        .await;
+}
+
+/// The gear opens Preferences: network and vault location, kept only by Save.
+pub fn shl_set_010_003_preferences_behind_the_gear() {
+    let dir = tempfile::tempdir().unwrap();
+    let data_dir = dir.path().join("vault");
+    let folder = dir.path().join("picked");
+    run(move |window| async move {
+        use slint::platform::Key;
+        central_shell::wire_onboarding(&window, data_dir, Arc::new(Mutex::new(None)));
+        let bridge = window.global::<OnboardingUiBridge>();
+        let prefs = window.global::<central_shell::PreferencesUiBridge>();
+        wait(50).await;
+        let gear = || one(&window, "SHL.ENT.011.209.DSK");
+
+        gear().single_click(PointerEventButton::Left).await;
+        assert!(prefs.get_open());
+        one(&window, "SHL.ENT.410.101.DSK");
+        assert!(found(&window, "SHL.ENT.410.101.DSK-import").is_empty());
+
+        // Self-hosted needs its server file before it can be saved.
+        click(&window, "SHL.ENT.011.057.DSK").await;
+        click(&window, "SHL.ENT.410.103.DSK-self-hosted").await;
+        one(&window, "SHL.ENT.410.101.DSK-import");
+        click(&window, "SHL.ENT.410.101.DSK-save").await;
+        assert!(prefs.get_open());
+        assert_ne!(prefs.get_error(), "");
+
+        // Escape closes without saving.
+        press(&window, Key::Escape);
+        assert!(!prefs.get_open());
+        gear().single_click(PointerEventButton::Left).await;
+        assert_eq!(prefs.get_network_row(), 0);
+
+        click(&window, "SHL.ENT.011.057.DSK").await;
+        click(&window, "SHL.ENT.410.103.DSK-local").await;
+        prefs.set_location(folder.display().to_string().into());
+        click(&window, "SHL.ENT.410.101.DSK-save").await;
+        assert!(!prefs.get_open(), "{}", prefs.get_error());
+        assert_eq!(
+            bridge.get_folder_path().as_str(),
+            folder.display().to_string(),
+            "Choose location starts from it"
+        );
+
+        gear().single_click(PointerEventButton::Left).await;
+        assert_eq!(prefs.get_network_row(), 1);
+        assert_eq!(prefs.get_location().as_str(), folder.display().to_string());
+        click(&window, "SHL.ENT.410.101.DSK-reset").await;
+        click(&window, "SHL.ENT.410.101.DSK-save").await;
+        assert_eq!(bridge.get_folder_path(), "");
+        assert!(found(&window, "SHL.ENT.410.101.DSK").is_empty());
+    });
+}

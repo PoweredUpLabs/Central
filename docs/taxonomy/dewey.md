@@ -1182,7 +1182,7 @@ Exported from Central — Team Library **Buttons** (`159:10`, Buttons · 2.4.0 �
 | `SHL.ENT.011.206.DSK` | More | Top bar |
 | `SHL.ENT.011.207.DSK` | Share | Top bar; labeled white text, no icon |
 | `SHL.ENT.011.208.DSK` | Pin | Top bar |
-| `SHL.ENT.011.209.DSK` | Vault entry settings | One-off for vault entry top bar; opens `vault-entry-settings-menu`; distinct from `011.142` global settings |
+| `SHL.ENT.011.209.DSK` | Vault preferences | Button on the vault entry top bar; opens `vault-preferences-modal` (`SHL.ENT.410.101`); distinct from `011.142` global settings |
 
 ### 8.9 Draft audit note (2026-12-26)
 

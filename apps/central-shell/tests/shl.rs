@@ -503,6 +503,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_set_010_vault_screens", "shl_set_010_002_welcome_by_keyboard") => {
             shl_set_010_vault_screens::shl_set_010_002_welcome_by_keyboard()
         }
+        ("shl_set_010_vault_screens", "shl_set_010_003_preferences_behind_the_gear") => {
+            shl_set_010_vault_screens::shl_set_010_003_preferences_behind_the_gear()
+        }
         ("shl_set_010_vault_screens", "shl_set_050_001_open_with_key_screen") => {
             shl_set_010_vault_screens::shl_set_050_001_open_with_key_screen()
         }
@@ -956,6 +959,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_set_010_vault_screens",
         "shl_set_010_002_welcome_by_keyboard",
+    ),
+    (
+        "shl_set_010_vault_screens",
+        "shl_set_010_003_preferences_behind_the_gear",
     ),
     (
         "shl_set_010_vault_screens",
