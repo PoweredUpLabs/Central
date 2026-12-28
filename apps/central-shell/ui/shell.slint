@@ -189,7 +189,7 @@ export component CentralShell inherits Window {
     shell-frame := Rectangle {
         width: 100%;
         height: 100%;
-        background: CentralTokens.color-bg-canvas;
+        background: CentralTokens.color-surface-background;
         accessible-role: text;
         accessible-label: "SHL.ENT.010.001.DSK";
         accessible-value: "zones:4";
@@ -464,7 +464,7 @@ export component CentralShell inherits Window {
                 zone-canvas := Rectangle {
                     horizontal-stretch: 1;
                     vertical-stretch: 1;
-                    background: CentralTokens.color-bg-canvas;
+                    background: CentralTokens.color-surface-background;
 
                     // ========================================================
                     // STEP 4: Object page (`cvs-blk.slint`, `active_view_mode == "object_editor"`)

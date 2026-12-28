@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- The canvas, top bar and full-page views use the Home frame's background, #121214 (#377).
+
 - The Dock's apps grid opens the Start menu from the Team Library: pinned apps, All apps, Marketplace, Plugins and Settings. Entries with no view yet are dimmed (#377).
 
 - The Space rail follows the Home frame: 256px card, avatar header with the New split button, the frame's icons and section style; Overview, Conversation, Shared data and Space settings are off the rail, and Bin is last (#377).

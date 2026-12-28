@@ -219,7 +219,7 @@ component QuickCaptureCard inherits WidgetChrome {
 
     Rectangle {
         height: 32px;
-        background: CentralTokens.color-bg-canvas;
+        background: CentralTokens.color-surface-background;
         border-radius: CentralTokens.radius-sm;
         border-width: 1px;
         border-color: CentralTokens.color-border-subtle;
@@ -533,7 +533,7 @@ component RoutedSlot inherits Rectangle {
 
 export component CvsDashboard inherits Rectangle {
     visible: CvsDsh.open;
-    background: CentralTokens.color-bg-canvas;
+    background: CentralTokens.color-surface-background;
     clip: true;
 
     in property <string> space-name: "Personal Vault";
