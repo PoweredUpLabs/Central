@@ -39,7 +39,7 @@ where
     slint::run_event_loop().unwrap();
 }
 
-/// Create a vault through the screens: welcome → key → key saved → vault open.
+/// Create a vault through the screens: welcome → new space → key → key saved → vault open.
 pub fn shl_set_010_001_create_vault_through_the_screens() {
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path().to_path_buf();
@@ -53,6 +53,30 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         one(&window, "SHL.ONB.010.201.DSK")
             .single_click(PointerEventButton::Left)
             .await;
+        assert_eq!(bridge.get_step(), "create-space");
+        one(&window, "SHL.SET.010.002.DSK");
+
+        one(&window, "SHL.ENT.011.105.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(bridge.get_step(), "welcome");
+        one(&window, "SHL.ONB.010.201.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+
+        // Only "Just me" goes on for now.
+        for label in ["Team", "Continue"] {
+            one(&window, label)
+                .single_click(PointerEventButton::Left)
+                .await;
+        }
+        assert_eq!(bridge.get_step(), "create-space");
+        assert_ne!(bridge.get_step_note(), "");
+        for label in ["Just me", "Continue"] {
+            one(&window, label)
+                .single_click(PointerEventButton::Left)
+                .await;
+        }
         assert_eq!(bridge.get_step(), "phrase");
         one(&window, "SHL.SET.020.001.DSK");
         let phrase = bridge.get_pending_phrase().to_string();
@@ -142,7 +166,7 @@ pub fn shl_set_010_002_welcome_by_keyboard() {
         wait(50).await;
         press(&window, Key::Tab);
         press(&window, Key::Return);
-        assert_eq!(bridge.get_step(), "phrase");
+        assert_eq!(bridge.get_step(), "create-space");
     });
 }
 

@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use db_core::VaultManager;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use ui_bridge::vault_entry::{ChannelKind, Step, VaultEntry};
 use ui_bridge::{apply_settings_intent, vault_exists, SettingsIntent, SettingsState};
 
 use crate::vault_key_blur;
@@ -15,6 +16,7 @@ use crate::{CentralShell, OnboardingUiBridge};
 struct OnboardingSlot {
     state: SettingsState,
     vault: Arc<Mutex<Option<VaultManager>>>,
+    entry: VaultEntry,
 }
 
 /// True when the data directory has no vault yet.
@@ -64,35 +66,66 @@ pub fn wire_onboarding(
     let slot = Rc::new(RefCell::new(OnboardingSlot {
         state,
         vault: vault_slot,
+        entry: VaultEntry::new(),
     }));
 
     {
         let slot = slot.clone();
         let weak = window.as_weak();
-        bridge.on_create_vault(move || {
+        bridge.on_start_new(move || {
             let Some(window) = weak.upgrade() else {
                 return;
             };
             let mut slot = slot.borrow_mut();
-            match apply_settings_intent(
-                None,
-                &mut slot.state,
-                &SettingsIntent::CreateVault { phrase_ack: false },
-            ) {
-                Ok(_) => {
-                    let phrase = slot.state.pending_phrase.clone().unwrap_or_default();
-                    let bridge = window.global::<OnboardingUiBridge>();
-                    set_phrase_key(&bridge, &phrase);
-                    bridge.set_phrase_ack(false);
-                    bridge.set_key_copied(false);
-                    bridge.set_step(SharedString::from("phrase"));
-                    bridge.set_last_error(SharedString::from(""));
+            // Back to the first step, so a second visit keeps the answers already given.
+            while slot.entry.back() {}
+            slot.entry.start_new();
+            show_step(&window, &mut slot);
+        });
+    }
+
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_step_back(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let mut slot = slot.borrow_mut();
+            slot.entry.back();
+            show_step(&window, &mut slot);
+        });
+    }
+
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_step_next(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let mut slot = slot.borrow_mut();
+            if slot.entry.step() == Step::CreateChannel {
+                // Only "Just me" is connected. The other setups follow it.
+                let bridge = window.global::<OnboardingUiBridge>();
+                if bridge.get_space_row() != 0 {
+                    bridge.set_step_note("Only Just me is ready so far.".into());
+                    return;
                 }
-                Err(err) => {
-                    window
-                        .global::<OnboardingUiBridge>()
-                        .set_last_error(SharedString::from(err.to_string()));
-                }
+                slot.entry.answers.channel = Some(ChannelKind::JustMe);
+            }
+            if slot.entry.advance() {
+                show_step(&window, &mut slot);
+            }
+        });
+    }
+
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_create_vault(move || {
+            if let Some(window) = weak.upgrade() {
+                show_key(&window, &mut slot.borrow_mut());
             }
         });
     }
@@ -227,6 +260,43 @@ pub fn wire_onboarding(
 
     let _keep_alive = slot;
     std::mem::forget(_keep_alive);
+}
+
+/// The screen of a vault entry step. `None` for the steps whose frame is not connected yet.
+fn screen_of(step: Step) -> Option<&'static str> {
+    match step {
+        Step::Welcome => Some("welcome"),
+        Step::CreateChannel => Some("create-space"),
+        _ => None,
+    }
+}
+
+/// Shows the step the entry is on. Past the last connected frame, the key screen takes over.
+fn show_step(window: &CentralShell, slot: &mut OnboardingSlot) {
+    let bridge = window.global::<OnboardingUiBridge>();
+    bridge.set_step_note(SharedString::from(""));
+    bridge.set_last_error(SharedString::from(""));
+    match screen_of(slot.entry.step()) {
+        Some(screen) => bridge.set_step(SharedString::from(screen)),
+        None => show_key(window, slot),
+    }
+}
+
+/// Makes a vault key, not yet a vault, and shows it.
+fn show_key(window: &CentralShell, slot: &mut OnboardingSlot) {
+    let bridge = window.global::<OnboardingUiBridge>();
+    let intent = SettingsIntent::CreateVault { phrase_ack: false };
+    match apply_settings_intent(None, &mut slot.state, &intent) {
+        Ok(_) => {
+            let phrase = slot.state.pending_phrase.clone().unwrap_or_default();
+            set_phrase_key(&bridge, &phrase);
+            bridge.set_phrase_ack(false);
+            bridge.set_key_copied(false);
+            bridge.set_step(SharedString::from("phrase"));
+            bridge.set_last_error(SharedString::from(""));
+        }
+        Err(err) => bridge.set_last_error(SharedString::from(err.to_string())),
+    }
 }
 
 /// Splits a vault key into words (word count copy on onboarding screens).
