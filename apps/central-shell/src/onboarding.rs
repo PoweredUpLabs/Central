@@ -437,6 +437,21 @@ pub fn wire_onboarding(
                     // A new vault has no app lock, whatever was last kept for its folder.
                     window.global::<SettingsUiBridge>().invoke_clear_pin();
                     let bridge = window.global::<OnboardingUiBridge>();
+                    let vault_name = bridge.get_vault_name().to_string();
+                    let folder_path = bridge.get_folder_path().to_string();
+                    let save_key = bridge.get_save_key();
+                    let meta_dir = if !folder_path.is_empty() {
+                        std::path::PathBuf::from(&folder_path)
+                    } else {
+                        state.data_dir.clone()
+                    };
+                    let _ = std::fs::create_dir_all(&meta_dir);
+                    let meta = serde_json::json!({
+                        "vault_name": vault_name,
+                        "folder_path": meta_dir.display().to_string(),
+                        "save_key": save_key,
+                    });
+                    let _ = std::fs::write(meta_dir.join("vault-meta.json"), meta.to_string());
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
                     // "Vault is ready" stays up until "Open vault" closes the vault entry.
                     bridge.set_step("vault-ready".into());

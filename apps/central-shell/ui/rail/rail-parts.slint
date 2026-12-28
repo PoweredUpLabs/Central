@@ -141,9 +141,15 @@ export component ListSection inherits VerticalLayout {
         }
     }
 
-    if root.expanded: VerticalLayout {
-        spacing: 2px;
-        @children
+    Rectangle {
+        visible: root.expanded;
+        height: root.expanded ? inner.preferred-height : 0px;
+        clip: true;
+
+        inner := VerticalLayout {
+            spacing: 2px;
+            @children
+        }
     }
 }
 
