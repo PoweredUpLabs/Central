@@ -41,7 +41,7 @@ pub fn shl_ent_040_201_vault_key_field_blur_default_and_eye() {
             std::sync::Arc::new(std::sync::Mutex::new(None)),
         );
         let bridge = window.global::<OnboardingUiBridge>();
-        for label in ["SHL.ONB.010.201.DSK", "Just me", "Continue"] {
+        for label in ["SHL.ONB.010.201.DSK", "Just me", "Continue", "Not now"] {
             one(&window, label)
                 .single_click(PointerEventButton::Left)
                 .await;

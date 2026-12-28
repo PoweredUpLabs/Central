@@ -204,8 +204,8 @@ impl VaultEntry {
     }
 
     /// Whether Continue is enabled on this step.
-    /// On the team path "Team size" and "Choose a template" can be skipped; the
-    /// role is the one team answer required.
+    /// "Team size" can be skipped, and so can "Choose a template" for a team or
+    /// "Just me", which show "Not now". The role is the one team answer required.
     pub fn can_continue(&self) -> bool {
         let a = &self.answers;
         match self.step {
@@ -215,7 +215,10 @@ impl VaultEntry {
             Step::TeamRoles => a.team_role.is_some(),
             Step::GroupName => !a.group_name.trim().is_empty(),
             Step::CommunityType => a.community_type.is_some(),
-            Step::Template => a.template.is_some() || a.channel == Some(ChannelKind::Team),
+            Step::Template => {
+                a.template.is_some()
+                    || matches!(a.channel, Some(ChannelKind::Team | ChannelKind::JustMe))
+            }
             Step::NameVault => !a.vault_name.trim().is_empty(),
             Step::ChooseLocation => a.location.is_some(),
             Step::LoginSecurity => a.login_security.is_some(),
@@ -389,6 +392,16 @@ mod tests {
         entry = VaultEntry::add_vault();
         entry.answers.channel = Some(ChannelKind::JustMe);
         assert!(entry.advance());
+        assert!(entry.advance(), "Just me has \"Not now\" too");
+        assert_eq!(entry.step(), S::BasicSetup);
+
+        entry = VaultEntry::add_vault();
+        entry.answers.channel = Some(ChannelKind::Community);
+        for _ in 0..3 {
+            entry.answers.community_type = Some(CommunityType::Public);
+            assert!(entry.advance());
+        }
+        assert_eq!(entry.step(), S::Template);
         assert!(!entry.advance(), "other kinds still pick a template");
     }
 

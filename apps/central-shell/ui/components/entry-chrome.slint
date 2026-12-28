@@ -23,7 +23,7 @@ export component EntryButton inherits Rectangle {
         ? (touch.has-hover ? CentralTokens.color-accent-bg-muted : transparent)
         : (touch.has-hover ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-default);
     border-width: root.enabled && root.outlined && !touch.has-hover ? 1px : 0px;
-    border-color: CentralTokens.color-accent-border-outline;
+    border-color: CentralTokens.color-text-white;
     forward-focus: focus;
 
     accessible-role: button;
@@ -38,7 +38,7 @@ export component EntryButton inherits Rectangle {
         height: 100%;
         text: root.label;
         color: !root.enabled ? CentralTokens.color-text-white
-            : root.outlined ? CentralTokens.color-accent-text-accent : CentralTokens.color-accent-text-on-filled;
+            : root.outlined ? CentralTokens.color-text-white : CentralTokens.color-accent-text-on-filled;
         font-family: "Roboto";
         font-size: CentralTokens.font-body-md;
         font-weight: 500;
