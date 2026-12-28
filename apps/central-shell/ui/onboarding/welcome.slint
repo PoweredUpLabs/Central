@@ -10,7 +10,7 @@ export { OnboardingUiBridge } from "phrase.slint";
 export component OnboardingWelcome inherits Rectangle {
     width: 100%;
     height: 100%;
-    background: CentralTokens.color-surface;
+    background: CentralTokens.color-surface-background;
     accessible-role: groupbox;
     accessible-label: "SHL.SET.010.001.DSK";
 
@@ -22,7 +22,8 @@ export component OnboardingWelcome inherits Rectangle {
         init => { self.focus(); }
     }
 
-    // The pills sit in the middle of the window; the titles end 28px above them.
+    // The pills sit in the middle of a low window and no lower than the frame's 405px; the
+    // titles end 28px above them.
     titles := VerticalLayout {
         y: pills.y - self.height - 28px;
         width: 100%;
@@ -51,7 +52,7 @@ export component OnboardingWelcome inherits Rectangle {
         }
     }
     pills := Rectangle {
-        y: (root.height - self.height) / 2;
+        y: min((root.height - self.height) / 2, 405px);
         width: 360px;
         height: 90px;
         new-here := EntryButton {

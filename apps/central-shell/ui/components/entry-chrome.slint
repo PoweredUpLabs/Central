@@ -209,8 +209,9 @@ export component EntryTopBar inherits Rectangle {
 }
 
 // One vault entry step: the top bar, a centred title and a 480px column for the step's own parts.
-// `content-top` is where the column starts in the 900px high Figma frame. The page scrolls when
-// the window is too low to show everything.
+// `content-top` is where the column starts in the Figma frame. Windows lower than 900px move it
+// up to stay centred; taller ones keep it there, as the frames do. The page scrolls when the
+// window is too low to show everything.
 export component EntryPage inherits Rectangle {
     in property <string> title;
     in property <length> content-top;
@@ -229,9 +230,9 @@ export component EntryPage inherits Rectangle {
         page.content-y = 0;
     }
 
-    property <length> column-y: max(144px, root.content-top + (root.height - 900px) / 2);
+    property <length> column-y: max(144px, root.content-top + min(0px, (root.height - 900px) / 2));
 
-    background: CentralTokens.color-surface;
+    background: CentralTokens.color-surface-background;
     accessible-role: groupbox;
     accessible-label: root.title;
 
