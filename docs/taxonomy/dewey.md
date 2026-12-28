@@ -942,6 +942,8 @@ Powerline approved assigning codes to every Team Library component that had none
 | `CVS.BLK.430.102.DSK` | submenu object-menu › Link to | `316:1001` |
 | `CVS.BLK.430.103.DSK` | submenu object-menu › Export | `316:1019` |
 | `CVS.BLK.430.104.DSK` | layout-width-slider: opened by "Set layout width" in the object menu (`CVS.BLK.430.101`); centered on the canvas, 60% (default) to 100%; clicking off it closes it and saves the width | `1387:316` |
+| `CVS.BLK.430.105.DSK` | item-context-menu: right-click on a type, pinned, favorite or object row (draft) | `2406:1831` |
+| `CVS.BLK.430.106.DSK` | Add to collection submenu of `CVS.BLK.430.105` (draft) | `2406:1885` |
 | `CVS.GPH.410.101.DSK` | menu-graph-settings | `313:802` |
 | `CVS.QRY.410.201.DSK` | menu-view-settings | `743:216` |
 | `CVS.QRY.410.202.DSK` | submenu view-settings › Layout: the `layout-menu` part, shared with `CVS.QRY.010.002` | `743:161` |
