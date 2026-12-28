@@ -15,7 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
-- CNTRL-F-296 (#377): the gear on the vault entry screens opens Preferences: network (Central, Local only or Self-hosted with its server file) and where the vault is stored.
+- CNTRL-F-296 (#608): "Enter your 12-word vault key" matches its frames, with "That key isn't right" and "Lost your vault key". It no longer says "your 0 words".
+
+- #377: the gear on the vault entry screens opens Preferences: network (Central, Local only or Self-hosted with its server file) and where the vault is stored.
 
 - CNTRL-F-295 (#607): "<your vault> is ready" now shows after setup, with "Open vault".
 

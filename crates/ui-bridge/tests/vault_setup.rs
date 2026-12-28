@@ -594,7 +594,7 @@ fn cntrl_f_282_forget_key_removes_it_and_keeps_the_vault() {
 }
 
 #[test]
-fn cntrl_f_296_server_file_chosen_before_the_vault_is_saved_with_it() {
+fn preferences_server_file_chosen_before_the_vault_is_saved_with_it() {
     let (_root, default_dir) = temp_home();
     let mut state = SettingsState::at_saved_location(&default_dir).unwrap();
 
