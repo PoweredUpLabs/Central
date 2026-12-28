@@ -233,49 +233,6 @@ export component VaultLink inherits Rectangle {
     }
 }
 
-// Checkbox with a wrapping label; the whole row toggles.
-export component VaultCheck inherits Rectangle {
-    in-out property <bool> checked;
-    in property <string> label;
-    in property <string> code;
-    height: max(18px, label-text.preferred-height);
-
-    Rectangle {
-        x: 0;
-        y: 1px;
-        width: 16px;
-        height: 16px;
-        border-radius: CentralTokens.radius-xs;
-        background: root.checked ? CentralTokens.color-accent-primary : transparent;
-        border-width: root.checked ? 0px : 1px;
-        border-color: CentralTokens.color-border-strong;
-        if root.checked : Text {
-            text: "✓";
-            color: CentralTokens.color-on-accent;
-            font-size: CentralTokens.font-caption;
-            font-weight: 700;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-    }
-    label-text := Text {
-        x: 26px;
-        width: root.width - 26px;
-        text: root.label;
-        color: CentralTokens.color-text-primary;
-        font-size: CentralTokens.font-body-sm;
-        wrap: word-wrap;
-    }
-    TouchArea {
-        accessible-role: checkbox;
-        accessible-label: root.code;
-        accessible-checkable: true;
-        accessible-checked: root.checked;
-        mouse-cursor: pointer;
-        clicked => { root.checked = !root.checked; }
-    }
-}
-
 // Amber note with a title, used for the "store your key offline" warning.
 export component VaultNote inherits Rectangle {
     in property <string> title;

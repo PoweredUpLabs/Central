@@ -169,6 +169,7 @@ export component EntryPage inherits Rectangle {
     in property <string> title;
     in property <length> content-top;
     in property <bool> show-back: true;
+    in property <length> column-width: 480px;
     // The screen's Dewey code, carried by an empty marker so the title stays the page's label.
     in property <string> screen-code;
     callback back();
@@ -224,7 +225,7 @@ export component EntryPage inherits Rectangle {
         column := VerticalLayout {
             x: (root.width - self.width) / 2;
             y: root.column-y - bar.height;
-            width: min(480px, root.width - 2 * CentralTokens.spacing-lg);
+            width: min(root.column-width, root.width - 2 * CentralTokens.spacing-lg);
             height: self.preferred-height;
             @children
         }

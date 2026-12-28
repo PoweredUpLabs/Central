@@ -64,7 +64,7 @@ pub fn shl_ent_040_201_vault_key_field_blur_default_and_eye() {
         one(&window, "Continue")
             .single_click(PointerEventButton::Left)
             .await;
-        assert_eq!(bridge.get_step(), "phrase");
+        assert_eq!(bridge.get_step(), "your-key");
 
         let field = one(&window, "SHL.ONB.010.201.DSK-phrase");
         assert_eq!(

@@ -4,8 +4,9 @@
 // install or after a full reinstall; updates never ask for it.
 // SHL.SET.030.001.DSK (Make it yours: name, picture, folder, local network) is
 // skipped until its features (SHL.SET.220.204, 240.202, 240.203) exist.
+import { CheckboxLabel } from "../components/checkbox-label.slint";
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
-import { VaultPage, VaultButton, VaultCheck, VaultNote } from "vault-kit.slint";
+import { VaultPage, VaultButton, VaultNote } from "vault-kit.slint";
 import { VaultKeyField } from "../components/vault-key-field.slint";
 
 export global OnboardingUiBridge {
@@ -79,7 +80,7 @@ export component OnboardingPhrase inherits Rectangle {
         back => {
             OnboardingUiBridge.last_error = "";
             OnboardingUiBridge.phrase_key_revealed = false;
-            OnboardingUiBridge.step = "welcome";
+            OnboardingUiBridge.step-back();
         }
 
         VaultKeyField {
@@ -102,9 +103,8 @@ export component OnboardingPhrase inherits Rectangle {
             font-size: CentralTokens.font-caption;
         }
 
-        VaultCheck {
+        CheckboxLabel {
             checked <=> OnboardingUiBridge.phrase_ack;
-            code: "SHL.ONB.010.201.DSK-ack";
             label: "I've stored my key offline";
         }
 

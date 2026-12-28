@@ -221,7 +221,10 @@ pub fn wire_onboarding(
         let weak = window.as_weak();
         bridge.on_create_vault(move || {
             if let Some(window) = weak.upgrade() {
-                show_key(&window, &mut slot.borrow_mut());
+                make_key(&window, &mut slot.borrow_mut());
+                window
+                    .global::<OnboardingUiBridge>()
+                    .set_step(SharedString::from("phrase"));
             }
         });
     }
@@ -359,7 +362,7 @@ pub fn wire_onboarding(
     std::mem::forget(_keep_alive);
 }
 
-/// The screen of a vault entry step. `None` for the steps whose frame is not connected yet.
+/// The screen of a vault entry step. `None` for the steps this module does not reach yet.
 fn screen_of(step: Step) -> Option<&'static str> {
     match step {
         Step::Welcome => Some("welcome"),
@@ -369,6 +372,9 @@ fn screen_of(step: Step) -> Option<&'static str> {
         Step::SetupDone => Some("setup-done"),
         Step::NameVault => Some("name-vault"),
         Step::ChooseLocation => Some("choose-location"),
+        Step::VaultKey => Some("your-key"),
+        // Until frame 1.6 is connected, the older key screen saves the vault.
+        Step::SaveKey => Some("phrase"),
         _ => None,
     }
 }
@@ -384,21 +390,25 @@ fn template_of(row: i32) -> Option<Template> {
     }
 }
 
-/// Shows the step the entry is on. Past the last connected frame, the key screen takes over.
+/// Shows the step the entry is on. The key steps make the key first.
 fn show_step(window: &CentralShell, slot: &mut OnboardingSlot) {
     let bridge = window.global::<OnboardingUiBridge>();
     bridge.set_step_note(SharedString::from(""));
     bridge.set_name_error(SharedString::from(""));
     bridge.set_location_error(SharedString::from(""));
     bridge.set_last_error(SharedString::from(""));
-    match screen_of(slot.entry.step()) {
-        Some(screen) => bridge.set_step(SharedString::from(screen)),
-        None => show_key(window, slot),
+    let step = slot.entry.step();
+    if matches!(step, Step::VaultKey | Step::SaveKey) {
+        make_key(window, slot);
+    }
+    if let Some(screen) = screen_of(step) {
+        bridge.set_step(SharedString::from(screen));
     }
 }
 
-/// Makes a vault key, not yet a vault, and shows it.
-fn show_key(window: &CentralShell, slot: &mut OnboardingSlot) {
+/// Makes a vault key, not yet a vault, and puts it on the bridge. The same key stays
+/// when this is called again.
+fn make_key(window: &CentralShell, slot: &mut OnboardingSlot) {
     let bridge = window.global::<OnboardingUiBridge>();
     let intent = SettingsIntent::CreateVault { phrase_ack: false };
     match apply_settings_intent(None, &mut slot.state, &intent) {
@@ -407,7 +417,6 @@ fn show_key(window: &CentralShell, slot: &mut OnboardingSlot) {
             set_phrase_key(&bridge, &phrase);
             bridge.set_phrase_ack(false);
             bridge.set_key_copied(false);
-            bridge.set_step(SharedString::from("phrase"));
             bridge.set_last_error(SharedString::from(""));
         }
         Err(err) => bridge.set_last_error(SharedString::from(err.to_string())),

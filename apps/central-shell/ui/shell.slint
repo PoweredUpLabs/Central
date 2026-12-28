@@ -1517,12 +1517,14 @@ export component CentralShell inherits Window {
             next => { OnboardingUiBridge.step-next(); }
         }
         if OnboardingUiBridge.step == "your-key" : YourKeyScreen {
-            recovery-phrase: OnboardingUiBridge.pending_phrase;
-            revealed: OnboardingUiBridge.phrase_key_revealed;
-            acknowledged <=> OnboardingUiBridge.phrase_ack;
-            toggle-reveal => { OnboardingUiBridge.phrase_key_revealed = !OnboardingUiBridge.phrase_key_revealed; }
-            back => { OnboardingUiBridge.step = "choose-location"; }
-            next => { OnboardingUiBridge.step = "save-key"; }
+            recovery-phrase <=> OnboardingUiBridge.pending_phrase;
+            blur-preview: OnboardingUiBridge.phrase_blur_image;
+            revealed <=> OnboardingUiBridge.phrase_key_revealed;
+            copied: OnboardingUiBridge.key_copied;
+            error: OnboardingUiBridge.last_error;
+            key-copied => { OnboardingUiBridge.key_copied = true; }
+            back => { OnboardingUiBridge.step-back(); }
+            next => { OnboardingUiBridge.step-next(); }
         }
         if OnboardingUiBridge.step == "save-key" : SaveYourKeyScreen {
             back => { OnboardingUiBridge.step = "your-key"; }

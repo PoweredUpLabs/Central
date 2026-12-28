@@ -159,6 +159,24 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(bridge.get_location_error(), "");
+        assert_eq!(bridge.get_step(), "your-key");
+        let shown = bridge.get_pending_phrase().to_string();
+        assert!(!bridge.get_key_copied());
+        one(&window, "Copy vault key")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(bridge.get_key_copied());
+        one(&window, "SHL.ENT.011.105.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(bridge.get_step(), "choose-location");
+        one(&window, "Continue")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(bridge.get_pending_phrase(), shown.as_str(), "the same key");
+        one(&window, "Continue")
+            .single_click(PointerEventButton::Left)
+            .await;
         assert_eq!(bridge.get_step(), "phrase");
         one(&window, "SHL.SET.020.001.DSK");
         let phrase = bridge.get_pending_phrase().to_string();
@@ -192,7 +210,7 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         cont.single_click(PointerEventButton::Left).await;
         assert_eq!(bridge.get_step(), "phrase");
 
-        one(&window, "SHL.ONB.010.201.DSK-ack")
+        one(&window, "SHL.ENT.011.141.DSK")
             .single_click(PointerEventButton::Left)
             .await;
         assert!(bridge.get_phrase_ack());
