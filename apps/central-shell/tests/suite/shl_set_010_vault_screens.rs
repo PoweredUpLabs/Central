@@ -418,7 +418,9 @@ pub fn shl_set_060_001_unlock_screen_follows_the_lock() {
         let vault = apply_settings_intent(None, &mut state, &create)
             .unwrap()
             .expect("new vault");
-        let set_pin = SettingsIntent::SetPin { pin: "424242".into() };
+        let set_pin = SettingsIntent::SetPin {
+            pin: "424242".into(),
+        };
         apply_settings_intent(Some(&vault), &mut state, &set_pin).unwrap();
         let key = vault.recovery_phrase_words().unwrap();
         central_shell::wire_settings_ui(&window, Arc::new(Mutex::new(vault)));
@@ -433,7 +435,10 @@ pub fn shl_set_060_001_unlock_screen_follows_the_lock() {
         settings.set_pin_draft("000000".into());
         click(&window, "SHL.SET.250.303.DSK-lock-unlock").await;
         assert!(settings.get_pin_locked());
-        assert_eq!(settings.get_lock_error(), "That PIN isn't right. Try again.");
+        assert_eq!(
+            settings.get_lock_error(),
+            "That PIN isn't right. Try again."
+        );
 
         // Forgot: the vault key, with no Preferences and a way back.
         click(&window, "SHL.SET.060.001.DSK-forgot").await;
