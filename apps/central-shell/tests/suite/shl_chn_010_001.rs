@@ -67,8 +67,9 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         assert_eq!(widgets.len(), 1, "one widgets sidebar toggle");
         let corner = |handle: &ElementHandle| {
             let pos = handle.absolute_position();
+            // Under the 44px title bar.
             assert!(
-                pos.x < 64.0 && pos.y < 44.0,
+                pos.x < 64.0 && pos.y >= 44.0 && pos.y < 88.0,
                 "toggle off the top-left corner: {pos:?}"
             );
         };
@@ -186,6 +187,21 @@ pub fn shl_dok_010_001_dock_tiles() {
         assert_eq!(pin.len(), 1);
         assert!(pin[0].absolute_position().y < tiles[0].absolute_position().y);
         assert!(dewey_select(&window, "SHL.DOK.130.201.DSK").is_empty());
+
+        // The shell's own title bar sits above, with its three window buttons.
+        let bar = dewey_select(&window, "SHL.TTL.010.001.DSK");
+        assert!(near(bar[0].size().height, 44.0));
+        for button in ["201", "202", "203"] {
+            let code = format!("SHL.TTL.140.{button}.DSK");
+            assert_eq!(dewey_select(&window, &code).len(), 1, "{code}");
+        }
+        // Vault entry keeps the system's title bar.
+        let entry = window.global::<central_shell::OnboardingUiBridge>();
+        entry.set_onboarding_open(true);
+        slint::platform::update_timers_and_animations();
+        assert!(dewey_select(&window, "SHL.TTL.010.001.DSK").is_empty());
+        entry.set_onboarding_open(false);
+        slint::platform::update_timers_and_animations();
 
         pin[0].single_click(PointerEventButton::Left).await;
         assert_eq!(bridge.get_channels_active_pin(), "command_center");

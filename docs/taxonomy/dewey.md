@@ -1002,6 +1002,9 @@ Powerline approved assigning codes to every Team Library component that had none
 | `SHL.STM.410.002.DSK` | submenu start-menu › Recent | `319:1894` |
 | `SHL.STM.410.003.DSK` | submenu start-menu › Help | `319:1917` |
 | `SHL.TTL.010.001.DSK` | title-bar | `256:697` |
+| window button: minimize | `SHL.TTL.140.201.DSK` | `2355:99302` |
+| window button: maximize | `SHL.TTL.140.202.DSK` | `2355:99302` |
+| window button: close | `SHL.TTL.140.203.DSK` | `2355:99302` |
 | `SHL.TTL.410.103.DSK` | menu-recently-opened | `313:490` |
 | `SHL.TTL.410.104.DSK` | submenu central-menu › Central | `316:690` |
 | `SHL.TTL.410.105.DSK` | submenu central-menu › File | `316:725` |

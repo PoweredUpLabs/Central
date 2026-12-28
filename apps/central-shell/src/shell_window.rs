@@ -19,3 +19,35 @@ pub fn apply_shell_initial_window_size(window: &CentralShell) {
         .window()
         .set_size(LogicalSize::new(SHELL_INITIAL_WIDTH, SHELL_INITIAL_HEIGHT));
 }
+
+/// The window buttons and dragging of the shell's own title bar.
+pub fn wire_title_bar(window: &CentralShell) {
+    use slint::winit_030::WinitWindowAccessor;
+
+    let weak = window.as_weak();
+    window.on_drag_window(move || {
+        if let Some(window) = weak.upgrade() {
+            window.window().with_winit_window(|winit| {
+                if let Err(err) = winit.drag_window() {
+                    tracing::warn!("could not move the window: {err}");
+                }
+            });
+        }
+    });
+    let weak = window.as_weak();
+    window.on_minimize_window(move || {
+        if let Some(window) = weak.upgrade() {
+            window.window().set_minimized(true);
+        }
+    });
+    let weak = window.as_weak();
+    window.on_toggle_maximize_window(move || {
+        if let Some(window) = weak.upgrade() {
+            let full = window.window().is_maximized();
+            window.window().set_maximized(!full);
+        }
+    });
+    window.on_close_window(|| {
+        let _ = slint::quit_event_loop();
+    });
+}

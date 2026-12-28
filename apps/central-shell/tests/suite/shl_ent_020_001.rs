@@ -46,8 +46,9 @@ pub fn shl_ent_020_001_mobile_bottom_navigation() {
             frame[0].size().width,
             win_size.width
         );
+        // The shell's frame fills everything under the 44px title bar.
         assert!(
-            near(frame[0].size().height, win_size.height),
+            near(frame[0].size().height, win_size.height - 44.0),
             "shell frame height {} vs window {}",
             frame[0].size().height,
             win_size.height
