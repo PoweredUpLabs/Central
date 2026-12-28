@@ -908,7 +908,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | type page Templates button | `CVS.SCM.410.104.DSK` |
 | tempo-bento / tempo-bar | `PLG.TPO.310.101.DSK`, `PLG.TPO.150.101.DSK` |
 
-**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517), `CVS.QRY.430.101.DSK` (collection chips menu, 3.2.0, #543), `SHL.TTL.410.102.DSK` (window menu) and `SHL.TTL.410.104.DSK` (Central submenu), both 2026-12-28, and `SHL.STM.410.003.DSK` (start menu Help submenu), 2026-12-28.
+**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517), `CVS.QRY.430.101.DSK` (collection chips menu, 3.2.0, #543), `SHL.TTL.410.102.DSK` (window menu) and `SHL.TTL.410.104.DSK` (Central submenu), both 2026-12-28, `SHL.STM.410.003.DSK` (start menu Help submenu) and `SHL.STM.410.002.DSK` (start menu Recent submenu), 2026-12-28.
 
 ### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
@@ -1001,7 +1001,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | `SHL.ENT.011.072.DSK` | snackbar (**retired**, archived in Figma) | archived |
 | `SHL.ENT.011.073.DSK` | hover helper (**retired**, merged into Tooltip `011.059`) | archived |
 | `SHL.STM.410.001.DSK` | start-menu | `864:23619` |
-| `SHL.STM.410.002.DSK` | submenu start-menu › Recent | `319:1894` |
+| ~~`SHL.STM.410.002.DSK`~~ | submenu start-menu › Recent (retired 2026-12-28; now a section of the start menu) | removed |
 | ~~`SHL.STM.410.003.DSK`~~ | submenu start-menu › Help (retired 2026-12-28; Help is in the central menu) | removed |
 | `SHL.TTL.010.001.DSK` | title-bar | `256:697` |
 | window button: minimize | `SHL.TTL.140.201.DSK` | `2355:99302` |
