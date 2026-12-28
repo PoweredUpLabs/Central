@@ -17,7 +17,7 @@ Each has a live replacement. A frame count above 0 means a screen still shows th
 | P1 | CVS.QRY.410.201 | [Deprecated] menu-view-settings | view-settings-menu | 0 |
 | P1 | CVS.QRY.410.204 | [Deprecated] submenu/menu-view-settings/filter | filter-menu | 0 |
 | P1 | CVS.QRY.410.205 | [Deprecated] submenu/menu-view-settings/sort | sort-menu | 0 |
-| P1 | SHL.ENT.011.209 | [Archived] vault-entry-settings-menu | button/top-bar, vault-preferences | 0 |
+| P1 | SHL.ENT.011.209 | [Archived] vault-entry-settings-menu | vault-preferences | 0 |
 | P1 | SHL.RAL.120.204 | old-side-rail/settings-back | side-rail/back | 0 |
 | P1 | SHL.RAL.220.001 | old-side-rail/settings-menu | side-rail/settings-menu | 0 |
 | P1 | SHL.RAL.250.001 | .[Archived] context-rail/type-editor | Editing type, Types & Properties page | 0 |
