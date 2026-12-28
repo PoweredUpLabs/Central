@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- A new "Just me" vault's first space now takes the name you give the vault, instead of "Personal Vault" (#377).
+
 - CNTRL-F-313 (#632): the app opens with the slim Dock from the Home frame: Command Center, your spaces and the apps grid, which opens the full sidebar.
 
 - CNTRL-F-299 (#611): after a good vault key the app shows "Verifying your vault key", then the vault's name with "Open vault".

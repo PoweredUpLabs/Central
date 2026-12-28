@@ -83,6 +83,11 @@ fn create_with(
     let fill = |vault: &VaultManager| {
         ensure_account_settings(vault)?;
         vault.set_vault_name(vault_name)?;
+        // "Just me" lives in the vault's own private Space, so it starts with the vault's
+        // name. Renaming either one later leaves the other alone (CNTRL-F-167).
+        if kind == ChannelKind::JustMe {
+            vault.update_space_profile(PERSONAL_SPACE_ID, vault_name, "", "")?;
+        }
         if let Some(name) = your_name {
             vault.set_owner_display_name(name)?;
         }
@@ -450,7 +455,7 @@ mod tests {
     #[test]
     fn cntrl_f_270_all_four_setups_make_the_vault_from_the_answers() {
         for (kind, channel, name) in [
-            (ChannelKind::JustMe, ChannelType::JustMe, "Personal Vault"),
+            (ChannelKind::JustMe, ChannelType::JustMe, "Field notes"),
             (ChannelKind::Team, ChannelType::Team, "Team"),
             (
                 ChannelKind::FriendsAndFamily,
