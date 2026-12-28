@@ -497,12 +497,6 @@
 "variants": []
 },
 {
-"name": "submenu/central-menu/central",
-"code": "SHL.TTL.410.104",
-"key": "64684e2116c57532e01cec98b613271dbc6b6d77",
-"variants": []
-},
-{
 "name": "submenu/central-menu/file",
 "code": "SHL.TTL.410.105",
 "key": "5d75e5cbc53dd2ad38213c5f0d4c604ca4c367c3",
@@ -524,12 +518,6 @@
 "name": "submenu/central-menu/help",
 "code": "SHL.TTL.410.108",
 "key": "c311f75610953c419916d5a453350a6062378643",
-"variants": []
-},
-{
-"name": "window-menu",
-"code": "SHL.TTL.410.102",
-"key": "f59b30b8f8eadfff5d66b33adac94d7ce04dc7ed",
 "variants": []
 },
 {

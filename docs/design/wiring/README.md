@@ -11,10 +11,10 @@ Every Dewey code against the Team Library, the screen frames and the app. Dewey 
 | 1 | [Duplicates](1-duplicates.md) | 4 |
 | 2 | [Old copies still in the library](2-old-copies.md) | 28 |
 | 3 | [Quick fixes](3-quick-fixes.md) | 183 |
-| 4 | [P1: MVP path](p1.md) | 126 |
-| 5 | [P2: rest of MVP](p2.md) | 236 |
-| 6 | [Unattached](4-unattached.md) | 139 |
-| later | [P3](p3.md), [P4](p4.md) | 193, 755 |
+| 4 | [P1: MVP path](p1.md) | 124 |
+| 5 | [P2: rest of MVP](p2.md) | 238 |
+| 6 | [Unattached](4-unattached.md) | 140 |
+| later | [P3](p3.md), [P4](p4.md) | 194, 756 |
 
 ## Status words
 

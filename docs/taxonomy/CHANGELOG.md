@@ -4,6 +4,16 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## Unreleased (2026-12-28)
+
+Source for all rows: Powerline, 2026-12-28. The app still carries `SHL.TTL.410.102` until the Window menu change lands.
+
+| Change | From | To | Source |
+|---|---|---|---|
+| Retired | `SHL.TTL.410.102` (window menu) | **`SHL.TTL.410.107`** (central menu › Window, now with Show tab bar) | Title bar review |
+| Retired | `SHL.TTL.410.104` (central menu › Central submenu) | — | Title bar review |
+| Added | — | **`SHL.SHR.410.101`** (share modal, draft) | Top bar review |
+
 ## 5.1.0 (2026-12-27)
 
 Eleven new codes, each checked for a clash. The labels on the Figma library and screens that still showed an old code are fixed, so the 5.0.0 Figma diff is archived and the next one starts empty.
