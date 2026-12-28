@@ -37,13 +37,15 @@ export component SpaceSidebar inherits Rectangle {
             padding-right: CentralTokens.spacing-sm;
             padding-top: CentralTokens.spacing-sm;
             padding-bottom: 12px;
-            spacing: 20px;
+            // The library Rail card's gap.
+            spacing: CentralTokens.spacing-sm;
 
             // ---- Space header (SHL.RAL.110.001): avatar, then the name with its
             // dropdown and the New split button on one row.
             VerticalLayout {
-                spacing: 8px;
+                spacing: 0px;
                 padding-top: 4px;
+                padding-bottom: CentralTokens.spacing-sm;
 
                 HorizontalLayout {
                     padding-left: 8px;
@@ -55,7 +57,7 @@ export component SpaceSidebar inherits Rectangle {
                         visible: sp.is_active;
                         border-radius: 20px;
                         border-width: 1px;
-                        border-color: CentralTokens.color-border-strong;
+                        border-color: CentralTokens.color-border-subtle;
                         background: CentralTokens.color-surface-highlight;
                         Text {
                             text: sp.icon;
@@ -272,6 +274,7 @@ export component SpaceSidebar inherits Rectangle {
                 dewey: "SHL.RAL.210.210.DSK";
                 value: "section";
                 open: false;
+                padding-bottom: CentralTokens.spacing-md;
 
                 SpaceHomePanel {}
 
