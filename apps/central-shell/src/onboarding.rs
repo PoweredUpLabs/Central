@@ -429,6 +429,8 @@ pub fn wire_onboarding(
             match create_vault_from_answers(state, entry) {
                 Ok(Some(vault)) => {
                     let pub_key = vault.public_key_hex().to_string();
+                    // Read before `slot` is used again below.
+                    let data_dir = state.data_dir.clone();
                     let live = Arc::new(Mutex::new(vault));
                     if let Ok(mut guard) = slot.vault.lock() {
                         *guard = None;
@@ -443,7 +445,7 @@ pub fn wire_onboarding(
                     let meta_dir = if !folder_path.is_empty() {
                         std::path::PathBuf::from(&folder_path)
                     } else {
-                        state.data_dir.clone()
+                        data_dir
                     };
                     let _ = std::fs::create_dir_all(&meta_dir);
                     let meta = serde_json::json!({
