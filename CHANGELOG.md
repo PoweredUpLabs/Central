@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- A new vault's database, search index included, is now encrypted on disk and only the vault key opens it. Vaults made before this stay unencrypted until their migration ships; some side files are still readable (CNTRL-B-027, claude/vault-at-rest-encryption).
+
 - Vault Entry explains on the vault key screen what the key does, and says so when this computer has no keychain to save it in (#377).
 
 - Vault Entry no longer offers Journal as a template or the Daily notes switch, and the vault key shows at 17px while its words are visible (#377).

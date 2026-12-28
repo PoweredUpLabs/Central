@@ -183,7 +183,7 @@ fn eng_vlt_340_204_file_bytes_not_in_sqlite() {
 
     let db_path = dir.path().join("vault.sqlite");
     drop(vault);
-    let conn = rusqlite::Connection::open(&db_path).unwrap();
+    let conn = db_core::store::at_rest::open_database(dir.path()).unwrap();
     let table_count: i64 = conn
         .query_row(
             "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='object_file_blobs'",
@@ -202,7 +202,7 @@ fn eng_vlt_340_205_old_view_tests_pass() {
     // Drop the vault lock by ending the handle after we open a reader.
     let path = db_path.clone();
     drop(vault);
-    let conn = rusqlite::Connection::open(&path).unwrap();
+    let conn = db_core::store::at_rest::open_database(dir.path()).unwrap();
     for table in [
         "saved_views",
         "object_saved_views",

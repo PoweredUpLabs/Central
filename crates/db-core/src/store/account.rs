@@ -14,6 +14,7 @@ use vault_keys::{
 
 use crate::key_choice::{account_of, recorded_key_choice, vault_account};
 use crate::signed_out::is_signed_out;
+use crate::store::at_rest::DbKey;
 use crate::store::changes::signature_message;
 use crate::store::seal::{account_space_key_id, account_space_read_key};
 use crate::vault::{StoredMasterIdentity, VaultError};
@@ -54,6 +55,10 @@ pub struct VaultCryptoState {
 }
 
 impl VaultCryptoState {
+    pub(crate) fn database_key(&self) -> DbKey {
+        DbKey::derive(&self.wrap_key)
+    }
+
     pub fn account_public_hex(&self) -> String {
         hex::encode(self.account_signing.verifying_key().to_bytes())
     }

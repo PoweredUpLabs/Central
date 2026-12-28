@@ -103,6 +103,7 @@ pub fn snapshot_vault_files(src: &Path, dest: &Path) -> Result<(), VaultError> {
         "vault.sqlite",
         "vault.sqlite-wal",
         "vault.sqlite-shm",
+        crate::store::at_rest::HEADER_FILE,
         "automerge_actor.json",
     ] {
         let from = src.join(name);

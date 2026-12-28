@@ -309,7 +309,7 @@ fn eng_vlt_420_403_audit_trail_is_append_only() {
     // No path edits or removes a row.
     let Fixture { _dir: dir, v, .. } = f;
     drop(v);
-    let conn = rusqlite::Connection::open(dir.path().join("vault.sqlite")).unwrap();
+    let conn = db_core::store::at_rest::open_database(dir.path()).unwrap();
     assert!(conn
         .execute("UPDATE access_log SET actor = 'x'", [])
         .is_err());
