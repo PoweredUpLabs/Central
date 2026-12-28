@@ -27,7 +27,7 @@ import { OpenVaultScreen } from "open-vault.slint";
 import { VaultPreferences } from "preferences.slint";
 
 export component VaultEntryScreens inherits Rectangle {
-    background: CentralTokens.color-bg-canvas;
+    background: CentralTokens.color-surface-background;
     z: 80;
 
     if OnboardingUiBridge.step == "welcome" : OnboardingWelcome { }

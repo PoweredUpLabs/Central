@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Vault Entry's base background is `surface/background` on every screen, as the Figma frames draw it; the "Your vault now has a key" page was darker (#377).
+
 - A wrong PIN or password on the lock screen now clears the field, so the next try starts empty (#553).
 
 - With a PIN or password set, Central now opens locked, showing nothing of the vault until it is entered. "Forgot? Use vault key" asks for the vault key, then for a new lock. Before, a lock set in vault entry was never asked for on reopen (#553).
