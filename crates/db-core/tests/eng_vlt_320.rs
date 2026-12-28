@@ -36,7 +36,7 @@ fn eng_vlt_320_101_projection_rebuilds_identically() {
         .query_page(&query, Some(&QueryCapability::owner()))
         .unwrap();
 
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     conn.execute("DELETE FROM objects", []).unwrap();
     drop(conn);
 
@@ -76,7 +76,7 @@ fn eng_vlt_320_102_bad_signature_is_quarantined() {
         .set_object_property(&bad.id, "tag", "text", "x", true)
         .unwrap();
 
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     let hash: Vec<u8> = conn
         .query_row(
             "SELECT hash FROM changes WHERE object_id = ?1 ORDER BY created_at_ms DESC LIMIT 1",
@@ -125,7 +125,7 @@ fn eng_vlt_390_202_failed_projection_write_rolls_back_the_change() {
     set_fail_projection_after_change(false);
     assert!(err.is_err());
 
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     // No change row should mention the failed property write's new hash beyond create.
     // Stronger check: public_props still lack "k".
     let after = vault.get_object(&doc.id).unwrap().unwrap();
@@ -139,7 +139,7 @@ fn eng_vlt_390_208_newer_vault_refuses_to_open() {
     let dir = tempdir().unwrap();
     let vault = VaultManager::init_or_load(dir.path()).unwrap();
     drop(vault);
-    let conn = Connection::open(dir.path().join("vault.sqlite")).unwrap();
+    let conn = db_core::store::at_rest::open_database(dir.path()).unwrap();
     conn.execute_batch("PRAGMA user_version = 999999").unwrap();
     drop(conn);
     match VaultManager::init_or_load(dir.path()) {
@@ -165,7 +165,7 @@ fn eng_vlt_390_209_backup_made_before_migration() {
     let vault = VaultManager::init_or_load(&vault_dir).unwrap();
     drop(vault);
 
-    let conn = Connection::open(vault_dir.join("vault.sqlite")).unwrap();
+    let conn = db_core::store::at_rest::open_database(&vault_dir).unwrap();
     conn.execute_batch(
         "
         DROP TABLE IF EXISTS changes;
@@ -216,7 +216,7 @@ fn migration_5901_relations_index_becomes_property_links() {
     drop(vault);
 
     // Put the vault back to how a pre-rename build left it.
-    let conn = Connection::open(dir.path().join("vault.sqlite")).unwrap();
+    let conn = db_core::store::at_rest::open_database(dir.path()).unwrap();
     conn.execute_batch(
         "
         DROP INDEX IF EXISTS idx_property_links_target;
@@ -232,7 +232,7 @@ fn migration_5901_relations_index_becomes_property_links() {
 
     let vault = VaultManager::init_or_load(dir.path()).unwrap();
     drop(vault);
-    let conn = Connection::open(dir.path().join("vault.sqlite")).unwrap();
+    let conn = db_core::store::at_rest::open_database(dir.path()).unwrap();
     let old_table: i64 = conn
         .query_row(
             "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'relations'",

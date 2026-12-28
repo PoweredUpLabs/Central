@@ -17,7 +17,7 @@ fn eng_vlt_320_401_payload_on_disk_is_sealed() {
         .create_object(space, ObjectType::Note, marker, None)
         .unwrap();
 
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     let payloads: Vec<Vec<u8>> = conn
         .prepare("SELECT payload FROM changes WHERE object_id = ?1")
         .unwrap()

@@ -78,11 +78,13 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 | Layer | Choice |
 |-------|--------|
 | CRDT documents | **Automerge** (Rust) |
-| Relational index / views | **SQLite WAL** via **`rusqlite`** (`bundled`) — all query/indexer code is Rust |
+| Relational index / views | **SQLite WAL** via **`rusqlite`**, encrypted with **SQLCipher** — all query/indexer code is Rust |
 | Blobs | BLAKE3 CAS (`storage-cas`) |
 | Sync / ACL | Iroh + Ed25519 + UCAN (`db-sync`) |
 
-`rusqlite` is the Rust crate that talks to SQLite (C engine compiled in with `bundled`). Application logic, schemas, and migrations stay in Rust. Do not introduce Node/TS database layers or a second CRDT hub (Yjs).
+`rusqlite` is the Rust crate that talks to SQLite (SQLCipher and OpenSSL are compiled in with `bundled-sqlcipher-vendored-openssl`, so building needs `perl` and `make`). Application logic, schemas, and migrations stay in Rust. Do not introduce Node/TS database layers or a second CRDT hub (Yjs).
+
+**At rest (CNTRL-B-027):** all vault data is stored encrypted, and only the vault key opens it. A new vault's `vault.sqlite` (tables, search index, WAL) is a SQLCipher database whose key is derived from the vault key. `vault.header` holds the account's public key and nothing else. Vaults made earlier stay unencrypted until their migration ships; side files and copies are being sealed in the same work.
 
 ---
 

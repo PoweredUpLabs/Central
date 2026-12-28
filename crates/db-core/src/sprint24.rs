@@ -293,6 +293,10 @@ impl VaultManager {
             .connection()
             .execute_batch(&format!("VACUUM INTO '{escaped}';"))
             .map_err(|err| VaultError::Indexer(crate::indexer::IndexerError::Sqlite(err)))?;
+        copy_if_exists(
+            &crate::store::at_rest::header_path(self.data_dir()),
+            &crate::store::at_rest::header_path(dest),
+        )?;
         let identity = self.data_dir().join("master_identity.json");
         if identity.exists() {
             fs::copy(&identity, dest.join("master_identity.json"))?;

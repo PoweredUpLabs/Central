@@ -31,10 +31,11 @@ use crate::vault_location::{
 pub const UNFINISHED_VAULT_FILE: &str = "central-unfinished-vault.json";
 
 /// What a new vault puts in its folder. The database first, so it goes first in cleanup.
-const VAULT_FILES: [&str; 7] = [
+const VAULT_FILES: [&str; 8] = [
     "vault.sqlite",
     "vault.sqlite-wal",
     "vault.sqlite-shm",
+    crate::store::at_rest::HEADER_FILE,
     "automerge_actor.json",
     "master_identity.json",
     "sprint22-library.json",

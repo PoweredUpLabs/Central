@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- A new vault's database, search index included, is now encrypted on disk and only the vault key opens it. Vaults made before this stay unencrypted until their migration ships; some side files are still readable (CNTRL-B-027, claude/vault-at-rest-encryption).
+
 - The "Vault is ready" screen has its own Dewey code, `SHL.SET.040.002.DSK`; `040.001` is now only "Setting up your vault" (#377).
 
 - Vault Entry's base background is `surface/background` on every screen, as the Figma frames draw it; the "Your vault now has a key" page was darker (#377).

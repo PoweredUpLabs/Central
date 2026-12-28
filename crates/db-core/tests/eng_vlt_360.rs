@@ -80,7 +80,7 @@ fn eng_vlt_360_202_disk_full_fails_cleanly() {
         .unwrap();
 
     let before_changes: i64 = {
-        let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+        let conn = vault.open_db_connection().unwrap();
         conn.query_row("SELECT COUNT(*) FROM changes", [], |r| r.get(0))
             .unwrap()
     };
@@ -99,7 +99,7 @@ fn eng_vlt_360_202_disk_full_fails_cleanly() {
     assert_eq!(again.title(), "BeforeFull");
 
     let after_changes: i64 = {
-        let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+        let conn = vault.open_db_connection().unwrap();
         conn.query_row("SELECT COUNT(*) FROM changes", [], |r| r.get(0))
             .unwrap()
     };

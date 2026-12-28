@@ -192,7 +192,23 @@ impl VaultManager {
         let automerge_actor = load_or_create_automerge_actor(data_dir)?;
 
         let db_path = data_dir.join("vault.sqlite");
-        let indexer = SqliteIndexer::open(&db_path)?;
+        let db_key = crypto.database_key();
+        let fresh = !db_path.exists();
+        // A new vault names its account first, so a stop part way leaves it openable.
+        if fresh {
+            crate::store::at_rest::write_header(data_dir, &public_key_hex)?;
+        }
+        let indexer = SqliteIndexer::open_keyed(&db_path, &db_key).map_err(|err| match err {
+            IndexerError::Sqlite(e)
+                if e.sqlite_error_code() == Some(rusqlite::ErrorCode::NotADatabase) =>
+            {
+                VaultError::WrongVaultKey
+            }
+            other => other.into(),
+        })?;
+        if !fresh && crate::store::at_rest::needs_key(&db_path) {
+            crate::store::at_rest::write_header(data_dir, &public_key_hex)?;
+        }
 
         let mut manager = Self {
             data_dir: data_dir.to_path_buf(),
@@ -262,7 +278,15 @@ impl VaultManager {
         drop(old_lock);
         let _ = fs::remove_dir_all(&dummy);
 
-        for p in [&db_path, &wal_path, &shm_path, &id_path, &lock_path] {
+        let header_path = crate::store::at_rest::header_path(&data_dir);
+        for p in [
+            &db_path,
+            &wal_path,
+            &shm_path,
+            &header_path,
+            &id_path,
+            &lock_path,
+        ] {
             if p.exists() {
                 let _ = fs::remove_file(p);
             }
@@ -291,6 +315,24 @@ impl VaultManager {
     /// Integrity report captured during [`Self::init_or_load`].
     pub fn open_integrity_report(&self) -> &crate::store::IntegrityReport {
         &self.open_integrity
+    }
+
+    /// A second connection to this vault's database, for maintenance and tests.
+    #[doc(hidden)]
+    pub fn open_db_connection(&self) -> Result<rusqlite::Connection, VaultError> {
+        let db = self.data_dir.join("vault.sqlite");
+        let conn = rusqlite::Connection::open(&db).map_err(IndexerError::Sqlite)?;
+        if let Some(crypto) = self
+            .crypto
+            .as_ref()
+            .filter(|_| crate::store::at_rest::needs_key(&db))
+        {
+            crypto
+                .database_key()
+                .apply(&conn)
+                .map_err(IndexerError::Sqlite)?;
+        }
+        Ok(conn)
     }
 
     /// Low-level SQLite projection access for engines that must mutate the index.

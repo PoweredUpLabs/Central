@@ -216,7 +216,7 @@ fn eng_syn_250_204_interrupted_sync_resumes() {
             .unwrap();
         assert_eq!(page_a.rows.len(), page_b.rows.len());
         // No duplicate change rows: count hashes.
-        let conn = rusqlite::Connection::open(vault_b.data_dir().join("vault.sqlite")).unwrap();
+        let conn = vault_b.open_db_connection().unwrap();
         let n: i64 = conn
             .query_row("SELECT COUNT(*) FROM changes", [], |r| r.get(0))
             .unwrap();

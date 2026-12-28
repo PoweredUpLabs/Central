@@ -1,3 +1,4 @@
+use crate::store::at_rest::{self, DbKey};
 use crate::types::{
     BinEntry, ChannelPreferences, CollectionFiling, FilterOperator, FilterPredicate,
     JoinedCommunityHub, LegacyViewMode, LocalApiKey, LocalApiKeyAccess, ObjectChangeRevision,
@@ -47,9 +48,21 @@ pub struct SqliteIndexer {
 }
 
 impl SqliteIndexer {
+    /// Opens a database that isn't encrypted. Vaults use [`Self::open_keyed`].
     pub fn open(path: impl AsRef<Path>) -> Result<Self, IndexerError> {
-        let path = path.as_ref();
+        Self::open_with_key(path.as_ref(), None)
+    }
+
+    /// Opens a vault database, encrypted with `key` when it is new or already encrypted.
+    pub(crate) fn open_keyed(path: &Path, key: &DbKey) -> Result<Self, IndexerError> {
+        Self::open_with_key(path, at_rest::needs_key(path).then_some(key))
+    }
+
+    fn open_with_key(path: &Path, key: Option<&DbKey>) -> Result<Self, IndexerError> {
         let conn = Connection::open(path)?;
+        if let Some(key) = key {
+            key.apply(&conn)?;
+        }
         let indexer = Self { conn };
         indexer.initialize_connection()?;
         let vault_dir = path.parent();

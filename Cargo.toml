@@ -32,7 +32,7 @@ license = "MIT OR Apache-2.0"
 tokio = { version = "1.40", features = ["full"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-rusqlite = { version = "0.32.1", features = ["bundled"] }
+rusqlite = { version = "0.32.1", features = ["bundled-sqlcipher-vendored-openssl"] }
 automerge = "0.5.11"
 iroh = { version = "0.35.0", default-features = false, features = ["discovery-local-network"] }
 blake3 = { version = "1.5", features = ["serde"] }
@@ -110,6 +110,11 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# Unoptimised SQLCipher makes every test that opens a vault crawl.
+[profile.dev.package.libsqlite3-sys]
+debug = false
+opt-level = 3
 
 # CNTRL-F-001 (#133): Slint compiles ui/central.slint into a ~36 MB generated Rust
 # module. On Windows MSVC (rustc 1.100.1), release opt-level = 3 aborts inside LLVM
