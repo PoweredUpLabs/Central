@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
+use db_core::profile::check_name;
 use db_core::VaultManager;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use ui_bridge::vault_entry::{ChannelKind, Step, Template, VaultEntry};
@@ -117,6 +118,18 @@ pub fn wire_onboarding(
             if slot.entry.step() == Step::Template {
                 let row = window.global::<OnboardingUiBridge>().get_template_row();
                 slot.entry.answers.template = template_of(row);
+            }
+            if slot.entry.step() == Step::BasicSetup {
+                let bridge = window.global::<OnboardingUiBridge>();
+                let name = bridge.get_your_name().trim().to_string();
+                if !name.is_empty() {
+                    if let Err(err) = check_name(&name) {
+                        bridge.set_name_error(err.to_string().into());
+                        return;
+                    }
+                }
+                slot.entry.answers.your_name = name;
+                slot.entry.answers.daily_notes = bridge.get_daily_notes();
             }
             if slot.entry.advance() {
                 show_step(&window, &mut slot);
@@ -290,6 +303,7 @@ fn screen_of(step: Step) -> Option<&'static str> {
         Step::Welcome => Some("welcome"),
         Step::CreateChannel => Some("create-space"),
         Step::Template => Some("template"),
+        Step::BasicSetup => Some("basic-setup"),
         _ => None,
     }
 }
@@ -309,6 +323,7 @@ fn template_of(row: i32) -> Option<Template> {
 fn show_step(window: &CentralShell, slot: &mut OnboardingSlot) {
     let bridge = window.global::<OnboardingUiBridge>();
     bridge.set_step_note(SharedString::from(""));
+    bridge.set_name_error(SharedString::from(""));
     bridge.set_last_error(SharedString::from(""));
     match screen_of(slot.entry.step()) {
         Some(screen) => bridge.set_step(SharedString::from(screen)),

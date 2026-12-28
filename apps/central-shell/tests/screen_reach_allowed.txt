@@ -15,8 +15,6 @@ blocks.slint::TodoBlock
 components/avatar.slint::Avatar
 components/checkbox.slint::Checkbox
 components/chip.slint::Chip
-components/entry-choices.slint::EntrySwitchRow
-components/entry-field.slint::EntryField
 components/entry-steps.slint::EntrySwitchPage
 components/icon-button.slint::IconButton
 components/icon-tile.slint::IconTile
@@ -39,7 +37,6 @@ home-page.slint::HomePage
 home-page.slint::PropertyPill
 home-page.slint::TempoControlPill
 import-export.slint::ImportExportHost
-onboarding/basic-setup.slint::OnboardingBasicSetup
 onboarding/community-invites.slint::OnboardingCommunityInvites
 onboarding/community-type.slint::OnboardingCommunityType
 onboarding/group-name.slint::OnboardingGroupName
