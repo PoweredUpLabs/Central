@@ -54,16 +54,16 @@ pixel_case!(
 );
 pixel_case!(
     dev_tst_060_202_object_editor_desktop,
-    VisualScreen::ObjectEditorContextRail,
+    VisualScreen::ObjectEditorRightSideRail,
     VisualProfile::Desktop2560x1440
 );
 pixel_case!(
     dev_tst_060_202_object_editor_ultrawide,
-    VisualScreen::ObjectEditorContextRail,
+    VisualScreen::ObjectEditorRightSideRail,
     VisualProfile::Ultrawide3440x1440
 );
 pixel_case!(
     dev_tst_060_202_object_editor_phone,
-    VisualScreen::ObjectEditorContextRail,
+    VisualScreen::ObjectEditorRightSideRail,
     VisualProfile::Phone390x844At3x
 );

@@ -424,14 +424,19 @@ pub fn wire_onboarding(
                 bridge.set_last_error("acknowledge the phrase first".into());
                 return;
             }
-            let OnboardingSlot { state, entry, .. } = &mut *slot;
+            let OnboardingSlot {
+                state,
+                entry,
+                vault: live_slot,
+                ..
+            } = &mut *slot;
             match create_vault_from_answers(state, entry) {
                 Ok(Some(vault)) => {
                     let pub_key = vault.public_key_hex().to_string();
                     // Read before `slot` is used again below.
                     let data_dir = state.data_dir.clone();
                     let live = Arc::new(Mutex::new(vault));
-                    if let Ok(mut guard) = slot.vault.lock() {
+                    if let Ok(mut guard) = live_slot.lock() {
                         *guard = None;
                     }
                     crate::wire_live_vault(&window, live);

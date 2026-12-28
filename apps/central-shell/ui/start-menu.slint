@@ -236,6 +236,7 @@ export component StartMenu inherits FocusScope {
         reject
     }
 
+    // dewey-exempt: backdrop, a click outside closes what is in front
     TouchArea {
         clicked => { root.close(); }
     }
