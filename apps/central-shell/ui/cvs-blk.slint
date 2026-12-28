@@ -5,6 +5,7 @@
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiObjectCard, UiObjectType, UiProperty, UiBlock } from "models.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
+import { CentralGlyphs } from "primitives.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 import { SlashMenu, SlashMenuRow } from "editor/slash-menu.slint";
 import { MarksToolbar } from "editor/marks-toolbar.slint";
@@ -70,7 +71,7 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <bool> properties-open: true;
     in-out property <bool> object-menu-open: false;
     // CVS.BLK.010.001.DSK — layout width slider: 60% default up to 100% (Figma 1100:15276 / 1660:24152).
-    in-out property <float> layout-width-percent: 60.0;
+    in-out property <float> layout-width-percent: 80.0;
 
     // Sprint 45 editor chrome
     in-out property <string> description-text: "";
@@ -237,8 +238,9 @@ export component ObjectPageEditor inherits Flickable {
 
             column := VerticalLayout {
                 // CVS.BLK.010.001.DSK — 60% default to 100% of canvas width (supersedes fixed 728px / boolean toggle).
-                preferred-width: max(360px, parent.width * (root.layout-width-percent / 100.0));
-                max-width: max(360px, parent.width * (root.layout-width-percent / 100.0));
+                // The blocks take the percentage; the 64px gutters sit outside it.
+                preferred-width: min(parent.width, max(360px, parent.width * (root.layout-width-percent / 100.0) + 128px));
+                max-width: min(parent.width, max(360px, parent.width * (root.layout-width-percent / 100.0) + 128px));
                 horizontal-stretch: 1;
                 padding-top: 24px;
                 spacing: 0px;
@@ -249,21 +251,28 @@ export component ObjectPageEditor inherits Flickable {
                 VerticalLayout {
                     padding-left: 64px;
                     padding-right: 64px;
-                    spacing: 4px;
+                    spacing: 12px;
 
-                    HorizontalLayout {
-                    alignment: root.header-row-align;
+                    // Left: icon beside the title. Centre and right headers stack them.
+                    title-row := Rectangle {
+                    property <bool> inline: root.header-row-align == LayoutAlignment.start;
+                    height: self.inline ? 40px : 92px;
+
                     icon-button := Rectangle {
-                        width: 56px;
-                        height: 56px;
-                        border-radius: CentralTokens.radius-md;
+                        x: title-row.inline ? 0px
+                            : root.header-row-align == LayoutAlignment.center ? (parent.width - self.width) / 2
+                            : parent.width - self.width;
+                        y: 0px;
+                        width: 40px;
+                        height: 40px;
+                        border-radius: CentralTokens.radius-sm;
                         background: icon-touch.has-hover || root.icon-picker-open
                             ? CentralTokens.color-bg-surface-elevated
                             : transparent;
 
                         if !ObjectIcons.is-emoji(root.object-icon) : Image {
-                            width: 40px;
-                            height: 40px;
+                            width: 32px;
+                            height: 32px;
                             source: root.icon-source(root.object-icon);
                             colorize: root.object-icon == "none"
                                 ? CentralTokens.color-text-muted
@@ -273,7 +282,7 @@ export component ObjectPageEditor inherits Flickable {
 
                         if ObjectIcons.is-emoji(root.object-icon) : Text {
                             text: ObjectIcons.emoji-text(root.object-icon);
-                            font-size: 36px;
+                            font-size: 28px;
                             horizontal-alignment: center;
                             vertical-alignment: center;
                         }
@@ -288,21 +297,23 @@ export component ObjectPageEditor inherits Flickable {
                             }
                         }
                     }
-                    }
 
                     title-field := Rectangle {
+                        x: title-row.inline ? 52px : 0px;
+                        y: title-row.inline ? 0px : 52px;
+                        width: parent.width - self.x;
                         property <string> title-for: root.active-object.id;
                         property <string> title-draft: root.active-object.title;
                         // CVS.BLK.140.002 — tasks get Anytype's checkbox before the title. It
                         // sits in the left margin so the title still lines up with the text.
                         property <bool> is-task: root.active-object.type-key == "task";
                         property <bool> is-note: root.is-note;
-                        property <length> text-x: 0px;
-                        property <length> title-size: 32px;
+                        property <length> text-x: title-row.inline && self.is-task ? 32px : 0px;
+                        property <length> title-size: 28px;
                         changed title-for => {
                             title-draft = root.active-object.title;
                         }
-                        height: 48px;
+                        height: 40px;
                         accessible-role: text;
                         accessible-label: title-field.is-note ? "CVS.BLK.140.003.DSK" : "";
                         accessible-value: title-field.is-note
@@ -310,7 +321,7 @@ export component ObjectPageEditor inherits Flickable {
                             : "";
 
                         if title-field.is-task : Rectangle {
-                            x: -36px;
+                            x: title-row.inline ? 0px : -36px;
                             width: 24px;
                             height: 24px;
                             y: (parent.height - self.height) / 2;
@@ -414,6 +425,8 @@ export component ObjectPageEditor inherits Flickable {
                         }
                     }
 
+                    }
+
                     // SHL.RAL.320.205.DSK: the type's Description switch hides this line
                     // (the text is kept and comes back when the type shows it again).
                     if CentralUiBridge.editor_description_visible : description-slot := Rectangle {
@@ -483,18 +496,11 @@ export component ObjectPageEditor inherits Flickable {
                             type-row := HorizontalLayout {
                                 padding-left: 6px;
                                 padding-right: 6px;
-                                spacing: 6px;
-                                Image {
-                                    width: 14px;
-                                    height: 14px;
-                                    y: (parent.height - self.height) / 2;
-                                    source: CentralIcons.page;
-                                    colorize: CentralTokens.color-text-muted;
-                                }
                                 Text {
                                     text: root.active-object.type-name;
-                                    color: CentralTokens.color-text-secondary;
-                                    font-size: CentralTokens.font-body-sm;
+                                    color: CentralTokens.color-on-surface-muted;
+                                    font-size: 12px;
+                                    font-weight: 500;
                                     vertical-alignment: center;
                                 }
                             }
@@ -519,8 +525,8 @@ export component ObjectPageEditor inherits Flickable {
                             spacing: 6px;
                             if prop.section == "header" : Text {
                                 text: "·";
-                                color: CentralTokens.color-text-muted;
-                                font-size: CentralTokens.font-body-sm;
+                                color: CentralTokens.color-on-surface-muted;
+                                font-size: 12px;
                                 vertical-alignment: center;
                             }
                             if prop.section == "header" : Rectangle {
@@ -535,11 +541,15 @@ export component ObjectPageEditor inherits Flickable {
 
                                 chip-text := Text {
                                     x: 6px;
-                                    text: parent.shown != "" ? parent.shown : prop.name;
-                                    color: parent.shown != ""
-                                        ? CentralTokens.color-text-secondary
-                                        : CentralTokens.color-text-muted;
-                                    font-size: CentralTokens.font-body-sm;
+                                    // A link reads "Up: Central"; a tag keeps its colour.
+                                    text: parent.shown == "" ? prop.name
+                                        : prop.prop-type == "object" ? prop.name + ": " + parent.shown
+                                        : parent.shown;
+                                    color: parent.shown != "" && prop.value-color != ""
+                                        ? CentralGlyphs.token-fg(prop.value-color)
+                                        : CentralTokens.color-on-surface-muted;
+                                    font-size: 12px;
+                                    font-weight: 500;
                                     vertical-alignment: center;
                                 }
 
@@ -585,8 +595,8 @@ export component ObjectPageEditor inherits Flickable {
 
                         if root.featured-line && root.active-object.updated-at-label != "" : Text {
                             text: "·  Updated \{root.active-object.updated-at-label}";
-                            color: CentralTokens.color-text-muted;
-                            font-size: CentralTokens.font-body-sm;
+                            color: CentralTokens.color-on-surface-muted;
+                            font-size: 12px;
                             vertical-alignment: center;
                             accessible-role: text;
                             accessible-label: "SHL.RAL.320.203.DSK";
@@ -598,8 +608,8 @@ export component ObjectPageEditor inherits Flickable {
                         alignment: root.header-row-align;
                         Text {
                             text: "Updated \{root.active-object.updated-at-label}";
-                            color: CentralTokens.color-text-muted;
-                            font-size: CentralTokens.font-body-sm;
+                            color: CentralTokens.color-on-surface-muted;
+                            font-size: 12px;
                             vertical-alignment: center;
                             accessible-role: text;
                             accessible-label: "SHL.RAL.320.203.DSK";
@@ -706,7 +716,7 @@ export component ObjectPageEditor inherits Flickable {
                 }
 
                 if root.toc-open : HorizontalLayout {
-                    padding-left: 48px;
+                    padding-left: 96px;
                     padding-bottom: 8px;
                     alignment: start;
                     TocRail {
@@ -914,10 +924,12 @@ export component ObjectPageEditor inherits Flickable {
                     row-hover := TouchArea {
                         HorizontalLayout {
                             spacing: 0px;
+                            padding-right: 64px;
 
                             // Gutter: "+" adds a block below, the handle opens the block menu.
+                            // Block text sits 32px inside the header's 64px gutter (Figma).
                             HorizontalLayout {
-                                width: 48px;
+                                width: 96px;
                                 alignment: end;
                                 padding-right: 4px;
                                 spacing: 0px;
@@ -1275,7 +1287,7 @@ export component ObjectPageEditor inherits Flickable {
                 }
 
                 if root.blocks.length == 0 : HorizontalLayout {
-                    padding-left: 48px;
+                    padding-left: 96px;
                     Rectangle {
                         height: 30px;
                         Text {
@@ -1300,7 +1312,7 @@ export component ObjectPageEditor inherits Flickable {
 
                 // Drop zone at the end of the page (blocks dragged in from the sidebar land here).
                 HorizontalLayout {
-                    padding-left: 48px;
+                    padding-left: 96px;
                     padding-top: 8px;
                     drop-zone := Rectangle {
                         height: 28px;
