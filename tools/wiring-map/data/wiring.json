@@ -1,17 +1,10 @@
 [
 [
 "TI-1",
-"SHL.ENT.011.003 · brand/mark (Central logo)",
+"SHL.TTL.100.101 · central-menu-button (logo and label)",
 "SHL.TTL.410.101 · central-menu",
 "code exists, not yet compared with the library",
-"My guess is that the logo opens this menu. Right?"
-],
-[
-"TI-2",
-"SHL.TTL.410.101 · row in central-menu",
-"SHL.TTL.410.104 · submenu/central-menu/central",
-"not checked against the library",
-""
+"Confirmed 2026-12-28: click opens, click again or outside closes, no right-click."
 ],
 [
 "TI-3",
@@ -40,13 +33,6 @@
 "SHL.TTL.410.108 · submenu/central-menu/help",
 "not checked against the library",
 ""
-],
-[
-"TI-7",
-"SHL.TTL.010.001 · title-bar (right-click or F10)",
-"SHL.TTL.410.102 · window-menu",
-"code exists, not yet compared with the library",
-"Is right-click on the title bar how this opens?"
 ],
 [
 "TP-1",

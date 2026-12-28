@@ -876,7 +876,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 |---|---|
 | central-menu-button | `SHL.TTL.100.101.DSK` |
 | central-menu | `SHL.TTL.410.101.DSK` |
-| window-menu cluster | `SHL.TTL.410.102.DSK` |
+| window-menu cluster | ~~`SHL.TTL.410.102.DSK`~~ (retired; use `SHL.TTL.410.107.DSK`) |
 | shell-tab (pill) | `SHL.TTL.115.102.DSK` |
 | shell-tab-bar (full width) | `SHL.TTL.115.103.DSK` (renamed off overloaded `115.101`) |
 | Settings › Appearance › Tab bar | `SHL.SET.210.207.DSK` |
@@ -908,7 +908,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | type page Templates button | `CVS.SCM.410.104.DSK` |
 | tempo-bento / tempo-bar | `PLG.TPO.310.101.DSK`, `PLG.TPO.150.101.DSK` |
 
-**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517), `CVS.QRY.430.101.DSK` (collection chips menu, 3.2.0, #543).
+**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517), `CVS.QRY.430.101.DSK` (collection chips menu, 3.2.0, #543), `SHL.TTL.410.102.DSK` (window menu) and `SHL.TTL.410.104.DSK` (Central submenu), both 2026-12-28.
 
 ### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
@@ -1008,7 +1008,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | window button: maximize | `SHL.TTL.140.202.DSK` | `2355:99302` |
 | window button: close | `SHL.TTL.140.203.DSK` | `2355:99302` |
 | `SHL.TTL.410.103.DSK` | menu-recently-opened | `313:490` |
-| `SHL.TTL.410.104.DSK` | submenu central-menu › Central | `316:690` |
+| ~~`SHL.TTL.410.104.DSK`~~ | submenu central-menu › Central (retired 2026-12-28) | removed |
 | `SHL.TTL.410.105.DSK` | submenu central-menu › File | `316:725` |
 | `SHL.TTL.410.106.DSK` | submenu central-menu › Edit | `316:753` |
 | `SHL.TTL.410.107.DSK` | submenu central-menu › Window | `316:805` |
