@@ -373,7 +373,8 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RAL` (was `SHL.CR
 - `SHL.SET.020.002.DSK` Vault entry · Save your key (📋) — #567
 - `SHL.SET.030.001.DSK` Vault entry · Name your vault (📋) — #478
 - `SHL.SET.030.002.DSK` Vault entry · Choose location (📋) — #566
-- `SHL.SET.040.001.DSK` Vault · Setting up your vault: progress while the vault is made, then the dashboard opens (📋) — feature: `SHL.ONB.010.201`
+- `SHL.SET.040.001.DSK` Vault · Setting up your vault: progress while the vault is made, then the ready screen shows (📋) — feature: `SHL.ONB.010.201`
+- `SHL.SET.040.002.DSK` Vault · Vault is ready: the vault is made; Open vault goes on to login security (📋) — feature: `SHL.ONB.010.201`
 - `SHL.SET.050.001.DSK` Vault · Open your vault with its key, on a new device, new install or full reinstall (📋) — feature: `SHL.ONB.010.202`
 - `SHL.SET.050.002.DSK` Vault entry · Verifying your key (📋) — #571
 - `SHL.SET.050.003.DSK` Vault entry · Open vault (📋) — #572
