@@ -1,76 +1,134 @@
+// Vault entry · Enter your vault key, with "Key not recognized" and "Lost your vault key".
+// Made from Figma: Central — Screens & Workflows, frames 206:17292, 206:17522 and 775:16566.
 import { CentralTokens } from "../design-tokens.slint";
-import { Button, ButtonStyle } from "../components/button.slint";
-import { TextField } from "../components/text-field.slint";
-import { VaultEntryTopBar } from "vault-entry-top-bar.slint";
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+import { Scrim } from "../components/scrim.slint";
+import { VaultKeyField } from "../components/vault-key-field.slint";
 
-// #608 · SHL.SET.050.001.DSK — 2.2 · Enter Key (Figma 206:17292)
 export component EnterYourKeyScreen inherits Rectangle {
     in-out property <string> words;
+    in-out property <bool> revealed;
+    in property <image> blur-preview;
+    // Why the key was not accepted. Empty until it is tried.
     in property <string> error;
+    in property <string> account;
+    callback edited(string);
+    callback submit();
     callback back();
-    callback submit(string);
+    property <bool> lost-open;
 
-    background: CentralTokens.color-bg-canvas;
-    accessible-role: none;
-    accessible-label: "UNCODED";
+    accessible-role: groupbox;
+    accessible-label: "SHL.SET.050.001.DSK";
 
-    VerticalLayout {
+    EntryPage {
         width: 100%;
         height: 100%;
-        spacing: 0px;
-
-        VaultEntryTopBar {
-            show-back: true;
-            back => { root.back(); }
-        }
+        title: "Enter your 12-word vault key";
+        content-top: 370px;
+        column-width: min(940px, root.width - 32px);
+        back => { root.back(); }
 
         VerticalLayout {
-            vertical-stretch: 1;
-            alignment: center;
-
+            // The error line takes the place of the gap below the field.
+            VerticalLayout {
+                VaultKeyField {
+                    height: 56px;
+                    code: "SHL.ONB.010.202.DSK-input";
+                    text <=> root.words;
+                    revealed <=> root.revealed;
+                    blur-preview: root.blur-preview;
+                    placeholder: "Type or paste your 12 words";
+                    error: root.error != "";
+                    hide-copy-when-empty: true;
+                    edited(words) => { root.edited(words); }
+                    init => { self.focus-input(); }
+                }
+                Text {
+                    min-height: 16px;
+                    text: root.error;
+                    color: CentralTokens.color-status-danger-revoke;
+                    font-family: "Roboto";
+                    font-size: CentralTokens.font-body-sm;
+                    letter-spacing: 0.4px;
+                    wrap: word-wrap;
+                }
+            }
             HorizontalLayout {
                 alignment: center;
+                EntryButton {
+                    label: "Enter my Vault";
+                    code: "SHL.ONB.010.202.DSK-restore";
+                    value: root.account;
+                    enabled: root.words != "";
+                    clicked => { root.submit(); }
+                }
+            }
+            Rectangle { height: 16px; }
+            HorizontalLayout {
+                alignment: center;
+                EntryButton {
+                    label: "I've lost my vault key";
+                    code: "SHL.SET.050.001.DSK-lost";
+                    outlined: true;
+                    clicked => { root.lost-open = true; }
+                }
+            }
+        }
+    }
 
-                VerticalLayout {
-                    width: 420px;
-                    spacing: 16px;
-                    alignment: center;
+    if root.lost-open : Rectangle {
+        Scrim {
+            open: true;
+            dismissed => { root.lost-open = false; }
+        }
+        FocusScope {
+            width: 0;
+            init => { self.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape || event.text == Key.Return) {
+                    root.lost-open = false;
+                    return accept;
+                }
+                return reject;
+            }
+        }
+        Rectangle {
+            width: min(312px, root.width - 32px);
+            height: content.preferred-height;
+            x: (root.width - self.width) / 2;
+            y: (root.height - self.height) / 2;
+            background: CentralTokens.color-surface;
+            border-radius: CentralTokens.radius-lg;
+            drop-shadow-blur: 12px;
+            drop-shadow-offset-y: 4px;
+            drop-shadow-color: CentralTokens.color-bg-canvas.with-alpha(0.3);
+            accessible-role: groupbox;
+            accessible-label: "SHL.SET.410.005.DSK";
+            TouchArea { }
 
-                    Text {
-                        text: "Enter your 12-word vault key";
-                        color: CentralTokens.color-text-primary;
-                        font-size: 28px;
-                        font-weight: 400;
-                        horizontal-alignment: center;
-                    }
-
-                    Rectangle { height: 12px; }
-
-                    TextField {
-                        text <=> root.words;
-                        placeholder: "Type or paste your 12 words";
-                    }
-
-                    if root.error != "": Text {
-                        text: root.error;
-                        color: CentralTokens.color-status-danger-revoke;
-                        font-size: 12px;
-                        horizontal-alignment: center;
-                    }
-
-                    HorizontalLayout {
-                        spacing: 8px;
-                        alignment: center;
-                        Button {
-                            label: "Enter my Vault";
-                            style: ButtonStyle.filled;
-                            clicked => { root.submit(root.words); }
-                        }
-                        Button {
-                            label: "I've lost my vault key";
-                            style: ButtonStyle.outline;
-                            clicked => { root.back(); }
-                        }
+            content := VerticalLayout {
+                padding: 24px;
+                spacing: 16px;
+                Text {
+                    text: "Lost your vault key";
+                    color: CentralTokens.color-text-primary;
+                    font-family: "Roboto";
+                    font-size: 24px;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: "We're unable to recover your vault key.";
+                    color: CentralTokens.color-text-secondary;
+                    font-family: "Roboto";
+                    font-size: CentralTokens.font-body-md;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    EntryButton {
+                        label: "Okay";
+                        code: "SHL.SET.410.005.DSK-okay";
+                        clicked => { root.lost-open = false; }
                     }
                 }
             }

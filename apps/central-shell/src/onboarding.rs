@@ -23,6 +23,8 @@ struct OnboardingSlot {
     entry: VaultEntry,
     /// The folder the app opened with. A restore goes here, whatever folder was picked.
     home_dir: PathBuf,
+    /// The folder saved in Preferences.
+    preferred_dir: Option<PathBuf>,
     /// A server file picked in Preferences, kept until Save.
     server_file: Arc<Mutex<Option<String>>>,
 }
@@ -143,6 +145,7 @@ fn save_preferences(window: &CentralShell, slot: &mut OnboardingSlot) -> Result<
     }
 
     let location = bridge.get_location().to_string();
+    slot.preferred_dir = (!location.is_empty()).then(|| PathBuf::from(&location));
     let onboarding = window.global::<OnboardingUiBridge>();
     if location.is_empty() {
         if slot.entry.answers.location.take().is_some() {
@@ -159,6 +162,15 @@ fn save_preferences(window: &CentralShell, slot: &mut OnboardingSlot) -> Result<
         onboarding.set_folder_path(location.into());
     }
     Ok(())
+}
+
+/// The words the key screen shows when a key is not accepted.
+fn restore_error(words: &str, error: &str) -> String {
+    let wrong_key = error.contains(&db_core::VaultError::WrongVaultKey.to_string());
+    if wrong_key || vault_keys::Phrase::parse(words).is_err() {
+        return "That key isn't right. Check it and try again.".into();
+    }
+    error.into()
 }
 
 /// True when the data directory has no vault yet.
@@ -213,6 +225,7 @@ pub fn wire_onboarding(
         vault: vault_slot,
         entry: VaultEntry::new(),
         home_dir,
+        preferred_dir: None,
         server_file: Arc::default(),
     }));
 
@@ -463,8 +476,13 @@ pub fn wire_onboarding(
                 .global::<OnboardingUiBridge>()
                 .get_restore_words()
                 .to_string();
+            let words_tried = words.clone();
             let mut slot = slot.borrow_mut();
-            slot.state.data_dir = slot.home_dir.clone();
+            // A folder picked in Preferences counts; one typed for a new vault does not.
+            slot.state.data_dir = slot
+                .preferred_dir
+                .clone()
+                .unwrap_or_else(|| slot.home_dir.clone());
             match apply_settings_intent(
                 None,
                 &mut slot.state,
@@ -486,9 +504,10 @@ pub fn wire_onboarding(
                 }
                 Ok(None) => {}
                 Err(err) => {
+                    let text = restore_error(&words_tried, &err.to_string());
                     window
                         .global::<OnboardingUiBridge>()
-                        .set_last_error(SharedString::from(err.to_string()));
+                        .set_last_error(SharedString::from(text));
                 }
             }
         });
@@ -503,6 +522,7 @@ pub fn wire_onboarding(
             let bridge = window.global::<OnboardingUiBridge>();
             let words = text.to_string();
             bridge.set_restore_words(SharedString::from(words.as_str()));
+            bridge.set_last_error(SharedString::from(""));
             bridge.set_restore_blur_image(vault_key_blur::blur_image_for_phrase(&words));
         });
     }

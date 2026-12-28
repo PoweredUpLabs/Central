@@ -370,9 +370,23 @@ pub fn shl_set_050_001_open_with_key_screen() {
             .single_click(PointerEventButton::Left)
             .await;
         assert!(bridge.get_onboarding_open());
-        assert_ne!(bridge.get_last_error(), "");
+        assert_eq!(
+            bridge.get_last_error(),
+            "That key isn't right. Check it and try again."
+        );
 
-        one(&window, "SHL.SET.050.001.DSK-back")
+        // Changing the key clears the error.
+        bridge.invoke_restore_key_edited("river".into());
+        assert_eq!(bridge.get_last_error(), "");
+
+        // "I've lost my vault key" says it cannot be recovered.
+        click(&window, "SHL.SET.050.001.DSK-lost").await;
+        one(&window, "SHL.SET.410.005.DSK");
+        click(&window, "SHL.SET.410.005.DSK-okay").await;
+        assert!(found(&window, "SHL.SET.410.005.DSK").is_empty());
+        assert_eq!(bridge.get_step(), "restore");
+
+        one(&window, "SHL.ENT.011.105.DSK")
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(bridge.get_step(), "welcome");

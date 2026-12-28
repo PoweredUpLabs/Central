@@ -75,7 +75,6 @@ import { OnboardingBasicSetup } from "onboarding/basic-setup.slint";
 import { OnboardingSetup } from "onboarding/setting-up.slint";
 import { OnboardingSetupDone } from "onboarding/setup-done.slint";
 import { OnboardingNotice, OnboardingUiBridge } from "onboarding/phrase.slint";
-import { OnboardingRestore } from "onboarding/restore.slint";
 import { VaultUnlock } from "onboarding/unlock.slint";
 import { VaultEntryTopBar } from "onboarding/vault-entry-top-bar.slint";
 import { NameYourVaultScreen } from "onboarding/name-your-vault.slint";
@@ -1498,7 +1497,20 @@ export component CentralShell inherits Window {
             back => { OnboardingUiBridge.step-back(); }
             next => { OnboardingUiBridge.step-next(); }
         }
-        if OnboardingUiBridge.step == "restore" : OnboardingRestore { }
+        if OnboardingUiBridge.step == "restore" : EnterYourKeyScreen {
+            words <=> OnboardingUiBridge.restore_words;
+            revealed <=> OnboardingUiBridge.restore_key_revealed;
+            blur-preview: OnboardingUiBridge.restore_blur_image;
+            error: OnboardingUiBridge.last_error;
+            account: OnboardingUiBridge.account_pub;
+            edited(words) => { OnboardingUiBridge.restore-key-edited(words); }
+            submit => { OnboardingUiBridge.restore-vault(); }
+            back => {
+                OnboardingUiBridge.last_error = "";
+                OnboardingUiBridge.restore_key_revealed = false;
+                OnboardingUiBridge.step = "welcome";
+            }
+        }
         if OnboardingUiBridge.step == "setup" : OnboardingSetup {
             vault-name: OnboardingUiBridge.vault_name;
             error: OnboardingUiBridge.last_error;
@@ -1546,15 +1558,6 @@ export component CentralShell inherits Window {
         if OnboardingUiBridge.step == "vault-ready" : VaultIsReadyScreen {
             vault-name: OnboardingUiBridge.vault_name;
             open-vault => { OnboardingUiBridge.onboarding_open = false; }
-        }
-        if OnboardingUiBridge.step == "enter-key" : EnterYourKeyScreen {
-            words <=> OnboardingUiBridge.restore_words;
-            error: OnboardingUiBridge.last_error;
-            back => { OnboardingUiBridge.step = "open-vault"; }
-            submit(w) => {
-                OnboardingUiBridge.restore-key-edited(w);
-                OnboardingUiBridge.restore-vault();
-            }
         }
         if OnboardingUiBridge.step == "open-vault" : OpenVaultScreen {
             vault-name: OnboardingUiBridge.vault_name;

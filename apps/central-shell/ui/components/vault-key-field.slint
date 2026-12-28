@@ -9,6 +9,10 @@ export component VaultKeyField inherits Rectangle {
     in-out property <bool> revealed: false;
     in property <image> blur-preview;
     in property <string> placeholder: "";
+    // Red outline; the screen shows what is wrong below the field.
+    in property <bool> error: false;
+    // For a field someone types into: centred, and nothing to copy until there is a key.
+    in property <bool> hide-copy-when-empty: false;
     callback edited(string);
     callback copied();
     // Settings path: load phrase from the vault before copy or first reveal.
@@ -23,7 +27,8 @@ export component VaultKeyField inherits Rectangle {
         border-radius: CentralTokens.radius-lg;
         background: CentralTokens.color-bg-surface-elevated;
         border-width: 1px;
-        border-color: input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-bg-surface-active;
+        border-color: root.error ? CentralTokens.color-status-danger-revoke
+            : input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-bg-surface-active;
         clip: true;
 
         HorizontalLayout {
@@ -45,7 +50,7 @@ export component VaultKeyField inherits Rectangle {
                     selection-foreground-color: root.revealed ? CentralTokens.color-text-primary : #00000000;
                     font-size: CentralTokens.font-body-sm;
                     font-family: "monospace";
-                    horizontal-alignment: root.read-only ? center : left;
+                    horizontal-alignment: root.read-only || root.hide-copy-when-empty ? center : left;
                     vertical-alignment: center;
                     accessible-role: none;
                     accessible-label: root.code;
@@ -58,12 +63,13 @@ export component VaultKeyField inherits Rectangle {
                     }
                 }
 
-                if root.placeholder != "" && root.text == "" && !input.has-focus : Text {
+                if root.placeholder != "" && root.text == "" && (!input.has-focus || root.hide-copy-when-empty) : Text {
                     width: parent.width;
                     text: root.placeholder;
                     color: CentralTokens.color-text-muted;
                     font-size: CentralTokens.font-body-sm;
                     font-family: "monospace";
+                    horizontal-alignment: root.hide-copy-when-empty ? center : left;
                     vertical-alignment: center;
                 }
 
@@ -99,13 +105,14 @@ export component VaultKeyField inherits Rectangle {
                     Image {
                         width: 24px;
                         height: 24px;
-                        source: root.revealed ? CentralIcons.eye : CentralIcons.eye-off;
+                        source: root.revealed || (root.hide-copy-when-empty && root.text == "")
+                            ? CentralIcons.eye : CentralIcons.eye-off;
                         colorize: CentralTokens.color-on-surface;
                     }
                 }
             }
 
-            VerticalLayout {
+            if !root.hide-copy-when-empty || root.text != "" : VerticalLayout {
                 alignment: center;
                 copy-touch := TouchArea {
                     width: 24px;

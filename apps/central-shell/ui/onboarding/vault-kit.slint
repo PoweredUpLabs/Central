@@ -192,48 +192,6 @@ export component VaultButton inherits Rectangle {
     }
 }
 
-// Quiet text action, optionally with an icon ("Copy to clipboard", "Paste key").
-export component VaultLink inherits Rectangle {
-    in property <string> label;
-    in property <string> code;
-    in property <string> value;
-    in property <image> icon;
-    in property <bool> has-icon;
-    in property <bool> accent;
-    callback clicked();
-    height: 28px;
-    width: link-row.preferred-width + 2 * CentralTokens.spacing-xs;
-    border-radius: CentralTokens.radius-sm;
-    background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
-    link-row := HorizontalLayout {
-        padding-left: CentralTokens.spacing-xs;
-        padding-right: CentralTokens.spacing-xs;
-        spacing: CentralTokens.spacing-xs;
-        if root.has-icon : Image {
-            width: 14px;
-            height: 14px;
-            y: 7px;
-            source: root.icon;
-            colorize: CentralTokens.color-text-secondary;
-        }
-        Text {
-            text: root.label;
-            color: root.accent ? CentralTokens.color-accent-primary
-                : touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-body-sm;
-            vertical-alignment: center;
-        }
-    }
-    touch := TouchArea {
-        accessible-role: button;
-        accessible-label: root.code;
-        accessible-value: root.value;
-        mouse-cursor: pointer;
-        clicked => { root.clicked(); }
-    }
-}
-
-// Amber note with a title, used for the "store your key offline" warning.
 export component VaultNote inherits Rectangle {
     in property <string> title;
     in property <string> text;
