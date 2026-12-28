@@ -19,11 +19,12 @@ pub fn shl_ttl_410_102_window_menu() {
             .expect("button")
             .invoke_accessible_default_action();
         let tabs = find("show-tab-bar").expect("menu row");
-        assert_eq!(tabs.accessible_checked(), Some(true));
+        // Off by default: the Home frame has no tab bar (Powerline's instruction).
+        assert_eq!(tabs.accessible_checked(), Some(false));
         tabs.invoke_accessible_default_action();
         assert_eq!(
             find("show-tab-bar").and_then(|e| e.accessible_checked()),
-            Some(false)
+            Some(true)
         );
         assert!(find("previous-tab").is_some() && find("full-screen").is_some());
 

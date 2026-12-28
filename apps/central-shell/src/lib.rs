@@ -55,8 +55,8 @@ pub use tol_clc::{
 };
 pub use tol_tools::wire_tol_tools;
 pub use topbar::{
-    install_topbar, install_topbar_with_vault, record_topbar_navigation, run_topbar_query,
-    set_topbar_sync_status, wire_topbar_search, TopbarDocument, TopbarQuery,
+    breadcrumb_trail, install_topbar, install_topbar_with_vault, record_topbar_navigation,
+    run_topbar_query, set_topbar_sync_status, wire_topbar_search, TopbarDocument, TopbarQuery,
 };
 
 pub mod installed_ui;
@@ -885,13 +885,13 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_gallery_thumb_bytes(snapshot.gallery_thumb_bytes);
     bridge.set_clock_minute_24h(snapshot.clock_minute_24h);
 
-    let trail = snapshot
-        .top_bar
-        .breadcrumbs
-        .iter()
-        .map(|b| b.label.as_str())
-        .collect::<Vec<_>>()
-        .join(" / ");
+    let trail = topbar::breadcrumb_trail(
+        snapshot
+            .top_bar
+            .breadcrumbs
+            .iter()
+            .map(|b| b.label.as_str()),
+    );
     topbar::set_breadcrumb(&bridge, &trail);
 
     let (sync_str, sync_tone) = sync_status_from_health(&snapshot.top_bar.sync_health);

@@ -575,6 +575,14 @@ pub fn set_breadcrumb(bridge: &CentralUiBridge, trail: &str) {
     bridge.set_breadcrumb_current(SharedString::from(current));
 }
 
+/// Joins crumb labels; an object with no title yet reads "Untitled".
+pub fn breadcrumb_trail<'a>(labels: impl Iterator<Item = &'a str>) -> String {
+    labels
+        .map(|l| if l.trim().is_empty() { "Untitled" } else { l })
+        .collect::<Vec<_>>()
+        .join(" / ")
+}
+
 /// Splits "A / B / C" into ("A / B", "C"); a single crumb has no parent.
 pub fn split_breadcrumb(trail: &str) -> (&str, &str) {
     match trail.rfind(" / ") {

@@ -218,15 +218,8 @@ export component ObjectPageEditor inherits Flickable {
             spacing: 2px;
             alignment: end;
 
-            // SHL.RAL.040.301 — Properties (`info` Material Symbol) opens and closes the right
-            // sidebar; Ctrl+Shift+R does the same (page-keys above).
-            BarIconButton {
-                icon: CentralIcons.info;
-                active: root.sidebar-open;
-                dewey: "SHL.RAL.040.301.DSK";
-                value: root.sidebar-open ? "panel:open" : "panel:closed";
-                clicked => { CentralUiBridge.toggle-right-sidebar(); }
-            }
+            // The properties rail opens from the top bar's panel button
+            // (SHL.ENT.011.203) and Ctrl+Shift+R (page-keys above).
             BarIconButton {
                 icon: CentralIcons.more-horiz;
                 active: root.object-menu-open;
