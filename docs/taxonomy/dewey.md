@@ -1005,6 +1005,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | `SHL.STM.410.001.DSK` | start-menu | `864:23619` |
 | ~~`SHL.STM.410.002.DSK`~~ | submenu start-menu › Recent (retired 2026-12-28; now a section of the start menu) | removed |
 | ~~`SHL.STM.410.003.DSK`~~ | submenu start-menu › Help (retired 2026-12-28; Help is in the central menu) | removed |
+| `SHL.STM.410.004.DSK` | Recent section in the start menu | `864:23619` |
 | `SHL.TTL.010.001.DSK` | title-bar | `256:697` |
 | window button: minimize | `SHL.TTL.140.201.DSK` | `2355:99302` |
 | window button: maximize | `SHL.TTL.140.202.DSK` | `2355:99302` |
@@ -1015,6 +1016,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | `SHL.TTL.410.106.DSK` | submenu central-menu › Edit | `316:753` |
 | `SHL.TTL.410.107.DSK` | submenu central-menu › Window | `316:805` |
 | `SHL.TTL.410.108.DSK` | submenu central-menu › Help | `316:858` |
+| `SHL.TTL.410.109.DSK` | Show tab bar toggle in submenu central-menu › Window | `316:805` |
 | `SHL.TTL.420.101.DSK` | about-modal (About Central, draft) | `2389:457` |
 | `SHL.WGT.110.001.DSK` | widget/header (**retired**, archived `1088:1719`) | `320:651` |
 | `SHL.WGT.310.001.DSK` | widget/container (**retired**, archived `1088:1724`) | `320:656` |
@@ -1749,6 +1751,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.210.208.DSK` | Open today's journal | `SHL.ARL.270.201` |
 | `SHL.RAL.210.209.DSK` | Space conversation entry | `SHL.ARL.320.201` |
 | `SHL.RAL.210.210.DSK` | Choose what the Space opens on | `SHL.ARL.110.202` |
+| `SHL.RAL.210.211.DSK` | New type button on the Types section header (draft) | `110:525` |
 | `SHL.RAL.220.001.DSK` | Settings menu | `SHL.ARL.260.203` |
 | `SHL.RAL.220.003.DSK` | Space settings menu | `SHL.ARL.260.205` |
 | `SHL.RAL.220.004.DSK` | Settings page menu, the shared pattern | `SHL.ARL.260.204` |
@@ -1823,6 +1826,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.350.205.DSK` | Calendar, board and gallery widget layouts | `SHL.ARL.250.205` |
 | `SHL.RAL.350.206.DSK` | Tree widget can hide icons | `SHL.ARL.250.206` |
 | `SHL.RAL.350.207.DSK` | Edit widgets and Done | `SHL.ARL.280.201`, `SHL.ARL.260.401`, `SHL.ARL.260.402`, `SHL.ARL.260.403`, `SHL.ARL.260.404` |
+| `SHL.RAL.350.208.DSK` | Edit types: show or hide each type on the left side rail (draft) | `110:525` |
 | `SHL.RAL.350.301.DSK` | Drag handle in Edit mode | `SHL.ARL.260.302` |
 | `SHL.RAL.350.302.DSK` | Show or hide eye in Edit mode | `SHL.ARL.260.303` |
 | `SHL.RAL.360.001.DSK` | Side rail row, shared by both rails (`side-rail/row`) | new |
@@ -1830,6 +1834,8 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.410.101.DSK` | Space switcher | `SHL.ARL.410.101` |
 | `SHL.RAL.410.102.DSK` | Space menu | `SHL.ARL.420.206` |
 | `SHL.RAL.410.103.DSK` | Types section menu (New type), library `space-rail/types-menu` (draft) | `2404:28801` |
+| `SHL.RAL.410.104.DSK` | Section menu (Hide section, Manage sections) (draft) | `2409:122516` |
+| `SHL.RAL.410.105.DSK` | Favorites and Recent section menu, with list or bentos (draft) | `2409:122585` |
 | `SHL.RAL.410.201.DSK` | Delete a Space, name typed to confirm | `SHL.ARL.110.303` |
 | `SHL.RAL.420.001.DSK` | New object menu | `SHL.ARL.420.001`, `SHL.ARL.110.301`, `SHL.ARL.420.301`, `SHL.ARL.420.401` |
 | `SHL.RAL.420.005.DSK` | New object menu, row menu | new |

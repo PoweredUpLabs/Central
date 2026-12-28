@@ -16,6 +16,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 ## [Unreleased]
 
 - The context rail is now the right side rail in the app, and the left button is named "Left side rail toggle" (#377).
+- Vault Entry follows the wired Figma prototype on every path: each way to create a space, restoring with a vault key, and a new Add login security step that sets a PIN or password before Central opens. "Not now" skips Team size and Choose a template (#377, #574, #575).
+
+
 - Right rail panels now run full height under the title bar, beside the top bar, on the canvas colour; the top bar narrows to make room (#377).
 - The right rail no longer shows the Local and Backlinks sections, for now; properties added to one object list under All properties (#377).
 - The context rail is now called the right side rail in the Dewey index; codes are unchanged (#997).

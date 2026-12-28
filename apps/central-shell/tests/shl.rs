@@ -513,6 +513,12 @@ fn dispatch(module: &str, test: &str) {
         ("shl_set_010_vault_screens", "shl_set_010_003_preferences_behind_the_gear") => {
             shl_set_010_vault_screens::shl_set_010_003_preferences_behind_the_gear()
         }
+        ("shl_set_010_vault_screens", "shl_set_010_004_each_lane_to_name_your_vault") => {
+            shl_set_010_vault_screens::shl_set_010_004_each_lane_to_name_your_vault()
+        }
+        ("shl_set_010_vault_screens", "shl_set_060_003_add_login_security") => {
+            shl_set_010_vault_screens::shl_set_060_003_add_login_security()
+        }
         ("shl_set_010_vault_screens", "shl_set_050_002_a_good_key_opens_the_vault") => {
             shl_set_010_vault_screens::shl_set_050_002_a_good_key_opens_the_vault()
         }
@@ -980,6 +986,14 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_set_010_vault_screens",
         "shl_set_010_003_preferences_behind_the_gear",
+    ),
+    (
+        "shl_set_010_vault_screens",
+        "shl_set_010_004_each_lane_to_name_your_vault",
+    ),
+    (
+        "shl_set_010_vault_screens",
+        "shl_set_060_003_add_login_security",
     ),
     (
         "shl_set_010_vault_screens",

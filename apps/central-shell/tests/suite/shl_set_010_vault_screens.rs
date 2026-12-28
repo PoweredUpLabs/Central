@@ -54,6 +54,13 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         assert_eq!(bridge.get_step(), "welcome");
         one(&window, "SHL.SET.010.001.DSK");
 
+        // The gear opens Preferences.
+        one(&window, "SHL.ENT.011.209.DSK").invoke_accessible_default_action();
+        one(&window, "SHL.ENT.410.101.DSK");
+        window
+            .global::<central_shell::PreferencesUiBridge>()
+            .set_open(false);
+
         one(&window, "SHL.ONB.010.201.DSK")
             .single_click(PointerEventButton::Left)
             .await;
@@ -68,14 +75,12 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
             .single_click(PointerEventButton::Left)
             .await;
 
-        // Only "Just me" goes on for now.
-        for label in ["Team", "Continue"] {
-            one(&window, label)
-                .single_click(PointerEventButton::Left)
-                .await;
-        }
+        // Continue waits for a choice.
+        assert_eq!(one(&window, "Continue").accessible_enabled(), Some(false));
+        one(&window, "Continue")
+            .single_click(PointerEventButton::Left)
+            .await;
         assert_eq!(bridge.get_step(), "create-space");
-        assert_ne!(bridge.get_step_note(), "");
         for label in ["Just me", "Continue"] {
             one(&window, label)
                 .single_click(PointerEventButton::Left)
@@ -247,7 +252,11 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         one(&window, "Open vault")
             .single_click(PointerEventButton::Left)
             .await;
+        assert_eq!(bridge.get_step(), "login-security");
+        one(&window, "SHL.SET.060.003.DSK");
+        click(&window, "SHL.SET.060.003.DSK-not-now").await;
         assert!(!bridge.get_onboarding_open());
+        assert!(!window.global::<SettingsUiBridge>().get_pin_set());
         assert!(
             folder.join("vault.sqlite").exists(),
             "the vault is made in the picked folder"
@@ -514,5 +523,140 @@ pub fn shl_set_050_002_a_good_key_opens_the_vault() {
         assert!(found(&window, "SHL.ENT.011.105.DSK").is_empty());
         click(&window, "SHL.ENT.011.005.DSK").await;
         assert!(!bridge.get_onboarding_open());
+    });
+}
+
+/// Clicks each label in turn, then checks the step it ends on.
+async fn walk(window: &CentralShell, labels: &[&str], step: &str) {
+    for label in labels {
+        click(window, label).await;
+    }
+    assert_eq!(
+        window.global::<OnboardingUiBridge>().get_step(),
+        step,
+        "after {labels:?}"
+    );
+}
+
+const BACK: &str = "SHL.ENT.011.105.DSK";
+
+/// Team, "Friends and family" and "Community" follow their own steps to "Name your vault",
+/// Back retraces them with the answers kept, and "Not now" goes on like Continue.
+pub fn shl_set_010_004_each_lane_to_name_your_vault() {
+    let dir = tempfile::tempdir().unwrap();
+    let data_dir = dir.path().join("vault");
+    run(move |window| async move {
+        central_shell::wire_onboarding(&window, data_dir, Arc::new(Mutex::new(None)));
+        let bridge = window.global::<OnboardingUiBridge>();
+        click(&window, "SHL.ONB.010.201.DSK").await;
+
+        // Team: size can be skipped, the role cannot.
+        walk(&window, &["Team", "Continue"], "team-size").await;
+        walk(&window, &["Not now"], "team-roles").await;
+        assert_eq!(one(&window, "Continue").accessible_enabled(), Some(false));
+        walk(&window, &[BACK], "team-size").await;
+        walk(&window, &["6–20", "Continue"], "team-roles").await;
+        walk(&window, &["Editor", "Continue"], "team-permissions").await;
+        walk(&window, &["Share outside the team", "Continue"], "template").await;
+        walk(&window, &["Not now"], "setup-done").await;
+        one(&window, "Your team is set up");
+        walk(&window, &["Continue"], "name-vault").await;
+        walk(&window, &[BACK], "setup-done").await;
+        walk(&window, &[BACK], "template").await;
+        walk(&window, &["Wiki", "Continue"], "setup-done").await;
+        walk(&window, &[BACK, BACK], "team-permissions").await;
+        assert!(bridge.get_team_share(), "the switch is kept");
+        walk(&window, &[BACK], "team-roles").await;
+        assert_eq!(bridge.get_team_role_row(), 1);
+        walk(&window, &[BACK], "team-size").await;
+        assert_eq!(bridge.get_team_size_row(), 1);
+        walk(&window, &[BACK], "create-space").await;
+        assert_eq!(bridge.get_space_row(), 1, "the choice is kept");
+
+        // Friends and family: a name is needed, invites are not.
+        walk(&window, &["Friends and family", "Continue"], "group-name").await;
+        assert_eq!(one(&window, "Continue").accessible_enabled(), Some(false));
+        bridge.set_group_name("Cousins".into());
+        walk(&window, &["Continue"], "invite-members").await;
+        bridge.invoke_add_invite("not an address".into());
+        assert_ne!(bridge.get_invite_error(), "");
+        bridge.set_invite_email("sam@example.com".into());
+        walk(&window, &["Continue"], "template").await;
+        walk(&window, &["Not now"], "setup-done").await;
+        one(&window, "Your group is set up");
+        walk(&window, &[BACK, BACK], "invite-members").await;
+        assert_eq!(slint::Model::row_count(&bridge.get_invites()), 1);
+        bridge.invoke_remove_invite(0);
+        assert_eq!(slint::Model::row_count(&bridge.get_invites()), 0);
+        walk(&window, &[BACK], "group-name").await;
+        assert_eq!(bridge.get_group_name(), "Cousins");
+        walk(&window, &[BACK], "create-space").await;
+        assert_eq!(bridge.get_space_row(), 2);
+
+        // Community.
+        walk(&window, &["Community", "Continue"], "community-type").await;
+        walk(&window, &["Private", "Continue"], "invite-settings").await;
+        walk(&window, &["Continue"], "template").await;
+        walk(&window, &["Blank", "Continue"], "setup-done").await;
+        one(&window, "Your community is set up");
+        walk(&window, &[BACK, BACK, BACK], "community-type").await;
+        assert_eq!(bridge.get_community_type_row(), 1);
+        walk(&window, &[BACK], "create-space").await;
+        assert_eq!(bridge.get_space_row(), 3);
+
+        // Just me: "Not now" leads to Basic setup.
+        walk(&window, &["Just me", "Continue"], "template").await;
+        walk(&window, &["Not now"], "basic-setup").await;
+    });
+}
+
+/// "Add login security" after "Open vault": Escape goes back, a mismatch says so, "Turn on"
+/// sets the lock and leaves the vault entry.
+pub fn shl_set_060_003_add_login_security() {
+    let dir = tempfile::tempdir().unwrap();
+    let data_dir = dir.path().join("vault");
+    run(move |window| async move {
+        use slint::platform::Key;
+        central_shell::wire_onboarding(&window, data_dir.clone(), Arc::new(Mutex::new(None)));
+        let bridge = window.global::<OnboardingUiBridge>();
+        click(&window, "SHL.ONB.010.201.DSK").await;
+        walk(&window, &["Just me", "Continue"], "template").await;
+        walk(&window, &["Not now", "Continue"], "setup-done").await;
+        walk(&window, &["Continue"], "name-vault").await;
+        bridge.set_vault_name("Mine".into());
+        walk(&window, &["Continue"], "choose-location").await;
+        bridge.set_folder_path(data_dir.display().to_string().into());
+        walk(&window, &["Continue", "Continue"], "save-key").await;
+        walk(&window, &["SHL.ENT.011.141.DSK", "Continue"], "setup").await;
+        for _ in 0..100 {
+            if bridge.get_step() == "vault-ready" {
+                break;
+            }
+            wait(30).await;
+        }
+        walk(&window, &["Open vault"], "login-security").await;
+        wait(30).await;
+        press(&window, Key::Escape);
+        assert_eq!(bridge.get_step(), "vault-ready");
+        walk(&window, &["Open vault"], "login-security").await;
+        assert_eq!(
+            one(&window, "SHL.SET.060.003.DSK-turn-on").accessible_enabled(),
+            Some(false)
+        );
+
+        bridge.invoke_turn_on_login_security(false, "12".into(), "12".into());
+        assert_eq!(bridge.get_login_error(), "Use 6 digits.");
+        bridge.invoke_turn_on_login_security(false, "123456".into(), "654321".into());
+        assert_eq!(bridge.get_login_error(), "These don't match. Try again.");
+        assert!(bridge.get_onboarding_open());
+        bridge.invoke_turn_on_login_security(true, "short".into(), "short".into());
+        assert_eq!(bridge.get_login_error(), "Use at least 8 characters.");
+
+        bridge.invoke_turn_on_login_security(false, "123456".into(), "123456".into());
+        assert_eq!(bridge.get_login_error(), "");
+        assert!(!bridge.get_onboarding_open());
+        let settings = window.global::<SettingsUiBridge>();
+        assert!(settings.get_pin_set());
+        assert!(!settings.get_pin_locked());
     });
 }
