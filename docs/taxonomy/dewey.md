@@ -1013,6 +1013,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | `SHL.TTL.410.106.DSK` | submenu central-menu › Edit | `316:753` |
 | `SHL.TTL.410.107.DSK` | submenu central-menu › Window | `316:805` |
 | `SHL.TTL.410.108.DSK` | submenu central-menu › Help | `316:858` |
+| `SHL.TTL.420.101.DSK` | about-modal (About Central, draft) | `2389:457` |
 | `SHL.WGT.110.001.DSK` | widget/header (**retired**, archived `1088:1719`) | `320:651` |
 | `SHL.WGT.310.001.DSK` | widget/container (**retired**, archived `1088:1724`) | `320:656` |
 | `SHL.BNT.410.101.DSK` | menu-widget-appearance (was `SHL.WGT.410.101`) | `313:618` |
