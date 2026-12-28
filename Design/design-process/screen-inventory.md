@@ -128,6 +128,7 @@ Drawn 2026-12-03 (originally Dev / Staging; now built under **`--- Screens` → 
 | `SHL.SET.020.001.DSK` | Vault · Your vault key | SHL.ONB.010.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=22-8015) |
 | `SHL.SET.030.001.DSK` | Vault · Make it yours | SHL.SET.220.204, 240.202, 240.203 (not built) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=23-7994) |
 | `SHL.SET.040.001.DSK` | Vault · Setting up your vault | SHL.ONB.010.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=23-8047) |
+| `SHL.SET.040.002.DSK` | Vault · Vault is ready | SHL.ONB.010.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=207-21525) |
 | `SHL.SET.050.001.DSK` | Vault · Open your vault with its key | SHL.ONB.010.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=24-8017) |
 | `SHL.SET.060.001.DSK` | Vault · Unlock with PIN | SHL.SET.250.202, 250.303 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=24-8094) |
 | `SHL.SET.060.002.DSK` | Vault · Unlock with password | `SHL.SET.250.202`, `SHL.SET.250.305` | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=41-10069) |

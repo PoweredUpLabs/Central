@@ -10,6 +10,7 @@ Source for all rows: Powerline, 2026-12-28. The app still carries `SHL.TTL.410.1
 
 | Change | From | To | Source |
 |---|---|---|---|
+| Added | — | **`SHL.SET.040.002.DSK`** (Vault is ready; 040.001 keeps Setting up your vault) | Powerline, vault entry |
 | Retired | `SHL.TTL.410.102` (window menu) | **`SHL.TTL.410.107`** (central menu › Window, now with Show tab bar) | Title bar review |
 | Retired | `SHL.TTL.410.104` (central menu › Central submenu) | — | Title bar review |
 | Retired | `SHL.STM.410.002` (start menu › Recent submenu) | Recent section of **`SHL.STM.410.001`** | Start menu review |
