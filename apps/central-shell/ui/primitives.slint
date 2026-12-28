@@ -601,6 +601,9 @@ export component NavItem inherits Rectangle {
 export component PropertyLabel inherits HorizontalLayout {
     in property <image> icon;
     in property <string> label;
+    // Set for a property with its own options; its name is then a button.
+    in property <string> property-id;
+    callback open-options(/* property-id */ string);
 
     width: 100px;
     height: 28px;
@@ -617,10 +620,19 @@ export component PropertyLabel inherits HorizontalLayout {
     Text {
         horizontal-stretch: 1;
         text: root.label;
-        color: CentralTokens.color-on-surface-variant;
+        color: name-touch.has-hover ? CentralTokens.color-on-surface : CentralTokens.color-on-surface-variant;
         font-size: 14px;
         vertical-alignment: center;
         overflow: elide;
+
+        name-touch := TouchArea {
+            enabled: root.property-id != "";
+            mouse-cursor: self.enabled ? pointer : default;
+            accessible-role: button;
+            accessible-label: "SHL.RAL.260.001.DSK";
+            accessible-value: "open:" + root.label;
+            clicked => { root.open-options(root.property-id); }
+        }
     }
 }
 
@@ -641,6 +653,7 @@ export component PropertyRow inherits VerticalLayout {
     callback toggle-lock(/* key */ string);
     callback create-option(/* key */ string, /* name */ string, /* is-public */ bool);
     callback edit-options(/* property-id */ string);
+    callback open-options(/* property-id */ string);
 
     property <string> prop-key: root.property.key;
     property <string> value-draft: root.property.value;
@@ -667,6 +680,8 @@ export component PropertyRow inherits VerticalLayout {
         PropertyLabel {
             icon: CentralGlyphs.for-property(root.property.key, root.property.prop-type);
             label: root.property.name;
+            property-id: root.property.property-id;
+            open-options(id) => { root.open-options(id); }
         }
 
         value-box := Rectangle {

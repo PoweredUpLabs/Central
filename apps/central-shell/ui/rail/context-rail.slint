@@ -70,6 +70,7 @@ export component ContextRailProperties inherits Rectangle {
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
     callback create-option(/* obj-id */ string, /* key */ string, /* name */ string, /* is-public */ bool);
+    callback open-options(/* property-id */ string);
     callback edit-options(/* property-id */ string);
     callback toggle-object-visibility(/* obj-id */ string);
     callback open-object(/* obj-id */ string);
@@ -161,6 +162,7 @@ export component ContextRailProperties inherits Rectangle {
                                 edit-options(id) => {
                                     root.edit-options(id);
                                 }
+                                open-options(id) => { root.open-options(id); }
                             }
                         }
                         }
@@ -228,6 +230,7 @@ export component ContextRailProperties inherits Rectangle {
                                 edit-options(id) => {
                                     root.edit-options(id);
                                 }
+                                open-options(id) => { root.open-options(id); }
                             }
                         }
                         }
@@ -441,6 +444,7 @@ export component ContextRailProperties inherits Rectangle {
                                             edit-options(id) => {
                                                 root.edit-options(id);
                                             }
+                                            open-options(id) => { root.open-options(id); }
                                         }
 
                                         Rectangle {

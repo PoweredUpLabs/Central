@@ -56,7 +56,6 @@ rail/space-rail.slint::RailFrame
 rail/space-rail.slint::ResizeHandle
 rail/space-rail.slint::SpaceHeader
 rail/space-rail.slint::SpaceRail
-schema/type-edit-sidebar.slint::SectionTitle
 settings-api.slint::SettingsApiHost
 settings-privacy.slint::SettingsPrivacyHost
 sprint-19.slint::BundleInstall

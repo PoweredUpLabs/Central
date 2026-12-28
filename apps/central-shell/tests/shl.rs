@@ -103,6 +103,8 @@ mod shl_ral_240_203;
 mod shl_ral_240_204;
 #[path = "suite/shl_ral_250.rs"]
 mod shl_ral_250;
+#[path = "suite/shl_ral_260_001.rs"]
+mod shl_ral_260_001;
 #[path = "suite/shl_ral_270_001.rs"]
 mod shl_ral_270_001;
 #[path = "suite/shl_ral_270_002.rs"]
@@ -776,6 +778,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_ral_001_301", "shl_ral_001_301_right_rail_resize_handle") => {
             shl_ral_001_301::shl_ral_001_301_right_rail_resize_handle()
         }
+        ("shl_ral_260_001", "shl_ral_260_001_name_opens_property_options") => {
+            shl_ral_260_001::shl_ral_260_001_name_opens_property_options()
+        }
         ("shl_ral_040_301", "shl_ral_040_301_properties_toggle_and_ctrl_shift_r") => {
             shl_ral_040_301::shl_ral_040_301_properties_toggle_and_ctrl_shift_r()
         }
@@ -1234,6 +1239,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_ral_001_301",
         "shl_ral_001_301_right_rail_resize_handle",
+    ),
+    (
+        "shl_ral_260_001",
+        "shl_ral_260_001_name_opens_property_options",
     ),
     (
         "shl_ral_040_301",
