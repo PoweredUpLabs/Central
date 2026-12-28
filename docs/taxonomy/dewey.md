@@ -1737,6 +1737,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.210.008.DSK` | Favorites only the member sees | `SHL.ARL.230.104` |
 | `SHL.RAL.210.009.DSK` | Space overview pin | `SHL.ARL.110.201` |
 | `SHL.RAL.210.010.DSK` | Space links | `SHL.ARL.110.203` |
+| `SHL.RAL.210.011.DSK` | Pinned section on the left side rail (`space-bento/pinned`, draft) | `2403:17356` |
 | `SHL.RAL.210.102.DSK` | Show or hide empty types | `SHL.ARL.220.203`, `SHL.ARL.110.302` |
 | `SHL.RAL.210.203.DSK` | Open an agent's chat | `SHL.ARL.210.201` |
 | `SHL.RAL.210.204.DSK` | New agent | `SHL.ARL.210.202` |
