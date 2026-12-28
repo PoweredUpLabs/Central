@@ -19,8 +19,13 @@ import {
     UiSharedWithPopoverRow,
 } from "models.slint";
 import { UiSearchHit } from "topbar/search-palette.slint";
+import { SlashMenuRow } from "editor/slash-menu.slint";
+
+export { SlashMenuRow }
 
 export global CentralUiBridge {
+    // CVS.BLK.180.201 — the slash menu's rows for what has been typed.
+    pure callback slash-rows-for(string) -> [SlashMenuRow];
     // ------------------------------------------------------------------------
     // STEP 2 & 3: Reactive Space, Type & Navigation Models
     // ------------------------------------------------------------------------
