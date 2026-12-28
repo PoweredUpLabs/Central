@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Right rail panels now run full height under the title bar, beside the top bar, on the canvas colour; the top bar narrows to make room (#377).
+- The right rail no longer shows the Local and Backlinks sections, for now; properties added to one object list under All properties (#377).
+
 - The left rail's sections sit closer together, in the app and on the library `space-rail/default` (#377).
 
 - The Dock is the Team Library one: canvas colour, slim only. The wide channel list behind the dock toggle is gone; the toggle now shows or hides the Dock. Settings and new spaces open from the Start menu and the left rail (#377).

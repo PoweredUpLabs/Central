@@ -1,47 +1,16 @@
 // The Properties panel of the right side rail: `context-rail`, Kind=Properties
 // (SHL.RAL.040.001, Team Library 265:314). Rows are `context-rail-property`
 // (CVS.BLK.120.201, the PropertyRow primitive) and `add-property` (CVS.BLK.120.202).
-// Backlinks (CVS.BLK.150.101) and Local properties (SHL.RAL.270.002) have no part
-// in the component; they are kept below the list.
+// The Backlinks and Local sections are out of the rail for now (Powerline,
+// 2026-12-28): neither has an approved library part. Their data and callbacks
+// stay, and object-only properties list under All properties.
 // Callbacks mirror ObjectPageEditor so the shell can wire both to the same handlers.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { UiObjectCard, UiProperty, UiSharedWithPopoverRow } from "../models.slint";
-import { PropertyLabel, PropertyRow, ObjectRow, CentralGlyphs } from "../primitives.slint";
+import { PropertyLabel, PropertyRow, CentralGlyphs } from "../primitives.slint";
 import { SharedWithSidebarRow, SharedWithPopover } from "../rsb/shared-with.slint";
 import { ContextRailHeader, RailSectionLabel, AddPropertyRow, AddPropertyCard } from "context-rail-parts.slint";
-
-component SectionHeader inherits HorizontalLayout {
-    in property <string> title;
-    in property <string> count;
-
-    padding-top: CentralTokens.spacing-md;
-    padding-bottom: CentralTokens.spacing-xs;
-    spacing: CentralTokens.spacing-sm;
-
-    Text {
-        horizontal-stretch: 1;
-        text: root.title;
-        color: CentralTokens.color-text-muted;
-        font-size: CentralTokens.font-caption;
-        font-weight: 500;
-        letter-spacing: 0.5px;
-    }
-
-    Text {
-        text: root.count;
-        color: CentralTokens.color-text-muted;
-        font-size: CentralTokens.font-caption;
-        font-weight: 500;
-        letter-spacing: 0.5px;
-    }
-}
-
-component EmptyNote inherits Text {
-    color: CentralTokens.color-text-muted;
-    font-size: CentralTokens.font-body-sm;
-    wrap: word-wrap;
-}
 
 export component ContextRailProperties inherits Rectangle {
     in property <UiObjectCard> active-object;
@@ -84,11 +53,10 @@ export component ContextRailProperties inherits Rectangle {
     horizontal-stretch: 1;
     min-width: 0px;
     vertical-stretch: 1;
-    background: CentralTokens.color-bg-rail-outer;
+    background: CentralTokens.color-surface-background;
     accessible-role: groupbox;
     // SHL.RAL.270.001.DSK Properties sidebar: rows in the type's Header then
-    // Properties panel order (Hidden never shows). Backlinks CVS.BLK.150.101.DSK
-    // sit under the properties; menu CVS.BLK.410.001.DSK.
+    // Properties panel order (Hidden never shows). Menu CVS.BLK.410.001.DSK.
     accessible-label: "SHL.RAL.270.001.DSK";
     accessible-value: "rows:" + root.rows-key;
 
@@ -104,6 +72,8 @@ export component ContextRailProperties inherits Rectangle {
 
     VerticalLayout {
         padding: 12px;
+        // The header sits in the top bar's row, beside it.
+        padding-top: (CentralTokens.layout-topbar-height - 36px) / 2;
         padding-bottom: 0px;
         spacing: 12px;
 
@@ -211,7 +181,7 @@ export component ContextRailProperties inherits Rectangle {
                                 summary: prop.value;
                                 open-popover => { root.shared-with-open = true; }
                             }
-                            if prop.key != "icon" && prop.key != "icon_color" && prop.key != "shared_with" && prop.section != "header" && prop.section != "local" && prop.section != "editor" : PropertyRow {
+                            if prop.key != "icon" && prop.key != "icon_color" && prop.key != "shared_with" && prop.section != "header" && prop.section != "editor" : PropertyRow {
                                 property: prop;
                                 read-only: prop.read_only;
                                 show-lock: root.show-locks;
@@ -317,163 +287,6 @@ export component ContextRailProperties inherits Rectangle {
                         }
                     }
 
-                    // SHL.RAL.270.002.DSK Local: properties on this object only, not on
-                    // its type. Collapsed when the sidebar opens; plus adds one here.
-                    Rectangle {
-                        accessible-role: groupbox;
-                        accessible-label: "SHL.RAL.270.002.DSK";
-                        accessible-value: "local:" + root.local-key;
-
-                        VerticalLayout {
-                            spacing: CentralTokens.spacing-2xs;
-
-                            HorizontalLayout {
-                                height: 28px;
-                                spacing: CentralTokens.spacing-xs;
-
-                                Rectangle {
-                                    horizontal-stretch: 1;
-
-                                    local-touch := TouchArea {
-                                        accessible-role: button;
-                                        accessible-label: "SHL.RAL.270.002.DSK";
-                                        accessible-value: root.local-open ? "expanded" : "collapsed";
-                                        mouse-cursor: pointer;
-                                        clicked => {
-                                            root.local-open = !root.local-open;
-                                        }
-                                    }
-
-                                    HorizontalLayout {
-                                        spacing: 6px;
-                                        alignment: start;
-
-                                        Image {
-                                            width: 14px;
-                                            height: 14px;
-                                            y: (parent.height - self.height) / 2;
-                                            source: root.local-open ? CentralIcons.chevron-down : CentralIcons.chevron-right;
-                                            colorize: CentralTokens.color-text-muted;
-                                        }
-
-                                        Text {
-                                            text: "Local";
-                                            color: local-touch.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
-                                            font-size: CentralTokens.font-body-sm;
-                                            font-weight: 500;
-                                            vertical-alignment: center;
-                                        }
-                                    }
-                                }
-
-                                Rectangle {
-                                    width: 20px;
-
-                                    hint-touch := TouchArea {
-                                        accessible-role: button;
-                                        accessible-label: "SHL.RAL.270.002.DSK";
-                                        accessible-value: "hint";
-                                        mouse-cursor: pointer;
-                                        clicked => {
-                                            root.local-hint = !root.local-hint;
-                                        }
-                                    }
-
-                                    Text {
-                                        text: "?";
-                                        color: hint-touch.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
-                                        font-size: CentralTokens.font-body-sm;
-                                        horizontal-alignment: center;
-                                        vertical-alignment: center;
-                                    }
-                                }
-
-                                Rectangle {
-                                    width: 20px;
-
-                                    local-add := TouchArea {
-                                        accessible-role: button;
-                                        accessible-label: "SHL.RAL.270.002.DSK";
-                                        accessible-value: "add";
-                                        mouse-cursor: pointer;
-                                        clicked => {
-                                            root.local-open = true;
-                                            root.add-property-open = true;
-                                        }
-                                    }
-
-                                    Image {
-                                        width: 16px;
-                                        height: 16px;
-                                        x: (parent.width - self.width) / 2;
-                                        y: (parent.height - self.height) / 2;
-                                        source: CentralIcons.add;
-                                        colorize: local-add.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
-                                    }
-                                }
-                            }
-
-                            if root.local-hint : EmptyNote {
-                                text: "Properties added to this object only. They aren't part of its type.";
-                            }
-
-                            if root.local-open : VerticalLayout {
-                                spacing: CentralTokens.spacing-xs;
-
-                                for prop in root.properties : HorizontalLayout {
-                                    if prop.section == "local" : HorizontalLayout {
-                                        spacing: CentralTokens.spacing-xs;
-
-                                        PropertyRow {
-                                            horizontal-stretch: 1;
-                                            property: prop;
-                                            read-only: prop.read_only;
-                                            show-lock: root.show-locks;
-                                            toggle-lock(key) => {
-                                                root.toggle-visibility(root.active-object.id, key);
-                                            }
-                                            update-value(key, prop-type, value, is-public) => {
-                                                root.update-property(root.active-object.id, key, prop-type, value, is-public);
-                                            }
-                                            open-property-target(id) => {
-                                                root.open-object(id);
-                                            }
-                                            create-option(key, name, is-public) => {
-                                                root.create-option(root.active-object.id, key, name, is-public);
-                                            }
-                                            edit-options(id) => {
-                                                root.edit-options(id);
-                                            }
-                                            open-options(id) => { root.open-options(id); }
-                                        }
-
-                                        Rectangle {
-                                            width: to-type-text.preferred-width + 2 * CentralTokens.spacing-xs;
-
-                                            to-type-touch := TouchArea {
-                                                accessible-role: button;
-                                                accessible-label: "SHL.RAL.270.002.DSK";
-                                                accessible-value: "to-type:" + prop.key;
-                                                mouse-cursor: pointer;
-                                                clicked => {
-                                                    root.move-to-type(root.active-object.id, prop.key);
-                                                }
-                                            }
-
-                                            to-type-text := Text {
-                                                text: "Add to type";
-                                                color: to-type-touch.has-hover ? CentralTokens.color-text-secondary : CentralTokens.color-text-muted;
-                                                font-size: CentralTokens.font-caption;
-                                                horizontal-alignment: center;
-                                                vertical-alignment: center;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
                     if !root.add-property-open : AddPropertyRow {
                         clicked => { root.add-property-open = true; }
                     }
@@ -494,23 +307,6 @@ export component ContextRailProperties inherits Rectangle {
                             root.add-property-open = false;
                             root.type-picking = false;
                         }
-                    }
-
-                    SectionHeader {
-                        title: "BACKLINKS";
-                        count: root.backlinks.length;
-                    }
-
-                    for link in root.backlinks : ObjectRow {
-                        object: link;
-                        dewey: "CVS.BLK.150.101.DSK";
-                        open(id) => {
-                            root.open-object(id);
-                        }
-                    }
-
-                    if root.backlinks.length == 0 : EmptyNote {
-                        text: "Nothing links here yet.";
                     }
                 }
             }

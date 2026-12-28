@@ -49,7 +49,7 @@ export component SidebarFrame inherits Rectangle {
     callback close();
 
     width: 320px;
-    background: CentralTokens.color-bg-rail-outer;
+    background: CentralTokens.color-surface-background;
     accessible-role: groupbox;
     accessible-label: root.dewey;
     accessible-value: root.value;
@@ -58,6 +58,8 @@ export component SidebarFrame inherits Rectangle {
 
     VerticalLayout {
         padding: CentralTokens.spacing-md;
+        // The 28px title row sits in the top bar's row.
+        padding-top: (CentralTokens.layout-topbar-height - 28px) / 2;
         spacing: CentralTokens.spacing-md;
         alignment: start;
 

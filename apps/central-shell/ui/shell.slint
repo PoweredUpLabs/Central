@@ -192,524 +192,533 @@ export component CentralShell inherits Window {
         accessible-label: "SHL.ENT.010.001.DSK";
         accessible-value: "zones:4";
 
-    VerticalLayout {
-        spacing: 0px;
-        horizontal-stretch: 1;
-        vertical-stretch: 1;
-
-        // ZONE 3: the top bar, across the whole window.
-                    zone-topbar := ZoneTopbar {
-                        horizontal-stretch: 1;
-                        dock-width: zone-channels.width;
-                        rail-width: zone-space.width;
-                        context-width: CentralUiBridge.active_view_mode == "object_editor" && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open) ? CentralUiBridge.right_rail_width : 0px;
-                        narrow: root.width < 760px;
-                        dock-hidden: CentralUiBridge.channels_rail_hidden;
-                        rail-hidden: CentralUiBridge.space_sidebar_collapsed;
-                        cycle-dock => { CentralUiBridge.cycle-channel-sidebar(); }
-                        toggle-rail => { CentralUiBridge.toggle-widgets-sidebar(); }
-                        property <bool> on-object: CentralUiBridge.active_view_mode == "object_editor" && CentralUiBridge.active_object.id != "";
-                        page-is-home: !self.on-object && CentralUiBridge.breadcrumb_current == "";
-                        page-title: self.on-object
-                            ? (CentralUiBridge.active_object.title == "" ? "Untitled" : CentralUiBridge.active_object.title)
-                            : (self.page-is-home ? "Home" : CentralUiBridge.breadcrumb_current);
-                        page-icon: self.on-object ? CentralUiBridge.active_object_icon : "";
-                        page-icon-color: self.on-object ? CentralUiBridge.active_object_icon_color : "";
-                        view-mode <=> CentralUiBridge.active_view_mode;
-                        toggle-right-sidebar => { CentralUiBridge.toggle-right-sidebar(); }
-                        context-rail-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
-                        toggle-favorite(id) => { CentralUiBridge.toggle_favorite(id); }
-                        palette-hits: CentralUiBridge.search_hits;
-                        palette-open <=> CentralUiBridge.search_palette_open;
-                        palette-query <=> CentralUiBridge.search_palette_query;
-                        sync-label: CentralUiBridge.sync_status_label;
-                        sync-tone: CentralUiBridge.sync_tone;
-                        share-open <=> CentralUiBridge.share_context_open;
-                        share-target <=> CentralUiBridge.share_target_space;
-                        share-trigger <=> CentralUiBridge.share_trigger_label;
-                        active-object-id: CentralUiBridge.active_object.id;
-                        plugin-launchers: PluginUiBridge.topbar-launchers;
-                        can-back: CentralUiBridge.nav_can_back;
-                        can-forward: CentralUiBridge.nav_can_forward;
-                        settings-open <=> CentralUiBridge.settings_modal_open;
-                        open-network-settings => { SettingsUiBridge.settings_tab = "vault"; }
-                        palette-query-changed(query) => {
-                            CentralUiBridge.palette_query_changed(query);
-                        }
-                        palette-type-filter-changed(type-key) => {
-                            CentralUiBridge.palette_type_filter_changed(type-key);
-                        }
-                        palette-space-filter-changed(space-id) => {
-                            CentralUiBridge.palette_space_filter_changed(space-id);
-                        }
-                        go-back => {
-                            CentralUiBridge.navigate_back();
-                        }
-                        go-forward => {
-                            CentralUiBridge.navigate_forward();
-                        }
-                        navigation-changed => {
-                            CentralUiBridge.record_navigation();
-                        }
-                        share-requested(obj, space) => {
-                            CentralUiBridge.share_object_to_space(obj, space);
-                        }
-                        create-default-object => {
-                            SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
-                        }
-                    }
-
     HorizontalLayout {
         spacing: 0px;
-        horizontal-stretch: 1;
-        vertical-stretch: 1;
 
-        // ====================================================================
-        // ZONE 1: `ChannelSidebar` (200px full, 64px slim icon rail, or hidden)
-        // ====================================================================
-        zone-channels := ChannelSidebar {
-            shell-width: root.width;
-            hidden <=> CentralUiBridge.channels_rail_hidden;
-            active-pin <=> CentralUiBridge.channels_active_pin;
-            channel-pins: PluginUiBridge.channel-pins;
-            spaces: CentralUiBridge.spaces;
-            select-space(space-id) => {
-                CentralUiBridge.select_space(space-id);
-            }
-            open-start-menu => { CentralUiBridge.start_menu_open = !CentralUiBridge.start_menu_open; }
-        }
-
-        // ====================================================================
-        // ZONE 2: Widgets sidebar, `SpaceSidebar` (200px or hidden — Space Switcher + Types/Sets + widgets)
-        // ====================================================================
-        zone-space := Rectangle {
-            width: root.width < 760px ? 0px : (CentralUiBridge.space_sidebar_collapsed ? 0px : CentralTokens.layout-space-sidebar-width);
-            clip: true;
-            background: CentralTokens.color-surface-background;
-
-            // The rail card from the frame: rounded at the foot, 12px clear of the edge.
-            Rectangle {
-                y: 0px;
-                height: parent.height - 12px;
-                background: CentralTokens.color-surface;
-                border-bottom-left-radius: CentralTokens.radius-lg;
-                border-bottom-right-radius: CentralTokens.radius-lg;
-                clip: true;
-
-                SpaceSidebar {
-                    height: 100%;
-                }
-            }
-
-        }
-
-        // ====================================================================
-        // MAIN COLUMN: ZONE 3 (`TopBar` 44px) + ZONE 4 (`EditorMainWindow`)
-        // ====================================================================
-        VerticalLayout {
+    VerticalLayout {
+        // The row must not take its width limit from the narrow window's nav buttons.
+        max-width: 100000px;
+            spacing: 0px;
             horizontal-stretch: 1;
             vertical-stretch: 1;
+
+            // ZONE 3: the top bar, across the whole window.
+                        zone-topbar := ZoneTopbar {
+                            horizontal-stretch: 1;
+                            dock-width: zone-channels.width;
+                            rail-width: zone-space.width;
+                                narrow: root.width < 760px;
+                            dock-hidden: CentralUiBridge.channels_rail_hidden;
+                            rail-hidden: CentralUiBridge.space_sidebar_collapsed;
+                            cycle-dock => { CentralUiBridge.cycle-channel-sidebar(); }
+                            toggle-rail => { CentralUiBridge.toggle-widgets-sidebar(); }
+                            property <bool> on-object: CentralUiBridge.active_view_mode == "object_editor" && CentralUiBridge.active_object.id != "";
+                            page-is-home: !self.on-object && CentralUiBridge.breadcrumb_current == "";
+                            page-title: self.on-object
+                                ? (CentralUiBridge.active_object.title == "" ? "Untitled" : CentralUiBridge.active_object.title)
+                                : (self.page-is-home ? "Home" : CentralUiBridge.breadcrumb_current);
+                            page-icon: self.on-object ? CentralUiBridge.active_object_icon : "";
+                            page-icon-color: self.on-object ? CentralUiBridge.active_object_icon_color : "";
+                            view-mode <=> CentralUiBridge.active_view_mode;
+                            toggle-right-sidebar => { CentralUiBridge.toggle-right-sidebar(); }
+                            context-rail-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
+                            toggle-favorite(id) => { CentralUiBridge.toggle_favorite(id); }
+                            palette-hits: CentralUiBridge.search_hits;
+                            palette-open <=> CentralUiBridge.search_palette_open;
+                            palette-query <=> CentralUiBridge.search_palette_query;
+                            sync-label: CentralUiBridge.sync_status_label;
+                            sync-tone: CentralUiBridge.sync_tone;
+                            share-open <=> CentralUiBridge.share_context_open;
+                            share-target <=> CentralUiBridge.share_target_space;
+                            share-trigger <=> CentralUiBridge.share_trigger_label;
+                            active-object-id: CentralUiBridge.active_object.id;
+                            plugin-launchers: PluginUiBridge.topbar-launchers;
+                            can-back: CentralUiBridge.nav_can_back;
+                            can-forward: CentralUiBridge.nav_can_forward;
+                            settings-open <=> CentralUiBridge.settings_modal_open;
+                            open-network-settings => { SettingsUiBridge.settings_tab = "vault"; }
+                            palette-query-changed(query) => {
+                                CentralUiBridge.palette_query_changed(query);
+                            }
+                            palette-type-filter-changed(type-key) => {
+                                CentralUiBridge.palette_type_filter_changed(type-key);
+                            }
+                            palette-space-filter-changed(space-id) => {
+                                CentralUiBridge.palette_space_filter_changed(space-id);
+                            }
+                            go-back => {
+                                CentralUiBridge.navigate_back();
+                            }
+                            go-forward => {
+                                CentralUiBridge.navigate_forward();
+                            }
+                            navigation-changed => {
+                                CentralUiBridge.record_navigation();
+                            }
+                            share-requested(obj, space) => {
+                                CentralUiBridge.share_object_to_space(obj, space);
+                            }
+                            create-default-object => {
+                                SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
+                            }
+                        }
+
+        HorizontalLayout {
             spacing: 0px;
+            horizontal-stretch: 1;
+            vertical-stretch: 1;
 
-            // ================================================================
-            // ZONE 4: `EditorMainWindow` (Step 4 Object Editor + Step 5 Query Views)
-            // ================================================================
-            // Anytype's canvas runs flush under the top bar: no inset card, no border.
-            HorizontalLayout {
-                horizontal-stretch: 1;
-                vertical-stretch: 1;
-                padding: 0px;
-                spacing: 0px;
+            // ====================================================================
+            // ZONE 1: `ChannelSidebar` (200px full, 64px slim icon rail, or hidden)
+            // ====================================================================
+            zone-channels := ChannelSidebar {
+                shell-width: root.width;
+                hidden <=> CentralUiBridge.channels_rail_hidden;
+                active-pin <=> CentralUiBridge.channels_active_pin;
+                channel-pins: PluginUiBridge.channel-pins;
+                spaces: CentralUiBridge.spaces;
+                select-space(space-id) => {
+                    CentralUiBridge.select_space(space-id);
+                }
+                open-start-menu => { CentralUiBridge.start_menu_open = !CentralUiBridge.start_menu_open; }
+            }
 
-                zone-canvas := Rectangle {
-                    horizontal-stretch: 1;
-                    vertical-stretch: 1;
-                    background: CentralTokens.color-surface-background;
+            // ====================================================================
+            // ZONE 2: Widgets sidebar, `SpaceSidebar` (200px or hidden — Space Switcher + Types/Sets + widgets)
+            // ====================================================================
+            zone-space := Rectangle {
+                width: root.width < 760px ? 0px : (CentralUiBridge.space_sidebar_collapsed ? 0px : CentralTokens.layout-space-sidebar-width);
+                clip: true;
+                background: CentralTokens.color-surface-background;
 
-                    // ========================================================
-                    // STEP 4: Object page (`cvs-blk.slint`, `active_view_mode == "object_editor"`)
-                    // ========================================================
-                    if root.active_view_mode == "object_editor" : VerticalLayout {
-                        horizontal-stretch: 1;
-                        vertical-stretch: 1;
+                // The rail card from the frame: rounded at the foot, 12px clear of the edge.
+                Rectangle {
+                    y: 0px;
+                    height: parent.height - 12px;
+                    background: CentralTokens.color-surface;
+                    border-bottom-left-radius: CentralTokens.radius-lg;
+                    border-bottom-right-radius: CentralTokens.radius-lg;
+                    clip: true;
 
-                        if CentralUiBridge.recent_objects.length > 0 && TitleMenuBridge.show-tabs : ObjectTabStrip {
-                            tabs: CentralUiBridge.recent_objects;
-                            active-id: CentralUiBridge.active_object.id;
-                            open(id) => { CentralUiBridge.open_object(id); }
-                            close(id) => {
-                                if (CentralUiBridge.active_object.id == id) {
-                                    CentralUiBridge.active_view_mode = "query_view";
-                                }
-                            }
-                        }
-
-                        Sprint18EditorBlocks {
-                            horizontal-stretch: 1;
-                            blocks: root.active_object_blocks;
-                            prose: CentralUiBridge.sprint18_prose;
-                            table: CentralUiBridge.sprint18_table;
-                            links: CentralUiBridge.sprint18_links;
-                            structure: CentralUiBridge.sprint18_structure;
-                            mentions: CentralUiBridge.sprint18_mentions;
-                            focused-block-id <=> CentralUiBridge.focused_block_id;
-                            cell-value <=> CentralUiBridge.sprint18_cell_value;
-                            toggle-disclosure(id) => { CentralUiBridge.sprint18_toggle(id); }
-                            link-style(id, style) => { CentralUiBridge.sprint18_link_style(id, style); }
-                            edit-cell(id, row, col, text) => { CentralUiBridge.sprint18_edit_cell(id, row, col, text); }
-                            refresh-mentions() => { CentralUiBridge.sprint18_refresh_mentions(); }
-                        }
-
-                        HorizontalLayout {
-                        vertical-stretch: 1;
-                        spacing: 0px;
-
-                        ObjectPageEditor {
-                        horizontal-stretch: 1;
-                        vertical-stretch: 1;
-                        properties-open <=> CentralUiBridge.object_properties_open;
-                        active-object <=> CentralUiBridge.active_object;
-                        object-types: root.object_types;
-                        properties <=> CentralUiBridge.active_object_properties;
-                        blocks <=> CentralUiBridge.active_object_blocks;
-                        type-picker-open <=> CentralUiBridge.type_picker_open;
-                        confirm-delete-open <=> CentralUiBridge.confirm_delete_open;
-                        add-property-open <=> CentralUiBridge.add_property_popover_open;
-                        new-prop-name <=> CentralUiBridge.new_prop_name;
-                        new-prop-type <=> CentralUiBridge.new_prop_type;
-                        new-prop-value <=> CentralUiBridge.new_prop_value;
-                        new-prop-public <=> CentralUiBridge.new_prop_is_public;
-                        new-prop-save-schema <=> CentralUiBridge.new_prop_save_to_schema;
-                        object-icon <=> CentralUiBridge.active_object_icon;
-                        object-icon-color <=> CentralUiBridge.active_object_icon_color;
-                        task-done: CentralUiBridge.active_object_done;
-                        outgoing-links: CentralUiBridge.active_object_links;
-                        incoming-links: CentralUiBridge.active_object_backlinks;
-                        links-panel-digest: CentralUiBridge.links_panel_digest;
-                        toggle-done(obj-id, done) => {
-                            CentralUiBridge.update_object_property(obj-id, "done", "checkbox", done ? "true" : "false", false);
-                        }
-
-                        update-title(obj-id, title) => {
-                            CentralUiBridge.update_object_title(obj-id, title);
-                        }
-                        change-type(obj-id, type-key) => {
-                            CentralUiBridge.change_object_type(obj-id, type-key);
-                        }
-                        update-property(obj-id, key, prop-type, value, is-public) => {
-                            CentralUiBridge.update_object_property(obj-id, key, prop-type, value, is-public);
-                        }
-                        toggle-visibility(obj-id, key) => {
-                            CentralUiBridge.toggle_property_visibility(obj-id, key);
-                        }
-                        add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
-                            CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
-                        }
-                        open-object(obj-id) => {
-                            CentralUiBridge.open_object(obj-id);
-                        }
-                        update-block-text(obj-id, block-id, text) => {
-                            CentralUiBridge.update_block_text(obj-id, block-id, text);
-                        }
-                        split-or-insert(after-block-id) => {
-                            CentralUiBridge.split_or_insert_block(after-block-id);
-                        }
-                        merge-previous(block-index) => {
-                            CentralUiBridge.merge_with_previous_block(block-index);
-                        }
-                        delete-block(block-id) => {
-                            CentralUiBridge.delete_block(block-id);
-                        }
-                        toggle-todo(block-id) => {
-                            CentralUiBridge.toggle_block_todo(block-id);
-                        }
-                        set-block-type(block-id, new-type) => {
-                            CentralUiBridge.set_block_type(block-id, new-type);
-                        }
-                        reorder-block(from-index, to-index) => {
-                            CentralUiBridge.reorder_block(from-index, to-index);
-                        }
-                        share-object(obj-id, target-space) => {
-                            CentralUiBridge.share_object_to_space(obj-id, target-space);
-                        }
-                        delete-object(obj-id) => {
-                            CentralUiBridge.delete_object(obj-id);
-                        }
-                        }
-
-                        // SHL.RAL.040.001 — Zone 5, the right sidebar frame beside the page, as in
-                        // Anytype. It shows one panel, chosen by its mode: version history
-                        // (CVS.BLK.160.101.DSK) takes the properties sidebar's place while open.
-                        if CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open : RightSidebar {
-                            mode: CentralUiBridge.version_history_open ? "history" : CentralUiBridge.right_sidebar_mode;
-                            if CentralUiBridge.version_history_open : VersionHistoryPanel {
-                                object-id: CentralUiBridge.active_object.id;
-                                revisions: CentralUiBridge.active_object_revisions;
-                                selected-index <=> CentralUiBridge.selected_revision_index;
-                                close => { CentralUiBridge.version_history_open = false; }
-                                restore(obj-id, revision-id) => {
-                                    CentralUiBridge.restore_object_revision(obj-id, revision-id);
-                                    CentralUiBridge.selected_revision_index = 0;
-                                }
-                            }
-                            if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "properties" : ContextRailProperties {
-                                active-object: CentralUiBridge.active_object;
-                                properties <=> CentralUiBridge.active_object_properties;
-                                shared-with-open <=> CentralUiBridge.active_shared_with_popover_open;
-                                shared-with-rows: CentralUiBridge.active_shared_with_rows;
-                                space-name: CentralUiBridge.active_space_name;
-                                backlinks: CentralUiBridge.active_object_backlinks;
-                                show-locks: true;
-                                visibility-editable: false;
-                                rows-key: CentralUiBridge.active_object_property_rows;
-                                local-key: CentralUiBridge.active_object_local_rows;
-                                move-to-type(obj-id, key) => {
-                                    CentralUiBridge.move_property_to_type(obj-id, key);
-                                }
-                                edit-type => {
-                                    SchemaUiBridge.edit-type-beside(CentralUiBridge.active_object_type_id);
-                                }
-                                add-property-open <=> CentralUiBridge.add_property_popover_open;
-                                new-prop-name <=> CentralUiBridge.new_prop_name;
-                                new-prop-type <=> CentralUiBridge.new_prop_type;
-                                update-property(obj-id, key, prop-type, value, is-public) => {
-                                    CentralUiBridge.update_object_property(obj-id, key, prop-type, value, is-public);
-                                }
-                                add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
-                                    CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
-                                }
-                                open-object(obj-id) => {
-                                    CentralUiBridge.open_object(obj-id);
-                                }
-                                toggle-visibility(obj-id, key) => {
-                                    CentralUiBridge.toggle_property_visibility(obj-id, key);
-                                }
-                                toggle-shared-with-row(grant-id) => {
-                                    CentralUiBridge.toggle_shared_with_row(grant-id);
-                                }
-                                open-privacy-for-object() => {
-                                    SettingsPrivacyBridge.open-for-object(CentralUiBridge.active_object.id);
-                                    SettingsPrivacyBridge.set-view("table");
-                                    SettingsUiBridge.settings_tab = "privacy";
-                                    CentralUiBridge.settings_modal_open = true;
-                                    CentralUiBridge.active_shared_with_popover_open = false;
-                                }
-                                move-shared-person(key) => {
-                                    CentralUiBridge.move_shared_person(key);
-                                }
-                                create-option(obj-id, key, name, is-public) => {
-                                    CentralUiBridge.create_select_option(obj-id, key, name, is-public);
-                                }
-                                edit-options(id) => {
-                                    SchemaUiBridge.edit-options(id);
-                                }
-                                open-options(id) => {
-                                    SchemaUiBridge.property-options(id);
-                                }
-                            }
-                            // SHL.RAL.250.001 — the editing type sidebar takes the properties
-                            // sidebar's place; Save or Cancel brings it back.
-                            if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "edit-type" : BoundTypeEditSidebar {
-                                border-width: 0px;
-                            }
-                        }
-                        }
-                    }
-
-                    // ========================================================
-                    // STEP 5: Dynamic Query Views Per Type (`active_view_mode == "query_view"`)
-                    // ========================================================
-                    if root.active_view_mode != "object_editor" : VerticalLayout {
-                        padding: CentralTokens.spacing-lg;
-                        spacing: CentralTokens.spacing-md;
-
-                        if CentralUiBridge.recent_objects.length > 0 && TitleMenuBridge.show-tabs : ObjectTabStrip {
-                            tabs: CentralUiBridge.recent_objects;
-                            active-id: CentralUiBridge.active_object.id;
-                            open(id) => { CentralUiBridge.open_object(id); }
-                            close(id) => {
-                                if (CentralUiBridge.active_object.id == id) {
-                                    CentralUiBridge.active_view_mode = "query_view";
-                                }
-                            }
-                        }
-
-                        CvsQueryViews {
-                            horizontal-stretch: 1;
-                            vertical-stretch: 1;
-                            active-tab <=> CentralUiBridge.active_view_tab;
-                            status-filter <=> CentralUiBridge.status_filter;
-                            sort-descending <=> CentralUiBridge.sort_descending;
-                            group-by <=> CentralUiBridge.group_by;
-                            type-plural: CentralUiBridge.selected_type_plural;
-                            type-name: CentralUiBridge.selected_type_name;
-                            type-key: CentralUiBridge.selected_type_key;
-                            space-name: CentralUiBridge.active_space_name;
-                            rows: CentralUiBridge.query_objects;
-                            saved-view-name <=> CentralUiBridge.saved_view_name;
-                            saved-view-count <=> CentralUiBridge.saved_view_count;
-                            gallery-thumb-cid <=> CentralUiBridge.gallery_thumb_cid;
-                            gallery-thumb-bytes <=> CentralUiBridge.gallery_thumb_bytes;
-                            clock-minute <=> CentralUiBridge.clock_minute_24h;
-                            last-move <=> CentralUiBridge.last_card_move;
-                            select-tab(tab) => { CentralUiBridge.set_view_tab(tab); }
-                            apply-filter(status, descending) => { CentralUiBridge.set_view_filter(status, descending); }
-                            apply-group(key) => { CentralUiBridge.set_group_by(key); }
-                            create-view => { CentralUiBridge.create_saved_view(); }
-                            commit-title(id, title) => { CentralUiBridge.update_object_title(id, title); }
-                            move-status(id, status) => { CentralUiBridge.move_card_status(id, status); }
-                            adjust-time(id, start, duration) => { CentralUiBridge.adjust_time_block(id, start, duration); }
-                            open-row(id) => { CentralUiBridge.open_object(id); }
-                            create-row(type_key, title, status) => { CentralUiBridge.create_object(type_key, title, status); }
-                            cycle-priority(id, next) => { CentralUiBridge.update_object_property(id, "priority", "select", next, true); }
-                            delete-row(id) => { CentralUiBridge.delete_object(id); }
-                        }
-
-
-                        if CentralUiBridge.active_view_tab == "list" : CollectionListView {
-                            title: CentralUiBridge.selected_type_plural;
-                            rows: CentralUiBridge.query_objects;
-                            pick-layout(layout) => { CentralUiBridge.set_view_tab(layout); }
-                        }
-
-                        if CentralUiBridge.active_view_tab == "calendar" : CalendarMonthView {
-                            rows: CentralUiBridge.query_objects;
-                        }
-
-                        if CentralUiBridge.active_view_tab == "graph" : GraphCanvasView {
-                            objects: CentralUiBridge.query_objects;
-                        }
-
-                        if CentralUiBridge.active_view_tab == "chat" : ChannelChatView {
-                            channel: CentralUiBridge.active_space_name;
-                            messages: CentralUiBridge.query_objects;
-                        }
-
-                        if CentralUiBridge.active_view_tab == "sprint17" : Sprint17Queries {
-                            vertical-stretch: 1;
-                        }
-                    }
-
-                    CvsDashboard {
-                        x: 0px;
-                        y: 0px;
-                        z: 2;
-                        width: 100%;
+                    SpaceSidebar {
                         height: 100%;
-                        shell-width: root.width;
-                        channels-hidden: CentralUiBridge.channels_rail_hidden;
-                        space-collapsed: CentralUiBridge.space_sidebar_collapsed;
-                        space-name: CentralUiBridge.active_space_name;
-                        space-id: CentralUiBridge.active_space_id;
-                        space-count: CentralUiBridge.spaces.length;
-                        schedule-objects: CentralUiBridge.query_objects;
-                        pinned-objects: CentralUiBridge.recent_objects;
-                    }
-                    // Bin (SHL.RAL.240.001): a page over the canvas while it is open.
-                    if SidebarUiBridge.bin_open : BinPage {
-                        z: 3;
-                        width: 100%;
-                        height: 100%;
-                    }
-                    // Settings window (SHL.SET.070.*): fills the canvas while it is open.
-                    if CentralUiBridge.settings_modal_open : SettingsWindow {
-                        // Above the dashboard (z 2) and the Types button (z 3).
-                        z: 10;
-                        width: 100%;
-                        height: 100%;
-                        border-radius: CentralTokens.radius-lg;
                     }
                 }
 
             }
-        }
-    }
 
-        if root.width < 760px : Rectangle {
-            height: 64px;
-            background: CentralTokens.color-bg-surface-card;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
-            accessible-role: tab;
-            accessible-label: "SHL.ENT.020.001.MOB";
-            accessible-value: "home|spaces|search|settings|" + CentralUiBridge.mobile_nav_tab;
-
-            HorizontalLayout {
+            // ====================================================================
+            // MAIN COLUMN: ZONE 3 (`TopBar` 44px) + ZONE 4 (`EditorMainWindow`)
+            // ====================================================================
+            VerticalLayout {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
                 spacing: 0px;
 
-                Rectangle {
+                // ================================================================
+                // ZONE 4: `EditorMainWindow` (Step 4 Object Editor + Step 5 Query Views)
+                // ================================================================
+                // Anytype's canvas runs flush under the top bar: no inset card, no border.
+                HorizontalLayout {
                     horizontal-stretch: 1;
-                    background: CentralUiBridge.mobile_nav_tab == "home" ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
-                    VerticalLayout {
-                        alignment: center;
-                        spacing: 2px;
-                        Image { source: CentralIcons.home; width: 18px; height: 18px; horizontal-alignment: center; }
-                        Text { text: "Home"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
+                    vertical-stretch: 1;
+                    padding: 0px;
+                    spacing: 0px;
+
+                    zone-canvas := Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+                        background: CentralTokens.color-surface-background;
+
+                        // ========================================================
+                        // STEP 4: Object page (`cvs-blk.slint`, `active_view_mode == "object_editor"`)
+                        // ========================================================
+                        if root.active_view_mode == "object_editor" : VerticalLayout {
+                            horizontal-stretch: 1;
+                            vertical-stretch: 1;
+
+                            if CentralUiBridge.recent_objects.length > 0 && TitleMenuBridge.show-tabs : ObjectTabStrip {
+                                tabs: CentralUiBridge.recent_objects;
+                                active-id: CentralUiBridge.active_object.id;
+                                open(id) => { CentralUiBridge.open_object(id); }
+                                close(id) => {
+                                    if (CentralUiBridge.active_object.id == id) {
+                                        CentralUiBridge.active_view_mode = "query_view";
+                                    }
+                                }
+                            }
+
+                            Sprint18EditorBlocks {
+                                horizontal-stretch: 1;
+                                blocks: root.active_object_blocks;
+                                prose: CentralUiBridge.sprint18_prose;
+                                table: CentralUiBridge.sprint18_table;
+                                links: CentralUiBridge.sprint18_links;
+                                structure: CentralUiBridge.sprint18_structure;
+                                mentions: CentralUiBridge.sprint18_mentions;
+                                focused-block-id <=> CentralUiBridge.focused_block_id;
+                                cell-value <=> CentralUiBridge.sprint18_cell_value;
+                                toggle-disclosure(id) => { CentralUiBridge.sprint18_toggle(id); }
+                                link-style(id, style) => { CentralUiBridge.sprint18_link_style(id, style); }
+                                edit-cell(id, row, col, text) => { CentralUiBridge.sprint18_edit_cell(id, row, col, text); }
+                                refresh-mentions() => { CentralUiBridge.sprint18_refresh_mentions(); }
+                            }
+
+                            HorizontalLayout {
+                            vertical-stretch: 1;
+                            spacing: 0px;
+
+                            ObjectPageEditor {
+                            horizontal-stretch: 1;
+                            vertical-stretch: 1;
+                            properties-open <=> CentralUiBridge.object_properties_open;
+                            active-object <=> CentralUiBridge.active_object;
+                            object-types: root.object_types;
+                            properties <=> CentralUiBridge.active_object_properties;
+                            blocks <=> CentralUiBridge.active_object_blocks;
+                            type-picker-open <=> CentralUiBridge.type_picker_open;
+                            confirm-delete-open <=> CentralUiBridge.confirm_delete_open;
+                            add-property-open <=> CentralUiBridge.add_property_popover_open;
+                            new-prop-name <=> CentralUiBridge.new_prop_name;
+                            new-prop-type <=> CentralUiBridge.new_prop_type;
+                            new-prop-value <=> CentralUiBridge.new_prop_value;
+                            new-prop-public <=> CentralUiBridge.new_prop_is_public;
+                            new-prop-save-schema <=> CentralUiBridge.new_prop_save_to_schema;
+                            object-icon <=> CentralUiBridge.active_object_icon;
+                            object-icon-color <=> CentralUiBridge.active_object_icon_color;
+                            task-done: CentralUiBridge.active_object_done;
+                            outgoing-links: CentralUiBridge.active_object_links;
+                            incoming-links: CentralUiBridge.active_object_backlinks;
+                            links-panel-digest: CentralUiBridge.links_panel_digest;
+                            toggle-done(obj-id, done) => {
+                                CentralUiBridge.update_object_property(obj-id, "done", "checkbox", done ? "true" : "false", false);
+                            }
+
+                            update-title(obj-id, title) => {
+                                CentralUiBridge.update_object_title(obj-id, title);
+                            }
+                            change-type(obj-id, type-key) => {
+                                CentralUiBridge.change_object_type(obj-id, type-key);
+                            }
+                            update-property(obj-id, key, prop-type, value, is-public) => {
+                                CentralUiBridge.update_object_property(obj-id, key, prop-type, value, is-public);
+                            }
+                            toggle-visibility(obj-id, key) => {
+                                CentralUiBridge.toggle_property_visibility(obj-id, key);
+                            }
+                            add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
+                                CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
+                            }
+                            open-object(obj-id) => {
+                                CentralUiBridge.open_object(obj-id);
+                            }
+                            update-block-text(obj-id, block-id, text) => {
+                                CentralUiBridge.update_block_text(obj-id, block-id, text);
+                            }
+                            split-or-insert(after-block-id) => {
+                                CentralUiBridge.split_or_insert_block(after-block-id);
+                            }
+                            merge-previous(block-index) => {
+                                CentralUiBridge.merge_with_previous_block(block-index);
+                            }
+                            delete-block(block-id) => {
+                                CentralUiBridge.delete_block(block-id);
+                            }
+                            toggle-todo(block-id) => {
+                                CentralUiBridge.toggle_block_todo(block-id);
+                            }
+                            set-block-type(block-id, new-type) => {
+                                CentralUiBridge.set_block_type(block-id, new-type);
+                            }
+                            reorder-block(from-index, to-index) => {
+                                CentralUiBridge.reorder_block(from-index, to-index);
+                            }
+                            share-object(obj-id, target-space) => {
+                                CentralUiBridge.share_object_to_space(obj-id, target-space);
+                            }
+                            delete-object(obj-id) => {
+                                CentralUiBridge.delete_object(obj-id);
+                            }
+                            }
+                            }
+                        }
+
+                        // ========================================================
+                        // STEP 5: Dynamic Query Views Per Type (`active_view_mode == "query_view"`)
+                        // ========================================================
+                        if root.active_view_mode != "object_editor" : VerticalLayout {
+                            padding: CentralTokens.spacing-lg;
+                            spacing: CentralTokens.spacing-md;
+
+                            if CentralUiBridge.recent_objects.length > 0 && TitleMenuBridge.show-tabs : ObjectTabStrip {
+                                tabs: CentralUiBridge.recent_objects;
+                                active-id: CentralUiBridge.active_object.id;
+                                open(id) => { CentralUiBridge.open_object(id); }
+                                close(id) => {
+                                    if (CentralUiBridge.active_object.id == id) {
+                                        CentralUiBridge.active_view_mode = "query_view";
+                                    }
+                                }
+                            }
+
+                            CvsQueryViews {
+                                horizontal-stretch: 1;
+                                vertical-stretch: 1;
+                                active-tab <=> CentralUiBridge.active_view_tab;
+                                status-filter <=> CentralUiBridge.status_filter;
+                                sort-descending <=> CentralUiBridge.sort_descending;
+                                group-by <=> CentralUiBridge.group_by;
+                                type-plural: CentralUiBridge.selected_type_plural;
+                                type-name: CentralUiBridge.selected_type_name;
+                                type-key: CentralUiBridge.selected_type_key;
+                                space-name: CentralUiBridge.active_space_name;
+                                rows: CentralUiBridge.query_objects;
+                                saved-view-name <=> CentralUiBridge.saved_view_name;
+                                saved-view-count <=> CentralUiBridge.saved_view_count;
+                                gallery-thumb-cid <=> CentralUiBridge.gallery_thumb_cid;
+                                gallery-thumb-bytes <=> CentralUiBridge.gallery_thumb_bytes;
+                                clock-minute <=> CentralUiBridge.clock_minute_24h;
+                                last-move <=> CentralUiBridge.last_card_move;
+                                select-tab(tab) => { CentralUiBridge.set_view_tab(tab); }
+                                apply-filter(status, descending) => { CentralUiBridge.set_view_filter(status, descending); }
+                                apply-group(key) => { CentralUiBridge.set_group_by(key); }
+                                create-view => { CentralUiBridge.create_saved_view(); }
+                                commit-title(id, title) => { CentralUiBridge.update_object_title(id, title); }
+                                move-status(id, status) => { CentralUiBridge.move_card_status(id, status); }
+                                adjust-time(id, start, duration) => { CentralUiBridge.adjust_time_block(id, start, duration); }
+                                open-row(id) => { CentralUiBridge.open_object(id); }
+                                create-row(type_key, title, status) => { CentralUiBridge.create_object(type_key, title, status); }
+                                cycle-priority(id, next) => { CentralUiBridge.update_object_property(id, "priority", "select", next, true); }
+                                delete-row(id) => { CentralUiBridge.delete_object(id); }
+                            }
+
+
+                            if CentralUiBridge.active_view_tab == "list" : CollectionListView {
+                                title: CentralUiBridge.selected_type_plural;
+                                rows: CentralUiBridge.query_objects;
+                                pick-layout(layout) => { CentralUiBridge.set_view_tab(layout); }
+                            }
+
+                            if CentralUiBridge.active_view_tab == "calendar" : CalendarMonthView {
+                                rows: CentralUiBridge.query_objects;
+                            }
+
+                            if CentralUiBridge.active_view_tab == "graph" : GraphCanvasView {
+                                objects: CentralUiBridge.query_objects;
+                            }
+
+                            if CentralUiBridge.active_view_tab == "chat" : ChannelChatView {
+                                channel: CentralUiBridge.active_space_name;
+                                messages: CentralUiBridge.query_objects;
+                            }
+
+                            if CentralUiBridge.active_view_tab == "sprint17" : Sprint17Queries {
+                                vertical-stretch: 1;
+                            }
+                        }
+
+                        CvsDashboard {
+                            x: 0px;
+                            y: 0px;
+                            z: 2;
+                            width: 100%;
+                            height: 100%;
+                            shell-width: root.width;
+                            channels-hidden: CentralUiBridge.channels_rail_hidden;
+                            space-collapsed: CentralUiBridge.space_sidebar_collapsed;
+                            space-name: CentralUiBridge.active_space_name;
+                            space-id: CentralUiBridge.active_space_id;
+                            space-count: CentralUiBridge.spaces.length;
+                            schedule-objects: CentralUiBridge.query_objects;
+                            pinned-objects: CentralUiBridge.recent_objects;
+                        }
+                        // Bin (SHL.RAL.240.001): a page over the canvas while it is open.
+                        if SidebarUiBridge.bin_open : BinPage {
+                            z: 3;
+                            width: 100%;
+                            height: 100%;
+                        }
+                        // Settings window (SHL.SET.070.*): fills the canvas while it is open.
+                        if CentralUiBridge.settings_modal_open : SettingsWindow {
+                            // Above the dashboard (z 2) and the Types button (z 3).
+                            z: 10;
+                            width: 100%;
+                            height: 100%;
+                            border-radius: CentralTokens.radius-lg;
+                        }
                     }
-                    mobile-nav-home := TouchArea {
-                        accessible-role: button;
-                        accessible-label: "SHL.ENT.020.001.MOB";
-                        accessible-value: "home";
-                        clicked => {
-                            CentralUiBridge.mobile_nav_tab = "home";
-                            CentralUiBridge.active_view_mode = "query_view";
+
+                }
+            }
+        }
+
+            if root.width < 760px : Rectangle {
+                height: 64px;
+                background: CentralTokens.color-bg-surface-card;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+                accessible-role: tab;
+                accessible-label: "SHL.ENT.020.001.MOB";
+                accessible-value: "home|spaces|search|settings|" + CentralUiBridge.mobile_nav_tab;
+
+                HorizontalLayout {
+                    spacing: 0px;
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        background: CentralUiBridge.mobile_nav_tab == "home" ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2px;
+                            Image { source: CentralIcons.home; width: 18px; height: 18px; horizontal-alignment: center; }
+                            Text { text: "Home"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
+                        }
+                        mobile-nav-home := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.ENT.020.001.MOB";
+                            accessible-value: "home";
+                            clicked => {
+                                CentralUiBridge.mobile_nav_tab = "home";
+                                CentralUiBridge.active_view_mode = "query_view";
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        background: CentralUiBridge.mobile_nav_tab == "spaces" ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2px;
+                            Image { source: CentralIcons.hub; width: 18px; height: 18px; horizontal-alignment: center; }
+                            Text { text: "Spaces"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
+                        }
+                        mobile-nav-spaces := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.ENT.020.001.MOB";
+                            accessible-value: "spaces";
+                            clicked => { CentralUiBridge.mobile_nav_tab = "spaces"; }
+                        }
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        background: CentralUiBridge.mobile_nav_tab == "search" ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2px;
+                            Image { source: CentralIcons.search; width: 18px; height: 18px; horizontal-alignment: center; }
+                            Text { text: "Search"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
+                        }
+                        mobile-nav-search := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.ENT.020.001.MOB";
+                            accessible-value: "search";
+                            clicked => { CentralUiBridge.mobile_nav_tab = "search"; }
+                        }
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        background: CentralUiBridge.mobile_nav_tab == "settings" ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2px;
+                            Image { source: CentralIcons.settings; width: 18px; height: 18px; horizontal-alignment: center; }
+                            Text { text: "Settings"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
+                        }
+                        mobile-nav-settings := TouchArea {
+                            accessible-role: button;
+                            accessible-label: "SHL.ENT.020.001.MOB";
+                            accessible-value: "settings";
+                            clicked => {
+                                CentralUiBridge.mobile_nav_tab = "settings";
+                                CentralUiBridge.settings_modal_open = true;
+                            }
                         }
                     }
                 }
+            }
+        }
 
-                Rectangle {
-                    horizontal-stretch: 1;
-                    background: CentralUiBridge.mobile_nav_tab == "spaces" ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
-                    VerticalLayout {
-                        alignment: center;
-                        spacing: 2px;
-                        Image { source: CentralIcons.hub; width: 18px; height: 18px; horizontal-alignment: center; }
-                        Text { text: "Spaces"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
-                    }
-                    mobile-nav-spaces := TouchArea {
-                        accessible-role: button;
-                        accessible-label: "SHL.ENT.020.001.MOB";
-                        accessible-value: "spaces";
-                        clicked => { CentralUiBridge.mobile_nav_tab = "spaces"; }
-                    }
+        // SHL.RAL.040.001 — Zone 5, the right side rail: full height under the title
+        // bar, beside the top bar. It shows one panel, chosen by its mode: version
+        // history (CVS.BLK.160.101.DSK) takes the properties panel's place while open.
+        // Pages drawn over the canvas (settings, dashboards, Bin) take its place,
+        // and narrow windows drop it, like the left rails.
+        if root.width >= 760px && root.active_view_mode == "object_editor"
+            && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open)
+            && !CentralUiBridge.settings_modal_open && !CvsDsh.open && !SidebarUiBridge.bin_open : RightSidebar {
+            mode: CentralUiBridge.version_history_open ? "history" : CentralUiBridge.right_sidebar_mode;
+            if CentralUiBridge.version_history_open : VersionHistoryPanel {
+                object-id: CentralUiBridge.active_object.id;
+                revisions: CentralUiBridge.active_object_revisions;
+                selected-index <=> CentralUiBridge.selected_revision_index;
+                close => { CentralUiBridge.version_history_open = false; }
+                restore(obj-id, revision-id) => {
+                    CentralUiBridge.restore_object_revision(obj-id, revision-id);
+                    CentralUiBridge.selected_revision_index = 0;
                 }
-
-                Rectangle {
-                    horizontal-stretch: 1;
-                    background: CentralUiBridge.mobile_nav_tab == "search" ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
-                    VerticalLayout {
-                        alignment: center;
-                        spacing: 2px;
-                        Image { source: CentralIcons.search; width: 18px; height: 18px; horizontal-alignment: center; }
-                        Text { text: "Search"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
-                    }
-                    mobile-nav-search := TouchArea {
-                        accessible-role: button;
-                        accessible-label: "SHL.ENT.020.001.MOB";
-                        accessible-value: "search";
-                        clicked => { CentralUiBridge.mobile_nav_tab = "search"; }
-                    }
+            }
+            if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "properties" : ContextRailProperties {
+                active-object: CentralUiBridge.active_object;
+                properties <=> CentralUiBridge.active_object_properties;
+                shared-with-open <=> CentralUiBridge.active_shared_with_popover_open;
+                shared-with-rows: CentralUiBridge.active_shared_with_rows;
+                space-name: CentralUiBridge.active_space_name;
+                backlinks: CentralUiBridge.active_object_backlinks;
+                show-locks: true;
+                visibility-editable: false;
+                rows-key: CentralUiBridge.active_object_property_rows;
+                local-key: CentralUiBridge.active_object_local_rows;
+                move-to-type(obj-id, key) => {
+                    CentralUiBridge.move_property_to_type(obj-id, key);
                 }
-
-                Rectangle {
-                    horizontal-stretch: 1;
-                    background: CentralUiBridge.mobile_nav_tab == "settings" ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
-                    VerticalLayout {
-                        alignment: center;
-                        spacing: 2px;
-                        Image { source: CentralIcons.settings; width: 18px; height: 18px; horizontal-alignment: center; }
-                        Text { text: "Settings"; color: CentralTokens.color-text-primary; font-size: 10px; horizontal-alignment: center; }
-                    }
-                    mobile-nav-settings := TouchArea {
-                        accessible-role: button;
-                        accessible-label: "SHL.ENT.020.001.MOB";
-                        accessible-value: "settings";
-                        clicked => {
-                            CentralUiBridge.mobile_nav_tab = "settings";
-                            CentralUiBridge.settings_modal_open = true;
-                        }
-                    }
+                edit-type => {
+                    SchemaUiBridge.edit-type-beside(CentralUiBridge.active_object_type_id);
                 }
+                add-property-open <=> CentralUiBridge.add_property_popover_open;
+                new-prop-name <=> CentralUiBridge.new_prop_name;
+                new-prop-type <=> CentralUiBridge.new_prop_type;
+                update-property(obj-id, key, prop-type, value, is-public) => {
+                    CentralUiBridge.update_object_property(obj-id, key, prop-type, value, is-public);
+                }
+                add-property(obj-id, name, prop-type, value, is-public, save-schema) => {
+                    CentralUiBridge.add_property_to_object(obj-id, name, prop-type, value, is-public, save-schema);
+                }
+                open-object(obj-id) => {
+                    CentralUiBridge.open_object(obj-id);
+                }
+                toggle-visibility(obj-id, key) => {
+                    CentralUiBridge.toggle_property_visibility(obj-id, key);
+                }
+                toggle-shared-with-row(grant-id) => {
+                    CentralUiBridge.toggle_shared_with_row(grant-id);
+                }
+                open-privacy-for-object() => {
+                    SettingsPrivacyBridge.open-for-object(CentralUiBridge.active_object.id);
+                    SettingsPrivacyBridge.set-view("table");
+                    SettingsUiBridge.settings_tab = "privacy";
+                    CentralUiBridge.settings_modal_open = true;
+                    CentralUiBridge.active_shared_with_popover_open = false;
+                }
+                move-shared-person(key) => {
+                    CentralUiBridge.move_shared_person(key);
+                }
+                create-option(obj-id, key, name, is-public) => {
+                    CentralUiBridge.create_select_option(obj-id, key, name, is-public);
+                }
+                edit-options(id) => {
+                    SchemaUiBridge.edit-options(id);
+                }
+                open-options(id) => {
+                    SchemaUiBridge.property-options(id);
+                }
+            }
+            // SHL.RAL.250.001 — the editing type sidebar takes the properties
+            // sidebar's place; Save or Cancel brings it back.
+            if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "edit-type" : BoundTypeEditSidebar {
+                border-width: 0px;
             }
         }
     }
@@ -1245,7 +1254,7 @@ export component CentralShell inherits Window {
         width: 100%;
         height: 100%;
         z: 65;
-        anchor-x: zone-topbar.absolute-position.x + zone-topbar.width - zone-topbar.context-width - 340px;
+        anchor-x: zone-topbar.absolute-position.x + zone-topbar.width - 340px;
         anchor-y: CentralTokens.layout-topbar-height;
         full-screen: root.full-screen;
         previous-tab => { TitleMenuBridge.step(-1); }
@@ -1258,7 +1267,7 @@ export component CentralShell inherits Window {
         width: 100%;
         height: 100%;
         z: 65;
-        anchor-x: zone-topbar.absolute-position.x + zone-topbar.width - zone-topbar.context-width - 340px;
+        anchor-x: zone-topbar.absolute-position.x + zone-topbar.width - 340px;
         anchor-y: CentralTokens.layout-topbar-height;
         objects: CentralUiBridge.recent_objects;
         pick(id) => { CentralUiBridge.open_object(id); }

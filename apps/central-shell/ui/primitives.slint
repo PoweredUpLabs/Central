@@ -9,7 +9,7 @@ import { CentralUiBridge } from "shell-bridge.slint";
 import { DatePickerCard } from "editor/date-picker.slint";
 import { StrikeTitle } from "strike-title.slint";
 
-// Glyph for an object type key (ObjectRow tiles, type badges).
+// Glyph for an object type key (type badges, property rows).
 export global CentralGlyphs {
     public pure function for-type(type-key: string) -> image {
         if type-key == "task" {
@@ -972,68 +972,3 @@ export component PropertyRow inherits VerticalLayout {
     }
 }
 
-// Linked object row (backlinks, search hits): type tile, title, type name.
-export component ObjectRow inherits Rectangle {
-    in property <UiObjectCard> object;
-    // Dewey v4 ID of the list this row sits in (e.g. CVS.BLK.150.101.DSK backlinks).
-    in property <string> dewey;
-    callback open(/* obj-id */ string);
-
-    height: 40px;
-    border-radius: CentralTokens.radius-md;
-    background: touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
-
-    touch := TouchArea {
-        accessible-role: button;
-        accessible-label: root.dewey;
-        accessible-value: root.object.title;
-        mouse-cursor: pointer;
-        clicked => {
-            root.open(root.object.id);
-        }
-    }
-
-    HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-md;
-
-        Rectangle {
-            width: 26px;
-            height: 26px;
-            y: (parent.height - self.height) / 2;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-surface-elevated;
-
-            Image {
-                x: (parent.width - self.width) / 2;
-                y: (parent.height - self.height) / 2;
-                width: 16px;
-                height: 16px;
-                source: CentralGlyphs.for-type(root.object.type-key);
-                colorize: CentralTokens.color-text-secondary;
-            }
-        }
-
-        VerticalLayout {
-            horizontal-stretch: 1;
-            alignment: center;
-
-            StrikeTitle {
-                text: root.object.title;
-                done: root.object.is_done;
-                font-size: CentralTokens.font-body-sm;
-                font-weight: 500;
-            }
-
-            Text {
-                text: root.object.type-name;
-                color: CentralTokens.color-text-muted;
-                font-size: CentralTokens.font-caption;
-                font-weight: 500;
-                letter-spacing: 0.5px;
-                overflow: elide;
-            }
-        }
-    }
-}
