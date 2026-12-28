@@ -369,7 +369,16 @@ pub fn shl_set_050_001_open_with_key_screen() {
         one(&window, "SHL.ONB.010.202.DSK-restore")
             .single_click(PointerEventButton::Left)
             .await;
+        assert_eq!(bridge.get_step(), "verify");
+        one(&window, "SHL.SET.050.002.DSK");
+        for _ in 0..100 {
+            if bridge.get_step() == "restore" {
+                break;
+            }
+            wait(30).await;
+        }
         assert!(bridge.get_onboarding_open());
+        assert_eq!(bridge.get_step(), "restore");
         assert_eq!(
             bridge.get_last_error(),
             "That key isn't right. Check it and try again."
@@ -472,5 +481,38 @@ pub fn shl_set_010_003_preferences_behind_the_gear() {
         click(&window, "SHL.ENT.410.101.DSK-save").await;
         assert_eq!(bridge.get_folder_path(), "");
         assert!(found(&window, "SHL.ENT.410.101.DSK").is_empty());
+    });
+}
+
+/// A good key: Verifying, then "Open vault" closes the vault entry.
+pub fn shl_set_050_002_a_good_key_opens_the_vault() {
+    let dir = tempfile::tempdir().unwrap();
+    let data_dir = dir.path().join("vault");
+    run(move |window| async move {
+        central_shell::wire_onboarding(&window, data_dir.clone(), Arc::new(Mutex::new(None)));
+        let bridge = window.global::<OnboardingUiBridge>();
+        click(&window, "SHL.ONB.010.202.DSK").await;
+        let key = vault_keys::Phrase::generate().words();
+        bridge.invoke_restore_key_edited(key.into());
+        click(&window, "SHL.ONB.010.202.DSK-restore").await;
+        assert_eq!(bridge.get_step(), "verify");
+        for _ in 0..200 {
+            if bridge.get_step() != "verify" {
+                break;
+            }
+            wait(30).await;
+        }
+        assert_eq!(
+            bridge.get_step(),
+            "open-vault",
+            "{}",
+            bridge.get_last_error()
+        );
+        one(&window, "SHL.SET.050.003.DSK");
+        assert!(data_dir.join("vault.sqlite").exists());
+        assert_eq!(bridge.get_restore_words(), "");
+        assert!(found(&window, "SHL.ENT.011.105.DSK").is_empty());
+        click(&window, "SHL.ENT.011.005.DSK").await;
+        assert!(!bridge.get_onboarding_open());
     });
 }

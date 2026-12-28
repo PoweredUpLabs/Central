@@ -1504,7 +1504,7 @@ export component CentralShell inherits Window {
             error: OnboardingUiBridge.last_error;
             account: OnboardingUiBridge.account_pub;
             edited(words) => { OnboardingUiBridge.restore-key-edited(words); }
-            submit => { OnboardingUiBridge.restore-vault(); }
+            submit => { OnboardingUiBridge.verify-key(); }
             back => {
                 OnboardingUiBridge.last_error = "";
                 OnboardingUiBridge.restore_key_revealed = false;
@@ -1559,11 +1559,16 @@ export component CentralShell inherits Window {
             vault-name: OnboardingUiBridge.vault_name;
             open-vault => { OnboardingUiBridge.onboarding_open = false; }
         }
+        if OnboardingUiBridge.step == "verify" : OnboardingSetup {
+            screen-code: "SHL.SET.050.002.DSK";
+            doing: "Verifying your vault key";
+            vault-name: OnboardingUiBridge.restore_vault_name;
+            make => { OnboardingUiBridge.restore-vault(); }
+            back => { OnboardingUiBridge.step = "restore"; }
+        }
         if OnboardingUiBridge.step == "open-vault" : OpenVaultScreen {
-            vault-name: OnboardingUiBridge.vault_name;
-            error: OnboardingUiBridge.last_error;
-            open-existing => { OnboardingUiBridge.show-restore(); }
-            create-new => { OnboardingUiBridge.step = "name-vault"; }
+            vault-name: OnboardingUiBridge.restore_vault_name;
+            open-vault => { OnboardingUiBridge.onboarding_open = false; }
         }
         if PreferencesUiBridge.open : VaultPreferences {
             width: 100%;

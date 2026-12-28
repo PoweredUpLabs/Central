@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-299 (#611): after a good vault key the app shows "Verifying your vault key", then the vault's name with "Open vault".
+
 - CNTRL-F-296 (#608): "Enter your 12-word vault key" matches its frames, with "That key isn't right" and "Lost your vault key". It no longer says "your 0 words".
 
 - #377: the gear on the vault entry screens opens Preferences: network (Central, Local only or Self-hosted with its server file) and where the vault is stored.

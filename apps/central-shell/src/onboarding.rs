@@ -497,7 +497,9 @@ pub fn wire_onboarding(
                     crate::wire_live_vault(&window, live);
                     let bridge = window.global::<OnboardingUiBridge>();
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
-                    bridge.set_onboarding_open(false);
+                    // "Open vault" closes the vault entry.
+                    bridge.set_restore_vault_name(slot.state.shown_vault_name().into());
+                    bridge.set_step("open-vault".into());
                     bridge.set_last_error(SharedString::from(""));
                     bridge.set_restore_words(SharedString::from(""));
                     bridge.set_restore_blur_image(vault_key_blur::blur_image_for_phrase(""));
@@ -505,10 +507,23 @@ pub fn wire_onboarding(
                 Ok(None) => {}
                 Err(err) => {
                     let text = restore_error(&words_tried, &err.to_string());
-                    window
-                        .global::<OnboardingUiBridge>()
-                        .set_last_error(SharedString::from(text));
+                    let bridge = window.global::<OnboardingUiBridge>();
+                    bridge.set_step("restore".into());
+                    bridge.set_last_error(SharedString::from(text));
                 }
+            }
+        });
+    }
+
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_verify_key(move || {
+            if let Some(window) = weak.upgrade() {
+                let bridge = window.global::<OnboardingUiBridge>();
+                bridge.set_restore_vault_name(slot.borrow().state.shown_vault_name().into());
+                bridge.set_last_error(SharedString::from(""));
+                bridge.set_step("verify".into());
             }
         });
     }
