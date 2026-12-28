@@ -494,6 +494,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `SHL.SHR.210.103.DSK` Table Group by Space (📋) — tests: `shl_shr_210_103_*`
 - `SHL.SHR.210.401.DSK` Per-row switch: one object off at once, Undo toast for 5 seconds (📋) — tests: `shl_shr_210_401_*`
 - `SHL.SHR.270.101.DSK` Activity: the access audit trail, newest first (📋) — tests: `shl_shr_270_101_*`
+- `SHL.SHR.410.101.DSK` Share modal, opened by the top bar Share button: people and Spaces with access, publish to web, copy link (📋 draft)
 - `SHL.SHR.420.401.DSK` Confirm dialog before a big switch-off (📋) — tests: `shl_shr_420_401_*`
 - `SHL.SHR.910.101.DSK` Empty state: "Only you can see your objects." (📋) — tests: `shl_shr_910_101_*`
 
@@ -875,7 +876,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 |---|---|
 | central-menu-button | `SHL.TTL.100.101.DSK` |
 | central-menu | `SHL.TTL.410.101.DSK` |
-| window-menu cluster | `SHL.TTL.410.102.DSK` |
+| window-menu cluster | ~~`SHL.TTL.410.102.DSK`~~ (retired; use `SHL.TTL.410.107.DSK`) |
 | shell-tab (pill) | `SHL.TTL.115.102.DSK` |
 | shell-tab-bar (full width) | `SHL.TTL.115.103.DSK` (renamed off overloaded `115.101`) |
 | Settings › Appearance › Tab bar | `SHL.SET.210.207.DSK` |
@@ -907,7 +908,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | type page Templates button | `CVS.SCM.410.104.DSK` |
 | tempo-bento / tempo-bar | `PLG.TPO.310.101.DSK`, `PLG.TPO.150.101.DSK` |
 
-**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517), `CVS.QRY.430.101.DSK` (collection chips menu, 3.2.0, #543).
+**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517), `CVS.QRY.430.101.DSK` (collection chips menu, 3.2.0, #543), `SHL.TTL.410.102.DSK` (window menu) and `SHL.TTL.410.104.DSK` (Central submenu), both 2026-12-28.
 
 ### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
@@ -1007,11 +1008,12 @@ Powerline approved assigning codes to every Team Library component that had none
 | window button: maximize | `SHL.TTL.140.202.DSK` | `2355:99302` |
 | window button: close | `SHL.TTL.140.203.DSK` | `2355:99302` |
 | `SHL.TTL.410.103.DSK` | menu-recently-opened | `313:490` |
-| `SHL.TTL.410.104.DSK` | submenu central-menu › Central | `316:690` |
+| ~~`SHL.TTL.410.104.DSK`~~ | submenu central-menu › Central (retired 2026-12-28) | removed |
 | `SHL.TTL.410.105.DSK` | submenu central-menu › File | `316:725` |
 | `SHL.TTL.410.106.DSK` | submenu central-menu › Edit | `316:753` |
 | `SHL.TTL.410.107.DSK` | submenu central-menu › Window | `316:805` |
 | `SHL.TTL.410.108.DSK` | submenu central-menu › Help | `316:858` |
+| `SHL.TTL.420.101.DSK` | about-modal (About Central, draft) | `2389:457` |
 | `SHL.WGT.110.001.DSK` | widget/header (**retired**, archived `1088:1719`) | `320:651` |
 | `SHL.WGT.310.001.DSK` | widget/container (**retired**, archived `1088:1724`) | `320:656` |
 | `SHL.BNT.410.101.DSK` | menu-widget-appearance (was `SHL.WGT.410.101`) | `313:618` |
