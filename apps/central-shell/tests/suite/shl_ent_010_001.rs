@@ -43,7 +43,7 @@ pub fn shl_ent_010_001_four_zone_window_frame() {
             channels[0].size().width
         );
         assert!(
-            near(space[0].size().width, 200.0),
+            near(space[0].size().width, 256.0),
             "space width {}",
             space[0].size().width
         );

@@ -9,7 +9,7 @@ use ui_bridge::UiViewportSnapshot;
 
 const SPACE: &str = "space-personal-vault";
 
-/// The Shared data nav row opens Settings › Privacy & sharing with a Space filter.
+/// Settings › Shared data opens Privacy & sharing with a Space filter.
 pub fn shl_ral_210_207_shared_data_opens_privacy() {
     let _guard = lock_slint();
     let dir = tempfile::tempdir().expect("tmpdir");
@@ -24,10 +24,12 @@ pub fn shl_ral_210_207_shared_data_opens_privacy() {
         let snapshot = UiViewportSnapshot::from_vault(&vault.lock().expect("vault"), SPACE);
         bind_snapshot_to_slint(&window, &snapshot);
 
-        let link = ElementHandle::find_by_accessible_label(&window, "SHL.RAL.210.207.DSK")
-            .next()
-            .expect("shared data link");
-        link.single_click(PointerEventButton::Left).await;
+        for label in ["SHL.DOK.130.201.DSK", "SHL.RAL.210.207.DSK"] {
+            let link = ElementHandle::find_by_accessible_label(&window, label)
+                .next()
+                .unwrap_or_else(|| panic!("{label}"));
+            link.single_click(PointerEventButton::Left).await;
+        }
 
         let bridge = window.global::<central_shell::SettingsPrivacyBridge>();
         assert_eq!(

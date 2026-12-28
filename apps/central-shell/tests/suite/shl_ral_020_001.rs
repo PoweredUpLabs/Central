@@ -58,8 +58,9 @@ fn same_row(
     top(a) < bottom(b) && top(b) < bottom(a)
 }
 
-/// Anytype layout of the widgets sidebar: space header, flat navigation rows,
-/// then folding widget sections whose actions sit in the heading row. The old
+/// The Space rail as its frame draws it: the space header with the New split
+/// button, then folding sections whose actions sit in the heading row, and Bin
+/// last. The old
 /// Sprint 19 overlay (bottom 420px) is gone, so its controls sit in the flow.
 pub fn shl_ral_020_001_widgets_sidebar_anytype_layout() {
     common::run_shell(|window| async move {
@@ -67,43 +68,31 @@ pub fn shl_ral_020_001_widgets_sidebar_anytype_layout() {
         let left = sidebar.absolute_position().x;
         let right = left + sidebar.size().width;
         assert!(
-            (sidebar.size().width - 200.0).abs() < 2.0,
-            "widgets sidebar is 200 wide, was {}",
+            (sidebar.size().width - 256.0).abs() < 2.0,
+            "widgets sidebar is 256 wide, was {}",
             sidebar.size().width
         );
 
-        // Space header first: one row that opens the switcher.
+        // Space header first: the name row opens the switcher, the split button adds.
         let header = one(&window, "SHL.RAL.020.001.DSK@switch");
         assert!(
-            top(&header) - top(&sidebar) < 16.0,
-            "space header sits at the top"
+            top(&header) - top(&sidebar) < 80.0,
+            "space header sits at the top, under the avatar"
         );
         assert!(
-            (header.size().height - 36.0).abs() < 1.0,
-            "header row is 36 tall"
+            (header.size().height - 26.0).abs() < 1.0,
+            "header row is 26 tall"
         );
-
-        // Flat navigation rows, 28 tall, in Anytype's order, inside the sidebar.
-        let rows = [
-            "SHL.RAL.210.009.DSK",
-            "SHL.RAL.210.206.DSK@create",
-            "SHL.RAL.210.209.DSK",
-            "SHL.RAL.210.207.DSK",
-        ];
-        let mut last = bottom(&header);
-        for key in rows {
-            let row = one(&window, key);
+        let new = one(&window, "SHL.RAL.120.202.DSK");
+        let new_choices = one(&window, "SHL.RAL.210.206.DSK@create");
+        assert!(same_row(&new, &header) && same_row(&new_choices, &header));
+        assert!(new_choices.absolute_position().x > new.absolute_position().x);
+        for half in [&new, &new_choices] {
             assert!(
-                (row.size().height - 28.0).abs() < 1.0,
-                "{key} is a 28px row"
+                half.absolute_position().x >= left - 1.0
+                    && half.absolute_position().x + half.size().width <= right + 1.0,
+                "New sits inside the sidebar"
             );
-            assert!(top(&row) >= last - 0.5, "{key} follows the row above it");
-            assert!(
-                row.absolute_position().x >= left - 1.0
-                    && row.absolute_position().x + row.size().width <= right + 1.0,
-                "{key} sits inside the sidebar"
-            );
-            last = bottom(&row);
         }
 
         // Widget sections in order: Favorites, Types, Agents, Widgets.
@@ -111,10 +100,29 @@ pub fn shl_ral_020_001_widgets_sidebar_anytype_layout() {
         let types = one(&window, "SHL.RAL.210.002.DSK@!toggle");
         let agents = one(&window, "SHL.RAL.210.001.DSK@!toggle");
         let widgets = one(&window, "SHL.RAL.350.201.DSK@!toggle");
-        assert!(top(&favorites) >= last, "Favorites comes after the rows");
+        assert!(
+            top(&favorites) >= bottom(&header),
+            "Favorites comes after the header"
+        );
         assert!(top(&types) > top(&favorites), "Types after Favorites");
         assert!(top(&agents) > top(&types), "Agents after Types");
         assert!(top(&widgets) > top(&agents), "Widgets after Agents");
+
+        // The rail rows were removed on Powerline's instruction (new ways in are
+        // pending); Bin is the last thing on the rail.
+        for gone in [
+            "SHL.RAL.210.009.DSK",
+            "SHL.RAL.210.209.DSK",
+            "SHL.RAL.210.207.DSK",
+            "SHL.RAL.120.201.DSK",
+        ] {
+            assert!(
+                common::labeled(&window, gone).is_empty(),
+                "{gone} is off the rail"
+            );
+        }
+        let bin = one(&window, "SHL.RAL.240.001.DSK");
+        assert!(top(&bin) > top(&widgets), "Bin is last");
 
         // Former overlay controls now live in their sections.
         let account_tree = one(&window, "SHL.DOK.230.201.DSK");
