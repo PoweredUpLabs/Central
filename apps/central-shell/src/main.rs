@@ -77,6 +77,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let default_dir = resolve_vault_data_dir_with_override(cli.data_dir.as_deref());
     let data_dir = db_core::vault_location::saved_vault_dir(&default_dir)?;
     if cli.installed {
+        // This surface has no lock screen, so it stays shut while the app lock is on.
+        let mut state = ui_bridge::SettingsState::new(&data_dir);
+        ui_bridge::lock_for_startup(&mut state);
+        if state.pin_set {
+            return Err("Central is locked. Open it without --installed and unlock it.".into());
+        }
         info!(
             "Opening Central packs, plugins, and custom hubs against {:?}",
             data_dir

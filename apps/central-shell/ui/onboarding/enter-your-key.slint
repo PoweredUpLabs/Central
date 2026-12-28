@@ -12,6 +12,8 @@ export component EnterYourKeyScreen inherits Rectangle {
     // Why the key was not accepted. Empty until it is tried.
     in property <string> error;
     in property <string> account;
+    // The lock screen's "forgot" route has no Preferences.
+    in property <bool> show-settings: true;
     callback edited(string);
     callback submit();
     callback back();
@@ -25,6 +27,7 @@ export component EnterYourKeyScreen inherits Rectangle {
         height: 100%;
         title: "Enter your 12-word vault key";
         content-top: 370px;
+        show-settings: root.show-settings;
         column-width: min(940px, root.width - 32px);
         back => { root.back(); }
 

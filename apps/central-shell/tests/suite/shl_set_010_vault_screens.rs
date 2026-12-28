@@ -10,6 +10,7 @@ use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
 use central_shell::{CentralShell, OnboardingUiBridge, SettingsUiBridge};
+use ui_bridge::{apply_settings_intent, lock_for_startup, SettingsIntent, SettingsState};
 
 fn found(window: &CentralShell, code: &str) -> Vec<ElementHandle> {
     ElementHandle::find_by_accessible_label(window, code).collect()
@@ -412,25 +413,103 @@ pub fn shl_set_050_001_open_with_key_screen() {
     });
 }
 
-/// The unlock screen shows only while the optional app lock holds the app.
+/// A vault with a PIN opens locked; a wrong PIN says so; "Forgot" asks for the vault key.
 pub fn shl_set_060_001_unlock_screen_follows_the_lock() {
-    run(|window| async move {
+    let dir = tempfile::tempdir().unwrap();
+    let data_dir = dir.path().join("vault");
+    run(move |window| async move {
         let settings = window.global::<SettingsUiBridge>();
         assert!(found(&window, "SHL.SET.060.001.DSK").is_empty());
-        settings.set_pin_locked(true);
+
+        // The vault and its PIN are made as an earlier run of the app would have.
+        let mut state = SettingsState::new(&data_dir);
+        let create = SettingsIntent::CreateVault { phrase_ack: true };
+        let vault = apply_settings_intent(None, &mut state, &create)
+            .unwrap()
+            .expect("new vault");
+        let set_pin = SettingsIntent::SetPin {
+            pin: "424242".into(),
+        };
+        apply_settings_intent(Some(&vault), &mut state, &set_pin).unwrap();
+        let key = vault.recovery_phrase_words().unwrap();
+        central_shell::wire_settings_ui(&window, Arc::new(Mutex::new(vault)));
+
+        // Opening the app: locked at once.
+        assert!(settings.get_pin_locked());
         one(&window, "SHL.SET.060.001.DSK");
+        // The title bar stays, to move and close the window, but names nothing in the vault.
+        let title = one(&window, "SHL.TTL.010.001.DSK");
+        assert_eq!(title.accessible_description().unwrap_or_default(), "");
+        one(&window, "SHL.TTL.140.203.DSK");
         one(&window, "SHL.SET.250.303.DSK-lock-input");
+        click(&window, "SHL.SET.250.303.DSK-lock-unlock").await;
+        assert_eq!(settings.get_lock_error(), "", "nothing typed");
+
+        settings.set_pin_draft("000000".into());
+        click(&window, "SHL.SET.250.303.DSK-lock-unlock").await;
+        assert!(settings.get_pin_locked());
         assert_eq!(
-            one(&window, "SHL.SET.250.303.DSK-lock-unlock").accessible_enabled(),
-            Some(false)
+            settings.get_lock_error(),
+            "That PIN isn't right. Try again."
         );
-        settings.set_pin_draft("4242".into());
+
+        // Forgot: the vault key, with no Preferences and a way back.
+        click(&window, "SHL.SET.060.001.DSK-forgot").await;
+        one(&window, "SHL.SET.050.001.DSK");
+        assert!(found(&window, "SHL.ENT.011.209.DSK").is_empty());
+        click(&window, "SHL.ENT.011.105.DSK").await;
+        one(&window, "SHL.SET.060.001.DSK");
+        assert_eq!(settings.get_lock_error(), "");
+
+        click(&window, "SHL.SET.060.001.DSK-forgot").await;
+        let wrong = vault_keys::Phrase::generate().words().to_string();
+        settings.set_lock_words(wrong.into());
+        settings.invoke_submit_lock_key();
+        assert_eq!(settings.get_lock_step(), "key");
         assert_eq!(
-            one(&window, "SHL.SET.250.303.DSK-lock-unlock").accessible_enabled(),
-            Some(true)
+            settings.get_lock_key_error(),
+            "That key isn't right. Check it and try again."
         );
-        settings.set_pin_locked(false);
+        settings.set_lock_words(key.into());
+        settings.invoke_submit_lock_key();
+        assert_eq!(settings.get_lock_step(), "new");
+        assert_eq!(settings.get_lock_words(), "", "the key is not kept");
+        assert!(settings.get_pin_locked(), "still locked until a new lock");
+
+        // Then "Add login security", as after making a vault. Leaving it keeps the old PIN.
+        one(&window, "SHL.SET.060.003.DSK");
+        settings.invoke_leave_lock_reset();
+        settings.set_pin_draft("424242".into());
+        click(&window, "SHL.SET.250.303.DSK-lock-unlock").await;
+        assert!(!settings.get_pin_locked());
         assert!(found(&window, "SHL.SET.060.001.DSK").is_empty());
+        assert_eq!(settings.get_pin_draft(), "");
+
+        // A new PIN set this way replaces the old one and opens the app.
+        settings.set_pin_locked(true);
+        settings.set_lock_step("new".into());
+        settings.invoke_set_new_lock(false, "111111".into(), "222222".into());
+        assert_eq!(
+            settings.get_lock_new_error(),
+            "These don't match. Try again."
+        );
+        assert!(settings.get_pin_locked());
+        settings.invoke_set_new_lock(false, "111111".into(), "111111".into());
+        assert!(settings.get_pin_set() && !settings.get_pin_locked());
+        let unlock = |pin: &str| {
+            let mut next = SettingsState::new(&data_dir);
+            lock_for_startup(&mut next);
+            let pin = pin.into();
+            apply_settings_intent(None, &mut next, &SettingsIntent::Unlock { pin })
+        };
+        assert!(unlock("424242").is_err(), "the old PIN is gone");
+        assert!(unlock("111111").is_ok());
+
+        // "Not now" turns the lock off.
+        settings.set_pin_locked(true);
+        settings.set_lock_step("new".into());
+        click(&window, "SHL.SET.060.003.DSK-not-now").await;
+        assert!(!settings.get_pin_set() && !settings.get_pin_locked());
     });
 }
 
@@ -500,8 +579,20 @@ pub fn shl_set_050_002_a_good_key_opens_the_vault() {
     run(move |window| async move {
         central_shell::wire_onboarding(&window, data_dir.clone(), Arc::new(Mutex::new(None)));
         let bridge = window.global::<OnboardingUiBridge>();
+        // A vault already here, with a PIN: its key is more than the PIN asks.
+        let mut state = SettingsState::new(&data_dir);
+        let create = SettingsIntent::CreateVault { phrase_ack: true };
+        let vault = apply_settings_intent(None, &mut state, &create)
+            .unwrap()
+            .expect("new vault");
+        let set_pin = SettingsIntent::SetPin {
+            pin: "424242".into(),
+        };
+        apply_settings_intent(Some(&vault), &mut state, &set_pin).unwrap();
+        let key = vault.recovery_phrase_words().unwrap();
+        drop(vault);
+        bridge.set_onboarding_open(true);
         click(&window, "SHL.ONB.010.202.DSK").await;
-        let key = vault_keys::Phrase::generate().words();
         bridge.invoke_restore_key_edited(key.into());
         click(&window, "SHL.ONB.010.202.DSK-restore").await;
         assert_eq!(bridge.get_step(), "verify");
@@ -519,6 +610,8 @@ pub fn shl_set_050_002_a_good_key_opens_the_vault() {
         );
         one(&window, "SHL.SET.050.003.DSK");
         assert!(data_dir.join("vault.sqlite").exists());
+        let settings = window.global::<SettingsUiBridge>();
+        assert!(settings.get_pin_set() && !settings.get_pin_locked());
         assert_eq!(bridge.get_restore_words(), "");
         assert!(found(&window, "SHL.ENT.011.105.DSK").is_empty());
         click(&window, "SHL.ENT.011.005.DSK").await;

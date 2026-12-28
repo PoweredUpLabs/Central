@@ -85,6 +85,8 @@ export component TitleBar inherits Rectangle {
     }
 
     Rectangle {
+        // No tab while there is nothing to name, such as when the app is locked.
+        visible: root.tab-label != "";
         x: 127px;
         y: 6px;
         width: max(87px, tab-text.preferred-width + 32px);
