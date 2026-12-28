@@ -322,9 +322,10 @@ fn wire_lock_screen(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>) {
                 (true, false) => "That PIN isn't right. Try again.".to_string(),
                 (false, _) => why,
             };
-            window
-                .global::<SettingsUiBridge>()
-                .set_lock_error(shown.into());
+            let bridge = window.global::<SettingsUiBridge>();
+            // The next try starts from an empty field; the error stays until it is typed in.
+            bridge.set_pin_draft(SharedString::from(""));
+            bridge.set_lock_error(shown.into());
         });
     }
     {
