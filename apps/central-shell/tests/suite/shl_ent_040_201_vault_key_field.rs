@@ -47,6 +47,7 @@ pub fn shl_ent_040_201_vault_key_field_blur_default_and_eye() {
             "Continue",
             "Not now",
             "Continue",
+            "Continue",
         ] {
             one(&window, label)
                 .single_click(PointerEventButton::Left)
