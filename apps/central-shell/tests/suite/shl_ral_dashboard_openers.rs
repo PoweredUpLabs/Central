@@ -97,8 +97,13 @@ pub fn shl_ral_dashboard_openers() {
         assert!(!dash.get_open());
         assert_eq!(bridge.get_channels_active_pin().as_str(), "");
 
-        // The Overview row opens the Space Overview dashboard.
-        one(&window, "SHL.RAL.210.009.DSK")
+        // The Overview row was removed on Powerline's instruction (a new way in is
+        // pending): the Command Center's button opens the Space Overview dashboard.
+        one(&window, "SHL.DOK.110.201.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+        settle().await;
+        one(&window, "CVS.DSH.220.101.DSK")
             .single_click(PointerEventButton::Left)
             .await;
         settle().await;

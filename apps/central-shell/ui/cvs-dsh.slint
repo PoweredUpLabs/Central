@@ -3,6 +3,7 @@
 // Slot order, column breakpoints, storage health, and file-backup counts match
 // `apps/central-shell/src/dashboard.rs`.
 
+import { CentralUiBridge } from "shell-bridge.slint";
 import { CentralTokens } from "design-tokens.slint";
 import { UiObjectCard } from "models.slint";
 import { StrikeTitle } from "strike-title.slint";
@@ -650,7 +651,10 @@ export component CvsDashboard inherits Rectangle {
                     ? CentralTokens.color-label-teal
                     : CentralTokens.color-bg-surface-card;
                 pressed => {
+                    // What the rail's Overview row did: the only way in now.
                     CvsDsh.scope = "space_overview";
+                    CentralUiBridge.active_view_mode = "space_overview";
+                    CentralUiBridge.open_space_overview();
                 }
             }
             ToolButton {

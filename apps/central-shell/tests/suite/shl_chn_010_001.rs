@@ -23,7 +23,7 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         let widgets_w = tokens.get_layout_space_sidebar_width();
         assert!(near(full, 200.0), "token full width {full}");
         assert!(near(slim, 64.0), "token slim width {slim}");
-        assert!(near(widgets_w, 200.0), "token widgets width {widgets_w}");
+        assert!(near(widgets_w, 256.0), "token widgets width {widgets_w}");
 
         let rail: Vec<_> = dewey_select(&window, "SHL.DOK.010.001.DSK#navigation");
         assert_eq!(rail.len(), 1, "channel sidebar surface");
@@ -58,7 +58,7 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
 
         let space: Vec<_> =
             ElementHandle::find_by_element_id(&window, "CentralShell::zone-space").collect();
-        assert!(near(space[0].size().width, 200.0), "widgets sidebar width");
+        assert!(near(space[0].size().width, 256.0), "widgets sidebar width");
 
         // Both toggles sit together in the window's top-left corner.
         let toggle: Vec<_> = dewey_select(&window, "SHL.DOK.010.001.DSK#button");
@@ -92,7 +92,7 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
             "slim width must be 64 (cycle 200 / 64 / 0), got {}",
             rail[0].size().width
         );
-        assert!(near(space[0].size().width, 200.0));
+        assert!(near(space[0].size().width, 256.0));
         assert_eq!(toggle[0].accessible_value().as_deref(), Some("hide"));
         // Spaces stay reachable as avatars in the slim rail.
         let rows: Vec<_> = dewey_select(&window, "SHL.DOK.210.201.DSK");
@@ -140,7 +140,7 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
 
         widgets[0].single_click(PointerEventButton::Left).await;
         assert!(!bridge.get_space_sidebar_collapsed());
-        assert!(near(space[0].size().width, 200.0));
+        assert!(near(space[0].size().width, 256.0));
 
         // Click 3: hidden -> full 200px.
         toggle[0].single_click(PointerEventButton::Left).await;

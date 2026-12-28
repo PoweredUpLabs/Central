@@ -32,9 +32,9 @@ export component IconButton inherits Rectangle {
 
     Image {
         source: root.icon;
-        width: 14px;
-        height: 14px;
-        colorize: touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+        width: 19px;
+        height: 19px;
+        colorize: CentralTokens.color-on-surface;
     }
 
     touch := TouchArea {
@@ -56,32 +56,30 @@ export component NavRow inherits Rectangle {
     in property <string> dewey: "";
     in property <string> value: "";
     in property <bool> selected: false;
-    in property <color> tint: CentralTokens.color-text-secondary;
+    in property <color> tint: CentralTokens.color-on-surface;
     // CVS.BLK.140.006 — a done task's label is struck through.
     in property <bool> done: false;
     callback clicked();
 
     height: 28px;
-    border-radius: CentralTokens.radius-sm;
-    background: root.selected
-        ? CentralTokens.color-bg-surface-active
-        : (touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
+    border-radius: CentralTokens.radius-md;
+    background: root.selected || touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
 
     HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-sm;
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 12px;
 
         if root.has-icon : RowIcon {
             source: root.icon;
-            tint: root.selected ? CentralTokens.color-text-primary : root.tint;
+            size: 20px;
+            tint: root.tint;
         }
 
         if !root.done : Text {
             text: root.label;
-            color: root.selected ? CentralTokens.color-text-primary : root.tint;
-            font-size: CentralTokens.font-body-sm;
-            font-weight: root.selected ? 600 : 400;
+            color: root.tint;
+            font-size: CentralTokens.font-body-md;
             vertical-alignment: center;
             overflow: elide;
             horizontal-stretch: 1;
@@ -89,14 +87,14 @@ export component NavRow inherits Rectangle {
         if root.done : StrikeTitle {
             text: root.label;
             done: true;
-            font-size: CentralTokens.font-body-sm;
-            font-weight: root.selected ? 600 : 400;
+            font-size: CentralTokens.font-body-md;
         }
 
         if root.meta != "" : Text {
             text: root.meta;
-            color: CentralTokens.color-text-muted;
-            font-size: CentralTokens.font-caption;
+            color: CentralTokens.color-on-surface-variant;
+            font-size: 11px;
+            font-weight: 500;
             vertical-alignment: center;
         }
     }
@@ -128,9 +126,11 @@ export component WidgetSection inherits VerticalLayout {
     callback add();
 
     spacing: 0px;
+    padding-left: 8px;
+    padding-right: 8px;
 
     HorizontalLayout {
-        height: 22px;
+        height: 24px;
         spacing: CentralTokens.spacing-2xs;
 
         Rectangle {
@@ -139,20 +139,19 @@ export component WidgetSection inherits VerticalLayout {
             background: heading-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
 
             HorizontalLayout {
-                padding-left: CentralTokens.spacing-xs;
                 spacing: CentralTokens.spacing-2xs;
 
                 RowIcon {
-                    source: root.open ? CentralIcons.chevron-down : CentralIcons.chevron-right;
-                    size: 14px;
-                    tint: CentralTokens.color-text-muted;
+                    source: root.open ? CentralIcons.rail-arrow-down : CentralIcons.rail-arrow-right;
+                    size: 20px;
+                    tint: CentralTokens.color-on-surface-variant;
                 }
 
                 Text {
                     text: root.title;
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 600;
+                    color: CentralTokens.color-on-surface-variant;
+                    font-size: CentralTokens.font-label;
+                    font-weight: 500;
                     vertical-alignment: center;
                     overflow: elide;
                     horizontal-stretch: 1;
@@ -172,6 +171,14 @@ export component WidgetSection inherits VerticalLayout {
             }
         }
 
+        if root.can-add : IconButton {
+            icon: CentralIcons.rail-add;
+            dewey: root.add-dewey;
+            value: root.add-value;
+            clicked => {
+                root.add();
+            }
+        }
         if root.aside != "" : Rectangle {
             width: aside-text.preferred-width + 8px;
             height: 22px;
@@ -180,7 +187,7 @@ export component WidgetSection inherits VerticalLayout {
 
             aside-text := Text {
                 text: root.aside;
-                color: aside-touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+                color: aside-touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-disabled;
                 font-size: CentralTokens.font-caption;
                 horizontal-alignment: center;
                 vertical-alignment: center;
@@ -196,14 +203,6 @@ export component WidgetSection inherits VerticalLayout {
             }
         }
 
-        if root.can-add : IconButton {
-            icon: CentralIcons.add;
-            dewey: root.add-dewey;
-            value: root.add-value;
-            clicked => {
-                root.add();
-            }
-        }
     }
 
     Rectangle {
@@ -221,9 +220,9 @@ export component WidgetSection inherits VerticalLayout {
 
 // Muted one-line note for an empty section.
 export component EmptyNote inherits Text {
-    color: CentralTokens.color-text-muted;
-    font-size: CentralTokens.font-caption;
-    height: 24px;
+    color: CentralTokens.color-text-disabled;
+    font-size: 11px;
+    font-weight: 500;
+    height: 16px;
     vertical-alignment: center;
-    x: CentralTokens.spacing-sm;
 }

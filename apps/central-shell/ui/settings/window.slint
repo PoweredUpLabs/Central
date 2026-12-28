@@ -14,7 +14,7 @@ import {
     SettingsButton, SettingsSegmented, SettingsValue, SettingsKey,
 } from "kit.slint";
 import { SettingsApiSurface } from "../settings-api.slint";
-import { SettingsPrivacySurface, SettingsPrivacyConfirm, SettingsPrivacyToast } from "../settings-privacy.slint";
+import { SettingsPrivacySurface, SettingsPrivacyConfirm, SettingsPrivacyToast, SettingsPrivacyBridge } from "../settings-privacy.slint";
 import { ImportExportSurface } from "../import-export.slint";
 import { VaultKeyField } from "../components/vault-key-field.slint";
 
@@ -105,6 +105,56 @@ component Swatch inherits Rectangle {
     }
 }
 
+// A settings rail row that opens a view of its own.
+component ViewItem inherits Rectangle {
+    in property <string> label;
+    in property <string> code;
+    in property <string> value;
+    in property <string> meta;
+    in property <image> icon;
+    callback activated();
+
+    height: 30px;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                width: 16px;
+                height: 16px;
+                source: root.icon;
+                colorize: CentralTokens.color-text-secondary;
+            }
+        }
+        Text {
+            text: root.label;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+        if root.meta != "" : Text {
+            text: root.meta;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.code;
+        accessible-value: root.value;
+        mouse-cursor: pointer;
+        clicked => { root.activated(); }
+    }
+}
+
 export component SettingsWindow inherits Rectangle {
     background: CentralTokens.color-bg-canvas;
     clip: true;
@@ -153,6 +203,30 @@ export component SettingsWindow inherits Rectangle {
                 NavItem { page: "privacy"; label: "Privacy & sharing"; code: "SHL.SET.070.012.DSK"; icon: CentralIcons.shield; }
                 NavItem { page: "shortcuts"; label: "Shortcuts & help"; code: "SHL.SET.070.009.DSK"; icon: CentralIcons.help-outline; }
                 NavItem { page: "updates"; label: "Updates"; code: "SHL.SET.070.010.DSK"; icon: CentralIcons.sync; }
+
+                // Moved off the Space rail (Powerline, 2026-12-28), "for now".
+                ViewItem {
+                    label: "Conversation";
+                    code: "SHL.RAL.210.209.DSK";
+                    value: CentralUiBridge.s19_conversation_id;
+                    meta: CentralUiBridge.s19_unread > 0 ? "\{CentralUiBridge.s19_unread}" : "";
+                    icon: CentralIcons.chat;
+                    activated => {
+                        CentralUiBridge.settings_modal_open = false;
+                        CentralUiBridge.open_space_conversation();
+                    }
+                }
+                ViewItem {
+                    label: "Shared data";
+                    code: "SHL.RAL.210.207.DSK";
+                    value: "open";
+                    meta: CentralUiBridge.shared_data_badge_count > 0 ? "\{CentralUiBridge.shared_data_badge_count}" : "";
+                    icon: CentralIcons.share;
+                    activated => {
+                        SettingsPrivacyBridge.open-for-space(CentralUiBridge.active_space_id);
+                        SettingsUiBridge.settings_tab = "privacy";
+                    }
+                }
             }
             Rectangle {
                 x: parent.width - 1px;

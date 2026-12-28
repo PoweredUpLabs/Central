@@ -73,7 +73,7 @@ pub fn shl_set_210_202_rail_collapse_preferences() {
             Some("channels:open,space:open")
         );
         assert!(near(channels[0].size().width, 200.0));
-        assert!(near(space[0].size().width, 200.0));
+        assert!(near(space[0].size().width, 256.0));
 
         slint::quit_event_loop().unwrap();
     })

@@ -338,13 +338,20 @@ export component CentralShell inherits Window {
             property <length> toggle-inset: CentralTokens.layout-topbar-height;
             width: root.width < 760px ? 0px : (CentralUiBridge.space_sidebar_collapsed ? 0px : CentralTokens.layout-space-sidebar-width);
             clip: true;
-            background: CentralTokens.color-bg-rail-inner;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
+            background: CentralTokens.color-surface-background;
 
-            SpaceSidebar {
+            // The rail card from the frame: rounded at the foot, 12px clear of the edge.
+            Rectangle {
                 y: parent.toggle-inset;
-                height: parent.height - parent.toggle-inset;
+                height: parent.height - parent.toggle-inset - 12px;
+                background: CentralTokens.color-surface;
+                border-bottom-left-radius: CentralTokens.radius-lg;
+                border-bottom-right-radius: CentralTokens.radius-lg;
+                clip: true;
+
+                SpaceSidebar {
+                    height: 100%;
+                }
             }
 
         }

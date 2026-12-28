@@ -21,6 +21,7 @@ pub fn shl_ral_210_209_space_conversation_entry() {
     });
     drive_shell(boot, |window| async move {
         let entry = format!("conv-{SPACE}|count:1");
+        click_label(&window, "SHL.DOK.130.201.DSK").await?;
         let value = accessible_value(&window, "SHL.RAL.210.209.DSK")?;
         if value != entry {
             return Err(format!("conversation entry was {value}"));
@@ -31,8 +32,9 @@ pub fn shl_ral_210_209_space_conversation_entry() {
         click_label(&window, "SHL.RAL.210.209.DSK").await?;
         let opened = wait_until(|| label_count(&window, "CVS.BLK.260.201.DSK") == 1).await;
         if !opened {
-            return Err("sidebar entry did not open the space conversation".into());
+            return Err("the settings row did not open the space conversation".into());
         }
+        click_label(&window, "SHL.DOK.130.201.DSK").await?;
         let after = accessible_value(&window, "SHL.RAL.210.209.DSK")?;
         if after != entry {
             return Err(format!("opening created another conversation: {after}"));

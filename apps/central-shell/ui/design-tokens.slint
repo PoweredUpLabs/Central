@@ -38,6 +38,9 @@ export global CentralTokens {
     out property <color> color-surface: #18181B;
     // Figma `surface/background`: the page behind vault entry, the Dock and the rails.
     out property <color> color-surface-background: #121214;
+    // Side rail surfaces and text from the Figma variables.
+    out property <color> color-surface-elevated: #29292e;
+    out property <color> color-surface-highlight: #3a3a40;
     out property <color> color-on-surface: #E7E0E8;
     out property <color> color-on-surface-variant: #CBC4CF;
     out property <color> color-text-white: #FFFFFF;
@@ -148,7 +151,7 @@ export global CentralTokens {
     out property <length> layout-channels-rail-width: 200px;
     out property <length> layout-channels-rail-slim-width: 64px;
     // Widgets sidebar (Zone 2): 200px, the same as the full channel sidebar, or hidden.
-    out property <length> layout-space-sidebar-width: 200px;
+    out property <length> layout-space-sidebar-width: 256px;
     // Top-left corner that holds the channel and widgets sidebar toggles.
     out property <length> layout-sidebar-toggle-size: 36px;
     out property <length> layout-sidebar-toggle-corner: 116px;
@@ -179,6 +182,15 @@ export global CentralIcons {
     out property <image> side-navigation: @image-url("icons/side-navigation-outlined.svg");
     out property <image> left-panel-close: @image-url("icons/left-panel-close-outlined.svg");
     out property <image> right-panel-close: @image-url("icons/right-panel-close-outlined.svg");
+    // Space rail icons.
+    out property <image> rail-arrow-right: @image-url("icons/arrow-right-outlined.svg");
+    out property <image> rail-arrow-down: @image-url("icons/arrow-drop-down-outlined.svg");
+    out property <image> rail-description: @image-url("icons/description-outlined.svg");
+    out property <image> rail-add: @image-url("icons/add-outlined.svg");
+    out property <image> rail-chevron-down: @image-url("icons/keyboard-arrow-down-outlined.svg");
+    out property <image> rail-item: @image-url("icons/check-box-blank-outlined.svg");
+    out property <image> rail-task: @image-url("icons/check-outlined.svg");
+    out property <image> rail-type-library: @image-url("icons/grid-view-outlined.svg");
     out property <image> star-outlined: @image-url("icons/star-outlined.svg");
     out property <image> arrow-back: @image-url("icons/arrow_back.svg");
     out property <image> arrow-forward: @image-url("icons/arrow_forward.svg");
