@@ -494,6 +494,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `SHL.SHR.210.103.DSK` Table Group by Space (📋) — tests: `shl_shr_210_103_*`
 - `SHL.SHR.210.401.DSK` Per-row switch: one object off at once, Undo toast for 5 seconds (📋) — tests: `shl_shr_210_401_*`
 - `SHL.SHR.270.101.DSK` Activity: the access audit trail, newest first (📋) — tests: `shl_shr_270_101_*`
+- `SHL.SHR.410.101.DSK` Share modal, opened by the top bar Share button: people and Spaces with access, publish to web, copy link (📋 draft)
 - `SHL.SHR.420.401.DSK` Confirm dialog before a big switch-off (📋) — tests: `shl_shr_420_401_*`
 - `SHL.SHR.910.101.DSK` Empty state: "Only you can see your objects." (📋) — tests: `shl_shr_910_101_*`
 
