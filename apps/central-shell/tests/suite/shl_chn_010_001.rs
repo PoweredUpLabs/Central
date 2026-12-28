@@ -1,5 +1,5 @@
-//! Dewey: `SHL.DOK.010.001.DSK` — channel sidebar surface, right border, and the top-left
-//! toggle that steps it 200px -> 64px -> 0px. Also covers the widgets sidebar toggle
+//! Dewey: `SHL.DOK.010.001.DSK` — the slim 64px Dock and the top bar toggle that shows
+//! and hides it. Also covers the widgets sidebar toggle
 //! (`SHL.RAL.020.001.DSK`) beside it, and that both toggles stay on the canvas.
 
 use i_slint_backend_testing::ElementHandle;
@@ -18,10 +18,8 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let tokens = window.global::<central_shell::CentralTokens>();
-        let full = tokens.get_layout_channels_rail_width();
         let slim = tokens.get_layout_channels_rail_slim_width();
         let widgets_w = tokens.get_layout_space_sidebar_width();
-        assert!(near(full, 200.0), "token full width {full}");
         assert!(near(slim, 64.0), "token slim width {slim}");
         assert!(near(widgets_w, 256.0), "token widgets width {widgets_w}");
 
@@ -33,27 +31,9 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         );
         assert_eq!(rail[0].accessible_value().as_deref(), Some("open"));
         assert!(
-            near(rail[0].size().width, 200.0),
-            "open width {}",
+            near(rail[0].size().width, 64.0),
+            "dock width {}",
             rail[0].size().width
-        );
-
-        let border: Vec<_> = ElementHandle::find_by_element_id(
-            &window,
-            "ChannelSidebar::channels-rail-right-border",
-        )
-        .collect();
-        assert_eq!(border.len(), 1, "subtle right border");
-        assert!(
-            near(border[0].size().width, 1.0),
-            "border width {}",
-            border[0].size().width
-        );
-        let rail_right = rail[0].absolute_position().x + rail[0].size().width;
-        let border_right = border[0].absolute_position().x + border[0].size().width;
-        assert!(
-            (rail_right - border_right).abs() < 1.5,
-            "border should sit on the rail's right edge: rail {rail_right} border {border_right}"
         );
 
         let space: Vec<_> =
@@ -87,44 +67,23 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         corner(&toggle[0]);
         corner(&widgets[0]);
         assert!(widgets[0].absolute_position().x > toggle[0].absolute_position().x);
-        assert_eq!(toggle[0].accessible_value().as_deref(), Some("collapse"));
-
-        // Click 1: full -> slim 64px icon rail.
-        toggle[0].single_click(PointerEventButton::Left).await;
-        assert!(bridge.get_channels_rail_collapsed());
-        assert!(!bridge.get_channels_rail_hidden());
-        assert!(
-            !bridge.get_space_sidebar_collapsed(),
-            "channel toggle must not touch the widgets sidebar"
-        );
-        assert_eq!(rail[0].accessible_value().as_deref(), Some("collapsed"));
-        assert!(
-            near(rail[0].size().width, 64.0),
-            "slim width must be 64 (cycle 200 / 64 / 0), got {}",
-            rail[0].size().width
-        );
-        assert!(near(space[0].size().width, 256.0));
         assert_eq!(toggle[0].accessible_value().as_deref(), Some("hide"));
-        // Spaces stay reachable as avatars in the slim rail.
-        let rows: Vec<_> = dewey_select(&window, "SHL.DOK.210.201.DSK");
-        for row in &rows {
-            assert!(
-                row.size().width <= 64.0,
-                "slim space row {}",
-                row.size().width
-            );
-        }
 
-        // Click 2: slim -> hidden.
+        // Click 1: the Dock hides.
         toggle[0].single_click(PointerEventButton::Left).await;
         assert!(bridge.get_channels_rail_hidden());
+        assert!(
+            !bridge.get_space_sidebar_collapsed(),
+            "dock toggle must not touch the widgets sidebar"
+        );
         assert_eq!(rail[0].accessible_value().as_deref(), Some("hidden"));
         assert!(
             near(rail[0].size().width, 0.0),
             "hidden width {}",
             rail[0].size().width
         );
-        assert_eq!(toggle[0].accessible_value().as_deref(), Some("expand"));
+        assert!(near(space[0].size().width, 256.0));
+        assert_eq!(toggle[0].accessible_value().as_deref(), Some("show"));
         corner(&toggle[0]);
 
         // Widgets toggle: 200px -> 0px; the canvas then runs full width and the toggles
@@ -153,12 +112,11 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         assert!(!bridge.get_space_sidebar_collapsed());
         assert!(near(space[0].size().width, 256.0));
 
-        // Click 3: hidden -> full 200px.
+        // Click 2: the Dock comes back.
         toggle[0].single_click(PointerEventButton::Left).await;
-        assert!(!bridge.get_channels_rail_collapsed());
         assert!(!bridge.get_channels_rail_hidden());
         assert_eq!(rail[0].accessible_value().as_deref(), Some("open"));
-        assert!(near(rail[0].size().width, 200.0));
+        assert!(near(rail[0].size().width, 64.0));
 
         slint::quit_event_loop().unwrap();
     })
@@ -188,7 +146,6 @@ pub fn shl_dok_010_001_dock_tiles() {
                 ..Default::default()
             }]),
         )));
-        bridge.set_channels_rail_collapsed(true);
         slint::platform::update_timers_and_animations();
 
         let tiles: Vec<_> = dewey_select(&window, "SHL.DOK.210.201.DSK");
@@ -224,10 +181,7 @@ pub fn shl_dok_010_001_dock_tiles() {
         // sidebar; Powerline had that replaced). Escape and an outside click close it.
         apps[0].single_click(PointerEventButton::Left).await;
         assert!(bridge.get_start_menu_open());
-        assert!(
-            bridge.get_channels_rail_collapsed(),
-            "the sidebar stays put"
-        );
+        assert!(!bridge.get_channels_rail_hidden(), "the Dock stays put");
         assert_eq!(dewey_select(&window, "SHL.STM.410.001.DSK").len(), 1);
         window
             .window()

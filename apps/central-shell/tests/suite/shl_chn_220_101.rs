@@ -1,17 +1,10 @@
-//! Dewey: `SHL.DOK.220.101.DSK` — joined public community hubs, none seeded.
+//! Dewey: `SHL.DOK.220.101.DSK` — joined public community hubs, none seeded. The Dock
+//! has no hubs list; the data is still read from the vault.
 
 use central_shell::{bind_snapshot_to_slint, CentralShell};
 use db_core::{JoinedCommunityHub, VaultManager};
-use slint::ComponentHandle;
+use slint::{ComponentHandle, Model};
 use ui_bridge::UiViewportSnapshot;
-
-fn hub_names(window: &CentralShell) -> Vec<String> {
-    ["North Relay", "South Relay"]
-        .into_iter()
-        .filter(|name| !dewey_select(window, &format!("SHL.DOK.220.101.DSK@{name}")).is_empty())
-        .map(str::to_string)
-        .collect()
-}
 
 pub fn shl_chn_220_101_joined_community_hubs_list() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
@@ -29,14 +22,17 @@ pub fn shl_chn_220_101_joined_community_hubs_list() {
         bind_snapshot_to_slint(&window, &snapshot);
         window.show().unwrap();
 
-        let list: Vec<_> = dewey_select(&window, "SHL.DOK.220.101.DSK#list");
-        assert_eq!(list.len(), 1);
-        assert_eq!(
-            list[0].accessible_label().as_deref(),
-            Some("SHL.DOK.220.101.DSK")
+        assert!(
+            dewey_select(&window, "SHL.DOK.220.101.DSK").is_empty(),
+            "no hubs list in the Dock"
         );
-        assert_eq!(list[0].accessible_item_count(), Some(0));
-        assert!(hub_names(&window).is_empty());
+        assert_eq!(
+            window
+                .global::<central_shell::CentralUiBridge>()
+                .get_community_hubs()
+                .row_count(),
+            0
+        );
 
         vault
             .join_community_hub(JoinedCommunityHub {
@@ -59,16 +55,18 @@ pub fn shl_chn_220_101_joined_community_hubs_list() {
         );
         bind_snapshot_to_slint(&window, &joined);
 
-        assert_eq!(list[0].accessible_item_count(), Some(2));
+        let hubs = window
+            .global::<central_shell::CentralUiBridge>()
+            .get_community_hubs();
+        let shown: Vec<String> = hubs
+            .iter()
+            .map(|hub| hub.display_name.to_string())
+            .collect();
         assert_eq!(
-            hub_names(&window),
+            shown,
             vec!["North Relay".to_string(), "South Relay".to_string()]
         );
-        let north: Vec<_> = dewey_select(&window, "SHL.DOK.220.101.DSK@North Relay");
-        assert_eq!(
-            north[0].accessible_description().as_deref(),
-            Some("hub-north")
-        );
+        assert_eq!(hubs.row_data(0).unwrap().hub_id.as_str(), "hub-north");
 
         slint::quit_event_loop().unwrap();
     })

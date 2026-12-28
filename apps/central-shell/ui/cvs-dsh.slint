@@ -542,7 +542,6 @@ export component CvsDashboard inherits Rectangle {
     in property <[UiObjectCard]> schedule-objects;
     in property <[UiObjectCard]> pinned-objects;
     in property <length> shell-width: 1680px;
-    in property <bool> channels-collapsed: false;
     in property <bool> channels-hidden: false;
     in property <bool> space-collapsed: false;
 
@@ -713,7 +712,7 @@ export component CvsDashboard inherits Rectangle {
             // (spacing-lg twice), so the track matches the canvas that actually fits.
             property <length> channels-span: root.shell-width < 760px || root.channels-hidden
                 ? 0px
-                : (root.channels-collapsed ? CentralTokens.layout-channels-rail-slim-width : CentralTokens.layout-channels-rail-width);
+                : CentralTokens.layout-channels-rail-slim-width;
             property <length> space-span: root.shell-width < 760px
                 ? 0px
                 : (root.space-collapsed ? 0px : CentralTokens.layout-space-sidebar-width);

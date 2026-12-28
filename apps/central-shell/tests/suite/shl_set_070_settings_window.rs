@@ -40,11 +40,10 @@ where
 }
 
 async fn open_settings(window: &CentralShell) {
-    ElementHandle::find_by_element_id(window, "CentralShell::open-settings")
-        .next()
-        .expect("settings opener")
-        .single_click(PointerEventButton::Left)
-        .await;
+    window
+        .global::<central_shell::CentralUiBridge>()
+        .set_settings_modal_open(true);
+    slint::platform::update_timers_and_animations();
 }
 
 const PAGES: [(&str, &str, &str); 11] = [
@@ -62,7 +61,7 @@ const PAGES: [(&str, &str, &str); 11] = [
 ];
 
 /// The settings window opens in the content area with Anytype's page list on the left,
-/// shows one page at a time, and closes from the gear, Esc or moving elsewhere.
+/// shows one page at a time, and closes on Esc or moving elsewhere.
 pub fn shl_set_070_001_settings_window_pages() {
     run(|window| async move {
         let ui = window.global::<CentralUiBridge>();
@@ -130,7 +129,7 @@ pub fn shl_set_070_001_settings_window_pages() {
             Some("26.12.3|")
         );
 
-        // Esc closes; the gear opens and closes; moving to another view closes.
+        // Esc closes; moving to another view closes.
         window
             .window()
             .dispatch_event(slint::platform::WindowEvent::KeyPressed {
@@ -146,12 +145,6 @@ pub fn shl_set_070_001_settings_window_pages() {
         assert!(ui.get_settings_modal_open());
         // It reopens on the page you left.
         one(&window, "SHL.SET.070.010.DSK");
-        open_settings(&window).await;
-        assert!(
-            !ui.get_settings_modal_open(),
-            "the gear closes settings too"
-        );
-        open_settings(&window).await;
         ui.set_active_view_mode("object_editor".into());
         wait(50).await;
         assert!(

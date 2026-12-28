@@ -58,15 +58,20 @@ pub fn shl_chn_410_201_new_space_modal_initializes_ucan_root() {
         });
         window.show().unwrap();
 
-        let opener: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.DOK.410.201.DSK").collect();
-        assert_eq!(opener.len(), 1);
-        assert_eq!(
-            opener[0].accessible_label().as_deref(),
-            Some("SHL.DOK.410.201.DSK")
-        );
+        // New space opens from the left rail's space switcher.
+        let pick = |key: &str| {
+            dewey_select(&window, key)
+                .into_iter()
+                .next()
+                .unwrap_or_else(|| panic!("{key}"))
+        };
         assert!(!bridge.get_new_space_modal_open());
-        opener[0].single_click(PointerEventButton::Left).await;
+        pick("SHL.RAL.020.001.DSK@switch")
+            .single_click(PointerEventButton::Left)
+            .await;
+        pick("SHL.DOK.410.201.DSK@switcher:new")
+            .single_click(PointerEventButton::Left)
+            .await;
         assert!(bridge.get_new_space_modal_open());
 
         let one = |key: &str| {
@@ -101,7 +106,12 @@ pub fn shl_chn_410_201_new_space_modal_initializes_ucan_root() {
         assert!(bridge.get_new_space_modal_open());
         cancel.single_click(PointerEventButton::Left).await;
         assert!(!bridge.get_new_space_modal_open());
-        opener[0].single_click(PointerEventButton::Left).await;
+        pick("SHL.RAL.020.001.DSK@switch")
+            .single_click(PointerEventButton::Left)
+            .await;
+        pick("SHL.DOK.410.201.DSK@switcher:new")
+            .single_click(PointerEventButton::Left)
+            .await;
         assert!(bridge.get_new_space_modal_open());
 
         // The tile shows the name's first letter.

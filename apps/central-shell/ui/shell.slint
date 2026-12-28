@@ -204,7 +204,6 @@ export component CentralShell inherits Window {
                         rail-width: zone-space.width;
                         context-width: CentralUiBridge.active_view_mode == "object_editor" && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open) ? CentralUiBridge.right_rail_width : 0px;
                         narrow: root.width < 760px;
-                        dock-collapsed: CentralUiBridge.channels_rail_collapsed;
                         dock-hidden: CentralUiBridge.channels_rail_hidden;
                         rail-hidden: CentralUiBridge.space_sidebar_collapsed;
                         cycle-dock => { CentralUiBridge.cycle-channel-sidebar(); }
@@ -270,125 +269,14 @@ export component CentralShell inherits Window {
         // ====================================================================
         zone-channels := ChannelSidebar {
             shell-width: root.width;
-            collapsed <=> CentralUiBridge.channels_rail_collapsed;
             hidden <=> CentralUiBridge.channels_rail_hidden;
             active-pin <=> CentralUiBridge.channels_active_pin;
             channel-pins: PluginUiBridge.channel-pins;
             spaces: CentralUiBridge.spaces;
-            hubs: CentralUiBridge.community_hubs;
-            filter-query <=> CentralUiBridge.space_filter_query;
-            open-new-space => {
-                CentralUiBridge.new_space_name = "";
-                CentralUiBridge.new_space_private = true;
-                CentralUiBridge.new_space_modal_open = true;
-            }
             select-space(space-id) => {
                 CentralUiBridge.select_space(space-id);
             }
             open-start-menu => { CentralUiBridge.start_menu_open = !CentralUiBridge.start_menu_open; }
-            filter-edited(query) => {
-                CentralUiBridge.filter_spaces(query);
-            }
-
-                // Bottom-Left User Identity + `Ext` + Settings (`⚙`), full width only.
-                if !CentralUiBridge.channels_rail_collapsed : Rectangle {
-                    height: 44px;
-                    background: CentralTokens.color-bg-surface-card;
-                    border-radius: CentralTokens.radius-md;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
-
-                    HorizontalLayout {
-                        padding-left: CentralUiBridge.channels_rail_collapsed ? 0px : CentralTokens.spacing-sm;
-                        padding-right: CentralUiBridge.channels_rail_collapsed ? 0px : CentralTokens.spacing-sm;
-                        alignment: CentralUiBridge.channels_rail_collapsed ? LayoutAlignment.center : LayoutAlignment.space-between;
-
-                        // The slim rail keeps only the settings gear.
-                        if !CentralUiBridge.channels_rail_collapsed : HorizontalLayout {
-                            spacing: 6px;
-                            Image {
-                                source: CentralIcons.person;
-                                width: 16px;
-                                height: 16px;
-                                vertical-alignment: center;
-                            }
-                            Text {
-                                text: CentralUiBridge.profile_username;
-                                color: CentralTokens.color-text-primary;
-                                font-size: 11px;
-                                font-weight: 600;
-                                vertical-alignment: center;
-                                overflow: elide;
-                            }
-                        }
-
-                        HorizontalLayout {
-                            spacing: 4px;
-                            alignment: end;
-
-                            // ExtensionLibraryBtn
-                            if !CentralUiBridge.channels_rail_collapsed : Rectangle {
-                                width: 42px;
-                                height: 26px;
-                                y: (parent.height - self.height) / 2;
-                                border-radius: CentralTokens.radius-sm;
-                                background: CentralUiBridge.extension_library_open
-                                    ? CentralTokens.color-accent-agent-ai
-                                    : CentralTokens.color-bg-surface-elevated;
-                                border-width: 1px;
-                                border-color: CentralTokens.color-accent-agent-ai;
-
-                                Text {
-                                    text: "Ext";
-                                    color: CentralUiBridge.extension_library_open
-                                        ? CentralTokens.color-text-primary
-                                        : CentralTokens.color-accent-agent-ai;
-                                    font-size: 11px;
-                                    font-weight: 600;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
-                                }
-
-                                TouchArea {
-                                    accessible-role: button;
-                                    accessible-label: "MKT.STR.010.001.DSK";
-                                    accessible-value: "toggle";
-                                    clicked => {
-                                        CentralUiBridge.extension_library_open = !CentralUiBridge.extension_library_open;
-                                    }
-                                }
-                            }
-
-                            // Settings / Reset Vault Button
-                            // Test tag: Dewey v4 ID (see docs/testing/test-tags.md)
-                            Rectangle {
-                                width: 26px;
-                                height: 26px;
-                                y: (parent.height - self.height) / 2;
-                                border-radius: CentralTokens.radius-sm;
-                                background: CentralTokens.color-bg-surface-elevated;
-
-                                Image {
-                                    source: CentralIcons.settings;
-                                    width: 14px;
-                                    height: 14px;
-                                    x: (parent.width - self.width) / 2;
-                                    y: (parent.height - self.height) / 2;
-                                }
-
-                                open-settings := TouchArea {
-                                    accessible-role: button;
-                                    accessible-label: "SHL.DOK.130.201.DSK";
-                                    accessible-value: CentralUiBridge.settings_modal_open ? "close" : "open";
-                                    clicked => {
-                                        CentralUiBridge.settings_modal_open = !CentralUiBridge.settings_modal_open;
-                                        CentralUiBridge.confirm_wipe_open = false;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
         }
 
         // ====================================================================
@@ -709,7 +597,6 @@ export component CentralShell inherits Window {
                         width: 100%;
                         height: 100%;
                         shell-width: root.width;
-                        channels-collapsed: CentralUiBridge.channels_rail_collapsed;
                         channels-hidden: CentralUiBridge.channels_rail_hidden;
                         space-collapsed: CentralUiBridge.space_sidebar_collapsed;
                         space-name: CentralUiBridge.active_space_name;

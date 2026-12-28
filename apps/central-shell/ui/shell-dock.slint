@@ -1,5 +1,6 @@
 // Shell · Dock (`CNTRL-F-313`, `#632`), the slim 64px column of spaces.
-// Made from Figma: Central — Screens & Workflows, frame 1472:9032; Team Library dock 1398:63131.
+// Made from Figma: Home frame 1502:6691; Team Library `dock` 1398:63131. Canvas colour; the
+// current item is a surface-elevated tile, hover is surface-highlight.
 import { CentralTokens } from "design-tokens.slint";
 import { UiSpace } from "models.slint";
 import { UiPluginChannelPin } from "plugin-slots.slint";
@@ -15,7 +16,8 @@ component DockTile inherits Rectangle {
     width: 40px;
     height: 40px;
     border-radius: 8px;
-    background: root.current || touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+    background: root.current ? CentralTokens.color-surface-elevated
+        : touch.has-hover ? CentralTokens.color-surface-highlight : transparent;
     border-width: keys.has-focus ? 2px : 0px;
     border-color: CentralTokens.color-border-focus;
     accessible-role: button;
@@ -61,7 +63,7 @@ export component ShellDock inherits Rectangle {
     callback open-apps();
 
     width: 64px;
-    background: CentralTokens.color-bg-rail-outer;
+    background: CentralTokens.color-surface-background;
 
     VerticalLayout {
         padding-top: CentralTokens.spacing-lg;
@@ -87,12 +89,19 @@ export component ShellDock inherits Rectangle {
             }
         }
 
-        for space in root.spaces : DockTile {
-            letter: space.icon;
-            code: "SHL.DOK.210.201.DSK";
-            description: space.id;
-            current: space.is_active && !root.command-center-current;
-            activate => { root.select-space(space.id); }
+        VerticalLayout {
+            spacing: CentralTokens.spacing-md;
+            accessible-role: list;
+            accessible-label: "SHL.DOK.210.101.DSK";
+            accessible-item-count: root.spaces.length;
+
+            for space in root.spaces : DockTile {
+                letter: space.icon;
+                code: "SHL.DOK.210.201.DSK";
+                description: space.id;
+                current: space.is_active && !root.command-center-current;
+                activate => { root.select-space(space.id); }
+            }
         }
 
         // Pins that plugins add, such as the agent's.
@@ -113,7 +122,7 @@ export component ShellDock inherits Rectangle {
             width: 40px;
             height: 40px;
             border-radius: 8px;
-            background: apps-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+            background: apps-touch.has-hover ? CentralTokens.color-surface-highlight : transparent;
             border-width: apps-keys.has-focus ? 2px : 0px;
             border-color: CentralTokens.color-border-focus;
             accessible-role: button;
