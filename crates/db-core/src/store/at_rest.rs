@@ -112,7 +112,10 @@ pub(crate) fn write_header(vault_dir: &Path, account: &str) -> Result<(), VaultE
         version: HEADER_VERSION,
         account: account.to_string(),
     };
-    write_atomic(&header_path(vault_dir), &serde_json::to_vec_pretty(&header)?)
+    write_atomic(
+        &header_path(vault_dir),
+        &serde_json::to_vec_pretty(&header)?,
+    )
 }
 
 fn header_account(vault_dir: &Path) -> Option<String> {

@@ -58,7 +58,11 @@ fn cntrl_b_027_no_vault_data_is_readable_in_any_file() {
         .set_object_property(&doc.id, PROPERTY_KEY, "text", PROPERTY, true)
         .unwrap();
     let hits = vault
-        .search(TITLE, SearchOpts::default(), Some(&QueryCapability::owner()))
+        .search(
+            TITLE,
+            SearchOpts::default(),
+            Some(&QueryCapability::owner()),
+        )
         .unwrap();
     assert!(hits.iter().any(|hit| hit.object_id == doc.id));
 
@@ -87,6 +91,7 @@ fn cntrl_b_027_no_vault_data_is_readable_in_any_file() {
             .get::<_, i64>(0))
         .is_err());
     drop(plain);
-    let other = VaultManager::init_with_phrase(&vault_dir, &Phrase::generate(), &MemoryStore::new());
+    let other =
+        VaultManager::init_with_phrase(&vault_dir, &Phrase::generate(), &MemoryStore::new());
     assert!(matches!(other, Err(VaultError::WrongVaultKey)));
 }
