@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-286 (#598): "Create a new space" now shows after "I am new here" on the Welcome screen. Only "Just me" continues (to the vault key); Team, Friends and family and Community say they are not ready.
+
 - CNTRL-T-083 (#966): a test now fails when a Slint component cannot be shown by the running app. `tests/screen_reach_allowed.txt` lists the 102 that could not on 2026-12-27; it should only shrink.
 
 - CNTRL-B-026 (#964): text typed just before quitting is no longer lost; first launch opens the welcome screen again until the #937 screens are finished.
