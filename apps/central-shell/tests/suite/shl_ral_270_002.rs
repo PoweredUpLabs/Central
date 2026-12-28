@@ -1,6 +1,7 @@
-//! Dewey: `SHL.RAL.270.002.DSK` — Local section of the properties sidebar (#202):
-//! collapsed when the sidebar opens, a property added here lands on this object
-//! only, and "Add to type" moves it into the type's Properties panel.
+//! Dewey: `SHL.RAL.270.002.DSK` — object-only properties (#202). The rail's Local
+//! section is out for now (Powerline, 2026-12-28): a property added from the rail
+//! still lands on this object only and lists under All properties, and the data
+//! path that moves it into the type still works.
 
 #![allow(dead_code, unused_imports)]
 include!("support/cvs_blk_harness.rs");
@@ -36,12 +37,20 @@ fn apply(vault: &Arc<Mutex<VaultManager>>, intents: &Rc<RefCell<Vec<UiIntent>>>)
     }
 }
 
-fn local(window: &CentralShell) -> Result<String, String> {
-    let found = by_label(window, "SHL.RAL.270.002.DSK#groupbox");
-    if found.len() != 1 {
-        return Err(format!("expected 1 Local section, found {}", found.len()));
-    }
-    Ok(found[0].accessible_value().unwrap_or_default().to_string())
+fn local(window: &CentralShell) -> String {
+    window
+        .global::<central_shell::CentralUiBridge>()
+        .get_active_object_local_rows()
+        .to_string()
+}
+
+fn mood_rows(window: &CentralShell) -> usize {
+    ElementHandle::find_by_accessible_label(window, "CVS.BLK.120.201.DSK")
+        .filter(|row| {
+            row.accessible_value()
+                .is_some_and(|value| value.starts_with("mood="))
+        })
+        .count()
 }
 
 fn note_panel(vault: &Arc<Mutex<VaultManager>>) -> Vec<String> {
@@ -109,50 +118,40 @@ pub fn shl_ral_270_002_local_properties() {
             open(&window, &vault, &a);
             let panel_before = note_panel(&vault);
 
-            if by_label(&window, "SHL.RAL.270.002.DSK@collapsed").len() != 1 {
-                return Err("Local should start collapsed".into());
-            }
-            click(&window, "SHL.RAL.270.002.DSK@hint").await?;
-            if by_label(
-                &window,
-                "Properties added to this object only. They aren't part of its type.",
-            )
-            .is_empty()
-            {
-                return Err("Local hint missing".into());
+            if !by_label(&window, "SHL.RAL.270.002.DSK#groupbox").is_empty() {
+                return Err("the Local section is still in the rail".into());
             }
 
             // Add "Mood" on A only.
-            click(&window, "SHL.RAL.270.002.DSK@add").await?;
+            click(&window, "CVS.BLK.120.202.DSK@open").await?;
             bridge.set_new_prop_name(SharedString::from("Mood"));
             click(&window, "CVS.BLK.120.202.DSK@add").await?;
             apply(&vault, &intents);
             open(&window, &vault, &a);
-            if local(&window)? != "local:mood" {
-                return Err(format!("A local after add {:?}", local(&window)?));
+            if local(&window) != "mood" {
+                return Err(format!("A local after add {:?}", local(&window)));
+            }
+            if mood_rows(&window) != 1 {
+                return Err(format!("mood rows on A: {}", mood_rows(&window)));
             }
             if note_panel(&vault) != panel_before {
-                return Err("adding under Local changed the type".into());
+                return Err("adding to the object changed the type".into());
             }
             open(&window, &vault, &b);
-            if local(&window)? != "local:" {
-                return Err(format!("B local {:?}", local(&window)?));
+            if !local(&window).is_empty() {
+                return Err(format!("B local {:?}", local(&window)));
             }
 
-            // Move it into the type from A.
+            // Move it into the type from A (no button for now).
             open(&window, &vault, &a);
-            // Still expanded from the plus; reopen it if not.
-            if !by_label(&window, "SHL.RAL.270.002.DSK@collapsed").is_empty() {
-                click(&window, "SHL.RAL.270.002.DSK@collapsed").await?;
-            }
-            click(&window, "SHL.RAL.270.002.DSK@to-type:mood").await?;
+            bridge.invoke_move_property_to_type(a.as_str().into(), "mood".into());
             apply(&vault, &intents);
             if note_panel(&vault).last().map(String::as_str) != Some("mood") {
                 return Err(format!("Note panel {:?}", note_panel(&vault)));
             }
             open(&window, &vault, &a);
-            if local(&window)? != "local:" {
-                return Err(format!("A local after move {:?}", local(&window)?));
+            if !local(&window).is_empty() {
+                return Err(format!("A local after move {:?}", local(&window)));
             }
             open(&window, &vault, &b);
             let rows = by_label(&window, "SHL.RAL.270.001.DSK#groupbox")

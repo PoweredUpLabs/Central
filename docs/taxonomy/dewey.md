@@ -316,7 +316,7 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RAL` (was `SHL.CR
 - `SHL.RAL.270.001.DSK` Properties sidebar: title, Edit type button (value `edit-type`), and one row per property in the type's Header then Properties panel order; Hidden never shows; app-set values (Created by, dates) read-only (📋) — `ui/rail/context-rail.slint`; #201
 - `SHL.RAL.270.401.DSK` Shared with row: computed System property chips; value `Only you` or a summary; opens the popover (📋) — `ui/rsb/shared-with.slint`; #218, tests: `shl_ral_270_401_*`
 - `SHL.RAL.440.401.DSK` Who can see this popover: one row per grantee with via, private rule and a switch; Person rows offer Move to a private Space (📋) — `ui/rsb/shared-with.slint`; #218, tests: `shl_ral_440_401_*`
-- `SHL.RAL.270.002.DSK` Local section: properties on this object only, not on its type; collapsed when the sidebar opens; values `collapsed`/`expanded` (header), `hint`, `add` (plus), `to-type:<key>` (Add to type); group value `local:<keys>` — `ui/rail/context-rail.slint`; #202
+- `SHL.RAL.270.002.DSK` Local section: properties on this object only, not on its type; collapsed when the sidebar opens; values `collapsed`/`expanded` (header), `hint`, `add` (plus), `to-type:<key>` (Add to type); group value `local:<keys>` — `ui/rail/context-rail.slint`; #202; removed from the rail 2026-12-28 (Powerline), for now
 - `SHL.RAL.250.208.DSK` Delete type action in the edit-type sidebar (User types only; disabled for the Space default type) (📋) — `ui/schema/type-edit-sidebar.slint`; #194
 - `SHL.RAL.310.202.DSK` Type icon picker button beside Name and Plural in the edit-type sidebar (User types only) (📋) — `ui/schema/type-edit-sidebar.slint`; #194
 - ~~`CVS.BLK.130.101.DSK`~~ Properties sidebar — **retired** 2026-12-11, replaced by `SHL.RAL.270.001.DSK` (#201); not reused
@@ -908,7 +908,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | type page Templates button | `CVS.SCM.410.104.DSK` |
 | tempo-bento / tempo-bar | `PLG.TPO.310.101.DSK`, `PLG.TPO.150.101.DSK` |
 
-**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517), `CVS.QRY.430.101.DSK` (collection chips menu, 3.2.0, #543), `SHL.TTL.410.102.DSK` (window menu) and `SHL.TTL.410.104.DSK` (Central submenu), both 2026-12-28.
+**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517), `CVS.QRY.430.101.DSK` (collection chips menu, 3.2.0, #543), `SHL.TTL.410.102.DSK` (window menu) and `SHL.TTL.410.104.DSK` (Central submenu), both 2026-12-28, `SHL.STM.410.003.DSK` (start menu Help submenu) and `SHL.STM.410.002.DSK` (start menu Recent submenu), 2026-12-28.
 
 ### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
@@ -942,6 +942,8 @@ Powerline approved assigning codes to every Team Library component that had none
 | `CVS.BLK.430.102.DSK` | submenu object-menu › Link to | `316:1001` |
 | `CVS.BLK.430.103.DSK` | submenu object-menu › Export | `316:1019` |
 | `CVS.BLK.430.104.DSK` | layout-width-slider: opened by "Set layout width" in the object menu (`CVS.BLK.430.101`); centered on the canvas, 60% (default) to 100%; clicking off it closes it and saves the width | `1387:316` |
+| `CVS.BLK.430.105.DSK` | item-context-menu: right-click on a type, pinned, favorite or object row (draft) | `2406:1831` |
+| `CVS.BLK.430.106.DSK` | Add to collection submenu of `CVS.BLK.430.105` (draft) | `2406:1885` |
 | `CVS.GPH.410.101.DSK` | menu-graph-settings | `313:802` |
 | `CVS.QRY.410.201.DSK` | menu-view-settings | `743:216` |
 | `CVS.QRY.410.202.DSK` | submenu view-settings › Layout: the `layout-menu` part, shared with `CVS.QRY.010.002` | `743:161` |
@@ -1001,8 +1003,8 @@ Powerline approved assigning codes to every Team Library component that had none
 | `SHL.ENT.011.072.DSK` | snackbar (**retired**, archived in Figma) | archived |
 | `SHL.ENT.011.073.DSK` | hover helper (**retired**, merged into Tooltip `011.059`) | archived |
 | `SHL.STM.410.001.DSK` | start-menu | `864:23619` |
-| `SHL.STM.410.002.DSK` | submenu start-menu › Recent | `319:1894` |
-| `SHL.STM.410.003.DSK` | submenu start-menu › Help | `319:1917` |
+| ~~`SHL.STM.410.002.DSK`~~ | submenu start-menu › Recent (retired 2026-12-28; now a section of the start menu) | removed |
+| ~~`SHL.STM.410.003.DSK`~~ | submenu start-menu › Help (retired 2026-12-28; Help is in the central menu) | removed |
 | `SHL.TTL.010.001.DSK` | title-bar | `256:697` |
 | window button: minimize | `SHL.TTL.140.201.DSK` | `2355:99302` |
 | window button: maximize | `SHL.TTL.140.202.DSK` | `2355:99302` |
@@ -1737,6 +1739,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.210.008.DSK` | Favorites only the member sees | `SHL.ARL.230.104` |
 | `SHL.RAL.210.009.DSK` | Space overview pin | `SHL.ARL.110.201` |
 | `SHL.RAL.210.010.DSK` | Space links | `SHL.ARL.110.203` |
+| `SHL.RAL.210.011.DSK` | Pinned section on the left side rail (`space-bento/pinned`, draft) | `2403:17356` |
 | `SHL.RAL.210.102.DSK` | Show or hide empty types | `SHL.ARL.220.203`, `SHL.ARL.110.302` |
 | `SHL.RAL.210.203.DSK` | Open an agent's chat | `SHL.ARL.210.201` |
 | `SHL.RAL.210.204.DSK` | New agent | `SHL.ARL.210.202` |
@@ -1826,6 +1829,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.360.002.DSK` | Section arrow beside a section heading (`side-rail/section-arrow`) | new |
 | `SHL.RAL.410.101.DSK` | Space switcher | `SHL.ARL.410.101` |
 | `SHL.RAL.410.102.DSK` | Space menu | `SHL.ARL.420.206` |
+| `SHL.RAL.410.103.DSK` | Types section menu (New type), library `space-rail/types-menu` (draft) | `2404:28801` |
 | `SHL.RAL.410.201.DSK` | Delete a Space, name typed to confirm | `SHL.ARL.110.303` |
 | `SHL.RAL.420.001.DSK` | New object menu | `SHL.ARL.420.001`, `SHL.ARL.110.301`, `SHL.ARL.420.301`, `SHL.ARL.420.401` |
 | `SHL.RAL.420.005.DSK` | New object menu, row menu | new |

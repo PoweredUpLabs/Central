@@ -479,18 +479,6 @@
 "variants": []
 },
 {
-"name": "submenu/start-menu/recent",
-"code": "SHL.STM.410.002",
-"key": "b904512106999ab91bfd1966b1fa1292588f90f8",
-"variants": []
-},
-{
-"name": "submenu/start-menu/help",
-"code": "SHL.STM.410.003",
-"key": "2203f962ef633d2be5ef2993450404966330eacc",
-"variants": []
-},
-{
 "name": "central-menu",
 "code": "SHL.TTL.410.101",
 "key": "eae6fe668623f089b555d1c35e293a25b3b023af",
