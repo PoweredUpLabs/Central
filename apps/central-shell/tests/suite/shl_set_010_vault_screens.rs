@@ -39,7 +39,7 @@ where
     slint::run_event_loop().unwrap();
 }
 
-/// Create a vault through the screens: welcome → new space → template → key → key saved → vault open.
+/// Create a vault through the screens: welcome → new space → template → basic setup → key → key saved → vault open.
 pub fn shl_set_010_001_create_vault_through_the_screens() {
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path().to_path_buf();
@@ -89,6 +89,21 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
                 .single_click(PointerEventButton::Left)
                 .await;
         }
+        assert_eq!(bridge.get_step(), "basic-setup");
+        one(&window, "SHL.SET.010.011.DSK");
+
+        // A name the profile can't hold stays on the step and says why.
+        bridge.set_your_name("x".repeat(500).into());
+        one(&window, "Continue")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(bridge.get_step(), "basic-setup");
+        assert_ne!(bridge.get_name_error(), "");
+
+        bridge.set_your_name("Ada".into());
+        one(&window, "Continue")
+            .single_click(PointerEventButton::Left)
+            .await;
         assert_eq!(bridge.get_step(), "phrase");
         one(&window, "SHL.SET.020.001.DSK");
         let phrase = bridge.get_pending_phrase().to_string();

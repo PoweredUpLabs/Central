@@ -71,6 +71,7 @@ export { SettingsPrivacyHost, SettingsPrivacyBridge } from "settings-privacy.sli
 import { OnboardingWelcome } from "onboarding/welcome.slint";
 import { OnboardingCreateSpace } from "onboarding/create-space.slint";
 import { OnboardingChooseTemplate } from "onboarding/choose-template.slint";
+import { OnboardingBasicSetup } from "onboarding/basic-setup.slint";
 import { OnboardingPhrase, OnboardingSetup, OnboardingNotice, OnboardingUiBridge } from "onboarding/phrase.slint";
 import { OnboardingRestore } from "onboarding/restore.slint";
 import { VaultUnlock } from "onboarding/unlock.slint";
@@ -1480,6 +1481,13 @@ export component CentralShell inherits Window {
             back => { OnboardingUiBridge.step-back(); }
             next => { OnboardingUiBridge.step-next(); }
             skipped => { OnboardingUiBridge.step-skip(); }
+        }
+        if OnboardingUiBridge.step == "basic-setup" : OnboardingBasicSetup {
+            name <=> OnboardingUiBridge.your_name;
+            name-error: OnboardingUiBridge.name_error;
+            daily-notes <=> OnboardingUiBridge.daily_notes;
+            back => { OnboardingUiBridge.step-back(); }
+            next => { OnboardingUiBridge.step-next(); }
         }
         if OnboardingUiBridge.step == "phrase" : OnboardingPhrase { }
         if OnboardingUiBridge.step == "restore" : OnboardingRestore { }
