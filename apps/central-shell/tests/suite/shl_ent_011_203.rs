@@ -28,9 +28,9 @@ fn ctrl_shift_r(window: &central_shell::CentralShell) {
 }
 
 /// The top bar's panel button (`SHL.ENT.011.203.DSK`) and Ctrl+Shift+R open and
-/// close the right sidebar. The canvas's `info` button (`SHL.RAL.040.301`) was
-/// removed on Powerline's instruction.
-pub fn shl_ral_040_301_properties_toggle_and_ctrl_shift_r() {
+/// close the right side rail. (The canvas's old `info` button was removed and its
+/// code retired into this one.)
+pub fn shl_ent_011_203_properties_toggle_and_ctrl_shift_r() {
     let _guard = lock_slint();
     let failure = Rc::new(RefCell::new(String::new()));
     let slot = failure.clone();

@@ -661,6 +661,7 @@ export component CentralShell inherits Window {
                 visibility-editable: false;
                 rows-key: CentralUiBridge.active_object_property_rows;
                 local-key: CentralUiBridge.active_object_local_rows;
+                hidden-properties <=> CentralUiBridge.active_object_hidden_properties;
                 move-to-type(obj-id, key) => {
                     CentralUiBridge.move_property_to_type(obj-id, key);
                 }

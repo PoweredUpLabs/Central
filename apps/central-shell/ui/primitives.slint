@@ -605,7 +605,8 @@ export component PropertyLabel inherits HorizontalLayout {
     in property <string> property-id;
     callback open-options(/* property-id */ string);
 
-    width: 100px;
+    // Short names share one value column; a longer one takes what it needs.
+    width: 19px + CentralTokens.spacing-sm + max(73px, name.preferred-width);
     height: 28px;
     spacing: CentralTokens.spacing-sm;
 
@@ -617,7 +618,7 @@ export component PropertyLabel inherits HorizontalLayout {
         colorize: CentralTokens.color-on-surface-variant;
     }
 
-    Text {
+    name := Text {
         horizontal-stretch: 1;
         text: root.label;
         color: name-touch.has-hover ? CentralTokens.color-on-surface : CentralTokens.color-on-surface-variant;
@@ -644,8 +645,8 @@ export component PropertyLabel inherits HorizontalLayout {
 export component PropertyRow inherits VerticalLayout {
     in property <UiProperty> property;
     in property <bool> read-only: false;
-    // SHL.RAL.270.001: an empty row's prompt by format ("Add link", "Select date").
-    property <string> empty-prompt: root.property.placeholder != "" ? root.property.placeholder : "Empty";
+    // SHL.RAL.270.001: an empty row's prompt by format ("Add URL", "Select date").
+    property <string> empty-prompt: root.property.placeholder != "" ? root.property.placeholder : "Add text";
     in property <bool> show-lock: false;
     in-out property <bool> picking: false;
     callback update-value(/* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
@@ -672,244 +673,256 @@ export component PropertyRow inherits VerticalLayout {
 
     spacing: 0px;
 
-    HorizontalLayout {
-        spacing: CentralTokens.spacing-sm;
-        padding-top: CentralTokens.spacing-2xs;
-        padding-bottom: CentralTokens.spacing-2xs;
+    row := Rectangle {
+        // The name starts where the icon ends, and a wrapped value lines up with it.
+        property <length> indent: 19px + CentralTokens.spacing-sm;
+        property <length> lock-space: root.show-lock ? 24px + CentralTokens.spacing-sm : 0px;
+        property <bool> wrapped: row-label.width + CentralTokens.spacing-sm + (root.show-lock ? 110px : 150px) + self.lock-space > self.width;
+        min-width: 0px;
+        height: (self.wrapped ? value-box.y + value-box.height : max(28px, value-box.height)) + 2 * CentralTokens.spacing-2xs;
 
-        PropertyLabel {
-            icon: CentralGlyphs.for-property(root.property.key, root.property.prop-type);
-            label: root.property.name;
-            property-id: root.property.property-id;
-            open-options(id) => { root.open-options(id); }
-        }
+        Rectangle {
+            y: CentralTokens.spacing-2xs;
+            height: parent.height - 2 * CentralTokens.spacing-2xs;
 
-        value-box := Rectangle {
-            horizontal-stretch: 1;
-            // Long values (an id, a long note) elide instead of widening the panel.
-            min-width: 0px;
-            min-height: 26px;
-            border-radius: CentralTokens.radius-sm;
-            background: (value-touch.has-hover && !root.read-only) || value-input.has-focus || root.picking
-                ? CentralTokens.color-surface-elevated
-                : transparent;
-
-            value-touch := TouchArea {
-                enabled: !root.read-only;
-                mouse-cursor: root.property.prop-type == "text" || root.property.prop-type == "number" || root.property.prop-type == "date"
-                    ? text
-                    : pointer;
-                accessible-role: button;
-                // CVS.BLK.120.201.DSK Inline property value editing. Value: "key=value".
-                accessible-label: "CVS.BLK.120.201.DSK";
-                accessible-value: "\{root.property.key}=\{root.value-draft}";
-                clicked => {
-                    if root.property.prop-type == "checkbox" {
-                        root.update-value(root.property.key, "checkbox", root.property.value == "true" ? "false" : "true", root.property.is-public);
-                    } else if root.property.prop-type == "select" || root.property.prop-type == "date" || root.property.prop-type == "object" {
-                        // CVS.BLK.140.005 — a date opens Anytype's calendar under the row.
-                        // CVS.SCM.230.207 — an object property opens the object picker.
-                        root.picking = !root.picking;
-                    } else {
-                        value-input.focus();
-                    }
-                }
+            row-label := PropertyLabel {
+                x: 0;
+                y: 0;
+                icon: CentralGlyphs.for-property(root.property.key, root.property.prop-type);
+                label: root.property.name;
+                property-id: root.property.property-id;
+                open-options(id) => { root.open-options(id); }
             }
 
-            HorizontalLayout {
-                padding-left: 6px;
-                padding-right: 6px;
-                padding-top: CentralTokens.spacing-xs;
-                padding-bottom: CentralTokens.spacing-xs;
-                spacing: 6px;
+            value-box := Rectangle {
+                x: row.wrapped ? row.indent : row-label.width + CentralTokens.spacing-sm;
+                y: row.wrapped ? row-label.height + 2px : 0px;
+                // Long values (an id, a long note) elide instead of widening the panel.
+                width: parent.width - self.x - row.lock-space;
+                height: max(28px, value-content.preferred-height);
+                border-radius: CentralTokens.radius-sm;
+                background: (value-touch.has-hover && !root.read-only) || value-input.has-focus || root.picking
+                    ? CentralTokens.color-surface-elevated
+                    : transparent;
 
-                if root.property.prop-type == "select" : TagPill {
-                    text: root.property.value == "" ? root.empty-prompt : root.property.value;
-                    bg: root.property.value == "" ? transparent : CentralGlyphs.token-bg(root.property.value-color);
-                    fg: root.property.value == "" ? CentralTokens.color-text-muted : CentralGlyphs.token-fg(root.property.value-color);
-                }
-
-                if root.property.prop-type == "checkbox" : VerticalLayout {
-                    alignment: center;
-
-                    // The library checkbox, Size=Compact.
-                    Rectangle {
-                        width: 16px;
-                        height: 16px;
-                        border-radius: 4px;
-                        border-width: root.property.value == "true" ? 0px : 1.5px;
-                        border-color: CentralTokens.color-on-surface-muted;
-                        background: root.property.value == "true" ? CentralTokens.color-accent-bg-default : transparent;
-                        if root.property.value == "true" : Image {
-                            width: 12px;
-                            height: 12px;
-                            source: CentralIcons.check;
-                            colorize: CentralTokens.color-text-white;
+                value-touch := TouchArea {
+                    enabled: !root.read-only;
+                    mouse-cursor: root.property.prop-type == "text" || root.property.prop-type == "number" || root.property.prop-type == "date"
+                        ? text
+                        : pointer;
+                    accessible-role: button;
+                    // CVS.BLK.120.201.DSK Inline property value editing. Value: "key=value".
+                    accessible-label: "CVS.BLK.120.201.DSK";
+                    accessible-value: "\{root.property.key}=\{root.value-draft}";
+                    clicked => {
+                        if root.property.prop-type == "checkbox" {
+                            root.update-value(root.property.key, "checkbox", root.property.value == "true" ? "false" : "true", root.property.is-public);
+                        } else if root.property.prop-type == "select" || root.property.prop-type == "date" || root.property.prop-type == "object" {
+                            // CVS.BLK.140.005 — a date opens Anytype's calendar under the row.
+                            // CVS.SCM.230.207 — an object property opens the object picker.
+                            root.picking = !root.picking;
+                        } else {
+                            value-input.focus();
                         }
                     }
                 }
 
-                if root.property.prop-type == "object" : HorizontalLayout {
-                    spacing: 4px;
+                value-content := HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 6px;
+                    padding-top: CentralTokens.spacing-xs;
+                    padding-bottom: CentralTokens.spacing-xs;
+                    spacing: 6px;
 
-                    for chip in root.property.linked_objects : Rectangle {
-                        height: 22px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-bg-surface-elevated;
+                    if root.property.prop-type == "select" : TagPill {
+                        text: root.property.value == "" ? root.empty-prompt : root.property.value;
+                        bg: root.property.value == "" ? transparent : CentralGlyphs.token-bg(root.property.value-color);
+                        fg: root.property.value == "" ? CentralTokens.color-on-surface-muted : CentralGlyphs.token-fg(root.property.value-color);
+                    }
 
-                        HorizontalLayout {
-                            padding-left: 4px;
-                            padding-right: 2px;
-                            spacing: 4px;
+                    if root.property.prop-type == "checkbox" : VerticalLayout {
+                        alignment: center;
 
-                            Image {
+                        // The library checkbox, Size=Compact.
+                        Rectangle {
+                            width: 16px;
+                            height: 16px;
+                            border-radius: 4px;
+                            border-width: root.property.value == "true" ? 0px : 1.5px;
+                            border-color: CentralTokens.color-on-surface-muted;
+                            background: root.property.value == "true" ? CentralTokens.color-accent-bg-default : transparent;
+                            if root.property.value == "true" : Image {
                                 width: 12px;
                                 height: 12px;
-                                y: (parent.height - self.height) / 2;
-                                source: CentralGlyphs.for-type(chip.type-key);
-                                colorize: CentralTokens.color-text-secondary;
-                            }
-
-                            Rectangle {
-                                Text {
-                                    text: chip.title;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: CentralTokens.font-caption;
-                                    vertical-alignment: center;
-                                    overflow: elide;
-                                }
-
-                                TouchArea {
-                                    accessible-role: button;
-                                    accessible-label: "CVS.SCM.230.201.DSK";
-                                    accessible-value: chip.title;
-                                    mouse-cursor: pointer;
-                                    clicked => {
-                                        root.open-property-target(chip.id);
-                                    }
-                                }
-                            }
-
-                            Rectangle {
-                                width: 16px;
-                                height: 16px;
-                                y: (parent.height - self.height) / 2;
-
-                                Text {
-                                    text: "×";
-                                    color: CentralTokens.color-text-muted;
-                                    font-size: 12px;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
-                                }
-
-                                TouchArea {
-                                    accessible-role: button;
-                                    accessible-label: "CVS.SCM.230.201.DSK";
-                                    accessible-value: "remove:" + chip.id;
-                                    mouse-cursor: pointer;
-                                    clicked => {
-                                        root.update-value(root.property.key, "object", "-" + chip.id, root.property.is-public);
-                                    }
-                                }
+                                source: CentralIcons.check;
+                                colorize: CentralTokens.color-text-white;
                             }
                         }
                     }
 
-                    if root.property.linked_objects.length == 0 : Text {
-                        text: root.property.placeholder != "" ? root.property.placeholder : "Link object";
-                        color: CentralTokens.color-text-muted;
-                        font-size: CentralTokens.font-body-sm;
-                        vertical-alignment: center;
-                    }
+                    if root.property.prop-type == "object" : HorizontalLayout {
+                        spacing: 4px;
 
-                    Rectangle {
-                        width: 22px;
-                        height: 22px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: CentralTokens.radius-sm;
-                        background: add-object-touch.has-hover ? CentralTokens.color-bg-rail-inner : transparent;
+                        for chip in root.property.linked_objects : Rectangle {
+                            height: 22px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-bg-surface-elevated;
 
-                        Text {
-                            text: "+";
+                            HorizontalLayout {
+                                padding-left: 4px;
+                                padding-right: 2px;
+                                spacing: 4px;
+
+                                Image {
+                                    width: 12px;
+                                    height: 12px;
+                                    y: (parent.height - self.height) / 2;
+                                    source: CentralGlyphs.for-type(chip.type-key);
+                                    colorize: CentralTokens.color-text-secondary;
+                                }
+
+                                Rectangle {
+                                    Text {
+                                        text: chip.title;
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-caption;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+
+                                    TouchArea {
+                                        accessible-role: button;
+                                        accessible-label: "CVS.SCM.230.201.DSK";
+                                        accessible-value: chip.title;
+                                        mouse-cursor: pointer;
+                                        clicked => {
+                                            root.open-property-target(chip.id);
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 16px;
+                                    height: 16px;
+                                    y: (parent.height - self.height) / 2;
+
+                                    Text {
+                                        text: "×";
+                                        color: CentralTokens.color-text-muted;
+                                        font-size: 12px;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+
+                                    TouchArea {
+                                        accessible-role: button;
+                                        accessible-label: "CVS.SCM.230.201.DSK";
+                                        accessible-value: "remove:" + chip.id;
+                                        mouse-cursor: pointer;
+                                        clicked => {
+                                            root.update-value(root.property.key, "object", "-" + chip.id, root.property.is-public);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if root.property.linked_objects.length == 0 : Text {
+                            text: root.property.placeholder != "" ? root.property.placeholder : "Link object";
                             color: CentralTokens.color-text-muted;
                             font-size: CentralTokens.font-body-sm;
-                            font-weight: 600;
-                            horizontal-alignment: center;
                             vertical-alignment: center;
                         }
 
-                        add-object-touch := TouchArea {
-                            accessible-role: button;
-                            accessible-label: "CVS.SCM.230.201.DSK";
-                            accessible-value: "add:" + root.property.key;
-                            mouse-cursor: pointer;
-                            clicked => {
-                                root.picking = true;
+                        Rectangle {
+                            width: 22px;
+                            height: 22px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: CentralTokens.radius-sm;
+                            background: add-object-touch.has-hover ? CentralTokens.color-bg-rail-inner : transparent;
+
+                            Text {
+                                text: "+";
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-body-sm;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+
+                            add-object-touch := TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.SCM.230.201.DSK";
+                                accessible-value: "add:" + root.property.key;
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.picking = true;
+                                }
                             }
                         }
                     }
-                }
 
-                value-input := TextInput {
-                    visible: root.property.prop-type != "select" && root.property.prop-type != "checkbox" && root.property.prop-type != "object";
-                    // A date is picked from the calendar; the field only shows it.
-                    max-width: self.visible ? 10000px : 0px;
-                    min-width: 0px;
-                    horizontal-stretch: self.visible ? 1 : 0;
-                    enabled: !root.read-only && self.visible && root.property.prop-type != "date";
-                    read-only: root.read-only;
-                    single-line: true;
-                    text <=> root.value-draft;
-                    color: root.read-only ? CentralTokens.color-text-muted : CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-body-sm;
-                    vertical-alignment: center;
-                    accessible-role: text-input;
-                    accessible-label: "CVS.BLK.120.201.DSK";
-                    edited => {
-                        root.update-value(root.property.key, root.property.prop-type, self.text, root.property.is-public);
+                    value-input := TextInput {
+                        visible: root.property.prop-type != "select" && root.property.prop-type != "checkbox" && root.property.prop-type != "object";
+                        // A date is picked from the calendar; the field only shows it.
+                        max-width: self.visible ? 10000px : 0px;
+                        min-width: 0px;
+                        horizontal-stretch: self.visible ? 1 : 0;
+                        enabled: !root.read-only && self.visible && root.property.prop-type != "date";
+                        read-only: root.read-only;
+                        single-line: true;
+                        text <=> root.value-draft;
+                        color: CentralTokens.color-text-white;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                        accessible-role: text-input;
+                        accessible-label: "CVS.BLK.120.201.DSK";
+                        edited => {
+                            root.update-value(root.property.key, root.property.prop-type, self.text, root.property.is-public);
+                        }
+                    }
+
+                    if root.property.prop-type == "checkbox" || root.property.prop-type == "select" : Rectangle {
+                        horizontal-stretch: 1;
                     }
                 }
 
-                if root.property.prop-type == "checkbox" || root.property.prop-type == "select" : Rectangle {
-                    horizontal-stretch: 1;
+                if root.value-draft == "" && !value-input.has-focus && value-input.visible : Text {
+                    x: 6px;
+                    height: parent.height;
+                    text: root.empty-prompt;
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
                 }
             }
 
-            if root.value-draft == "" && !value-input.has-focus && value-input.visible : Text {
-                x: 6px;
-                height: parent.height;
-                text: root.empty-prompt;
-                color: CentralTokens.color-text-muted;
-                font-size: CentralTokens.font-body-sm;
-                vertical-alignment: center;
-            }
-        }
+            if root.show-lock : Rectangle {
+                x: parent.width - self.width;
+                width: 24px;
+                height: 24px;
+                y: value-box.y + (value-box.height - self.height) / 2;
+                border-radius: CentralTokens.radius-sm;
+                background: lock-touch.has-hover ? CentralTokens.color-bg-rail-inner : transparent;
 
-        if root.show-lock : Rectangle {
-            width: 24px;
-            height: 24px;
-            y: (parent.height - self.height) / 2;
-            border-radius: CentralTokens.radius-sm;
-            background: lock-touch.has-hover ? CentralTokens.color-bg-rail-inner : transparent;
+                Image {
+                    width: 17px;
+                    height: 17px;
+                    source: root.property.is-public ? CentralIcons.hub : CentralIcons.lock;
+                    colorize: lock-touch.has-hover
+                        ? (root.property.is-public ? CentralTokens.color-privacy-shared-ucan : CentralTokens.color-privacy-private-vault)
+                        : CentralTokens.color-text-muted;
+                }
 
-            Image {
-                width: 17px;
-                height: 17px;
-                source: root.property.is-public ? CentralIcons.hub : CentralIcons.lock;
-                colorize: lock-touch.has-hover
-                    ? (root.property.is-public ? CentralTokens.color-privacy-shared-ucan : CentralTokens.color-privacy-private-vault)
-                    : CentralTokens.color-text-muted;
-            }
-
-            lock-touch := TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.BLK.120.401.DSK";
-                accessible-value: root.property.is-public ? "public" : "private";
-                mouse-cursor: pointer;
-                clicked => {
-                    root.toggle-lock(root.property.key);
+                lock-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.120.401.DSK";
+                    accessible-value: root.property.is-public ? "public" : "private";
+                    mouse-cursor: pointer;
+                    clicked => {
+                        root.toggle-lock(root.property.key);
+                    }
                 }
             }
         }
