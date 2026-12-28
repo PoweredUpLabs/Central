@@ -452,6 +452,7 @@ pub fn shl_set_060_001_unlock_screen_follows_the_lock() {
             settings.get_lock_error(),
             "That PIN isn't right. Try again."
         );
+        assert_eq!(settings.get_pin_draft(), "", "the wrong PIN is cleared");
 
         // Forgot: the vault key, with no Preferences and a way back.
         click(&window, "SHL.SET.060.001.DSK-forgot").await;
