@@ -1,4 +1,3 @@
-// SHL.SET.040.001.DSK — Vault · Setting up your vault.
 // Feature: SHL.ONB.010.201. The key is entered again only on a new device, a new
 // install or after a full reinstall; updates never ask for it.
 // SHL.SET.030.001.DSK (Make it yours: name, picture, folder, local network) is
@@ -60,71 +59,6 @@ export global OnboardingUiBridge {
     callback acknowledge-notice();
     callback restore-key-edited(string);
     callback phrase-key-edited(string);
-}
-
-// SHL.SET.040.001.DSK — shown while the vault is made, then the dashboard opens.
-export component OnboardingSetup inherits Rectangle {
-    width: 100%;
-    height: 100%;
-    accessible-role: groupbox;
-    accessible-label: "SHL.SET.040.001.DSK";
-
-    // Let the screen paint once, then make the vault.
-    Timer {
-        interval: 250ms;
-        running: OnboardingUiBridge.step == "setup" && OnboardingUiBridge.last_error == "";
-        triggered => {
-            self.running = false;
-            OnboardingUiBridge.confirm-phrase();
-        }
-    }
-
-    VaultPage {
-        width: 100%;
-        height: 100%;
-        centered: true;
-        show-back: OnboardingUiBridge.last_error != "";
-        back-code: "SHL.SET.040.001.DSK-back";
-        step-text: "Step 2 of 2";
-        title: OnboardingUiBridge.last_error == "" ? "Setting up your vault" : "Your vault couldn't be made";
-        body: OnboardingUiBridge.last_error;
-        back => {
-            OnboardingUiBridge.last_error = "";
-            OnboardingUiBridge.step = "save-key";
-        }
-
-        Rectangle {
-            border-radius: CentralTokens.radius-md;
-            background: CentralTokens.color-bg-surface-card;
-            height: steps.preferred-height;
-            steps := VerticalLayout {
-                padding: CentralTokens.spacing-md;
-                spacing: CentralTokens.spacing-sm;
-                for line in ["Making your identity key on this device", "Creating your Personal Vault space", "Opening your dashboard"] : HorizontalLayout {
-                    spacing: CentralTokens.spacing-sm;
-                    Rectangle {
-                        width: 8px;
-                        height: 8px;
-                        y: 5px;
-                        border-radius: 4px;
-                        background: CentralTokens.color-text-muted;
-                    }
-                    Text {
-                        text: line;
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-body-sm;
-                    }
-                }
-            }
-        }
-        Text {
-            text: "Your Personal Vault space is private to you. You can add more Spaces and invite people later.";
-            color: CentralTokens.color-text-muted;
-            font-size: CentralTokens.font-caption;
-            horizontal-alignment: center;
-            wrap: word-wrap;
-        }
-    }
 }
 
 // Upgrade path: an existing vault without a key gets one, shown once.

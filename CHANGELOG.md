@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-294 (#377): "Setting up your vault" now matches its frame, with the vault's name and a new progress ring (SHL.ENT.011.065).
+
 - CNTRL-F-293 (#605): "Save your vault key" follows "Your vault key". The new vault now keeps your vault name, template, daily notes choice and key setting.
 
 - CNTRL-F-292 (#604): "Your vault key" follows "Choose location", with the key hidden, reveal, and copy. The key field now matches the Team Library component everywhere it is used.
