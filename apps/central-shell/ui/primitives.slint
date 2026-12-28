@@ -136,42 +136,6 @@ export global CentralGlyphs {
     }
 }
 
-// 28px ghost button with a 16px glyph. Hover: color-bg-surface-elevated.
-export component IconButton inherits Rectangle {
-    in property <image> icon;
-    in property <string> tooltip;
-    in property <bool> active: false;
-    // Dewey v4 ID of the control this button is (docs/testing/test-tags.md). Empty = tooltip.
-    in property <string> dewey;
-    callback clicked();
-
-    width: 28px;
-    height: 28px;
-    border-radius: CentralTokens.radius-sm;
-    background: touch.pressed ? CentralTokens.color-bg-surface-active
-        : (touch.has-hover || root.active) ? CentralTokens.color-bg-surface-elevated
-        : transparent;
-
-    Image {
-        x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2;
-        width: 16px;
-        height: 16px;
-        source: root.icon;
-        colorize: root.active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
-    }
-
-    touch := TouchArea {
-        accessible-role: button;
-        accessible-label: root.dewey != "" ? root.dewey : root.tooltip;
-        accessible-value: root.tooltip;
-        mouse-cursor: pointer;
-        clicked => {
-            root.clicked();
-        }
-    }
-}
-
 // Label pill. Pair colours from CentralTokens.color-tag-*-bg / -fg.
 export component TagPill inherits Rectangle {
     in property <string> text;
@@ -643,18 +607,18 @@ export component PropertyLabel inherits HorizontalLayout {
     spacing: CentralTokens.spacing-sm;
 
     Image {
-        width: 16px;
-        height: 16px;
+        width: 19px;
+        height: 19px;
         y: (parent.height - self.height) / 2;
         source: root.icon;
-        colorize: CentralTokens.color-text-muted;
+        colorize: CentralTokens.color-on-surface-variant;
     }
 
     Text {
         horizontal-stretch: 1;
         text: root.label;
-        color: CentralTokens.color-text-secondary;
-        font-size: CentralTokens.font-body-sm;
+        color: CentralTokens.color-on-surface-variant;
+        font-size: 14px;
         vertical-alignment: center;
         overflow: elide;
     }
@@ -712,7 +676,7 @@ export component PropertyRow inherits VerticalLayout {
             min-height: 26px;
             border-radius: CentralTokens.radius-sm;
             background: (value-touch.has-hover && !root.read-only) || value-input.has-focus || root.picking
-                ? CentralTokens.color-bg-rail-inner
+                ? CentralTokens.color-surface-elevated
                 : transparent;
 
             value-touch := TouchArea {
@@ -753,13 +717,20 @@ export component PropertyRow inherits VerticalLayout {
                 if root.property.prop-type == "checkbox" : VerticalLayout {
                     alignment: center;
 
-                    Image {
+                    // The library checkbox, Size=Compact.
+                    Rectangle {
                         width: 16px;
                         height: 16px;
-                        source: root.property.value == "true" ? CentralIcons.check-box : CentralIcons.check-box-blank;
-                        colorize: root.property.value == "true"
-                            ? CentralTokens.color-accent-primary
-                            : CentralTokens.color-text-secondary;
+                        border-radius: 4px;
+                        border-width: root.property.value == "true" ? 0px : 1.5px;
+                        border-color: CentralTokens.color-on-surface-muted;
+                        background: root.property.value == "true" ? CentralTokens.color-accent-bg-default : transparent;
+                        if root.property.value == "true" : Image {
+                            width: 12px;
+                            height: 12px;
+                            source: CentralIcons.check;
+                            colorize: CentralTokens.color-text-white;
+                        }
                     }
                 }
 
@@ -909,8 +880,8 @@ export component PropertyRow inherits VerticalLayout {
             background: lock-touch.has-hover ? CentralTokens.color-bg-rail-inner : transparent;
 
             Image {
-                width: 14px;
-                height: 14px;
+                width: 17px;
+                height: 17px;
                 source: root.property.is-public ? CentralIcons.hub : CentralIcons.lock;
                 colorize: lock-touch.has-hover
                     ? (root.property.is-public ? CentralTokens.color-privacy-shared-ucan : CentralTokens.color-privacy-private-vault)

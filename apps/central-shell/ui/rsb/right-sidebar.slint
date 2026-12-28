@@ -6,11 +6,12 @@
 // frame's child; the host picks it from the same mode.
 
 import { CentralTokens } from "../design-tokens.slint";
+import { CentralUiBridge } from "../shell-bridge.slint";
 
 export component RightSidebar inherits Rectangle {
     in property <string> mode: "properties";
 
-    width: CentralTokens.layout-inspector-width;
+    width: CentralUiBridge.right_rail_width;
     horizontal-stretch: 0;
     vertical-stretch: 1;
     background: CentralTokens.color-bg-rail-outer;
@@ -23,5 +24,55 @@ export component RightSidebar inherits Rectangle {
 
     HorizontalLayout {
         @children
+    }
+
+    // side-rail/resize-handle (SHL.RAL.001.301) on the inner edge. Widths snap one
+    // 64px column: 320 or 256, and below the panel's smallest width the rail hides.
+    function snap(wanted: length) {
+        if wanted < 224px {
+            CentralUiBridge.object_properties_open = false;
+            CentralUiBridge.version_history_open = false;
+        } else {
+            CentralUiBridge.right_rail_width = wanted < 288px ? 256px : 320px;
+        }
+    }
+
+    handle := Rectangle {
+        x: 0;
+        width: 8px;
+        height: parent.height;
+
+        keys := FocusScope {
+            key-pressed(event) => {
+                if event.text == Key.LeftArrow { root.snap(root.width + 64px); return accept; }
+                if event.text == Key.RightArrow { root.snap(root.width - 64px); return accept; }
+                reject
+            }
+        }
+        grip := Rectangle {
+            x: 2px;
+            y: (parent.height - self.height) / 2;
+            width: 4px;
+            height: 48px;
+            border-radius: 2px;
+            background: CentralTokens.color-accent-bg-default;
+            visible: drag.has-hover || drag.pressed || keys.has-focus;
+        }
+        drag := TouchArea {
+            mouse-cursor: col-resize;
+            accessible-role: slider;
+            accessible-label: "SHL.RAL.001.301.DSK";
+            accessible-value: "\{root.width / 1px}";
+            accessible-action-increment => { root.snap(root.width + 64px); }
+            accessible-action-decrement => { root.snap(root.width - 64px); }
+            moved => {
+                if self.pressed {
+                    // The pointer moves left of the edge to widen the rail.
+                    root.snap(root.width - (self.mouse-x - self.pressed-x));
+                }
+            }
+            double-clicked => { CentralUiBridge.right_rail_width = 320px; }
+            clicked => { keys.focus(); }
+        }
     }
 }

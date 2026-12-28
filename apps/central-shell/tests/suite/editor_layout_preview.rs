@@ -1,5 +1,5 @@
 //! Editor layout parts from the Figma "Powered Up Labs – Editor App UI" map:
-//! ObjectInspector (properties panel), PropertyRow, ObjectRow and BlockView,
+//! ContextRailProperties (the rail's properties panel), PropertyRow, ObjectRow and BlockView,
 //! driven through the `EditorLayoutPreview` host and its sample data.
 //! Controls are found by their Dewey v4 accessible-label (docs/testing/test-tags.md).
 

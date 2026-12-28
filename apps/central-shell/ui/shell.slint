@@ -59,7 +59,7 @@ export { Sprint17Bridge, Sprint17Edge, Sprint17Group, Sprint17Row } from "sprint
 import { Sprint23Chrome, Sprint23Bridge } from "sprint-23.slint";
 export { Sprint23Bridge, Sprint23Row } from "sprint-23.slint";
 import { Sprint18EditorBlocks } from "sprint-18-blocks.slint";
-import { ObjectInspector } from "inspector.slint";
+import { ContextRailProperties } from "rail/context-rail.slint";
 import { VersionHistoryPanel } from "editor/version-history.slint";
 import { RightSidebar } from "rsb/right-sidebar.slint";
 import { StatusBar } from "status-bar.slint";
@@ -593,7 +593,7 @@ export component CentralShell inherits Window {
                                     CentralUiBridge.selected_revision_index = 0;
                                 }
                             }
-                            if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "properties" : ObjectInspector {
+                            if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "properties" : ContextRailProperties {
                                 active-object: CentralUiBridge.active_object;
                                 properties <=> CentralUiBridge.active_object_properties;
                                 shared-with-open <=> CentralUiBridge.active_shared_with_popover_open;
@@ -601,7 +601,6 @@ export component CentralShell inherits Window {
                                 space-name: CentralUiBridge.active_space_name;
                                 backlinks: CentralUiBridge.active_object_backlinks;
                                 show-locks: true;
-                                show-more: false;
                                 visibility-editable: false;
                                 rows-key: CentralUiBridge.active_object_property_rows;
                                 local-key: CentralUiBridge.active_object_local_rows;
@@ -649,7 +648,6 @@ export component CentralShell inherits Window {
                             // SHL.RAL.250.001 — the editing type sidebar takes the properties
                             // sidebar's place; Save or Cancel brings it back.
                             if !CentralUiBridge.version_history_open && CentralUiBridge.right_sidebar_mode == "edit-type" : BoundTypeEditSidebar {
-                                width: CentralTokens.layout-inspector-width;
                                 border-width: 0px;
                             }
                         }
