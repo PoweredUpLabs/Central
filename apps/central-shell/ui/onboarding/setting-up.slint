@@ -1,0 +1,55 @@
+// Vault entry · Setting up your vault.
+// Made from Figma: Central — Screens & Workflows, frame 1473:5752.
+import { CentralTokens } from "../design-tokens.slint";
+import { CircularProgress } from "../components/circular-progress.slint";
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+
+export component OnboardingSetup inherits EntryPage {
+    screen-code: "SHL.SET.040.001.DSK";
+    in property <string> vault-name;
+    // Why the vault couldn't be made. Empty while it is being made.
+    in property <string> error;
+    // Time to make the vault.
+    callback make();
+
+    title: root.error == "" ? "Setting up your vault" : "Your vault couldn't be made";
+    content-top: 411px;
+    column-width: 360px;
+
+    // Let the screen paint once first.
+    Timer {
+        interval: 250ms;
+        running: root.error == "";
+        triggered => {
+            self.running = false;
+            root.make();
+        }
+    }
+
+    VerticalLayout {
+        spacing: 16px;
+        if root.error == "": HorizontalLayout {
+            alignment: center;
+            CircularProgress { }
+        }
+        Text {
+            text: root.error == "" ? root.vault-name : root.error;
+            color: root.error == "" ? CentralTokens.color-text-secondary : CentralTokens.color-status-danger-revoke;
+            font-family: "Roboto";
+            font-size: CentralTokens.font-body-lg;
+            font-weight: 500;
+            letter-spacing: 0.15px;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        if root.error != "": HorizontalLayout {
+            alignment: center;
+            EntryButton {
+                label: "Back";
+                code: "SHL.SET.040.001.DSK-back";
+                outlined: true;
+                clicked => { root.back(); }
+            }
+        }
+    }
+}
