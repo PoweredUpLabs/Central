@@ -30,6 +30,10 @@ export global OnboardingUiBridge {
     in-out property <string> account_pub: "";
     // "Name your vault". Why it can't be used goes in `name_error`.
     in-out property <string> vault_name: "";
+    // "Choose location": the folder for the vault, and why it can't be used.
+    in-out property <string> folder_path: "";
+    in-out property <string> location_error: "";
+    callback browse-folder();
 
     // "Create a new space": the row picked, from 0 (Just me). -1 when none is.
     in-out property <int> space_row: -1;

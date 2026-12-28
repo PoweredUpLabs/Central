@@ -39,10 +39,14 @@ where
     slint::run_event_loop().unwrap();
 }
 
-/// Create a vault through the screens: welcome → new space → template → basic setup → done → name → key → key saved → vault open.
+/// Create a vault through the screens: welcome → new space → template → basic setup → done → name → location → key → key saved → vault open.
 pub fn shl_set_010_001_create_vault_through_the_screens() {
     let dir = tempfile::tempdir().unwrap();
-    let data_dir = dir.path().to_path_buf();
+    let data_dir = dir.path().join("vault");
+    let folder = dir.path().join("picked");
+    let used = dir.path().join("used");
+    std::fs::create_dir_all(&used).unwrap();
+    std::fs::write(used.join("notes.txt"), "mine").unwrap();
     run(move |window| async move {
         central_shell::wire_onboarding(&window, data_dir.clone(), Arc::new(Mutex::new(None)));
         let bridge = window.global::<OnboardingUiBridge>();
@@ -137,6 +141,24 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         one(&window, "Continue")
             .single_click(PointerEventButton::Left)
             .await;
+        assert_eq!(bridge.get_step(), "choose-location");
+        one(&window, "SHL.SET.030.002.DSK");
+        one(&window, "Browse");
+
+        // No folder, or one with files in it, stays on the step and says why.
+        for bad in [String::new(), used.display().to_string()] {
+            bridge.set_folder_path(bad.into());
+            one(&window, "Continue")
+                .single_click(PointerEventButton::Left)
+                .await;
+            assert_eq!(bridge.get_step(), "choose-location");
+            assert_ne!(bridge.get_location_error(), "");
+        }
+        bridge.set_folder_path(folder.display().to_string().into());
+        one(&window, "Continue")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(bridge.get_location_error(), "");
         assert_eq!(bridge.get_step(), "phrase");
         one(&window, "SHL.SET.020.001.DSK");
         let phrase = bridge.get_pending_phrase().to_string();
@@ -187,7 +209,16 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
             wait(30).await;
         }
         assert!(!bridge.get_onboarding_open(), "{}", bridge.get_last_error());
-        assert!(data_dir.join("vault.sqlite").exists());
+        assert!(
+            folder.join("vault.sqlite").exists(),
+            "the vault is made in the picked folder"
+        );
+        assert!(!data_dir.join("vault.sqlite").exists());
+        assert_eq!(
+            db_core::vault_location::saved_vault_dir(&data_dir).unwrap(),
+            folder,
+            "the next start opens it"
+        );
         assert_eq!(bridge.get_pending_phrase(), "");
         assert_eq!(slint::Model::row_count(&bridge.get_phrase_words()), 0);
         assert!(!bridge.get_phrase_key_revealed());

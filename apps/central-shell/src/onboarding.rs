@@ -18,6 +18,30 @@ struct OnboardingSlot {
     state: SettingsState,
     vault: Arc<Mutex<Option<VaultManager>>>,
     entry: VaultEntry,
+    /// The folder the app opened with. A restore goes here, whatever folder was picked.
+    home_dir: PathBuf,
+}
+
+/// Opens the system's folder picker and puts the choice in the location field.
+/// Without a picker nothing happens, and the path can still be typed.
+fn pick_folder(window: slint::Weak<CentralShell>) {
+    let Ok(runtime) = tokio::runtime::Handle::try_current() else {
+        return;
+    };
+    runtime.spawn(async move {
+        let picked = rfd::AsyncFileDialog::new()
+            .set_title("Vault location")
+            .pick_folder()
+            .await;
+        if let Some(folder) = picked {
+            let path = folder.path().display().to_string();
+            let _ = window.upgrade_in_event_loop(move |window| {
+                let bridge = window.global::<OnboardingUiBridge>();
+                bridge.set_folder_path(path.into());
+                bridge.set_location_error(SharedString::from(""));
+            });
+        }
+    });
 }
 
 /// True when the data directory has no vault yet.
@@ -30,7 +54,10 @@ pub fn wire_onboarding(
     data_dir: PathBuf,
     vault_slot: Arc<Mutex<Option<VaultManager>>>,
 ) {
-    let mut state = SettingsState::new(data_dir);
+    // `data_dir` is the default folder; a vault made elsewhere is found through it.
+    let mut state = SettingsState::at_saved_location(&data_dir)
+        .unwrap_or_else(|_| SettingsState::new(&data_dir));
+    let home_dir = state.data_dir.clone();
     if let Ok(guard) = vault_slot.lock() {
         if let Some(vault) = guard.as_ref() {
             state.vault_ready = true;
@@ -68,7 +95,13 @@ pub fn wire_onboarding(
         state,
         vault: vault_slot,
         entry: VaultEntry::new(),
+        home_dir,
     }));
+
+    {
+        let weak = window.as_weak();
+        bridge.on_browse_folder(move || pick_folder(weak.clone()));
+    }
 
     {
         let slot = slot.clone();
@@ -143,6 +176,21 @@ pub fn wire_onboarding(
                     return;
                 }
                 slot.entry.answers.vault_name = name;
+            }
+            if slot.entry.step() == Step::ChooseLocation {
+                let bridge = window.global::<OnboardingUiBridge>();
+                let text = bridge.get_folder_path().trim().to_string();
+                if text.is_empty() {
+                    bridge.set_location_error("Choose a folder for your vault.".into());
+                    return;
+                }
+                let path = PathBuf::from(text);
+                let intent = SettingsIntent::ChooseVaultFolder { path: path.clone() };
+                if let Err(err) = apply_settings_intent(None, &mut slot.state, &intent) {
+                    bridge.set_location_error(err.to_string().into());
+                    return;
+                }
+                slot.entry.answers.location = Some(path);
             }
             if slot.entry.advance() {
                 show_step(&window, &mut slot);
@@ -244,6 +292,7 @@ pub fn wire_onboarding(
                 .get_restore_words()
                 .to_string();
             let mut slot = slot.borrow_mut();
+            slot.state.data_dir = slot.home_dir.clone();
             match apply_settings_intent(
                 None,
                 &mut slot.state,
@@ -319,6 +368,7 @@ fn screen_of(step: Step) -> Option<&'static str> {
         Step::BasicSetup => Some("basic-setup"),
         Step::SetupDone => Some("setup-done"),
         Step::NameVault => Some("name-vault"),
+        Step::ChooseLocation => Some("choose-location"),
         _ => None,
     }
 }
@@ -339,6 +389,7 @@ fn show_step(window: &CentralShell, slot: &mut OnboardingSlot) {
     let bridge = window.global::<OnboardingUiBridge>();
     bridge.set_step_note(SharedString::from(""));
     bridge.set_name_error(SharedString::from(""));
+    bridge.set_location_error(SharedString::from(""));
     bridge.set_last_error(SharedString::from(""));
     match screen_of(slot.entry.step()) {
         Some(screen) => bridge.set_step(SharedString::from(screen)),

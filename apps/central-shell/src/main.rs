@@ -72,7 +72,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let _ = &forward_link;
     }
 
-    let data_dir = resolve_vault_data_dir_with_override(cli.data_dir.as_deref());
+    // The vault may have been made in a folder picked during setup. A saved folder that is
+    // missing stops here: opening the default one instead would offer a second vault.
+    let default_dir = resolve_vault_data_dir_with_override(cli.data_dir.as_deref());
+    let data_dir = db_core::vault_location::saved_vault_dir(&default_dir)?;
     if cli.installed {
         info!(
             "Opening Central packs, plugins, and custom hubs against {:?}",
@@ -114,7 +117,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Sprint 50: empty data dir shows create/restore before a vault is opened.
     if needs_onboarding(&data_dir) && !cli.reset_vault {
         let slot = Arc::new(Mutex::new(None));
-        wire_onboarding(&window, data_dir.clone(), slot);
+        wire_onboarding(&window, default_dir.clone(), slot);
         let catalog = central_shell::load_shell_font_catalog();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         bridge.set_fonts_loaded(true);
@@ -131,7 +134,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Ok(vault) => vault,
         Err(VaultError::MissingVaultKey) => {
             let slot = Arc::new(Mutex::new(None));
-            wire_onboarding(&window, data_dir.clone(), slot);
+            wire_onboarding(&window, default_dir.clone(), slot);
             let onboarding = window.global::<central_shell::OnboardingUiBridge>();
             onboarding.set_onboarding_open(true);
             onboarding.set_step("restore".into());
@@ -190,7 +193,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mirrored = Arc::new(Mutex::new(
             vault.lock().ok().and_then(|_| None::<VaultManager>),
         ));
-        wire_onboarding(&window, data_dir.clone(), mirrored);
+        wire_onboarding(&window, default_dir.clone(), mirrored);
         if let Ok(v) = vault.lock() {
             if v.crypto()
                 .and_then(|c| c.generated_phrase_notice.clone())

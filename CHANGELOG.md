@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-291 (#603): "Choose location" follows "Name your vault". The vault is made in the folder you pick, and Central opens it from there next time.
+
 - CNTRL-F-290 (#602): "Name your vault" is now the step after "You're set up" on "Just me", and an unusable name says why.
 
 - CNTRL-F-289 (#601): "You're set up" now follows "Basic setup" on "Just me".
