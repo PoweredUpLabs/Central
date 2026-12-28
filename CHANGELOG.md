@@ -24,7 +24,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 - A wrong PIN or password on the lock screen now clears the field, so the next try starts empty (#553).
 
 - With a PIN or password set, Central now opens locked, showing nothing of the vault until it is entered. "Forgot? Use vault key" asks for the vault key, then for a new lock. Before, a lock set in vault entry was never asked for on reopen (#553).
-
+- The context rail is now the right side rail in the app, and the left button is named "Left side rail toggle" (#377).
 - Vault Entry follows the wired Figma prototype on every path: each way to create a space, restoring with a vault key, and a new Add login security step that sets a PIN or password before Central opens. "Not now" skips Team size and Choose a template (#377, #574, #575).
 
 

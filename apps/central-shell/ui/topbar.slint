@@ -92,7 +92,7 @@ export component ZoneTopbar inherits FocusScope {
 
     // SHL.RAL.040.301 — Ctrl+Shift+R while the top bar has focus on an object page.
     callback toggle-right-sidebar();
-    in property <bool> context-rail-open;
+    in property <bool> right-side-rail-open;
     callback go-back();
     callback go-forward();
     callback navigation-changed();
@@ -196,7 +196,7 @@ export component ZoneTopbar inherits FocusScope {
                     y: (parent.height - self.height) / 2;
                     icon: CentralIcons.left-panel-close;
                     dewey: "SHL.RAL.020.001.DSK";
-                    description: "Widgets sidebar";
+                    description: "Left side rail toggle";
                     value: root.rail-hidden ? "show" : "hide";
                     clicked => { root.toggle-rail(); }
                 }
@@ -328,8 +328,8 @@ export component ZoneTopbar inherits FocusScope {
                         icon: CentralIcons.right-panel-close;
                         enabled: root.view-mode == "object_editor";
                         dewey: "SHL.ENT.011.203.DSK";
-                        active: root.context-rail-open;
-                        value: root.context-rail-open ? "panel:open" : "panel:closed";
+                        active: root.right-side-rail-open;
+                        value: root.right-side-rail-open ? "panel:open" : "panel:closed";
                         clicked => { root.toggle-right-sidebar(); }
                     }
                 }

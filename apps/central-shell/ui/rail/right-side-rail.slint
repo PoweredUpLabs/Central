@@ -1,5 +1,5 @@
-// The Properties panel of the right side rail: `context-rail`, Kind=Properties
-// (SHL.RAL.040.001, Team Library 265:314). Rows are `context-rail-property`
+// The Properties panel of the right side rail: `right-side-rail`, Kind=Properties
+// (SHL.RAL.040.001, Team Library 265:314). Rows are `right-side-rail-property`
 // (CVS.BLK.120.201, the PropertyRow primitive) and `add-property` (CVS.BLK.120.202).
 // The Backlinks and Local sections are out of the rail for now (Powerline,
 // 2026-12-28): neither has an approved library part. Their data and callbacks
@@ -10,9 +10,9 @@ import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { UiObjectCard, UiProperty, UiSharedWithPopoverRow } from "../models.slint";
 import { PropertyLabel, PropertyRow, CentralGlyphs } from "../primitives.slint";
 import { SharedWithSidebarRow, SharedWithPopover } from "../rsb/shared-with.slint";
-import { ContextRailHeader, RailSectionLabel, AddPropertyRow, AddPropertyCard } from "context-rail-parts.slint";
+import { RightSideRailHeader, RailSectionLabel, AddPropertyRow, AddPropertyCard } from "right-side-rail-parts.slint";
 
-export component ContextRailProperties inherits Rectangle {
+export component RightSideRailProperties inherits Rectangle {
     in property <UiObjectCard> active-object;
     in-out property <[UiProperty]> properties: [];
     in property <[UiObjectCard]> backlinks: [];
@@ -77,7 +77,7 @@ export component ContextRailProperties inherits Rectangle {
         padding-bottom: 0px;
         spacing: 12px;
 
-        ContextRailHeader {
+        RightSideRailHeader {
             edit => { root.edit-type(); }
         }
 

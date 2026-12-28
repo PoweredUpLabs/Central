@@ -134,6 +134,10 @@ export component ListSection inherits VerticalLayout {
                 }
 
                 add-ta := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.RAL.130.001.DSK";
+                    accessible-value: "add";
+                    accessible-action-default => { root.add-clicked(); }
                     mouse-cursor: pointer;
                     clicked => { root.add-clicked(); }
                 }
@@ -184,6 +188,10 @@ export component MenuHeader inherits Rectangle {
             }
 
             back-ta := TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.RAL.110.003.DSK";
+                accessible-value: "back";
+                accessible-action-default => { root.back(); }
                 mouse-cursor: pointer;
                 clicked => { root.back(); }
             }
