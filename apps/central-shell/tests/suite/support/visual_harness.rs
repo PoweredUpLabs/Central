@@ -131,7 +131,6 @@ pub fn pin_deterministic_shell(window: &CentralShell) {
     bridge.set_object_properties_open(false);
     bridge.set_version_history_open(false);
     bridge.set_channels_rail_hidden(false);
-    bridge.set_channels_rail_collapsed(false);
     bridge.set_space_sidebar_collapsed(false);
 }
 

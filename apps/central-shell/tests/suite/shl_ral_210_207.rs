@@ -24,12 +24,15 @@ pub fn shl_ral_210_207_shared_data_opens_privacy() {
         let snapshot = UiViewportSnapshot::from_vault(&vault.lock().expect("vault"), SPACE);
         bind_snapshot_to_slint(&window, &snapshot);
 
-        for label in ["SHL.DOK.130.201.DSK", "SHL.RAL.210.207.DSK"] {
-            let link = ElementHandle::find_by_accessible_label(&window, label)
-                .next()
-                .unwrap_or_else(|| panic!("{label}"));
-            link.single_click(PointerEventButton::Left).await;
-        }
+        window
+            .global::<central_shell::CentralUiBridge>()
+            .set_settings_modal_open(true);
+        slint::platform::update_timers_and_animations();
+        ElementHandle::find_by_accessible_label(&window, "SHL.RAL.210.207.DSK")
+            .next()
+            .expect("SHL.RAL.210.207.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
 
         let bridge = window.global::<central_shell::SettingsPrivacyBridge>();
         assert_eq!(

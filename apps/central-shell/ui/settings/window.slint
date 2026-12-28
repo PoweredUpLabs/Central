@@ -379,20 +379,6 @@ export component SettingsWindow inherits Rectangle {
                         }
                         SettingsRow {
                             divider: true;
-                            title: "Collapse the channels rail";
-                            description: "Show the rail as icons only.";
-                            SettingsToggle {
-                                on: CentralUiBridge.channels_rail_collapsed && !CentralUiBridge.channels_rail_hidden;
-                                code: "SHL.SET.210.202.DSK";
-                                value: (CentralUiBridge.channels_rail_collapsed ? "channels:collapsed" : "channels:open") + "," + (CentralUiBridge.space_sidebar_collapsed ? "space:collapsed" : "space:open");
-                                toggled => {
-                                    CentralUiBridge.channels_rail_collapsed = !self.on;
-                                    CentralUiBridge.channels_rail_hidden = false;
-                                }
-                            }
-                        }
-                        SettingsRow {
-                            divider: true;
                             title: "Show the widgets sidebar";
                             description: "Types, sets and widgets next to the channels rail.";
                             SettingsToggle {

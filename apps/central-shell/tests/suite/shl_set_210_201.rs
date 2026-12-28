@@ -11,9 +11,10 @@ pub fn shl_set_210_201_appearance_accent_theme() {
         let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        let opener: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralShell::open-settings").collect();
-        opener[0].single_click(PointerEventButton::Left).await;
+        window
+            .global::<central_shell::CentralUiBridge>()
+            .set_settings_modal_open(true);
+        slint::platform::update_timers_and_animations();
         ElementHandle::find_by_accessible_label(&window, "SHL.SET.070.003.DSK-nav")
             .next()
             .expect("settings page Appearance")

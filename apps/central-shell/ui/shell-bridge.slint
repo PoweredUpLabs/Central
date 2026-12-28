@@ -41,7 +41,6 @@ export global CentralUiBridge {
     in-out property <string> accent_hex: "#E0B6FF";
     in-out property <string> surface_token_strip: "#070708|#18181B|#18181B";
     // Channel sidebar (Zone 1): collapsed = slim 64px icon rail; hidden = 0px.
-    in-out property <bool> channels_rail_collapsed: false;
     in-out property <bool> channels_rail_hidden: false;
     in-out property <string> channels_active_pin: "";
     in-out property <[UiCommunityHub]> community_hubs: [];
@@ -86,16 +85,9 @@ export global CentralUiBridge {
         }
     }
 
-    // Top-left channel sidebar toggle: 200px -> 64px -> 0px -> 200px.
+    // The top bar's dock toggle: shown <-> hidden.
     public function cycle-channel-sidebar() {
-        if self.channels_rail_hidden {
-            self.channels_rail_hidden = false;
-            self.channels_rail_collapsed = false;
-        } else if self.channels_rail_collapsed {
-            self.channels_rail_hidden = true;
-        } else {
-            self.channels_rail_collapsed = true;
-        }
+        self.channels_rail_hidden = !self.channels_rail_hidden;
     }
 
     // Top-left widgets sidebar toggle: 200px <-> 0px.
@@ -113,18 +105,6 @@ export global CentralUiBridge {
 
     public function toggle-widgets-sidebar() {
         self.space_sidebar_collapsed = !self.space_sidebar_collapsed;
-    }
-
-    public function cycle-rails() {
-        self.channels_rail_hidden = false;
-        if !self.channels_rail_collapsed {
-            self.channels_rail_collapsed = true;
-        } else if !self.space_sidebar_collapsed {
-            self.space_sidebar_collapsed = true;
-        } else {
-            self.channels_rail_collapsed = false;
-            self.space_sidebar_collapsed = false;
-        }
     }
 
     public function cycle-font() {

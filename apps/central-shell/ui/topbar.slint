@@ -67,8 +67,7 @@ export component ZoneTopbar inherits FocusScope {
     in property <length> rail-width;
     in property <length> context-width;
     in property <bool> narrow;
-    // Dock: slim or full, or hidden. Left rail: shown or hidden.
-    in property <bool> dock-collapsed;
+    // Dock and left rail: shown or hidden.
     in property <bool> dock-hidden;
     in property <bool> rail-hidden;
     callback cycle-dock();
@@ -234,9 +233,9 @@ export component ZoneTopbar inherits FocusScope {
                 y: (parent.height - self.height) / 2;
                 icon: CentralIcons.side-navigation;
                 dewey: "SHL.DOK.010.001.DSK";
-                description: "Channel sidebar";
+                description: "Dock";
                 // The value names what the next click does.
-                value: root.dock-hidden ? "expand" : (root.dock-collapsed ? "hide" : "collapse");
+                value: root.dock-hidden ? "show" : "hide";
                 clicked => { root.cycle-dock(); }
             }
 

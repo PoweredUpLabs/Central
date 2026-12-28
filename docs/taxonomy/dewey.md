@@ -246,11 +246,11 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 - `SHL.DOK.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) (📋) — prior evidence (unverified, was ✅): `shell.slint` ZONE 1
 - `SHL.DOK.110.201.DSK` Global Pin 1: Master Command Center Dashboard button (📋)
 - `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button (📋)
-- `SHL.DOK.130.201.DSK` Open settings (gear) in the channel sidebar (📋) — `shell.slint`; approved 2026-12-03
+- `SHL.DOK.130.201.DSK` Open settings (gear) in the channel sidebar (📋) — `shell.slint`; approved 2026-12-03; removed from the app 2026-12-28 with the wide channel list (the Dock is slim only)
 - `SHL.DOK.140.201.DSK` Start menu button (apps grid) at the foot of the slim Dock (📋) — `shell-dock.slint`; added 2026-12-27
 - `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` (📋) — prior evidence (unverified, was ✅): `main.rs` bind spaces
 - `SHL.DOK.210.201.DSK` `select_space(space_id)` switching active vault partition (📋) — prior evidence (unverified, was ✅): `UiIntent::SwitchSpace`
-- `SHL.DOK.220.101.DSK` Joined Public Community Hubs list (generic third-party) (📋)
+- `SHL.DOK.220.101.DSK` Joined Public Community Hubs list (generic third-party) (📋); removed from the app 2026-12-28 with the wide channel list (the Dock is slim only)
 - `SHL.DOK.410.201.DSK` + New Space creation modal & UCAN root initialization (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateSpace`
 
 **SHL.RAL — Side rails (left and right)**
@@ -350,7 +350,7 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RAL` (was `SHL.CR
 **SHL.SET — Settings & Vault Admin**
 
 - `SHL.SET.210.201.DSK` Appearance / accent theme preferences (📋)
-- `SHL.SET.210.202.DSK` Rail collapse preferences (📋)
+- `SHL.SET.210.202.DSK` Rail collapse preferences (📋); the channels rail switch was removed 2026-12-28, the widgets switch stays
 - `SHL.SET.220.101.DSK` Ed25519 identity / profile display (📋) — prior evidence (unverified, was 🧪): `profile_username` in settings modal; not a full key inspector
 - `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button (📋) — prior evidence (unverified, was ✅): `UiIntent::ResetVault` / `VaultManager::reset_vault`
 - `SHL.SET.270.101.DSK` Running build version in the status bar; a click opens Settings › Updates (component `shell-status-bar`, item) (📋) — approved 2026-12-04; bar removed from the app 2026-12-28 (Powerline)

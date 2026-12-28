@@ -156,22 +156,6 @@ pub fn text_fields_append_past_the_first_character() {
                 .set_size(slint::LogicalSize::new(1680.0, 1600.0));
             let bridge = window.global::<central_shell::CentralUiBridge>();
 
-            let filter: Vec<_> =
-                ElementHandle::find_by_element_type_name(&window, "TextInput").collect();
-            let filter = filter
-                .into_iter()
-                .next()
-                .ok_or_else(|| "space filter text input missing".to_string())?;
-            filter.single_click(PointerEventButton::Left).await;
-            press(&window, "A");
-            wait_ms(Duration::from_millis(400)).await;
-            press(&window, "b");
-            wait_ms(Duration::from_millis(200)).await;
-            let filter_text = bridge.get_space_filter_query().to_string();
-            if filter_text != "Ab" {
-                return Err(format!("space filter kept {filter_text:?}"));
-            }
-
             let query = find_one(&window, "CvsQueryViews::query-title-input")?;
             type_two_and_expect(&window, &query, "H", "i", || {
                 bridge

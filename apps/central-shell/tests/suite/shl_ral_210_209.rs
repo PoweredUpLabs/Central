@@ -3,6 +3,8 @@
 #[path = "support/sprint19.rs"]
 mod sprint19;
 
+use slint::ComponentHandle;
+
 use sprint19::{
     accessible_value, boot_vault, click_label, drive_shell, label_count, wait_until, SPACE,
 };
@@ -21,7 +23,13 @@ pub fn shl_ral_210_209_space_conversation_entry() {
     });
     drive_shell(boot, |window| async move {
         let entry = format!("conv-{SPACE}|count:1");
-        click_label(&window, "SHL.DOK.130.201.DSK").await?;
+        window
+            .global::<central_shell::CentralUiBridge>()
+            .set_settings_modal_open(true);
+        slint::platform::update_timers_and_animations();
+        if !wait_until(|| label_count(&window, "SHL.RAL.210.209.DSK") == 1).await {
+            return Err("settings did not show the conversation row".into());
+        }
         let value = accessible_value(&window, "SHL.RAL.210.209.DSK")?;
         if value != entry {
             return Err(format!("conversation entry was {value}"));
@@ -34,7 +42,10 @@ pub fn shl_ral_210_209_space_conversation_entry() {
         if !opened {
             return Err("the settings row did not open the space conversation".into());
         }
-        click_label(&window, "SHL.DOK.130.201.DSK").await?;
+        window
+            .global::<central_shell::CentralUiBridge>()
+            .set_settings_modal_open(true);
+        slint::platform::update_timers_and_animations();
         let after = accessible_value(&window, "SHL.RAL.210.209.DSK")?;
         if after != entry {
             return Err(format!("opening created another conversation: {after}"));

@@ -38,7 +38,7 @@ pub fn shl_ent_010_001_four_zone_window_frame() {
         assert_eq!(canvas.len(), 1);
 
         assert!(
-            near(channels[0].size().width, 200.0),
+            near(channels[0].size().width, 64.0),
             "channels width {}",
             channels[0].size().width
         );

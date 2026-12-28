@@ -15,9 +15,10 @@ pub fn shl_ent_010_003_typography_and_icon_loader() {
         let bridge = window.global::<central_shell::CentralUiBridge>();
         bridge.set_icon_count(catalog.icon_count as i32);
 
-        let opener: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralShell::open-settings").collect();
-        opener[0].single_click(PointerEventButton::Left).await;
+        window
+            .global::<central_shell::CentralUiBridge>()
+            .set_settings_modal_open(true);
+        slint::platform::update_timers_and_animations();
         ElementHandle::find_by_accessible_label(&window, "SHL.SET.070.004.DSK-nav")
             .next()
             .expect("Editor page")
