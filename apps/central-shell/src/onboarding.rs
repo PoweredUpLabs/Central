@@ -9,7 +9,9 @@ use db_core::profile::check_name;
 use db_core::VaultManager;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use ui_bridge::vault_entry::{ChannelKind, Step, Template, VaultEntry};
-use ui_bridge::{apply_settings_intent, vault_exists, SettingsIntent, SettingsState};
+use ui_bridge::{
+    apply_settings_intent, create_vault_from_answers, vault_exists, SettingsIntent, SettingsState,
+};
 
 use crate::vault_key_blur;
 use crate::{CentralShell, OnboardingUiBridge};
@@ -192,6 +194,15 @@ pub fn wire_onboarding(
                 }
                 slot.entry.answers.location = Some(path);
             }
+            if slot.entry.step() == Step::SaveKey {
+                // The vault is made from "Setting up", which stays up while it works.
+                let bridge = window.global::<OnboardingUiBridge>();
+                if bridge.get_phrase_ack() {
+                    slot.entry.answers.save_key = bridge.get_save_key();
+                    bridge.set_step("setup".into());
+                }
+                return;
+            }
             if slot.entry.advance() {
                 show_step(&window, &mut slot);
             }
@@ -219,29 +230,18 @@ pub fn wire_onboarding(
     {
         let slot = slot.clone();
         let weak = window.as_weak();
-        bridge.on_create_vault(move || {
-            if let Some(window) = weak.upgrade() {
-                make_key(&window, &mut slot.borrow_mut());
-                window
-                    .global::<OnboardingUiBridge>()
-                    .set_step(SharedString::from("phrase"));
-            }
-        });
-    }
-
-    {
-        let slot = slot.clone();
-        let weak = window.as_weak();
         bridge.on_confirm_phrase(move || {
             let Some(window) = weak.upgrade() else {
                 return;
             };
             let mut slot = slot.borrow_mut();
-            match apply_settings_intent(
-                None,
-                &mut slot.state,
-                &SettingsIntent::CreateVault { phrase_ack: true },
-            ) {
+            let bridge = window.global::<OnboardingUiBridge>();
+            if !bridge.get_phrase_ack() {
+                bridge.set_last_error("acknowledge the phrase first".into());
+                return;
+            }
+            let OnboardingSlot { state, entry, .. } = &mut *slot;
+            match create_vault_from_answers(state, entry) {
                 Ok(Some(vault)) => {
                     let pub_key = vault.public_key_hex().to_string();
                     let live = Arc::new(Mutex::new(vault));
@@ -255,11 +255,8 @@ pub fn wire_onboarding(
                     bridge.set_last_error(SharedString::from(""));
                     clear_shown_key(&bridge);
                 }
-                Ok(None) => {
-                    window
-                        .global::<OnboardingUiBridge>()
-                        .set_last_error(SharedString::from("acknowledge the phrase first"));
-                }
+                // The vault was already made: a second press.
+                Ok(None) => {}
                 Err(err) => {
                     window
                         .global::<OnboardingUiBridge>()
@@ -373,8 +370,7 @@ fn screen_of(step: Step) -> Option<&'static str> {
         Step::NameVault => Some("name-vault"),
         Step::ChooseLocation => Some("choose-location"),
         Step::VaultKey => Some("your-key"),
-        // Until frame 1.6 is connected, the older key screen saves the vault.
-        Step::SaveKey => Some("phrase"),
+        Step::SaveKey => Some("save-key"),
         _ => None,
     }
 }
