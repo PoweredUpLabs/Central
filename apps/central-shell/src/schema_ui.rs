@@ -175,6 +175,20 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
     {
         let vault = vault.clone();
         let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_property_options(move |id| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    if let Err(err) = open_property_options(&window, &vault, &id) {
+                        tracing::warn!("property options: {err}");
+                    }
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
         window.global::<SchemaUiBridge>().on_bin_type(move |id| {
             if let Some(window) = weak.upgrade() {
                 let bridge = window.global::<SchemaUiBridge>();
@@ -1157,6 +1171,22 @@ fn includes_time(vault: &VaultManager, doc: &db_core::ObjectDoc) -> Result<bool,
         .date_includes_time)
 }
 
+/// The Property options panel (`SHL.RAL.260.001`) for one property.
+fn open_property_options(
+    window: &CentralShell,
+    vault: &VaultManager,
+    property_id: &str,
+) -> Result<(), VaultError> {
+    let doc = vault
+        .get_object(property_id)?
+        .ok_or_else(|| VaultError::ObjectNotFound(property_id.into()))?;
+    let bridge = window.global::<SchemaUiBridge>();
+    bridge.set_property_edit_id(SharedString::from(property_id));
+    project_property_editor(window, vault, &doc)?;
+    bridge.set_property_editor_open(true);
+    Ok(())
+}
+
 fn open_property_editor(
     window: &CentralShell,
     vault: &VaultManager,
@@ -1168,10 +1198,7 @@ fn open_property_editor(
     let bridge = window.global::<SchemaUiBridge>();
     // From space settings, open the property detail sidebar (CVS.SCM.230.101).
     if bridge.get_space_settings_open() {
-        bridge.set_property_edit_id(SharedString::from(property_id));
-        project_property_editor(window, vault, &doc)?;
-        bridge.set_property_editor_open(true);
-        return Ok(());
+        return open_property_options(window, vault, property_id);
     }
     bridge.set_editing_property(true);
     bridge.set_selected_property_id(SharedString::from(property_id));

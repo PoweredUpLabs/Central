@@ -644,6 +644,9 @@ export component CentralShell inherits Window {
                                 edit-options(id) => {
                                     SchemaUiBridge.edit-options(id);
                                 }
+                                open-options(id) => {
+                                    SchemaUiBridge.property-options(id);
+                                }
                             }
                             // SHL.RAL.250.001 — the editing type sidebar takes the properties
                             // sidebar's place; Save or Cancel brings it back.
