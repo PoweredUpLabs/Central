@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- The top bar follows the Home frame: 40px, the frame's Back, Forward and rail icons, Share by name, Favorite, More and the context rail toggle (#377).
+
 - The app draws the title bar from the Home frame, with minimize, maximize, close and drag (#377).
 
 - Vault entry screens use the frames' background (#121214) and keep their content in the upper part of the window at any height (#377).

@@ -71,18 +71,16 @@ component SidebarToggleButton inherits Rectangle {
 
     width: CentralTokens.layout-sidebar-toggle-size;
     height: CentralTokens.layout-sidebar-toggle-size;
-    border-radius: CentralTokens.radius-sm;
-    background: toggle-touch.has-hover
-        ? CentralTokens.color-bg-surface-active
-        : (root.active ? CentralTokens.color-bg-surface-elevated : transparent);
+    border-radius: self.width / 2;
+    background: toggle-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
 
     Image {
         source: root.icon;
-        width: 16px;
-        height: 16px;
+        width: 24px;
+        height: 24px;
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
-        opacity: root.active ? 1.0 : 0.6;
+        colorize: CentralTokens.color-text-white;
     }
 
     toggle-touch := TouchArea {
@@ -106,11 +104,11 @@ export component SidebarToggles inherits HorizontalLayout {
     callback cycle-channels();
     callback toggle-widgets();
 
-    spacing: 4px;
+    spacing: 22px;
     alignment: start;
 
     channel-sidebar-toggle := SidebarToggleButton {
-        icon: CentralIcons.left-panel;
+        icon: CentralIcons.side-navigation;
         dewey: "SHL.DOK.010.001.DSK";
         caption: "Channel sidebar";
         active: !root.channels-hidden;
@@ -120,7 +118,7 @@ export component SidebarToggles inherits HorizontalLayout {
     }
 
     widgets-sidebar-toggle := SidebarToggleButton {
-        icon: CentralIcons.widgets;
+        icon: CentralIcons.left-panel-close;
         dewey: "SHL.RAL.020.001.DSK";
         caption: "Widgets sidebar";
         active: !root.widgets-hidden;

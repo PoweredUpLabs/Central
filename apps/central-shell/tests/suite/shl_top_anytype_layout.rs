@@ -30,14 +30,14 @@ pub fn shl_top_anytype_layout() {
         bridge.set_breadcrumb_current("Weekly plan".into());
 
         let bar = one(&window, "SHL.TOP.010.001.DSK");
-        assert!(near(bar.size().height, 44.0), "bar {}", bar.size().height);
+        assert!(near(bar.size().height, 40.0), "bar {}", bar.size().height);
         let bar_y = bar.absolute_position().y;
         let bar_right = bar.absolute_position().x + bar.size().width;
 
-        // Back and forward are 28px ghost buttons at the left.
+        // Back and forward are 36px ghost buttons at the left.
         let back = one(&window, "SHL.TOP.110.102.DSK@back");
         let forward = one(&window, "SHL.TOP.110.102.DSK@forward");
-        assert!(near(back.size().width, 28.0) && near(back.size().height, 28.0));
+        assert!(near(back.size().width, 36.0) && near(back.size().height, 36.0));
         assert!(forward.absolute_position().x > back.absolute_position().x);
 
         // Breadcrumbs: the open item is shown on its own, after its parent.
@@ -76,18 +76,20 @@ pub fn shl_top_anytype_layout() {
         assert!(sync.size().width < 90.0, "sync width {}", sync.size().width);
         assert!(sync.absolute_position().x > search_x);
 
-        // Share is a 28px icon button, then New is the last control of the row.
+        // New ends the middle slot; Share, by name, follows at the right.
         let share = one(&window, "SHL.TOP.140.401.DSK@!grant");
-        assert!(near(share.size().width, 28.0));
+        assert!(near(share.size().height, 36.0));
         assert!(share.absolute_position().x > sync.absolute_position().x);
         let new = one(&window, "SHL.TOP.130.201.DSK");
-        assert!(new.absolute_position().x > share.absolute_position().x);
+        assert!(share.absolute_position().x > new.absolute_position().x);
         assert!(near(new.size().height, 32.0));
         let new_right = new.absolute_position().x + new.size().width;
         assert!(new_right <= bar_right, "New sits inside the bar");
+        let rail_toggle = one(&window, "SHL.ENT.011.203.DSK");
+        assert!(rail_toggle.absolute_position().x > share.absolute_position().x);
         for control in [&back, &share, &new] {
             let mid = control.absolute_position().y + control.size().height / 2.0;
-            assert!(near(mid, bar_y + 22.0), "control centred in the bar: {mid}");
+            assert!(near(mid, bar_y + 20.0), "control centred in the bar: {mid}");
         }
 
         // The time tracker pill no longer covers New.

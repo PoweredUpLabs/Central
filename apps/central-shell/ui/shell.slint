@@ -334,7 +334,8 @@ export component CentralShell inherits Window {
         zone-space := Rectangle {
             // With the channel sidebar hidden, this sidebar is leftmost, so its top row
             // makes room for the top-left toggles.
-            property <length> toggle-inset: CentralUiBridge.channels_rail_hidden ? CentralTokens.layout-topbar-height : 0px;
+            // The column's own top bar section, which holds the rail toggle.
+            property <length> toggle-inset: CentralTokens.layout-topbar-height;
             width: root.width < 760px ? 0px : (CentralUiBridge.space_sidebar_collapsed ? 0px : CentralTokens.layout-space-sidebar-width);
             clip: true;
             background: CentralTokens.color-bg-rail-inner;
@@ -374,6 +375,7 @@ export component CentralShell inherits Window {
                         horizontal-stretch: 1;
                         view-mode <=> CentralUiBridge.active_view_mode;
                         toggle-right-sidebar => { CentralUiBridge.toggle-right-sidebar(); }
+                        toggle-favorite(id) => { CentralUiBridge.toggle_favorite(id); }
                         type-plural: CentralUiBridge.selected_type_plural;
                         breadcrumb-trail <=> CentralUiBridge.breadcrumb_trail;
                         breadcrumb-parent: CentralUiBridge.breadcrumb_parent;
@@ -434,7 +436,8 @@ export component CentralShell inherits Window {
 
                 TolTimTimerPill {
                     width: 64px;
-                    x: parent.width - self.width - 12px;
+                    // Left of the context rail toggle, which sits at the far right.
+                    x: parent.width - self.width - 48px;
                     y: (CentralTokens.layout-topbar-height - self.height) / 2;
                 }
             }
@@ -868,7 +871,8 @@ export component CentralShell inherits Window {
     // stay put whatever the sidebars do: channel sidebar 200 -> 64 -> 0, widgets 200 -> 0.
     // ========================================================================
     if root.width >= 760px : sidebar-toggles := SidebarToggles {
-        x: CentralTokens.spacing-sm;
+        // The dock toggle is centred over the Dock; the rail toggle starts the next column.
+        x: 14px;
         y: (CentralTokens.layout-topbar-height - CentralTokens.layout-sidebar-toggle-size) / 2;
         height: CentralTokens.layout-sidebar-toggle-size;
         channels-collapsed: CentralUiBridge.channels_rail_collapsed;
@@ -1405,7 +1409,7 @@ export component CentralShell inherits Window {
         width: 100%;
         height: 100%;
         z: 65;
-        anchor-x: self.width * 0.15;
+        anchor-x: zone-topbar.absolute-position.x + zone-topbar.width - 340px;
         anchor-y: CentralTokens.layout-topbar-height;
         full-screen: root.full-screen;
         previous-tab => { TitleMenuBridge.step(-1); }

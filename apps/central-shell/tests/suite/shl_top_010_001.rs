@@ -22,7 +22,7 @@ pub fn shl_top_010_001_sticky_topbar_layout() {
         assert_eq!(bar.len(), 1);
         assert_eq!(bar[0].accessible_value().as_deref(), Some("sticky"));
         assert!(
-            near(bar[0].size().height, 44.0),
+            near(bar[0].size().height, 40.0),
             "bar height {}",
             bar[0].size().height
         );
@@ -39,7 +39,7 @@ pub fn shl_top_010_001_sticky_topbar_layout() {
         assert_eq!(zone.len(), 1);
         assert_eq!(canvas.len(), 1);
         assert!(
-            near(zone[0].size().height, 44.0),
+            near(zone[0].size().height, 40.0),
             "zone height {}",
             zone[0].size().height
         );

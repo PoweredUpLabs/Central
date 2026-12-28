@@ -48,7 +48,7 @@ pub fn shl_ent_010_001_four_zone_window_frame() {
             space[0].size().width
         );
         assert!(
-            near(topbar[0].size().height, 44.0),
+            near(topbar[0].size().height, 40.0),
             "topbar height {}",
             topbar[0].size().height
         );
