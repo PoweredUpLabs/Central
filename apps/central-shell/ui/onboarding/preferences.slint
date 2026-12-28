@@ -1,0 +1,307 @@
+// Vault entry · Preferences, behind the top bar's gear.
+// Made from Figma: Team Library `vault-preferences-modal` (1581:1042), shown in frame 1878:5012.
+import { CentralTokens } from "../design-tokens.slint";
+import { EntryButton, PreferencesUiBridge } from "../components/entry-chrome.slint";
+import { Scrim } from "../components/scrim.slint";
+import { Switch } from "../components/switch.slint";
+
+// `settings-row`: label and one-line description, the control on the right.
+component Row inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> description;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    spacing: 12px;
+
+    VerticalLayout {
+        horizontal-stretch: 1;
+        alignment: center;
+        spacing: 2px;
+        Text {
+            text: root.label;
+            color: CentralTokens.color-text-primary;
+            font-family: "Roboto";
+            font-size: CentralTokens.font-body-md;
+            font-weight: 500;
+            letter-spacing: 0.1px;
+        }
+        Text {
+            text: root.description;
+            color: CentralTokens.color-text-muted;
+            font-family: "Roboto";
+            font-size: CentralTokens.font-caption;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            wrap: word-wrap;
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            @children
+        }
+    }
+}
+
+// One choice in `vault-preferences/network-menu`.
+component NetworkItem inherits Rectangle {
+    in property <string> label;
+    in property <string> code;
+    in property <image> icon;
+    in property <int> choice;
+    callback chosen();
+    width: 264px;
+    height: 36px;
+    border-radius: CentralTokens.radius-sm;
+    background: PreferencesUiBridge.network-row == root.choice || touch.has-hover || focus.has-focus
+        ? CentralTokens.color-bg-surface-active : transparent;
+    accessible-role: button;
+    accessible-label: root.code;
+    accessible-description: root.label;
+    accessible-action-default => { root.pick(); }
+
+    function pick() {
+        PreferencesUiBridge.network-row = root.choice;
+        PreferencesUiBridge.error = "";
+        root.chosen();
+    }
+
+    Image {
+        x: 12px;
+        y: 8px;
+        width: 20px;
+        height: 20px;
+        source: root.icon;
+        colorize: CentralTokens.color-text-primary;
+    }
+    Text {
+        x: 44px;
+        width: parent.width - self.x - 12px;
+        height: 100%;
+        text: root.label;
+        color: CentralTokens.color-text-primary;
+        font-family: "Roboto";
+        font-size: CentralTokens.font-body-md;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+    focus := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") {
+                root.pick();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.pick(); }
+    }
+}
+
+export component VaultPreferences inherits Rectangle {
+    property <bool> menu-open;
+    property <[string]> networks: ["Central", "Local only", "Self-hosted"];
+    property <[string]> network-notes: [
+        "Backs up to the network that Central hosts and manages.",
+        "No backup. Your devices sync only on the same local network.",
+        "Backs up to your own self-hosted network.",
+    ];
+
+    Scrim {
+        open: true;
+        dismissed => { PreferencesUiBridge.open = false; }
+    }
+
+    keys := FocusScope {
+        width: 0;
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                PreferencesUiBridge.open = false;
+                return accept;
+            }
+            return reject;
+        }
+    }
+    init => { keys.focus(); }
+
+    dialog := Rectangle {
+        width: min(560px, root.width - 32px);
+        height: content.preferred-height;
+        x: (root.width - self.width) / 2;
+        y: max(16px, (root.height - self.height) / 2);
+        background: CentralTokens.color-surface;
+        border-radius: CentralTokens.radius-lg;
+        drop-shadow-blur: 12px;
+        drop-shadow-offset-y: 4px;
+        drop-shadow-color: CentralTokens.color-bg-canvas.with-alpha(0.3);
+        accessible-role: groupbox;
+        accessible-label: "SHL.ENT.410.101.DSK";
+
+        // Keeps clicks on the window from reaching the scrim.
+        TouchArea {
+            clicked => { root.menu-open = false; }
+        }
+
+        content := VerticalLayout {
+            padding: 24px;
+            spacing: 16px;
+            Text {
+                text: "Preferences";
+                color: CentralTokens.color-text-primary;
+                font-family: "Roboto";
+                font-size: 24px;
+            }
+            VerticalLayout {
+                network := Row {
+                    label: "Network";
+                    description: root.network-notes[PreferencesUiBridge.network-row];
+                    select := Rectangle {
+                        width: 200px;
+                        height: 36px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        border-width: select-focus.has-focus ? 2px : 0px;
+                        border-color: CentralTokens.color-border-focus;
+                        accessible-role: combobox;
+                        accessible-label: "SHL.ENT.011.057.DSK";
+                        accessible-value: root.networks[PreferencesUiBridge.network-row];
+                        accessible-action-default => { root.menu-open = !root.menu-open; }
+                        Text {
+                            x: 12px;
+                            width: parent.width - 52px;
+                            height: 100%;
+                            text: root.networks[PreferencesUiBridge.network-row];
+                            color: CentralTokens.color-text-primary;
+                            font-family: "Roboto";
+                            font-size: CentralTokens.font-body-md;
+                            vertical-alignment: center;
+                            accessible-role: none;
+                        }
+                        Image {
+                            x: parent.width - 32px;
+                            y: 8px;
+                            width: 20px;
+                            height: 20px;
+                            source: @image-url("../icons/arrow-drop-down-outlined.svg");
+                            colorize: CentralTokens.color-text-primary;
+                        }
+                        select-focus := FocusScope {
+                            focus-on-click: false;
+                            key-pressed(event) => {
+                                if (event.text == Key.Return || event.text == " ") {
+                                    root.menu-open = !root.menu-open;
+                                    return accept;
+                                }
+                                return reject;
+                            }
+                        }
+                        TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.menu-open = !root.menu-open; }
+                        }
+                    }
+                }
+                if PreferencesUiBridge.network-row == 2 : Row {
+                    label: "Server file";
+                    description: PreferencesUiBridge.server-file-imported
+                        ? "Imported." : "The setup file that your Central server makes.";
+                    EntryButton {
+                        label: "Import";
+                        code: "SHL.ENT.410.101.DSK-import";
+                        outlined: true;
+                        clicked => { PreferencesUiBridge.import-server-file(); }
+                    }
+                }
+                Row {
+                    label: "Prefer TCP connection";
+                    description: "Turn this on if your network blocks the normal connection.";
+                    // Off until sync can use it.
+                    Switch {
+                        enabled: false;
+                    }
+                }
+                Row {
+                    label: "Vault data location";
+                    description: PreferencesUiBridge.location == ""
+                        ? "Where your vault is stored on this device." : PreferencesUiBridge.location;
+                    EntryButton {
+                        label: "Reset";
+                        code: "SHL.ENT.410.101.DSK-reset";
+                        plain: true;
+                        clicked => {
+                            PreferencesUiBridge.location = "";
+                            PreferencesUiBridge.error = "";
+                        }
+                    }
+                    EntryButton {
+                        label: "Change";
+                        code: "SHL.ENT.410.101.DSK-change";
+                        outlined: true;
+                        clicked => { PreferencesUiBridge.change-location(); }
+                    }
+                }
+            }
+            if PreferencesUiBridge.error != "" : Text {
+                text: PreferencesUiBridge.error;
+                color: CentralTokens.color-status-danger-revoke;
+                font-family: "Roboto";
+                font-size: CentralTokens.font-body-md;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                alignment: end;
+                EntryButton {
+                    label: "Save";
+                    code: "SHL.ENT.410.101.DSK-save";
+                    clicked => { PreferencesUiBridge.save(); }
+                }
+            }
+        }
+
+        if root.menu-open : Rectangle {
+            x: dialog.width - self.width - 24px;
+            // Below the drop-down.
+            y: 24px + 32px + 16px + network.height / 2 + 22px;
+            width: 280px;
+            height: 124px;
+            border-radius: CentralTokens.radius-md;
+            background: CentralTokens.color-surface;
+            border-width: 1px;
+            border-color: CentralTokens.color-outline-subtle;
+            drop-shadow-blur: 6px;
+            drop-shadow-offset-y: 2px;
+            drop-shadow-color: CentralTokens.color-bg-canvas.with-alpha(0.3);
+            VerticalLayout {
+                padding: 8px;
+                NetworkItem {
+                    choice: 0;
+                    label: "Central";
+                    code: "SHL.ENT.410.103.DSK-central";
+                    icon: @image-url("../icons/public-outlined.svg");
+                    chosen => { root.menu-open = false; }
+                }
+                NetworkItem {
+                    choice: 1;
+                    label: "Local only";
+                    code: "SHL.ENT.410.103.DSK-local";
+                    icon: @image-url("../icons/hub.svg");
+                    chosen => { root.menu-open = false; }
+                }
+                NetworkItem {
+                    choice: 2;
+                    label: "Self-hosted";
+                    code: "SHL.ENT.410.103.DSK-self-hosted";
+                    icon: @image-url("../icons/home.svg");
+                    chosen => { root.menu-open = false; }
+                }
+            }
+        }
+    }
+}

@@ -24,7 +24,6 @@ components/menu-divider.slint::MenuDivider
 components/menu-section-label.slint::MenuSectionLabel
 components/menu-toggle-row.slint::MenuToggleRow
 components/radio-button.slint::RadioButton
-components/scrim.slint::Scrim
 components/scrollbar.slint::Scrollbar
 components/search-bar.slint::SearchBar
 components/section-header.slint::SectionHeader

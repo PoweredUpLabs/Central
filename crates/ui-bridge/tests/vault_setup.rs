@@ -592,3 +592,28 @@ fn cntrl_f_282_forget_key_removes_it_and_keeps_the_vault() {
     drop(vault);
     assert!(!key_is_saved(&default_dir, &words));
 }
+
+#[test]
+fn cntrl_f_296_server_file_chosen_before_the_vault_is_saved_with_it() {
+    let (_root, default_dir) = temp_home();
+    let mut state = SettingsState::at_saved_location(&default_dir).unwrap();
+
+    let bad = SettingsIntent::ImportNodeConfig {
+        toml: "name = \"x\"".into(),
+    };
+    assert!(setup(&mut state, bad).is_err());
+    assert_eq!(state.network_mode, NetworkMode::DefaultRelay);
+
+    let toml = "node_id = \"abc\"".to_string();
+    setup(
+        &mut state,
+        SettingsIntent::ImportNodeConfig { toml: toml.clone() },
+    )
+    .unwrap();
+    assert_eq!(state.network_mode, NetworkMode::SelfHosted);
+
+    drop(create(&mut state));
+    let (_vault, saved) = reopen(&default_dir);
+    assert_eq!(saved.network_mode, NetworkMode::SelfHosted);
+    assert_eq!(saved.node_config_toml, toml);
+}

@@ -10,11 +10,12 @@ use db_core::VaultManager;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use ui_bridge::vault_entry::{ChannelKind, Step, Template, VaultEntry};
 use ui_bridge::{
-    apply_settings_intent, create_vault_from_answers, vault_exists, SettingsIntent, SettingsState,
+    apply_settings_intent, create_vault_from_answers, vault_exists, NetworkMode, SettingsIntent,
+    SettingsState,
 };
 
 use crate::vault_key_blur;
-use crate::{CentralShell, OnboardingUiBridge};
+use crate::{CentralShell, OnboardingUiBridge, PreferencesUiBridge};
 
 struct OnboardingSlot {
     state: SettingsState,
@@ -22,7 +23,12 @@ struct OnboardingSlot {
     entry: VaultEntry,
     /// The folder the app opened with. A restore goes here, whatever folder was picked.
     home_dir: PathBuf,
+    /// A server file picked in Preferences, kept until Save.
+    server_file: Arc<Mutex<Option<String>>>,
 }
+
+/// Server files are a few lines of settings; anything bigger is the wrong file.
+const SERVER_FILE_LIMIT: u64 = 64 * 1024;
 
 /// Opens the system's folder picker and puts the choice in the location field.
 /// Without a picker nothing happens, and the path can still be typed.
@@ -44,6 +50,115 @@ fn pick_folder(window: slint::Weak<CentralShell>) {
             });
         }
     });
+}
+
+/// Reads the server file picked in Preferences.
+fn read_server_file(path: &std::path::Path) -> Result<String, String> {
+    let size = std::fs::metadata(path).map_err(|e| e.to_string())?.len();
+    if size > SERVER_FILE_LIMIT {
+        return Err("That is not a server file.".into());
+    }
+    std::fs::read_to_string(path).map_err(|_| "That is not a server file.".into())
+}
+
+/// Asks for the server file. Without a picker nothing happens.
+fn pick_server_file(window: slint::Weak<CentralShell>, slot: Arc<Mutex<Option<String>>>) {
+    let Ok(runtime) = tokio::runtime::Handle::try_current() else {
+        return;
+    };
+    runtime.spawn(async move {
+        let picked = rfd::AsyncFileDialog::new()
+            .set_title("Server file")
+            .pick_file()
+            .await;
+        let Some(file) = picked else {
+            return;
+        };
+        let read = read_server_file(file.path());
+        let _ = window.upgrade_in_event_loop(move |window| {
+            let bridge = window.global::<PreferencesUiBridge>();
+            match read {
+                Ok(text) => {
+                    if let Ok(mut slot) = slot.lock() {
+                        *slot = Some(text);
+                        bridge.set_server_file_imported(true);
+                        bridge.set_error(SharedString::from(""));
+                    }
+                }
+                Err(err) => bridge.set_error(err.into()),
+            }
+        });
+    });
+}
+
+/// Asks for the vault folder in Preferences.
+fn pick_preferred_folder(window: slint::Weak<CentralShell>) {
+    let Ok(runtime) = tokio::runtime::Handle::try_current() else {
+        return;
+    };
+    runtime.spawn(async move {
+        let picked = rfd::AsyncFileDialog::new()
+            .set_title("Vault location")
+            .pick_folder()
+            .await;
+        if let Some(folder) = picked {
+            let path = folder.path().display().to_string();
+            let _ = window.upgrade_in_event_loop(move |window| {
+                let bridge = window.global::<PreferencesUiBridge>();
+                bridge.set_location(path.into());
+                bridge.set_error(SharedString::from(""));
+            });
+        }
+    });
+}
+
+/// Saves what Preferences shows, for the vault about to be made.
+fn save_preferences(window: &CentralShell, slot: &mut OnboardingSlot) -> Result<(), String> {
+    let bridge = window.global::<PreferencesUiBridge>();
+    let apply = |state: &mut SettingsState, intent: SettingsIntent| {
+        apply_settings_intent(None, state, &intent).map_err(|e| e.to_string())
+    };
+
+    let server_file = slot.server_file.lock().ok().and_then(|f| f.clone());
+    match bridge.get_network_row() {
+        1 => {
+            // Saving the window is the confirmation: the row says there is no backup.
+            let mode = NetworkMode::LocalOnly;
+            apply(&mut slot.state, SettingsIntent::SetNetworkMode { mode })?;
+            apply(
+                &mut slot.state,
+                SettingsIntent::SetLocalOnly { confirmed: true },
+            )?;
+        }
+        2 => match server_file {
+            Some(toml) => {
+                apply(&mut slot.state, SettingsIntent::ImportNodeConfig { toml })?;
+            }
+            None => return Err("Import your server file.".into()),
+        },
+        _ => {
+            let mode = NetworkMode::DefaultRelay;
+            apply(&mut slot.state, SettingsIntent::SetNetworkMode { mode })?;
+        }
+    }
+
+    let location = bridge.get_location().to_string();
+    let onboarding = window.global::<OnboardingUiBridge>();
+    if location.is_empty() {
+        if slot.entry.answers.location.take().is_some() {
+            slot.state.data_dir = slot.home_dir.clone();
+            onboarding.set_folder_path(SharedString::from(""));
+        }
+    } else {
+        let path = PathBuf::from(&location);
+        apply(
+            &mut slot.state,
+            SettingsIntent::ChooseVaultFolder { path: path.clone() },
+        )?;
+        slot.entry.answers.location = Some(path);
+        onboarding.set_folder_path(location.into());
+    }
+    Ok(())
 }
 
 /// True when the data directory has no vault yet.
@@ -98,7 +213,63 @@ pub fn wire_onboarding(
         vault: vault_slot,
         entry: VaultEntry::new(),
         home_dir,
+        server_file: Arc::default(),
     }));
+
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        let preferences = window.global::<PreferencesUiBridge>();
+        preferences.on_show(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let slot = slot.borrow();
+            let bridge = window.global::<PreferencesUiBridge>();
+            bridge.set_network_row(match slot.state.network_mode {
+                NetworkMode::DefaultRelay => 0,
+                NetworkMode::LocalOnly => 1,
+                NetworkMode::SelfHosted => 2,
+            });
+            bridge.set_server_file_imported(slot.server_file.lock().is_ok_and(|f| f.is_some()));
+            let location = slot.entry.answers.location.as_ref();
+            bridge.set_location(
+                location
+                    .map(|path| path.display().to_string())
+                    .unwrap_or_default()
+                    .into(),
+            );
+            bridge.set_error(SharedString::from(""));
+            bridge.set_open(true);
+        });
+    }
+    {
+        let weak = window.as_weak();
+        let file = slot.borrow().server_file.clone();
+        window
+            .global::<PreferencesUiBridge>()
+            .on_import_server_file(move || pick_server_file(weak.clone(), file.clone()));
+    }
+    {
+        let weak = window.as_weak();
+        window
+            .global::<PreferencesUiBridge>()
+            .on_change_location(move || pick_preferred_folder(weak.clone()));
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        window.global::<PreferencesUiBridge>().on_save(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let bridge = window.global::<PreferencesUiBridge>();
+            match save_preferences(&window, &mut slot.borrow_mut()) {
+                Ok(()) => bridge.set_open(false),
+                Err(err) => bridge.set_error(err.into()),
+            }
+        });
+    }
 
     {
         let weak = window.as_weak();

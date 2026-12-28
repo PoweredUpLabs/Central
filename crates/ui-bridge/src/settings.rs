@@ -200,6 +200,7 @@ struct VaultSetup {
     display_name: Option<String>,
     picture: Option<Vec<u8>>,
     network_mode: Option<NetworkMode>,
+    node_config: Option<String>,
 }
 
 impl std::fmt::Debug for VaultSetup {
@@ -209,6 +210,10 @@ impl std::fmt::Debug for VaultSetup {
             .field("display_name", &self.display_name)
             .field("picture_bytes", &self.picture.as_ref().map(Vec::len))
             .field("network_mode", &self.network_mode)
+            .field(
+                "node_config_bytes",
+                &self.node_config.as_ref().map(String::len),
+            )
             .finish()
     }
 }
@@ -686,6 +691,11 @@ fn save_setup(vault: &VaultManager, setup: &VaultSetup) -> Result<(), SettingsEr
         vault.set_owner_picture(picture)?;
     }
     if let Some(mode) = setup.network_mode {
+        // A server file imported and then left for another network is not kept.
+        if let (NetworkMode::SelfHosted, Some(toml)) = (mode, &setup.node_config) {
+            ensure_account_settings(vault)?;
+            write_node_config(vault, toml)?;
+        }
         write_network_mode(vault, mode)?;
     }
     Ok(())
@@ -805,12 +815,16 @@ pub fn apply_settings_intent(
             Ok(None)
         }
         SettingsIntent::ImportNodeConfig { toml } => {
-            let vault = vault.ok_or_else(|| SettingsError::Message("vault not open".into()))?;
+            let vault = vault_or_setup(vault, state)?;
             validate_node_config_toml(toml)?;
+            if let Some(vault) = vault {
+                write_node_config(vault, toml)?;
+            } else {
+                // Before the vault exists, the file is saved with it.
+                state.setup.node_config = Some(toml.clone());
+            }
             state.node_config_toml = toml.clone();
-            state.network_mode = NetworkMode::SelfHosted;
-            write_node_config(vault, toml)?;
-            write_network_mode(vault, NetworkMode::SelfHosted)?;
+            save_network_mode(vault, state, NetworkMode::SelfHosted)?;
             Ok(None)
         }
         SettingsIntent::SetLocalOnly { confirmed } => {
