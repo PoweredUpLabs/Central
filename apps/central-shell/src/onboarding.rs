@@ -8,14 +8,16 @@ use std::sync::{Arc, Mutex};
 use db_core::profile::check_name;
 use db_core::VaultManager;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
-use ui_bridge::vault_entry::{ChannelKind, Step, Template, VaultEntry};
+use ui_bridge::vault_entry::{
+    ChannelKind, CommunityType, LoginSecurity, Step, TeamSize, Template, VaultEntry,
+};
 use ui_bridge::{
     apply_settings_intent, create_vault_from_answers, vault_exists, NetworkMode, SettingsIntent,
     SettingsState,
 };
 
 use crate::vault_key_blur;
-use crate::{CentralShell, OnboardingUiBridge, PreferencesUiBridge};
+use crate::{CentralShell, OnboardingUiBridge, PreferencesUiBridge, SettingsUiBridge};
 
 struct OnboardingSlot {
     state: SettingsState,
@@ -325,18 +327,8 @@ pub fn wire_onboarding(
                 return;
             };
             let mut slot = slot.borrow_mut();
-            if slot.entry.step() == Step::CreateChannel {
-                // Only "Just me" is connected. The other setups follow it.
-                let bridge = window.global::<OnboardingUiBridge>();
-                if bridge.get_space_row() != 0 {
-                    bridge.set_step_note("Only Just me is ready so far.".into());
-                    return;
-                }
-                slot.entry.answers.channel = Some(ChannelKind::JustMe);
-            }
-            if slot.entry.step() == Step::Template {
-                let row = window.global::<OnboardingUiBridge>().get_template_row();
-                slot.entry.answers.template = template_of(row);
+            if !read_choices(&window, &mut slot) {
+                return;
             }
             if slot.entry.step() == Step::BasicSetup {
                 let bridge = window.global::<OnboardingUiBridge>();
@@ -401,9 +393,18 @@ pub fn wire_onboarding(
                 return;
             };
             let mut slot = slot.borrow_mut();
-            if slot.entry.step() == Step::Template {
-                slot.entry.answers.template = None;
-                window.global::<OnboardingUiBridge>().set_template_row(-1);
+            let bridge = window.global::<OnboardingUiBridge>();
+            match slot.entry.step() {
+                Step::TeamSize => {
+                    slot.entry.answers.team_size = None;
+                    bridge.set_team_size_row(-1);
+                }
+                Step::Template => {
+                    slot.entry.answers.template = None;
+                    bridge.set_template_row(-1);
+                }
+                // Only these two show "Not now".
+                _ => return,
             }
             if slot.entry.advance() {
                 show_step(&window, &mut slot);
@@ -448,6 +449,79 @@ pub fn wire_onboarding(
                         .set_last_error(SharedString::from(err.to_string()));
                 }
             }
+        });
+    }
+
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_add_invite(move |typed| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            add_invite(&window, &mut slot.borrow_mut(), &typed);
+        });
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_remove_invite(move |index| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let mut slot = slot.borrow_mut();
+            let invites = &mut slot.entry.answers.invites;
+            if let Ok(index) = usize::try_from(index) {
+                if index < invites.len() {
+                    invites.remove(index);
+                }
+            }
+            show_invites(&window, &slot);
+        });
+    }
+
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_turn_on_login_security(move |password, secret, again| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let mut slot = slot.borrow_mut();
+            if slot.entry.step() != Step::LoginSecurity {
+                return;
+            }
+            let bridge = window.global::<OnboardingUiBridge>();
+            if let Err(why) = turn_on_lock(&window, password, &secret, &again) {
+                bridge.set_login_error(why.into());
+                return;
+            }
+            slot.entry.answers.login_security = Some(if password {
+                LoginSecurity::Password
+            } else {
+                LoginSecurity::Pin
+            });
+            slot.entry.advance();
+            bridge.set_login_error(SharedString::from(""));
+            bridge.set_onboarding_open(false);
+        });
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_skip_login_security(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let mut slot = slot.borrow_mut();
+            if slot.entry.step() != Step::LoginSecurity {
+                return;
+            }
+            slot.entry.answers.login_security = Some(LoginSecurity::Declined);
+            slot.entry.advance();
+            window
+                .global::<OnboardingUiBridge>()
+                .set_onboarding_open(false);
         });
     }
 
@@ -566,11 +640,126 @@ pub fn wire_onboarding(
     std::mem::forget(_keep_alive);
 }
 
+/// Keeps what the current step's screen shows as its answer. False keeps the step open,
+/// with the reason on the screen.
+fn read_choices(window: &CentralShell, slot: &mut OnboardingSlot) -> bool {
+    let bridge = window.global::<OnboardingUiBridge>();
+    let step = slot.entry.step();
+    let answers = &mut slot.entry.answers;
+    match step {
+        Step::CreateChannel => answers.channel = channel_of(bridge.get_space_row()),
+        Step::TeamSize => answers.team_size = team_size_of(bridge.get_team_size_row()),
+        Step::TeamRoles => {
+            answers.team_role = usize::try_from(bridge.get_team_role_row()).ok();
+        }
+        Step::TeamPermissions => {
+            answers.members_can_invite_to_team = bridge.get_team_invite();
+            answers.members_can_create_channels = bridge.get_team_create();
+            answers.members_can_share_outside = bridge.get_team_share();
+        }
+        Step::GroupName => {
+            let name = bridge.get_group_name().trim().to_string();
+            if let Err(err) = check_name(&name) {
+                bridge.set_name_error(err.to_string().into());
+                return false;
+            }
+            answers.group_name = name;
+        }
+        Step::CommunityType => {
+            answers.community_type = community_type_of(bridge.get_community_type_row());
+        }
+        Step::InviteSettings => {
+            answers.invite_link = bridge.get_invite_link();
+            answers.approve_new_members = bridge.get_approve_members();
+            answers.members_can_invite = bridge.get_members_invite();
+        }
+        Step::Template => answers.template = template_of(bridge.get_template_row()),
+        _ => {}
+    }
+    true
+}
+
+/// Adds the typed address to the invites, or says why it can't be one.
+fn add_invite(window: &CentralShell, slot: &mut OnboardingSlot, typed: &str) {
+    let bridge = window.global::<OnboardingUiBridge>();
+    let mut all = slot.entry.answers.invites.clone();
+    all.push(typed.to_string());
+    match db_core::check_invite_emails(&all) {
+        Ok(invites) => {
+            slot.entry.answers.invites = invites;
+            bridge.set_invite_email(SharedString::from(""));
+            bridge.set_invite_error(SharedString::from(""));
+            show_invites(window, slot);
+        }
+        Err(_) => bridge.set_invite_error("Enter an email address.".into()),
+    }
+}
+
+fn show_invites(window: &CentralShell, slot: &OnboardingSlot) {
+    let invites: Vec<SharedString> = slot
+        .entry
+        .answers
+        .invites
+        .iter()
+        .map(SharedString::from)
+        .collect();
+    window
+        .global::<OnboardingUiBridge>()
+        .set_invites(ModelRc::new(VecModel::from(invites)));
+}
+
+/// Digits in a new PIN, as in the Lock Central dialog of Settings.
+const PIN_DIGITS: usize = 6;
+
+/// Turns the app lock on for the vault just made, or says why it can't be.
+pub(crate) fn turn_on_lock(
+    window: &CentralShell,
+    password: bool,
+    secret: &str,
+    again: &str,
+) -> Result<(), String> {
+    if password && secret.chars().count() < ui_bridge::MIN_LOCK_PASSWORD_CHARS {
+        return Err(format!(
+            "Use at least {} characters.",
+            ui_bridge::MIN_LOCK_PASSWORD_CHARS
+        ));
+    }
+    if !password && (secret.len() != PIN_DIGITS || !secret.chars().all(|c| c.is_ascii_digit())) {
+        return Err(format!("Use {PIN_DIGITS} digits."));
+    }
+    if secret != again {
+        return Err("These don't match. Try again.".into());
+    }
+    // Settings stores the lock, so it also knows that it is on.
+    let settings = window.global::<SettingsUiBridge>();
+    settings.set_last_error(SharedString::from(""));
+    if password {
+        settings.invoke_set_password(secret.into());
+    } else {
+        settings.invoke_set_pin(secret.into());
+    }
+    let why = settings.get_last_error();
+    if !why.is_empty() {
+        return Err(why.to_string());
+    }
+    if !settings.get_pin_set() {
+        return Err("The lock couldn't be turned on.".into());
+    }
+    Ok(())
+}
+
 /// The screen of a vault entry step. `None` for the steps this module does not reach yet.
 fn screen_of(step: Step) -> Option<&'static str> {
     match step {
         Step::Welcome => Some("welcome"),
         Step::CreateChannel => Some("create-space"),
+        Step::TeamSize => Some("team-size"),
+        Step::TeamRoles => Some("team-roles"),
+        Step::TeamPermissions => Some("team-permissions"),
+        Step::GroupName => Some("group-name"),
+        Step::MemberInvites => Some("invite-members"),
+        Step::CommunityType => Some("community-type"),
+        Step::InviteSettings => Some("invite-settings"),
         Step::Template => Some("template"),
         Step::BasicSetup => Some("basic-setup"),
         Step::SetupDone => Some("setup-done"),
@@ -578,6 +767,40 @@ fn screen_of(step: Step) -> Option<&'static str> {
         Step::ChooseLocation => Some("choose-location"),
         Step::VaultKey => Some("your-key"),
         Step::SaveKey => Some("save-key"),
+        Step::VaultReady => Some("vault-ready"),
+        Step::LoginSecurity => Some("login-security"),
+        _ => None,
+    }
+}
+
+/// The row picked on "Create a new space".
+fn channel_of(row: i32) -> Option<ChannelKind> {
+    match row {
+        0 => Some(ChannelKind::JustMe),
+        1 => Some(ChannelKind::Team),
+        2 => Some(ChannelKind::FriendsAndFamily),
+        3 => Some(ChannelKind::Community),
+        _ => None,
+    }
+}
+
+/// The row picked on "Team size".
+fn team_size_of(row: i32) -> Option<TeamSize> {
+    match row {
+        0 => Some(TeamSize::UpTo5),
+        1 => Some(TeamSize::UpTo20),
+        2 => Some(TeamSize::UpTo100),
+        3 => Some(TeamSize::Over100),
+        _ => None,
+    }
+}
+
+/// The row picked on "Community type".
+fn community_type_of(row: i32) -> Option<CommunityType> {
+    match row {
+        0 => Some(CommunityType::Public),
+        1 => Some(CommunityType::Private),
+        2 => Some(CommunityType::InviteOnly),
         _ => None,
     }
 }
@@ -596,7 +819,8 @@ fn template_of(row: i32) -> Option<Template> {
 /// Shows the step the entry is on. The key steps make the key first.
 fn show_step(window: &CentralShell, slot: &mut OnboardingSlot) {
     let bridge = window.global::<OnboardingUiBridge>();
-    bridge.set_step_note(SharedString::from(""));
+    bridge.set_login_error(SharedString::from(""));
+    bridge.set_invite_error(SharedString::from(""));
     bridge.set_name_error(SharedString::from(""));
     bridge.set_location_error(SharedString::from(""));
     bridge.set_last_error(SharedString::from(""));
