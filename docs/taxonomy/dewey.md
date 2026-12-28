@@ -1834,6 +1834,8 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.410.101.DSK` | Space switcher | `SHL.ARL.410.101` |
 | `SHL.RAL.410.102.DSK` | Space menu | `SHL.ARL.420.206` |
 | `SHL.RAL.410.103.DSK` | Types section menu (New type), library `space-rail/types-menu` (draft) | `2404:28801` |
+| `SHL.RAL.410.104.DSK` | Section menu (Hide section, Manage sections) (draft) | `2409:122516` |
+| `SHL.RAL.410.105.DSK` | Favorites and Recent section menu, with list or bentos (draft) | `2409:122585` |
 | `SHL.RAL.410.201.DSK` | Delete a Space, name typed to confirm | `SHL.ARL.110.303` |
 | `SHL.RAL.420.001.DSK` | New object menu | `SHL.ARL.420.001`, `SHL.ARL.110.301`, `SHL.ARL.420.301`, `SHL.ARL.420.401` |
 | `SHL.RAL.420.005.DSK` | New object menu, row menu | new |
