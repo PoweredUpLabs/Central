@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- A wiring map (`docs/design/wiring/`) compares every Dewey code with the Team Library, the screens and the app, listing duplicates and quick fixes first (#997).
+
 - The status bar along the bottom is gone (#377).
 
 - The slash menu lists its blocks again (it opened empty), laid out like the Block Editor frame with a filter field and icons (#377).
