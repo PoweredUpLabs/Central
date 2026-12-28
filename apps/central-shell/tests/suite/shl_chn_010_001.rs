@@ -156,3 +156,50 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
 }
 
 include!("support/dewey_select.rs");
+
+/// The slim Dock (frame 1472:9032): Command Center, the spaces, and the apps grid.
+pub fn shl_dok_010_001_dock_tiles() {
+    i_slint_backend_testing::init_integration_test_with_system_time();
+
+    slint::spawn_local(async move {
+        let window = central_shell::CentralShell::new().expect("shell");
+        window.show().unwrap();
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(1440.0, 900.0));
+        let bridge = window.global::<central_shell::CentralUiBridge>();
+        bridge.set_spaces(slint::ModelRc::from(std::rc::Rc::new(
+            slint::VecModel::from(vec![central_shell::UiSpace {
+                id: "work".into(),
+                name: "Work".into(),
+                icon: "W".into(),
+                ..Default::default()
+            }]),
+        )));
+        bridge.set_channels_rail_collapsed(true);
+        slint::platform::update_timers_and_animations();
+
+        let tiles: Vec<_> = dewey_select(&window, "SHL.DOK.210.201.DSK");
+        assert_eq!(tiles.len(), 1, "one tile per space, not doubled");
+        assert!(near(tiles[0].size().width, 40.0));
+        let pin: Vec<_> = dewey_select(&window, "SHL.DOK.110.201.DSK");
+        assert_eq!(pin.len(), 1);
+        assert!(pin[0].absolute_position().y < tiles[0].absolute_position().y);
+        assert!(dewey_select(&window, "SHL.DOK.130.201.DSK").is_empty());
+
+        pin[0].single_click(PointerEventButton::Left).await;
+        assert_eq!(bridge.get_channels_active_pin(), "command_center");
+        tiles[0].single_click(PointerEventButton::Left).await;
+        assert_eq!(bridge.get_channels_active_pin(), "");
+
+        let apps: Vec<_> = dewey_select(&window, "SHL.DOK.140.201.DSK");
+        apps[0].single_click(PointerEventButton::Left).await;
+        assert!(!bridge.get_channels_rail_collapsed());
+        assert_eq!(dewey_select(&window, "SHL.DOK.130.201.DSK").len(), 1);
+
+        slint::quit_event_loop().unwrap();
+    })
+    .unwrap();
+
+    slint::run_event_loop().unwrap();
+}

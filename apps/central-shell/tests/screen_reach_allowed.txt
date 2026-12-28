@@ -59,7 +59,6 @@ rail/space-rail.slint::SpaceRail
 schema/type-edit-sidebar.slint::SectionTitle
 settings-api.slint::SettingsApiHost
 settings-privacy.slint::SettingsPrivacyHost
-shell-dock.slint::ShellDock
 sprint-19.slint::BundleInstall
 sprint-19.slint::CompactLinkList
 sprint-19.slint::ConversationEntry

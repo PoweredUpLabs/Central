@@ -1,98 +1,148 @@
-// Shell · Dock (`CNTRL-F-313`, `#632`).
-import { CentralIcons, CentralTokens } from "design-tokens.slint";
+// Shell · Dock (`CNTRL-F-313`, `#632`), the slim 64px column of spaces.
+// Made from Figma: Central — Screens & Workflows, frame 1472:9032; Team Library dock 1398:63131.
+import { CentralTokens } from "design-tokens.slint";
+import { UiSpace } from "models.slint";
+import { UiPluginChannelPin } from "plugin-slots.slint";
+
+// A 40px slot: a letter, filled when it is where you are.
+component DockTile inherits Rectangle {
+    in property <string> letter;
+    in property <string> code;
+    in property <string> description;
+    in property <bool> current;
+    callback activate();
+
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: root.current || touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+    border-width: keys.has-focus ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    accessible-role: button;
+    accessible-label: root.code;
+    accessible-description: root.description;
+    accessible-checkable: true;
+    accessible-checked: root.current;
+    accessible-action-default => { root.activate(); }
+    forward-focus: keys;
+
+    Text {
+        text: root.letter;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-md;
+        font-weight: 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.activate();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.activate(); }
+    }
+}
 
 export component ShellDock inherits Rectangle {
-    in property <string> active-space: "Home";
-    callback home-clicked();
-    callback search-clicked();
-    callback settings-clicked();
+    in property <[UiSpace]> spaces;
+    in property <[UiPluginChannelPin]> pins;
+    in property <bool> command-center-current;
+    callback open-command-center();
+    callback select-space(string);
+    callback activate-pin(string, string);
+    callback open-apps();
 
     width: 64px;
-    background: CentralTokens.color-surface;
-    accessible-role: text;
-    accessible-label: "SHL.DOK.010.001.DSK";
+    background: CentralTokens.color-bg-rail-outer;
 
     VerticalLayout {
-        padding-top: CentralTokens.spacing-md;
+        padding-top: CentralTokens.spacing-lg;
         padding-bottom: CentralTokens.spacing-md;
-        spacing: CentralTokens.spacing-sm;
-        alignment: start;
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: CentralTokens.spacing-md;
 
-        Rectangle {
-            width: 40px;
-            height: 40px;
-            x: (parent.width - self.width) / 2;
-            border-radius: CentralTokens.radius-full;
-            background: home-touch.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
+        DockTile {
+            letter: "C";
+            code: "SHL.DOK.110.201.DSK";
+            description: "Command Center";
+            current: root.command-center-current;
+            activate => { root.open-command-center(); }
+        }
 
-            Image {
-                x: (parent.width - self.width) / 2;
-                y: (parent.height - self.height) / 2;
-                width: 20px;
-                height: 20px;
-                source: CentralIcons.home;
-                colorize: CentralTokens.color-on-surface;
-            }
-
-            home-touch := TouchArea {
-                mouse-cursor: pointer;
-                accessible-role: button;
-                accessible-label: "SHL.DOK.110.201.DSK";
-                clicked => { root.home-clicked(); }
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: 24px;
+                height: 1px;
+                background: CentralTokens.color-border-subtle;
             }
         }
 
-        Rectangle {
-            width: 40px;
-            height: 40px;
-            x: (parent.width - self.width) / 2;
-            border-radius: CentralTokens.radius-full;
-            background: search-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+        for space in root.spaces : DockTile {
+            letter: space.icon;
+            code: "SHL.DOK.210.201.DSK";
+            description: space.id;
+            current: space.is_active && !root.command-center-current;
+            activate => { root.select-space(space.id); }
+        }
 
-            Image {
-                x: (parent.width - self.width) / 2;
-                y: (parent.height - self.height) / 2;
-                width: 20px;
-                height: 20px;
-                source: CentralIcons.search;
-                colorize: CentralTokens.color-on-surface-variant;
-            }
-
-            search-touch := TouchArea {
-                mouse-cursor: pointer;
-                accessible-role: button;
-                accessible-label: "SHL.TOP.120.301.DSK";
-                accessible-value: "open";
-                clicked => { root.search-clicked(); }
-            }
+        // Pins that plugins add, such as the agent's.
+        for pin in root.pins : DockTile {
+            letter: "✦";
+            code: pin.dewey;
+            description: pin.label;
+            current: pin.selected;
+            activate => { root.activate-pin(pin.plugin-id, pin.pin-key); }
         }
 
         Rectangle {
             vertical-stretch: 1;
-            background: transparent;
         }
 
-        Rectangle {
+        // Start menu: four squares.
+        apps := Rectangle {
             width: 40px;
             height: 40px;
-            x: (parent.width - self.width) / 2;
-            border-radius: CentralTokens.radius-full;
-            background: settings-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+            border-radius: 8px;
+            background: apps-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+            border-width: apps-keys.has-focus ? 2px : 0px;
+            border-color: CentralTokens.color-border-focus;
+            accessible-role: button;
+            accessible-label: "SHL.DOK.140.201.DSK";
+            accessible-description: "Apps";
+            accessible-action-default => { root.open-apps(); }
 
-            Image {
-                x: (parent.width - self.width) / 2;
-                y: (parent.height - self.height) / 2;
-                width: 20px;
-                height: 20px;
-                source: CentralIcons.settings;
-                colorize: CentralTokens.color-on-surface-variant;
+            for corner in [{ x: 8px, y: 8px }, { x: 22px, y: 8px }, { x: 8px, y: 22px }, { x: 22px, y: 22px }] : Rectangle {
+                x: corner.x;
+                y: corner.y;
+                width: 10px;
+                height: 10px;
+                border-radius: 2.5px;
+                background: CentralTokens.color-text-secondary;
             }
 
-            settings-touch := TouchArea {
+            apps-keys := FocusScope {
+                key-pressed(event) => {
+                    if event.text == " " || event.text == Key.Return {
+                        root.open-apps();
+                        return accept;
+                    }
+                    reject
+                }
+            }
+
+            apps-touch := TouchArea {
                 mouse-cursor: pointer;
-                accessible-role: button;
-                accessible-label: "SHL.DOK.130.201.DSK";
-                clicked => { root.settings-clicked(); }
+                clicked => { root.open-apps(); }
             }
         }
     }

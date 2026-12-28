@@ -211,8 +211,8 @@ export component CentralShell inherits Window {
                 CentralUiBridge.filter_spaces(query);
             }
 
-                // Bottom-Left User Identity + `Ext` + Settings (`⚙`)
-                Rectangle {
+                // Bottom-Left User Identity + `Ext` + Settings (`⚙`), full width only.
+                if !CentralUiBridge.channels_rail_collapsed : Rectangle {
                     height: 44px;
                     background: CentralTokens.color-bg-surface-card;
                     border-radius: CentralTokens.radius-md;

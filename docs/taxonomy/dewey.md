@@ -247,6 +247,7 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 - `SHL.DOK.110.201.DSK` Global Pin 1: Master Command Center Dashboard button (📋)
 - `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button (📋)
 - `SHL.DOK.130.201.DSK` Open settings (gear) in the channel sidebar (📋) — `shell.slint`; approved 2026-12-03
+- `SHL.DOK.140.201.DSK` Start menu button (apps grid) at the foot of the slim Dock (📋) — `shell-dock.slint`; added 2026-12-27
 - `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` (📋) — prior evidence (unverified, was ✅): `main.rs` bind spaces
 - `SHL.DOK.210.201.DSK` `select_space(space_id)` switching active vault partition (📋) — prior evidence (unverified, was ✅): `UiIntent::SwitchSpace`
 - `SHL.DOK.220.101.DSK` Joined Public Community Hubs list (generic third-party) (📋)

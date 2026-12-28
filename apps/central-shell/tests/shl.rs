@@ -369,6 +369,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_chn_010_001", "shl_chn_010_001_rail_surface_right_border_and_collapse") => {
             shl_chn_010_001::shl_chn_010_001_rail_surface_right_border_and_collapse()
         }
+        ("shl_chn_010_001", "shl_dok_010_001_dock_tiles") => {
+            shl_chn_010_001::shl_dok_010_001_dock_tiles()
+        }
         ("shl_chn_110_201", "shl_chn_110_201_command_center_pin") => {
             shl_chn_110_201::shl_chn_110_201_command_center_pin()
         }
@@ -846,6 +849,7 @@ const TESTS: &[(&str, &str)] = &[
         "shl_chn_010_001",
         "shl_chn_010_001_rail_surface_right_border_and_collapse",
     ),
+    ("shl_chn_010_001", "shl_dok_010_001_dock_tiles"),
     ("shl_chn_110_201", "shl_chn_110_201_command_center_pin"),
     (
         "shl_chn_210_101",
