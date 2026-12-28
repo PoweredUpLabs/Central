@@ -1,5 +1,5 @@
-// Vault entry · Setting up your vault.
-// Made from Figma: Central — Screens & Workflows, frame 1473:5752.
+// Vault entry · Setting up your vault, and Verifying your vault key.
+// Made from Figma: Central — Screens & Workflows, frames 1473:5752 and 206:17618.
 import { CentralTokens } from "../design-tokens.slint";
 import { CircularProgress } from "../components/circular-progress.slint";
 import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
@@ -7,12 +7,14 @@ import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
 export component OnboardingSetup inherits EntryPage {
     screen-code: "SHL.SET.040.001.DSK";
     in property <string> vault-name;
+    // What is happening, as the title.
+    in property <string> doing: "Setting up your vault";
     // Why the vault couldn't be made. Empty while it is being made.
     in property <string> error;
     // Time to make the vault.
     callback make();
 
-    title: root.error == "" ? "Setting up your vault" : "Your vault couldn't be made";
+    title: root.error == "" ? root.doing : "Your vault couldn't be made";
     content-top: 411px;
     column-width: 360px;
 
