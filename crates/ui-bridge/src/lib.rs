@@ -31,7 +31,8 @@ pub use search::{
     apply_search_intent, PaletteHit, SearchError, SearchIntent, SearchPaletteState, SyncPillStatus,
 };
 pub use settings::{
-    advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, refresh_from_vault,
+    advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, is_vault_key,
+    lock_for_startup, refresh_from_vault,
     refuses_non_local_dials, valid_local_api_port, vault_exists, DeviceRow, NetworkMode,
     SettingsError, SettingsIntent, SettingsState, LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS,
     NEUTRAL_VAULT_NAME,

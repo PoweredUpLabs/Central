@@ -3,7 +3,8 @@
 use db_core::VaultManager;
 use tempfile::TempDir;
 use ui_bridge::settings::{
-    apply_settings_intent, refresh_from_vault, SettingsIntent, SettingsState,
+    apply_settings_intent, is_vault_key, lock_for_startup, refresh_from_vault, SettingsIntent,
+    SettingsState,
 };
 
 fn open_temp_vault() -> (TempDir, VaultManager, SettingsState) {
@@ -113,4 +114,26 @@ fn cntrl_f_279_password_locks_on_reopen() {
     )
     .expect("unlock with password");
     assert!(!reopened.pin_locked);
+}
+
+#[test]
+fn cntrl_f_279_startup_lock_and_the_vault_key_check() {
+    let (_dir, vault, mut state) = open_temp_vault();
+
+    // No lock set: the app opens as before.
+    let mut opened = SettingsState::new(vault.data_dir().to_path_buf());
+    lock_for_startup(&mut opened);
+    assert!(!opened.pin_set && !opened.pin_locked);
+
+    let set = SettingsIntent::SetPin { pin: "1234".into() };
+    apply_settings_intent(Some(&vault), &mut state, &set).expect("set pin");
+    let mut opened = SettingsState::new(vault.data_dir().to_path_buf());
+    lock_for_startup(&mut opened);
+    assert!(opened.pin_set && opened.pin_locked);
+
+    let words = vault.recovery_phrase_words().expect("words");
+    let spaced = format!("  {}\n", words.replace(' ', "   "));
+    assert!(is_vault_key(&vault, &spaced).expect("check"));
+    assert!(!is_vault_key(&vault, "").expect("check"));
+    assert!(!is_vault_key(&vault, "not the key").expect("check"));
 }
