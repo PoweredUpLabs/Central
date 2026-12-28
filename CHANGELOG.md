@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- The left rail's sections sit closer together, in the app and on the library `space-rail/default` (#377).
+
 - The Dock is the Team Library one: canvas colour, slim only. The wide channel list behind the dock toggle is gone; the toggle now shows or hides the Dock. Settings and new spaces open from the Start menu and the left rail (#377).
 
 - The top bar is the Team Library one: it spans the window, has no breadcrumbs, search box, New, sync pill or timer pill, and shows the open item's icon and title centred over the page. Click the title or press Ctrl+F to search. Recently opened moved into the More menu, and "New from template…" into the left rail's create menu (#377).

@@ -9,8 +9,10 @@ import { StrikeTitle } from "../strike-title.slint";
 import { WidgetBoard } from "widget-board.slint";
 
 export component WidgetsRailSections inherits VerticalLayout {
-    // Each section keeps its own foot, so an empty slot adds no gap.
+    // Each section keeps its own foot, so an empty slot adds no gap. The foot is
+    // the library rail's section gap (spacing-md) plus the bento's 4px top and bottom.
     spacing: 0px;
+    padding-top: CentralTokens.spacing-xs;
 
     for slot in SidebarUiBridge.section_slots : VerticalLayout {
         visible: slot.visible;
@@ -18,7 +20,7 @@ export component WidgetsRailSections inherits VerticalLayout {
         if slot.id == "favorites" : VerticalLayout {
             spacing: 0px;
                         WidgetSection {
-                            padding-bottom: 40px;
+                            padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Favorites";
                             dewey: "SHL.RAL.210.003.DSK";
                             value: CentralUiBridge.space_favorites_summary;
@@ -62,7 +64,7 @@ export component WidgetsRailSections inherits VerticalLayout {
         if slot.id == "types" : VerticalLayout {
             spacing: 0px;
                         WidgetSection {
-                            padding-bottom: 40px;
+                            padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Types";
                             dewey: "SHL.RAL.210.002.DSK";
                             value: CentralUiBridge.space_type_counts;
@@ -142,7 +144,7 @@ export component WidgetsRailSections inherits VerticalLayout {
             visible: plugin-section.section-id == slot.id;
             spacing: 0px;
             WidgetSection {
-                padding-bottom: 40px;
+                padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                 title: plugin-section.title;
                 dewey: plugin-section.header-dewey;
                 value: plugin-section.summary;
@@ -230,7 +232,7 @@ export component WidgetsRailSections inherits VerticalLayout {
         if slot.id == "saved_views" : VerticalLayout {
             spacing: 0px;
                         WidgetSection {
-                            padding-bottom: 40px;
+                            padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Saved views";
                             dewey: "SHL.RAL.210.004.DSK";
                             value: "section";
@@ -261,7 +263,7 @@ export component WidgetsRailSections inherits VerticalLayout {
         if slot.id == "tools" : VerticalLayout {
             spacing: 0px;
                         WidgetSection {
-                            padding-bottom: 40px;
+                            padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Tools";
                             dewey: "SHL.RAL.210.005.DSK";
                             value: "section";
@@ -291,7 +293,7 @@ export component WidgetsRailSections inherits VerticalLayout {
         if slot.id == "recent" : VerticalLayout {
             spacing: 0px;
                         WidgetSection {
-                            padding-bottom: 40px;
+                            padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Recent";
                             dewey: "SHL.RAL.210.006.DSK";
                             value: "section";
@@ -352,7 +354,7 @@ export component WidgetsRailSections inherits VerticalLayout {
         }
         if slot.id == "widgets" : VerticalLayout {
             spacing: 0px;
-            WidgetBoard { padding-bottom: 40px; }
+            WidgetBoard { padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm; }
         }
     }
 }
