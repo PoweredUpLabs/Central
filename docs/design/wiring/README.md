@@ -8,7 +8,7 @@ Every Dewey code against the Team Library, the screen frames and the app. Dewey 
 
 | Step | List | Rows |
 |---|---|---|
-| 1 | [Duplicates](1-duplicates.md) | 9 |
+| 1 | [Duplicates](1-duplicates.md) | 4 |
 | 2 | [Old copies still in the library](2-old-copies.md) | 28 |
 | 3 | [Quick fixes](3-quick-fixes.md) | 183 |
 | 4 | [P1: MVP path](p1.md) | 126 |
