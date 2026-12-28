@@ -15,6 +15,13 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- With a PIN or password set, Central now opens locked, showing nothing of the vault until it is entered. "Forgot? Use vault key" asks for the vault key, then for a new lock. Before, a lock set in vault entry was never asked for on reopen (#553).
+
+- Vault Entry follows the wired Figma prototype on every path: each way to create a space, restoring with a vault key, and a new Add login security step that sets a PIN or password before Central opens. "Not now" skips Team size and Choose a template (#377, #574, #575).
+
+
+- Right rail panels now run full height under the title bar, beside the top bar, on the canvas colour; the top bar narrows to make room (#377).
+- The right rail no longer shows the Local and Backlinks sections, for now; properties added to one object list under All properties (#377).
 - The context rail is now called the right side rail in the Dewey index; codes are unchanged (#997).
 
 - The left rail's sections sit closer together, in the app and on the library `space-rail/default` (#377).

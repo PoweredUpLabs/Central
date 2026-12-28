@@ -7,6 +7,7 @@ import { EntryButton, EntryTopBar } from "../components/entry-chrome.slint";
 import { EntryField } from "../components/entry-field.slint";
 import { SettingsUiBridge } from "../settings/vault.slint";
 import { EnterYourKeyScreen } from "enter-your-key.slint";
+import { AddLoginSecurity } from "login-security.slint";
 
 component LockCard inherits Rectangle {
     property <bool> password: SettingsUiBridge.lock_kind == "password";
@@ -123,6 +124,22 @@ export component VaultUnlock inherits Rectangle {
             error: SettingsUiBridge.lock_key_error;
             edited(words) => { SettingsUiBridge.lock-key-edited(words); }
             submit => { SettingsUiBridge.submit-lock-key(); }
+            back => { SettingsUiBridge.leave-lock-reset(); }
+        }
+    }
+    if SettingsUiBridge.lock_step == "new" : Rectangle {
+        background: CentralTokens.color-surface-background;
+        TouchArea {
+            scroll-event(event) => { accept }
+        }
+        AddLoginSecurity {
+            width: 100%;
+            height: 100%;
+            error <=> SettingsUiBridge.lock_new_error;
+            turn-on(password, secret, again) => {
+                SettingsUiBridge.set-new-lock(password, secret, again);
+            }
+            not-now => { SettingsUiBridge.skip-new-lock(); }
             back => { SettingsUiBridge.leave-lock-reset(); }
         }
     }

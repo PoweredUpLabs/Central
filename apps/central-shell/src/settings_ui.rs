@@ -11,6 +11,7 @@ use ui_bridge::{
     SettingsIntent, SettingsState,
 };
 
+use crate::onboarding::turn_on_lock;
 use crate::vault_key_blur;
 use crate::{CentralShell, SettingsUiBridge, UiDeviceRow};
 
@@ -284,6 +285,7 @@ fn reset_lock_screen(window: &CentralShell) {
     bridge.set_lock_key_revealed(false);
     bridge.set_lock_key_error(SharedString::from(""));
     bridge.set_lock_blur_image(Default::default());
+    bridge.set_lock_new_error(SharedString::from(""));
 }
 
 /// SHL.SET.060.001/002 — unlocking, and the way back in with the vault key.
@@ -375,6 +377,42 @@ fn wire_lock_screen(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>) {
                 }
                 Ok(false) => bridge.set_lock_key_error(WRONG_VAULT_KEY.into()),
                 Err(err) => bridge.set_lock_key_error(err.to_string().into()),
+            }
+        });
+    }
+    {
+        let weak = window.as_weak();
+        bridge.on_set_new_lock(move |password, secret, again| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let bridge = window.global::<SettingsUiBridge>();
+            if bridge.get_lock_step() != "new" {
+                return;
+            }
+            // Holds no borrow of the settings: turning the lock on goes through them.
+            match turn_on_lock(&window, password, &secret, &again) {
+                Ok(()) => reset_lock_screen(&window),
+                Err(why) => bridge.set_lock_new_error(why.into()),
+            }
+        });
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_skip_new_lock(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let bridge = window.global::<SettingsUiBridge>();
+            if bridge.get_lock_step() != "new" {
+                return;
+            }
+            apply_and_publish(&window, &slot, SettingsIntent::ClearPin);
+            if bridge.get_pin_locked() {
+                bridge.set_lock_new_error(bridge.get_last_error());
+            } else {
+                reset_lock_screen(&window);
             }
         });
     }

@@ -42,6 +42,7 @@ export global SettingsUiBridge {
     in-out property <bool> lock_key_revealed: false;
     in-out property <string> lock_key_error: "";
     in-out property <image> lock_blur_image;
+    in-out property <string> lock_new_error: "";
     in-out property <int> auto_lock_secs: 300;
     in-out property <string> last_error: "";
     in-out property <string> local_api_link: "Local API keys (sprint 56)";
@@ -69,6 +70,9 @@ export global SettingsUiBridge {
     callback lock-key-edited(string);
     callback submit-lock-key();
     callback leave-lock-reset();
+    // `password` is false for a PIN; then the secret, typed twice.
+    callback set-new-lock(bool, string, string);
+    callback skip-new-lock();
     // The vault was just opened with its key, which the app lock never stands above.
     callback entered-vault-key();
     callback set-auto-lock(int);
