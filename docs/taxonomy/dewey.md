@@ -494,6 +494,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `SHL.SHR.210.103.DSK` Table Group by Space (📋) — tests: `shl_shr_210_103_*`
 - `SHL.SHR.210.401.DSK` Per-row switch: one object off at once, Undo toast for 5 seconds (📋) — tests: `shl_shr_210_401_*`
 - `SHL.SHR.270.101.DSK` Activity: the access audit trail, newest first (📋) — tests: `shl_shr_270_101_*`
+- `SHL.SHR.410.101.DSK` Share modal, opened by the top bar Share button: people and Spaces with access, publish to web, copy link (📋 draft)
 - `SHL.SHR.420.401.DSK` Confirm dialog before a big switch-off (📋) — tests: `shl_shr_420_401_*`
 - `SHL.SHR.910.101.DSK` Empty state: "Only you can see your objects." (📋) — tests: `shl_shr_910_101_*`
 
@@ -875,7 +876,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 |---|---|
 | central-menu-button | `SHL.TTL.100.101.DSK` |
 | central-menu | `SHL.TTL.410.101.DSK` |
-| window-menu cluster | `SHL.TTL.410.102.DSK` |
+| window-menu cluster | ~~`SHL.TTL.410.102.DSK`~~ (retired; use `SHL.TTL.410.107.DSK`) |
 | shell-tab (pill) | `SHL.TTL.115.102.DSK` |
 | shell-tab-bar (full width) | `SHL.TTL.115.103.DSK` (renamed off overloaded `115.101`) |
 | Settings › Appearance › Tab bar | `SHL.SET.210.207.DSK` |
@@ -907,7 +908,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | type page Templates button | `CVS.SCM.410.104.DSK` |
 | tempo-bento / tempo-bar | `PLG.TPO.310.101.DSK`, `PLG.TPO.150.101.DSK` |
 
-**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517), `CVS.QRY.430.101.DSK` (collection chips menu, 3.2.0, #543).
+**Retired (index only):** `SHL.SPC.420.302.DSK` (type filter chips), `SHL.TOP.130.201.DSK` (top bar + New), `SHL.TOP.130.202.DSK` (quick-capture menu, 3.2.0, #517), `CVS.QRY.430.101.DSK` (collection chips menu, 3.2.0, #543), `SHL.TTL.410.102.DSK` (window menu) and `SHL.TTL.410.104.DSK` (Central submenu), both 2026-12-28, `SHL.STM.410.003.DSK` (start menu Help submenu) and `SHL.STM.410.002.DSK` (start menu Recent submenu), 2026-12-28.
 
 ### 8.3 Deferred design atoms (`SHL.ENT.011.xxx.DSK`)
 
@@ -941,6 +942,8 @@ Powerline approved assigning codes to every Team Library component that had none
 | `CVS.BLK.430.102.DSK` | submenu object-menu › Link to | `316:1001` |
 | `CVS.BLK.430.103.DSK` | submenu object-menu › Export | `316:1019` |
 | `CVS.BLK.430.104.DSK` | layout-width-slider: opened by "Set layout width" in the object menu (`CVS.BLK.430.101`); centered on the canvas, 60% (default) to 100%; clicking off it closes it and saves the width | `1387:316` |
+| `CVS.BLK.430.105.DSK` | item-context-menu: right-click on a type, pinned, favorite or object row (draft) | `2406:1831` |
+| `CVS.BLK.430.106.DSK` | Add to collection submenu of `CVS.BLK.430.105` (draft) | `2406:1885` |
 | `CVS.GPH.410.101.DSK` | menu-graph-settings | `313:802` |
 | `CVS.QRY.410.201.DSK` | menu-view-settings | `743:216` |
 | `CVS.QRY.410.202.DSK` | submenu view-settings › Layout: the `layout-menu` part, shared with `CVS.QRY.010.002` | `743:161` |
@@ -1000,18 +1003,19 @@ Powerline approved assigning codes to every Team Library component that had none
 | `SHL.ENT.011.072.DSK` | snackbar (**retired**, archived in Figma) | archived |
 | `SHL.ENT.011.073.DSK` | hover helper (**retired**, merged into Tooltip `011.059`) | archived |
 | `SHL.STM.410.001.DSK` | start-menu | `864:23619` |
-| `SHL.STM.410.002.DSK` | submenu start-menu › Recent | `319:1894` |
-| `SHL.STM.410.003.DSK` | submenu start-menu › Help | `319:1917` |
+| ~~`SHL.STM.410.002.DSK`~~ | submenu start-menu › Recent (retired 2026-12-28; now a section of the start menu) | removed |
+| ~~`SHL.STM.410.003.DSK`~~ | submenu start-menu › Help (retired 2026-12-28; Help is in the central menu) | removed |
 | `SHL.TTL.010.001.DSK` | title-bar | `256:697` |
 | window button: minimize | `SHL.TTL.140.201.DSK` | `2355:99302` |
 | window button: maximize | `SHL.TTL.140.202.DSK` | `2355:99302` |
 | window button: close | `SHL.TTL.140.203.DSK` | `2355:99302` |
 | `SHL.TTL.410.103.DSK` | menu-recently-opened | `313:490` |
-| `SHL.TTL.410.104.DSK` | submenu central-menu › Central | `316:690` |
+| ~~`SHL.TTL.410.104.DSK`~~ | submenu central-menu › Central (retired 2026-12-28) | removed |
 | `SHL.TTL.410.105.DSK` | submenu central-menu › File | `316:725` |
 | `SHL.TTL.410.106.DSK` | submenu central-menu › Edit | `316:753` |
 | `SHL.TTL.410.107.DSK` | submenu central-menu › Window | `316:805` |
 | `SHL.TTL.410.108.DSK` | submenu central-menu › Help | `316:858` |
+| `SHL.TTL.420.101.DSK` | about-modal (About Central, draft) | `2389:457` |
 | `SHL.WGT.110.001.DSK` | widget/header (**retired**, archived `1088:1719`) | `320:651` |
 | `SHL.WGT.310.001.DSK` | widget/container (**retired**, archived `1088:1724`) | `320:656` |
 | `SHL.BNT.410.101.DSK` | menu-widget-appearance (was `SHL.WGT.410.101`) | `313:618` |
@@ -1045,7 +1049,7 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 | `SHL.ENT.011.074.DSK` | list-item (primitive, replaces menu/base-row) | `354:78` |
 | `SHL.ENT.011.075.DSK` | app-pin (**retired**, archived in Figma) | archived |
 | `SHL.ENT.011.076.DSK` | badge (remote component; tag only, on Row · Badges) | `244:661` |
-| `SHL.RAL.130.002.DSK` | context-rail-section-header (was inspector-section-header) | `14:118` |
+| `SHL.RAL.130.002.DSK` | right-side-rail-section-header (was inspector-section-header) | `14:118` |
 | `SHL.SET.070.013.DSK` | settings-window | `38:165` |
 | `SHL.SET.070.014.DSK` | Types & Properties (**retired** 2026-12-27; the catalogs `CVS.SCM.210.203` and `CVS.SCM.230.101` replace it) | archived |
 | `CVS.BLK.150.102.DSK` | object-row | `14:153` |
@@ -1138,7 +1142,7 @@ Exported from Central — Team Library **Buttons** (`159:10`, Buttons · 2.4.0 �
 | `SHL.ENT.011.100.DSK` | New |  |
 | `SHL.ENT.011.101.DSK` | Continue |  |
 | `SHL.ENT.011.102.DSK` | Share |  |
-| `SHL.ENT.011.103.DSK` | Context rail toggle | Icon-only |
+| `SHL.ENT.011.103.DSK` | Right side rail toggle | Icon-only |
 | `SHL.ENT.011.104.DSK` | Close | Icon-only |
 | `SHL.ENT.011.105.DSK` | Back | Icon-only |
 | `SHL.ENT.011.106.DSK` | More | Icon-only |
@@ -1181,7 +1185,7 @@ Exported from Central — Team Library **Buttons** (`159:10`, Buttons · 2.4.0 �
 | `SHL.ENT.011.200.DSK` | Back | Top bar |
 | `SHL.ENT.011.201.DSK` | Dock toggle | Top bar |
 | `SHL.ENT.011.202.DSK` | App rail toggle | Top bar |
-| `SHL.ENT.011.203.DSK` | Context rail toggle | Top bar |
+| `SHL.ENT.011.203.DSK` | Right side rail toggle | Top bar |
 | `SHL.ENT.011.204.DSK` | Public | Top bar |
 | `SHL.ENT.011.205.DSK` | Favorite | Top bar |
 | `SHL.ENT.011.206.DSK` | More | Top bar |
@@ -1493,7 +1497,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 | Part | Layer / module | Today | Notes |
 |---|---|---|---|
-| Shell (dock, app rail, title bar, top bar, context rail, vault entry, settings, Bentos, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
+| Shell (dock, app rail, title bar, top bar, right side rail, vault entry, settings, Bentos, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
 | Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK` (Block Editor), `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine), `CVS.SCM` (Schema, Types & Templates), plus the views below. Panels moved to `SHL.BNT` (Bento) and `SHL.SET.420`, and sharing split into `ENG.PRM` (Permissions & Sharing Data) and `SHL.SHR` (Share); see **CVS module decisions**. |
 | **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL` (Table View), `CVS.KAN` (Kanban View), `CVS.CAL` (Calendar View), `CVS.GRD` (Grid View), `CVS.GPH` (Graph View) | Not built as modules | See the view stubs below. |
 | Engines: vault, objects, types, properties | `ENG.VLT` (Vault Core) | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
@@ -1735,6 +1739,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.210.008.DSK` | Favorites only the member sees | `SHL.ARL.230.104` |
 | `SHL.RAL.210.009.DSK` | Space overview pin | `SHL.ARL.110.201` |
 | `SHL.RAL.210.010.DSK` | Space links | `SHL.ARL.110.203` |
+| `SHL.RAL.210.011.DSK` | Pinned section on the left side rail (`space-bento/pinned`, draft) | `2403:17356` |
 | `SHL.RAL.210.102.DSK` | Show or hide empty types | `SHL.ARL.220.203`, `SHL.ARL.110.302` |
 | `SHL.RAL.210.203.DSK` | Open an agent's chat | `SHL.ARL.210.201` |
 | `SHL.RAL.210.204.DSK` | New agent | `SHL.ARL.210.202` |
@@ -1824,6 +1829,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.360.002.DSK` | Section arrow beside a section heading (`side-rail/section-arrow`) | new |
 | `SHL.RAL.410.101.DSK` | Space switcher | `SHL.ARL.410.101` |
 | `SHL.RAL.410.102.DSK` | Space menu | `SHL.ARL.420.206` |
+| `SHL.RAL.410.103.DSK` | Types section menu (New type), library `space-rail/types-menu` (draft) | `2404:28801` |
 | `SHL.RAL.410.201.DSK` | Delete a Space, name typed to confirm | `SHL.ARL.110.303` |
 | `SHL.RAL.420.001.DSK` | New object menu | `SHL.ARL.420.001`, `SHL.ARL.110.301`, `SHL.ARL.420.301`, `SHL.ARL.420.401` |
 | `SHL.RAL.420.005.DSK` | New object menu, row menu | new |

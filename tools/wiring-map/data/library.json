@@ -479,27 +479,9 @@
 "variants": []
 },
 {
-"name": "submenu/start-menu/recent",
-"code": "SHL.STM.410.002",
-"key": "b904512106999ab91bfd1966b1fa1292588f90f8",
-"variants": []
-},
-{
-"name": "submenu/start-menu/help",
-"code": "SHL.STM.410.003",
-"key": "2203f962ef633d2be5ef2993450404966330eacc",
-"variants": []
-},
-{
 "name": "central-menu",
 "code": "SHL.TTL.410.101",
 "key": "eae6fe668623f089b555d1c35e293a25b3b023af",
-"variants": []
-},
-{
-"name": "submenu/central-menu/central",
-"code": "SHL.TTL.410.104",
-"key": "64684e2116c57532e01cec98b613271dbc6b6d77",
 "variants": []
 },
 {
@@ -524,12 +506,6 @@
 "name": "submenu/central-menu/help",
 "code": "SHL.TTL.410.108",
 "key": "c311f75610953c419916d5a453350a6062378643",
-"variants": []
-},
-{
-"name": "window-menu",
-"code": "SHL.TTL.410.102",
-"key": "f59b30b8f8eadfff5d66b33adac94d7ce04dc7ed",
 "variants": []
 },
 {
