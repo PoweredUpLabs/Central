@@ -67,9 +67,9 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         assert_eq!(widgets.len(), 1, "one widgets sidebar toggle");
         let corner = |handle: &ElementHandle| {
             let pos = handle.absolute_position();
-            // Under the 44px title bar.
+            // In the top bar under the 44px title bar, over the first two columns.
             assert!(
-                pos.x < 64.0 && pos.y >= 44.0 && pos.y < 88.0,
+                pos.x < 116.0 && pos.y >= 44.0 && pos.y < 84.0,
                 "toggle off the top-left corner: {pos:?}"
             );
         };
