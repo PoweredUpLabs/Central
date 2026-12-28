@@ -54,6 +54,11 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         assert_eq!(bridge.get_step(), "welcome");
         one(&window, "SHL.SET.010.001.DSK");
 
+        // The gear opens Preferences.
+        one(&window, "SHL.ENT.011.209.DSK").invoke_accessible_default_action();
+        one(&window, "SHL.ENT.410.101.DSK");
+        window.global::<central_shell::PreferencesUiBridge>().set_open(false);
+
         one(&window, "SHL.ONB.010.201.DSK")
             .single_click(PointerEventButton::Left)
             .await;

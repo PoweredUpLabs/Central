@@ -15,7 +15,6 @@ blocks.slint::TodoBlock
 components/avatar.slint::Avatar
 components/checkbox.slint::Checkbox
 components/chip.slint::Chip
-components/entry-steps.slint::EntrySwitchPage
 components/icon-button.slint::IconButton
 components/icon-tile.slint::IconTile
 components/list-item.slint::ListItem
@@ -36,14 +35,6 @@ home-page.slint::HomePage
 home-page.slint::PropertyPill
 home-page.slint::TempoControlPill
 import-export.slint::ImportExportHost
-onboarding/community-invites.slint::OnboardingCommunityInvites
-onboarding/community-type.slint::OnboardingCommunityType
-onboarding/group-name.slint::OnboardingGroupName
-onboarding/invite-members.slint::InviteChip
-onboarding/invite-members.slint::OnboardingInviteMembers
-onboarding/team-permissions.slint::OnboardingTeamPermissions
-onboarding/team-roles.slint::OnboardingTeamRoles
-onboarding/team-size.slint::OnboardingTeamSize
 overhaul-demo.slint::OverhaulDemoWindow
 primitives.slint::Avatar
 primitives.slint::NavItem
