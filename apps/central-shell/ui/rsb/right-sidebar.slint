@@ -24,12 +24,4 @@ export component RightSidebar inherits Rectangle {
     HorizontalLayout {
         @children
     }
-
-    // Left hairline over the panel's own edge.
-    Rectangle {
-        x: 0;
-        width: 1px;
-        height: parent.height;
-        background: CentralTokens.color-border-subtle;
-    }
 }
