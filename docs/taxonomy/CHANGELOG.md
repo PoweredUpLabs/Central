@@ -17,6 +17,7 @@ Source for all rows: Powerline, 2026-12-28. The app still carries `SHL.TTL.410.1
 | Added | — | **`SHL.RAL.210.011`** (Pinned section, draft) | Left side rail review |
 | Added | — | **`SHL.RAL.410.103`** (Types section menu, draft) | Left side rail review |
 | Added | — | **`CVS.BLK.430.105`**, **`.106`** (item context menu, Add to collection; drafts) | Left side rail review |
+| Added | — | **`SHL.RAL.210.211`**, **`SHL.RAL.350.208`**, **`SHL.STM.410.004`**, **`SHL.TTL.410.109`** (New type button, Edit types, start menu Recent, Show tab bar) | Gap check after the Home review |
 | Added | — | **`SHL.SHR.410.101`** (share modal, draft) | Top bar review |
 | Added | — | **`SHL.TTL.420.101`** (About Central modal, draft) | Title bar review |
 
