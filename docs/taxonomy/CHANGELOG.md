@@ -14,6 +14,7 @@ Source for all rows: Powerline, 2026-12-28. The app still carries `SHL.TTL.410.1
 | Retired | `SHL.TTL.410.104` (central menu › Central submenu) | — | Title bar review |
 | Retired | `SHL.STM.410.002` (start menu › Recent submenu) | Recent section of **`SHL.STM.410.001`** | Start menu review |
 | Retired | `SHL.STM.410.003` (start menu › Help) | **`SHL.TTL.410.108`** (central menu › Help) | Start menu review |
+| Added | — | **`SHL.RAL.210.011`** (Pinned section, draft) | Left side rail review |
 | Added | — | **`SHL.SHR.410.101`** (share modal, draft) | Top bar review |
 | Added | — | **`SHL.TTL.420.101`** (About Central modal, draft) | Title bar review |
 
