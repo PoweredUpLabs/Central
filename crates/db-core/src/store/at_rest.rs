@@ -38,11 +38,16 @@ impl DbKey {
         Self(key)
     }
 
+    /// The key as SQLCipher's raw key literal, so no passphrase stretching is done.
+    pub(crate) fn raw_literal(&self) -> String {
+        let hexed = Zeroizing::new(hex::encode(self.0));
+        format!("x'{}'", hexed.as_str())
+    }
+
     /// Sets the key on a new connection. Must run before any other statement.
     pub(crate) fn apply(&self, conn: &Connection) -> rusqlite::Result<()> {
-        // A raw key: it is already uniformly random, so no passphrase stretching.
-        let hexed = Zeroizing::new(hex::encode(self.0));
-        let pragma = Zeroizing::new(format!("PRAGMA key = \"x'{}'\";", hexed.as_str()));
+        let raw = Zeroizing::new(self.raw_literal());
+        let pragma = Zeroizing::new(format!("PRAGMA key = \"{}\";", raw.as_str()));
         conn.execute_batch(&pragma)?;
         conn.execute_batch("PRAGMA temp_store = MEMORY; PRAGMA secure_delete = ON;")
     }

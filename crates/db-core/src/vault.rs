@@ -198,6 +198,9 @@ impl VaultManager {
         if fresh {
             crate::store::at_rest::write_header(data_dir, &public_key_hex)?;
         }
+        if crate::store::at_rest::is_plaintext_database(&db_path) {
+            crate::store::encrypt_existing::encrypt_vault(data_dir, &db_key, &public_key_hex)?;
+        }
         let indexer = SqliteIndexer::open_keyed(&db_path, &db_key).map_err(|err| match err {
             IndexerError::Sqlite(e)
                 if e.sqlite_error_code() == Some(rusqlite::ErrorCode::NotADatabase) =>

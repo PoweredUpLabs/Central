@@ -558,7 +558,7 @@ fn set_user_version(conn: &Connection, version: i32) -> Result<(), VaultError> {
 
 /// Stable per-vault tag so parallel opens (e.g. tempdirs under `/tmp`) do not share
 /// backup directory names or prune each other's copies.
-fn migration_backup_vault_tag(vault_dir: &Path) -> String {
+pub(crate) fn migration_backup_vault_tag(vault_dir: &Path) -> String {
     let mut hasher = DefaultHasher::new();
     vault_dir
         .canonicalize()
