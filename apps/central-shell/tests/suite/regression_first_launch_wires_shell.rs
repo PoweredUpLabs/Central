@@ -88,8 +88,8 @@ pub fn regression_first_launch_wires_shell_without_restart() {
             if !err.is_empty() {
                 return Err(format!("create vault failed: {err}"));
             }
-            if onboarding.get_onboarding_open() {
-                return Err("onboarding still open after confirming the phrase".into());
+            if onboarding.get_step() != "vault-ready" {
+                return Err("\"Vault is ready\" should follow confirming the phrase".into());
             }
             // The main window has live vault data without a restart.
             if bridge.get_spaces().row_count() == 0 {

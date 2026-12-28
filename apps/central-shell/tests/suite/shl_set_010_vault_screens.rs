@@ -39,7 +39,7 @@ where
     slint::run_event_loop().unwrap();
 }
 
-/// Create a vault through the screens: welcome → new space → template → basic setup → done → name → location → key → key saved → vault open.
+/// Create a vault through the screens: welcome → new space → template → basic setup → done → name → location → key → key saved → ready → vault open.
 pub fn shl_set_010_001_create_vault_through_the_screens() {
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path().join("vault");
@@ -230,12 +230,24 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         one(&window, "SHL.SET.040.001.DSK");
 
         for _ in 0..100 {
-            if !bridge.get_onboarding_open() {
+            if bridge.get_step() == "vault-ready" {
                 break;
             }
             wait(30).await;
         }
-        assert!(!bridge.get_onboarding_open(), "{}", bridge.get_last_error());
+        assert_eq!(
+            bridge.get_step(),
+            "vault-ready",
+            "{}",
+            bridge.get_last_error()
+        );
+        assert!(bridge.get_onboarding_open());
+        // The vault is made: there is nothing to go back to.
+        assert!(found(&window, "SHL.ENT.011.105.DSK").is_empty());
+        one(&window, "Open vault")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(!bridge.get_onboarding_open());
         assert!(
             folder.join("vault.sqlite").exists(),
             "the vault is made in the picked folder"
