@@ -340,7 +340,6 @@ pub fn wire_onboarding(
                     }
                 }
                 slot.entry.answers.your_name = name;
-                slot.entry.answers.daily_notes = bridge.get_daily_notes();
             }
             if slot.entry.step() == Step::NameVault {
                 let bridge = window.global::<OnboardingUiBridge>();

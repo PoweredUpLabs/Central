@@ -92,7 +92,7 @@ fn create_with(
             vault.set_owner_display_name(name)?;
         }
         at(Stage::Names)?;
-        // Only "Just me" shows this switch; the others keep daily notes off.
+        // Daily notes are not offered for now, so the answer is off.
         if kind == ChannelKind::JustMe {
             vault.set_daily_notes_enabled(answers.daily_notes)?;
         }
@@ -485,7 +485,7 @@ mod tests {
             assert_eq!(vault.vault_name().unwrap().unwrap(), "Field notes");
             assert_eq!(vault.owner_profile().unwrap().display_name, "Ada");
             let just_me = kind == ChannelKind::JustMe;
-            assert_eq!(vault.daily_notes_enabled().unwrap(), just_me);
+            assert!(!vault.daily_notes_enabled().unwrap());
             let spaces = vault.list_spaces().unwrap();
             assert_eq!(spaces.len(), if just_me { 1 } else { 2 });
             let space = spaces.iter().find(|s| s.name == name).unwrap();

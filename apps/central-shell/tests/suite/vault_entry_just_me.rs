@@ -21,7 +21,6 @@ slint::slint! {
     }
     export component SetupHost inherits Window {
         in-out property <string> name <=> screen.name;
-        in-out property <bool> daily-notes <=> screen.daily-notes;
         in property <string> error;
         callback next <=> screen.next;
         screen := OnboardingBasicSetup { width: 100%; height: 100%; name-error: root.error; }
@@ -92,13 +91,19 @@ pub fn cntrl_f_287_template_can_be_picked_or_skipped() {
         .is_none());
     click(&host, "Continue");
     assert_eq!(next.get(), 0, "Continue waits for a template");
-    click(&host, "Journal");
-    assert_eq!(host.get_picked(), 3);
+    assert!(
+        ElementHandle::find_by_accessible_label(&host, "Journal")
+            .next()
+            .is_none(),
+        "Journal is not offered for now"
+    );
+    click(&host, "Wiki");
+    assert_eq!(host.get_picked(), 2);
     click(&host, "Continue");
     assert_eq!(next.get(), 1);
 
     host.set_can_skip(true);
-    assert_eq!(y(&host, "Not now"), 648.0, "16px below Continue");
+    assert_eq!(y(&host, "Not now"), 584.0, "16px below Continue");
     click(&host, "Not now");
     assert_eq!((next.get(), skipped.get()), (1, 1));
 }
@@ -109,13 +114,15 @@ pub fn cntrl_f_287_basic_setup_by_keyboard() {
     let (next, on_next) = counter();
     host.on_next(on_next);
     open(&host, 1440.0, 900.0);
-    assert!(host.get_daily_notes(), "daily notes start on");
+    assert!(
+        ElementHandle::find_by_accessible_label(&host, "Daily notes")
+            .next()
+            .is_none(),
+        "daily notes are not offered for now"
+    );
     press(&host, "A");
     press(&host, "l");
     assert_eq!(host.get_name(), "Al", "typing goes straight into the name");
-    press(&host, Key::Tab);
-    press(&host, " ");
-    assert!(!host.get_daily_notes());
     press(&host, Key::Tab);
     press(&host, Key::Return);
     assert_eq!(next.get(), 1);
@@ -145,14 +152,11 @@ pub fn cntrl_f_287_just_me_screens_match_figma_places() {
     open(&template, 1440.0, 900.0);
     assert_eq!(
         (y(&template, "Blank"), y(&template, "Continue")),
-        (316.0, 596.0)
+        (316.0, 532.0)
     );
     let setup = SetupHost::new().unwrap();
     open(&setup, 1440.0, 900.0);
-    assert_eq!(
-        (y(&setup, "Daily notes"), y(&setup, "Continue")),
-        (434.0, 486.0)
-    );
+    assert_eq!(y(&setup, "Continue"), 434.0);
     let done = DoneHost::new().unwrap();
     open(&done, 1440.0, 900.0);
     assert_eq!(y(&done, "Continue"), 432.0);

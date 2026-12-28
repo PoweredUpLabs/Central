@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Vault Entry no longer offers Journal as a template or the Daily notes switch, and the vault key shows at 17px while its words are visible (#377).
+
 - The app icon is the white Central mark on a clear background, with no frame, for the Linux and Windows installs.
 
 - The "Vault is ready" screen has its own Dewey code, `SHL.SET.040.002.DSK`; `040.001` is now only "Setting up your vault" (#377).

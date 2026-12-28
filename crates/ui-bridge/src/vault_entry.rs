@@ -121,7 +121,7 @@ impl Default for Answers {
             members_can_invite: false,
             template: None,
             your_name: String::new(),
-            daily_notes: true,
+            daily_notes: false,
             vault_name: String::new(),
             location: None,
             save_key: true,
@@ -356,7 +356,7 @@ mod tests {
         assert!(answers.invite_link);
         assert!(answers.approve_new_members);
         assert!(!answers.members_can_invite);
-        assert!(answers.daily_notes);
+        assert!(!answers.daily_notes);
         assert!(answers.save_key);
     }
 
