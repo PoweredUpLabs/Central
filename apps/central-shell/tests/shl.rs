@@ -55,6 +55,8 @@ mod shl_ent_097;
 mod shl_ent_410_201;
 #[path = "suite/shl_ent_lnx.rs"]
 mod shl_ent_lnx;
+#[path = "suite/shl_ral_001_301.rs"]
+mod shl_ral_001_301;
 #[path = "suite/shl_ral_020_001.rs"]
 mod shl_ral_020_001;
 #[path = "suite/shl_ral_020_001_b.rs"]
@@ -771,6 +773,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_ral_040_001", "shl_ral_040_001_right_sidebar_frame") => {
             shl_ral_040_001::shl_ral_040_001_right_sidebar_frame()
         }
+        ("shl_ral_001_301", "shl_ral_001_301_right_rail_resize_handle") => {
+            shl_ral_001_301::shl_ral_001_301_right_rail_resize_handle()
+        }
         ("shl_ral_040_301", "shl_ral_040_301_properties_toggle_and_ctrl_shift_r") => {
             shl_ral_040_301::shl_ral_040_301_properties_toggle_and_ctrl_shift_r()
         }
@@ -1226,6 +1231,10 @@ const TESTS: &[(&str, &str)] = &[
         "shl_top_170_101_notice_clears_when_any_owner_device_reads_it",
     ),
     ("shl_ral_040_001", "shl_ral_040_001_right_sidebar_frame"),
+    (
+        "shl_ral_001_301",
+        "shl_ral_001_301_right_rail_resize_handle",
+    ),
     (
         "shl_ral_040_301",
         "shl_ral_040_301_properties_toggle_and_ctrl_shift_r",

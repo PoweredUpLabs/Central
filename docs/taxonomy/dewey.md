@@ -312,10 +312,10 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RAL` (was `SHL.CR
 
 - `SHL.RAL.040.001.DSK` Zone 5 right sidebar frame beside the object page: 320px, one panel at a time, chosen by mode (`properties`, `edit-type`, `history`) (📋) — `ui/rsb/right-sidebar.slint`; #200
 - `SHL.RAL.040.301.DSK` Properties button (Material Symbol `info`) and Ctrl+Shift+R open and close the right sidebar; replaces the `CVS.BLK.130.101.DSK@panel:*` toggle (📋) — `ui/cvs-blk.slint`, `ui/topbar.slint`; #200
-- `SHL.RAL.270.001.DSK` Properties sidebar: title, Edit type button (value `edit-type`), and one row per property in the type's Header then Properties panel order; Hidden never shows; app-set values (Created by, dates) read-only (📋) — `ui/inspector.slint`; #201
+- `SHL.RAL.270.001.DSK` Properties sidebar: title, Edit type button (value `edit-type`), and one row per property in the type's Header then Properties panel order; Hidden never shows; app-set values (Created by, dates) read-only (📋) — `ui/rail/context-rail.slint`; #201
 - `SHL.RAL.270.401.DSK` Shared with row: computed System property chips; value `Only you` or a summary; opens the popover (📋) — `ui/rsb/shared-with.slint`; #218, tests: `shl_ral_270_401_*`
 - `SHL.RAL.440.401.DSK` Who can see this popover: one row per grantee with via, private rule and a switch; Person rows offer Move to a private Space (📋) — `ui/rsb/shared-with.slint`; #218, tests: `shl_ral_440_401_*`
-- `SHL.RAL.270.002.DSK` Local section: properties on this object only, not on its type; collapsed when the sidebar opens; values `collapsed`/`expanded` (header), `hint`, `add` (plus), `to-type:<key>` (Add to type); group value `local:<keys>` — `ui/inspector.slint`; #202
+- `SHL.RAL.270.002.DSK` Local section: properties on this object only, not on its type; collapsed when the sidebar opens; values `collapsed`/`expanded` (header), `hint`, `add` (plus), `to-type:<key>` (Add to type); group value `local:<keys>` — `ui/rail/context-rail.slint`; #202
 - `SHL.RAL.250.208.DSK` Delete type action in the edit-type sidebar (User types only; disabled for the Space default type) (📋) — `ui/schema/type-edit-sidebar.slint`; #194
 - `SHL.RAL.310.202.DSK` Type icon picker button beside Name and Plural in the edit-type sidebar (User types only) (📋) — `ui/schema/type-edit-sidebar.slint`; #194
 - ~~`CVS.BLK.130.101.DSK`~~ Properties sidebar — **retired** 2026-12-11, replaced by `SHL.RAL.270.001.DSK` (#201); not reused
@@ -436,7 +436,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.BLK.110.202.DSK` Object icon picker (📋)
 - `CVS.BLK.110.203.DSK` Clickable Type badge mutation (📋) — prior evidence (unverified, was ✅): `change_object_type`
 - `CVS.BLK.110.205.DSK` Description slot under the title, one per object (component `object-header`) (📋) — `cvs-blk.slint`; approved 2026-12-11 (CNTRL-T-025)
-- `CVS.BLK.110.401.DSK` Object-level Private / Shared visibility toggle (📋) — `inspector.slint`; approved 2026-12-03
+- `CVS.BLK.110.401.DSK` Object-level Private / Shared visibility toggle (📋) — `rail/context-rail.slint`; approved 2026-12-03
 - `CVS.BLK.120.101.DSK` Dynamic properties header (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `CVS.BLK.120.102.DSK` Featured properties row under the title (📋) — `sprint-15-object-chrome.slint`; approved 2026-12-03
 - `CVS.BLK.120.201.DSK` Inline property value editing (📋) — prior evidence (unverified, was ✅): `update_object_property`
@@ -1095,7 +1095,7 @@ Shared Slint components that had no code, and the New object menu itself. Approv
 | `SHL.ENT.011.077.DSK` | avatar (**folded** into `SHL.ENT.011.001`, 5.0.0) | `Avatar` (`primitives.slint`) | Not reused |
 | `SHL.ENT.011.078.DSK` | tag-pill | `TagPill` (`primitives.slint`) | Confirm in Figma that `011.001–027` does not already hold it |
 | `SHL.ENT.011.079.DSK` | icon-tile (**folded** into `SHL.ENT.011.098`, 5.0.0) | `RowIcon` (`sidebar/rows.slint`), `KindIcon` (`settings-privacy.slint`) | Not reused |
-| `SHL.ENT.011.080.DSK` | empty-note | `EmptyNote` (`sidebar/rows.slint`, `inspector.slint`), `Placeholder` (`space-settings.slint`) |  |
+| `SHL.ENT.011.080.DSK` | empty-note | `EmptyNote` (`sidebar/rows.slint`, `rail/context-rail.slint`), `Placeholder` (`space-settings.slint`) |  |
 | `SHL.ENT.011.081.DSK` | key-cap | `SettingsKey` (`settings/kit.slint`) | A keyboard key |
 | `SHL.ENT.011.082.DSK` | pin-cells | `PinCells` (`settings/lock-dialog.slint`) |  |
 | `SHL.ENT.011.083.DSK` | color-swatch | `Swatch` (`settings/window.slint`) |  |
