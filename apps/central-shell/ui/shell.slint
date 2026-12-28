@@ -1510,9 +1510,11 @@ export component CentralShell inherits Window {
             next => { OnboardingUiBridge.step-next(); }
         }
         if OnboardingUiBridge.step == "choose-location" : ChooseLocationScreen {
-            error: OnboardingUiBridge.last_error;
-            back => { OnboardingUiBridge.step = "name-vault"; }
-            next => { OnboardingUiBridge.create-vault(); }
+            folder-path <=> OnboardingUiBridge.folder_path;
+            location-error: OnboardingUiBridge.location_error;
+            browse => { OnboardingUiBridge.browse-folder(); }
+            back => { OnboardingUiBridge.step-back(); }
+            next => { OnboardingUiBridge.step-next(); }
         }
         if OnboardingUiBridge.step == "your-key" : YourKeyScreen {
             recovery-phrase: OnboardingUiBridge.pending_phrase;

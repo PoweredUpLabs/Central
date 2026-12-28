@@ -8,6 +8,8 @@ export component EntryField inherits Rectangle {
     in property <string> error;
     in property <string> code;
     in property <InputType> input-type: InputType.text;
+    // False when the screen shows the error text itself; the box still turns red.
+    in property <bool> error-inline: true;
     callback edited(string);
     callback accepted(string);
 
@@ -56,7 +58,7 @@ export component EntryField inherits Rectangle {
             accepted => { root.accepted(self.text); }
         }
     }
-    if root.error != "" : error-line := Text {
+    if root.error != "" && root.error-inline : error-line := Text {
         x: 0;
         y: 40px;
         width: root.width;
