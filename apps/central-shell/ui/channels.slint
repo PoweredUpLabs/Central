@@ -1,6 +1,6 @@
 // Zone 1 channel sidebar (`SHL.DOK`): the spaces and channels list, one sidebar.
 // Three widths: full 200px, slim 64px icon rail, hidden 0px. The top-left toggles that
-// switch it (and the Zone 2 widgets sidebar) are `SidebarToggles`, drawn by shell.slint
+// switch it (and the Zone 2 widgets sidebar) are in the top bar (topbar.slint).
 // over the top-left corner so they stay on the canvas when both sidebars are hidden.
 // Host geometry stays on `zone-channels` in shell.slint.
 // The settings footer is passed through `@children` so `open-settings` stays on the window.
@@ -56,74 +56,6 @@ component ChannelPin inherits Rectangle {
         accessible-description: root.caption;
         clicked => { root.activate(); }
         accessible-action-default => { root.activate(); }
-    }
-}
-
-// Top-left corner toggles (Anytype style). The channel sidebar toggle steps
-// 200px -> 64px -> 0px -> 200px; the widgets toggle shows or hides the widgets sidebar.
-component SidebarToggleButton inherits Rectangle {
-    in property <image> icon;
-    in property <string> dewey;
-    in property <string> action;
-    in property <string> caption;
-    in property <bool> active;
-    callback activate();
-
-    width: CentralTokens.layout-sidebar-toggle-size;
-    height: CentralTokens.layout-sidebar-toggle-size;
-    border-radius: self.width / 2;
-    background: toggle-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
-
-    Image {
-        source: root.icon;
-        width: 24px;
-        height: 24px;
-        x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2;
-        colorize: CentralTokens.color-text-white;
-    }
-
-    toggle-touch := TouchArea {
-        accessible-role: button;
-        accessible-label: root.dewey;
-        accessible-value: root.action;
-        accessible-description: root.caption;
-        accessible-checkable: true;
-        accessible-checked: root.active;
-        clicked => { root.activate(); }
-        accessible-action-default => { root.activate(); }
-    }
-}
-
-export component SidebarToggles inherits HorizontalLayout {
-    // Channel sidebar: collapsed = slim 64px rail, hidden = 0px.
-    in property <bool> channels-collapsed;
-    in property <bool> channels-hidden;
-    // Widgets sidebar: hidden = 0px.
-    in property <bool> widgets-hidden;
-    callback cycle-channels();
-    callback toggle-widgets();
-
-    spacing: 22px;
-    alignment: start;
-
-    channel-sidebar-toggle := SidebarToggleButton {
-        icon: CentralIcons.side-navigation;
-        dewey: "SHL.DOK.010.001.DSK";
-        caption: "Channel sidebar";
-        active: !root.channels-hidden;
-        // The value names what the next click does.
-        action: root.channels-hidden ? "expand" : (root.channels-collapsed ? "hide" : "collapse");
-        activate => { root.cycle-channels(); }
-    }
-
-    widgets-sidebar-toggle := SidebarToggleButton {
-        icon: CentralIcons.left-panel-close;
-        dewey: "SHL.RAL.020.001.DSK";
-        caption: "Widgets sidebar";
-        active: !root.widgets-hidden;
-        action: root.widgets-hidden ? "show" : "hide";
-        activate => { root.toggle-widgets(); }
     }
 }
 

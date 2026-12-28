@@ -15,55 +15,6 @@ export global TolTimState {
     callback schedule-gap();
 }
 
-export component TolTimTimerPill inherits Rectangle {
-    width: 96px;
-    // Same quiet pill as the top bar's sync state: 23px, no border.
-    height: 23px;
-    border-radius: CentralTokens.radius-full;
-    background: CentralTokens.color-bg-surface-card;
-
-    HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-xs;
-        alignment: center;
-
-        Rectangle {
-            width: 6px;
-            height: 6px;
-            border-radius: 3px;
-            y: (parent.height - self.height) / 2;
-            background: TolTimState.timer-running
-                ? CentralTokens.color-accent-success
-                : CentralTokens.color-text-muted;
-        }
-
-        Text {
-            text: TolTimState.timer-label;
-            color: CentralTokens.color-text-secondary;
-            font-size: 11px;
-            vertical-alignment: center;
-        }
-    }
-
-    Timer {
-        interval: 1s;
-        running: TolTimState.timer-running;
-        triggered => {
-            TolTimState.tick-timer();
-        }
-    }
-
-    TouchArea {
-        accessible-role: button;
-        accessible-label: "PLG.TPO.350.201.DSK";
-        accessible-value: TolTimState.timer-running ? "running" : "stopped";
-        clicked => {
-            TolTimState.toggle-timer();
-        }
-    }
-}
-
 export component TolTimSchemaCard inherits Rectangle {
     background: CentralTokens.color-bg-surface-card;
     border-radius: CentralTokens.radius-lg;

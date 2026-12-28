@@ -60,17 +60,28 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
             ElementHandle::find_by_element_id(&window, "CentralShell::zone-space").collect();
         assert!(near(space[0].size().width, 256.0), "widgets sidebar width");
 
-        // Both toggles sit together in the window's top-left corner.
+        // The dock toggle sits over the Dock, the rail toggle over the left rail.
         let toggle: Vec<_> = dewey_select(&window, "SHL.DOK.010.001.DSK#button");
         assert_eq!(toggle.len(), 1, "one channel sidebar toggle");
         let widgets: Vec<_> = dewey_select(&window, "SHL.RAL.020.001.DSK@hide");
         assert_eq!(widgets.len(), 1, "one widgets sidebar toggle");
+        let dock_width = rail[0].size().width;
+        assert!(
+            toggle[0].absolute_position().x < dock_width,
+            "over the Dock"
+        );
+        assert!(
+            widgets[0].absolute_position().x >= dock_width
+                && widgets[0].absolute_position().x < dock_width + 256.0,
+            "over the left rail"
+        );
+        // In the top bar under the 44px title bar, at the left end of the bar.
         let corner = |handle: &ElementHandle| {
             let pos = handle.absolute_position();
-            // In the top bar under the 44px title bar, over the first two columns.
+            let edge = rail[0].size().width.max(44.0) + 256.0;
             assert!(
-                pos.x < 116.0 && pos.y >= 44.0 && pos.y < 84.0,
-                "toggle off the top-left corner: {pos:?}"
+                pos.x < edge && pos.y >= 44.0 && pos.y < 84.0,
+                "toggle off the bar's left end: {pos:?}"
             );
         };
         corner(&toggle[0]);
@@ -128,13 +139,13 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         assert_eq!(widgets[0].accessible_value().as_deref(), Some("show"));
         corner(&toggle[0]);
         corner(&widgets[0]);
-        let topbar: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralShell::zone-topbar").collect();
+        // The toggles are part of the top bar, so Back starts clear of them.
+        let back: Vec<_> = dewey_select(&window, "SHL.TOP.110.102.DSK@back");
         let widgets_right = widgets[0].absolute_position().x + widgets[0].size().width;
         assert!(
-            topbar[0].absolute_position().x >= widgets_right,
-            "topbar {} should clear the toggles {}",
-            topbar[0].absolute_position().x,
+            back[0].absolute_position().x >= widgets_right,
+            "back {} should clear the toggles {}",
+            back[0].absolute_position().x,
             widgets_right
         );
 

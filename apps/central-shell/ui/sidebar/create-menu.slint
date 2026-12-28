@@ -199,6 +199,30 @@ export component CreateMenu inherits Rectangle {
             }
         }
 
+        // CVS.BLK.400.201 — the New object dialog, where a template can be picked.
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: template-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+            Text {
+                text: "New from template…";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            template-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.BLK.400.201.DSK-open";
+                accessible-value: "new-from-template";
+                accessible-action-default => { self.clicked(); }
+                clicked => {
+                    SidebarUiBridge.create_menu_open = false;
+                    CentralUiBridge.quick_new_object_open = true;
+                }
+            }
+        }
+
         Rectangle {
             height: 28px;
             border-radius: CentralTokens.radius-xs;

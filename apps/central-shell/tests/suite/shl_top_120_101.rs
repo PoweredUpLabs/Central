@@ -1,31 +1,13 @@
-//! Dewey: `SHL.TOP.120.101.DSK` — global command / search bar backed by the FTS palette.
+//! Dewey: `SHL.TOP.120.101.DSK` — global search backed by the FTS palette, opened from
+//! the top bar title (`SHL.TOP.120.501.DSK`).
 
 use std::rc::Rc;
 
 use central_shell::{CentralShell, TopbarQuery};
 use db_core::{ObjectType, VaultManager};
 use i_slint_backend_testing::ElementHandle;
-use slint::platform::{Key, PointerEventButton, WindowEvent};
-use slint::{ComponentHandle, SharedString};
-
-fn press(window: &CentralShell, text: &str) {
-    let text = SharedString::from(text);
-    window
-        .window()
-        .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
-    window
-        .window()
-        .dispatch_event(WindowEvent::KeyReleased { text });
-}
-
-fn press_key(window: &CentralShell, key: SharedString) {
-    window
-        .window()
-        .dispatch_event(WindowEvent::KeyPressed { text: key.clone() });
-    window
-        .window()
-        .dispatch_event(WindowEvent::KeyReleased { text: key });
-}
+use slint::platform::PointerEventButton;
+use slint::ComponentHandle;
 
 pub fn shl_top_120_101_command_and_i8_search() {
     let dir = tempfile::tempdir().expect("vault");
@@ -59,16 +41,18 @@ pub fn shl_top_120_101_command_and_i8_search() {
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
         let bridge = window.global::<central_shell::CentralUiBridge>();
 
-        let search: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.120.101.DSK-inline")
-                .collect();
-        assert!(!search.is_empty(), "inline search missing");
-        search[0].single_click(PointerEventButton::Left).await;
-        for ch in ["n", "e", "w"] {
-            press(&window, ch);
-        }
-        press_key(&window, Key::Return.into());
-        assert_eq!(bridge.get_search_query().as_str(), "new");
+        // The inline field is gone; the centred title opens the search window.
+        assert_eq!(
+            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.120.101.DSK-inline").count(),
+            0
+        );
+        let title: Vec<_> =
+            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.120.501.DSK").collect();
+        assert_eq!(title.len(), 1);
+        title[0].single_click(PointerEventButton::Left).await;
+        assert!(bridge.get_search_palette_open());
+
+        bridge.invoke_submit_search("new".into());
         assert!(bridge.get_quick_new_object_open());
         assert_eq!(bridge.get_search_results_label().as_str(), "New object");
 
