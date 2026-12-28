@@ -1,6 +1,5 @@
-//! Dewey: `SHL.TOP.130.201.DSK` — the top bar's New button opens Anytype's New object
-//! dialog (`CVS.BLK.400.201.DSK`); a click outside the dialog, here on New again,
-//! closes it. Ctrl+N (and shortcut-mod) creates an object of the default type.
+//! Dewey: `SHL.TOP.130.201.DSK` — the top bar has no New button; the New object dialog
+//! (`CVS.BLK.400.201.DSK`) opens from the left rail's create menu. Ctrl+N (and shortcut-mod) creates an object of the default type.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
@@ -37,25 +36,24 @@ pub fn shl_top_130_201_new_object_button() {
                 .push((type_key.to_string(), template_id.to_string()));
         });
 
-        let button: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.130.201.DSK").collect();
-        assert_eq!(button.len(), 1);
-        assert_eq!(button[0].accessible_value().as_deref(), Some("closed"));
-        assert!(!bridge.get_quick_new_object_open());
-
-        button[0].single_click(PointerEventButton::Left).await;
+        assert_eq!(
+            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.130.201.DSK").count(),
+            0,
+            "no New button in the top bar"
+        );
+        sidebar.set_create_menu_open(true);
+        slint::platform::update_timers_and_animations();
+        let open: Vec<_> =
+            ElementHandle::find_by_accessible_label(&window, "CVS.BLK.400.201.DSK-open").collect();
+        assert_eq!(open.len(), 1);
+        open[0].single_click(PointerEventButton::Left).await;
         assert!(bridge.get_quick_new_object_open());
-        assert_eq!(button[0].accessible_value().as_deref(), Some("open"));
+        assert!(!sidebar.get_create_menu_open(), "the menu closes");
         let dialog: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "CVS.BLK.400.201.DSK").collect();
-        assert!(!dialog.is_empty(), "New opens the New object dialog");
-
-        button[0].single_click(PointerEventButton::Left).await;
-        assert!(!bridge.get_quick_new_object_open());
-        assert_eq!(button[0].accessible_value().as_deref(), Some("closed"));
-        let dialog: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.BLK.400.201.DSK").collect();
-        assert!(dialog.is_empty(), "the dialog closed");
+        assert!(!dialog.is_empty(), "the New object dialog shows");
+        bridge.set_quick_new_object_open(false);
+        slint::platform::update_timers_and_animations();
 
         // Ctrl+N must work with the caret in the editor (the top bar is a sibling).
         bridge.set_active_view_mode("object_editor".into());

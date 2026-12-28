@@ -8,7 +8,7 @@ import { CentralFonts } from "central-fonts.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
 export { CentralUiBridge } from "shell-bridge.slint";
 import { SpaceSidebar } from "space-sidebar.slint";
-import { ChannelSidebar, SidebarToggles } from "channels.slint";
+import { ChannelSidebar } from "channels.slint";
 import { TitleBar } from "title-bar.slint";
 import {
     UiSpace,
@@ -45,7 +45,6 @@ import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.sl
 export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
 import { CvsDashboard, CvsDsh } from "cvs-dsh.slint";
 export { CvsDsh } from "cvs-dsh.slint";
-import { TolTimTimerPill } from "tol-tim.slint";
 export { TolTimState } from "tol-tim.slint";
 export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
@@ -198,6 +197,69 @@ export component CentralShell inherits Window {
         horizontal-stretch: 1;
         vertical-stretch: 1;
 
+        // ZONE 3: the top bar, across the whole window.
+                    zone-topbar := ZoneTopbar {
+                        horizontal-stretch: 1;
+                        dock-width: zone-channels.width;
+                        rail-width: zone-space.width;
+                        context-width: CentralUiBridge.active_view_mode == "object_editor" && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open) ? CentralUiBridge.right_rail_width : 0px;
+                        narrow: root.width < 760px;
+                        dock-collapsed: CentralUiBridge.channels_rail_collapsed;
+                        dock-hidden: CentralUiBridge.channels_rail_hidden;
+                        rail-hidden: CentralUiBridge.space_sidebar_collapsed;
+                        cycle-dock => { CentralUiBridge.cycle-channel-sidebar(); }
+                        toggle-rail => { CentralUiBridge.toggle-widgets-sidebar(); }
+                        property <bool> on-object: CentralUiBridge.active_view_mode == "object_editor" && CentralUiBridge.active_object.id != "";
+                        page-is-home: !self.on-object && CentralUiBridge.breadcrumb_current == "";
+                        page-title: self.on-object
+                            ? (CentralUiBridge.active_object.title == "" ? "Untitled" : CentralUiBridge.active_object.title)
+                            : (self.page-is-home ? "Home" : CentralUiBridge.breadcrumb_current);
+                        page-icon: self.on-object ? CentralUiBridge.active_object_icon : "";
+                        page-icon-color: self.on-object ? CentralUiBridge.active_object_icon_color : "";
+                        view-mode <=> CentralUiBridge.active_view_mode;
+                        toggle-right-sidebar => { CentralUiBridge.toggle-right-sidebar(); }
+                        context-rail-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
+                        toggle-favorite(id) => { CentralUiBridge.toggle_favorite(id); }
+                        palette-hits: CentralUiBridge.search_hits;
+                        palette-open <=> CentralUiBridge.search_palette_open;
+                        palette-query <=> CentralUiBridge.search_palette_query;
+                        sync-label: CentralUiBridge.sync_status_label;
+                        sync-tone: CentralUiBridge.sync_tone;
+                        share-open <=> CentralUiBridge.share_context_open;
+                        share-target <=> CentralUiBridge.share_target_space;
+                        share-trigger <=> CentralUiBridge.share_trigger_label;
+                        active-object-id: CentralUiBridge.active_object.id;
+                        plugin-launchers: PluginUiBridge.topbar-launchers;
+                        can-back: CentralUiBridge.nav_can_back;
+                        can-forward: CentralUiBridge.nav_can_forward;
+                        settings-open <=> CentralUiBridge.settings_modal_open;
+                        open-network-settings => { SettingsUiBridge.settings_tab = "vault"; }
+                        palette-query-changed(query) => {
+                            CentralUiBridge.palette_query_changed(query);
+                        }
+                        palette-type-filter-changed(type-key) => {
+                            CentralUiBridge.palette_type_filter_changed(type-key);
+                        }
+                        palette-space-filter-changed(space-id) => {
+                            CentralUiBridge.palette_space_filter_changed(space-id);
+                        }
+                        go-back => {
+                            CentralUiBridge.navigate_back();
+                        }
+                        go-forward => {
+                            CentralUiBridge.navigate_forward();
+                        }
+                        navigation-changed => {
+                            CentralUiBridge.record_navigation();
+                        }
+                        share-requested(obj, space) => {
+                            CentralUiBridge.share_object_to_space(obj, space);
+                        }
+                        create-default-object => {
+                            SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
+                        }
+                    }
+
     HorizontalLayout {
         spacing: 0px;
         horizontal-stretch: 1;
@@ -333,18 +395,14 @@ export component CentralShell inherits Window {
         // ZONE 2: Widgets sidebar, `SpaceSidebar` (200px or hidden — Space Switcher + Types/Sets + widgets)
         // ====================================================================
         zone-space := Rectangle {
-            // With the channel sidebar hidden, this sidebar is leftmost, so its top row
-            // makes room for the top-left toggles.
-            // The column's own top bar section, which holds the rail toggle.
-            property <length> toggle-inset: CentralTokens.layout-topbar-height;
             width: root.width < 760px ? 0px : (CentralUiBridge.space_sidebar_collapsed ? 0px : CentralTokens.layout-space-sidebar-width);
             clip: true;
             background: CentralTokens.color-surface-background;
 
             // The rail card from the frame: rounded at the foot, 12px clear of the edge.
             Rectangle {
-                y: parent.toggle-inset;
-                height: parent.height - parent.toggle-inset - 12px;
+                y: 0px;
+                height: parent.height - 12px;
                 background: CentralTokens.color-surface;
                 border-bottom-left-radius: CentralTokens.radius-lg;
                 border-bottom-right-radius: CentralTokens.radius-lg;
@@ -364,92 +422,6 @@ export component CentralShell inherits Window {
             horizontal-stretch: 1;
             vertical-stretch: 1;
             spacing: 0px;
-
-            // ZONE 3: `TopBar` (44px fixed — breadcrumbs, search, +New, sync, share, Central Talk)
-            topbar-host := Rectangle {
-                horizontal-stretch: 1;
-                // With both sidebars hidden, the top-left toggles sit on the canvas here.
-                property <length> toggle-inset: root.width >= 760px && CentralUiBridge.channels_rail_hidden && CentralUiBridge.space_sidebar_collapsed
-                    ? CentralTokens.layout-sidebar-toggle-corner
-                    : 0px;
-                background: CentralTokens.color-bg-rail-outer;
-
-                HorizontalLayout {
-                    spacing: 0px;
-                    // Empty corner the toggles sit in when both sidebars are hidden.
-                    Rectangle { width: topbar-host.toggle-inset; }
-
-                    zone-topbar := ZoneTopbar {
-                        horizontal-stretch: 1;
-                        view-mode <=> CentralUiBridge.active_view_mode;
-                        toggle-right-sidebar => { CentralUiBridge.toggle-right-sidebar(); }
-                        context-rail-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
-                        toggle-favorite(id) => { CentralUiBridge.toggle_favorite(id); }
-                        type-plural: CentralUiBridge.selected_type_plural;
-                        breadcrumb-trail <=> CentralUiBridge.breadcrumb_trail;
-                        breadcrumb-parent: CentralUiBridge.breadcrumb_parent;
-                        breadcrumb-current: CentralUiBridge.breadcrumb_current;
-                        trailing-inset: 72px;
-                        search-query <=> CentralUiBridge.search_query;
-                        search-results: CentralUiBridge.search_results_label;
-                        search-hit-id: CentralUiBridge.search_hit_id;
-                        palette-hits: CentralUiBridge.search_hits;
-                        palette-open <=> CentralUiBridge.search_palette_open;
-                        palette-query <=> CentralUiBridge.search_palette_query;
-                        quick-new-open <=> CentralUiBridge.quick_new_object_open;
-                        sync-label: CentralUiBridge.sync_status_label;
-                        sync-tone: CentralUiBridge.sync_tone;
-                        share-open <=> CentralUiBridge.share_context_open;
-                        share-target <=> CentralUiBridge.share_target_space;
-                        share-trigger <=> CentralUiBridge.share_trigger_label;
-                        active-object-id: CentralUiBridge.active_object.id;
-                        plugin-launchers: PluginUiBridge.topbar-launchers;
-                        can-back: CentralUiBridge.nav_can_back;
-                        can-forward: CentralUiBridge.nav_can_forward;
-                        settings-open <=> CentralUiBridge.settings_modal_open;
-                        open-network-settings => { SettingsUiBridge.settings_tab = "vault"; }
-                        search-submitted(query) => {
-                            CentralUiBridge.submit_search(query);
-                        }
-                        palette-query-changed(query) => {
-                            CentralUiBridge.palette_query_changed(query);
-                        }
-                        palette-type-filter-changed(type-key) => {
-                            CentralUiBridge.palette_type_filter_changed(type-key);
-                        }
-                        palette-space-filter-changed(space-id) => {
-                            CentralUiBridge.palette_space_filter_changed(space-id);
-                        }
-                        go-back => {
-                            CentralUiBridge.navigate_back();
-                        }
-                        go-forward => {
-                            CentralUiBridge.navigate_forward();
-                        }
-                        navigation-changed => {
-                            CentralUiBridge.record_navigation();
-                        }
-                        share-requested(obj, space) => {
-                            CentralUiBridge.share_object_to_space(obj, space);
-                        }
-                        open-hit(id) => {
-                            if id != "" {
-                                CentralUiBridge.open_object(id);
-                            }
-                        }
-                        create-default-object => {
-                            SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
-                        }
-                    }
-                }
-
-                TolTimTimerPill {
-                    width: 64px;
-                    // Left of the context rail toggle, which sits at the far right.
-                    x: parent.width - self.width - 48px;
-                    y: (CentralTokens.layout-topbar-height - self.height) / 2;
-                }
-            }
 
             // ================================================================
             // ZONE 4: `EditorMainWindow` (Step 4 Object Editor + Step 5 Query Views)
@@ -854,22 +826,6 @@ export component CentralShell inherits Window {
             }
         }
     }
-    }
-
-    // ========================================================================
-    // Top-left sidebar toggles (Anytype style), drawn over the window's corner so they
-    // stay put whatever the sidebars do: channel sidebar 200 -> 64 -> 0, widgets 200 -> 0.
-    // ========================================================================
-    if root.width >= 760px : sidebar-toggles := SidebarToggles {
-        // The dock toggle is centred over the Dock; the rail toggle starts the next column.
-        x: 14px;
-        y: (CentralTokens.layout-topbar-height - CentralTokens.layout-sidebar-toggle-size) / 2;
-        height: CentralTokens.layout-sidebar-toggle-size;
-        channels-collapsed: CentralUiBridge.channels_rail_collapsed;
-        channels-hidden: CentralUiBridge.channels_rail_hidden;
-        widgets-hidden: CentralUiBridge.space_sidebar_collapsed;
-        cycle-channels => { CentralUiBridge.cycle-channel-sidebar(); }
-        toggle-widgets => { CentralUiBridge.toggle-widgets-sidebar(); }
     }
 
     // ========================================================================
@@ -1402,7 +1358,7 @@ export component CentralShell inherits Window {
         width: 100%;
         height: 100%;
         z: 65;
-        anchor-x: zone-topbar.absolute-position.x + zone-topbar.width - 340px;
+        anchor-x: zone-topbar.absolute-position.x + zone-topbar.width - zone-topbar.context-width - 340px;
         anchor-y: CentralTokens.layout-topbar-height;
         full-screen: root.full-screen;
         previous-tab => { TitleMenuBridge.step(-1); }
@@ -1415,7 +1371,7 @@ export component CentralShell inherits Window {
         width: 100%;
         height: 100%;
         z: 65;
-        anchor-x: self.width * 0.15;
+        anchor-x: zone-topbar.absolute-position.x + zone-topbar.width - zone-topbar.context-width - 340px;
         anchor-y: CentralTokens.layout-topbar-height;
         objects: CentralUiBridge.recent_objects;
         pick(id) => { CentralUiBridge.open_object(id); }

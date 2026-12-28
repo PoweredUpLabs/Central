@@ -43,9 +43,10 @@ pub fn shl_top_010_001_sticky_topbar_layout() {
             "zone height {}",
             zone[0].size().height
         );
+        // The bar spans the whole window, over the dock, the rails and the canvas.
         assert!(
-            (zone[0].size().width - canvas[0].size().width).abs() < 80.0,
-            "top bar {} and canvas {} share the main column",
+            near(zone[0].size().width, 1680.0) && canvas[0].size().width < zone[0].size().width,
+            "top bar {} spans the window, canvas {}",
             zone[0].size().width,
             canvas[0].size().width
         );

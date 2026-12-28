@@ -287,13 +287,14 @@ Full list with names and old codes: §9.4.
 
 - `SHL.TOP.010.001.DSK` Sticky horizontal topbar layout (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.TOP.020.001.DSK` Status bar strip along the bottom of the canvas (📋) — approved 2026-12-04; bar removed from the app 2026-12-28 (Powerline)
-- `SHL.TOP.110.101.DSK` Breadcrumb trail display (📋) — prior evidence (unverified, was 🧪): `breadcrumb_trail` property
+- `SHL.TOP.110.101.DSK` Breadcrumb trail display (📋) — prior evidence (unverified, was 🧪): `breadcrumb_trail` property; removed from the top bar 2026-12-28 (Powerline)
 - `SHL.TOP.110.102.DSK` Back / forward navigation stack (📋)
-- `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar (📋)
+- `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar (📋); removed from the top bar 2026-12-28 (Powerline)
 - `SHL.TOP.120.301.DSK` Search palette opened with Ctrl+K, never the Super key (Figma: Ctrl+K palette) (📋) — `topbar/search-palette.slint`; approved 2026-12-11 (CNTRL-T-025)
 - `SHL.TOP.120.401.DSK` Search window "Create note" row: makes a note named after the query (📋)
-- `SHL.TOP.130.201.DSK` Primary + New Object button (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateObject`
-- `SHL.TOP.140.101.DSK` Iroh P2P sync status pill (📋) — prior evidence (unverified, was 🧪): chrome present; not full live peer health
+- `SHL.TOP.120.501.DSK` Top bar title: the open object's icon and title, or the page name ("Home" with a home icon), centred over the canvas; a click opens global search (Ctrl+F) (📋)
+- `SHL.TOP.130.201.DSK` Primary + New Object button (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateObject`; removed from the top bar 2026-12-28 (Powerline)
+- `SHL.TOP.140.101.DSK` Iroh P2P sync status pill (📋) — prior evidence (unverified, was 🧪): chrome present; not full live peer health; removed from the top bar 2026-12-28 (Powerline)
 - `SHL.TOP.140.104.DSK` Notification bell, right of the sync globe in the same cluster; a click opens or closes the Notification Inbox (component `notification-bell`) (📋) — approved 2026-12-26
 - `SHL.TOP.140.401.DSK` Share Object UCAN context trigger (📋) — prior evidence (unverified, was 🧪): share button; placeholder target space
 - `SHL.TOP.140.402.DSK` Vault privacy ("Private vault") in the status bar (component `shell-status-bar`, item) (📋) — approved 2026-12-04; bar removed from the app 2026-12-28 (Powerline)
@@ -618,7 +619,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `PLG.TPO.110.201.DSK` Inject TimeBlock schema (📋)
 - `PLG.TPO.210.201.DSK` Mount auto-scheduler into TimelineView (📋)
 - `PLG.TPO.310.101.DSK` Active Billable Timer bento widget (📋)
-- `PLG.TPO.350.201.DSK` Compact timer pill in Topbar (component `shell-topbar`, timer pill) (📋)
+- `PLG.TPO.350.201.DSK` Compact timer pill in Topbar (component `shell-topbar`, timer pill) (📋); removed from the top bar 2026-12-28 (Powerline)
 
 **TOL.POL**
 

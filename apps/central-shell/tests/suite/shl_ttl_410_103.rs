@@ -15,8 +15,19 @@ pub fn shl_ttl_410_103_recently_opened() {
                 .find(|e| e.accessible_value().as_deref() == Some(value))
         };
 
+        // Opened from the More menu's "Recently opened" row.
+        ElementHandle::find_by_accessible_label(&window, "SHL.TTL.410.102.DSK")
+            .next()
+            .expect("More button")
+            .invoke_accessible_default_action();
+        let (ready, menu) = tokio::sync::oneshot::channel::<()>();
+        slint::Timer::single_shot(std::time::Duration::from_millis(80), move || {
+            let _ = ready.send(());
+        });
+        menu.await.expect("timer");
+
         find("closed")
-            .expect("button")
+            .expect("row")
             .invoke_accessible_default_action();
         // The menu is built on the next turn of the event loop.
         let (ready, opened) = tokio::sync::oneshot::channel::<()>();
@@ -24,7 +35,12 @@ pub fn shl_ttl_410_103_recently_opened() {
             let _ = ready.send(());
         });
         opened.await.expect("timer");
-        assert!(find("open").is_some(), "button reports the open menu");
+        assert!(
+            ElementHandle::find_by_accessible_label(&window, "Nothing opened yet")
+                .next()
+                .is_some(),
+            "the recently opened menu shows"
+        );
 
         slint::quit_event_loop().unwrap();
     })

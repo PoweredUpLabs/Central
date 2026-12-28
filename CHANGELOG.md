@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- The top bar is the Team Library one: it spans the window, has no breadcrumbs, search box, New, sync pill or timer pill, and shows the open item's icon and title centred over the page. Click the title or press Ctrl+F to search. Recently opened moved into the More menu, and "New from template…" into the left rail's create menu (#377).
+
 - A wiring map (`docs/design/wiring/`) compares every Dewey code with the Team Library, the screens and the app, listing duplicates and quick fixes first (#997).
 
 - The status bar along the bottom is gone (#377).

@@ -146,6 +146,13 @@ export component WindowMenu inherits TitleMenuCard {
     }
     Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
     TitleMenuRow {
+        icon: CentralIcons.line-page;
+        text: "Recently opened";
+        code: "SHL.TTL.410.103.DSK";
+        value: TitleMenuBridge.open == "recent" ? "open" : "closed";
+        activated => { TitleMenuBridge.open = "recent"; }
+    }
+    TitleMenuRow {
         text: "Show tab bar";
         code: "SHL.TTL.410.102.DSK";
         value: "show-tab-bar";
