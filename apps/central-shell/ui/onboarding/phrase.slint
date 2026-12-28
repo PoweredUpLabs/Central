@@ -10,7 +10,7 @@ import { VaultKeyField } from "../components/vault-key-field.slint";
 
 export global OnboardingUiBridge {
     in-out property <bool> onboarding_open: false;
-    // welcome | create-space | template | basic-setup | phrase | setup | restore | notice
+    // welcome | create-space | template | basic-setup | setup-done | phrase | setup | restore | notice
     in-out property <string> step: "welcome";
     in-out property <string> pending_phrase: "";
     // The same words as pending_phrase (or notice_phrase), one per entry, for the numbered grid.

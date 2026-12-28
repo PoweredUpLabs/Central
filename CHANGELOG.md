@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-289 (#601): "You're set up" now follows "Basic setup" on "Just me".
+
 - CNTRL-F-288 (#600): "Basic setup" (your name, daily notes) now follows the template step on "Just me".
 
 - CNTRL-F-287 (#599): "Choose a template" now follows "Just me", with "Not now". Outline buttons on vault entry are white, as in Figma.

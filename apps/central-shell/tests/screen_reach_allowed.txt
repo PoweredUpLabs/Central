@@ -42,7 +42,6 @@ onboarding/community-type.slint::OnboardingCommunityType
 onboarding/group-name.slint::OnboardingGroupName
 onboarding/invite-members.slint::InviteChip
 onboarding/invite-members.slint::OnboardingInviteMembers
-onboarding/setup-done.slint::OnboardingSetupDone
 onboarding/team-permissions.slint::OnboardingTeamPermissions
 onboarding/team-roles.slint::OnboardingTeamRoles
 onboarding/team-size.slint::OnboardingTeamSize

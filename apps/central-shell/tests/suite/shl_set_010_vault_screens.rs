@@ -39,7 +39,7 @@ where
     slint::run_event_loop().unwrap();
 }
 
-/// Create a vault through the screens: welcome → new space → template → basic setup → key → key saved → vault open.
+/// Create a vault through the screens: welcome → new space → template → basic setup → done → key → key saved → vault open.
 pub fn shl_set_010_001_create_vault_through_the_screens() {
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path().to_path_buf();
@@ -104,6 +104,18 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         one(&window, "Continue")
             .single_click(PointerEventButton::Left)
             .await;
+        assert_eq!(bridge.get_step(), "setup-done");
+        one(&window, "SHL.SET.010.012.DSK");
+        one(&window, "SHL.ENT.011.105.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(bridge.get_step(), "basic-setup");
+        assert_eq!(bridge.get_your_name(), "Ada", "the answer is kept");
+        for _ in 0..2 {
+            one(&window, "Continue")
+                .single_click(PointerEventButton::Left)
+                .await;
+        }
         assert_eq!(bridge.get_step(), "phrase");
         one(&window, "SHL.SET.020.001.DSK");
         let phrase = bridge.get_pending_phrase().to_string();

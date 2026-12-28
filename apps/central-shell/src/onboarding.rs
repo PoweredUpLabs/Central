@@ -304,6 +304,7 @@ fn screen_of(step: Step) -> Option<&'static str> {
         Step::CreateChannel => Some("create-space"),
         Step::Template => Some("template"),
         Step::BasicSetup => Some("basic-setup"),
+        Step::SetupDone => Some("setup-done"),
         _ => None,
     }
 }
