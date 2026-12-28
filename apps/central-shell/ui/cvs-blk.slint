@@ -7,7 +7,7 @@ import { UiObjectCard, UiObjectType, UiProperty, UiBlock } from "models.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
 import { CentralGlyphs } from "primitives.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
-import { SlashMenu, SlashMenuRow } from "editor/slash-menu.slint";
+import { SlashMenu } from "editor/slash-menu.slint";
 import { MarksToolbar } from "editor/marks-toolbar.slint";
 import { BlockMenu } from "editor/block-menu.slint";
 import { TableBlock, TableCellRow } from "editor/table-block.slint";
@@ -76,8 +76,10 @@ export component ObjectPageEditor inherits Flickable {
     // Sprint 45 editor chrome
     in-out property <string> description-text: "";
     in-out property <bool> slash-open: false;
+    // The block whose "/…" text opened the menu; a pick clears it on screen too.
+    property <string> slash-from-id: "";
+    property <int> slash-taken-seq: 0;
     in-out property <string> slash-query: "";
-    in-out property <[SlashMenuRow]> slash-rows: [];
     in-out property <bool> marks-open: false;
     in-out property <string> marks-block-id: "";
     in-out property <int> marks-sel-start: 0;
@@ -727,27 +729,6 @@ export component ObjectPageEditor inherits Flickable {
                     }
                 }
 
-                if root.slash-open : SlashMenu {
-                    open <=> root.slash-open;
-                    query <=> root.slash-query;
-                    rows: root.slash-rows;
-                    insert-kind(kind) => {
-                        if kind == "table" {
-                            root.emit-editor("insert-table", root.focused-block-id, "3", "3");
-                        } else if kind == "columns" {
-                            root.emit-editor("wrap-columns", root.focused-block-id, root.focused-block-id, "");
-                        } else if kind == "property" {
-                            root.emit-editor("insert-property", root.focused-block-id, "status", "");
-                        } else if kind == "link" {
-                            root.link-picker-block-id = root.focused-block-id;
-                            root.link-picker-open = true;
-                        } else {
-                            root.emit-editor("slash-insert", root.focused-block-id, kind, root.slash-query);
-                        }
-                        root.slash-open = false;
-                    }
-                }
-
                 if root.link-picker-open : LinkPicker {
                     open <=> root.link-picker-open;
                     query <=> root.link-picker-query;
@@ -909,6 +890,13 @@ export component ObjectPageEditor inherits Flickable {
                     property <bool> special: block.block-type == "table" || block.block-type == "columns" || block.block-type == "media" || block.block-type == "bookmark" || block.block-type == "inline_view";
                     changed block-id => {
                         text-draft = block.text;
+                    }
+                    property <int> slash-taken: root.slash-taken-seq;
+                    changed slash-taken => {
+                        if block.id == root.slash-from-id {
+                            text-draft = "";
+                            root.slash-from-id = "";
+                        }
                     }
                     height: block.block-type == "h1" ? 44px
                         : block.block-type == "h2" ? 38px
@@ -1177,8 +1165,13 @@ export component ObjectPageEditor inherits Flickable {
                                         edited => {
                                             root.focused-block-id = block.id;
                                             root.update-block-text(root.active-object.id, block.id, self.text);
+                                            // Keep an open slash menu filtered by what follows the "/".
+                                            if root.slash-open {
+                                                root.slash-query = self.text;
+                                            }
                                             if self.text == "/" || self.text == "/h1" || self.text == "/h2" || self.text == "/h3" || self.text == "/todo" || self.text == "/code" || self.text == "/table" || self.text == "/columns" {
                                                 root.slash-open = true;
+                                                root.slash-from-id = block.id;
                                                 root.slash-query = self.text;
                                                 CentralUiBridge.slash_menu_open = true;
                                                 CentralUiBridge.slash_query = self.text;
@@ -1204,6 +1197,7 @@ export component ObjectPageEditor inherits Flickable {
                                         accepted => {
                                             if root.slash-open {
                                                 root.emit-editor("slash-insert", block.id, "", root.slash-query);
+                                                root.slash-taken-seq += 1;
                                                 root.slash-open = false;
                                                 CentralUiBridge.slash_menu_open = false;
                                             } else {
@@ -1296,6 +1290,33 @@ export component ObjectPageEditor inherits Flickable {
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+
+                // Sits under the blocks, lined up with their text (Figma 1100:15963).
+                if root.slash-open : HorizontalLayout {
+                    padding-left: 96px;
+                    alignment: start;
+                    SlashMenu {
+                        open <=> root.slash-open;
+                        query <=> root.slash-query;
+                        rows: CentralUiBridge.slash-rows-for(root.slash-query);
+                        insert-kind(kind) => {
+                            if kind == "table" {
+                                root.emit-editor("insert-table", root.focused-block-id, "3", "3");
+                            } else if kind == "columns" {
+                                root.emit-editor("wrap-columns", root.focused-block-id, root.focused-block-id, "");
+                            } else if kind == "property" {
+                                root.emit-editor("insert-property", root.focused-block-id, "status", "");
+                            } else if kind == "link" {
+                                root.link-picker-block-id = root.focused-block-id;
+                                root.link-picker-open = true;
+                            } else {
+                                root.emit-editor("slash-insert", root.focused-block-id, kind, root.slash-query);
+                                root.slash-taken-seq += 1;
+                            }
+                            root.slash-open = false;
                         }
                     }
                 }

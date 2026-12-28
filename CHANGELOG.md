@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- The slash menu lists its blocks again (it opened empty), laid out like the Block Editor frame with a filter field and icons (#377).
+
+- A block kind picked from the slash menu stays when you type in the block; it used to fall back to plain text (#377).
+
 - A new note's empty body says "Type text or / for commands" (#377).
 
 - The object page follows the Block Editor frame: the icon sits beside the title, smaller title and type row, body text indented under it, and the text column is 80% of the canvas by default (#377).

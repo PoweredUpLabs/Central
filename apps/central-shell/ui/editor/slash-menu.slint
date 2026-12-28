@@ -1,12 +1,14 @@
 // Slash menu for inserting block kinds (CVS.BLK.180.201.DSK).
-// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1100:15963`.
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1100:16218`
+// (`slash-menu`: a filter field, then 36px icon rows in groups). Scrolls past 410px.
 
-import { CentralTokens } from "../design-tokens.slint";
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 
 export struct SlashMenuRow {
     kind: string,
     label: string,
-    group: string,
+    // A menu/divider sits above this row.
+    divider: bool,
 }
 
 export component SlashMenu inherits Rectangle {
@@ -15,64 +17,139 @@ export component SlashMenu inherits Rectangle {
     in property <[SlashMenuRow]> rows: [];
     callback insert-kind(/* kind */ string);
 
+    function icon-for(kind: string) -> image {
+        if (kind == "paragraph") { return @image-url("../icons/slash-notes.svg"); }
+        if (kind == "heading1" || kind == "heading2" || kind == "heading3") { return @image-url("../icons/slash-title.svg"); }
+        if (kind == "checkbox") { return @image-url("../icons/slash-check-box-outlined.svg"); }
+        if (kind == "bulleted") { return @image-url("../icons/slash-list-bulleted.svg"); }
+        if (kind == "numbered") { return @image-url("../icons/slash-list-numbered.svg"); }
+        if (kind == "toggle") { return @image-url("../icons/slash-arrow-right.svg"); }
+        if (kind == "quote") { return @image-url("../icons/slash-quote.svg"); }
+        if (kind == "callout") { return @image-url("../icons/slash-callout.svg"); }
+        if (kind == "code") { return @image-url("../icons/slash-code-block.svg"); }
+        if (kind == "divider") { return @image-url("../icons/slash-divider.svg"); }
+        if (kind == "table") { return @image-url("../icons/slash-table.svg"); }
+        if (kind == "link") { return @image-url("../icons/slash-link.svg"); }
+        CentralIcons.add
+    }
+    function choose(kind: string) {
+        root.insert-kind(kind);
+        root.open = false;
+        root.query = "";
+    }
+
     width: 280px;
-    height: open ? min(410px, 40px + rows.length * 28px) : 0px;
+    height: open ? min(410px, content.preferred-height) : 0px;
     visible: open;
-    background: CentralTokens.color-bg-surface-elevated;
-    border-radius: CentralTokens.radius-md;
-    border-width: 1px;
-    border-color: CentralTokens.color-accent-primary;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: 12px;
+    drop-shadow-offset-y: 2px;
+    drop-shadow-blur: 6px;
+    drop-shadow-color: #0000004d;
     accessible-role: list;
     accessible-label: "CVS.BLK.180.201.DSK";
     accessible-value: open ? "open:" + query : "closed";
 
-    VerticalLayout {
-        padding: CentralTokens.spacing-xs;
-        spacing: 2px;
+    Flickable {
+        viewport-width: self.width;
+        content-height: content.preferred-height;
 
-        Text {
-            text: query == "" ? "Insert block" : "Filter: /" + query;
-            color: CentralTokens.color-text-muted;
-            font-size: CentralTokens.font-caption;
-            font-weight: 600;
-        }
+        content := VerticalLayout {
+            padding: 8px;
+            spacing: 4px;
 
-        for row[index] in root.rows : Rectangle {
-            height: 26px;
-            border-radius: CentralTokens.radius-xs;
-            background: index == 0
-                ? CentralTokens.color-bg-surface-active
-                : transparent;
-
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-sm;
-                padding-right: CentralTokens.spacing-sm;
-                spacing: CentralTokens.spacing-sm;
-                Text {
-                    width: 72px;
-                    text: row.group;
-                    color: CentralTokens.color-text-muted;
-                    font-size: 10px;
-                    vertical-alignment: center;
-                }
-                Text {
-                    horizontal-stretch: 1;
-                    text: row.label;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 600;
-                    vertical-alignment: center;
+            Rectangle {
+                height: 40px;
+                border-radius: 12px;
+                border-width: filter.has-focus ? 2px : 1px;
+                border-color: filter.has-focus ? CentralTokens.color-accent-primary : CentralTokens.color-border-strong;
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 8px;
+                    Image {
+                        width: 20px;
+                        height: 20px;
+                        y: (parent.height - self.height) / 2;
+                        source: @image-url("../icons/slash-search.svg");
+                        colorize: CentralTokens.color-on-surface-muted;
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        if root.query == "" || root.query == "/" : Text {
+                            x: 0;
+                            width: parent.width;
+                            height: parent.height;
+                            text: "Filter blocks…";
+                            color: CentralTokens.color-on-surface-muted;
+                            font-size: 16px;
+                            vertical-alignment: center;
+                        }
+                        filter := TextInput {
+                            x: 0;
+                            width: parent.width;
+                            height: parent.height;
+                            text: root.query == "/" ? "" : root.query;
+                            color: CentralTokens.color-on-surface;
+                            font-size: 16px;
+                            vertical-alignment: center;
+                            single-line: true;
+                            accessible-role: text;
+                            accessible-label: "CVS.BLK.180.201.DSK";
+                            accessible-value: "filter";
+                            edited => { root.query = self.text; }
+                            accepted => {
+                                if (root.rows.length > 0) { root.choose(root.rows[0].kind); }
+                            }
+                        }
+                    }
                 }
             }
 
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.BLK.180.201.DSK";
-                accessible-value: "item:" + row.kind;
-                clicked => {
-                    root.insert-kind(row.kind);
-                    root.open = false;
-                    root.query = "";
+            for row[index] in root.rows : VerticalLayout {
+                spacing: 4px;
+                // SHL.ENT.011.054 menu/divider.
+                if row.divider && index > 0 : Rectangle {
+                    height: 9px;
+                    Rectangle {
+                        y: 4px;
+                        height: 1px;
+                        background: CentralTokens.color-border-strong;
+                    }
+                }
+                Rectangle {
+                    height: 36px;
+                    border-radius: 8px;
+                    // Enter takes the first match, so it is marked once you filter.
+                    background: item-touch.has-hover || (index == 0 && root.query != "" && root.query != "/")
+                        ? CentralTokens.color-bg-surface-elevated
+                        : transparent;
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 12px;
+                        Image {
+                            width: 20px;
+                            height: 20px;
+                            y: (parent.height - self.height) / 2;
+                            source: root.icon-for(row.kind);
+                            colorize: CentralTokens.color-on-surface;
+                        }
+                        Text {
+                            horizontal-stretch: 1;
+                            text: row.label;
+                            color: CentralTokens.color-on-surface;
+                            font-size: 14px;
+                            overflow: elide;
+                            vertical-alignment: center;
+                        }
+                    }
+                    item-touch := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.BLK.180.201.DSK";
+                        accessible-value: "item:" + row.kind;
+                        clicked => { root.choose(row.kind); }
+                    }
                 }
             }
         }

@@ -34,7 +34,9 @@ mod views_ui;
 pub use views_ui::{apply_and_publish, mark_graph_near, publish_views_session, wire_views_ui};
 
 pub use editor_block::collection_titles;
-pub use editor_ui::{editor_intent_from_ui, install_editor_defaults, slash_row_count};
+pub use editor_ui::{
+    editor_intent_from_ui, install_editor_defaults, slash_menu_rows, slash_row_count,
+};
 pub use marketplace_packs::wire_marketplace_packs;
 pub use object_chrome_ui::{
     bind_chrome_and_templates, bind_object_chrome_view, wire_object_chrome_ui,
@@ -1303,6 +1305,18 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
 
     let weak_for_editor = window.as_weak();
     let tx = ui_handle.intent_tx.clone();
+    bridge.on_slash_rows_for(|query| {
+        let rows: Vec<SlashMenuRow> = editor_ui::slash_menu_rows(&query)
+            .into_iter()
+            .map(|(kind, label, divider)| SlashMenuRow {
+                kind: kind.into(),
+                label: label.into(),
+                divider,
+            })
+            .collect();
+        slint::ModelRc::from(std::rc::Rc::new(slint::VecModel::from(rows)))
+    });
+
     bridge.on_editor_intent(move |action, arg1, arg2, arg3| {
         let Some(win) = weak_for_editor.upgrade() else {
             return;

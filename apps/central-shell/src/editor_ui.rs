@@ -319,6 +319,54 @@ fn parse_range(raw: &str) -> (u32, u32, u32, u32) {
 /// Helper used by tests / shell bootstrap.
 pub fn install_editor_defaults() {}
 
+/// The slash menu's rows for `query`, in the frame's order (Figma 1100:16218):
+/// its twelve entries in their groups, then the other block kinds. Each row is
+/// the token the editor inserts and whether a divider sits above it.
+pub fn slash_menu_rows(query: &str) -> Vec<(&'static str, &'static str, bool)> {
+    const FRAME: [&[(&str, &str)]; 5] = [
+        &[
+            ("paragraph", "Text"),
+            ("heading1", "Heading 1"),
+            ("heading2", "Heading 2"),
+            ("heading3", "Heading 3"),
+            ("checkbox", "Checkbox"),
+        ],
+        &[
+            ("bulleted", "Bulleted list"),
+            ("numbered", "Numbered list"),
+            ("toggle", "Toggle"),
+            ("quote", "Quote"),
+        ],
+        &[
+            ("callout", "Callout"),
+            ("code", "Code"),
+            ("divider", "Divider"),
+        ],
+        &[("table", "Table"), ("link", "Link to object")],
+        &[
+            ("toc", "Table of contents"),
+            ("columns", "Columns"),
+            ("embed", "Embed"),
+            ("bookmark", "Bookmark"),
+            ("media", "Media"),
+            ("property", "Property"),
+            ("inline_view", "Inline query"),
+        ],
+    ];
+    let matches = filter_slash(query);
+    let mut rows = Vec::new();
+    for group in FRAME {
+        let mut divider = true;
+        for (token, label) in group {
+            if matches.iter().any(|item| item.kind.as_str() == *token) {
+                rows.push((*token, *label, divider));
+                divider = false;
+            }
+        }
+    }
+    rows
+}
+
 /// Slash catalog size for a query (tests).
 pub fn slash_row_count(query: &str) -> usize {
     filter_slash(query).len()
