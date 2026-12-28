@@ -26,10 +26,8 @@ export component OverhaulDemoWindow inherits Window {
         spacing: 0px;
 
         ShellDock {
-            active-space: root.active-view == 0 ? "Home" : "All Objects";
-            home-clicked => { root.active-view = 0; }
-            search-clicked => { root.active-view = 1; }
-            settings-clicked => { root.active-view = 0; }
+            command-center-current: root.active-view == 0;
+            open-command-center => { root.active-view = 0; }
         }
 
         AppRail {

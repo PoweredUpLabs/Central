@@ -9,6 +9,7 @@ import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiSpace, UiCommunityHub } from "models.slint";
 import { CvsDsh } from "cvs-dsh.slint";
 import { PluginUiBridge, UiPluginChannelPin } from "plugin-slots.slint";
+import { ShellDock } from "shell-dock.slint";
 
 component ChannelPin inherits Rectangle {
     in property <string> caption;
@@ -16,7 +17,6 @@ component ChannelPin inherits Rectangle {
     in property <bool> selected;
     in property <color> accent;
     in property <image> icon;
-    in property <bool> slim: false;
     callback activate();
 
     height: 36px;
@@ -26,8 +26,8 @@ component ChannelPin inherits Rectangle {
     border-color: root.accent;
 
     HorizontalLayout {
-        padding-left: root.slim ? 0px : CentralTokens.spacing-sm;
-        padding-right: root.slim ? 0px : CentralTokens.spacing-sm;
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
         spacing: CentralTokens.spacing-sm;
         alignment: center;
 
@@ -37,7 +37,7 @@ component ChannelPin inherits Rectangle {
             height: 16px;
         }
 
-        if !root.slim : Text {
+        Text {
             text: root.caption;
             horizontal-stretch: 1;
             overflow: elide;
@@ -160,7 +160,33 @@ export component ChannelSidebar inherits Rectangle {
         root.collapsed = !root.collapsed;
     }
 
+    if root.collapsed && !root.hidden : ShellDock {
+        // Below the sidebar toggles, which shell.slint draws over this corner.
+        y: CentralTokens.layout-topbar-height;
+        height: parent.height - self.y;
+        width: parent.width;
+        spaces: root.spaces;
+        pins: root.channel-pins;
+        command-center-current: root.active-pin == "command_center";
+        open-command-center => {
+            root.active-pin = "command_center";
+            CvsDsh.scope = "command_center";
+            CvsDsh.open = true;
+        }
+        select-space(space-id) => {
+            root.active-pin = "";
+            root.select-space(space-id);
+        }
+        activate-pin(plugin-id, pin-key) => {
+            root.active-pin = pin-key;
+            PluginUiBridge.activate-channel-pin(plugin-id, pin-key);
+        }
+        // Until the start menu is built, the apps grid opens the full sidebar.
+        open-apps => { root.collapsed = false; }
+    }
+
     VerticalLayout {
+        visible: !root.collapsed;
         width: 100%;
         height: 100%;
         padding: CentralTokens.spacing-sm;
@@ -218,8 +244,7 @@ export component ChannelSidebar inherits Rectangle {
         VerticalLayout {
             spacing: 4px;
 
-            ChannelPin {
-                slim: root.collapsed;
+            if !root.collapsed : ChannelPin {
                 caption: "Command Center";
                 dewey: "SHL.DOK.110.201.DSK";
                 icon: CentralIcons.home;
@@ -233,16 +258,16 @@ export component ChannelSidebar inherits Rectangle {
                 }
             }
 
-            for pin[index] in root.channel-pins : ChannelPin {
-                slim: root.collapsed;
-                caption: pin.label;
-                dewey: pin.dewey;
+            for pin[index] in (root.collapsed ? 0 : root.channel-pins.length) : ChannelPin {
+                property <UiPluginChannelPin> entry: root.channel-pins[index];
+                caption: self.entry.label;
+                dewey: self.entry.dewey;
                 icon: CentralIcons.stars-filled;
                 accent: CentralTokens.color-accent-secondary;
-                selected: pin.selected;
+                selected: self.entry.selected;
                 activate => {
-                    root.active-pin = pin.pin-key;
-                    PluginUiBridge.activate-channel-pin(pin.plugin-id, pin.pin-key);
+                    root.active-pin = self.entry.pin-key;
+                    PluginUiBridge.activate-channel-pin(self.entry.plugin-id, self.entry.pin-key);
                 }
             }
         }
@@ -291,22 +316,22 @@ export component ChannelSidebar inherits Rectangle {
                 spacing: 4px;
                 alignment: start;
 
+                if !root.collapsed : VerticalLayout {
+                  spacing: 4px;
                 for sp in root.spaces : Rectangle {
-                    height: root.collapsed ? 40px : 36px;
+                    height: 36px;
                     border-radius: CentralTokens.radius-sm;
                     background: sp.is_active ? CentralTokens.color-bg-surface-active : transparent;
                     border-width: sp.is_active ? 1px : 0px;
                     border-color: CentralTokens.color-accent-primary;
 
                     HorizontalLayout {
-                        padding-left: root.collapsed ? 0px : CentralTokens.spacing-sm;
-                        padding-right: root.collapsed ? 0px : CentralTokens.spacing-sm;
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
                         spacing: CentralTokens.spacing-sm;
-                        alignment: root.collapsed ? LayoutAlignment.center : LayoutAlignment.stretch;
-
+                        
                         Rectangle {
-                            // The slim rail shows each space as a larger avatar only.
-                            width: root.collapsed ? 32px : 22px;
+                            width: 22px;
                             height: self.width;
                             y: (parent.height - self.height) / 2;
                             border-radius: self.width / 2;
@@ -324,7 +349,7 @@ export component ChannelSidebar inherits Rectangle {
                             }
                         }
 
-                        if !root.collapsed : VerticalLayout {
+                        VerticalLayout {
                             horizontal-stretch: 1;
                             alignment: center;
                             Text {
@@ -341,7 +366,7 @@ export component ChannelSidebar inherits Rectangle {
                             }
                         }
 
-                        if !root.collapsed : Text {
+                        Text {
                             text: "\{sp.object_count}";
                             color: CentralTokens.color-text-muted;
                             font-size: CentralTokens.font-caption;
@@ -364,34 +389,6 @@ export component ChannelSidebar inherits Rectangle {
                         }
                     }
                 }
-            }
-        }
-
-        // The slim rail keeps "+ New Space" as a round button under the space avatars.
-        if root.collapsed : HorizontalLayout {
-            alignment: center;
-            Rectangle {
-                width: 32px;
-                height: 32px;
-                border-radius: 16px;
-                background: new-space-slim-touch.has-hover
-                    ? CentralTokens.color-bg-surface-active
-                    : CentralTokens.color-bg-surface-elevated;
-
-                Image {
-                    source: CentralIcons.add;
-                    width: 16px;
-                    height: 16px;
-                    x: (parent.width - self.width) / 2;
-                    y: (parent.height - self.height) / 2;
-                }
-
-                new-space-slim-touch := TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.DOK.410.201.DSK";
-                    accessible-description: "New Space";
-                    clicked => { root.open-new-space(); }
-                    accessible-action-default => { root.open-new-space(); }
                 }
             }
         }

@@ -85,6 +85,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let window = CentralShell::new()?;
     central_shell::apply_shell_initial_window_size(&window);
+    // The app opens with the slim Dock, as the Home frame draws it.
+    window
+        .global::<central_shell::CentralUiBridge>()
+        .set_channels_rail_collapsed(true);
     // Slint requires a platform before set_xdg_app_id; call after the first window.
     central_shell::apply_xdg_app_id();
 
