@@ -53,6 +53,11 @@ pub fn shl_ent_040_201_vault_key_field_blur_default_and_eye() {
                 .single_click(PointerEventButton::Left)
                 .await;
         }
+        assert_eq!(bridge.get_step(), "name-vault");
+        bridge.set_vault_name("Home".into());
+        one(&window, "Continue")
+            .single_click(PointerEventButton::Left)
+            .await;
         assert_eq!(bridge.get_step(), "phrase");
 
         let field = one(&window, "SHL.ONB.010.201.DSK-phrase");
