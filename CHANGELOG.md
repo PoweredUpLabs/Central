@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- The properties rail opens from the top bar's panel button only, the breadcrumb reads "Untitled" for a new object, and the tab bar is off unless turned on in the window menu (#377).
+
 - The Properties rail follows the Home frame: no divider, the white Edit pill, Featured and All properties sections (#377).
 
 - The canvas, top bar and full-page views use the Home frame's background, #121214 (#377).

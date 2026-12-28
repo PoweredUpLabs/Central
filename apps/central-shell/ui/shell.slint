@@ -384,6 +384,7 @@ export component CentralShell inherits Window {
                         horizontal-stretch: 1;
                         view-mode <=> CentralUiBridge.active_view_mode;
                         toggle-right-sidebar => { CentralUiBridge.toggle-right-sidebar(); }
+                        context-rail-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
                         toggle-favorite(id) => { CentralUiBridge.toggle_favorite(id); }
                         type-plural: CentralUiBridge.selected_type_plural;
                         breadcrumb-trail <=> CentralUiBridge.breadcrumb_trail;

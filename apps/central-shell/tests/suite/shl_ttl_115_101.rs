@@ -10,6 +10,11 @@ use slint::ComponentHandle;
 pub fn shl_ttl_115_101_object_tab_strip() {
     common::run_shell(|window| async move {
         let bridge = window.global::<central_shell::CentralUiBridge>();
+        // The tab bar is off by default (the Home frame has none); turn it on as
+        // the window menu's "Show tab bar" does.
+        window
+            .global::<central_shell::TitleMenuBridge>()
+            .set_show_tabs(true);
         let template = bridge.get_active_object();
         let make = |id: &str, title: &str| {
             let mut c = template.clone();

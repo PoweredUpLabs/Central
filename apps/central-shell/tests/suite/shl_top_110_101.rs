@@ -10,6 +10,9 @@ pub fn shl_top_110_101_breadcrumb_trail_display() {
         let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
+        // An object with no title yet must not leave an empty last crumb.
+        let untitled = central_shell::breadcrumb_trail(["Vault", "Notes", ""].into_iter());
+        assert_eq!(untitled, "Vault / Notes / Untitled");
         bridge.set_breadcrumb_trail("Personal Vault / Tasks / Write spec".into());
 
         let trail: Vec<_> =

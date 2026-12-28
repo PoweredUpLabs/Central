@@ -27,8 +27,9 @@ fn ctrl_shift_r(window: &central_shell::CentralShell) {
     key_up(window, control);
 }
 
-/// Dewey: `SHL.RAL.040.301.DSK` — the object page's Properties button (`info`
-/// Material Symbol) and Ctrl+Shift+R open and close the right sidebar.
+/// The top bar's panel button (`SHL.ENT.011.203.DSK`) and Ctrl+Shift+R open and
+/// close the right sidebar. The canvas's `info` button (`SHL.RAL.040.301`) was
+/// removed on Powerline's instruction.
 pub fn shl_ral_040_301_properties_toggle_and_ctrl_shift_r() {
     let _guard = lock_slint();
     let failure = Rc::new(RefCell::new(String::new()));
@@ -41,7 +42,7 @@ pub fn shl_ral_040_301_properties_toggle_and_ctrl_shift_r() {
             );
             let bridge = window.global::<central_shell::CentralUiBridge>();
             let toggle = || -> Result<ElementHandle, String> {
-                let found = by_label(&window, "SHL.RAL.040.301.DSK");
+                let found = by_label(&window, "SHL.ENT.011.203.DSK");
                 if found.len() != 1 {
                     return Err(format!(
                         "expected 1 Properties button, found {}",

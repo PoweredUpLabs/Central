@@ -6,7 +6,8 @@ import { UiObjectCard } from "models.slint";
 export global TitleMenuBridge {
     // Which menu is open: "", "window", "recent".
     in-out property <string> open: "";
-    in-out property <bool> show-tabs: true;
+    // Off: the Home frame has no tab strip. The window menu turns it on.
+    in-out property <bool> show-tabs: false;
     // Previous (-1) or next (1) object tab from the open one.
     callback step(int);
 }
