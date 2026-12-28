@@ -97,7 +97,6 @@ export component VaultEntryScreens inherits Rectangle {
     if OnboardingUiBridge.step == "basic-setup" : OnboardingBasicSetup {
         name <=> OnboardingUiBridge.your_name;
         name-error: OnboardingUiBridge.name_error;
-        daily-notes <=> OnboardingUiBridge.daily_notes;
         back => { OnboardingUiBridge.step-back(); }
         next => { OnboardingUiBridge.step-next(); }
     }
@@ -137,6 +136,7 @@ export component VaultEntryScreens inherits Rectangle {
     if OnboardingUiBridge.step == "save-key" : SaveYourKeyScreen {
         saved <=> OnboardingUiBridge.phrase_ack;
         save-key <=> OnboardingUiBridge.save_key;
+        keychain: OnboardingUiBridge.keychain;
         back => { OnboardingUiBridge.step-back(); }
         next => { OnboardingUiBridge.step-next(); }
     }

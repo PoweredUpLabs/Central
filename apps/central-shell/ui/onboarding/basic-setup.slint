@@ -1,21 +1,19 @@
-// Vault entry · Basic setup, for "Just me": your name and daily notes.
+// Vault entry · Basic setup, for "Just me": your name. Daily notes are not offered for now.
 // Made from Figma: Central — Screens & Workflows, frame 207:20997.
 import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
-import { EntrySwitchRow } from "../components/entry-choices.slint";
 import { EntryField } from "../components/entry-field.slint";
 
 export component OnboardingBasicSetup inherits EntryPage {
     screen-code: "SHL.SET.010.011.DSK";
     in-out property <string> name;
     in property <string> name-error;
-    in-out property <bool> daily-notes: true;
     callback next();
 
     title: "Basic setup";
     content-top: 378px;
 
     Rectangle {
-        height: 144px;
+        height: 92px;
         field := EntryField {
             y: 0;
             placeholder: "Your name";
@@ -25,14 +23,8 @@ export component OnboardingBasicSetup inherits EntryPage {
             init => { self.focus(); }
             accepted => { root.next(); }
         }
-        // The field's error line ends 4px into this row, above its label.
-        EntrySwitchRow {
-            y: 56px;
-            label: "Daily notes";
-            checked <=> root.daily-notes;
-        }
         HorizontalLayout {
-            y: 108px;
+            y: 56px;
             height: 36px;
             alignment: center;
             EntryButton {

@@ -50,6 +50,10 @@ export component SpaceBentos inherits Rectangle {
                 }
 
                 done-ta := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.RAL.020.002.DSK";
+                    accessible-value: "done";
+                    accessible-action-default => { root.done(); }
                     mouse-cursor: pointer;
                     clicked => { root.done(); }
                 }
@@ -76,6 +80,10 @@ export component SpaceBentos inherits Rectangle {
             }
 
             add-ta := TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.RAL.020.002.DSK";
+                accessible-value: "add-section";
+                accessible-action-default => { root.add-section(); }
                 mouse-cursor: pointer;
                 clicked => { root.add-section(); }
             }

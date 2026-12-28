@@ -29,7 +29,7 @@ Laid out the way [`../../docs/versioning/versioning.md`](../../docs/versioning/v
 | **`--- Screens`** | `154:45763` | **Canonical active screen & wireframe builds** — one frame or layer per GUI code; add yours in the same PR as the code |
 | `1 ∙ Vault Entry` | `154:45767` | Vault login, setup, unlock, settings vault flows |
 | `2 ∙ Home Page` | `264:41266` | Dashboards, Command Center, space home |
-| `3 ∙ Object & Block Editor` | `1100:15042` | Object editor, block chrome, context rail screens |
+| `3 ∙ Object & Block Editor` | `1100:15042` | Object editor, block chrome, right side rail screens |
 | `4 ∙ Views` | `1112:15041` | Table, Kanban, gallery, graph, and other view sets |
 | **`--- Apps`** | `234:17620` | In-app product surfaces |
 | `Agent Hub` | `234:17237` | Agent Hub (`AGT.*`) screens |

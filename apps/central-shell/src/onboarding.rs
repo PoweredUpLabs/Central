@@ -340,7 +340,6 @@ pub fn wire_onboarding(
                     }
                 }
                 slot.entry.answers.your_name = name;
-                slot.entry.answers.daily_notes = bridge.get_daily_notes();
             }
             if slot.entry.step() == Step::NameVault {
                 let bridge = window.global::<OnboardingUiBridge>();
@@ -425,14 +424,19 @@ pub fn wire_onboarding(
                 bridge.set_last_error("acknowledge the phrase first".into());
                 return;
             }
-            let OnboardingSlot { state, entry, .. } = &mut *slot;
+            let OnboardingSlot {
+                state,
+                entry,
+                vault: live_slot,
+                ..
+            } = &mut *slot;
             match create_vault_from_answers(state, entry) {
                 Ok(Some(vault)) => {
                     let pub_key = vault.public_key_hex().to_string();
                     // Read before `slot` is used again below.
                     let data_dir = state.data_dir.clone();
                     let live = Arc::new(Mutex::new(vault));
-                    if let Ok(mut guard) = slot.vault.lock() {
+                    if let Ok(mut guard) = live_slot.lock() {
                         *guard = None;
                     }
                     crate::wire_live_vault(&window, live);
@@ -851,9 +855,22 @@ fn show_step(window: &CentralShell, slot: &mut OnboardingSlot) {
     if matches!(step, Step::VaultKey | Step::SaveKey) {
         make_key(window, slot);
     }
+    if step == Step::SaveKey {
+        bridge.set_keychain(has_keychain());
+    }
     if let Some(screen) = screen_of(step) {
         bridge.set_step(SharedString::from(screen));
     }
+}
+
+/// Whether a saved vault key goes to the system keychain. The same test `vault-keys`
+/// makes before it falls back to a file; this only reads.
+fn has_keychain() -> bool {
+    vault_keys::real_profile_in_use()
+        && std::env::var_os("CENTRAL_VAULT_KEY_FILE_ONLY").is_none()
+        && std::env::var_os("CI").is_none()
+        && vault_keys::os_vault_key_store()
+            .is_ok_and(|store| store.get("central.credential.probe").is_ok())
 }
 
 /// Makes a vault key, not yet a vault, and puts it on the bridge. The same key stays

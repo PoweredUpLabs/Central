@@ -49,14 +49,14 @@ impl VisualProfile {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum VisualScreen {
     MainShell,
-    ObjectEditorContextRail,
+    ObjectEditorRightSideRail,
 }
 
 impl VisualScreen {
     pub fn slug(self) -> &'static str {
         match self {
             Self::MainShell => "main_shell",
-            Self::ObjectEditorContextRail => "object_editor_context_rail",
+            Self::ObjectEditorRightSideRail => "object_editor_right_side_rail",
         }
     }
 }
@@ -156,7 +156,7 @@ pub fn prepare_main_shell(window: &CentralShell, dir: &Path) {
     pin_deterministic_shell(window);
 }
 
-pub fn prepare_object_editor_context_rail(window: &CentralShell) {
+pub fn prepare_object_editor_right_side_rail(window: &CentralShell) {
     let bridge = window.global::<central_shell::CentralUiBridge>();
     bridge.set_active_view_mode(SharedString::from("object_editor"));
     bridge.set_active_object(central_shell::UiObjectCard {
@@ -258,9 +258,9 @@ where
         let window = CentralShell::new().expect("shell window");
         match screen {
             VisualScreen::MainShell => prepare_main_shell(&window, &dir_path),
-            VisualScreen::ObjectEditorContextRail => {
+            VisualScreen::ObjectEditorRightSideRail => {
                 prepare_main_shell(&window, &dir_path);
-                prepare_object_editor_context_rail(&window);
+                prepare_object_editor_right_side_rail(&window);
             }
         }
         body(window, screen, profile).await;

@@ -17,6 +17,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - A new vault's database, search index included, is now encrypted on disk and only the vault key opens it. Vaults made before this stay unencrypted until their migration ships; some side files are still readable (CNTRL-B-027, claude/vault-at-rest-encryption).
 
+- Vault Entry explains on the vault key screen what the key does, and says so when this computer has no keychain to save it in (#377).
+
+- Vault Entry no longer offers Journal as a template or the Daily notes switch, and the vault key shows at 17px while its words are visible (#377).
+
+- The app icon is the white Central mark on a clear background, with no frame, for the Linux and Windows installs.
+
 - The "Vault is ready" screen has its own Dewey code, `SHL.SET.040.002.DSK`; `040.001` is now only "Setting up your vault" (#377).
 
 - Vault Entry's base background is `surface/background` on every screen, as the Figma frames draw it; the "Your vault now has a key" page was darker (#377).
@@ -24,7 +30,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 - A wrong PIN or password on the lock screen now clears the field, so the next try starts empty (#553).
 
 - With a PIN or password set, Central now opens locked, showing nothing of the vault until it is entered. "Forgot? Use vault key" asks for the vault key, then for a new lock. Before, a lock set in vault entry was never asked for on reopen (#553).
-
+- The context rail is now the right side rail in the app, and the left button is named "Left side rail toggle" (#377).
 - Vault Entry follows the wired Figma prototype on every path: each way to create a space, restoring with a vault key, and a new Add login security step that sets a PIN or password before Central opens. "Not now" skips Team size and Choose a template (#377, #574, #575).
 
 
