@@ -15,11 +15,8 @@ blocks.slint::TodoBlock
 components/avatar.slint::Avatar
 components/checkbox.slint::Checkbox
 components/chip.slint::Chip
-components/entry-choices.slint::EntryChoices
 components/entry-choices.slint::EntrySwitchRow
-components/entry-chrome.slint::EntryPage
 components/entry-field.slint::EntryField
-components/entry-steps.slint::EntryPickPage
 components/entry-steps.slint::EntrySwitchPage
 components/icon-button.slint::IconButton
 components/icon-tile.slint::IconTile
@@ -46,7 +43,6 @@ onboarding/basic-setup.slint::OnboardingBasicSetup
 onboarding/choose-template.slint::OnboardingChooseTemplate
 onboarding/community-invites.slint::OnboardingCommunityInvites
 onboarding/community-type.slint::OnboardingCommunityType
-onboarding/create-space.slint::OnboardingCreateSpace
 onboarding/group-name.slint::OnboardingGroupName
 onboarding/invite-members.slint::InviteChip
 onboarding/invite-members.slint::OnboardingInviteMembers

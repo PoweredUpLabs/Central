@@ -59,7 +59,7 @@ export component OnboardingWelcome inherits Rectangle {
             label: "I am new here";
             code: "SHL.ONB.010.201.DSK";
             value: OnboardingUiBridge.pending_phrase;
-            clicked => { OnboardingUiBridge.create-vault(); }
+            clicked => { OnboardingUiBridge.start-new(); }
         }
         EntryButton {
             y: 52px;

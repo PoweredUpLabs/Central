@@ -1,4 +1,5 @@
 // The two page shapes most vault entry steps share: pick one from a list, or set a few switches.
+import { CentralTokens } from "../design-tokens.slint";
 import { EntryButton, EntryPage } from "entry-chrome.slint";
 import { EntryChoices, EntrySwitchRow } from "entry-choices.slint";
 
@@ -9,6 +10,8 @@ export component EntryPickPage inherits EntryPage {
     // Row picked, from 0. -1 when none is.
     in-out property <int> selected: -1;
     in property <bool> can-skip;
+    // Why the picked row can't be used yet.
+    in property <string> note;
     callback next();
     callback skipped();
 
@@ -35,6 +38,14 @@ export component EntryPickPage inherits EntryPage {
                     clicked => { root.next(); }
                     tabbed-to => { root.show-end(); }
                 }
+            }
+            if root.note != "" : Text {
+                text: root.note;
+                color: CentralTokens.color-on-surface-variant;
+                font-family: "Roboto";
+                font-size: CentralTokens.font-label;
+                horizontal-alignment: center;
+                wrap: word-wrap;
             }
             if root.can-skip : HorizontalLayout {
                 alignment: center;

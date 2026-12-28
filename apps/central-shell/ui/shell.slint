@@ -69,6 +69,7 @@ export { SettingsApiHost, SettingsApiBridge, SettingsApiKeyRow } from "settings-
 import { SettingsPrivacyBridge } from "settings-privacy.slint";
 export { SettingsPrivacyHost, SettingsPrivacyBridge } from "settings-privacy.slint";
 import { OnboardingWelcome } from "onboarding/welcome.slint";
+import { OnboardingCreateSpace } from "onboarding/create-space.slint";
 import { OnboardingPhrase, OnboardingSetup, OnboardingNotice, OnboardingUiBridge } from "onboarding/phrase.slint";
 import { OnboardingRestore } from "onboarding/restore.slint";
 import { VaultUnlock } from "onboarding/unlock.slint";
@@ -1466,6 +1467,12 @@ export component CentralShell inherits Window {
         background: CentralTokens.color-bg-canvas;
         z: 80;
         if OnboardingUiBridge.step == "welcome" : OnboardingWelcome { }
+        if OnboardingUiBridge.step == "create-space" : OnboardingCreateSpace {
+            selected <=> OnboardingUiBridge.space_row;
+            note: OnboardingUiBridge.step_note;
+            back => { OnboardingUiBridge.step-back(); }
+            next => { OnboardingUiBridge.step-next(); }
+        }
         if OnboardingUiBridge.step == "phrase" : OnboardingPhrase { }
         if OnboardingUiBridge.step == "restore" : OnboardingRestore { }
         if OnboardingUiBridge.step == "setup" : OnboardingSetup { }
