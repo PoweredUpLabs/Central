@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- A new note's empty body says "Type text or / for commands" (#377).
+
 - The object page follows the Block Editor frame: the icon sits beside the title, smaller title and type row, body text indented under it, and the text column is 80% of the canvas by default (#377).
 
 - The properties rail opens from the top bar's panel button only, the breadcrumb reads "Untitled" for a new object, and the tab bar is off unless turned on in the window menu (#377).

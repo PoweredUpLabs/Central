@@ -1084,6 +1084,20 @@ export component ObjectPageEditor inherits Flickable {
                                 border-radius: CentralTokens.radius-sm;
                                 background: block.block-type == "code" ? CentralTokens.color-bg-surface-elevated : transparent;
 
+                                // editor/state-empty (Figma 1100:15728): the hint on a new note's only line.
+                                if root.blocks.length == 1 && block-row.text-draft == "" && (block.block-type == "text" || block.block-type == "paragraph") : Text {
+                                    x: root.nest-pad(block-row.nest);
+                                    width: parent.width - self.x;
+                                    height: parent.height;
+                                    text: "Type text or / for commands";
+                                    color: CentralTokens.color-on-surface-muted;
+                                    font-size: CentralTokens.font-body-md;
+                                    vertical-alignment: center;
+                                    accessible-role: text;
+                                    accessible-label: "CVS.BLK.180.201.DSK";
+                                    accessible-value: "hint";
+                                }
+
                                 HorizontalLayout {
                                     padding-left: (block.block-type == "code" ? 12px : 0px) + root.nest-pad(block-row.nest);
                                     padding-right: block.block-type == "code" ? 8px : 0px;
@@ -1292,7 +1306,7 @@ export component ObjectPageEditor inherits Flickable {
                         height: 30px;
                         Text {
                             x: 0;
-                            text: "Type / for commands";
+                            text: "Type text or / for commands";
                             color: CentralTokens.color-text-muted;
                             font-size: CentralTokens.font-body-md;
                             vertical-alignment: center;
