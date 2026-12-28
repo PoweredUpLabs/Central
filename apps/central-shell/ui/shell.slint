@@ -168,6 +168,8 @@ export component CentralShell inherits Window {
 
     // Everything below the title bar. Its own coordinates start under it.
     below-title-bar := Rectangle {
+    // While locked nothing of the vault is drawn, and nothing in it takes keys or clicks.
+    visible: !SettingsUiBridge.pin_locked;
     y: root.title-bar-shown ? 44px : 0px;
     width: 100%;
     height: root.height - self.y;
@@ -1325,7 +1327,8 @@ export component CentralShell inherits Window {
         x: 0;
         y: 0;
         width: root.width;
-        tab-label: CvsDsh.open ? "home" : CentralUiBridge.breadcrumb_current;
+        tab-label: SettingsUiBridge.pin_locked ? ""
+            : CvsDsh.open ? "home" : CentralUiBridge.breadcrumb_current;
         drag-window => { root.drag-window(); }
         minimize => { root.minimize-window(); }
         toggle-maximize => { root.toggle-maximize-window(); }
@@ -1334,14 +1337,17 @@ export component CentralShell inherits Window {
 
     // Sprint 50 — first-run / upgrade phrase notice
     if OnboardingUiBridge.onboarding_open : VaultEntryScreens {
+        visible: !SettingsUiBridge.pin_locked;
         width: 100%;
         height: 100%;
     }
 
     // SHL.SET.060.001/002.DSK — unlock with PIN or password when the optional app lock is on
     if SettingsUiBridge.pin_locked : VaultUnlock {
+        // Under the title bar, so the window can still be moved and closed.
+        y: root.title-bar-shown ? 44px : 0px;
         width: 100%;
-        height: 100%;
+        height: root.height - self.y;
         z: 90;
     }
 }

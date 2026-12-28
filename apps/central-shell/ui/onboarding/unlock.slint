@@ -1,107 +1,146 @@
-// SHL.SET.060.001.DSK — Vault · Unlock with PIN, and SHL.SET.060.002.DSK — Unlock with
-// password. Shown only when the optional app lock is on (Settings · Security).
-// Features: SHL.SET.250.202, SHL.SET.250.303 (PIN), SHL.SET.250.305 (password).
-// The vault key is never asked for here.
-import { CentralTokens, CentralIcons } from "../design-tokens.slint";
-import { CentralUiBridge } from "../shell-bridge.slint";
+// SHL.SET.060.001.DSK — Lock screen with PIN, and SHL.SET.060.002.DSK — with password.
+// Shown while the optional app lock holds the app: on every reopen and restart, and after a
+// quick or idle lock. Made from Figma: Central — Screens & Workflows, frames 792:18566,
+// 792:18605, 794:18831 and 794:18891. "Forgot" asks for the vault key, then for a new lock.
+import { CentralTokens } from "../design-tokens.slint";
+import { EntryButton, EntryTopBar } from "../components/entry-chrome.slint";
+import { EntryField } from "../components/entry-field.slint";
 import { SettingsUiBridge } from "../settings/vault.slint";
-import { VaultPage, VaultButton } from "vault-kit.slint";
+import { EnterYourKeyScreen } from "enter-your-key.slint";
+import { AddLoginSecurity } from "login-security.slint";
 
-export component VaultUnlock inherits Rectangle {
-    width: 100%;
-    height: 100%;
-    accessible-role: groupbox;
+component LockCard inherits Rectangle {
     property <bool> password: SettingsUiBridge.lock_kind == "password";
-    accessible-label: root.password ? "SHL.SET.060.002.DSK" : "SHL.SET.060.001.DSK";
-    // Swallow clicks so nothing behind the lock can be reached.
-    TouchArea { }
+    property <string> noun: root.password ? "password" : "PIN";
 
-    property <int> boxes: max(6, SettingsUiBridge.pin_draft.character-count + 1);
-
-    VaultPage {
-        width: 100%;
-        height: 100%;
-        centered: true;
-        person-badge: true;
-        column-width: 320px;
-        title: CentralUiBridge.profile_username;
-        body: "Personal Vault · this device";
-
-        Text {
-            text: root.password ? "Enter your password" : "Enter your PIN";
-            color: CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-body-sm;
-            horizontal-alignment: center;
+    function submit() {
+        if SettingsUiBridge.pin_draft != "" {
+            SettingsUiBridge.unlock(SettingsUiBridge.pin_draft);
         }
+    }
 
-        // One hidden field takes the PIN; the boxes show how many digits are in.
-        if !root.password : Rectangle {
-            height: 40px;
-            HorizontalLayout {
-                alignment: center;
-                spacing: CentralTokens.spacing-xs;
-                for n in root.boxes : Rectangle {
-                    width: 36px;
-                    height: 40px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: pin-input.has-focus && n == SettingsUiBridge.pin_draft.character-count
-                        ? CentralTokens.color-border-focus : transparent;
-                    if n < SettingsUiBridge.pin_draft.character-count : Rectangle {
-                        width: 8px;
-                        height: 8px;
-                        border-radius: 4px;
-                        background: CentralTokens.color-text-primary;
+    background: CentralTokens.color-surface-background;
+    accessible-role: groupbox;
+    accessible-label: root.password ? "SHL.SET.060.002.DSK" : "SHL.SET.060.001.DSK";
+
+    // Clicks and scrolling stop at the lock.
+    TouchArea {
+        scroll-event(event) => { accept }
+    }
+    EntryTopBar {
+        y: 0;
+        width: 100%;
+        show-back: false;
+        show-settings: false;
+    }
+    Flickable {
+        y: 72px;
+        height: root.height - self.y;
+        content-width: self.width;
+        content-height: max(self.height, card.height + 2 * CentralTokens.spacing-md);
+
+        card := Rectangle {
+            width: min(400px, root.width - 2 * CentralTokens.spacing-md);
+            height: content.preferred-height;
+            x: (root.width - self.width) / 2;
+            // Centred in the window, not in the space under the top bar.
+            y: max(CentralTokens.spacing-md, (root.height - self.height) / 2 - 72px);
+            background: CentralTokens.color-surface;
+            border-radius: CentralTokens.radius-lg;
+            drop-shadow-blur: 10px;
+            drop-shadow-offset-y: 6px;
+            drop-shadow-color: CentralTokens.color-bg-canvas.with-alpha(0.3);
+
+            content := VerticalLayout {
+                padding: CentralTokens.spacing-lg + CentralTokens.spacing-xs;
+                spacing: CentralTokens.spacing-md;
+
+                Text {
+                    text: "Central is locked";
+                    color: CentralTokens.color-on-surface;
+                    font-family: "Roboto";
+                    font-size: 24px;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: "Enter your " + root.noun + " to open Central.";
+                    color: CentralTokens.color-on-surface-muted;
+                    font-family: "Roboto";
+                    font-size: CentralTokens.font-body-md;
+                    wrap: word-wrap;
+                }
+                Rectangle {
+                    // The error line only takes room when there is an error, as in the frames.
+                    height: SettingsUiBridge.lock_error == "" ? 40px : 60px;
+                    EntryField {
+                        y: 0;
+                        placeholder: root.password ? "Password" : "PIN";
+                        code: root.password ? "SHL.SET.250.305.DSK-lock-input" : "SHL.SET.250.303.DSK-lock-input";
+                        input-type: InputType.password;
+                        text <=> SettingsUiBridge.pin_draft;
+                        error: SettingsUiBridge.lock_error;
+                        init => { self.focus(); }
+                        edited => { SettingsUiBridge.lock_error = ""; }
+                        accepted => { root.submit(); }
+                    }
+                }
+                HorizontalLayout {
+                    alignment: space-between;
+                    spacing: CentralTokens.spacing-sm;
+                    EntryButton {
+                        label: "Forgot " + root.noun + "? Use vault key";
+                        code: root.password ? "SHL.SET.060.002.DSK-forgot" : "SHL.SET.060.001.DSK-forgot";
+                        plain: true;
+                        clicked => { SettingsUiBridge.forgot-lock(); }
+                    }
+                    EntryButton {
+                        label: "Unlock";
+                        code: root.password ? "SHL.SET.250.305.DSK-lock-unlock" : "SHL.SET.250.303.DSK-lock-unlock";
+                        clicked => { root.submit(); }
                     }
                 }
             }
-            pin-input := TextInput {
-                width: 100%;
-                height: 100%;
-                opacity: 0;
-                input-type: InputType.password;
-                single-line: true;
-                text <=> SettingsUiBridge.pin_draft;
-                accessible-label: "SHL.SET.250.303.DSK-lock-input";
-                accepted => { SettingsUiBridge.unlock(SettingsUiBridge.pin_draft); }
-            }
-            init => { pin-input.focus(); }
         }
-        if root.password : Rectangle {
-            height: 40px;
-            border-radius: CentralTokens.radius-md;
-            background: CentralTokens.color-bg-surface-card;
-            border-width: 1px;
-            border-color: password-input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
-            password-input := TextInput {
-                x: CentralTokens.spacing-md;
-                width: parent.width - 2 * CentralTokens.spacing-md;
-                height: 100%;
-                vertical-alignment: center;
-                input-type: InputType.password;
-                single-line: true;
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-body-sm;
-                text <=> SettingsUiBridge.pin_draft;
-                accessible-label: "SHL.SET.250.305.DSK-lock-input";
-                accepted => { SettingsUiBridge.unlock(SettingsUiBridge.pin_draft); }
-            }
-            init => { password-input.focus(); }
-        }
+    }
+}
 
-        VaultButton {
-            label: "Unlock";
-            enabled: SettingsUiBridge.pin_draft != "";
-            code: root.password ? "SHL.SET.250.305.DSK-lock-unlock" : "SHL.SET.250.303.DSK-lock-unlock";
-            clicked => { SettingsUiBridge.unlock(SettingsUiBridge.pin_draft); }
+export component VaultUnlock inherits Rectangle {
+    if SettingsUiBridge.lock_step == "" : LockCard {
+        width: 100%;
+        height: 100%;
+    }
+    if SettingsUiBridge.lock_step == "key" : Rectangle {
+        background: CentralTokens.color-surface-background;
+        TouchArea {
+            scroll-event(event) => { accept }
         }
-        if SettingsUiBridge.last_error != "" : Text {
-            text: SettingsUiBridge.last_error;
-            color: CentralTokens.color-status-danger-revoke;
-            font-size: CentralTokens.font-body-sm;
-            horizontal-alignment: center;
-            wrap: word-wrap;
+        EnterYourKeyScreen {
+            width: 100%;
+            height: 100%;
+            show-settings: false;
+            words <=> SettingsUiBridge.lock_words;
+            revealed <=> SettingsUiBridge.lock_key_revealed;
+            blur-preview: SettingsUiBridge.lock_blur_image;
+            error: SettingsUiBridge.lock_key_error;
+            edited(words) => { SettingsUiBridge.lock-key-edited(words); }
+            submit => { SettingsUiBridge.submit-lock-key(); }
+            back => { SettingsUiBridge.leave-lock-reset(); }
+        }
+    }
+    if SettingsUiBridge.lock_step == "new" : Rectangle {
+        background: CentralTokens.color-surface-background;
+        TouchArea {
+            scroll-event(event) => { accept }
+        }
+        AddLoginSecurity {
+            width: 100%;
+            height: 100%;
+            error <=> SettingsUiBridge.lock_new_error;
+            turn-on(password, secret, again) => {
+                SettingsUiBridge.set-new-lock(password, secret, again);
+            }
+            not-now => { SettingsUiBridge.skip-new-lock(); }
+            back => { SettingsUiBridge.leave-lock-reset(); }
         }
     }
 }

@@ -535,6 +535,24 @@ fn refresh_pin_flags(data_dir: &Path, state: &mut SettingsState) -> Result<(), S
     Ok(())
 }
 
+/// Puts the app lock as it stands when the app opens: locked when a PIN or password is set.
+/// A lock that cannot be read counts as set, so a fault never opens the app.
+pub fn lock_for_startup(state: &mut SettingsState) {
+    let data_dir = state.data_dir.clone();
+    if let Err(err) = refresh_pin_flags(&data_dir, state) {
+        state.pin_set = true;
+        state.last_error = err.to_string();
+    }
+    state.pin_locked = state.pin_set;
+}
+
+/// Whether `words` are the open vault's key. Spacing between the words does not matter.
+pub fn is_vault_key(vault: &VaultManager, words: &str) -> Result<bool, SettingsError> {
+    let expected = vault.recovery_phrase_words()?;
+    let entered = words.split_whitespace();
+    Ok(words.split_whitespace().next().is_some() && entered.eq(expected.split_whitespace()))
+}
+
 /// Load settings projection from an open vault into `state`.
 pub fn refresh_from_vault(
     vault: &VaultManager,
@@ -982,12 +1000,7 @@ pub fn apply_settings_intent(
         }
         SettingsIntent::ResetLockWithKey { words } => {
             let vault = vault.ok_or_else(|| SettingsError::Message("vault not open".into()))?;
-            let entered = words.split_whitespace().collect::<Vec<_>>().join(" ");
-            let expected = vault
-                .recovery_phrase_words()
-                .map_err(|e| SettingsError::Message(e.to_string()))?;
-            let expected_norm = expected.split_whitespace().collect::<Vec<_>>().join(" ");
-            if entered.is_empty() || entered != expected_norm {
+            if !is_vault_key(vault, words)? {
                 return Err(SettingsError::Message("incorrect vault key".into()));
             }
             let store = open_store(&state.data_dir)?;

@@ -434,11 +434,15 @@ pub fn wire_onboarding(
             match create_vault_from_answers(state, entry) {
                 Ok(Some(vault)) => {
                     let pub_key = vault.public_key_hex().to_string();
+                    // Read before `slot` is used again below.
+                    let data_dir = state.data_dir.clone();
                     let live = Arc::new(Mutex::new(vault));
                     if let Ok(mut guard) = live_slot.lock() {
                         *guard = None;
                     }
                     crate::wire_live_vault(&window, live);
+                    // A new vault has no app lock, whatever was last kept for its folder.
+                    window.global::<SettingsUiBridge>().invoke_clear_pin();
                     let bridge = window.global::<OnboardingUiBridge>();
                     let vault_name = bridge.get_vault_name().to_string();
                     let folder_path = bridge.get_folder_path().to_string();
@@ -446,7 +450,7 @@ pub fn wire_onboarding(
                     let meta_dir = if !folder_path.is_empty() {
                         std::path::PathBuf::from(&folder_path)
                     } else {
-                        state.data_dir.clone()
+                        data_dir
                     };
                     let _ = std::fs::create_dir_all(&meta_dir);
                     let meta = serde_json::json!({
@@ -589,6 +593,10 @@ pub fn wire_onboarding(
                         *guard = None;
                     }
                     crate::wire_live_vault(&window, live);
+                    // The vault key was just typed, which is more than the app lock asks.
+                    window
+                        .global::<SettingsUiBridge>()
+                        .invoke_entered_vault_key();
                     let bridge = window.global::<OnboardingUiBridge>();
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
                     // "Open vault" closes the vault entry.
