@@ -1045,7 +1045,7 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 | `SHL.ENT.011.074.DSK` | list-item (primitive, replaces menu/base-row) | `354:78` |
 | `SHL.ENT.011.075.DSK` | app-pin (**retired**, archived in Figma) | archived |
 | `SHL.ENT.011.076.DSK` | badge (remote component; tag only, on Row · Badges) | `244:661` |
-| `SHL.RAL.130.002.DSK` | context-rail-section-header (was inspector-section-header) | `14:118` |
+| `SHL.RAL.130.002.DSK` | right-side-rail-section-header (was inspector-section-header) | `14:118` |
 | `SHL.SET.070.013.DSK` | settings-window | `38:165` |
 | `SHL.SET.070.014.DSK` | Types & Properties (**retired** 2026-12-27; the catalogs `CVS.SCM.210.203` and `CVS.SCM.230.101` replace it) | archived |
 | `CVS.BLK.150.102.DSK` | object-row | `14:153` |
@@ -1138,7 +1138,7 @@ Exported from Central — Team Library **Buttons** (`159:10`, Buttons · 2.4.0 �
 | `SHL.ENT.011.100.DSK` | New |  |
 | `SHL.ENT.011.101.DSK` | Continue |  |
 | `SHL.ENT.011.102.DSK` | Share |  |
-| `SHL.ENT.011.103.DSK` | Context rail toggle | Icon-only |
+| `SHL.ENT.011.103.DSK` | Right side rail toggle | Icon-only |
 | `SHL.ENT.011.104.DSK` | Close | Icon-only |
 | `SHL.ENT.011.105.DSK` | Back | Icon-only |
 | `SHL.ENT.011.106.DSK` | More | Icon-only |
@@ -1181,7 +1181,7 @@ Exported from Central — Team Library **Buttons** (`159:10`, Buttons · 2.4.0 �
 | `SHL.ENT.011.200.DSK` | Back | Top bar |
 | `SHL.ENT.011.201.DSK` | Dock toggle | Top bar |
 | `SHL.ENT.011.202.DSK` | App rail toggle | Top bar |
-| `SHL.ENT.011.203.DSK` | Context rail toggle | Top bar |
+| `SHL.ENT.011.203.DSK` | Right side rail toggle | Top bar |
 | `SHL.ENT.011.204.DSK` | Public | Top bar |
 | `SHL.ENT.011.205.DSK` | Favorite | Top bar |
 | `SHL.ENT.011.206.DSK` | More | Top bar |
@@ -1493,7 +1493,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 | Part | Layer / module | Today | Notes |
 |---|---|---|---|
-| Shell (dock, app rail, title bar, top bar, context rail, vault entry, settings, Bentos, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
+| Shell (dock, app rail, title bar, top bar, right side rail, vault entry, settings, Bentos, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
 | Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK` (Block Editor), `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine), `CVS.SCM` (Schema, Types & Templates), plus the views below. Panels moved to `SHL.BNT` (Bento) and `SHL.SET.420`, and sharing split into `ENG.PRM` (Permissions & Sharing Data) and `SHL.SHR` (Share); see **CVS module decisions**. |
 | **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL` (Table View), `CVS.KAN` (Kanban View), `CVS.CAL` (Calendar View), `CVS.GRD` (Grid View), `CVS.GPH` (Graph View) | Not built as modules | See the view stubs below. |
 | Engines: vault, objects, types, properties | `ENG.VLT` (Vault Core) | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
