@@ -1,0 +1,604 @@
+[
+[
+"TI-1",
+"SHL.ENT.011.003 · brand/mark (Central logo)",
+"SHL.TTL.410.101 · central-menu",
+"code exists, not yet compared with the library",
+"My guess is that the logo opens this menu. Right?"
+],
+[
+"TI-2",
+"SHL.TTL.410.101 · row in central-menu",
+"SHL.TTL.410.104 · submenu/central-menu/central",
+"not checked against the library",
+""
+],
+[
+"TI-3",
+"SHL.TTL.410.101 · row in central-menu",
+"SHL.TTL.410.105 · submenu/central-menu/file",
+"not checked against the library",
+""
+],
+[
+"TI-4",
+"SHL.TTL.410.101 · row in central-menu",
+"SHL.TTL.410.106 · submenu/central-menu/edit",
+"not checked against the library",
+""
+],
+[
+"TI-5",
+"SHL.TTL.410.101 · row in central-menu",
+"SHL.TTL.410.107 · submenu/central-menu/window",
+"not checked against the library",
+""
+],
+[
+"TI-6",
+"SHL.TTL.410.101 · row in central-menu",
+"SHL.TTL.410.108 · submenu/central-menu/help",
+"not checked against the library",
+""
+],
+[
+"TI-7",
+"SHL.TTL.010.001 · title-bar (right-click or F10)",
+"SHL.TTL.410.102 · window-menu",
+"code exists, not yet compared with the library",
+"Is right-click on the title bar how this opens?"
+],
+[
+"TP-1",
+"SHL.ENT.011.201 · button/top-bar Dock toggle",
+"SHL.DOK.010.001 · dock (show or hide)",
+"old version, being replaced now",
+""
+],
+[
+"TP-2",
+"SHL.ENT.011.202 · button/top-bar Space rail toggle",
+"SHL.RAL.020.001 · space-rail/default (show or hide)",
+"old version, being replaced now",
+"The library still has an app-rail with the same code SHL.RAL.020.001. I treated space-rail as the current one. Right?"
+],
+[
+"TP-3",
+"SHL.ENT.011.204 · button/top-bar Public (sync globe)",
+"sync status",
+"no menu",
+"What should the sync globe open? I found no menu for it."
+],
+[
+"TP-4",
+"SHL.TOP.140.104 · notification-bell",
+"SHL.NTF.010.001 · notification-inbox",
+"not found in code",
+""
+],
+[
+"TP-5",
+"SHL.ENT.011.200 · button/top-bar Back (hold)",
+"SHL.TTL.410.103 · menu-recently-opened",
+"code exists, not yet compared with the library",
+"Click steps back. Is this the list shown on hold?"
+],
+[
+"TP-6",
+"SHL.ENT.011.210 · button/top-bar Forward (hold)",
+"SHL.TTL.410.103 · menu-recently-opened",
+"code exists, not yet compared with the library",
+"Same list on hold as Back?"
+],
+[
+"TP-7",
+"code pending · object title (icon + name), centred; Ctrl+F",
+"SHL.TOP.120.301 · search-palette",
+"being built now",
+"The title part is new and needs your approval and a library publish."
+],
+[
+"TP-8",
+"SHL.ENT.011.207 · button/top-bar Share",
+"share panel",
+"share code exists",
+"Which component should Share open? I found no share popover in the library."
+],
+[
+"TP-9",
+"SHL.ENT.011.205 · button/top-bar Favorite",
+"toggles the star, opens nothing",
+"old version, being replaced now",
+""
+],
+[
+"TP-10",
+"SHL.ENT.011.206 · button/top-bar More",
+"CVS.BLK.430.101 · object-menu",
+"code exists, not yet compared with the library",
+""
+],
+[
+"TP-11",
+"SHL.ENT.011.203 · button/top-bar Right rail toggle",
+"SHL.RAL.040.001 · context-rail (show or hide)",
+"code exists, not yet compared with the library",
+""
+],
+[
+"TP-12",
+"SHL.ENT.011.208 · button/top-bar Pin",
+"unknown",
+"not checked",
+"What does Pin act on, and does it open anything?"
+],
+[
+"DK-1",
+"SHL.ENT.011.001 · avatar (space in the dock)",
+"SHL.RAL.020.001 · space-rail/default for that space",
+"old version, being replaced now",
+"Guess: a space avatar switches space. The dock item has no Dewey code of its own."
+],
+[
+"DK-2",
+"SHL.DOK.140.201 · apps grid (bottom of dock)",
+"SHL.STM.410.001 · start-menu",
+"code exists, not yet compared with the library",
+""
+],
+[
+"SM-1",
+"SHL.ENT.011.014 · search-bar in the Start menu",
+"SHL.TOP.120.301 · search-palette",
+"code exists, not yet compared with the library",
+"Does typing here open the search palette, or filter the menu?"
+],
+[
+"SM-2",
+"SHL.DOK.310.101 · app tile",
+"that app’s screen",
+"some tiles dimmed",
+"No screen yet for Timeline, Tools, Templates, Spaces, Inbox, Views, Bookmarks, Contacts, Journal. Which come first?"
+],
+[
+"SM-3",
+"SHL.ENT.011.074 · list-item Marketplace and Plugins rows",
+"Marketplace screen",
+"opens a Marketplace",
+"Which component or frame is the Marketplace screen?"
+],
+[
+"SM-4",
+"SHL.ENT.011.074 · list-item Connectors row",
+"Connectors screen",
+"dimmed, no screen",
+"What should Connectors open?"
+],
+[
+"SM-5",
+"SHL.ENT.011.142 · icon-button Settings",
+"SHL.RAL.220.001 · side-rail/settings-menu",
+"app opens a Settings window instead",
+"Library: Settings takes over the left rail. App: a Settings window, where you put Conversation and Shared data (not in this component). Which wins?"
+],
+[
+"SR-1",
+"SHL.RAL.110.001 · space-rail/workspace-header: name toggle",
+"SHL.RAL.410.102 · app-rail/workspace-menu",
+"not found in code",
+""
+],
+[
+"SR-2",
+"SHL.RAL.120.202 · workspace-header: New split button, arrow",
+"SHL.RAL.420.001 · new-object-menu",
+"code exists, not yet compared with the library",
+"The arrow opens this menu and the + makes the default type. Right?"
+],
+[
+"SR-3",
+"SHL.RAL.420.101 · row ⋯ in new-object-menu",
+"SHL.RAL.420.005 · new-object-menu/row-menu",
+"code exists, not yet compared with the library",
+""
+],
+[
+"SR-4",
+"SHL.RAL.420.001 · search types in new-object-menu",
+"SHL.RAL.420.205 · type-search",
+"not found in code",
+"What exactly opens type search?"
+],
+[
+"SR-5",
+"SHL.RAL.210.002 · space-bento/types: + button",
+"SHL.RAL.430.002 · new-type-dialog",
+"code exists, not yet compared with the library",
+"Does + on Types open this dialog?"
+],
+[
+"SR-6",
+"SHL.RAL.210.007 · space-bento/bin",
+"SHL.RAL.240.002 · bin-toolbar (Bin view)",
+"Bin view exists, not compared",
+"Is there a full Bin screen component, or only this toolbar?"
+],
+[
+"SR-7",
+"SHL.RAL.220.001 · Object types row in settings-menu",
+"SHL.RAL.230.001 · side-rail/object-types-list",
+"not found in code",
+""
+],
+[
+"SR-8",
+"SHL.RAL.220.001 · Properties row in settings-menu",
+"SHL.RAL.230.002 · side-rail/properties-list",
+"not found in code",
+""
+],
+[
+"SR-9",
+"SHL.RAL.120.205 · side-rail/settings-new",
+"SHL.RAL.430.001 · side-rail/settings-new-menu",
+"not found in code",
+""
+],
+[
+"SR-10",
+"SHL.RAL.120.204 · side-rail/back",
+"SHL.RAL.020.001 · space-rail/default (up one level)",
+"not checked",
+""
+],
+[
+"SR-11",
+"SHL.RAL.220.001 · security row in settings-menu",
+"SHL.RAL.220.011 · settings-page/security",
+"app uses a Settings window",
+""
+],
+[
+"SR-12",
+"SHL.RAL.220.001 · identity row in settings-menu",
+"SHL.RAL.220.012 · settings-page/identity",
+"app uses a Settings window",
+""
+],
+[
+"SR-13",
+"SHL.RAL.220.001 · appearance row in settings-menu",
+"SHL.RAL.220.013 · settings-page/appearance",
+"app uses a Settings window",
+""
+],
+[
+"SR-14",
+"SHL.RAL.220.001 · editor row in settings-menu",
+"SHL.RAL.220.014 · settings-page/editor",
+"app uses a Settings window",
+""
+],
+[
+"SR-15",
+"SHL.RAL.220.001 · language-region row in settings-menu",
+"SHL.RAL.220.015 · settings-page/language-region",
+"app uses a Settings window",
+""
+],
+[
+"SR-16",
+"SHL.RAL.220.001 · vault-storage row in settings-menu",
+"SHL.RAL.220.016 · settings-page/vault-storage",
+"app uses a Settings window",
+""
+],
+[
+"SR-17",
+"SHL.RAL.220.001 · devices row in settings-menu",
+"SHL.RAL.220.017 · settings-page/devices",
+"app uses a Settings window",
+""
+],
+[
+"SR-18",
+"SHL.RAL.220.001 · api-keys row in settings-menu",
+"SHL.RAL.220.018 · settings-page/api-keys",
+"app uses a Settings window",
+""
+],
+[
+"SR-19",
+"SHL.RAL.220.001 · shortcuts-help row in settings-menu",
+"SHL.RAL.220.019 · settings-page/shortcuts-help",
+"app uses a Settings window",
+""
+],
+[
+"SR-20",
+"SHL.RAL.220.001 · privacy-sharing row in settings-menu",
+"SHL.RAL.220.020 · settings-page/privacy-sharing",
+"app uses a Settings window",
+""
+],
+[
+"SR-21",
+"SHL.RAL.220.001 · updates row in settings-menu",
+"SHL.RAL.220.021 · settings-page/updates",
+"app uses a Settings window",
+""
+],
+[
+"SR-22",
+"SHL.RAL.220.001 · general row in settings-menu",
+"SHL.RAL.220.022 · settings-page/general",
+"app uses a Settings window",
+""
+],
+[
+"SR-23",
+"SHL.RAL.220.001 · notifications row in settings-menu",
+"SHL.RAL.220.023 · settings-page/notifications",
+"app uses a Settings window",
+""
+],
+[
+"SR-24",
+"SHL.RAL.220.001 · remote-storage row in settings-menu",
+"SHL.RAL.220.024 · settings-page/remote-storage",
+"app uses a Settings window",
+""
+],
+[
+"SR-25",
+"SHL.RAL.220.001 · bin row in settings-menu",
+"SHL.RAL.220.025 · settings-page/bin",
+"app uses a Settings window",
+""
+],
+[
+"SR-26",
+"SHL.RAL.220.001 · removal-history row in settings-menu",
+"SHL.RAL.220.026 · settings-page/removal-history",
+"app uses a Settings window",
+""
+],
+[
+"SR-27",
+"SHL.RAL.220.011 · Lock row on the security page",
+"SHL.SET.410.001 · lock-central-dialog",
+"code exists, not yet compared with the library",
+"Which button on the security page opens the lock dialog?"
+],
+[
+"SR-28",
+"SHL.RAL.220.011 · Vault key row on the security page",
+"SHL.SET.410.004 · vault-key-modal",
+"not found in code",
+"Is the security page where the vault key is shown from?"
+],
+[
+"RR-1",
+"SHL.ENT.011.109 · button/action Edit",
+"SHL.RAL.250.001 · Editing type",
+"old panel still used",
+""
+],
+[
+"RR-2",
+"CVS.BLK.120.201 · context-rail-property: property name",
+"SHL.RAL.260.001 · context-rail/property-options",
+"built from the library",
+""
+],
+[
+"RR-3",
+"CVS.BLK.120.201 · context-rail-property: select or tag value",
+"CVS.BLK.420.101 · select-value-popover",
+"not found under this code",
+""
+],
+[
+"RR-4",
+"CVS.BLK.120.201 · context-rail-property: date value",
+"CVS.BLK.140.005 · date-picker",
+"code exists, not yet compared with the library",
+""
+],
+[
+"RR-5",
+"CVS.BLK.120.202 · add-property",
+"CVS.BLK.120.202 · add-property, open",
+"built from the library",
+"The library has no drawn open state for the type menu. Is this enough?"
+],
+[
+"RR-6",
+"SHL.RAL.260.001 · format row in property-options",
+"CVS.SCM.420.101 · property-format-menu",
+"not found in code",
+"The vault cannot change a format once a property exists. Should this menu open only for new ones?"
+],
+[
+"ED-1",
+"CVS.BLK.010.001 · object icon above the title",
+"CVS.BLK.110.202 · icon-picker",
+"code exists, not yet compared with the library",
+""
+],
+[
+"ED-2",
+"CVS.BLK.010.001 · typing / in the body",
+"CVS.BLK.180.201 · slash-menu",
+"updated today, not compared",
+""
+],
+[
+"ED-3",
+"CVS.BLK.180.203 · drag handle on a block",
+"CVS.BLK.180.203 · block-action-menu",
+"code exists, not yet compared with the library",
+""
+],
+[
+"ED-4",
+"CVS.BLK.180.203 · object row in block-action-menu",
+"CVS.BLK.180.205 · submenu/block-action-menu/object",
+"not checked",
+""
+],
+[
+"ED-5",
+"CVS.BLK.180.203 · view row in block-action-menu",
+"CVS.BLK.180.206 · submenu/block-action-menu/view",
+"not checked",
+""
+],
+[
+"ED-6",
+"CVS.BLK.180.203 · background row in block-action-menu",
+"CVS.BLK.180.207 · submenu/block-action-menu/background",
+"not checked",
+""
+],
+[
+"ED-7",
+"CVS.BLK.180.203 · move-to row in block-action-menu",
+"CVS.BLK.180.208 · submenu/block-action-menu/move-to",
+"not checked",
+""
+],
+[
+"ED-8",
+"CVS.BLK.430.101 · link-to row in object-menu",
+"CVS.BLK.430.102 · submenu/object-menu/link-to",
+"not checked",
+""
+],
+[
+"ED-9",
+"CVS.BLK.430.101 · export row in object-menu",
+"CVS.BLK.430.103 · submenu/object-menu/export",
+"not checked",
+"Two export submenus share CVS.BLK.430.103 in the library. Which one is current?"
+],
+[
+"ED-10",
+"CVS.BLK.120.303 · header-prop-button",
+"CVS.BLK.420.101 · select-value-popover",
+"not checked",
+"Guess: a header property opens the value popover for its kind."
+],
+[
+"ED-11",
+"CVS.BLK.010.001 · template choice on a new object",
+"CVS.SCM.400.101 · template-picker",
+"code exists, not yet compared with the library",
+"Which button opens the template picker?"
+],
+[
+"ED-12",
+"CVS.TBL.410.101 · table column header",
+"CVS.TBL.410.101 · menu-table-column",
+"not found in code",
+""
+],
+[
+"ED-13",
+"CVS.BLK.230.201 · selected table cells",
+"CVS.TBL.410.102 · menu-table-cells",
+"code exists, not yet compared with the library",
+""
+],
+[
+"VW-1",
+"CVS.QRY.010.011 · view-name-button",
+"CVS.QRY.010.003 · view-menu",
+"not found in code",
+""
+],
+[
+"VW-2",
+"SHL.ENT.011.108 · button/action Filter",
+"CVS.QRY.410.204 · filter-menu",
+"not found in code",
+""
+],
+[
+"VW-3",
+"CVS.QRY.410.204 · operator in filter-menu",
+"CVS.QRY.110.204 · menu-filter-operator",
+"not checked",
+""
+],
+[
+"VW-4",
+"CVS.QRY.410.204 · date value in filter-menu",
+"CVS.QRY.110.207 · menu-filter-date-presets",
+"not checked",
+""
+],
+[
+"VW-5",
+"SHL.ENT.011.110 · button/action Sort",
+"CVS.QRY.410.205 · sort-menu",
+"not found in code",
+""
+],
+[
+"VW-6",
+"SHL.ENT.011.142 · icon-button view settings (tune)",
+"CVS.QRY.410.201 · view-settings-menu",
+"not found in code",
+""
+],
+[
+"VW-7",
+"CVS.QRY.410.201 · Properties row in view-settings-menu",
+"CVS.QRY.410.203 · submenu/menu-view-settings/properties",
+"not found in code",
+""
+],
+[
+"VW-8",
+"CVS.QRY.410.201 · Layout row in view-settings-menu",
+"CVS.QRY.010.002 · layout-menu",
+"not found in code",
+""
+],
+[
+"VW-9",
+"SHL.ENT.011.100 · button/action New",
+"CVS.QRY.410.206 · new-menu",
+"not found in code",
+""
+],
+[
+"VW-10",
+"CVS.QRY.010.009 · graph settings button",
+"CVS.GPH.410.101 · menu-graph-settings",
+"code exists, not yet compared with the library",
+"Which button on the graph opens this?"
+],
+[
+"VE-1",
+"SHL.ENT.011.209 · vault-preferences button",
+"SHL.ENT.410.101 · vault-preferences-modal",
+"code exists, not yet compared with the library",
+""
+],
+[
+"VE-2",
+"SHL.ENT.410.101 · Network drop-down in Preferences",
+"SHL.ENT.410.103 · vault-preferences/network-menu",
+"code exists, not yet compared with the library",
+""
+],
+[
+"VE-3",
+"SHL.SET.410.004 · turning off key saving",
+"SHL.ENT.410.102 · key-saving-off-dialog",
+"not checked",
+"Which switch opens this dialog?"
+]
+]
