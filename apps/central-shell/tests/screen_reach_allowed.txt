@@ -40,7 +40,6 @@ home-page.slint::PropertyPill
 home-page.slint::TempoControlPill
 import-export.slint::ImportExportHost
 onboarding/basic-setup.slint::OnboardingBasicSetup
-onboarding/choose-template.slint::OnboardingChooseTemplate
 onboarding/community-invites.slint::OnboardingCommunityInvites
 onboarding/community-type.slint::OnboardingCommunityType
 onboarding/group-name.slint::OnboardingGroupName

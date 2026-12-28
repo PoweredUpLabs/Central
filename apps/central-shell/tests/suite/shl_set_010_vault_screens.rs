@@ -39,7 +39,7 @@ where
     slint::run_event_loop().unwrap();
 }
 
-/// Create a vault through the screens: welcome → new space → key → key saved → vault open.
+/// Create a vault through the screens: welcome → new space → template → key → key saved → vault open.
 pub fn shl_set_010_001_create_vault_through_the_screens() {
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path().to_path_buf();
@@ -73,6 +73,18 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         assert_eq!(bridge.get_step(), "create-space");
         assert_ne!(bridge.get_step_note(), "");
         for label in ["Just me", "Continue"] {
+            one(&window, label)
+                .single_click(PointerEventButton::Left)
+                .await;
+        }
+        assert_eq!(bridge.get_step(), "template");
+        one(&window, "SHL.SET.010.006.DSK");
+        one(&window, "SHL.ENT.011.105.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(bridge.get_step(), "create-space");
+        assert_eq!(bridge.get_space_row(), 0, "the choice is kept");
+        for label in ["Continue", "Not now"] {
             one(&window, label)
                 .single_click(PointerEventButton::Left)
                 .await;

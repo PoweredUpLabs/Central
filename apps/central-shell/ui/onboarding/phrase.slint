@@ -10,7 +10,7 @@ import { VaultKeyField } from "../components/vault-key-field.slint";
 
 export global OnboardingUiBridge {
     in-out property <bool> onboarding_open: false;
-    // welcome | create-space | phrase | setup | restore | notice
+    // welcome | create-space | template | phrase | setup | restore | notice
     in-out property <string> step: "welcome";
     in-out property <string> pending_phrase: "";
     // The same words as pending_phrase (or notice_phrase), one per entry, for the numbered grid.
@@ -33,6 +33,8 @@ export global OnboardingUiBridge {
 
     // "Create a new space": the row picked, from 0 (Just me). -1 when none is.
     in-out property <int> space_row: -1;
+    // "Choose a template": 0 Blank, 1 Projects, 2 Wiki, 3 Journal. -1 when none is.
+    in-out property <int> template_row: -1;
     // Why the current vault entry step can't continue. Empty when it can.
     in-out property <string> step_note: "";
 
@@ -40,6 +42,8 @@ export global OnboardingUiBridge {
     callback start-new();
     callback step-back();
     callback step-next();
+    // "Not now" on a step that can be skipped.
+    callback step-skip();
     callback create-vault();
     callback confirm-phrase();
     callback show-restore();

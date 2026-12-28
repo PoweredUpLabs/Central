@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use db_core::VaultManager;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
-use ui_bridge::vault_entry::{ChannelKind, Step, VaultEntry};
+use ui_bridge::vault_entry::{ChannelKind, Step, Template, VaultEntry};
 use ui_bridge::{apply_settings_intent, vault_exists, SettingsIntent, SettingsState};
 
 use crate::vault_key_blur;
@@ -113,6 +113,28 @@ pub fn wire_onboarding(
                     return;
                 }
                 slot.entry.answers.channel = Some(ChannelKind::JustMe);
+            }
+            if slot.entry.step() == Step::Template {
+                let row = window.global::<OnboardingUiBridge>().get_template_row();
+                slot.entry.answers.template = template_of(row);
+            }
+            if slot.entry.advance() {
+                show_step(&window, &mut slot);
+            }
+        });
+    }
+
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_step_skip(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let mut slot = slot.borrow_mut();
+            if slot.entry.step() == Step::Template {
+                slot.entry.answers.template = None;
+                window.global::<OnboardingUiBridge>().set_template_row(-1);
             }
             if slot.entry.advance() {
                 show_step(&window, &mut slot);
@@ -267,6 +289,18 @@ fn screen_of(step: Step) -> Option<&'static str> {
     match step {
         Step::Welcome => Some("welcome"),
         Step::CreateChannel => Some("create-space"),
+        Step::Template => Some("template"),
+        _ => None,
+    }
+}
+
+/// The row picked on "Choose a template".
+fn template_of(row: i32) -> Option<Template> {
+    match row {
+        0 => Some(Template::Blank),
+        1 => Some(Template::Projects),
+        2 => Some(Template::Wiki),
+        3 => Some(Template::Journal),
         _ => None,
     }
 }
