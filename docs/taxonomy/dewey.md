@@ -998,7 +998,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | `SHL.ENT.011.071.DSK` | side sheet | `314:939` |
 | `SHL.ENT.011.072.DSK` | snackbar (**retired**, archived in Figma) | archived |
 | `SHL.ENT.011.073.DSK` | hover helper (**retired**, merged into Tooltip `011.059`) | archived |
-| `SHL.STM.410.001.DSK` | start-menu | `313:892` |
+| `SHL.STM.410.001.DSK` | start-menu | `864:23619` |
 | `SHL.STM.410.002.DSK` | submenu start-menu › Recent | `319:1894` |
 | `SHL.STM.410.003.DSK` | submenu start-menu › Help | `319:1917` |
 | `SHL.TTL.010.001.DSK` | title-bar | `256:697` |

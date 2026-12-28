@@ -209,9 +209,69 @@ pub fn shl_dok_010_001_dock_tiles() {
         assert_eq!(bridge.get_channels_active_pin(), "");
 
         let apps: Vec<_> = dewey_select(&window, "SHL.DOK.140.201.DSK");
+        // The apps grid is the Start menu button (it used to open the full
+        // sidebar; Powerline had that replaced). Escape and an outside click close it.
         apps[0].single_click(PointerEventButton::Left).await;
-        assert!(!bridge.get_channels_rail_collapsed());
-        assert_eq!(dewey_select(&window, "SHL.DOK.130.201.DSK").len(), 1);
+        assert!(bridge.get_start_menu_open());
+        assert!(
+            bridge.get_channels_rail_collapsed(),
+            "the sidebar stays put"
+        );
+        assert_eq!(dewey_select(&window, "SHL.STM.410.001.DSK").len(), 1);
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::KeyPressed {
+                text: slint::platform::Key::Escape.into(),
+            });
+        assert!(!bridge.get_start_menu_open());
+
+        let apps: Vec<_> = dewey_select(&window, "SHL.DOK.140.201.DSK");
+        apps[0].single_click(PointerEventButton::Left).await;
+        let click = slint::LogicalPosition::new(1200.0, 400.0);
+        let button = PointerEventButton::Left;
+        for event in [
+            slint::platform::WindowEvent::PointerPressed {
+                position: click,
+                button,
+            },
+            slint::platform::WindowEvent::PointerReleased {
+                position: click,
+                button,
+            },
+        ] {
+            window.window().dispatch_event(event);
+        }
+        assert!(!bridge.get_start_menu_open(), "outside click closes it");
+
+        // A tile opens its view; one with no view yet does nothing.
+        let apps: Vec<_> = dewey_select(&window, "SHL.DOK.140.201.DSK");
+        apps[0].single_click(PointerEventButton::Left).await;
+        dewey_select(&window, "SHL.DOK.310.101.DSK@inbox")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(bridge.get_start_menu_open(), "nothing to open yet");
+        dewey_select(&window, "SHL.DOK.310.101.DSK@tasks")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(!bridge.get_start_menu_open());
+        assert_eq!(bridge.get_selected_type_key(), "task");
+        assert_eq!(bridge.get_active_view_mode(), "query_view");
+
+        let apps: Vec<_> = dewey_select(&window, "SHL.DOK.140.201.DSK");
+        apps[0].single_click(PointerEventButton::Left).await;
+        dewey_select(&window, "SHL.ENT.011.074.DSK@marketplace")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(bridge.get_extension_library_open());
+        bridge.set_extension_library_open(false);
+
+        let apps: Vec<_> = dewey_select(&window, "SHL.DOK.140.201.DSK");
+        apps[0].single_click(PointerEventButton::Left).await;
+        dewey_select(&window, "SHL.ENT.011.142.DSK@settings")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(bridge.get_settings_modal_open());
+        assert!(!bridge.get_start_menu_open());
 
         slint::quit_event_loop().unwrap();
     })
