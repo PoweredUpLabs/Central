@@ -20,6 +20,8 @@ export global OnboardingUiBridge {
     // "Save your vault key": the key is written down, and whether this device keeps it.
     in-out property <bool> phrase_ack: false;
     in-out property <bool> save_key: true;
+    // Whether this computer has a system keychain to save the key in.
+    in-out property <bool> keychain: true;
     in-out property <bool> key_copied: false;
     in-out property <image> phrase_blur_image;
     in-out property <image> notice_blur_image;

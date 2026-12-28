@@ -172,3 +172,53 @@ pub fn cntrl_f_287_just_me_screens_match_figma_places() {
     ];
     assert!(bottoms.iter().all(|top| top + 36.0 <= 480.0), "{bottoms:?}");
 }
+
+pub fn cntrl_f_292_vault_key_warning_and_no_keychain_copy() {
+    slint::slint! {
+        import { YourKeyScreen } from "ui/onboarding/your-key.slint";
+        import { SaveYourKeyScreen } from "ui/onboarding/save-your-key.slint";
+
+        export component KeyHost inherits Window {
+            screen := YourKeyScreen { width: 100%; height: 100%; }
+        }
+        export component SaveHost inherits Window {
+            in property <bool> keychain: true;
+            screen := SaveYourKeyScreen { width: 100%; height: 100%; keychain: root.keychain; }
+        }
+    }
+    init_no_event_loop();
+    let shown = |host: &KeyHost, label: &str| {
+        ElementHandle::find_by_accessible_label(host, label)
+            .next()
+            .map(|e| e.absolute_position().y)
+    };
+    let key = KeyHost::new().unwrap();
+    open(&key, 1440.0, 1024.0);
+    let lines = [
+        "This is your vault key. Central never sends it to us, so we can’t recover it for you.",
+        "Anyone who has it can open your vault.",
+        "Copy it and keep it somewhere safe.",
+    ]
+    .map(|line| shown(&key, line));
+    assert_eq!(
+        lines,
+        [Some(370.0), Some(390.0), Some(410.0)],
+        "Figma 207:21337"
+    );
+
+    let save = SaveHost::new().unwrap();
+    open(&save, 1440.0, 1024.0);
+    let has = |label: &str| {
+        ElementHandle::find_by_accessible_label(&save, label)
+            .next()
+            .is_some()
+    };
+    let claim = "Save my vault key on this device";
+    assert!(has(claim));
+    save.set_keychain(false);
+    assert!(!has(claim), "no promise without a keychain");
+    assert!(has("Keep my vault key in a file on this computer"));
+    assert!(has(
+        "This computer has no keychain, so the saved key isn’t well protected."
+    ));
+}

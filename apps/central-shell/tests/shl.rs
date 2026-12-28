@@ -337,6 +337,9 @@ fn dispatch(module: &str, test: &str) {
         ("vault_entry_just_me", "cntrl_f_287_setup_done_continues_with_enter") => {
             vault_entry_just_me::cntrl_f_287_setup_done_continues_with_enter()
         }
+        ("vault_entry_just_me", "cntrl_f_292_vault_key_warning_and_no_keychain_copy") => {
+            vault_entry_just_me::cntrl_f_292_vault_key_warning_and_no_keychain_copy()
+        }
         ("vault_entry_just_me", "cntrl_f_287_just_me_screens_match_figma_places") => {
             vault_entry_just_me::cntrl_f_287_just_me_screens_match_figma_places()
         }
@@ -1305,6 +1308,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "vault_entry_just_me",
         "cntrl_f_287_template_can_be_picked_or_skipped",
+    ),
+    (
+        "vault_entry_just_me",
+        "cntrl_f_292_vault_key_warning_and_no_keychain_copy",
     ),
     ("vault_entry_just_me", "cntrl_f_287_basic_setup_by_keyboard"),
     (

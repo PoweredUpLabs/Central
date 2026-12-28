@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Vault Entry explains on the vault key screen what the key does, and says so when this computer has no keychain to save it in (#377).
+
 - Vault Entry no longer offers Journal as a template or the Daily notes switch, and the vault key shows at 17px while its words are visible (#377).
 
 - The app icon is the white Central mark on a clear background, with no frame, for the Linux and Windows installs.
