@@ -251,7 +251,8 @@ pub fn wire_onboarding(
                     crate::wire_live_vault(&window, live);
                     let bridge = window.global::<OnboardingUiBridge>();
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
-                    bridge.set_onboarding_open(false);
+                    // "Vault is ready" stays up until "Open vault" closes the vault entry.
+                    bridge.set_step("vault-ready".into());
                     bridge.set_last_error(SharedString::from(""));
                     clear_shown_key(&bridge);
                 }

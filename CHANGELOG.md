@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-295 (#607): "<your vault> is ready" now shows after setup, with "Open vault".
+
 - CNTRL-F-294 (#377): "Setting up your vault" now matches its frame, with the vault's name and a new progress ring (SHL.ENT.011.065).
 
 - CNTRL-F-293 (#605): "Save your vault key" follows "Your vault key". The new vault now keeps your vault name, template, daily notes choice and key setting.
