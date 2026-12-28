@@ -8,8 +8,10 @@ import { VaultKeyField } from "../components/vault-key-field.slint";
 
 export global OnboardingUiBridge {
     in-out property <bool> onboarding_open: false;
-    // welcome | create-space | template | basic-setup | setup-done | name-vault | choose-location
-    // | your-key | save-key | setup | vault-ready | restore | verify | open-vault | notice
+    // welcome | create-space | team-size | team-roles | team-permissions | group-name
+    // | invite-members | community-type | invite-settings | template | basic-setup | setup-done
+    // | name-vault | choose-location | your-key | save-key | setup | vault-ready | login-security
+    // | restore | verify | open-vault | notice
     in-out property <string> step: "welcome";
     in-out property <string> pending_phrase: "";
     // The same words as pending_phrase (or notice_phrase), one per entry, for the numbered grid.
@@ -44,8 +46,31 @@ export global OnboardingUiBridge {
     in-out property <string> your_name: "";
     in-out property <string> name_error: "";
     in-out property <bool> daily_notes: true;
-    // Why the current vault entry step can't continue. Empty when it can.
-    in-out property <string> step_note: "";
+    // Team: size (0 "2–5" … 3 "100+"), the role new members get (0 Admin … 4 Guest)
+    // and what they may do.
+    in-out property <int> team_size_row: -1;
+    in-out property <int> team_role_row: -1;
+    in-out property <bool> team_invite: true;
+    in-out property <bool> team_create: true;
+    in-out property <bool> team_share: false;
+    // Friends and family: the group's name, the address being typed and those added.
+    in-out property <string> group_name: "";
+    in-out property <string> invite_email: "";
+    in-out property <string> invite_error: "";
+    in-out property <[string]> invites;
+    callback add-invite(string);
+    callback remove-invite(int);
+    // Community: who can join (0 Public, 1 Private, 2 Invite only) and how.
+    in-out property <int> community_type_row: -1;
+    in-out property <bool> invite_link: true;
+    in-out property <bool> approve_members: true;
+    in-out property <bool> members_invite: false;
+    // "Add login security", after "Open vault" on a new vault: why the lock can't be set.
+    in-out property <string> login_error: "";
+    // PIN or password, the secret and the secret typed again. On success Home opens.
+    callback turn-on-login-security(bool, string, string);
+    // "Not now": Home, without a lock.
+    callback skip-login-security();
 
     // Welcome, "I am new here"; then Back and Continue on the steps after it.
     callback start-new();

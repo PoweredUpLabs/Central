@@ -67,25 +67,10 @@ import { SettingsApiSurface, SettingsApiBridge, SettingsApiKeyRow } from "settin
 export { SettingsApiHost, SettingsApiBridge, SettingsApiKeyRow } from "settings-api.slint";
 import { SettingsPrivacyBridge } from "settings-privacy.slint";
 export { SettingsPrivacyHost, SettingsPrivacyBridge } from "settings-privacy.slint";
-import { OnboardingWelcome } from "onboarding/welcome.slint";
-import { OnboardingCreateSpace } from "onboarding/create-space.slint";
-import { OnboardingChooseTemplate } from "onboarding/choose-template.slint";
-import { OnboardingBasicSetup } from "onboarding/basic-setup.slint";
-import { OnboardingSetup } from "onboarding/setting-up.slint";
-import { OnboardingSetupDone } from "onboarding/setup-done.slint";
-import { OnboardingNotice, OnboardingUiBridge } from "onboarding/phrase.slint";
+import { VaultEntryScreens } from "onboarding/vault-entry.slint";
+import { OnboardingUiBridge } from "onboarding/phrase.slint";
 import { VaultUnlock } from "onboarding/unlock.slint";
-import { VaultEntryTopBar } from "onboarding/vault-entry-top-bar.slint";
-import { NameYourVaultScreen } from "onboarding/name-your-vault.slint";
-import { ChooseLocationScreen } from "onboarding/choose-location.slint";
-import { YourKeyScreen } from "onboarding/your-key.slint";
-import { SaveYourKeyScreen } from "onboarding/save-your-key.slint";
-import { VaultIsReadyScreen } from "onboarding/vault-is-ready.slint";
-import { EnterYourKeyScreen } from "onboarding/enter-your-key.slint";
-import { OpenVaultScreen } from "onboarding/open-vault.slint";
 export { OnboardingUiBridge } from "onboarding/phrase.slint";
-import { PreferencesUiBridge } from "components/entry-chrome.slint";
-import { VaultPreferences } from "onboarding/preferences.slint";
 export { PreferencesUiBridge } from "components/entry-chrome.slint";
 import { SettingsUiBridge, UiDeviceRow } from "settings/vault.slint";
 import { SettingsWindow } from "settings/window.slint";
@@ -1336,113 +1321,9 @@ export component CentralShell inherits Window {
     }
 
     // Sprint 50 — first-run / upgrade phrase notice
-    if OnboardingUiBridge.onboarding_open : Rectangle {
+    if OnboardingUiBridge.onboarding_open : VaultEntryScreens {
         width: 100%;
         height: 100%;
-        background: CentralTokens.color-bg-canvas;
-        z: 80;
-        if OnboardingUiBridge.step == "welcome" : OnboardingWelcome { }
-        if OnboardingUiBridge.step == "create-space" : OnboardingCreateSpace {
-            selected <=> OnboardingUiBridge.space_row;
-            note: OnboardingUiBridge.step_note;
-            back => { OnboardingUiBridge.step-back(); }
-            next => { OnboardingUiBridge.step-next(); }
-        }
-        if OnboardingUiBridge.step == "template" : OnboardingChooseTemplate {
-            selected <=> OnboardingUiBridge.template_row;
-            can-skip: true;
-            back => { OnboardingUiBridge.step-back(); }
-            next => { OnboardingUiBridge.step-next(); }
-            skipped => { OnboardingUiBridge.step-skip(); }
-        }
-        if OnboardingUiBridge.step == "basic-setup" : OnboardingBasicSetup {
-            name <=> OnboardingUiBridge.your_name;
-            name-error: OnboardingUiBridge.name_error;
-            daily-notes <=> OnboardingUiBridge.daily_notes;
-            back => { OnboardingUiBridge.step-back(); }
-            next => { OnboardingUiBridge.step-next(); }
-        }
-        if OnboardingUiBridge.step == "setup-done" : OnboardingSetupDone {
-            back => { OnboardingUiBridge.step-back(); }
-            next => { OnboardingUiBridge.step-next(); }
-        }
-        if OnboardingUiBridge.step == "restore" : EnterYourKeyScreen {
-            words <=> OnboardingUiBridge.restore_words;
-            revealed <=> OnboardingUiBridge.restore_key_revealed;
-            blur-preview: OnboardingUiBridge.restore_blur_image;
-            error: OnboardingUiBridge.last_error;
-            account: OnboardingUiBridge.account_pub;
-            edited(words) => { OnboardingUiBridge.restore-key-edited(words); }
-            submit => { OnboardingUiBridge.verify-key(); }
-            back => {
-                OnboardingUiBridge.last_error = "";
-                OnboardingUiBridge.restore_key_revealed = false;
-                OnboardingUiBridge.step = "welcome";
-            }
-        }
-        if OnboardingUiBridge.step == "setup" : OnboardingSetup {
-            vault-name: OnboardingUiBridge.vault_name;
-            error: OnboardingUiBridge.last_error;
-            make => { OnboardingUiBridge.confirm-phrase(); }
-            back => {
-                OnboardingUiBridge.last_error = "";
-                OnboardingUiBridge.step = "save-key";
-            }
-        }
-        if OnboardingUiBridge.step == "notice" : OnboardingNotice { }
-        // New Pass 1 Vault Entry screens (#937) wired to OnboardingUiBridge
-        if OnboardingUiBridge.step == "top-bar" : VaultEntryTopBar {
-            show-back: true;
-            back => { OnboardingUiBridge.step = "welcome"; }
-        }
-        if OnboardingUiBridge.step == "name-vault" : NameYourVaultScreen {
-            vault-name <=> OnboardingUiBridge.vault_name;
-            name-error: OnboardingUiBridge.name_error;
-            back => { OnboardingUiBridge.step-back(); }
-            next => { OnboardingUiBridge.step-next(); }
-        }
-        if OnboardingUiBridge.step == "choose-location" : ChooseLocationScreen {
-            folder-path <=> OnboardingUiBridge.folder_path;
-            location-error: OnboardingUiBridge.location_error;
-            browse => { OnboardingUiBridge.browse-folder(); }
-            back => { OnboardingUiBridge.step-back(); }
-            next => { OnboardingUiBridge.step-next(); }
-        }
-        if OnboardingUiBridge.step == "your-key" : YourKeyScreen {
-            recovery-phrase <=> OnboardingUiBridge.pending_phrase;
-            blur-preview: OnboardingUiBridge.phrase_blur_image;
-            revealed <=> OnboardingUiBridge.phrase_key_revealed;
-            copied: OnboardingUiBridge.key_copied;
-            error: OnboardingUiBridge.last_error;
-            key-copied => { OnboardingUiBridge.key_copied = true; }
-            back => { OnboardingUiBridge.step-back(); }
-            next => { OnboardingUiBridge.step-next(); }
-        }
-        if OnboardingUiBridge.step == "save-key" : SaveYourKeyScreen {
-            saved <=> OnboardingUiBridge.phrase_ack;
-            save-key <=> OnboardingUiBridge.save_key;
-            back => { OnboardingUiBridge.step-back(); }
-            next => { OnboardingUiBridge.step-next(); }
-        }
-        if OnboardingUiBridge.step == "vault-ready" : VaultIsReadyScreen {
-            vault-name: OnboardingUiBridge.vault_name;
-            open-vault => { OnboardingUiBridge.onboarding_open = false; }
-        }
-        if OnboardingUiBridge.step == "verify" : OnboardingSetup {
-            screen-code: "SHL.SET.050.002.DSK";
-            doing: "Verifying your vault key";
-            vault-name: OnboardingUiBridge.restore_vault_name;
-            make => { OnboardingUiBridge.restore-vault(); }
-            back => { OnboardingUiBridge.step = "restore"; }
-        }
-        if OnboardingUiBridge.step == "open-vault" : OpenVaultScreen {
-            vault-name: OnboardingUiBridge.restore_vault_name;
-            open-vault => { OnboardingUiBridge.onboarding_open = false; }
-        }
-        if PreferencesUiBridge.open : VaultPreferences {
-            width: 100%;
-            height: 100%;
-        }
     }
 
     // SHL.SET.060.001/002.DSK — unlock with PIN or password when the optional app lock is on
