@@ -286,7 +286,7 @@ Full list with names and old codes: §9.4.
 **SHL.TOP — Zone 3: Topbar**
 
 - `SHL.TOP.010.001.DSK` Sticky horizontal topbar layout (📋) — prior evidence (unverified, was ✅): (no path noted)
-- `SHL.TOP.020.001.DSK` Status bar strip along the bottom of the canvas (📋) — `status-bar.slint`; approved 2026-12-04
+- `SHL.TOP.020.001.DSK` Status bar strip along the bottom of the canvas (📋) — approved 2026-12-04; bar removed from the app 2026-12-28 (Powerline)
 - `SHL.TOP.110.101.DSK` Breadcrumb trail display (📋) — prior evidence (unverified, was 🧪): `breadcrumb_trail` property
 - `SHL.TOP.110.102.DSK` Back / forward navigation stack (📋)
 - `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar (📋)
@@ -296,10 +296,10 @@ Full list with names and old codes: §9.4.
 - `SHL.TOP.140.101.DSK` Iroh P2P sync status pill (📋) — prior evidence (unverified, was 🧪): chrome present; not full live peer health
 - `SHL.TOP.140.104.DSK` Notification bell, right of the sync globe in the same cluster; a click opens or closes the Notification Inbox (component `notification-bell`) (📋) — approved 2026-12-26
 - `SHL.TOP.140.401.DSK` Share Object UCAN context trigger (📋) — prior evidence (unverified, was 🧪): share button; placeholder target space
-- `SHL.TOP.140.402.DSK` Vault privacy ("Private vault") in the status bar (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
-- `SHL.TOP.150.101.DSK` Agent activity ("Central agent idle") in the status bar (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
+- `SHL.TOP.140.402.DSK` Vault privacy ("Private vault") in the status bar (component `shell-status-bar`, item) (📋) — approved 2026-12-04; bar removed from the app 2026-12-28 (Powerline)
+- `SHL.TOP.150.101.DSK` Agent activity ("Central agent idle") in the status bar (component `shell-status-bar`, item) (📋) — approved 2026-12-04; bar removed from the app 2026-12-28 (Powerline)
 - `SHL.TOP.150.201.DSK` [🤖 Ask Central Agent] Co-Pilot Drawer toggle (Cmd+J) (📋)
-- `SHL.TOP.180.101.DSK` Object stats in the status bar (word and open-task counts) (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
+- `SHL.TOP.180.101.DSK` Object stats in the status bar (word and open-task counts) (component `shell-status-bar`, item) (📋) — approved 2026-12-04; bar removed from the app 2026-12-28 (Powerline)
 
 **SHL.NTF — Notifications**
 
@@ -352,7 +352,7 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RAL` (was `SHL.CR
 - `SHL.SET.210.202.DSK` Rail collapse preferences (📋)
 - `SHL.SET.220.101.DSK` Ed25519 identity / profile display (📋) — prior evidence (unverified, was 🧪): `profile_username` in settings modal; not a full key inspector
 - `SHL.SET.220.201.DSK` Reset / Wipe Local Vault button (📋) — prior evidence (unverified, was ✅): `UiIntent::ResetVault` / `VaultManager::reset_vault`
-- `SHL.SET.270.101.DSK` Running build version in the status bar; a click opens Settings › Updates (component `shell-status-bar`, item) (📋) — `status-bar.slint`; approved 2026-12-04
+- `SHL.SET.270.101.DSK` Running build version in the status bar; a click opens Settings › Updates (component `shell-status-bar`, item) (📋) — approved 2026-12-04; bar removed from the app 2026-12-28 (Powerline)
 
 *Vault and settings frames (added 2026-12-03 with the Figma Dev / Staging pass; frame and modal codes only, features above and in `docs/roadmap.md`). Active builds today: **`--- Screens` → `1 ∙ Vault Entry`** (`154:45767`); older Production draws live in **`References`** (`154:27755`, under **`--- Powerline's World`**, archive only):*
 

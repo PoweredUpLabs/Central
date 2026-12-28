@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- The status bar along the bottom is gone (#377).
+
 - The slash menu lists its blocks again (it opened empty), laid out like the Block Editor frame with a filter field and icons (#377).
 
 - A block kind picked from the slash menu stays when you type in the block; it used to fall back to plain text (#377).

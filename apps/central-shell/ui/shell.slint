@@ -62,7 +62,6 @@ import { Sprint18EditorBlocks } from "sprint-18-blocks.slint";
 import { ContextRailProperties } from "rail/context-rail.slint";
 import { VersionHistoryPanel } from "editor/version-history.slint";
 import { RightSidebar } from "rsb/right-sidebar.slint";
-import { StatusBar } from "status-bar.slint";
 import { ImportExportSurface, ImportExportBridge } from "import-export.slint";
 export { ImportExportHost, ImportExportBridge } from "import-export.slint";
 import { SettingsApiSurface, SettingsApiBridge, SettingsApiKeyRow } from "settings-api.slint";
@@ -763,26 +762,6 @@ export component CentralShell inherits Window {
                     }
                 }
 
-            }
-            // SHL.TOP.020.001 — status bar along the bottom of the canvas.
-            if root.width >= 760px : StatusBar {
-                sync-tone: CentralUiBridge.sync_tone;
-                sync-label: CentralUiBridge.sync_status_label;
-                vault-private: CentralUiBridge.active_space_is_private;
-                plugin-status: PluginUiBridge.status-items;
-                object-stats: CentralUiBridge.active_view_mode == "object_editor" ? CentralUiBridge.status_object_stats : "";
-                version: SettingsUiBridge.app_version;
-                open-sync-settings => {
-                    SettingsUiBridge.settings_tab = "vault";
-                    CentralUiBridge.settings_modal_open = true;
-                }
-                open-plugin-status(plugin-id, item-id) => {
-                    PluginUiBridge.run-plugin-command(plugin-id, "central_talk.open");
-                }
-                open-updates => {
-                    SettingsUiBridge.settings_tab = "updates";
-                    CentralUiBridge.settings_modal_open = true;
-                }
             }
         }
     }
