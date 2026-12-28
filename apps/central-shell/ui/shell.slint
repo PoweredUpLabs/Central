@@ -73,7 +73,7 @@ import { OnboardingCreateSpace } from "onboarding/create-space.slint";
 import { OnboardingChooseTemplate } from "onboarding/choose-template.slint";
 import { OnboardingBasicSetup } from "onboarding/basic-setup.slint";
 import { OnboardingSetupDone } from "onboarding/setup-done.slint";
-import { OnboardingPhrase, OnboardingSetup, OnboardingNotice, OnboardingUiBridge } from "onboarding/phrase.slint";
+import { OnboardingSetup, OnboardingNotice, OnboardingUiBridge } from "onboarding/phrase.slint";
 import { OnboardingRestore } from "onboarding/restore.slint";
 import { VaultUnlock } from "onboarding/unlock.slint";
 import { VaultEntryTopBar } from "onboarding/vault-entry-top-bar.slint";
@@ -1494,7 +1494,6 @@ export component CentralShell inherits Window {
             back => { OnboardingUiBridge.step-back(); }
             next => { OnboardingUiBridge.step-next(); }
         }
-        if OnboardingUiBridge.step == "phrase" : OnboardingPhrase { }
         if OnboardingUiBridge.step == "restore" : OnboardingRestore { }
         if OnboardingUiBridge.step == "setup" : OnboardingSetup { }
         if OnboardingUiBridge.step == "notice" : OnboardingNotice { }
@@ -1527,8 +1526,10 @@ export component CentralShell inherits Window {
             next => { OnboardingUiBridge.step-next(); }
         }
         if OnboardingUiBridge.step == "save-key" : SaveYourKeyScreen {
-            back => { OnboardingUiBridge.step = "your-key"; }
-            next => { OnboardingUiBridge.confirm-phrase(); }
+            saved <=> OnboardingUiBridge.phrase_ack;
+            save-key <=> OnboardingUiBridge.save_key;
+            back => { OnboardingUiBridge.step-back(); }
+            next => { OnboardingUiBridge.step-next(); }
         }
         if OnboardingUiBridge.step == "vault-ready" : VaultIsReadyScreen {
             vault-name: OnboardingUiBridge.vault_name;

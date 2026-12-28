@@ -177,8 +177,8 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         one(&window, "Continue")
             .single_click(PointerEventButton::Left)
             .await;
-        assert_eq!(bridge.get_step(), "phrase");
-        one(&window, "SHL.SET.020.001.DSK");
+        assert_eq!(bridge.get_step(), "save-key");
+        one(&window, "SHL.SET.020.002.DSK");
         let phrase = bridge.get_pending_phrase().to_string();
         let words = phrase.split_whitespace().count();
         assert_eq!(
@@ -188,6 +188,11 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         );
         assert_eq!(slint::Model::row_count(&bridge.get_phrase_words()), words);
 
+        // The key screen before this one keeps it hidden until asked.
+        one(&window, "SHL.ENT.011.105.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(bridge.get_step(), "your-key");
         assert_eq!(
             one(&window, "SHL.ONB.010.201.DSK-phrase")
                 .accessible_value()
@@ -204,17 +209,21 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
                 .unwrap_or_default(),
             "visible"
         );
+        one(&window, "Continue")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(bridge.get_step(), "save-key");
 
-        let cont = one(&window, "SHL.ONB.010.201.DSK-enter");
+        let cont = one(&window, "Continue");
         assert_eq!(cont.accessible_enabled(), Some(false));
         cont.single_click(PointerEventButton::Left).await;
-        assert_eq!(bridge.get_step(), "phrase");
+        assert_eq!(bridge.get_step(), "save-key");
 
         one(&window, "SHL.ENT.011.141.DSK")
             .single_click(PointerEventButton::Left)
             .await;
         assert!(bridge.get_phrase_ack());
-        one(&window, "SHL.ONB.010.201.DSK-enter")
+        one(&window, "Continue")
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(bridge.get_step(), "setup");
@@ -240,7 +249,7 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         assert_eq!(bridge.get_pending_phrase(), "");
         assert_eq!(slint::Model::row_count(&bridge.get_phrase_words()), 0);
         assert!(!bridge.get_phrase_key_revealed());
-        assert!(found(&window, "SHL.SET.020.001.DSK").is_empty());
+        assert!(found(&window, "SHL.SET.020.002.DSK").is_empty());
     });
 }
 
