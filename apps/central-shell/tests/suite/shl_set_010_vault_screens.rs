@@ -1,6 +1,7 @@
 //! Vault screens from the Dec 3 Figma pass.
 //! Dewey: `SHL.SET.010.001.DSK` welcome, `SHL.SET.020.001.DSK` vault key,
-//! `SHL.SET.040.001.DSK` setting up, `SHL.SET.050.001.DSK` open with key,
+//! `SHL.SET.040.001.DSK` setting up,
+//! `SHL.SET.040.002.DSK` vault is ready, `SHL.SET.050.001.DSK` open with key,
 //! `SHL.SET.060.001.DSK` unlock with PIN.
 
 use std::sync::{Arc, Mutex};
@@ -248,6 +249,7 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
             bridge.get_last_error()
         );
         assert!(bridge.get_onboarding_open());
+        one(&window, "SHL.SET.040.002.DSK");
         // The vault is made: there is nothing to go back to.
         assert!(found(&window, "SHL.ENT.011.105.DSK").is_empty());
         one(&window, "Open vault")
@@ -452,6 +454,7 @@ pub fn shl_set_060_001_unlock_screen_follows_the_lock() {
             settings.get_lock_error(),
             "That PIN isn't right. Try again."
         );
+        assert_eq!(settings.get_pin_draft(), "", "the wrong PIN is cleared");
 
         // Forgot: the vault key, with no Preferences and a way back.
         click(&window, "SHL.SET.060.001.DSK-forgot").await;

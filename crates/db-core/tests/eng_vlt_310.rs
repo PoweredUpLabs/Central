@@ -23,7 +23,7 @@ fn eng_vlt_390_201_property_write_appends_a_change() {
         .create_object(space, ObjectType::Task, "Write path", None)
         .unwrap();
     let heads_before = vault.object_heads(&doc.id).unwrap();
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     let before: i64 = conn
         .query_row(
             "SELECT COUNT(*) FROM changes WHERE object_id = ?1",
@@ -67,7 +67,7 @@ fn eng_vlt_390_203_heads_readable_without_loading_document() {
         .unwrap();
 
     let heads = vault.object_heads(&doc.id).unwrap();
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     let doc_bytes: Vec<u8> = conn
         .query_row(
             "SELECT doc FROM snapshots WHERE object_id = ?1",
@@ -96,7 +96,7 @@ fn eng_vlt_390_204_values_are_native_in_the_document() {
         .set_object_property(&doc.id, "priority_score", "number", "42.5", true)
         .unwrap();
 
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     let doc_bytes: Vec<u8> = conn
         .query_row(
             "SELECT doc FROM snapshots WHERE object_id = ?1",

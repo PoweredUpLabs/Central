@@ -9,7 +9,6 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use rusqlite::{Connection, OpenFlags};
 use serde::{Deserialize, Serialize};
 use vault_keys::{
     default_host_state_dir, derive_account, forget_vault_key, old_host_state_dir,
@@ -17,7 +16,6 @@ use vault_keys::{
 };
 
 use crate::host_state::{make_room_for_new_vault, state_dir};
-use crate::store::account::ACCOUNT_SPACE_ID;
 use crate::vault::{VaultError, VaultManager};
 use crate::vault_location::write_atomic;
 
@@ -71,20 +69,7 @@ pub(crate) fn account_of(phrase: &Phrase) -> String {
 /// Account that owns the vault in `vault_dir`, read without its key. `None` when there is
 /// no vault, or it is too old to say.
 pub(crate) fn vault_account(vault_dir: &Path) -> Option<String> {
-    let db = vault_dir.join("vault.sqlite");
-    if !db.is_file() {
-        return None;
-    }
-    Connection::open_with_flags(db, OpenFlags::SQLITE_OPEN_READ_ONLY)
-        .and_then(|conn| {
-            conn.query_row(
-                "SELECT owner_pubkey FROM spaces WHERE space_id = ?1",
-                [ACCOUNT_SPACE_ID],
-                |row| row.get::<_, String>(0),
-            )
-        })
-        .ok()
-        .filter(|account| !account.is_empty())
+    crate::store::at_rest::account_without_key(vault_dir)
 }
 
 /// Refuses to create a vault with a new key where another vault already is.

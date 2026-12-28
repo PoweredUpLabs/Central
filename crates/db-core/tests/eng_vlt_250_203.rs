@@ -371,7 +371,7 @@ fn eng_vlt_250_203_central_seed_library() {
             })
             .collect();
         drop(v);
-        let conn = rusqlite::Connection::open(fixture_dir.path().join("vault.sqlite")).unwrap();
+        let conn = db_core::store::at_rest::open_database(fixture_dir.path()).unwrap();
         for id in to_remove {
             conn.execute("DELETE FROM objects WHERE id = ?1", [&id])
                 .unwrap();

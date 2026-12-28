@@ -2,11 +2,12 @@
 // Made from Figma: Central — Screens & Workflows, frames 207:20831, 207:20076, 207:20596 and, with "Not now", 207:19669.
 import { EntryPickPage } from "../components/entry-steps.slint";
 
-// Rows: 0 Blank, 1 Projects, 2 Wiki, 3 Journal. Every kind of space can leave it with "Not now".
+// Rows: 0 Blank, 1 Projects, 2 Wiki. Journal is not offered for now; its pack stays in the code.
+// Every kind of space can leave it with "Not now".
 export component OnboardingChooseTemplate inherits EntryPickPage {
     screen-code: "SHL.SET.010.006.DSK";
     title: "Choose a template";
-    options: ["Blank", "Projects", "Wiki", "Journal"];
+    options: ["Blank", "Projects", "Wiki"];
     code: "Template";
     can-skip: true;
 }

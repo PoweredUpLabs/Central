@@ -49,7 +49,7 @@ fn eng_vlt_330_201_type_is_an_object_and_rename_propagates() {
     assert_eq!(a.object_type.canonical_name(), "errand");
     assert_eq!(b.object_type.canonical_name(), "errand");
 
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     let changes: i64 = conn
         .query_row(
             "SELECT COUNT(*) FROM changes WHERE object_id = ?1",
@@ -273,7 +273,7 @@ fn eng_vlt_330_206_member_object_backs_created_by() {
 #[test]
 fn eng_vlt_330_207_side_tables_are_gone_and_old_tests_pass() {
     let (_dir, vault) = open_vault();
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     for table in [
         "space_properties",
         "property_library",

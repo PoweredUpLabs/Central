@@ -48,8 +48,11 @@ export component VaultKeyField inherits Rectangle {
                     color: root.revealed ? CentralTokens.color-text-primary : #00000000;
                     selection-background-color: root.revealed ? CentralTokens.color-accent-primary : #00000000;
                     selection-foreground-color: root.revealed ? CentralTokens.color-text-primary : #00000000;
-                    font-size: CentralTokens.font-body-sm;
-                    font-family: "monospace";
+                    // Shown words are large enough to fill the line, and wrap when it is narrow.
+                    font-size: root.revealed && root.text != "" ? CentralTokens.font-vault-key : CentralTokens.font-body-sm;
+                    font-family: "JetBrainsMono Nerd Font";
+                    single-line: !root.revealed;
+                    wrap: root.revealed ? word-wrap : no-wrap;
                     horizontal-alignment: root.read-only || root.hide-copy-when-empty ? center : left;
                     vertical-alignment: center;
                     accessible-role: none;
@@ -61,6 +64,14 @@ export component VaultKeyField inherits Rectangle {
                     accepted => {
                         root.edited(self.text);
                     }
+                    // A wrapping field would take Return as a new line in the key.
+                    key-pressed(event) => {
+                        if (event.text == Key.Return) {
+                            root.edited(self.text);
+                            return accept;
+                        }
+                        return reject;
+                    }
                 }
 
                 if root.placeholder != "" && root.text == "" && (!input.has-focus || root.hide-copy-when-empty) : Text {
@@ -68,7 +79,7 @@ export component VaultKeyField inherits Rectangle {
                     text: root.placeholder;
                     color: CentralTokens.color-text-muted;
                     font-size: CentralTokens.font-body-sm;
-                    font-family: "monospace";
+                    font-family: "JetBrainsMono Nerd Font";
                     horizontal-alignment: root.hide-copy-when-empty ? center : left;
                     vertical-alignment: center;
                 }
