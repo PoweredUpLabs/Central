@@ -28,14 +28,14 @@ export global OnboardingUiBridge {
     in-out property <bool> notice_key_revealed: false;
     in-out property <string> last_error: "";
     in-out property <string> account_pub: "";
-    // Vault name chosen on NameYourVaultScreen (PR #941 / #937).
-    in-out property <string> vault_name: "My Vault";
+    // "Name your vault". Why it can't be used goes in `name_error`.
+    in-out property <string> vault_name: "";
 
     // "Create a new space": the row picked, from 0 (Just me). -1 when none is.
     in-out property <int> space_row: -1;
     // "Choose a template": 0 Blank, 1 Projects, 2 Wiki, 3 Journal. -1 when none is.
     in-out property <int> template_row: -1;
-    // "Basic setup": your name, why it can't be used, and the daily notes switch.
+    // "Basic setup": your name, why a name can't be used, and the daily notes switch.
     in-out property <string> your_name: "";
     in-out property <string> name_error: "";
     in-out property <bool> daily_notes: true;

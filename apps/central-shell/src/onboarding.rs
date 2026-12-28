@@ -131,6 +131,19 @@ pub fn wire_onboarding(
                 slot.entry.answers.your_name = name;
                 slot.entry.answers.daily_notes = bridge.get_daily_notes();
             }
+            if slot.entry.step() == Step::NameVault {
+                let bridge = window.global::<OnboardingUiBridge>();
+                let name = bridge.get_vault_name().trim().to_string();
+                if name.is_empty() {
+                    bridge.set_name_error("Enter a vault name.".into());
+                    return;
+                }
+                if let Err(err) = check_name(&name) {
+                    bridge.set_name_error(err.to_string().into());
+                    return;
+                }
+                slot.entry.answers.vault_name = name;
+            }
             if slot.entry.advance() {
                 show_step(&window, &mut slot);
             }
@@ -305,6 +318,7 @@ fn screen_of(step: Step) -> Option<&'static str> {
         Step::Template => Some("template"),
         Step::BasicSetup => Some("basic-setup"),
         Step::SetupDone => Some("setup-done"),
+        Step::NameVault => Some("name-vault"),
         _ => None,
     }
 }

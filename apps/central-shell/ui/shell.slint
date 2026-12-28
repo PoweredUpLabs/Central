@@ -1505,12 +1505,9 @@ export component CentralShell inherits Window {
         }
         if OnboardingUiBridge.step == "name-vault" : NameYourVaultScreen {
             vault-name <=> OnboardingUiBridge.vault_name;
-            error: OnboardingUiBridge.last_error;
-            back => { OnboardingUiBridge.step = "open-vault"; }
-            next(name) => {
-                OnboardingUiBridge.vault_name = name;
-                OnboardingUiBridge.step = "choose-location";
-            }
+            name-error: OnboardingUiBridge.name_error;
+            back => { OnboardingUiBridge.step-back(); }
+            next => { OnboardingUiBridge.step-next(); }
         }
         if OnboardingUiBridge.step == "choose-location" : ChooseLocationScreen {
             error: OnboardingUiBridge.last_error;
