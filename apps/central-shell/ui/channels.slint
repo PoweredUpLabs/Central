@@ -140,6 +140,7 @@ export component ChannelSidebar inherits Rectangle {
     in-out property <string> filter-query: "";
     callback open-new-space();
     callback select-space(string);
+    callback open-start-menu();
     callback filter-edited(string);
 
     width: root.shell-width < 760px || root.hidden
@@ -179,8 +180,7 @@ export component ChannelSidebar inherits Rectangle {
             root.active-pin = pin-key;
             PluginUiBridge.activate-channel-pin(plugin-id, pin-key);
         }
-        // Until the start menu is built, the apps grid opens the full sidebar.
-        open-apps => { root.collapsed = false; }
+        open-apps => { root.open-start-menu(); }
     }
 
     VerticalLayout {
