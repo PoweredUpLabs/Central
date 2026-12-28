@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Vault Entry no longer offers Journal as a template or the Daily notes switch, and the vault key shows at 17px while its words are visible (#377).
+
 - The "Vault is ready" screen has its own Dewey code, `SHL.SET.040.002.DSK`; `040.001` is now only "Setting up your vault" (#377).
 
 - Vault Entry's base background is `surface/background` on every screen, as the Figma frames draw it; the "Your vault now has a key" page was darker (#377).
