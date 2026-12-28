@@ -9,6 +9,7 @@ import { CentralUiBridge } from "shell-bridge.slint";
 export { CentralUiBridge } from "shell-bridge.slint";
 import { SpaceSidebar } from "space-sidebar.slint";
 import { ChannelSidebar, SidebarToggles } from "channels.slint";
+import { TitleBar } from "title-bar.slint";
 import {
     UiSpace,
     UiCommunityHub,
@@ -142,6 +143,15 @@ export component CentralShell inherits Window {
     }
 
     title: "Central";
+    // The shell draws its own title bar. Vault entry keeps the system's, since its frames
+    // have none, and so does a phone sized window.
+    out property <bool> title-bar-shown: !OnboardingUiBridge.onboarding_open && self.width >= 760px;
+    no-frame: self.title-bar-shown;
+    resize-border-width: self.title-bar-shown ? 4px : 0px;
+    callback drag-window();
+    callback minimize-window();
+    callback toggle-maximize-window();
+    callback close-window();
     preferred-width: 2560px;
     preferred-height: 1440px;
     min-width: 360px;
@@ -168,6 +178,12 @@ export component CentralShell inherits Window {
         accessible-label: "SHL.ENT.020.001.DSK";
         accessible-value: "elastic:min360x480";
     }
+
+    // Everything below the title bar. Its own coordinates start under it.
+    below-title-bar := Rectangle {
+    y: root.title-bar-shown ? 44px : 0px;
+    width: 100%;
+    height: root.height - self.y;
 
     shell-frame := Rectangle {
         width: 100%;
@@ -1464,6 +1480,19 @@ export component CentralShell inherits Window {
         create(type-key, template-id) => {
             SidebarUiBridge.create-object(type-key, template-id);
         }
+    }
+
+    }
+
+    if root.title-bar-shown : TitleBar {
+        x: 0;
+        y: 0;
+        width: root.width;
+        tab-label: CvsDsh.open ? "home" : CentralUiBridge.breadcrumb_current;
+        drag-window => { root.drag-window(); }
+        minimize => { root.minimize-window(); }
+        toggle-maximize => { root.toggle-maximize-window(); }
+        close-window => { root.close-window(); }
     }
 
     // Sprint 50 — first-run / upgrade phrase notice

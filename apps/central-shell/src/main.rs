@@ -85,6 +85,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let window = CentralShell::new()?;
     central_shell::apply_shell_initial_window_size(&window);
+    central_shell::wire_title_bar(&window);
     // The app opens with the slim Dock, as the Home frame draws it.
     window
         .global::<central_shell::CentralUiBridge>()
