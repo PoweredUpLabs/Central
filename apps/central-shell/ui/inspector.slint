@@ -15,17 +15,18 @@ import { SharedWithSidebarRow, SharedWithPopover } from "rsb/shared-with.slint";
 component EditTypeButton inherits Rectangle {
     callback clicked();
 
-    width: label.preferred-width + 2 * CentralTokens.spacing-sm;
-    height: 26px;
-    border-radius: CentralTokens.radius-sm;
+    width: label.preferred-width + 24px;
+    height: 36px;
+    border-radius: 18px;
     border-width: 1px;
-    border-color: CentralTokens.color-border-subtle;
-    background: touch.has-hover ? CentralTokens.color-bg-rail-inner : transparent;
+    border-color: CentralTokens.color-text-white;
+    background: touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
 
     label := Text {
-        text: "Edit type";
-        color: CentralTokens.color-text-secondary;
-        font-size: CentralTokens.font-body-sm;
+        text: "Edit";
+        color: CentralTokens.color-text-white;
+        font-size: 14px;
+        font-weight: 500;
         horizontal-alignment: center;
         vertical-alignment: center;
     }
@@ -65,6 +66,13 @@ component SectionHeader inherits HorizontalLayout {
         font-weight: 500;
         letter-spacing: 0.5px;
     }
+}
+
+component SectionLabel inherits Text {
+    color: CentralTokens.color-text-disabled;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
 }
 
 component EmptyNote inherits Text {
@@ -133,29 +141,22 @@ export component ObjectInspector inherits Rectangle {
         move-private-space(key) => { root.move-shared-person(key); }
     }
 
-    // Left hairline (border-subtle), per the design.
-    Rectangle {
-        x: 0;
-        width: 1px;
-        height: parent.height;
-        background: CentralTokens.color-border-subtle;
-    }
-
     VerticalLayout {
-        padding-left: CentralTokens.spacing-lg;
-        padding-right: CentralTokens.spacing-lg;
+        padding: 12px;
+        padding-bottom: 0px;
+        spacing: 12px;
 
         header := Rectangle {
-            height: CentralTokens.layout-topbar-height;
+            height: 36px;
 
             HorizontalLayout {
                 spacing: 18px;
 
                 Text {
                     text: "Properties";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-body-md;
-                    font-weight: 600;
+                    color: CentralTokens.color-on-surface;
+                    font-size: 16px;
+                    font-weight: 500;
                     vertical-alignment: center;
                 }
 
@@ -176,12 +177,6 @@ export component ObjectInspector inherits Rectangle {
                     clicked => { root.more-clicked(); }
                 }
             }
-
-            Rectangle {
-                y: parent.height - 1px;
-                height: 1px;
-                background: CentralTokens.color-border-subtle;
-            }
         }
 
         Flickable {
@@ -189,62 +184,34 @@ export component ObjectInspector inherits Rectangle {
 
             VerticalLayout {
                 alignment: start;
-                padding-top: 12px;
+                padding-left: 12px;
+                padding-right: 12px;
+                padding-top: 4px;
                 padding-bottom: CentralTokens.spacing-lg;
                 spacing: CentralTokens.spacing-xs;
 
                 VerticalLayout {
                     spacing: CentralTokens.spacing-xs;
 
-                    // Type (object-level, read from the active object).
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
-                        padding-top: CentralTokens.spacing-2xs;
-                        padding-bottom: CentralTokens.spacing-2xs;
-
-                        PropertyLabel {
-                            icon: CentralIcons.page;
-                            label: "Type";
-                        }
-
-                        HorizontalLayout {
-                            horizontal-stretch: 1;
-                            padding-left: 6px;
-                            spacing: 6px;
-
-                            Image {
-                                width: 14px;
-                                height: 14px;
-                                y: (parent.height - self.height) / 2;
-                                source: CentralGlyphs.for-type(root.active-object.type-key);
-                                colorize: CentralTokens.color-text-secondary;
-                            }
-
-                            Text {
-                                horizontal-stretch: 1;
-                                text: root.active-object.type-name;
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-body-sm;
-                                vertical-alignment: center;
-                                overflow: elide;
-                            }
-                        }
-                    }
-
                     // Object properties. The "icon" key is editor chrome, not a property.
                     // CVS.BLK.120.101.DSK Dynamic properties header: the list of this object's properties.
+                    // The type's header rows are Featured, the rest All properties.
                     Rectangle {
                         accessible-role: list;
                         accessible-label: "CVS.BLK.120.101.DSK";
                         accessible-value: "properties:\{root.properties.length}";
 
                         VerticalLayout {
+                            spacing: CentralTokens.spacing-sm;
+
+                        if root.properties.length > 0 && root.properties[0].section == "header" : VerticalLayout {
+                            padding-bottom: 24px;
+                            spacing: CentralTokens.spacing-sm;
+
+                            SectionLabel { text: "FEATURED"; }
+                        VerticalLayout {
                         for prop in root.properties : VerticalLayout {
-                            if prop.key == "shared_with" : SharedWithSidebarRow {
-                                summary: prop.value;
-                                open-popover => { root.shared-with-open = true; }
-                            }
-                            if prop.key != "icon" && prop.key != "icon_color" && prop.key != "shared_with" && prop.section != "local" && prop.section != "editor" : PropertyRow {
+                            if prop.section == "header" && prop.key != "icon" && prop.key != "icon_color" : PropertyRow {
                                 property: prop;
                                 read-only: prop.read_only;
                                 show-lock: root.show-locks;
@@ -264,6 +231,74 @@ export component ObjectInspector inherits Rectangle {
                                     root.edit-options(id);
                                 }
                             }
+                        }
+                        }
+                        }
+
+                        SectionLabel { text: "ALL PROPERTIES"; }
+
+                        // Type (object-level, read from the active object).
+                        HorizontalLayout {
+                            spacing: CentralTokens.spacing-sm;
+                            padding-top: CentralTokens.spacing-2xs;
+                            padding-bottom: CentralTokens.spacing-2xs;
+
+                            PropertyLabel {
+                                icon: CentralIcons.page;
+                                label: "Type";
+                            }
+
+                            HorizontalLayout {
+                                horizontal-stretch: 1;
+                                padding-left: 6px;
+                                spacing: 6px;
+
+                                Image {
+                                    width: 14px;
+                                    height: 14px;
+                                    y: (parent.height - self.height) / 2;
+                                    source: CentralGlyphs.for-type(root.active-object.type-key);
+                                    colorize: CentralTokens.color-text-secondary;
+                                }
+
+                                Text {
+                                    horizontal-stretch: 1;
+                                    text: root.active-object.type-name;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                }
+                            }
+                        }
+
+                        VerticalLayout {
+                        for prop in root.properties : VerticalLayout {
+                            if prop.key == "shared_with" : SharedWithSidebarRow {
+                                summary: prop.value;
+                                open-popover => { root.shared-with-open = true; }
+                            }
+                            if prop.key != "icon" && prop.key != "icon_color" && prop.key != "shared_with" && prop.section != "header" && prop.section != "local" && prop.section != "editor" : PropertyRow {
+                                property: prop;
+                                read-only: prop.read_only;
+                                show-lock: root.show-locks;
+                                toggle-lock(key) => {
+                                    root.toggle-visibility(root.active-object.id, key);
+                                }
+                                update-value(key, prop-type, value, is-public) => {
+                                    root.update-property(root.active-object.id, key, prop-type, value, is-public);
+                                }
+                                open-property-target(id) => {
+                                    root.open-object(id);
+                                }
+                                create-option(key, name, is-public) => {
+                                    root.create-option(root.active-object.id, key, name, is-public);
+                                }
+                                edit-options(id) => {
+                                    root.edit-options(id);
+                                }
+                            }
+                        }
                         }
                         }
                     }
@@ -668,11 +703,6 @@ export component ObjectInspector inherits Rectangle {
                                 }
                             }
                         }
-                    }
-
-                    Rectangle {
-                        height: 1px;
-                        background: CentralTokens.color-border-subtle;
                     }
 
                     SectionHeader {
