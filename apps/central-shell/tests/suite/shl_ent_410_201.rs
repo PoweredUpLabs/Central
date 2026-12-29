@@ -30,7 +30,7 @@ pub fn shl_ent_410_201_link_opens_space_object_block_file_or_member() {
         format_deep_link(DeepLinkKind::Member, &member.id, None),
     ];
     vault.stage_deep_links(SPACE, &urls).expect("stage");
-    let prefix = "space:Personal Vault|object:Alpha|block:Alpha|file:Spec|member:Ada";
+    let prefix = "space:Personal Space|object:Alpha|block:Alpha|file:Spec|member:Ada";
     let vault = Rc::new(RefCell::new(vault));
     let vault_ui = vault.clone();
     common::with_shell(move |window| async move {
@@ -40,7 +40,7 @@ pub fn shl_ent_410_201_link_opens_space_object_block_file_or_member() {
             format!("{prefix}|open:none")
         );
         for opened in [
-            "space:Personal Vault",
+            "space:Personal Space",
             "object:Alpha",
             "block:Alpha",
             "file:Spec",

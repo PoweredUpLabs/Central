@@ -53,8 +53,7 @@ export component WidgetsRailSections inherits VerticalLayout {
                                     for node in CentralUiBridge.s19_favorites : NavRow {
                                         icon: node.detail == "folder" ? CentralIcons.chevron-down : CentralIcons.page;
                                         label: node.title;
-                                        x: node.detail == "folder" ? 0px : CentralTokens.spacing-md;
-                                        width: parent.width - self.x;
+                                        lead: node.detail == "folder" ? 22px : 34px;
                                     }
                                 }
                             }
@@ -94,7 +93,6 @@ export component WidgetsRailSections inherits VerticalLayout {
                                 icon: kind.key == "task" ? CentralIcons.rail-task
                                     : kind.key == "item" ? CentralIcons.rail-item : CentralIcons.rail-description;
                                 label: kind.plural_name;
-                                meta: "\{kind.object_count}";
                                 dewey: "SHL.RAL.210.205.DSK";
                                 value: kind.key;
                                 selected: kind.key == CentralUiBridge.selected_type_key
@@ -310,7 +308,7 @@ export component WidgetsRailSections inherits VerticalLayout {
                                     : (recent-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
 
                                 HorizontalLayout {
-                                    padding-left: 12px;
+                                    padding-left: 22px;
                                     padding-right: CentralTokens.spacing-2xs;
                                     spacing: 12px;
                                     RowIcon {

@@ -346,12 +346,12 @@ impl VaultManager {
     }
 
     fn seed_fresh_vault(&mut self) -> Result<(), VaultError> {
-        // One vault / one shell: seed only the private Personal Vault.
+        // One vault / one shell: seed only the private Personal Space.
         // Users create additional Spaces/channels via the shell ("+ New Space").
         let space_id = "space-personal-vault";
         let cfg = SpaceConfig {
             space_id: space_id.to_string(),
-            name: "Personal Vault".to_string(),
+            name: "Personal Space".to_string(),
             visibility: Visibility::Private,
             owner_pubkey: self.public_key_hex.clone(),
             ucan_root_cid: derive_ucan_root_cid(&self.public_key_hex, space_id),
@@ -359,7 +359,7 @@ impl VaultManager {
             installed_packs: Vec::new(),
         };
         self.indexer.upsert_space(&cfg)?;
-        self.register_space_keys(space_id, "Personal Vault")?;
+        self.register_space_keys(space_id, "Personal Space")?;
         self.install_central_seed_library(space_id)?;
         Ok(())
     }
