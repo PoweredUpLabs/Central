@@ -942,6 +942,10 @@ Powerline approved assigning codes to every Team Library component that had none
 | `CVS.BLK.230.003.DSK` | layout/3-col | `269:202` |
 | `CVS.BLK.230.004.DSK` | layout/mixed | `269:210` |
 | `CVS.BLK.420.101.DSK` | select-value-popover | `314:979` |
+| `CVS.BLK.420.102.DSK` | multi-select-value-popover | `2644:592` |
+| `CVS.BLK.420.103.DSK` | text-value-popover (short, long, markdown) | `2644:406` |
+| `CVS.BLK.420.104.DSK` | value-field-popover (number, URL, email, phone) | `2644:591` |
+| `CVS.BLK.420.105.DSK` | object-link-popover | `2644:634` |
 | `CVS.BLK.430.101.DSK` | object-menu | `313:517` |
 | `CVS.BLK.430.102.DSK` | submenu object-menu › Link to | `316:1001` |
 | `CVS.BLK.430.103.DSK` | submenu object-menu › Export | `316:1019` |
@@ -1011,6 +1015,8 @@ Powerline approved assigning codes to every Team Library component that had none
 | ~~`SHL.STM.410.002.DSK`~~ | submenu start-menu › Recent (retired 2026-12-28; now a section of the start menu) | removed |
 | ~~`SHL.STM.410.003.DSK`~~ | submenu start-menu › Help (retired 2026-12-28; Help is in the central menu) | removed |
 | `SHL.STM.410.004.DSK` | Recent section in the start menu | `864:23619` |
+| `SHL.STM.410.005.DSK` | Account menu: switch vault and sign out (`menu/account`) | — |
+| `SHL.STM.410.006.DSK` | Switch vault dialog, with PIN or password (`switch-vault-dialog`) | — |
 | `SHL.TTL.010.001.DSK` | title-bar | `256:697` |
 | window button: minimize | `SHL.TTL.140.201.DSK` | `2355:99302` |
 | window button: maximize | `SHL.TTL.140.202.DSK` | `2355:99302` |
@@ -1059,6 +1065,7 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 | `SHL.RAL.130.002.DSK` | right-side-rail-section-header (was inspector-section-header) | `14:118` |
 | `SHL.SET.070.013.DSK` | settings-window | `38:165` |
 | `SHL.SET.070.014.DSK` | Types & Properties (**retired** 2026-12-27; the catalogs `CVS.SCM.210.203` and `CVS.SCM.230.101` replace it) | archived |
+| `SHL.SET.070.015.DSK` | Settings window · Key bindings, actions from the ENG.KEY catalog | — |
 | `CVS.BLK.150.102.DSK` | object-row | `14:153` |
 | `CVS.QRY.260.205.DSK` | calendar-day | `35:472` |
 | `CVS.QRY.260.206.DSK` | calendar-event | `35:454` |
@@ -1292,6 +1299,8 @@ Every code in the Figma library or the app code that no Dewey document listed, c
 | `SHL.ENT.011.143.DSK` | file-dropzone | `725:496` |
 | `SHL.ENT.011.144.DSK` | A to Z jump strip (`az-strip`) | `1616:633` |
 | `SHL.ENT.011.145.DSK` | Review arrow, design file only (`.review-arrow`) | `1739:28` |
+| `SHL.ENT.011.146.DSK` | One letter of the A to Z jump strip (`az-letter`) | — |
+| `SHL.ENT.011.147.DSK` | `menu/select-list`: the open list of `menu/select` | `2558:2306` |
 | `SHL.ENT.011.210.DSK` | Forward button in the top bar | `1534:2878` |
 | `SHL.DOK.310.101.DSK` | App tile: Start menu, Home and Dock placements (`app`) | `389:261` |
 | `SHL.BNT.010.101.DSK` | Bento card, all sizes (`bento-card`) | `1019:58` |
@@ -1708,6 +1717,9 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.ENT.011.073.DSK` (hover helper) | `SHL.ENT.011.059.DSK` (Tooltip) | Merged in Figma, 2026-12-26 |
 | `CVS.DSH.210.101.DSK` (Global Command Center) | `CVS.DSH.210.003.DSK` (Home) for the drawn frame; `210.101` stays a planned feature | Archived in Figma, 2026-12-26 |
 | `SHL.SET.080.001.DSK` (Space settings window) | `SHL.SET.070.016.DSK` (Types & Properties page) | It shared its code with the old Space settings, Powerline, 2026-12-28 |
+| `SHL.SET.210.208.DSK` | Settings › Editor › Spell check switch | — |
+| `SHL.SET.230.302.DSK` | APIs & MCPs: add a custom MCP server | — |
+| `SHL.SET.230.303.DSK` | APIs & MCPs: add a third-party MCP server from the Marketplace | — |
 | `TOL.TMP.*` on the Tempo page | `PLG.TPO.*` (same numbers) | Tempo is a plugin (§9.2) |
 
 ### 9.4 Side rail codes (4.0.0)
