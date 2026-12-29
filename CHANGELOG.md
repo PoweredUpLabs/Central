@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Settings pages: the Security page has the Figma header (lock icon, 28px bold title) and every Settings page now fills the canvas 24px in from its edges instead of stopping at 680px (CNTRL-F-304, claude/settings-page-frame).
 - Settings · Security now follows Figma: App lock (PIN or password · Add, Auto-lock select, Lock Central now, Sign out) and Vault key · View, built from the library settings-row, Button and menu/select parts. "Lock now" locks Central (CNTRL-F-304, claude/signout-dialog).
 - Settings · Security has a Sign out row. It opens the Sign out dialog with "Forget key on this device" (not ticked by default); signing out closes the vault, and Central restarts on Enter your key (CNTRL-F-304, #616, claude/signout-dialog).
 - Docs: `docs/status/current-focus.md` brought up to 2026-12-28 (claude/current-focus-refresh).

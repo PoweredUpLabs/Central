@@ -70,12 +70,28 @@ component NavItem inherits Rectangle {
 component SettingsPage inherits VerticalLayout {
     in property <string> title;
     in property <string> code;
+    in property <image> icon;
+    in property <bool> has-icon: false;
     alignment: start;
     spacing: CentralTokens.spacing-md;
     accessible-role: groupbox;
     accessible-label: root.code;
     accessible-value: root.title;
-    SettingsPageTitle { text: root.title; }
+    // Figma object-header: a 40px icon tile left of a 28px bold title.
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-md;
+        if root.has-icon : Rectangle {
+            width: 40px;
+            height: 40px;
+            Image {
+                width: 30px;
+                height: 30px;
+                source: root.icon;
+                colorize: CentralTokens.color-text-primary;
+            }
+        }
+        SettingsPageTitle { text: root.title; vertical-alignment: center; }
+    }
     @children
 }
 
@@ -242,7 +258,8 @@ export component SettingsWindow inherits Rectangle {
             content-height: max(pages.height, page-column.preferred-height);
 
             page-column := VerticalLayout {
-                width: min(pages.width, 680px);
+                // Figma: the page fills the canvas, 24px in from its edges.
+                width: pages.width;
                 padding: CentralTokens.spacing-xl;
                 padding-top: 36px;
                 alignment: start;
@@ -440,6 +457,8 @@ export component SettingsWindow inherits Rectangle {
                 if SettingsUiBridge.settings_tab == "security" : SettingsPage {
                     title: "Security";
                     code: "SHL.SET.070.001.DSK";
+                    has-icon: true;
+                    icon: CentralIcons.lock;
 
                     SettingsSection { text: "App lock"; }
                     SettingsCard {
