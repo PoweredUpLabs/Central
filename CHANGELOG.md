@@ -820,3 +820,4 @@ details are in [`docs/status/current-focus.md`](docs/status/current-focus.md).
   icons) is being built.
 - The new `SHL.SET` codes still need rows in `docs/taxonomy/` after the
   `staging` merge.
+- Settings pages: the Security page has the Figma header (lock icon, 28px bold title) and every Settings page now fills the canvas 24px in from its edges instead of stopping at 680px (CNTRL-F-304, claude/settings-page-frame).
