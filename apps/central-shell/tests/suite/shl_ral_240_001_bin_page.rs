@@ -100,7 +100,7 @@ pub fn shl_ral_240_001_bin_page() {
         assert!(texts(&window, "Select all").is_empty());
 
         // The Bin row sits in the sidebar, below everything else in it.
-        let bin_row = one(&window, "SHL.RAL.240.001.DSK@open");
+        let bin_row = one(&window, "SHL.RAL.210.007.DSK@open");
         assert!(
             bin_row.absolute_position().x < 400.0,
             "Bin row is in the sidebar"
@@ -207,7 +207,7 @@ pub fn shl_ral_240_001_bin_page() {
         assert!(dewey_select(&window, "SHL.RAL.240.001.DSK#groupbox").is_empty());
 
         // Opening a dashboard closes it too.
-        one(&window, "SHL.RAL.240.001.DSK@open")
+        one(&window, "SHL.RAL.210.007.DSK@open")
             .single_click(PointerEventButton::Left)
             .await;
         settle().await;

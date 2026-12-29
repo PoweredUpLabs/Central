@@ -59,6 +59,9 @@ export component NavRow inherits Rectangle {
     in property <color> tint: CentralTokens.color-on-surface;
     // CVS.BLK.140.006 — a done task's label is struck through.
     in property <bool> done: false;
+    // Where the content starts inside the row. The rail insets rows 8px, so 22px
+    // puts a section's row at 30px from the rail's edge; a root row takes 4px.
+    in property <length> lead: 22px;
     callback clicked();
 
     height: 28px;
@@ -66,7 +69,7 @@ export component NavRow inherits Rectangle {
     background: root.selected || touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
 
     HorizontalLayout {
-        padding-left: 12px;
+        padding-left: root.lead;
         padding-right: 12px;
         spacing: 12px;
 
@@ -126,10 +129,10 @@ export component WidgetSection inherits VerticalLayout {
     callback add();
 
     spacing: 0px;
-    padding-left: 8px;
-    padding-right: 8px;
 
     HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 4px;
         height: 24px;
         spacing: CentralTokens.spacing-2xs;
 
@@ -218,11 +221,19 @@ export component WidgetSection inherits VerticalLayout {
     }
 }
 
-// Muted one-line note for an empty section.
-export component EmptyNote inherits Text {
-    color: CentralTokens.color-text-disabled;
-    font-size: 11px;
-    font-weight: 500;
+// Muted one-line note for an empty section, under the section's row labels.
+export component EmptyNote inherits Rectangle {
+    in property <string> text;
     height: 16px;
-    vertical-alignment: center;
+    Text {
+        x: 22px;
+        width: parent.width - self.x;
+        height: 100%;
+        text: root.text;
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+        font-weight: 400;
+        vertical-alignment: center;
+        overflow: elide;
+    }
 }

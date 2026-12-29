@@ -26,8 +26,10 @@ export component SpaceSidebar inherits Rectangle {
     accessible-value: CentralUiBridge.active_space_name;
 
     Flickable {
+        y: 0px;
         width: 100%;
-        height: 100%;
+        // Stops above the fixed Bin row.
+        height: parent.height - 40px;
         content-width: root.width;
         content-height: rail.preferred-height;
 
@@ -48,8 +50,8 @@ export component SpaceSidebar inherits Rectangle {
                 padding-bottom: CentralTokens.spacing-sm;
 
                 HorizontalLayout {
-                    padding-left: 8px;
-                    padding-right: 8px;
+                    padding-left: 4px;
+                    padding-right: 4px;
                     alignment: start;
                     for sp in CentralUiBridge.spaces : Rectangle {
                         width: sp.is_active ? 40px : 0px;
@@ -72,8 +74,8 @@ export component SpaceSidebar inherits Rectangle {
 
                 HorizontalLayout {
                     height: 26px;
-                    padding-left: 8px;
-                    padding-right: 8px;
+                    padding-left: 4px;
+                    padding-right: 4px;
                     spacing: 8px;
 
                     Rectangle {
@@ -233,6 +235,7 @@ export component SpaceSidebar inherits Rectangle {
                         }
 
                         NavRow {
+                            lead: 12px;
                             icon: CentralIcons.add;
                             label: "New space";
                             dewey: "SHL.DOK.410.201.DSK";
@@ -254,6 +257,7 @@ export component SpaceSidebar inherits Rectangle {
             WidgetsRailSections {}
 
             NavRow {
+                lead: 4px;
                 icon: CentralIcons.tune;
                 label: SidebarUiBridge.widgets_edit_open ? "Done" : "Edit widgets";
                 dewey: "SHL.RAL.350.207.DSK";
@@ -340,38 +344,28 @@ export component SpaceSidebar inherits Rectangle {
                     }
                 }
             }
+        }
+    }
 
-            // ---- Bin: a closed section heading that opens the Bin page on the canvas.
-            Rectangle {
-                height: 24px;
-                HorizontalLayout {
-                    padding-left: 8px;
-                    spacing: CentralTokens.spacing-2xs;
-                    alignment: start;
-                    RowIcon {
-                        source: CentralIcons.rail-arrow-right;
-                        size: 20px;
-                        tint: CentralTokens.color-on-surface-variant;
-                    }
-                    Text {
-                        text: "Bin";
-                        color: CentralTokens.color-on-surface-variant;
-                        font-size: CentralTokens.font-label;
-                        font-weight: 500;
-                        vertical-alignment: center;
-                        accessible-role: none;
-                    }
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.RAL.240.001.DSK";
-                    accessible-value: "open";
-                    clicked => {
-                        CvsDsh.open = false;
-                        SidebarUiBridge.bin_open = true;
-                        SidebarUiBridge.open-bin();
-                    }
-                }
+    // SHL.RAL.210.007 — the Bin, fixed below the list. Its centre is 20px above
+    // the card's foot, level with the dock's apps button.
+    Rectangle {
+        x: CentralTokens.spacing-sm;
+        y: parent.height - 34px;
+        width: parent.width - 2 * self.x;
+        height: 28px;
+        NavRow {
+            width: 100%;
+            lead: 4px;
+            icon: CentralIcons.delete;
+            label: "Bin";
+            dewey: "SHL.RAL.210.007.DSK";
+            value: "open";
+            selected: SidebarUiBridge.bin_open;
+            clicked => {
+                CvsDsh.open = false;
+                SidebarUiBridge.bin_open = true;
+                SidebarUiBridge.open-bin();
             }
         }
     }

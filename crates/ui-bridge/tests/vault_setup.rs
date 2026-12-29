@@ -125,7 +125,7 @@ fn cntrl_f_167_names_can_change_and_bad_ones_are_refused() {
         assert!(run(&vault, &mut state, bad).is_err());
     }
     // The vault's name is its own: the Personal Space keeps its name.
-    assert_eq!(vault.list_spaces().unwrap()[0].name, "Personal Vault");
+    assert_eq!(vault.list_spaces().unwrap()[0].name, "Personal Space");
     drop(vault);
     assert_eq!(reopen(&default_dir).1.vault_name, "Two");
 }

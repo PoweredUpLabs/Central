@@ -958,7 +958,13 @@ impl UiViewportSnapshot {
     /// Recomputes all reactive models (`ui_spaces`, `ui_object_types`, `ui_query_objects`,
     /// `kanban`, `active_object_*`, `ui_share_grants`) directly from SQLite WAL + Automerge.
     pub fn sync_with_vault(&mut self, vault: &VaultManager) {
-        let spaces = vault.list_spaces().unwrap_or_default();
+        let mut spaces = vault.list_spaces().unwrap_or_default();
+        // A vault made before the rename keeps its stored name; show the new one.
+        for space in &mut spaces {
+            if space.space_id == "space-personal-vault" && space.name == "Personal Vault" {
+                space.name = "Personal Space".to_string();
+            }
+        }
         if !spaces
             .iter()
             .any(|s| s.space_id == self.sidebar.active_space_id)
@@ -1322,7 +1328,7 @@ impl UiViewportSnapshot {
             .iter()
             .find(|s| s.space_id == active_space_id)
             .map(|s| s.name.clone())
-            .unwrap_or_else(|| "Personal Vault".to_string());
+            .unwrap_or_else(|| "Personal Space".to_string());
 
         let mut crumbs = vec![
             BreadcrumbSegment {
@@ -4251,7 +4257,7 @@ mod tests {
         let snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
 
         assert_eq!(snapshot.ui_spaces.len(), 1);
-        assert_eq!(snapshot.ui_spaces[0].name, "Personal Vault");
+        assert_eq!(snapshot.ui_spaces[0].name, "Personal Space");
         assert!(snapshot.ui_spaces[0].is_private);
 
         // Empty types are hidden by default (sprint 51). The auto-selected type

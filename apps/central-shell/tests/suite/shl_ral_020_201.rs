@@ -19,7 +19,7 @@ pub fn shl_ral_020_201_edit_space_name_icon_and_description() {
         prepare(&window, &vault_ui, SPACE, "SHL.RAL.020.201.DSK");
         assert_eq!(
             label_value(&window, "SHL.RAL.020.201.DSK#button"),
-            "name:Personal Vault|icon:P|description:"
+            "name:Personal Space|icon:P|description:"
         );
         replace_text(&window, "SHL.RAL.020.201.DSK@name=*", "Field Lab").await;
         replace_text(&window, "SHL.RAL.020.201.DSK@icon=*", "flask").await;

@@ -37,7 +37,7 @@ pub fn shl_ral_210_207_shared_data_opens_privacy() {
         let bridge = window.global::<central_shell::SettingsPrivacyBridge>();
         assert_eq!(
             bridge.get_space_filter().to_string(),
-            "Personal Vault",
+            "Personal Space",
             "space filter chip shows the Space display name"
         );
         assert!(window

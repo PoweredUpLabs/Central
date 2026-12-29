@@ -19,7 +19,7 @@ pub fn shl_ral_210_009_space_overview_opens_from_pin() {
                 "{gone} is off the rail"
             );
         }
-        let bin = common::labeled(&window, "SHL.RAL.240.001.DSK");
+        let bin = common::labeled(&window, "SHL.RAL.210.007.DSK");
         assert_eq!(bin.len(), 1);
         for above in ["SHL.RAL.350.207.DSK", "SHL.RAL.210.210.DSK#text"] {
             for element in common::labeled(&window, above) {
