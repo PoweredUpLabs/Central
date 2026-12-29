@@ -853,6 +853,9 @@ fn dispatch(module: &str, test: &str) {
             shl_ral_320::shl_ral_320_203_properties_view()
         }
         ("shl_ral_320", "shl_ral_320_204_full_width") => shl_ral_320::shl_ral_320_204_full_width(),
+        ("shl_ral_320", "cvs_blk_430_104_layout_width_slider") => {
+            shl_ral_320::cvs_blk_430_104_layout_width_slider()
+        }
         ("shl_ral_320_205", "shl_ral_320_205_description_switch_and_note_header") => {
             shl_ral_320_205::shl_ral_320_205_description_switch_and_note_header()
         }
@@ -1287,6 +1290,7 @@ const TESTS: &[(&str, &str)] = &[
     ("shl_ral_320", "shl_ral_320_202_header_position"),
     ("shl_ral_320", "shl_ral_320_203_properties_view"),
     ("shl_ral_320", "shl_ral_320_204_full_width"),
+    ("shl_ral_320", "cvs_blk_430_104_layout_width_slider"),
     (
         "shl_ral_320_205",
         "shl_ral_320_205_description_switch_and_note_header",
