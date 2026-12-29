@@ -21,7 +21,7 @@ pub fn cvs_blk_210_310() {
             .expect("page");
         let person = vault
             .borrow()
-            .create_object("space-personal-vault", ObjectType::Person, "Ada", None)
+            .create_object("space-personal-vault", ObjectType::Profile, "Ada", None)
             .expect("person");
         let blocked = query_object_directory(&vault.borrow(), "space-personal-vault", None)
             .expect("empty");

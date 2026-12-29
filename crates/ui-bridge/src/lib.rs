@@ -4087,7 +4087,7 @@ pub fn query_object_directory(
 ) -> Result<ObjectDirectory, db_core::VaultError> {
     let docs = vault.query_objects(space_id, None, &[], capability)?;
     let mut member_ids = std::collections::BTreeSet::new();
-    for object_type in [ObjectType::Person, ObjectType::User] {
+    for object_type in [ObjectType::Profile, ObjectType::User] {
         for doc in vault.query_objects(space_id, Some(&object_type), &[], capability)? {
             member_ids.insert(doc.id);
         }

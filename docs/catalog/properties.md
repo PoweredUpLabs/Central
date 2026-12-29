@@ -38,6 +38,7 @@ Draft from the catalog doc (Dec 13). Dewey: `ENG.VLT.320.<NNN>.<SFX>`, same bloc
 | `ENG.VLT.320.130.COR` | unread messages* |  | Number |
 | `ENG.VLT.320.131.COR` | up | parent, part of, belongs to, under, broader, breadcrumb; one Dewey code, label can be swapped to Parent | Object |
 | `ENG.VLT.320.132.COR` | width | pixel width | Number |
+| `ENG.VLT.320.133.COR` | account | signed-in user, real user; read-only, on Profile | Text |
 
 ## Default (COR)
 
