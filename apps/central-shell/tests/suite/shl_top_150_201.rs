@@ -1,8 +1,8 @@
-//! Dewey: `SHL.TOP.150.201.DSK` — Ask Central Agent top bar control (plugin slot).
+//! Dewey: `SHL.TOP.150.201.DSK` — Ask Central Agent `Ctrl+J` opens and closes the chat. The top bar
+//! itself has no button for it since it was rebuilt from the library.
 
 use central_plugin_sdk::SettingValue;
-use i_slint_backend_testing::ElementHandle;
-use slint::platform::{Key, PointerEventButton, WindowEvent};
+use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, SharedString};
 
 #[path = "common/plugins.rs"]
@@ -28,6 +28,7 @@ pub fn shl_top_150_201_central_talk_drawer_toggle() {
         let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let (_dir, runtime) = plugins::wire(&window, vec![central_plugin_ai::central_plugin()]);
+        central_shell::plugin_ui::wire_plugin_ui(&window, runtime);
         runtime.install(AI).expect("install");
         runtime
             .set_setting(
@@ -39,20 +40,19 @@ pub fn shl_top_150_201_central_talk_drawer_toggle() {
             .expect("ai on");
         central_shell::plugin_ui::sync_all(&window, runtime.host());
 
-        let toggle: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.150.201.DSK").collect();
-        assert_eq!(toggle.len(), 1);
-        assert_eq!(toggle[0].accessible_value().as_deref(), Some("closed"));
-
-        toggle[0].single_click(PointerEventButton::Left).await;
-        assert_eq!(toggle[0].accessible_value().as_deref(), Some("open"));
-
-        window.invoke_focus_topbar();
-        let control: SharedString = Key::Control.into();
-        press(&window, control.clone(), false);
-        press(&window, SharedString::from("j"), true);
-        press(&window, control, true);
-        assert_eq!(toggle[0].accessible_value().as_deref(), Some("closed"));
+        let bridge = window.global::<central_shell::PluginUiBridge>();
+        assert!(!bridge.get_central_talk_open());
+        for open in [true, false, true] {
+            window.invoke_focus_topbar();
+            let control: SharedString = Key::Control.into();
+            press(&window, control.clone(), false);
+            press(&window, SharedString::from("j"), true);
+            press(&window, control, true);
+            assert!(
+                plugins::wait_until(|| bridge.get_central_talk_open() == open).await,
+                "Ctrl+J should leave the chat open: {open}"
+            );
+        }
 
         slint::quit_event_loop().unwrap();
     })

@@ -249,7 +249,7 @@ impl Sprint30Session {
         self.vault.create_object_with_id(
             PROFILE_ID,
             PERSONAL,
-            ObjectType::Custom("profile".into()),
+            ObjectType::Profile,
             &self.display_name,
             None,
         )?;

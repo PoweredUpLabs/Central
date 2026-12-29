@@ -39,6 +39,45 @@ where
     slint::run_event_loop().unwrap();
 }
 
+fn run_software<Fut>(f: impl FnOnce(CentralShell) -> Fut + 'static)
+where
+    Fut: std::future::Future<Output = ()> + 'static,
+{
+    slint::platform::set_platform(Box::new(::i_slint_backend_testing::TestingBackend::new(
+        ::i_slint_backend_testing::TestingBackendOptions {
+            mock_time: false,
+            threading: true,
+            renderer_name: Some("software".into()),
+        },
+    )))
+    .expect("testing backend already initialized");
+    slint::spawn_local(async move {
+        let window = CentralShell::new().expect("shell window");
+        window.show().unwrap();
+        f(window).await;
+        let _ = slint::quit_event_loop();
+    })
+    .unwrap();
+    slint::run_event_loop().unwrap();
+}
+
+/// Sign out lives in the start menu's account menu (SHL.STM.410.005), not on Security.
+async fn open_sign_out(window: &CentralShell) {
+    window
+        .global::<central_shell::CentralUiBridge>()
+        .set_start_menu_open(true);
+    slint::platform::update_timers_and_animations();
+    one(window, "SHL.STM.410.005.DSK")
+        .single_click(PointerEventButton::Left)
+        .await;
+    found(window, "SHL.ENT.011.074.DSK")
+        .into_iter()
+        .find(|row| row.accessible_value().as_deref() == Some("sign-out"))
+        .expect("Sign out row in the account menu")
+        .single_click(PointerEventButton::Left)
+        .await;
+}
+
 async fn open_settings(window: &CentralShell) {
     window
         .global::<central_shell::CentralUiBridge>()
@@ -46,18 +85,23 @@ async fn open_settings(window: &CentralShell) {
     slint::platform::update_timers_and_animations();
 }
 
-const PAGES: [(&str, &str, &str); 11] = [
+const PAGES: [(&str, &str, &str); 16] = [
+    ("general", "SHL.SET.080.006.DSK", "General"),
+    ("notifications", "SHL.SET.080.002.DSK", "Notifications"),
+    ("security", "SHL.SET.070.001.DSK", "Security"),
     ("identity", "SHL.SET.070.002.DSK", "Identity"),
     ("appearance", "SHL.SET.070.003.DSK", "Appearance"),
     ("editor", "SHL.SET.070.004.DSK", "Editor"),
     ("language", "SHL.SET.070.005.DSK", "Language & region"),
-    ("security", "SHL.SET.070.001.DSK", "Security"),
     ("vault", "SHL.SET.070.006.DSK", "Vault & storage"),
     ("devices", "SHL.SET.070.007.DSK", "Devices"),
-    ("api", "SHL.SET.070.008.DSK", "API keys"),
+    ("api", "SHL.SET.070.008.DSK", "APIs & MCPs"),
     ("privacy", "SHL.SET.070.012.DSK", "Privacy & sharing"),
+    ("keybindings", "SHL.SET.070.015.DSK", "Key bindings"),
     ("shortcuts", "SHL.SET.070.009.DSK", "Shortcuts & help"),
     ("updates", "SHL.SET.070.010.DSK", "Updates"),
+    ("types", "SHL.SET.070.016.DSK", "Object types"),
+    ("properties", "SHL.SET.080.007.DSK", "Properties"),
 ];
 
 /// The settings window opens in the content area with Anytype's page list on the left,
@@ -66,15 +110,15 @@ pub fn shl_set_070_001_settings_window_pages() {
     run(|window| async move {
         let ui = window.global::<CentralUiBridge>();
         let settings = window.global::<SettingsUiBridge>();
-        assert!(found(&window, "SHL.SET.070.002.DSK").is_empty());
+        assert!(found(&window, "SHL.SET.080.006.DSK").is_empty());
 
         open_settings(&window).await;
         assert!(ui.get_settings_modal_open());
-        // Opens on Identity, like Anytype's account page.
-        let identity = one(&window, "SHL.SET.070.002.DSK");
-        assert_eq!(identity.accessible_value().as_deref(), Some("Identity"));
+        // Opens on General, the first page in Figma.
+        let identity = one(&window, "SHL.SET.080.006.DSK");
+        assert_eq!(identity.accessible_value().as_deref(), Some("General"));
 
-        // The page list sits left of the page and lists all eleven pages in order.
+        // The page list sits left of the page and lists all sixteen pages in order.
         let nav: Vec<String> = PAGES
             .iter()
             .map(|(_, code, _)| {
@@ -121,6 +165,9 @@ pub fn shl_set_070_001_settings_window_pages() {
         }
 
         // Updates shows the running version.
+        one(&window, "SHL.SET.070.010.DSK-nav")
+            .single_click(PointerEventButton::Left)
+            .await;
         settings.set_app_version("26.12.3".into());
         assert_eq!(
             one(&window, "SHL.SET.270.201.DSK")
@@ -187,7 +234,7 @@ pub fn shl_set_410_001_pin_dialog() {
             .single_click(PointerEventButton::Left)
             .await;
         let lock = one(&window, "SHL.SET.250.202.DSK");
-        assert_eq!(lock.accessible_checked(), Some(false));
+        assert!(!settings.get_pin_set());
         assert!(found(&window, "SHL.SET.250.303.DSK-change").is_empty());
         assert!(found(&window, "SHL.SET.410.001.DSK").is_empty());
 
@@ -228,9 +275,10 @@ pub fn shl_set_410_001_pin_dialog() {
             "dialog closes"
         );
         assert_eq!(settings.get_lock_new(), "", "the PIN is not kept in the UI");
-        assert_eq!(
-            one(&window, "SHL.SET.250.202.DSK").accessible_checked(),
-            Some(true)
+        assert!(settings.get_pin_set());
+        assert!(
+            found(&window, "SHL.SET.250.202.DSK").is_empty(),
+            "Add gives way to Change"
         );
 
         // With the lock on: Change PIN and the idle timer show.
@@ -271,15 +319,13 @@ pub fn shl_set_410_001_pin_dialog() {
             .single_click(PointerEventButton::Left)
             .await;
 
-        // Turning the switch off clears the PIN.
-        one(&window, "SHL.SET.250.202.DSK")
+        // Remove clears the PIN.
+        one(&window, "SHL.SET.250.202.DSK-remove")
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(*cleared.borrow(), 1);
-        assert_eq!(
-            one(&window, "SHL.SET.250.202.DSK").accessible_checked(),
-            Some(false)
-        );
+        assert!(!settings.get_pin_set());
+        one(&window, "SHL.SET.250.202.DSK");
         assert!(found(&window, "SHL.SET.410.001.DSK").is_empty());
     });
 }
@@ -356,10 +402,7 @@ pub fn shl_set_410_002_password_dialog() {
         // Security now says the password is on and offers to change it or go back to a PIN.
         one(&window, "SHL.SET.250.305.DSK");
         assert!(found(&window, "SHL.SET.250.303.DSK-change").is_empty());
-        assert_eq!(
-            choice(&window, "SHL.SET.250.202.DSK-unlock-with", "Password").accessible_checked(),
-            Some(true)
-        );
+        assert_eq!(settings.get_lock_kind(), "password");
         one(&window, "SHL.SET.250.305.DSK-change")
             .single_click(PointerEventButton::Left)
             .await;
@@ -372,7 +415,10 @@ pub fn shl_set_410_002_password_dialog() {
         one(&window, "SHL.SET.410.002.DSK-cancel")
             .single_click(PointerEventButton::Left)
             .await;
-        choice(&window, "SHL.SET.250.202.DSK-unlock-with", "PIN")
+        one(&window, "SHL.SET.250.305.DSK-change")
+            .single_click(PointerEventButton::Left)
+            .await;
+        choice(&window, "SHL.SET.250.202.DSK-kind", "PIN")
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(
@@ -421,4 +467,122 @@ async fn wait(ms: u64) {
         })
         .await;
     }
+}
+
+/// Sign out dialog (`SHL.SET.410.003.DSK`, Figma 783:70844 and 792:18392): opens from the
+/// Sign out row on Security, Cancel and Esc close it, the box is off by default and the
+/// choice reaches `sign-out`. Set `SIGNOUT_SHOT_DIR` to also write screenshots.
+pub fn shl_set_410_003_sign_out_dialog() {
+    // Screenshots need the software renderer.
+    run_software(|window| async move {
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(2560.0, 1440.0));
+        let settings = window.global::<SettingsUiBridge>();
+        let signed_out = Rc::new(RefCell::new(Vec::<bool>::new()));
+        {
+            let signed_out = signed_out.clone();
+            settings.on_sign_out(move |forget| signed_out.borrow_mut().push(forget));
+        }
+        let shot = |name: &'static str| {
+            if let Ok(dir) = std::env::var("SIGNOUT_SHOT_DIR") {
+                slint::platform::update_timers_and_animations();
+                let pixels = window.window().take_snapshot().expect("snapshot");
+                image::save_buffer(
+                    std::path::Path::new(&dir).join(name),
+                    pixels.as_bytes(),
+                    pixels.width(),
+                    pixels.height(),
+                    image::ColorType::Rgba8,
+                )
+                .expect("write screenshot");
+            }
+        };
+
+        open_settings(&window).await;
+        one(&window, "SHL.SET.070.001.DSK-nav")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(found(&window, "SHL.SET.410.003.DSK").is_empty());
+        shot("slint-security-page.png");
+
+        // Figma rows: PIN or password · Add, Auto-lock, Lock Central now, Vault key (Sign out is in the account menu).
+        one(&window, "SHL.SET.250.202.DSK");
+        one(&window, "SHL.SET.250.304.DSK-set");
+        one(&window, "SHL.SET.250.301.DSK");
+        let locked_now = Rc::new(RefCell::new(0));
+        {
+            let locked_now = locked_now.clone();
+            settings.on_lock_now(move || *locked_now.borrow_mut() += 1);
+        }
+        one(&window, "SHL.SET.250.202.DSK-lock-now")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(*locked_now.borrow(), 1, "Lock now locks Central");
+
+        // Mouse: the row opens the dialog, box off.
+        open_sign_out(&window).await;
+        let dialog = one(&window, "SHL.SET.410.003.DSK");
+        assert_eq!(dialog.accessible_value().as_deref(), Some("forget-key:0"));
+        assert_eq!(dialog.size().width, 360.0, "Figma: 360px wide");
+        shot("slint-signout-unticked.png");
+
+        // Mouse: the box is one click target and shows its warning when ticked.
+        let boxes = found(&window, "SHL.ENT.011.141.DSK");
+        assert_eq!(boxes.len(), 1);
+        boxes[0].single_click(PointerEventButton::Left).await;
+        assert!(settings.get_sign_out_forget_key());
+        assert_eq!(
+            one(&window, "SHL.SET.410.003.DSK")
+                .accessible_value()
+                .as_deref(),
+            Some("forget-key:1")
+        );
+        shot("slint-signout-ticked.png");
+
+        // Mouse: Cancel closes and resets the box.
+        let mut buttons = found(&window, "SHL.ENT.011.005.DSK");
+        buttons.sort_by(|a, b| a.absolute_position().x.total_cmp(&b.absolute_position().x));
+        let dialog_pos = dialog.absolute_position();
+        let in_dialog: Vec<_> = buttons
+            .into_iter()
+            .filter(|b| {
+                let p = b.absolute_position();
+                p.x >= dialog_pos.x && p.y >= dialog_pos.y
+            })
+            .collect();
+        assert_eq!(in_dialog.len(), 2, "Cancel and Sign out");
+        in_dialog[0].single_click(PointerEventButton::Left).await;
+        assert!(found(&window, "SHL.SET.410.003.DSK").is_empty());
+        assert!(!settings.get_sign_out_forget_key());
+        assert!(signed_out.borrow().is_empty());
+
+        // Keyboard: Esc closes it too.
+        open_sign_out(&window).await;
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::KeyPressed {
+                text: Key::Escape.into(),
+            });
+        assert!(found(&window, "SHL.SET.410.003.DSK").is_empty());
+
+        // Keyboard: Tab to the box, Space ticks it, Tab to Cancel and Sign out, Enter signs out.
+        open_sign_out(&window).await;
+        let press = |key: Key| {
+            window
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyPressed { text: key.into() });
+            window
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyReleased { text: key.into() });
+        };
+        press(Key::Tab);
+        press(Key::Space);
+        assert!(settings.get_sign_out_forget_key(), "Space ticks the box");
+        press(Key::Tab);
+        press(Key::Tab);
+        press(Key::Return);
+        assert_eq!(*signed_out.borrow(), vec![true]);
+        let _ = Key::Escape;
+    });
 }

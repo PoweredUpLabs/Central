@@ -98,3 +98,87 @@ pub fn shl_top_120_301_ctrl_k_no_super() {
     .unwrap();
     slint::run_event_loop().unwrap();
 }
+
+/// `CVS.BLK.440.101.DSK` — Ctrl+P opens the palette; Ctrl+F no longer does (it finds in the object).
+pub fn shl_top_120_301_ctrl_p_opens_palette_ctrl_f_does_not() {
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
+    slint::spawn_local(async move {
+        let window = central_shell::CentralShell::new().expect("shell");
+        central_shell::install_topbar(&window, None);
+        window.show().unwrap();
+        let bridge = window.global::<central_shell::CentralUiBridge>();
+        window.invoke_focus_topbar();
+        press_chord(&window, "f");
+        assert!(
+            !bridge.get_search_palette_open(),
+            "Ctrl+F must not open the palette"
+        );
+        press_chord(&window, "p");
+        assert!(
+            bridge.get_search_palette_open(),
+            "Ctrl+P must open the palette"
+        );
+        slint::quit_event_loop().unwrap();
+    })
+    .unwrap();
+    slint::run_event_loop().unwrap();
+}
+
+/// `SHL.TOP.120.301.DSK` — the key hints stay on the card's bottom edge however
+/// many rows the list holds: none, the create row alone, a few, or enough to scroll.
+pub fn shl_top_120_301_footer_stays_at_the_bottom() {
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
+    slint::spawn_local(async move {
+        let window = central_shell::CentralShell::new().expect("shell");
+        window.show().unwrap();
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(1440.0, 900.0));
+        let bridge = window.global::<central_shell::CentralUiBridge>();
+        bridge.set_search_palette_open(true);
+
+        // The card starts 12% down the palette and is 600px tall unless there is less room.
+        let palette = ElementHandle::find_by_accessible_label(&window, "SHL.TOP.120.301.DSK")
+            .next()
+            .expect("palette");
+        let height = palette.size().height;
+        let top = (height * 0.12).max(24.0);
+        // The hints sit in a 36px row on the card's bottom edge.
+        let expected =
+            palette.absolute_position().y + top + (height - top - 24.0).min(600.0) - 18.0;
+
+        // (typed text, section label, rows).
+        let cases = [
+            ("", "Recent", 0),
+            ("", "Recent", 2),
+            ("zzz", "Objects", 0),
+            ("plan", "Objects", 2),
+            ("plan", "Objects", 40),
+        ];
+        let mut seen = Vec::new();
+        for (query, section, count) in cases {
+            bridge.set_search_palette_query(query.into());
+            bridge.set_search_palette_section(section.into());
+            let hits: Vec<_> = (0..count)
+                .map(|n| central_shell::UiSearchHit {
+                    object_id: format!("o{n}").into(),
+                    title: format!("Note {n}").into(),
+                    type_name: "Note".into(),
+                    ..Default::default()
+                })
+                .collect();
+            bridge.set_search_hits(slint::ModelRc::new(slint::VecModel::from(hits)));
+            let hint = ElementHandle::find_by_accessible_label(&window, "Navigate")
+                .next()
+                .expect("footer hint");
+            seen.push(hint.absolute_position().y + hint.size().height / 2.0);
+        }
+        assert!(
+            seen.iter().all(|mid| (mid - expected).abs() < 1.5),
+            "footer left the card's bottom edge ({expected}): {seen:?}"
+        );
+        slint::quit_event_loop().unwrap();
+    })
+    .unwrap();
+    slint::run_event_loop().unwrap();
+}

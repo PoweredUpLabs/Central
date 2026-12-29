@@ -1,0 +1,88 @@
+// CVS.SCM.400.101.DSK — template picker under a new, empty object (Figma
+// `CVS.SCM.400.101.DSK · template-picker`, frame 1264:662 in Screens & Workflows): search,
+// the type's templates, the Blank start (CVS.SCM.400.102.DSK), and "New template".
+// It goes once the object has a name or text, or a start is picked.
+
+import { CentralIcons, CentralTokens } from "../design-tokens.slint";
+import { ListItem } from "../components/list-item.slint";
+import { MenuDivider } from "../components/menu-divider.slint";
+import { SearchBar } from "../components/search-bar.slint";
+import { TemplateCard } from "../components/template-card.slint";
+import { UiTemplateCard } from "../models.slint";
+
+export component InlineTemplatePicker inherits Rectangle {
+    // The type's templates that match `query`, then Blank while it matches.
+    in property <[UiTemplateCard]> templates: [];
+    in-out property <string> query;
+    callback pick(/* template id, or "blank" */ string);
+    callback new-template();
+
+    property <int> per-row: max(1, floor((root.width - 32px + 8px) / 148px));
+    property <int> rows: max(1, ceil(root.templates.length / root.per-row));
+    property <length> cards-height: root.templates.length == 0 ? 36px : root.rows * 124px - 8px;
+
+    height: 105px + root.cards-height;
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-surface;
+    drop-shadow-offset-y: 2px;
+    drop-shadow-blur: 6px;
+    drop-shadow-color: #0000004d;
+    accessible-role: groupbox;
+    accessible-label: "CVS.SCM.400.101.DSK";
+    accessible-value: root.templates.length;
+
+    SearchBar {
+        x: 8px;
+        y: 8px;
+        width: parent.width - 16px;
+        placeholder: "Search templates…";
+        text <=> root.query;
+        // Enter starts from the first match.
+        accepted(text) => {
+            if text != "" && root.templates.length > 0 {
+                root.pick(root.templates[0].id);
+            }
+        }
+    }
+
+    if root.templates.length == 0 : Text {
+        x: 16px;
+        y: 52px;
+        width: parent.width - 32px;
+        height: 36px;
+        text: "No templates match";
+        color: CentralTokens.color-on-surface-muted;
+        font-size: CentralTokens.font-body-md;
+        vertical-alignment: center;
+    }
+
+    for template[index] in root.templates : TemplateCard {
+        x: 16px + mod(index, root.per-row) * 148px;
+        y: 52px + floor(index / root.per-row) * 124px;
+        code: template.id == "blank" ? "CVS.SCM.400.102.DSK" : "CVS.SCM.400.103.DSK";
+        value: template.id;
+        name: template.name;
+        clicked => {
+            root.pick(template.id);
+        }
+    }
+
+    MenuDivider {
+        x: 8px;
+        y: 52px + root.cards-height;
+        width: parent.width - 16px;
+    }
+
+    ListItem {
+        x: 8px;
+        y: 61px + root.cards-height;
+        width: parent.width - 16px;
+        code: "CVS.SCM.400.101.DSK-new";
+        icon: CentralIcons.note-add;
+        has-icon: true;
+        label: "New template";
+        clicked => {
+            root.new-template();
+        }
+    }
+}

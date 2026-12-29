@@ -36,7 +36,7 @@ pub fn type_seeds() -> Vec<TypeSeed> {
     vec![
         TypeSeed {
             key: "collection",
-            code: "ENG.VLT.310.205.COR",
+            code: "ENG.VLT.310.102.COR",
             name: "Collection",
             plural: "Collections",
             icon: "hub",
@@ -49,7 +49,7 @@ pub fn type_seeds() -> Vec<TypeSeed> {
         },
         TypeSeed {
             key: "file",
-            code: "ENG.VLT.310.213.COR",
+            code: "ENG.VLT.310.105.COR",
             name: "File",
             plural: "Files",
             icon: "extension",
@@ -62,7 +62,7 @@ pub fn type_seeds() -> Vec<TypeSeed> {
         },
         TypeSeed {
             key: "image",
-            code: "ENG.VLT.310.215.COR",
+            code: "ENG.VLT.310.106.COR",
             name: "Image",
             plural: "Images",
             icon: "star",
@@ -75,7 +75,7 @@ pub fn type_seeds() -> Vec<TypeSeed> {
         },
         TypeSeed {
             key: "note",
-            code: "ENG.VLT.310.219.COR",
+            code: "ENG.VLT.310.107.COR",
             name: "Note",
             plural: "Notes",
             icon: "home",
@@ -88,7 +88,7 @@ pub fn type_seeds() -> Vec<TypeSeed> {
         },
         TypeSeed {
             key: "project",
-            code: "ENG.VLT.310.224.COR",
+            code: "ENG.VLT.310.203.COR",
             name: "Project",
             plural: "Projects",
             icon: "hub",
@@ -101,7 +101,7 @@ pub fn type_seeds() -> Vec<TypeSeed> {
         },
         TypeSeed {
             key: "system/property",
-            code: "ENG.VLT.310.225.COR",
+            code: "ENG.VLT.310.110.COR",
             name: "Property",
             plural: "Properties",
             icon: "settings",
@@ -127,7 +127,7 @@ pub fn type_seeds() -> Vec<TypeSeed> {
         },
         TypeSeed {
             key: "query",
-            code: "ENG.VLT.310.227.COR",
+            code: "ENG.VLT.310.111.COR",
             name: "Query",
             plural: "Queries",
             icon: "search",
@@ -153,7 +153,7 @@ pub fn type_seeds() -> Vec<TypeSeed> {
         },
         TypeSeed {
             key: "task",
-            code: "ENG.VLT.310.234.COR",
+            code: "ENG.VLT.310.113.COR",
             name: "Task",
             plural: "Tasks",
             icon: "check_box",
@@ -174,7 +174,7 @@ pub fn type_seeds() -> Vec<TypeSeed> {
         },
         TypeSeed {
             key: "system/template",
-            code: "ENG.VLT.310.235.COR",
+            code: "ENG.VLT.310.114.COR",
             name: "Template",
             plural: "Templates",
             icon: "extension",
@@ -187,7 +187,7 @@ pub fn type_seeds() -> Vec<TypeSeed> {
         },
         TypeSeed {
             key: "system/type",
-            code: "ENG.VLT.310.238.COR",
+            code: "ENG.VLT.310.115.COR",
             name: "Type",
             plural: "Types",
             icon: "settings",
@@ -200,7 +200,7 @@ pub fn type_seeds() -> Vec<TypeSeed> {
         },
         TypeSeed {
             key: "system/view",
-            code: "ENG.VLT.310.240.COR",
+            code: "ENG.VLT.310.117.COR",
             name: "View",
             plural: "Views",
             icon: "search",
@@ -264,7 +264,26 @@ pub fn property_seeds() -> Vec<PropertySeed> {
     };
 
     vec![
-        // --- System (37 Alpha rows: 17 hidden plumbing, 20 visible) ---
+        // --- System (39 Alpha rows: 17 hidden plumbing, 22 visible) ---
+        sys(
+            "account",
+            "ENG.VLT.320.133.COR",
+            "Account",
+            PF::Text,
+            false,
+            &[],
+        ),
+        PropertySeed {
+            key: "kind",
+            code: "ENG.VLT.320.115.COR",
+            name: "Kind",
+            format: PF::Select,
+            class: SeedClass::System,
+            hidden: false,
+            allowed_types: &[],
+            options: &[("opt-human", "Human", "blue"), ("opt-bot", "Bot", "purple")],
+            max_values: Some(1),
+        },
         sys(
             "allowed_types",
             "ENG.VLT.320.203.COR",
@@ -602,7 +621,7 @@ pub fn property_seeds() -> Vec<PropertySeed> {
             format: PF::Objects,
             class: SeedClass::UserDefault,
             hidden: false,
-            allowed_types: &["system/member", "person"],
+            allowed_types: &["system/member", "profile"],
             options: &[],
             max_values: None,
         },

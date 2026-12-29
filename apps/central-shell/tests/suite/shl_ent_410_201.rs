@@ -20,7 +20,7 @@ pub fn shl_ent_410_201_link_opens_space_object_block_file_or_member() {
         .create_object(SPACE, ObjectType::File, "Spec", None)
         .expect("file");
     let member = vault
-        .create_object(SPACE, ObjectType::Person, "Ada", None)
+        .create_object(SPACE, ObjectType::Profile, "Ada", None)
         .expect("member");
     let urls = vec![
         format_deep_link(DeepLinkKind::Space, SPACE, None),

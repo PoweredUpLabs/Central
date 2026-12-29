@@ -1,0 +1,39 @@
+//! Dewey: `EXT.MKT.913.101.DSK` — Plugins tab empty state.
+
+mod common;
+
+pub fn ext_mkt_913_101_empty_and_incompatible() {
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
+
+    slint::spawn_local(async move {
+        let empty = common::open_marketplace();
+        let (_dir, _runtime) = common::plugins::wire(&empty, vec![]);
+        common::click_label(&empty, "EXT.MKT.213.201.DSK@tab").await;
+        assert_eq!(common::label_value(&empty, "EXT.MKT.913.101.DSK"), "empty");
+        slint::ComponentHandle::hide(&empty).unwrap();
+
+        let window = common::open_marketplace();
+        let (_dir2, _runtime2) = common::plugins::wire(
+            &window,
+            common::plugins::with_hello(vec![common::plugins::later()]),
+        );
+        common::click_label(&window, "EXT.MKT.213.201.DSK@tab").await;
+        assert_eq!(common::label_count(&window, "EXT.MKT.913.101.DSK@empty"), 0);
+        assert_eq!(
+            common::label_count(&window, "EXT.MKT.313.101.DSK@central-plugin-later;*"),
+            0
+        );
+        assert_eq!(
+            common::label_count(
+                &window,
+                "EXT.MKT.913.101.DSK@incompatible:central-plugin-hello:*"
+            ),
+            0
+        );
+
+        slint::quit_event_loop().unwrap();
+    })
+    .unwrap();
+
+    slint::run_event_loop().unwrap();
+}

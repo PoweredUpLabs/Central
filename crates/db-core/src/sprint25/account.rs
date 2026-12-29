@@ -61,7 +61,7 @@ impl Sprint25Session {
         self.put(
             "person-ada-maps",
             PERSONAL,
-            ObjectType::Person,
+            ObjectType::Profile,
             "Ada",
             &[
                 ("short_id", text("ada.7f3a91c2")),
@@ -72,7 +72,7 @@ impl Sprint25Session {
         self.put(
             "person-ada-notes",
             PERSONAL,
-            ObjectType::Person,
+            ObjectType::Profile,
             "Ada",
             &[
                 ("short_id", text("ada.19c4e0b8")),
@@ -192,7 +192,7 @@ impl Sprint25Session {
     }
 
     pub(crate) fn member_label(&self) -> Result<String, VaultError> {
-        let mut people = self.docs_typed(PERSONAL, &ObjectType::Person)?;
+        let mut people = self.docs_typed(PERSONAL, &ObjectType::Profile)?;
         people.retain(|doc| doc.title() == "Ada");
         people.sort_by(|left, right| ptext(left, "short_id").cmp(&ptext(right, "short_id")));
         let mut parts = vec![format!("count:{}", people.len())];

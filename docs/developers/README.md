@@ -53,10 +53,10 @@ The full stack, data model and guardrails are in
 
 | Folder | What it holds | Dewey layer |
 |---|---|---|
-| `apps/central-shell` | The desktop app: Slint UI (`ui/`) and the Rust that drives it (`src/`) | `SHL`, `CVS`, `AGT`, `MKT` |
+| `apps/central-shell` | The desktop app: Slint UI (`ui/`) and the Rust that drives it (`src/`) | `SHL`, `CVS`, `AGT`, `EXT` (Extensions) |
 | `crates/ui-bridge` | Turns vault data into Slint models | `SHL`, `CVS` |
 | `crates/db-core` | Vault, objects, types, properties, queries | `ENG.VLT` |
-| `crates/plugin-sdk` | Plugin SDK and host registry | `ENG.EXT` |
+| `crates/plugin-sdk` | Plugin SDK and host registry | `ENG.EXH` (Extension Host) |
 | `crates/db-sync`, `storage-cas`, `memory-vector`, `ext-runtime` | Sync, files, vectors, plugin host (Wasm later) | `ENG.SYN`, `ENG.CAS`, `ENG.VEC`, `ENG.XRT` |
 | `crates/editor-block` | Block editor model | `CVS.BLK` |
 | `plugins/` | First-party plugin crates (`ai`, `finance`, …), one crate each | `PLG`, `AGT` |

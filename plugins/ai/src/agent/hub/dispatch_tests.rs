@@ -37,11 +37,11 @@ struct Inner {
 }
 
 #[derive(Default)]
-struct FakeHost(Mutex<Inner>);
+pub(super) struct FakeHost(Mutex<Inner>);
 
 impl FakeHost {
     /// A vault with a saved key for OpenAI.
-    fn new() -> Arc<Self> {
+    pub(super) fn new() -> Arc<Self> {
         let host = Self::default();
         host.0
             .lock()
@@ -51,7 +51,7 @@ impl FakeHost {
         Arc::new(host)
     }
 
-    fn add(&self, type_key: &str, title: &str, props: Value) -> String {
+    pub(super) fn add(&self, type_key: &str, title: &str, props: Value) -> String {
         let mut inner = self.0.lock().unwrap();
         inner.next += 1;
         let id = format!("{}-{}", title.to_lowercase(), inner.next);
@@ -63,7 +63,7 @@ impl FakeHost {
         id
     }
 
-    fn agent(&self, name: &str) -> String {
+    pub(super) fn agent(&self, name: &str) -> String {
         self.add(
             "system/agent",
             name,
@@ -71,7 +71,7 @@ impl FakeHost {
         )
     }
 
-    fn task(&self, title: &str, agent_id: &str) -> String {
+    pub(super) fn task(&self, title: &str, agent_id: &str) -> String {
         self.add(
             "task",
             title,
@@ -79,18 +79,18 @@ impl FakeHost {
         )
     }
 
-    fn set(&self, id: &str, key: &str, value: Value) {
+    pub(super) fn set(&self, id: &str, key: &str, value: Value) {
         self.update_properties(id, [(key.to_string(), value)].into())
             .unwrap();
     }
 
-    fn prop(&self, id: &str, key: &str) -> Value {
+    pub(super) fn prop(&self, id: &str, key: &str) -> Value {
         let inner = self.0.lock().unwrap();
         let object = inner.objects.iter().find(|o| o.id == id).unwrap();
         object.properties.get(key).cloned().unwrap_or(Value::Null)
     }
 
-    fn of_type(&self, type_key: &str) -> Vec<ObjectSnapshot> {
+    pub(super) fn of_type(&self, type_key: &str) -> Vec<ObjectSnapshot> {
         let inner = self.0.lock().unwrap();
         inner
             .objects
@@ -100,7 +100,7 @@ impl FakeHost {
             .collect()
     }
 
-    fn chat(&self) -> Vec<String> {
+    pub(super) fn chat(&self) -> Vec<String> {
         self.of_type("conversation_message")
             .iter()
             .map(|m| m.properties["body"].as_str().unwrap().to_string())
@@ -189,7 +189,7 @@ impl Host for FakeHost {
 
 /// Answers every request with the same events. With a gate it holds each call until the gate
 /// opens or the run is cancelled.
-struct FakeProvider {
+pub(super) struct FakeProvider {
     events: Vec<ProviderEvent>,
     gated: bool,
     open: Mutex<bool>,
@@ -198,7 +198,7 @@ struct FakeProvider {
     calls: AtomicUsize,
     busy: AtomicUsize,
     most_busy: AtomicUsize,
-    requests: Mutex<Vec<ProviderRequest>>,
+    pub(super) requests: Mutex<Vec<ProviderRequest>>,
     connections: Mutex<Vec<ProviderConnection>>,
 }
 
@@ -218,7 +218,7 @@ impl FakeProvider {
         })
     }
 
-    fn replying(text: &str) -> Arc<Self> {
+    pub(super) fn replying(text: &str) -> Arc<Self> {
         Self::with(reply(text), false)
     }
 
@@ -226,7 +226,7 @@ impl FakeProvider {
         Self::with(reply(text), true)
     }
 
-    fn connect(self: &Arc<Self>) -> ConnectProvider {
+    pub(super) fn connect(self: &Arc<Self>) -> ConnectProvider {
         let provider = self.clone();
         Arc::new(move |connection| {
             provider

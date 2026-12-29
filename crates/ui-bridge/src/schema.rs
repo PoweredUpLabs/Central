@@ -2,7 +2,7 @@
 
 use db_core::{
     model::{property_format_slug, type_name},
-    PropertyFormat, PropertySection, PropertyValue, VaultError, VaultManager,
+    PropertyFormat, PropertySection, PropertyValue, QueryCapability, VaultError, VaultManager,
 };
 use serde::{Deserialize, Serialize};
 
@@ -324,11 +324,14 @@ pub fn content_model_property_rows(
     space_id: &str,
 ) -> Result<Vec<SchemaListRow>, VaultError> {
     let mut rows = Vec::new();
+    let types = vault.type_objects(space_id)?;
+    let objects = vault.query_objects(space_id, None, &[], Some(&QueryCapability::owner()))?;
     for record in vault.list_library_properties(space_id, true)? {
         if vault.property_is_hidden_key(space_id, &record.key) {
             continue;
         }
-        let usage = vault.property_usage(&record.property_id)?;
+        let usage =
+            VaultManager::property_usage_among(&record.property_id, &record.key, &types, &objects);
         let type_names: Vec<String> = usage
             .type_ids
             .iter()

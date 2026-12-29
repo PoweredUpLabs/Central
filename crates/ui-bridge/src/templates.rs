@@ -4,6 +4,7 @@ use db_core::{
     ObjectChromeFields, ObjectDoc, QueryCapability, VaultError, VaultManager, ViewCreateDefaults,
     BLANK_TEMPLATE_START, TEMPLATE_LABEL_KEY,
 };
+use editor_block::{BlockKind, BlockTreeStateMachine};
 use serde::{Deserialize, Serialize};
 
 /// Name pre-fill policy for view / collection create (`CVS.SCM.220.301`).
@@ -41,6 +42,17 @@ pub enum TemplateIntent {
     SwitchUntilEdit {
         object_id: String,
         template_id: String,
+    },
+    /// Start a new, still empty object from a template, or from "blank"
+    /// (`CVS.SCM.400.101`, `.102`). Refused once something is written in it.
+    StartFrom {
+        object_id: String,
+        template_id: String,
+    },
+    /// Add a "New ‹type›" template; the editor opens it.
+    NewForType {
+        space_id: String,
+        type_key: String,
     },
     ApplyChrome {
         object_id: String,
@@ -158,6 +170,7 @@ pub fn apply_template_intent(
             template_id,
         } => match vault.switch_template_until_edit(object_id, template_id) {
             Ok(doc) => {
+                copy_template_blocks(vault, template_id, object_id)?;
                 session.last_result = format!("switched:{}", doc.id);
                 session.chrome_object_id = doc.id;
             }
@@ -167,6 +180,51 @@ pub fn apply_template_intent(
                 return Err(err);
             }
         },
+        TemplateIntent::StartFrom {
+            object_id,
+            template_id,
+        } => {
+            let doc = vault
+                .get_object(object_id)?
+                .ok_or_else(|| VaultError::ObjectNotFound(object_id.clone()))?;
+            if !starts_blank(&doc) {
+                return Err(VaultError::InvalidInput(
+                    "a template can only start an empty object".into(),
+                ));
+            }
+            if template_id == BLANK_TEMPLATE_START {
+                // Nothing to copy: only remember the pick, and keep what the
+                // properties sidebar may already hold.
+                vault.set_typed_property(
+                    object_id,
+                    db_core::SOURCE_TEMPLATE_ID_KEY,
+                    db_core::PropertyValue::Text(BLANK_TEMPLATE_START.to_string()),
+                    true,
+                )?;
+            } else {
+                vault.open_template_switch(object_id)?;
+                vault.switch_template_until_edit(object_id, template_id)?;
+                copy_template_blocks(vault, template_id, object_id)?;
+            }
+            session.last_result = format!("started:{template_id}");
+        }
+        TemplateIntent::NewForType { space_id, type_key } => {
+            let object_type = vault.resolve_type_from_key(space_id, type_key);
+            let type_name = vault
+                .type_object_by_key(space_id, object_type.canonical_name())?
+                .map(|doc| doc.title().to_string())
+                .unwrap_or_else(|| object_type.display_name().to_string());
+            let title = format!("New {type_name}");
+            let made = vault.create_type_template(
+                space_id,
+                type_key,
+                &title,
+                Default::default(),
+                false,
+            )?;
+            session.selected_template_id = made.id.clone();
+            session.last_result = format!("template:{}", made.id);
+        }
         TemplateIntent::ApplyChrome {
             object_id,
             icon,
@@ -214,6 +272,69 @@ pub fn apply_template_intent(
         }
     }
     Ok(())
+}
+
+/// The name on a template's card: its own label, else its title.
+pub fn template_name(doc: &ObjectDoc) -> String {
+    let label = text_prop(doc, TEMPLATE_LABEL_KEY);
+    if label.trim().is_empty() {
+        doc.title().to_string()
+    } else {
+        label
+    }
+}
+
+/// Give `object_id` copies of the template's text blocks. The vault copies a template's
+/// properties; its text lives in the block document, which only the editor crate reads.
+pub(crate) fn copy_template_blocks(
+    vault: &VaultManager,
+    template_id: &str,
+    object_id: &str,
+) -> Result<(), VaultError> {
+    let (Some(template), Some(object)) =
+        (vault.get_object(template_id)?, vault.get_object(object_id)?)
+    else {
+        return Ok(());
+    };
+    // A template never opened in the editor has no block document, so no text to copy.
+    let Ok(mut source) = BlockTreeStateMachine::from_automerge_bytes(&template.automerge_bytes)
+    else {
+        return Ok(());
+    };
+    let refused = |err: editor_block::BlockEditorError| VaultError::InvalidInput(err.to_string());
+    let mut target =
+        BlockTreeStateMachine::from_automerge_bytes(&object.automerge_bytes).map_err(refused)?;
+    target.start_from(&mut source).map_err(refused)?;
+    vault.save_object_automerge_bytes(object_id, target.to_automerge_bytes())?;
+    Ok(())
+}
+
+/// True while a new object holds nothing of its own: no start picked, no name but the
+/// one it was made with, and no text or blocks in its body.
+pub fn starts_blank(doc: &ObjectDoc) -> bool {
+    let title = doc.stored_title().trim();
+    let type_key = doc.object_type.canonical_name();
+    if !text_prop(doc, db_core::SOURCE_TEMPLATE_ID_KEY).is_empty()
+        || !(title.is_empty() || title == format!("Untitled {type_key}"))
+    {
+        return false;
+    }
+    if doc.automerge_bytes.is_empty() {
+        return true;
+    }
+    let blocks = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes)
+        .and_then(|machine| machine.blocks());
+    match blocks {
+        Ok(blocks) => match blocks.as_slice() {
+            [] => true,
+            [only] => {
+                matches!(&only.kind, BlockKind::Paragraph { text } if text.is_empty())
+            }
+            _ => false,
+        },
+        // A body that can't be read is not empty.
+        Err(_) => false,
+    }
 }
 
 pub fn refresh_picker(

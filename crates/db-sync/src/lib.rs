@@ -1020,7 +1020,7 @@ mod tests {
         let mut person = ObjectDoc::new(
             "person-contractor-01",
             "space-alice-personal",
-            ObjectType::Person,
+            ObjectType::Profile,
             Visibility::Private,
         );
         person.public_properties.insert(

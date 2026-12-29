@@ -60,7 +60,7 @@ export component VaultEntryScreens inherits Rectangle {
     // Friends and family
     if OnboardingUiBridge.step == "group-name" : OnboardingGroupName {
         name <=> OnboardingUiBridge.group_name;
-        name-error: OnboardingUiBridge.name_error;
+        name-error <=> OnboardingUiBridge.name_error;
         back => { OnboardingUiBridge.step-back(); }
         next => { OnboardingUiBridge.step-next(); }
     }
@@ -96,7 +96,7 @@ export component VaultEntryScreens inherits Rectangle {
     }
     if OnboardingUiBridge.step == "basic-setup" : OnboardingBasicSetup {
         name <=> OnboardingUiBridge.your_name;
-        name-error: OnboardingUiBridge.name_error;
+        name-error <=> OnboardingUiBridge.name_error;
         back => { OnboardingUiBridge.step-back(); }
         next => { OnboardingUiBridge.step-next(); }
     }
@@ -112,13 +112,13 @@ export component VaultEntryScreens inherits Rectangle {
     // Shared by every kind of space.
     if OnboardingUiBridge.step == "name-vault" : NameYourVaultScreen {
         vault-name <=> OnboardingUiBridge.vault_name;
-        name-error: OnboardingUiBridge.name_error;
+        name-error <=> OnboardingUiBridge.name_error;
         back => { OnboardingUiBridge.step-back(); }
         next => { OnboardingUiBridge.step-next(); }
     }
     if OnboardingUiBridge.step == "choose-location" : ChooseLocationScreen {
         folder-path <=> OnboardingUiBridge.folder_path;
-        location-error: OnboardingUiBridge.location_error;
+        location-error <=> OnboardingUiBridge.location_error;
         browse => { OnboardingUiBridge.browse-folder(); }
         back => { OnboardingUiBridge.step-back(); }
         next => { OnboardingUiBridge.step-next(); }

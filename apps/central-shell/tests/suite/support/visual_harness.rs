@@ -130,7 +130,7 @@ pub fn pin_deterministic_shell(window: &CentralShell) {
     bridge.invoke_apply_accent(SharedString::from("violet"));
     bridge.set_object_properties_open(false);
     bridge.set_version_history_open(false);
-    bridge.set_channels_rail_hidden(false);
+    bridge.set_dock_hidden(false);
     bridge.set_space_sidebar_collapsed(false);
 }
 

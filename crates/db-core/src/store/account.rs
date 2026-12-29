@@ -52,11 +52,17 @@ pub struct VaultCryptoState {
     pub generated_phrase_notice: Option<String>,
     /// The key, when the owner chose not to save it on this device. Memory only.
     pub(crate) session_phrase: Option<Phrase>,
+    /// The key, held for this run because it is kept only under a PIN or password.
+    pub(crate) held_phrase: std::sync::OnceLock<Phrase>,
 }
 
 impl VaultCryptoState {
     pub(crate) fn database_key(&self) -> DbKey {
         DbKey::derive(&self.wrap_key)
+    }
+
+    pub fn side_file_key(&self) -> crate::store::side_file::SideFileKey {
+        crate::store::side_file::SideFileKey::derive(&self.wrap_key)
     }
 
     pub fn account_public_hex(&self) -> String {
@@ -194,6 +200,13 @@ pub fn load_or_create_crypto(
         derive_account(p)
     } else if !save_key {
         return Err(VaultError::MissingVaultKey);
+    } else if let Err(vault_keys::KeyError::Locked) = store.get(ACCOUNT_PHRASE_SECRET_NAME) {
+        // Kept only under a PIN or password. A vault the owner signed out of asks for the
+        // key itself, not the password.
+        return Err(match owner.as_deref().map(|a| is_signed_out(data_dir, a)) {
+            Some(Ok(true)) => VaultError::MissingVaultKey,
+            _ => VaultError::KeyLocked,
+        });
     } else if let Ok(Some(bytes)) = store.get(ACCOUNT_PHRASE_SECRET_NAME) {
         let words = String::from_utf8(bytes)
             .map_err(|_| VaultError::InvalidInput("stored phrase is not utf-8".into()))?;
@@ -229,8 +242,9 @@ pub fn load_or_create_crypto(
             .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         (signing, cert)
     } else if identity_path.exists() {
-        let raw = fs::read_to_string(&identity_path)?;
-        let stored: StoredMasterIdentity = serde_json::from_str(&raw)?;
+        let key = crate::store::side_file::SideFileKey::derive(&account.wrap_key);
+        let raw = key.open("identity", &fs::read(&identity_path)?)?;
+        let stored: StoredMasterIdentity = serde_json::from_slice(&raw)?;
         let secret_bytes = hex::decode(&stored.secret_key_hex)?;
         let secret_arr: [u8; 32] = secret_bytes.try_into().map_err(|_| {
             VaultError::InvalidInput(
@@ -279,6 +293,7 @@ pub fn load_or_create_crypto(
         space_keys: Mutex::new(HashMap::new()),
         generated_phrase_notice,
         session_phrase: phrase.filter(|_| !save_key).cloned(),
+        held_phrase: std::sync::OnceLock::new(),
     })
 }
 
