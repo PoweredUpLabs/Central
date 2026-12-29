@@ -4,6 +4,18 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 8.1.0 (2026-12-29)
+
+Source: Powerline, 2026-12-29, on a voice call: take layout 2 (list and details) of the extension hub mockups, keep 1 and 3 as drafts.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Added | | `EXT.MGR.010.001` | Extension hub (Extensions: manager): screen for one installed item |
+| Added | | `EXT.MGR.110.101` | Search installed |
+| Added | | `EXT.MGR.120.201` | Item header: Remove, on or off |
+| Added | | `EXT.MGR.220.101` | Installed list in the left side rail |
+| Added | | `EXT.MGR.410.101` | Remove extension dialog |
+
 ## 8.0.0 (2026-12-29)
 
 Source: Powerline, 2026-12-29, on a voice call: Extensions is the area, with the extension hub for what is installed and the marketplace for getting new things; the Extension Host becomes `EXH`. Supersedes the 2026-12-12 decision "unified Marketplace, no separate Extensions view" (`MKT.EXT` withdrawn). `TOL`, `PCK`, `PLG`, `APP` and `HUB` are unchanged.
