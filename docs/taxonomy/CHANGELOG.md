@@ -46,6 +46,9 @@ Source for all rows: Powerline, 2026-12-28. The app still carries `SHL.TTL.410.1
 | Added | — | **`SHL.RAL.410.104`**, **`.105`** (rail section menus, drafts) | Left side rail review |
 | Added | — | **`SHL.SHR.410.101`** (share modal, draft) | Top bar review |
 | Added | — | **`SHL.TTL.420.101`** (About Central modal, draft) | Title bar review |
+| Added | — | **`CVS.BLK.440.101.DSK`** (find-in-object, Ctrl+F find in page; draft) | Powerline, key bindings, 2026-12-28 |
+| Added | — | **`SHL.SET.080.007.DSK`** (Space settings page · Properties) | Settings pass handoff, #1028 |
+| Retired | `SHL.SET.080.005.DSK` (Removal history) | History tab of **`SHL.SET.080.004.DSK`** (Bin) | Settings pass handoff, #1028 |
 
 ## 5.1.0 (2026-12-27)
 

@@ -290,7 +290,7 @@ Full list with names and old codes: §9.4.
 - `SHL.TOP.110.101.DSK` Breadcrumb trail display (📋) — prior evidence (unverified, was 🧪): `breadcrumb_trail` property; removed from the top bar 2026-12-28 (Powerline)
 - `SHL.TOP.110.102.DSK` Back / forward navigation stack (📋)
 - `SHL.TOP.120.101.DSK` Global command & i8 semantic vector search bar (📋); removed from the top bar 2026-12-28 (Powerline)
-- `SHL.TOP.120.301.DSK` Search palette opened with Ctrl+K, never the Super key (Figma: Ctrl+K palette) (📋) — `topbar/search-palette.slint`; approved 2026-12-11 (CNTRL-T-025)
+- `SHL.TOP.120.301.DSK` Search palette opened with Ctrl+P or Ctrl+K, never the Super key (Figma: Ctrl+K palette) (📋) — `topbar/search-palette.slint`; approved 2026-12-11 (CNTRL-T-025)
 - `SHL.TOP.120.401.DSK` Search window "Create note" row: makes a note named after the query (📋)
 - `SHL.TOP.120.501.DSK` Top bar title: the open object's icon and title, or the page name ("Home" with a home icon), centred over the canvas; a click opens global search (Ctrl+F) (📋)
 - `SHL.TOP.130.201.DSK` Primary + New Object button (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateObject`; removed from the top bar 2026-12-28 (Powerline)
@@ -400,8 +400,9 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RAL` (was `SHL.CR
 - `SHL.SET.080.002.DSK` Space settings page · Notifications (📋)
 - `SHL.SET.080.003.DSK` Space settings page · Remote storage (📋)
 - `SHL.SET.080.004.DSK` Space settings page · Bin (📋)
-- `SHL.SET.080.005.DSK` Space settings page · Removal history (📋)
+- ~~`SHL.SET.080.005.DSK`~~ Space settings page · Removal history (retired 2026-12-28; the Bin page has a History tab, `SHL.SET.080.004.DSK`)
 - `SHL.SET.080.006.DSK` Space settings page · General (📋)
+- `SHL.SET.080.007.DSK` Space settings page · Properties (📋)
 - `SHL.SET.080.201.DSK` Space settings · Name (📋) — #498
 - `SHL.SET.080.202.DSK` Space settings · Icon (📋) — #498
 - `SHL.SET.080.203.DSK` Space settings · Description (📋) — #498
@@ -451,6 +452,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.BLK.140.201.DSK` Time field in the date calendar: hour and minute, shown only when the property includes time (📋)
 - `CVS.BLK.180.201.DSK` Slash menu: filter and insert a block kind (Figma: slash menu, Sprint 45) (📋) — `editor/slash-menu.slint`; Sprint 45, documented 2026-12-11 (CNTRL-T-023)
 - `CVS.BLK.180.202.DSK` Markdown shortcuts while typing (`#`, `-`, `>`, `[]`) (Figma: markdown shortcuts, Sprint 45) (📋) — Sprint 45, documented 2026-12-11 (CNTRL-T-023)
+- `CVS.BLK.440.101.DSK` Find in the open object: Ctrl+F opens a small bar with the search field, an "n of N" count and previous and next arrows; every match is highlighted; Esc closes it (draft, Powerline 2026-12-28) — Figma `find-in-object`
 - `CVS.BLK.180.203.DSK` Block action menu and the drag handle on every block that opens it (component `block-action-menu`) (📋) — `editor/block-menu.slint`; Sprint 45, documented 2026-12-11 (CNTRL-T-023)
 - `CVS.BLK.180.204.DSK` Marks toolbar on a text selection (Figma: marks toolbar, Sprint 45) (📋) — `editor/marks-toolbar.slint`; Sprint 45, documented 2026-12-11 (CNTRL-T-023)
 - `CVS.BLK.180.301.DSK` Keys across nested lists (Enter, Tab, Shift+Tab, Backspace) (Figma: nested list keys, Sprint 45) (📋) — `cvs-blk.slint`; Sprint 45, documented 2026-12-11 (CNTRL-T-023)
@@ -946,6 +948,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | `CVS.BLK.430.104.DSK` | layout-width-slider: opened by "Set layout width" in the object menu (`CVS.BLK.430.101`); centered on the canvas, 60% (default) to 100%; clicking off it closes it and saves the width | `1387:316` |
 | `CVS.BLK.430.105.DSK` | item-context-menu: right-click on a type, pinned, favorite or object row (draft) | `2406:1831` |
 | `CVS.BLK.430.106.DSK` | Add to collection submenu of `CVS.BLK.430.105` (draft) | `2406:1885` |
+| `CVS.BLK.440.101.DSK` | find-in-object: Ctrl+F find in page, with match count and previous and next arrows (draft) | `2506:42` |
 | `CVS.GPH.410.101.DSK` | menu-graph-settings | `313:802` |
 | `CVS.QRY.410.201.DSK` | menu-view-settings | `743:216` |
 | `CVS.QRY.410.202.DSK` | submenu view-settings › Layout: the `layout-menu` part, shared with `CVS.QRY.010.002` | `743:161` |
@@ -1254,6 +1257,7 @@ Approved or created under the new-code rule, 2026-12-27.
 |---|---|
 | `SHL.SET.410.003.DSK` | Sign out dialog |
 | `SHL.ENT.410.102.DSK` | Key saving warning (`key-saving-off-dialog`, Figma `688:2826`) |
+| `SHL.ENT.410.104.DSK` | No secure key store warning (Figma `4060:5012`, draft; shown as a note on the save-your-key step until the dialog is built) |
 
 ### 8.15 Codes added 5.0.0
 

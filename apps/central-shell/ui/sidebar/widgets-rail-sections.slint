@@ -14,6 +14,29 @@ export component WidgetsRailSections inherits VerticalLayout {
     spacing: 0px;
     padding-top: CentralTokens.spacing-xs;
 
+    // SHL.RAL.210.011 — Pinned: objects pinned at the rail's root, as plain rows above the
+    // sections (Figma space-bento/pinned).
+    // Favorites are separate. The Saved views section stays hidden.
+    VerticalLayout {
+        spacing: 1px;
+        padding-bottom: CentralUiBridge.space_pinned.length > 0 ? CentralTokens.spacing-md : 0px;
+
+        for pin in CentralUiBridge.space_pinned : NavRow {
+            icon: CentralIcons.page;
+            label: pin.title;
+            done: pin.done;
+            dewey: "SHL.RAL.210.011.DSK";
+            value: "open:" + pin.id;
+            lead: 4px;
+            selected: CentralUiBridge.active_view_mode == "object_editor"
+                && CentralUiBridge.active_object.id == pin.id;
+            clicked => {
+                CentralUiBridge.active_view_mode = "object_editor";
+                CentralUiBridge.open_object(pin.id);
+            }
+        }
+    }
+
     for slot in SidebarUiBridge.section_slots : VerticalLayout {
         visible: slot.visible;
         spacing: 0px;
@@ -227,7 +250,7 @@ export component WidgetsRailSections inherits VerticalLayout {
                 }
             }
         }
-        if slot.id == "saved_views" : VerticalLayout {
+        if slot.id == "saved_views" && SidebarUiBridge.show_saved_views_section : VerticalLayout {
             spacing: 0px;
                         WidgetSection {
                             padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;

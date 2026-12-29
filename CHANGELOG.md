@@ -16,6 +16,13 @@ Every entry names its pull request or branch. "Open" means not merged into
 ## [Unreleased]
 
 - The object page now follows its type's Normal / Full width setting, and **Set layout width** in the object menu opens the 60% to 100% layout width slider (`CVS.BLK.430.104.DSK`, built from `standard-slider` `SHL.ENT.011.033.DSK`, as in the Team Library). The slider width lasts for the session; storing it needs a percentage property (claude/layout-width-slider).
+- A computer with no secure key store now sees a plain warning on the save-your-key step: Central protects the key with a password or PIN instead, and says to update the system or hardware. Added `SHL.ENT.410.104.DSK` (CNTRL-B-027).
+- A PIN or password now protects the vault key itself: the key leaves the OS credential store and is kept wrapped under it (Argon2id + AES-256-GCM). Central shows a lock screen at launch and opens the vault only after the password is entered (CNTRL-B-027).
+- Settings · Security now follows Figma: App lock (PIN or password · Add, Auto-lock select, Lock Central now, Sign out) and Vault key · View, built from the library settings-row, Button and menu/select parts. "Lock now" locks Central (CNTRL-F-304, claude/signout-dialog).
+- Settings · Security has a Sign out row. It opens the Sign out dialog with "Forget key on this device" (not ticked by default); signing out closes the vault, and Central restarts on Enter your key (CNTRL-F-304, #616, claude/signout-dialog).
+- Agent rule: whoever takes a ticket says so on it, and a ticket nobody is actively working on goes back to To Do (claude/take-and-release-rule).
+- Dewey: added `SHL.SET.080.007` (Space settings page · Properties) and retired `SHL.SET.080.005` (Removal history, now the History tab of the Bin page) (CNTRL-F-459, claude/project-thread-awas7w).
+
 - Dewey 7.0.0: `CVS.DSH` is retired; dashboards are `SHL.BNT` in the taxonomy, docs, app, tests and wiring map (`cvs-dsh.slint` is now `shl-bnt.slint`) (claude/project-thread-kgnuag).
 - Object types moves to its own code: `SHL.SET.080.001` is retired and the Types & Properties page is `SHL.SET.070.016` (claude/project-thread-kgnuag).
 - The unused Home page (`home-page.slint`) is removed; the overhaul demo shows All Objects only (claude/project-thread-kgnuag).
@@ -31,6 +38,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - People are one Profile type: the old Person and Human types fold into it and stored objects carry over. Profiles gain Kind (Human or Bot) and a read-only Account that marks a real signed-in user (Owner or Member); merging duplicates keeps the one with the Account, and Contacts is a saved view (ENG.VLT.310.109.COR, claude/project-thread-x3qi10).
 - Files, change payloads and key files are now sealed with AES-256-GCM (XAES-256-GCM) instead of XChaCha20-Poly1305. Data sealed before still opens; an older build can't read the new format (CNTRL-B-027, claude/vault-at-rest-aes).
+- Left side rail: a Pinned block at the top lists objects pinned at the rail root, apart from favorites; the Saved views section is hidden (#377).
+- Left side rail tests now follow the Figma rail: sections Favorites, Types and Recent, a 256 px rail, and the Bin row code. A window with no vault bound now draws the default sections instead of none (#377).
 - Left side rail: the Bin stays at the foot, level with the apps button; rows line up on new indents; types no longer show a count; the default space is called "Personal Space" (#377).
 - A vault made before database encryption is now encrypted the first time it opens. The encrypted copy is checked against the original and a second encrypted backup is kept beside the vault before the plaintext database is replaced (CNTRL-B-027, claude/vault-at-rest-migration).
 
