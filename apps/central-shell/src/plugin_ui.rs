@@ -135,7 +135,7 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
             if let Some(window) = weak.upgrade() {
                 window
                     .global::<crate::CentralUiBridge>()
-                    .set_channels_active_pin(pin_key);
+                    .set_dock_active_pin(pin_key);
                 #[cfg(feature = "plugin-ai")]
                 central_plugin_ai::agt_ui::show_agent_cc();
             }
@@ -469,7 +469,7 @@ pub fn sync_all(window: &CentralShell, host: &PluginHost) {
 
     let active_pin = window
         .global::<crate::CentralUiBridge>()
-        .get_channels_active_pin()
+        .get_dock_active_pin()
         .to_string();
     let pins: Vec<UiPluginChannelPin> = host
         .channel_pins()

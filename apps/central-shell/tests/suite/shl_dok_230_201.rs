@@ -6,7 +6,7 @@ mod sprint19;
 use db_core::{FavoriteNode, ObjectType, VaultManager};
 use sprint19::{accessible_value, boot_vault, drive_shell, SPACE};
 
-pub fn shl_chn_230_201_account_favorites_tree_synced_apart_from_space_pins() {
+pub fn shl_dok_230_201_account_favorites_tree_synced_apart_from_space_pins() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     let boot = boot_vault(|device_b| {
         let dir_a = tempfile::tempdir().expect("device a");

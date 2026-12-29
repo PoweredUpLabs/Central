@@ -24,6 +24,8 @@ const SORTS: &str = "sorts";
 const COLUMNS: &str = "columns";
 const LINKS: &str = "links";
 const INLINE_BLOCK: &str = "inline_block";
+use crate::store::side_file::{read_side_file, write_side_file, SideFileKey};
+
 const DEVICE_FILE: &str = "device-display.json";
 const SPACE_HOME_FILE: &str = "space-home.json";
 
@@ -414,24 +416,29 @@ impl VaultManager {
         view_id: &str,
         display: &DeviceDisplay,
     ) -> Result<(), VaultError> {
-        write_device_display_file(self.data_dir(), view_id, display)
+        write_device_display_file(self.side_key().as_ref(), self.data_dir(), view_id, display)
     }
 
     /// Reads device-only display choices. Missing entries use the device default.
     pub fn device_display(&self, view_id: &str) -> Result<DeviceDisplay, VaultError> {
-        read_device_display_file(self.data_dir(), view_id)
+        read_device_display_file(self.side_key().as_ref(), self.data_dir(), view_id)
     }
 
     /// Remembers that this Space's home surface is the link graph.
     pub fn set_space_home_graph(&self, space_id: &str) -> Result<(), VaultError> {
-        let mut file = read_space_homes(self.data_dir())?;
+        let mut file = read_space_homes(self.side_key().as_ref(), self.data_dir())?;
         file.homes.insert(space_id.to_string(), "graph".to_string());
-        write_json(self.data_dir(), SPACE_HOME_FILE, &file)
+        write_json(
+            self.side_key().as_ref(),
+            self.data_dir(),
+            SPACE_HOME_FILE,
+            &file,
+        )
     }
 
     /// The stored Space home kind, when one has been chosen.
     pub fn space_home_kind(&self, space_id: &str) -> Result<Option<String>, VaultError> {
-        let file = read_space_homes(self.data_dir())?;
+        let file = read_space_homes(self.side_key().as_ref(), self.data_dir())?;
         Ok(file.homes.get(space_id).cloned())
     }
 
@@ -524,8 +531,12 @@ impl VaultManager {
     }
 }
 
-pub fn read_device_display_file(dir: &Path, view_id: &str) -> Result<DeviceDisplay, VaultError> {
-    let file = read_device_file(dir)?;
+pub fn read_device_display_file(
+    key: Option<&SideFileKey>,
+    dir: &Path,
+    view_id: &str,
+) -> Result<DeviceDisplay, VaultError> {
+    let file = read_device_file(key, dir)?;
     Ok(file
         .views
         .get(view_id)
@@ -534,13 +545,14 @@ pub fn read_device_display_file(dir: &Path, view_id: &str) -> Result<DeviceDispl
 }
 
 pub fn write_device_display_file(
+    key: Option<&SideFileKey>,
     dir: &Path,
     view_id: &str,
     display: &DeviceDisplay,
 ) -> Result<(), VaultError> {
-    let mut file = read_device_file(dir)?;
+    let mut file = read_device_file(key, dir)?;
     file.views.insert(view_id.to_string(), display.clone());
-    write_json(dir, DEVICE_FILE, &file)
+    write_json(key, dir, DEVICE_FILE, &file)
 }
 
 fn graph_from_docs(docs: Vec<ObjectDoc>) -> LinkGraph {
@@ -776,29 +788,42 @@ fn dedupe_ids(ids: &[String]) -> Vec<String> {
     out
 }
 
-fn read_device_file(dir: &Path) -> Result<DeviceDisplayFile, VaultError> {
-    read_json(dir, DEVICE_FILE)
+fn read_device_file(
+    key: Option<&SideFileKey>,
+    dir: &Path,
+) -> Result<DeviceDisplayFile, VaultError> {
+    read_json(key, dir, DEVICE_FILE)
 }
 
-fn read_space_homes(dir: &Path) -> Result<SpaceHomeFile, VaultError> {
-    read_json(dir, SPACE_HOME_FILE)
+fn read_space_homes(key: Option<&SideFileKey>, dir: &Path) -> Result<SpaceHomeFile, VaultError> {
+    read_json(key, dir, SPACE_HOME_FILE)
 }
 
-fn read_json<T: DeserializeOwned + Default>(dir: &Path, name: &str) -> Result<T, VaultError> {
-    let path = dir.join(name);
-    if !path.exists() {
+fn read_json<T: DeserializeOwned + Default>(
+    key: Option<&SideFileKey>,
+    dir: &Path,
+    name: &str,
+) -> Result<T, VaultError> {
+    let Some(raw) = read_side_file(key, "state-json", &dir.join(name))? else {
+        return Ok(T::default());
+    };
+    if raw.iter().all(u8::is_ascii_whitespace) {
         return Ok(T::default());
     }
-    let raw = fs::read_to_string(path)?;
-    if raw.trim().is_empty() {
-        return Ok(T::default());
-    }
-    Ok(serde_json::from_str(&raw)?)
+    Ok(serde_json::from_slice(&raw)?)
 }
 
-fn write_json<T: Serialize>(dir: &Path, name: &str, value: &T) -> Result<(), VaultError> {
+fn write_json<T: Serialize>(
+    key: Option<&SideFileKey>,
+    dir: &Path,
+    name: &str,
+    value: &T,
+) -> Result<(), VaultError> {
     fs::create_dir_all(dir)?;
-    let raw = serde_json::to_string(value)?;
-    fs::write(dir.join(name), raw)?;
-    Ok(())
+    write_side_file(
+        key,
+        "state-json",
+        &dir.join(name),
+        &serde_json::to_vec(value)?,
+    )
 }

@@ -15,6 +15,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::store::side_file::{read_side_file, write_side_file, SideFileKey};
+
 const OWNER_DEVICE_FILE: &str = "owner-device-properties.json";
 const THIS_DEVICE_FILE: &str = "this-device-properties.json";
 const FRONTIER_FILE: &str = "account-read-frontier.json";
@@ -242,7 +244,9 @@ fn merge_sidecar(
     file_name: &str,
     into: &mut BTreeMap<String, PropertyValue>,
 ) {
-    let file = read_json::<ScopedValueFile>(&vault.data_dir().join(file_name)).unwrap_or_default();
+    let file =
+        read_json::<ScopedValueFile>(vault.side_key().as_ref(), &vault.data_dir().join(file_name))
+            .unwrap_or_default();
     if let Some(values) = file.values.get(object_id) {
         for (key, value) in values {
             into.insert(key.clone(), value.clone());
@@ -527,12 +531,19 @@ impl VaultManager {
             read,
         };
         file.changes.push(change.clone());
-        write_json(&self.data_dir().join(FRONTIER_FILE), &file)?;
+        write_json(
+            self.side_key().as_ref(),
+            &self.data_dir().join(FRONTIER_FILE),
+            &file,
+        )?;
         Ok(change)
     }
 
     fn frontier_file(&self) -> Result<FrontierFile, VaultError> {
-        read_json(&self.data_dir().join(FRONTIER_FILE))
+        read_json(
+            self.side_key().as_ref(),
+            &self.data_dir().join(FRONTIER_FILE),
+        )
     }
 
     pub fn focus_open_object(&self, object_id: &str) -> Result<(), VaultError> {
@@ -628,11 +639,11 @@ impl VaultManager {
         match status {
             ObjectFileStatus::StorageLimited => {
                 let path = self.data_dir().join("object-file-retry").join(&file_id);
-                write_bytes(&path, bytes)?;
+                write_bytes(self.side_key().as_ref(), &path, bytes)?;
             }
             ObjectFileStatus::Stored | ObjectFileStatus::Sending => {
                 let path = self.data_dir().join("object-file-bytes").join(&file_id);
-                write_bytes(&path, bytes)?;
+                write_bytes(self.side_key().as_ref(), &path, bytes)?;
             }
         }
         let entry = ObjectFileEntry {
@@ -763,11 +774,15 @@ impl VaultManager {
     }
 
     fn file_index(&self) -> Result<FileIndex, VaultError> {
-        read_json(&self.data_dir().join(FILE_INDEX))
+        read_json(self.side_key().as_ref(), &self.data_dir().join(FILE_INDEX))
     }
 
     fn write_file_index(&self, index: &FileIndex) -> Result<(), VaultError> {
-        write_json(&self.data_dir().join(FILE_INDEX), index)
+        write_json(
+            self.side_key().as_ref(),
+            &self.data_dir().join(FILE_INDEX),
+            index,
+        )
     }
 }
 
@@ -850,12 +865,12 @@ fn write_scoped_value(
     value: PropertyValue,
 ) -> Result<(), VaultError> {
     let path = vault.data_dir().join(file_name);
-    let mut file = read_json::<ScopedValueFile>(&path)?;
+    let mut file = read_json::<ScopedValueFile>(vault.side_key().as_ref(), &path)?;
     file.values
         .entry(object_id.to_string())
         .or_default()
         .insert(property_key.to_string(), value);
-    write_json(&path, &file)
+    write_json(vault.side_key().as_ref(), &path, &file)
 }
 
 fn binned_ids(vault: &VaultManager, space_id: &str) -> Result<BTreeSet<String>, VaultError> {
@@ -901,34 +916,35 @@ fn property_search_text(value: &PropertyValue) -> String {
     }
 }
 
-fn read_json<T>(path: &Path) -> Result<T, VaultError>
+fn read_json<T>(key: Option<&SideFileKey>, path: &Path) -> Result<T, VaultError>
 where
     T: DeserializeOwned + Default,
 {
-    if !path.exists() {
+    let Some(raw) = read_side_file(key, "state-json", path)? else {
+        return Ok(T::default());
+    };
+    if raw.iter().all(u8::is_ascii_whitespace) {
         return Ok(T::default());
     }
-    let raw = fs::read_to_string(path)?;
-    if raw.trim().is_empty() {
-        return Ok(T::default());
-    }
-    Ok(serde_json::from_str(&raw)?)
+    Ok(serde_json::from_slice(&raw)?)
 }
 
-fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<(), VaultError> {
+fn write_json<T: Serialize>(
+    key: Option<&SideFileKey>,
+    path: &Path,
+    value: &T,
+) -> Result<(), VaultError> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
-    fs::write(path, serde_json::to_string_pretty(value)?)?;
-    Ok(())
+    write_side_file(key, "state-json", path, &serde_json::to_vec_pretty(value)?)
 }
 
-fn write_bytes(path: &Path, bytes: &[u8]) -> Result<(), VaultError> {
+fn write_bytes(key: Option<&SideFileKey>, path: &Path, bytes: &[u8]) -> Result<(), VaultError> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
-    fs::write(path, bytes)?;
-    Ok(())
+    write_side_file(key, "object-file", path, bytes)
 }
 
 fn copy_if_exists(from: &Path, to: &Path) -> Result<(), VaultError> {

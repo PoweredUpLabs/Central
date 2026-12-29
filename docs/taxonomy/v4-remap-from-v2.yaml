@@ -84,23 +84,23 @@ priorV4ToTrailing:
   - old: DSK.CVS.BLK.210.305
     new: CVS.BLK.210.305.DSK
   - old: DSK.CVS.DSH.010.001
-    new: CVS.DSH.010.001.DSK
+    new: SHL.BNT.010.002.DSK
   - old: DSK.CVS.DSH.110.201
-    new: CVS.DSH.110.201.DSK
+    new: SHL.BNT.110.203.DSK
   - old: DSK.CVS.DSH.110.202
-    new: CVS.DSH.110.202.DSK
+    new: SHL.BNT.110.202.DSK
   - old: DSK.CVS.DSH.210.101
-    new: CVS.DSH.210.101.DSK
+    new: SHL.BNT.240.101.DSK
   - old: DSK.CVS.DSH.220.101
-    new: CVS.DSH.220.101.DSK
+    new: SHL.BNT.240.102.DSK
   - old: DSK.CVS.DSH.310.101
-    new: CVS.DSH.310.101.DSK
+    new: SHL.BNT.310.101.DSK
   - old: DSK.CVS.DSH.310.102
-    new: CVS.DSH.310.102.DSK
+    new: SHL.BNT.310.102.DSK
   - old: DSK.CVS.DSH.310.103
-    new: CVS.DSH.310.103.DSK
+    new: SHL.BNT.310.103.DSK
   - old: DSK.CVS.DSH.310.104
-    new: CVS.DSH.310.104.DSK
+    new: SHL.BNT.310.104.DSK
   - old: DSK.CVS.QRY.010.001
     new: CVS.QRY.010.001.DSK
   - old: DSK.CVS.QRY.010.201

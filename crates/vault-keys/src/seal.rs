@@ -72,6 +72,25 @@ pub fn is_aes_sealed(sealed: &[u8]) -> bool {
     sealed.len() >= AES_MAGIC.len() + NONCE_LEN + TAG_LEN && sealed.starts_with(AES_MAGIC)
 }
 
+/// Seals the way Central did before AES-256-GCM. For tests of old data only.
+#[doc(hidden)]
+pub fn seal_legacy_for_test(key: &[u8; 32], aad: &[u8], plaintext: &[u8]) -> Vec<u8> {
+    let mut nonce = [0u8; NONCE_LEN];
+    rand::rngs::OsRng.fill_bytes(&mut nonce);
+    let ct = XChaCha20Poly1305::new(key.into())
+        .encrypt(
+            XNonce::from_slice(&nonce),
+            Payload {
+                msg: plaintext,
+                aad,
+            },
+        )
+        .expect("encrypt");
+    let mut out = nonce.to_vec();
+    out.extend_from_slice(&ct);
+    out
+}
+
 fn open_xchacha(key: &[u8; 32], aad: &[u8], sealed: &[u8]) -> Result<Vec<u8>, KeyError> {
     if sealed.len() < NONCE_LEN + TAG_LEN {
         return Err(KeyError::MalformedSealed);
