@@ -1,0 +1,267 @@
+// CVS.SCM.210.203 — Object type catalog, a page on the canvas.
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1254:2011`:
+// a title, a one-line note and New type, then every type A to Z with its pack and Add or
+// Added, and a jump strip on the right. The row (CVS.SCM.310.102) and the strip
+// (SHL.ENT.011.144) are Team Library parts.
+//
+// The list is one Tab stop. Up, Down, Page Up, Page Down, Home and End move through it, a
+// letter jumps to that letter, Enter adds the row or opens the type, Escape closes.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { ListItem } from "../components/list-item.slint";
+import { AzStrip } from "../components/az-strip.slint";
+import { SchemaUiBridge, UiSchemaCatalogRow } from "../cvs-scm.slint";
+import { CatalogIcons } from "catalog-icons.slint";
+
+component CatalogRow inherits Rectangle {
+    in property <UiSchemaCatalogRow> entry;
+    in property <bool> selected: false;
+    in property <bool> outline-shown: false;
+    callback add();
+    callback open();
+
+    height: 36px;
+    border-radius: CentralTokens.radius-md;
+    background: hover.has-hover && root.selected ? CentralTokens.color-surface-highlight
+        : hover.has-hover || root.selected ? CentralTokens.color-surface-elevated
+        : transparent;
+    border-width: root.outline-shown ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    accessible-role: list-item;
+    accessible-label: "CVS.SCM.310.102.DSK";
+    accessible-value: root.entry.name + "|" + root.entry.detail + "|" + (root.entry.added ? "added" : "add");
+    accessible-item-selected: root.selected;
+    accessible-action-default => {
+        if root.entry.added {
+            root.open();
+        } else {
+            root.add();
+        }
+    }
+
+    hover := TouchArea {
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            ListItem {
+                horizontal-stretch: 1;
+                width: root.width - 80px;
+                has-icon: true;
+                icon: CatalogIcons.icon(root.entry.icon);
+                label: root.entry.name;
+                hotkey: root.entry.detail;
+                hover-fill: false;
+                tab-stop: false;
+                clicked => { root.open(); }
+            }
+            Button {
+                width: 72px;
+                style: ButtonStyle.text;
+                label: root.entry.added ? "Added" : "Add";
+                enabled: !root.entry.added;
+                tab-stop: false;
+                clicked => { root.add(); }
+            }
+        }
+    }
+}
+
+export component CatalogPage inherits Rectangle {
+    property <[UiSchemaCatalogRow]> rows: SchemaUiBridge.catalog_rows;
+    property <length> pitch: 36px;
+    // The row the keyboard is on.
+    property <int> current: 0;
+    property <bool> keyboard: false;
+    property <int> first: clamp(floor(-page.content-y / root.pitch), 0, max(0, root.rows.length - 1));
+    property <bool> current-in-view: (root.current + 1) * root.pitch > -page.content-y
+        && root.current * root.pitch < page.height - page.content-y;
+    property <int> last: root.rows.length - 1;
+    // An editor or dialog lies over the page: the keys are its own then.
+    property <bool> covered: SchemaUiBridge.type_delete_open
+        || SchemaUiBridge.option_editor_open
+        || SchemaUiBridge.property_dialog_open
+        || SchemaUiBridge.property_editor_open
+        || SchemaUiBridge.type_editor_open;
+
+    background: CentralTokens.color-surface-background;
+    accessible-role: groupbox;
+    accessible-label: "CVS.SCM.210.203.DSK";
+    accessible-value: SchemaUiBridge.catalog_open + "|" + root.rows.length;
+
+    function scroll-to(y: length) {
+        page.content-y = clamp(-y, min(0px, page.height - page.content-height), 0px);
+    }
+
+    function move-to(index: int) {
+        root.current = clamp(index, 0, max(0, root.last));
+        if root.current * root.pitch < -page.content-y {
+            root.scroll-to(root.current * root.pitch);
+        } else if (root.current + 1) * root.pitch > page.height - page.content-y {
+            root.scroll-to((root.current + 1) * root.pitch - page.height);
+        }
+    }
+
+    function jump(letter: int) {
+        root.current = SchemaUiBridge.catalog_letters[letter];
+        root.scroll-to(root.current * root.pitch);
+    }
+
+    function open-row(index: int) {
+        if root.rows[index].id != "" {
+            SchemaUiBridge.edit-type(root.rows[index].id);
+        }
+    }
+
+    function press-row(index: int) {
+        if root.rows[index].added {
+            root.open-row(index);
+        } else {
+            SchemaUiBridge.catalog-add(root.rows[index].key);
+        }
+    }
+
+    // What a click beside it does.
+    function close-cover() {
+        if SchemaUiBridge.type_delete_open {
+            SchemaUiBridge.type-delete-cancel();
+        } else if SchemaUiBridge.option_editor_open {
+            SchemaUiBridge.close-option-editor();
+        } else if SchemaUiBridge.property_dialog_open {
+            SchemaUiBridge.cancel-property-dialog();
+        } else if SchemaUiBridge.property_editor_open {
+            SchemaUiBridge.property_editor_open = false;
+        } else {
+            SchemaUiBridge.type-edit-cancel();
+        }
+    }
+
+    init => { list.focus(); }
+
+    // Clicks on the page stay on the page.
+    TouchArea { }
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-lg;
+        spacing: CentralTokens.spacing-md;
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-lg;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: CentralTokens.spacing-xs;
+                Text {
+                    text: "Object type catalog";
+                    color: CentralTokens.color-on-surface;
+                    font-size: CentralTokens.font-headline-sm;
+                    height: 32px;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    accessible-role: none;
+                }
+                Text {
+                    text: "Every object type, A to Z. Click Add to use one in this space.";
+                    color: CentralTokens.color-on-surface-muted;
+                    font-size: CentralTokens.font-label;
+                    letter-spacing: 0.4px;
+                    wrap: word-wrap;
+                    accessible-role: none;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Button {
+                    label: "New type";
+                    has-icon: true;
+                    icon: CentralIcons.add;
+                    clicked => { SchemaUiBridge.new-type(); }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: CentralTokens.spacing-sm;
+
+            list := FocusScope {
+                horizontal-stretch: 1;
+                focus-gained(reason) => {
+                    root.keyboard = reason == FocusReason.tab-navigation;
+                }
+                key-pressed(event) => {
+                    if event.modifiers.control || event.modifiers.alt {
+                        return reject;
+                    }
+                    if root.covered {
+                        if event.text == Key.Escape {
+                            root.close-cover();
+                            return accept;
+                        }
+                        return reject;
+                    }
+                    if event.text == Key.Escape {
+                        SchemaUiBridge.catalog_open = "";
+                        return accept;
+                    }
+                    if root.rows.length == 0 {
+                        return reject;
+                    }
+                    if event.text == Key.DownArrow {
+                        root.move-to(root.keyboard ? root.current + 1 : root.current);
+                    } else if event.text == Key.UpArrow {
+                        root.move-to(root.current - 1);
+                    } else if event.text == Key.PageDown {
+                        root.move-to(root.current + max(1, floor(page.height / root.pitch) - 1));
+                    } else if event.text == Key.PageUp {
+                        root.move-to(root.current - max(1, floor(page.height / root.pitch) - 1));
+                    } else if event.text == Key.Home {
+                        root.move-to(0);
+                    } else if event.text == Key.End {
+                        root.move-to(root.last);
+                    } else if event.text == Key.Return || event.text == " " {
+                        root.press-row(root.current);
+                    } else {
+                        if SchemaUiBridge.catalog-letter(event.text) < 0 {
+                            return reject;
+                        }
+                        root.jump(SchemaUiBridge.catalog-letter(event.text));
+                    }
+                    root.keyboard = true;
+                    return accept;
+                }
+
+                page := Flickable {
+                    content-width: self.width;
+                    content-height: max(self.height, root.rows.length * root.pitch);
+
+                    // Only the rows in view exist; they move down the page as it scrolls.
+                    for slot in min(root.rows.length, ceil(page.height / root.pitch) + 1) : CatalogRow {
+                        property <int> index: root.first + slot;
+                        visible: self.index < root.rows.length;
+                        y: self.index * root.pitch;
+                        width: page.width;
+                        entry: root.rows[self.index];
+                        selected: root.keyboard && list.has-focus && self.index == root.current;
+                        outline-shown: self.selected;
+                        add => {
+                            root.current = self.index;
+                            list.focus();
+                            SchemaUiBridge.catalog-add(self.entry.key);
+                        }
+                        open => {
+                            root.current = self.index;
+                            list.focus();
+                            root.open-row(self.index);
+                        }
+                    }
+                }
+            }
+
+            AzStrip {
+                current: root.rows.length == 0 ? 0
+                    : root.current-in-view ? root.rows[root.current].letter
+                    : root.rows[root.first].letter;
+                jump(letter) => { root.jump(letter); }
+            }
+        }
+    }
+}

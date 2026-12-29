@@ -87,6 +87,7 @@ import { NewObjectDialog } from "templates/new-object.slint";
 import { StartMenu } from "start-menu.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 import { BinPage } from "sidebar/bin-page.slint";
+import { CatalogPage } from "schema/catalog.slint";
 export { UiSearchHit } from "topbar/search-palette.slint";
 
 export component CentralShell inherits Window {
@@ -113,6 +114,7 @@ export component CentralShell inherits Window {
             ShlBnt.open = false;
         }
         root.close-bin();
+        SchemaUiBridge.catalog_open = "";
     }
     property <bool> dash-watch-open: ShlBnt.open;
     changed dash-watch-open => {
@@ -120,6 +122,20 @@ export component CentralShell inherits Window {
             CentralUiBridge.dock_active_pin = "";
         }
         if ShlBnt.open {
+            root.close-bin();
+            SchemaUiBridge.catalog_open = "";
+        }
+    }
+    // The catalog (CVS.SCM.210.203) and the Bin take the same place, so one closes the other.
+    property <bool> catalog-watch-bin: SidebarUiBridge.bin_open;
+    changed catalog-watch-bin => {
+        if root.catalog-watch-bin {
+            SchemaUiBridge.catalog_open = "";
+        }
+    }
+    property <string> catalog-watch-open: SchemaUiBridge.catalog_open;
+    changed catalog-watch-open => {
+        if root.catalog-watch-open != "" {
             root.close-bin();
         }
     }
@@ -535,6 +551,12 @@ export component CentralShell inherits Window {
                             width: 100%;
                             height: 100%;
                         }
+                        // Object type catalog (CVS.SCM.210.203): a page over the canvas too.
+                        if SchemaUiBridge.catalog_open != "" : CatalogPage {
+                            z: 3;
+                            width: 100%;
+                            height: 100%;
+                        }
                         // Settings window (SHL.SET.070.*): fills the canvas while it is open.
                         if CentralUiBridge.settings_modal_open : SettingsWindow {
                             // Above the dashboard (z 2) and the Types button (z 3).
@@ -653,7 +675,7 @@ export component CentralShell inherits Window {
         if root.width >= 760px && root.active_view_mode == "object_editor"
             && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open)
             && !CentralUiBridge.settings_modal_open && !ShlBnt.open && !SidebarUiBridge.bin_open
-            && !SchemaUiBridge.type_editor_open : RightSidebar {
+            && !SchemaUiBridge.type_editor_open && SchemaUiBridge.catalog_open == "" : RightSidebar {
             mode: CentralUiBridge.version_history_open ? "history" : CentralUiBridge.right_sidebar_mode;
             if CentralUiBridge.version_history_open : VersionHistoryPanel {
                 object-id: CentralUiBridge.active_object.id;

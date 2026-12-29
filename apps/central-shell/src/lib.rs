@@ -69,6 +69,7 @@ pub mod shell_fonts;
 mod sprint16;
 pub use sprint16::wire_sprint16;
 
+mod schema_catalog;
 mod schema_ui;
 pub use schema_ui::{harness_probes_enabled, wire_schema_ui, HARNESS_PROBES_ENV};
 

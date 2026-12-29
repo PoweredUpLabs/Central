@@ -19,6 +19,20 @@ export struct UiContentModelRow {
     tier: string,
 }
 
+/// One line of the Object type catalog (`CVS.SCM.310.102`).
+export struct UiSchemaCatalogRow {
+    key: string,
+    // The object behind the row, once the space has it.
+    id: string,
+    name: string,
+    // The pack a type comes from.
+    detail: string,
+    icon: string,
+    added: bool,
+    // First letter, 0 (A) to 25 (Z).
+    letter: int,
+}
+
 export { UiSchemaOption, UiPreviewProperty, UiTypePropertyRow }
 
 /// Sprint 44 schema UI bridge — wired from `schema_ui.rs` without shell.slint changes.
@@ -73,6 +87,16 @@ export global SchemaUiBridge {
     in-out property <[UiTypePropertyRow]> hidden_properties;
     in-out property <[UiTypePropertyRow]> picker_properties;
     in-out property <[UiTemplateCard]> type_templates;
+
+    // CVS.SCM.210.203 — the Object type catalog, a page over the canvas.
+    // Which catalog is open: "" for none, or "types".
+    in-out property <string> catalog_open: "";
+    in-out property <[UiSchemaCatalogRow]> catalog_rows;
+    // For each letter A to Z, the first row at or after it.
+    in-out property <[int]> catalog_letters;
+    callback catalog-add(/* key */ string);
+    // A typed letter's place on the strip, 0 (A) to 25 (Z), or -1 for any other key.
+    pure callback catalog-letter(/* text */ string) -> int;
 
     // SHL.SET.080 — space settings (General … Content model).
     in-out property <bool> space_settings_open: false;
