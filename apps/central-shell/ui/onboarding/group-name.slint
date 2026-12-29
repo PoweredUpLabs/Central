@@ -6,7 +6,7 @@ import { EntryField } from "../components/entry-field.slint";
 export component OnboardingGroupName inherits EntryPage {
     screen-code: "SHL.SET.010.007.DSK";
     in-out property <string> name;
-    in property <string> name-error;
+    in-out property <string> name-error;
     callback next();
 
     title: "Name your group";
@@ -24,6 +24,7 @@ export component OnboardingGroupName inherits EntryPage {
                 text <=> root.name;
                 error: root.name-error;
                 init => { self.focus(); }
+                edited => { root.name-error = ""; }
                 accepted => { if root.name != "" { root.next(); } }
             }
         }

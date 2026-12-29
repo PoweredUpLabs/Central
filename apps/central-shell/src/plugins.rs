@@ -1,4 +1,4 @@
-//! First-party plugin list and the shell's plugin registry (`ENG.EXT.010.201.COR`,
+//! First-party plugin list and the shell's plugin registry (`ENG.EXH.010.201.COR`,
 //! `DEV.OPS.080.101.BLD`).
 //!
 //! Each first-party plugin is one crate under `plugins/`, one Cargo feature `plugin-<name>` and
@@ -357,7 +357,12 @@ mod tests {
     #[test]
     fn install_and_settings_survive_a_restart() {
         let dir = tempfile::tempdir().unwrap();
+        // Install and uninstall sync plugin grants, which needs an open vault.
+        let vault = Arc::new(Mutex::new(
+            VaultManager::init_or_load(&dir.path().join("vault")).unwrap(),
+        ));
         let rt = PluginRuntime::start(dir.path(), hello());
+        rt.connect_vault(vault.clone());
         let entry = &rt.host().catalog()[0];
         assert_eq!(entry.id, HELLO);
         assert_eq!(entry.tier.key(), "central-verified");
@@ -376,6 +381,7 @@ mod tests {
         assert!(body.contains("Howdy"), "{body}");
 
         let again = PluginRuntime::start(dir.path(), hello());
+        again.connect_vault(vault.clone());
         assert!(again.host().is_installed(HELLO));
         let out = again
             .host()

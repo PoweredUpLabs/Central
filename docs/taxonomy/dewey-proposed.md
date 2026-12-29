@@ -1,6 +1,6 @@
 # Dewey proposed codes inbox
 
-**Version: 5.1.0** (paired with `dewey.md` **5.1.0**).
+**Version: 8.1.0** (paired with `dewey.md` **8.1.0**).
 
 ### Workflow
 
@@ -90,7 +90,7 @@ Headless Rust engines that run without any UI: vault, sync, media storage, exten
 | `ENG.RDV` | Rendezvous | Introduces peers and relays when they cannot connect directly. Used by hubs and by the small introducer-only server for hub-less Spaces; never sees content. A role the server binary `ENG.SRV` can run. Headless. | Approved 2026-12-13 |
 | `ENG.RET` | Retention & Expiry | Per-type retention property and optional per-object expiry date; peers drop copies when something expires or is deleted. Headless. | Approved 2026-12-13 |
 | `ENG.CAS` | CAS Media | Content-addressed media and file storage: BLAKE3, thumbnails, lazy fetch (`crates/storage-cas`). | Adopted |
-| `ENG.EXT` | Extension Host | Extension host: Wasm and IPC plugin runtime plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). Was `ENG.XRT` (Wasm/IPC Host). | Proposed rename |
+| `ENG.EXH` | Extension Host | Extension host: Wasm and IPC plugin runtime plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). Was `ENG.EXT` (until 8.0.0), before that `ENG.XRT` (Wasm/IPC Host). | Proposed rename |
 | `ENG.SRH` | Vault Search | Local full-text search of the vault database, built into the binary (Tantivy, not Elasticsearch). No crate yet. | Proposed |
 | `ENG.SRV` | Headless Server Node | Headless Docker / NAS server node: relay, CAS, intake, agent-ask (`apps/server-node`). | Adopted |
 | `ENG.PRM` | Permissions & Sharing Data | Sharing and permissions data: a "where it's shared" property on every object plus a permissions table; works headless. Permission rules (security logic); the share dialog (UI) is `SHL.SHR`. Data half of retired `CVS.SHR`. | Approved 2026-12-14 |
@@ -174,19 +174,14 @@ Dock applications with their own lifecycle and UI surfaces (first- and third-par
 | `APP.HME` | Home Assistant | Home Assistant app: see and use the user's Home Assistant instance from Central. Implementation (embedded webview tab, iframe, or a plugin over the REST and WebSocket API) is undecided. Epic CNTRL-F-134 (#434). New. | **Proposed** (2026-12-13, awaiting Powerline) |
 | `APP.BRW` | Internal Browser | Internal browser: an embedded webview so a Central tab can show a web page. Engine choice (system webview or Chromium/CEF) is undecided. Epic CNTRL-F-135 (#435). First consumer: `APP.HME`. New. `WEB` was avoided because it is the WebAssembly platform code. | **Proposed** (2026-12-13, awaiting Powerline) |
 
-### `MKT` — Marketplace
+### `EXT` — Extensions
 
-Universal storefront for discovering and installing extensions; one tab per extension kind.
+The Extensions area (8.0.0): the extension hub manages what is installed, and the marketplace is where new things come from. The `TOL`, `PCK`, `PLG`, `APP` and `HUB` layers stay outside it.
 
 | Module | Full name | Covers | Status |
 |---|---|---|---|
-| `MKT.STR` | Storefront Frame & Search | Storefront frame and search; no listings of its own. | Adopted |
-| `MKT.HUB` | Hubs Tab | Hubs tab, a portal: each hub page opens with a short profile of what the hub is about, then links to its packs, plugins and tools on the other tabs. Approved 2026-12-13 (option B). | Adopted |
-| `MKT.PCK` | Packs Tab | Packs tab: installed packs. | Adopted |
-| `MKT.PLG` | Plugins Tab | Plugins tab: plugins including connectors. | Adopted |
-| `MKT.TOL` | Tools Tab | Tools tab: tools only. | Adopted |
-| `MKT.TMP` | Templates Tab | Templates tab, templates only. | Deferred |
-| `MKT.APP` | Apps Tab | Apps tab: hosts the apps and the `AGT` crate (beside Ledger, `APP.LDG`); not deferred. There is no special `AGT` entry on the Plugins tab. Approved 2026-12-13. | Approved, pending promotion |
+| `EXT.MKT` | Marketplace | Getting new things: storefront frame and search (`010`, `110`) and one single-kind tab per type, as the last `CCC` digit: Hubs `211`, Packs `212`, Plugins `213`, Tools `214`, Apps `215`, Connectors `216`, Templates `217` (deferred). | Adopted |
+| `EXT.MGR` | Extension hub (manager) | What is installed on this device, its settings, and the empty state. | Adopted |
 
 ### `HUB` — Community Hub
 
@@ -204,6 +199,9 @@ Community hub and contributions that feed the Unified Library.
 | `HUB.TOL` | Community Tools | Community tool upload and publish. | Proposed |
 
 ## Changelog
+
+### 8.0.0 (2026-12-29)
+**MAJOR.** Layer `MKT` (Marketplace) is now `EXT` (Extensions) with `EXT.MKT` (marketplace) and `EXT.MGR` (extension hub). `ENG.EXT` (Extension Host) is `ENG.EXH`. Supersedes the 2026-12-12 "unified Marketplace, no separate Extensions view" decision. See `dewey.md` 8.0.0.
 
 ### 2.3.0 (2026-12-25)
 **MINOR.** 14 proposed codes approved and promoted: `SHL.ENT.011.077` to `011.089` and `SHL.RAL.420.001`. See `dewey.md` 2.3.0.
@@ -259,6 +257,8 @@ Historical per-topic proposal sections below predate document semver pairing wit
 ---
 
 ## Marketplace tab decisions — Approved by Joshua (Powerline), 2026-12-12
+
+> Superseded in part, 2026-12-29 (8.0.0): the "unified Marketplace, no separate Extensions view" decision is replaced by the `EXT` (Extensions) layer, and `MKT` codes are now `EXT.MKT`.
 
 Recorded from Powerline review of PR #367. **Five type tabs (Joshua 2026-12-12):** **`MKT.HUB`**, **`MKT.PCK`**, **`MKT.TMP`** *(deferred)*, **`MKT.PLG`**, **`MKT.TOL`**, plus **`MKT.STR`** frame. **`TPL`** retired; **`MKT.TOL`** reinstated (#213 Tools chip undone). Strict scoping audit below.
 
@@ -973,6 +973,8 @@ No codes move, no crate moves, and no existing row in `dewey-proposed.md` is edi
 | `SHL.RAL.420.001.DSK` | New object menu | `CreateMenu` (`sidebar/create-menu.slint`) | The menu itself; its parts have `420.101`, `420.201`, `420.202`, `420.205` |
 
 ## Archive (historical proposal sections)
+
+> Codes below are as written at the time. Since 8.0.0 (2026-12-29): `MKT` (Marketplace) is `EXT.MKT` (Extensions: marketplace) and `EXT.MGR` (Extensions: installed hub), and `ENG.EXT` (Extension Host) is `ENG.EXH`. The old to new table is in `dewey.md` §9.3.
 
 # Vault key credential manager (CNTRL-F-080)
 

@@ -71,8 +71,8 @@ fn parse_alpha_type_rows(md: &str) -> Vec<(String, String, SeedClass)> {
         if !code.starts_with("ENG.VLT.310.") || target != "Alpha" {
             continue;
         }
-        // Space stays a SpaceConfig record with no type object (ENG.VLT.310.232.COR).
-        if code == "ENG.VLT.310.232.COR" {
+        // Space stays a SpaceConfig record with no type object (ENG.VLT.310.112.COR).
+        if code == "ENG.VLT.310.112.COR" {
             continue;
         }
         let class = match class_str {

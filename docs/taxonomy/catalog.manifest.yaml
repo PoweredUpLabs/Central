@@ -8,7 +8,7 @@ catalog:
   productionBranch: main
   addressScheme: "APP.PP.AA.SSS.FFF"
   addressSchemeDraftV4: "LLL.MMM.SSS.FFF.PPP"
-  v4LayersNote: "LLL layers in v4-layers.yaml (SHL, CVS, AGT, MKT, TOL, PCK, PLG, HUB, APP, ENG)"
+  v4LayersNote: "LLL layers in v4-layers.yaml (SHL Shell, CVS Canvas, AGT Agent, EXT Extensions, TOL Tools, PCK Packs, PLG Plugins, HUB Community Hub, APP Applications, ENG Engines)"
   sourceUpstream: SubTerraCo/grounded-rules@66c5081
 
 items:

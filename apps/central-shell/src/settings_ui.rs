@@ -13,7 +13,7 @@ use ui_bridge::{
 
 use crate::onboarding::turn_on_lock;
 use crate::vault_key_blur;
-use crate::{CentralShell, SettingsUiBridge, UiDeviceRow};
+use crate::{CentralShell, SettingsUiBridge, UiCatalogRow, UiDeviceRow};
 
 struct SettingsSlot {
     state: SettingsState,
@@ -197,6 +197,39 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
             });
     }
     wire_lock_screen(window, &slot);
+    wire_sign_out(window, &slot);
+    {
+        let weak = window.as_weak();
+        window
+            .global::<SettingsUiBridge>()
+            .on_load_catalog(move |types| {
+                let Some(window) = weak.upgrade() else {
+                    return;
+                };
+                let source: &[(&str, &str)] = if types {
+                    &crate::catalog_synonyms::TYPE_CATALOG
+                } else {
+                    &crate::catalog_synonyms::PROPERTY_CATALOG
+                };
+                let rows: Vec<UiCatalogRow> = source
+                    .iter()
+                    .map(|(code, label)| UiCatalogRow {
+                        code: (*code).into(),
+                        label: (*label).into(),
+                    })
+                    .collect();
+                window
+                    .global::<SettingsUiBridge>()
+                    .set_catalog_rows(ModelRc::new(VecModel::from(rows)));
+            });
+    }
+    wire_switch_vault(window, &slot);
+    wire_unit(
+        window,
+        &slot,
+        |bridge, cb| bridge.on_lock_now(cb),
+        |_| SettingsIntent::Lock,
+    );
     wire_unit(
         window,
         &slot,
@@ -588,4 +621,100 @@ fn publish(window: &CentralShell, state: &SettingsState) {
         })
         .collect();
     bridge.set_devices(ModelRc::new(VecModel::from(rows)));
+}
+
+/// SHL.SET.410.003 — signs out: the vault is marked, then Central starts again and opens on
+/// "Enter your key". The saved key stays unless "Forget key on this device" was ticked.
+fn wire_sign_out(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>) {
+    let slot = slot.clone();
+    let weak = window.as_weak();
+    window
+        .global::<SettingsUiBridge>()
+        .on_sign_out(move |forget_key| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let bridge = window.global::<SettingsUiBridge>();
+            let result = {
+                let slot = slot.borrow();
+                let vault = slot.vault.lock().expect("vault");
+                ui_bridge::sign_out_in_place(&vault, forget_key)
+            };
+            match result {
+                Ok(None) => {}
+                Ok(Some(_)) => {
+                    // Signed out all the same; say that the saved key may still be here.
+                    bridge.set_sign_out_error(
+                        "Signed out, but Central could not remove the saved key from this device."
+                            .into(),
+                    );
+                    return;
+                }
+                Err(err) => {
+                    bridge.set_sign_out_error(err.to_string().into());
+                    return;
+                }
+            }
+            bridge.set_sign_out_open(false);
+            bridge.set_sign_out_forget_key(false);
+            // The vault asks for its key from the next start, so start again.
+            if let Ok(exe) = std::env::current_exe() {
+                let _ = std::process::Command::new(exe)
+                    .args(std::env::args_os().skip(1))
+                    .spawn();
+            }
+            let _ = slint::quit_event_loop();
+        });
+}
+
+/// SHL.STM.410.006 — Switch vault: with a PIN or password set, it must be entered first; then
+/// the vault is signed out (key kept) and Central starts again on vault entry.
+fn wire_switch_vault(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>) {
+    let slot = slot.clone();
+    let weak = window.as_weak();
+    window
+        .global::<SettingsUiBridge>()
+        .on_switch_vault(move |secret| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let bridge = window.global::<SettingsUiBridge>();
+            let checked = {
+                let mut slot = slot.borrow_mut();
+                if slot.state.pin_set {
+                    // Unlock only compares the secret with the saved verifier.
+                    apply_settings_intent(
+                        None,
+                        &mut slot.state,
+                        &SettingsIntent::Unlock {
+                            pin: secret.to_string(),
+                        },
+                    )
+                    .map(|_| ())
+                    .map_err(|e| e.to_string())
+                } else {
+                    Ok(())
+                }
+            };
+            match checked {
+                Ok(()) => {
+                    bridge.set_switch_vault_error(SharedString::from(""));
+                    bridge.set_switch_vault_open(false);
+                    bridge.set_sign_out_error(SharedString::from(""));
+                    bridge.invoke_sign_out(false);
+                }
+                Err(why) => {
+                    let shown = if why.starts_with("incorrect ") {
+                        if bridge.get_lock_kind() == "password" {
+                            "That password isn't right. Try again.".to_string()
+                        } else {
+                            "That PIN isn't right. Try again.".to_string()
+                        }
+                    } else {
+                        why
+                    };
+                    bridge.set_switch_vault_error(shown.into());
+                }
+            }
+        });
 }

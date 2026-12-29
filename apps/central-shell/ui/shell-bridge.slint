@@ -40,9 +40,9 @@ export global CentralUiBridge {
     in-out property <string> accent_theme: "violet";
     in-out property <string> accent_hex: "#E0B6FF";
     in-out property <string> surface_token_strip: "#070708|#18181B|#18181B";
-    // Channel sidebar (Zone 1): collapsed = slim 64px icon rail; hidden = 0px.
-    in-out property <bool> channels_rail_hidden: false;
-    in-out property <string> channels_active_pin: "";
+    // Dock (Zone 1): collapsed = slim 64px icon rail; hidden = 0px.
+    in-out property <bool> dock_hidden: false;
+    in-out property <string> dock_active_pin: "";
     in-out property <[UiCommunityHub]> community_hubs: [];
     // Widgets sidebar (Zone 2): collapsed = hidden (0px).
     in-out property <bool> space_sidebar_collapsed: false;
@@ -86,8 +86,8 @@ export global CentralUiBridge {
     }
 
     // The top bar's dock toggle: shown <-> hidden.
-    public function cycle-channel-sidebar() {
-        self.channels_rail_hidden = !self.channels_rail_hidden;
+    public function cycle-dock() {
+        self.dock_hidden = !self.dock_hidden;
     }
 
     // Top-left widgets sidebar toggle: 200px <-> 0px.
@@ -126,6 +126,7 @@ export global CentralUiBridge {
     in-out property <string> selected_type_plural: "Tasks";
     in-out property <[UiNavLink]> space_favorites: [];
     in-out property <string> space_favorites_summary: "0";
+    in-out property <[UiNavLink]> space_pinned: [];
     in-out property <[UiNavLink]> space_saved_views: [];
     in-out property <string> space_saved_views_summary: "0";
     in-out property <[UiNavLink]> space_tools: [];
@@ -171,6 +172,14 @@ export global CentralUiBridge {
     in-out property <string> search_hit_id: "";
     in-out property <[UiSearchHit]> search_hits: [];
     in-out property <bool> search_palette_open: false;
+    // CVS.BLK.440.101 — Ctrl+F find in the open object. Rust counts the matches.
+    in-out property <bool> find_open: false;
+    in-out property <string> find_query: "";
+    in-out property <int> find_count: 0;
+    in-out property <int> find_index: 0;
+    in-out property <string> find_active_block_id: "";
+    callback find_edited(/* query */ string);
+    callback find_step(/* delta */ int);
     // SHL.STM.410.001 — opened from the Dock's apps grid.
     in-out property <bool> start_menu_open: false;
     // SHL.RAL.001 — the right side rail's width, kept while the app runs.
@@ -364,6 +373,10 @@ export global CentralUiBridge {
     in-out property <string> editor_header_position: "left";
     in-out property <string> editor_properties_view: "line";
     in-out property <bool> editor_full_width: false;
+    // CVS.BLK.430.104 — the page width chosen with the layout width slider, 60 to 100.
+    // 0 means nobody has moved it, so the type's Normal / Full width setting applies.
+    in-out property <float> editor_layout_width: 0;
+    callback save_layout_width(/* percent */ float);
     // ENG.VLT.320.220 — false when the active object's type hides Description
     // (CNTRL-F-035); the stored value is kept.
     in-out property <bool> editor_description_visible: true;

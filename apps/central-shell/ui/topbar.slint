@@ -92,6 +92,8 @@ export component ZoneTopbar inherits FocusScope {
 
     // SHL.ENT.011.203 — Ctrl+Shift+R while the top bar has focus on an object page.
     callback toggle-right-sidebar();
+    // CVS.BLK.440.101 — Ctrl+F.
+    callback find-requested();
     in property <bool> right-side-rail-open;
     callback go-back();
     callback go-forward();
@@ -123,8 +125,13 @@ export component ZoneTopbar inherits FocusScope {
         if (event.text == Key.Control) {
             root.shortcut-mod = true;
             reject
-        } else if ((event.modifiers.control || root.shortcut-mod) && ((event.text == "k") || (event.text == "K") || (event.text == "f") || (event.text == "F"))) {
+        } else if ((event.modifiers.control || root.shortcut-mod) && ((event.text == "k") || (event.text == "K") || (event.text == "p") || (event.text == "P"))) {
+            // SHL.TOP.120.301 — Ctrl+P and Ctrl+K open the search palette.
             root.palette-open = true;
+            accept
+        } else if ((event.modifiers.control || root.shortcut-mod) && ((event.text == "f") || (event.text == "F"))) {
+            // CVS.BLK.440.101 — Ctrl+F finds in the open object.
+            root.find-requested();
             accept
         } else if (event.text == Key.F10) {
             // SHL.TTL.410.102 — the window menu from the keyboard.
