@@ -8,7 +8,7 @@ ranges:
   - { from: 0, to: 99, role: "Manifest & lifecycle", mount: "Space enable/disable" }
   - { from: 100, to: 199, role: "Schema & object injections", mount: "CVS.SCM" }
   - { from: 200, to: 299, role: "Zone 4 full canvas views", mount: "CVS.QRY" }
-  - { from: 300, to: 349, role: "Dashboard bento widgets", mount: "CVS.DSH" }
+  - { from: 300, to: 349, role: "Dashboard bento widgets", mount: "SHL.BNT" }
   - { from: 350, to: 399, role: "Rail / topbar / slash widgets", mount: "SHL / CVS.BLK" }
   - { from: 400, to: 499, role: "Modals, wizards & hardware flows", mount: "overlays" }
   - { from: 500, to: 599, role: "Central agent & scoped agent hooks", mount: "AGT" }

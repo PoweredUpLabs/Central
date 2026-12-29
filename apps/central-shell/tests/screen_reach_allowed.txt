@@ -29,10 +29,6 @@ components/section-header.slint::SectionHeader
 components/tabs.slint::Tab
 components/tabs.slint::TabBar
 editor-layout.slint::EditorLayoutPreview
-home-page.slint::CommandRow
-home-page.slint::HomePage
-home-page.slint::PropertyPill
-home-page.slint::TempoControlPill
 import-export.slint::ImportExportHost
 overhaul-demo.slint::OverhaulDemoWindow
 primitives.slint::Avatar

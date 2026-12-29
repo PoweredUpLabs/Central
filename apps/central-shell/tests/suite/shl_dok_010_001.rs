@@ -10,7 +10,7 @@ fn near(actual: f32, expected: f32) -> bool {
     (actual - expected).abs() < 2.0
 }
 
-pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
+pub fn shl_dok_010_001_rail_surface_right_border_and_collapse() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
@@ -18,13 +18,13 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let tokens = window.global::<central_shell::CentralTokens>();
-        let slim = tokens.get_layout_channels_rail_slim_width();
+        let slim = tokens.get_layout_dock_width();
         let widgets_w = tokens.get_layout_space_sidebar_width();
         assert!(near(slim, 64.0), "token slim width {slim}");
         assert!(near(widgets_w, 256.0), "token widgets width {widgets_w}");
 
         let rail: Vec<_> = dewey_select(&window, "SHL.DOK.010.001.DSK#navigation");
-        assert_eq!(rail.len(), 1, "channel sidebar surface");
+        assert_eq!(rail.len(), 1, "Dock surface");
         assert_eq!(
             rail[0].accessible_label().as_deref(),
             Some("SHL.DOK.010.001.DSK")
@@ -42,7 +42,7 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
 
         // The dock toggle sits over the Dock, the rail toggle over the left rail.
         let toggle: Vec<_> = dewey_select(&window, "SHL.DOK.010.001.DSK#button");
-        assert_eq!(toggle.len(), 1, "one channel sidebar toggle");
+        assert_eq!(toggle.len(), 1, "one Dock toggle");
         let widgets: Vec<_> = dewey_select(&window, "SHL.RAL.020.001.DSK@hide");
         assert_eq!(widgets.len(), 1, "one widgets sidebar toggle");
         let dock_width = rail[0].size().width;
@@ -71,7 +71,7 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
 
         // Click 1: the Dock hides.
         toggle[0].single_click(PointerEventButton::Left).await;
-        assert!(bridge.get_channels_rail_hidden());
+        assert!(bridge.get_dock_hidden());
         assert!(
             !bridge.get_space_sidebar_collapsed(),
             "dock toggle must not touch the widgets sidebar"
@@ -114,7 +114,7 @@ pub fn shl_chn_010_001_rail_surface_right_border_and_collapse() {
 
         // Click 2: the Dock comes back.
         toggle[0].single_click(PointerEventButton::Left).await;
-        assert!(!bridge.get_channels_rail_hidden());
+        assert!(!bridge.get_dock_hidden());
         assert_eq!(rail[0].accessible_value().as_deref(), Some("open"));
         assert!(near(rail[0].size().width, 64.0));
 
@@ -172,16 +172,16 @@ pub fn shl_dok_010_001_dock_tiles() {
         slint::platform::update_timers_and_animations();
 
         pin[0].single_click(PointerEventButton::Left).await;
-        assert_eq!(bridge.get_channels_active_pin(), "command_center");
+        assert_eq!(bridge.get_dock_active_pin(), "command_center");
         tiles[0].single_click(PointerEventButton::Left).await;
-        assert_eq!(bridge.get_channels_active_pin(), "");
+        assert_eq!(bridge.get_dock_active_pin(), "");
 
         let apps: Vec<_> = dewey_select(&window, "SHL.DOK.140.201.DSK");
         // The apps grid is the Start menu button (it used to open the full
         // sidebar; Powerline had that replaced). Escape and an outside click close it.
         apps[0].single_click(PointerEventButton::Left).await;
         assert!(bridge.get_start_menu_open());
-        assert!(!bridge.get_channels_rail_hidden(), "the Dock stays put");
+        assert!(!bridge.get_dock_hidden(), "the Dock stays put");
         assert_eq!(dewey_select(&window, "SHL.STM.410.001.DSK").len(), 1);
         window
             .window()
