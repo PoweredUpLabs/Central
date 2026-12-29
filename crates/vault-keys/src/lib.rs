@@ -2,7 +2,7 @@
 //!
 //! Behaviour-only crypto for the Linux MVP: BIP-39 phrase, HKDF-derived account
 //! identity and wrap key, device certificates, per-space keys with `key_id`
-//! rotation hooks, XChaCha20-Poly1305 sealing, and secret stores.
+//! rotation hooks, AES-256-GCM sealing, and secret stores.
 //! Wiring into the vault is sprint 42. No any-sync wire protocol.
 
 #![forbid(unsafe_code)]
@@ -35,4 +35,4 @@ pub use keystore::{
 };
 pub use phrase::Phrase;
 pub use profile::{isolated_profile_dir, real_profile_in_use, use_real_profile, TEST_ENTRY_PREFIX};
-pub use seal::{open, seal, KeyError};
+pub use seal::{is_aes_sealed, open, seal, KeyError};

@@ -42,6 +42,8 @@ bip39 = { version = "2.2", features = ["rand"] }
 hkdf = "0.12"
 sha2 = "0.10"
 chacha20poly1305 = "0.10"
+aes = "0.8"
+aes-gcm = "0.10"
 argon2 = "0.5"
 zeroize = { version = "1.8", features = ["derive"] }
 secret-service = { version = "5.0", features = ["rt-tokio-crypto-rust"] }
