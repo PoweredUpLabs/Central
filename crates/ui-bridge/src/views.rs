@@ -1417,7 +1417,7 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
     ) {
         session.date_properties = date_properties(vault, session)?;
     }
-    session.cards_json = publish_cards(&filtered.rows, active, &opts);
+    session.cards_json = publish_cards(vault, &session.owner_id, &filtered.rows, active, &opts)?;
     let (nodes, edges, types) = publish_graph(vault, &filtered.rows, session, &opts);
     session.graph_nodes_json = nodes;
     session.graph_edges_json = edges;
@@ -2455,7 +2455,60 @@ fn default_group_color(key: &str) -> &'static str {
     }
 }
 
-fn publish_cards(rows: &[ObjectDoc], view: &ViewDef, opts: &ViewUiOpts) -> String {
+/// Cover tints of the drawn gallery (`CVS.QRY.240.102.DSK`), as colour tokens.
+const COVER_COLORS: [&str; 6] = ["blue", "violet", "green", "amber", "pink", "teal"];
+/// Tag chips that fit on one card.
+const CARD_TAGS: usize = 3;
+
+/// A card's cover tint: the same object keeps it through sorts and filters.
+fn cover_color(id: &str) -> &'static str {
+    let sum = id
+        .bytes()
+        .fold(0usize, |a, b| a.wrapping_add(usize::from(b)));
+    COVER_COLORS[sum % COVER_COLORS.len()]
+}
+
+/// The card's tags with their option colours ("gray" when an option has none).
+fn card_tags(vault: &VaultManager, doc: &ObjectDoc) -> Result<Vec<serde_json::Value>, VaultError> {
+    let Some((key, value)) = ["tag", "tags"]
+        .into_iter()
+        .find_map(|key| Some((key, db_core::doc_property(doc, key)?)))
+    else {
+        return Ok(Vec::new());
+    };
+    let names = match value {
+        PropertyValue::MultiSelect(names) => names.clone(),
+        other => vec![property_value_as_edit_text(other)],
+    };
+    let options = match vault.property_object_by_key(&doc.space_id, key)? {
+        Some(property) => vault.option_objects(&property.id)?,
+        None => Vec::new(),
+    };
+    Ok(names
+        .into_iter()
+        .filter(|name| !name.is_empty())
+        .take(CARD_TAGS)
+        .map(|name| {
+            let color = options
+                .iter()
+                .find(|o| db_core::model::option_name(o) == name)
+                .map(db_core::model::option_color)
+                .unwrap_or_else(|| "gray".into());
+            serde_json::json!({ "name": name, "color": color })
+        })
+        .collect())
+}
+
+fn publish_cards(
+    vault: &VaultManager,
+    owner_id: &str,
+    rows: &[ObjectDoc],
+    view: &ViewDef,
+    opts: &ViewUiOpts,
+) -> Result<String, VaultError> {
+    use chrono::Datelike;
+    let timed = timed_keys(vault, owner_id)?;
+    let this_year = today_local().year();
     let cover_key = view.cover_property.as_deref().unwrap_or("");
     let mut out = Vec::new();
     for doc in rows {
@@ -2467,7 +2520,16 @@ fn publish_cards(rows: &[ObjectDoc], view: &ViewDef, opts: &ViewUiOpts) -> Strin
         let description = prop_text(doc, "description");
         let status = db_core::canonical_task_status_owned(&prop_text(doc, "status"));
         let priority = prop_text(doc, "priority");
-        let due = prop_text(doc, view.date_property.as_deref().unwrap_or(DUE_DATE_KEY));
+        let date_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
+        let due = prop_text(doc, date_key);
+        let due_label = day_of(doc, date_key, &timed).map_or_else(String::new, |day| {
+            let format = if day.year() == this_year {
+                "%b %-d"
+            } else {
+                "%b %-d, %Y"
+            };
+            day.format(format).to_string()
+        });
         out.push(serde_json::json!({
             "id": doc.id,
             "title": doc.title(),
@@ -2479,12 +2541,15 @@ fn publish_cards(rows: &[ObjectDoc], view: &ViewDef, opts: &ViewUiOpts) -> Strin
             "status": status,
             "priority": priority,
             "due": due,
+            "due_label": due_label,
+            "tags": card_tags(vault, doc)?,
+            "cover_color": cover_color(&doc.id),
             "inline_a": status,
             "inline_b": priority,
             "inline_c": due,
         }));
     }
-    serde_json::to_string(&out).unwrap_or_else(|_| "[]".into())
+    Ok(serde_json::to_string(&out).unwrap_or_else(|_| "[]".into()))
 }
 
 fn publish_graph(
