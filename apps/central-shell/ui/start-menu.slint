@@ -7,7 +7,7 @@ import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 import { SettingsUiBridge } from "settings/vault.slint";
 import { SchemaUiBridge } from "cvs-scm.slint";
 import { MarketplaceState } from "marketplace/catalog.slint";
-import { CvsDsh } from "cvs-dsh.slint";
+import { ShlBnt } from "shl-bnt.slint";
 
 struct StartEntry { id: string, label: string, icon: image }
 
@@ -180,7 +180,7 @@ export component StartMenu inherits FocusScope {
     function close() { CentralUiBridge.start_menu_open = false; }
 
     function show-type(key: string, name: string, plural: string) {
-        CvsDsh.open = false;
+        ShlBnt.open = false;
         CentralUiBridge.selected_type_key = key;
         CentralUiBridge.selected_type_name = name;
         CentralUiBridge.selected_type_plural = plural;
@@ -192,7 +192,7 @@ export component StartMenu inherits FocusScope {
     }
 
     function show-layout(layout: string) {
-        CvsDsh.open = false;
+        ShlBnt.open = false;
         CentralUiBridge.active_view_mode = "query_view";
         CentralUiBridge.set_view_tab(layout);
     }

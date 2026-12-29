@@ -14,7 +14,7 @@ import { WidgetsRailSections } from "sidebar/widgets-rail-sections.slint";
 import { WidgetsEditPanel } from "sidebar/widgets-edit.slint";
 import { IconButton, NavRow, RowIcon, WidgetSection, EmptyNote } from "sidebar/rows.slint";
 import { SchemaUiBridge } from "cvs-scm.slint";
-import { CvsDsh } from "cvs-dsh.slint";
+import { ShlBnt } from "shl-bnt.slint";
 import { StrikeTitle } from "strike-title.slint";
 
 export component SpaceSidebar inherits Rectangle {
@@ -363,7 +363,7 @@ export component SpaceSidebar inherits Rectangle {
             value: "open";
             selected: SidebarUiBridge.bin_open;
             clicked => {
-                CvsDsh.open = false;
+                ShlBnt.open = false;
                 SidebarUiBridge.bin_open = true;
                 SidebarUiBridge.open-bin();
             }

@@ -17,7 +17,7 @@ fn is_blake3_hex(value: &str) -> bool {
     value.len() == 64 && value.chars().all(|ch| ch.is_ascii_hexdigit())
 }
 
-pub fn shl_chn_410_201_new_space_modal_initializes_ucan_root() {
+pub fn shl_dok_410_201_new_space_modal_initializes_ucan_root() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     let dir = tempfile::tempdir().expect("temp vault");

@@ -90,7 +90,7 @@ pub fn shl_ent_020_001_mobile_bottom_navigation() {
         );
 
         let channels: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralShell::zone-channels").collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-dock").collect();
         assert!(
             channels[0].size().width < 2.0,
             "desktop rails hide on the mobile width, got {}",
