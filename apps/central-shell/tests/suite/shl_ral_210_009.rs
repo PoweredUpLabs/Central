@@ -34,7 +34,7 @@ pub fn shl_ral_210_009_space_overview_opens_from_pin() {
         assert_ne!(bridge.get_active_view_mode().to_string(), "space_overview");
         let dock = common::labeled(&window, "SHL.DOK.110.201.DSK");
         dock[0].single_click(PointerEventButton::Left).await;
-        let button = common::labeled(&window, "CVS.DSH.220.101.DSK");
+        let button = common::labeled(&window, "SHL.BNT.240.102.DSK");
         assert_eq!(button.len(), 1);
         button[0].single_click(PointerEventButton::Left).await;
         assert_eq!(bridge.get_active_view_mode().to_string(), "space_overview");

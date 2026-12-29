@@ -9,7 +9,7 @@ use common::sprint23::{prepare, replace_text};
 use common::{label_value, SPACE};
 use db_core::{QueryCapability, VaultManager};
 
-pub fn shl_chn_410_202_delete_a_space_after_typing_its_name() {
+pub fn shl_dok_410_202_delete_a_space_after_typing_its_name() {
     let dir = tempfile::tempdir().expect("vault dir");
     let vault = VaultManager::init_or_load(dir.path()).expect("vault");
     let owner = QueryCapability::owner();

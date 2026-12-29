@@ -7,12 +7,12 @@ When this file and a linked doc disagrees, the linked doc wins, and this file sh
 ## Each task
 1. `git status` first: finish or save interrupted work. Then `git fetch` and branch from the latest `staging`.
 2. Read this file, the issue, and the files it lists under `## Allowed files`. Open other docs only when the issue needs them.
-3. Skip an issue with another agent's label or an open PR. When you take one, add your label, comment your branch and move it to Doing.
+3. Skip an issue with another agent's label or an open PR. When you take any ticket, add your label, comment that you have taken it (with your branch) and move it to Doing.
 4. Change only the allowed files, 1 or 2 where possible. If another file has to change, say so in the issue first.
 5. Test only the crates you touched: `cargo test -p <crate>`, then `cargo fmt --all --check`. No full workspace run before 0.1.0.
 6. Rebase on `staging` and open a PR to `staging`: `CNTRL-F-008 Title`, Before / After / How, test summary, `Closes #N` (§5).
 7. Take the next ready task. Stop at a QA gate, at a decision only Powerline can make, or at the usage limit.
-8. When you stop, leave a handoff comment on the issue, 15 lines or fewer: done, last commit, tests, next task, blockers.
+8. When you stop, leave a handoff comment, 15 lines or fewer: done, last commit, tests, next task, blockers. If nobody is actively working on it, drop your label and move it back to To Do.
 
 ## Always
 - Never push to `main` or force-push. GitHub Actions is off, so checks run on the laptop.

@@ -1,4 +1,4 @@
-//! Dewey: `CVS.DSH.010.001.DSK` — responsive bento canvas and widget slot router.
+//! Dewey: `SHL.BNT.010.002.DSK` — responsive bento canvas and widget slot router.
 
 use central_shell::dashboard::format_dashboard_route;
 use slint::platform::PointerEventButton;
@@ -10,30 +10,30 @@ fn value(window: &central_shell::CentralShell, label: &str) -> String {
     found[0].accessible_value().unwrap_or_default().to_string()
 }
 
-pub fn cvs_dsh_010_001_bento_canvas_routes_widget_slots() {
+pub fn shl_bnt_010_002_bento_canvas_routes_widget_slots() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         dash.set_open(true);
         window
             .window()
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
         window.show().unwrap();
 
-        let wide = value(&window, "CVS.DSH.010.001.DSK#text");
-        let canvas: Vec<_> = dewey_select(&window, "CVS.DSH.010.001.DSK#text");
+        let wide = value(&window, "SHL.BNT.010.002.DSK#text");
+        let canvas: Vec<_> = dewey_select(&window, "SHL.BNT.010.002.DSK#text");
         let wide_width = canvas[0].size().width;
         assert!(wide_width >= 1000.0, "wide canvas {wide_width}");
         assert_eq!(wide, format_dashboard_route(wide_width, false, 0, 0, 0));
 
         for widget in [
-            "CVS.DSH.310.101.DSK",
-            "CVS.DSH.310.102.DSK",
-            "CVS.DSH.310.103.DSK",
-            "CVS.DSH.310.104.DSK",
-            "CVS.DSH.310.105.DSK",
+            "SHL.BNT.310.101.DSK",
+            "SHL.BNT.310.102.DSK",
+            "SHL.BNT.310.103.DSK",
+            "SHL.BNT.310.104.DSK",
+            "SHL.BNT.310.105.DSK",
         ] {
             let found: Vec<_> = dewey_select(&window, &format!("{widget}#text"));
             assert_eq!(found.len(), 1, "{widget} missing from the slot router");
@@ -42,10 +42,10 @@ pub fn cvs_dsh_010_001_bento_canvas_routes_widget_slots() {
         window
             .window()
             .set_size(slint::LogicalSize::new(400.0, 1600.0));
-        let command: Vec<_> = dewey_select(&window, "CVS.DSH.210.101.DSK@!open");
+        let command: Vec<_> = dewey_select(&window, "SHL.BNT.240.101.DSK@!open");
         command[0].single_click(PointerEventButton::Left).await;
 
-        let canvas: Vec<_> = dewey_select(&window, "CVS.DSH.010.001.DSK#text");
+        let canvas: Vec<_> = dewey_select(&window, "SHL.BNT.010.002.DSK#text");
         let width = canvas[0].size().width;
         let window_size = window.window().size();
         assert!(

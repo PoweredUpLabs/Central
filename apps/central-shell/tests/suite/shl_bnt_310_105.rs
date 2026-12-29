@@ -1,10 +1,10 @@
-//! Dewey: `CVS.DSH.310.105.DSK` — file-backup widget counts.
+//! Dewey: `SHL.BNT.310.105.DSK` — file-backup widget counts.
 
 use central_shell::dashboard::{count_file_backups, format_file_backup_counts, FileBackupState};
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 
-pub fn cvs_dsh_310_105_file_backup_widget_counts() {
+pub fn shl_bnt_310_105_file_backup_widget_counts() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
@@ -15,7 +15,7 @@ pub fn cvs_dsh_310_105_file_backup_widget_counts() {
             FileBackupState::StorageLimited,
         ]);
         let window = central_shell::CentralShell::new().expect("shell window");
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         dash.set_files_stored(counts.stored as i32);
         dash.set_files_sending(counts.sending as i32);
         dash.set_files_storage_limited(counts.storage_limited as i32);
@@ -26,7 +26,7 @@ pub fn cvs_dsh_310_105_file_backup_widget_counts() {
         window.show().unwrap();
 
         let card: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.DSH.310.105.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "SHL.BNT.310.105.DSK").collect();
         assert_eq!(card.len(), 1);
         assert_eq!(
             card[0].accessible_value().as_deref(),

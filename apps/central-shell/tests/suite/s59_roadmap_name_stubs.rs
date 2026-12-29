@@ -177,19 +177,19 @@ pub fn shl_shr_230_201_incoming_conversation_decline() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_chn_210_202() {
+pub fn shl_dok_210_202() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_chn_240_101() {
+pub fn shl_dok_240_101() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_chn_250_101() {
+pub fn shl_dok_250_101() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_chn_410_203() {
+pub fn shl_dok_410_203() {
     // Proof/session surface removed in sprint 59.
 }
 

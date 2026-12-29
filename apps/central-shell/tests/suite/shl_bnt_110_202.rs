@@ -1,4 +1,4 @@
-//! Dewey: `CVS.DSH.110.202.DSK` — Customize Dashboard Layout.
+//! Dewey: `SHL.BNT.110.202.DSK` — Customize Dashboard Layout.
 
 use central_shell::dashboard::{format_dashboard_route, format_layout_editor};
 use i_slint_backend_testing::ElementHandle;
@@ -11,19 +11,19 @@ fn click(window: &central_shell::CentralShell, label: &str) -> ElementHandle {
     found.into_iter().next().unwrap()
 }
 
-pub fn cvs_dsh_110_202_customize_dashboard_layout() {
+pub fn shl_bnt_110_202_customize_dashboard_layout() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         dash.set_open(true);
         window
             .window()
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
         window.show().unwrap();
 
-        let customize = click(&window, "CVS.DSH.110.202.DSK@!set:*");
+        let customize = click(&window, "SHL.BNT.110.202.DSK@!set:*");
         assert_eq!(
             customize.accessible_value().as_deref(),
             Some(format_layout_editor(false, 0, 0).as_str())
@@ -35,10 +35,10 @@ pub fn cvs_dsh_110_202_customize_dashboard_layout() {
             Some(format_layout_editor(true, 0, 0).as_str())
         );
 
-        click(&window, "CVS.DSH.110.202.DSK@set:columns:2")
+        click(&window, "SHL.BNT.110.202.DSK@set:columns:2")
             .single_click(PointerEventButton::Left)
             .await;
-        click(&window, "CVS.DSH.110.202.DSK@set:move-later")
+        click(&window, "SHL.BNT.110.202.DSK@set:move-later")
             .single_click(PointerEventButton::Left)
             .await;
 
@@ -50,7 +50,7 @@ pub fn cvs_dsh_110_202_customize_dashboard_layout() {
         assert_eq!(dash.get_layout_columns(), 2);
         assert_eq!(dash.get_rotation(), 1);
 
-        let canvas = click(&window, "CVS.DSH.010.001.DSK#text");
+        let canvas = click(&window, "SHL.BNT.010.002.DSK#text");
         let width = canvas.size().width;
         assert_eq!(
             canvas.accessible_value().unwrap().as_str(),
@@ -61,7 +61,7 @@ pub fn cvs_dsh_110_202_customize_dashboard_layout() {
         let (_dir, vault) = temp_vault();
         let first = central_shell::CentralShell::new().expect("first run");
         central_shell::dashboard::wire_dashboard(&first, vault.clone());
-        let controls = first.global::<central_shell::CvsDsh>();
+        let controls = first.global::<central_shell::ShlBnt>();
         controls.set_layout_columns(2);
         controls.set_rotation(3);
         controls.set_extra_slots(1);
@@ -74,7 +74,7 @@ pub fn cvs_dsh_110_202_customize_dashboard_layout() {
 
         let second = central_shell::CentralShell::new().expect("second run");
         central_shell::dashboard::wire_dashboard(&second, vault);
-        let controls = second.global::<central_shell::CvsDsh>();
+        let controls = second.global::<central_shell::ShlBnt>();
         assert_eq!(controls.get_layout_columns(), 2);
         assert_eq!(controls.get_rotation(), 3);
         assert_eq!(controls.get_extra_slots(), 1);
