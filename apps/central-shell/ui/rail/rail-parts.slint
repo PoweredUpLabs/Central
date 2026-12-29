@@ -1,198 +1,409 @@
-// Side rail atomic parts (#938, CNTRL-F-448).
+// Side rail atomic parts (#938, CNTRL-F-448). The Space rail draws these:
+// `sidebar/rows.slint` hands `RailRow` out as `NavRow` and `ListSection` as
+// `WidgetSection`.
 // Source: Team Library `NBPi6LZ9HKe2En69WBqo7N`:
 //   Section arrow `SHL.RAL.360.002.DSK` (1778:17043)
 //   Rail row      `SHL.RAL.360.001.DSK` (1760:10918)
 //   List section  `SHL.RAL.130.001.DSK` (1609:3060)
 //   Menu header   `SHL.RAL.110.003.DSK` (1778:17055)
-import { CentralTokens } from "../design-tokens.slint";
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { StrikeTitle } from "../strike-title.slint";
 
-export component SectionArrow inherits Rectangle {
-    in-out property <bool> expanded: true;
-    callback toggled();
-
-    width: 20px;
-    height: 20px;
-    border-radius: CentralTokens.radius-xs;
-    background: ta.has-hover ? CentralTokens.color-bg-surface-active : transparent;
-    accessible-role: button;
-    accessible-label: "SHL.RAL.360.002.DSK";
-
-    Text {
-        text: root.expanded ? "▾" : "▸";
-        color: CentralTokens.color-text-muted;
-        font-size: CentralTokens.font-caption;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-    }
-
-    ta := TouchArea {
-        mouse-cursor: pointer;
-        clicked => {
-            root.expanded = !root.expanded;
-            root.toggled();
-        }
+// A row icon, centred vertically in its row.
+export component RowIcon inherits VerticalLayout {
+    in property <image> source;
+    in property <color> tint: CentralTokens.color-text-secondary;
+    in property <length> size: 16px;
+    alignment: center;
+    Image {
+        source: root.source;
+        width: root.size;
+        height: root.size;
+        colorize: root.tint;
     }
 }
 
-export component RailRow inherits Rectangle {
-    in property <string> label;
-    in property <string> icon-text: "";
-    in property <string> meta: "";
-    in property <bool> active: false;
+// Small square icon button used in section headers ("+", show empty, and so on).
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <string> dewey;
+    in property <string> value;
     callback clicked();
 
-    height: 32px;
-    border-radius: CentralTokens.radius-sm;
-    background: root.active
-        ? CentralTokens.color-bg-surface-active
-        : (ta.has-hover ? CentralTokens.color-bg-surface-elevated : transparent);
-    accessible-role: button;
-    accessible-label: "SHL.RAL.360.001.DSK";
+    width: 22px;
+    height: 22px;
+    border-radius: CentralTokens.radius-xs;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
 
-    HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-xs;
-        alignment: start;
-
-        if root.icon-text != "": Text {
-            text: root.icon-text;
-            color: root.active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-body-sm;
-            vertical-alignment: center;
-        }
-
-        Text {
-            horizontal-stretch: 1;
-            text: root.label;
-            color: root.active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-body-sm;
-            font-weight: root.active ? 600 : 400;
-            vertical-alignment: center;
-            overflow: elide;
-        }
-
-        if root.meta != "": Text {
-            text: root.meta;
-            color: CentralTokens.color-text-muted;
-            font-size: CentralTokens.font-caption;
-            vertical-alignment: center;
-        }
+    Image {
+        source: root.icon;
+        width: 19px;
+        height: 19px;
+        colorize: CentralTokens.color-on-surface;
     }
 
-    ta := TouchArea {
-        mouse-cursor: pointer;
-        clicked => { root.clicked(); }
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        clicked => {
+            root.clicked();
+        }
     }
 }
 
-export component ListSection inherits VerticalLayout {
-    in property <string> title;
-    in-out property <bool> expanded: true;
-    callback add-clicked();
+// The arrow of a section that opens and closes: down when open, right when
+// closed. It only draws; the whole section heading is the press target.
+export component SectionArrow inherits RowIcon {
+    in property <bool> expanded: true;
 
-    spacing: 2px;
-    accessible-role: groupbox;
-    accessible-label: "SHL.RAL.130.001.DSK";
+    source: root.expanded ? CentralIcons.rail-arrow-down : CentralIcons.rail-arrow-right;
+    size: 20px;
+    tint: CentralTokens.color-on-surface-variant;
+}
 
-    Rectangle {
-        height: 24px;
-        border-radius: CentralTokens.radius-xs;
-        background: transparent;
+// One rail row (SHL.RAL.360.001): optional icon, label, optional count on the right.
+export component RailRow inherits Rectangle {
+    in property <image> icon;
+    in property <bool> has-icon: true;
+    in property <string> label;
+    in property <string> meta: "";
+    in property <string> dewey: "SHL.RAL.360.001.DSK";
+    in property <string> value: "";
+    in property <bool> selected: false;
+    in property <color> tint: CentralTokens.color-on-surface;
+    // CVS.BLK.140.006 — a done task's label is struck through.
+    in property <bool> done: false;
+    // Where the content starts inside the row. The rail insets rows 8px, so 22px
+    // puts a section's row at 30px from the rail's edge; a root row takes 4px.
+    in property <length> lead: 22px;
+    callback clicked();
 
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-xs;
-            padding-right: CentralTokens.spacing-xs;
-            spacing: CentralTokens.spacing-xs;
+    height: 28px;
+    border-radius: CentralTokens.radius-md;
+    background: root.selected && touch.has-hover ? CentralTokens.color-surface-highlight
+        : root.selected || touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
+    border-width: keys.has-focus ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    forward-focus: keys;
 
-            SectionArrow {
-                expanded <=> root.expanded;
-            }
+    HorizontalLayout {
+        padding-left: root.lead;
+        padding-right: 12px;
+        spacing: 12px;
 
-            Text {
-                horizontal-stretch: 1;
-                text: root.title;
-                color: CentralTokens.color-text-muted;
-                font-size: CentralTokens.font-caption;
-                font-weight: 600;
-                vertical-alignment: center;
-                overflow: elide;
-            }
+        if root.has-icon : RowIcon {
+            source: root.icon;
+            size: 20px;
+            tint: root.tint;
+        }
 
-            Rectangle {
-                width: 20px;
-                height: 20px;
-                border-radius: CentralTokens.radius-xs;
-                background: add-ta.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+        if !root.done : Text {
+            text: root.label;
+            color: root.tint;
+            font-size: CentralTokens.font-body-md;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+        if root.done : StrikeTitle {
+            text: root.label;
+            done: true;
+            font-size: CentralTokens.font-body-md;
+        }
 
-                Text {
-                    text: "+";
-                    color: CentralTokens.color-text-muted;
-                    font-size: CentralTokens.font-body-sm;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-
-                add-ta := TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.RAL.130.001.DSK";
-                    accessible-value: "add";
-                    accessible-action-default => { root.add-clicked(); }
-                    mouse-cursor: pointer;
-                    clicked => { root.add-clicked(); }
-                }
-            }
+        if root.meta != "" : Text {
+            text: root.meta;
+            color: CentralTokens.color-on-surface-variant;
+            font-size: 11px;
+            font-weight: 500;
+            vertical-alignment: center;
         }
     }
 
-    Rectangle {
-        visible: root.expanded;
-        height: root.expanded ? inner.preferred-height : 0px;
-        clip: true;
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
 
-        inner := VerticalLayout {
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        accessible-item-selected: root.selected;
+        accessible-action-default => { root.clicked(); }
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+// A list section (SHL.RAL.130.001): muted title with its section arrow,
+// optional header actions, and its rows underneath. The title carries the
+// section's code.
+export component ListSection inherits VerticalLayout {
+    in property <string> title;
+    in property <string> dewey: "SHL.RAL.130.001.DSK";
+    in property <string> value: "";
+    in-out property <bool> open: true;
+    in property <string> aside: "";
+    in property <string> aside-dewey: "";
+    in property <string> aside-value: "";
+    in property <bool> can-add: false;
+    in property <string> add-dewey: "";
+    in property <string> add-value: "";
+    callback aside-clicked();
+    callback add();
+
+    spacing: 0px;
+
+    HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 4px;
+        height: 24px;
+        spacing: CentralTokens.spacing-2xs;
+
+        Rectangle {
+            horizontal-stretch: 1;
+            border-radius: CentralTokens.radius-xs;
+            background: heading-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
+            border-width: heading-keys.has-focus ? 2px : 0px;
+            border-color: CentralTokens.color-border-focus;
+
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-2xs;
+
+                SectionArrow {
+                    expanded: root.open;
+                }
+
+                Text {
+                    text: root.title;
+                    color: CentralTokens.color-on-surface-variant;
+                    font-size: CentralTokens.font-label;
+                    font-weight: 500;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                    accessible-role: text;
+                    accessible-label: root.dewey;
+                    accessible-value: root.value;
+                }
+            }
+
+            heading-keys := FocusScope {
+                key-pressed(event) => {
+                    if event.text == " " || event.text == Key.Return {
+                        root.open = !root.open;
+                        return accept;
+                    }
+                    reject
+                }
+            }
+
+            heading-touch := TouchArea {
+                mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: root.dewey;
+                accessible-value: "toggle";
+                accessible-expandable: true;
+                accessible-expanded: root.open;
+                accessible-action-default => { root.open = !root.open; }
+                clicked => {
+                    root.open = !root.open;
+                }
+            }
+        }
+
+        if root.can-add : IconButton {
+            icon: CentralIcons.rail-add;
+            dewey: root.add-dewey;
+            value: root.add-value;
+            clicked => {
+                root.add();
+            }
+        }
+        if root.aside != "" : Rectangle {
+            width: aside-text.preferred-width + 8px;
+            height: 22px;
+            border-radius: CentralTokens.radius-xs;
+            background: aside-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+            aside-text := Text {
+                text: root.aside;
+                color: aside-touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-disabled;
+                font-size: CentralTokens.font-caption;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            aside-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: root.aside-dewey;
+                accessible-value: root.aside-value;
+                clicked => {
+                    root.aside-clicked();
+                }
+            }
+        }
+
+    }
+
+    Rectangle {
+        clip: true;
+        height: root.open ? body.preferred-height : 0px;
+
+        body := VerticalLayout {
+            width: parent.width;
+            padding-top: CentralTokens.spacing-2xs;
             spacing: 2px;
             @children
         }
     }
 }
 
+// The New split button: "+" creates, the arrow opens the choices. The Space
+// header (SHL.RAL.120.202) and the Menu header (SHL.RAL.120.205) each give it
+// their own codes.
+export component SplitButton inherits Rectangle {
+    in property <string> new-code;
+    in property <string> new-value: "new";
+    in property <string> more-code;
+    in property <string> more-value: "create";
+    callback new-clicked();
+    callback more-clicked();
+
+    width: 51px;
+    height: 21px;
+
+    Rectangle {
+        x: 0;
+        width: 29px;
+        border-top-left-radius: self.height / 2;
+        border-bottom-left-radius: self.height / 2;
+        border-top-right-radius: 5px;
+        border-bottom-right-radius: 5px;
+        background: new-touch.has-hover ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-default;
+        border-width: new-keys.has-focus ? 2px : 0px;
+        border-color: CentralTokens.color-border-focus;
+
+        Image {
+            source: CentralIcons.rail-add;
+            width: 14px;
+            height: 14px;
+            colorize: CentralTokens.color-text-white;
+        }
+        new-keys := FocusScope {
+            key-pressed(event) => {
+                if event.text == " " || event.text == Key.Return {
+                    root.new-clicked();
+                    return accept;
+                }
+                reject
+            }
+        }
+        new-touch := TouchArea {
+            mouse-cursor: pointer;
+            accessible-role: button;
+            accessible-label: root.new-code;
+            accessible-value: root.new-value;
+            accessible-description: "New";
+            accessible-action-default => { root.new-clicked(); }
+            clicked => { root.new-clicked(); }
+        }
+    }
+
+    Rectangle {
+        x: 30px;
+        width: 21px;
+        border-top-right-radius: self.height / 2;
+        border-bottom-right-radius: self.height / 2;
+        border-top-left-radius: 5px;
+        border-bottom-left-radius: 5px;
+        background: more-touch.has-hover ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-default;
+        border-width: more-keys.has-focus ? 2px : 0px;
+        border-color: CentralTokens.color-border-focus;
+
+        Image {
+            source: CentralIcons.rail-chevron-down;
+            width: 14px;
+            height: 14px;
+            colorize: CentralTokens.color-text-white;
+        }
+        more-keys := FocusScope {
+            key-pressed(event) => {
+                if event.text == " " || event.text == Key.Return {
+                    root.more-clicked();
+                    return accept;
+                }
+                reject
+            }
+        }
+        more-touch := TouchArea {
+            mouse-cursor: pointer;
+            accessible-role: button;
+            accessible-label: root.more-code;
+            accessible-value: root.more-value;
+            accessible-description: "New: choose what";
+            accessible-action-default => { root.more-clicked(); }
+            clicked => { root.more-clicked(); }
+        }
+    }
+}
+
+// The one-row top of a menu that takes the Space rail's place: Back (arrow
+// only, SHL.RAL.120.204), the menu's name, and on Object types and Properties
+// the New split button (SHL.RAL.120.205).
 export component MenuHeader inherits Rectangle {
     in property <string> title;
-    in property <bool> show-back: false;
+    in property <bool> show-back: true;
+    in property <bool> show-new: false;
     callback back();
+    callback new-clicked();
+    callback new-more-clicked();
 
-    height: 36px;
-    background: transparent;
+    height: 40px;
     accessible-role: groupbox;
     accessible-label: "SHL.RAL.110.003.DSK";
 
     HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-xs;
-        alignment: start;
+        spacing: 4px;
 
-        if root.show-back: Rectangle {
-            width: 24px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: back-ta.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+        if root.show-back : Rectangle {
+            width: 40px;
+            height: 40px;
+            border-radius: CentralTokens.radius-md;
+            background: back-touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
+            border-width: back-keys.has-focus ? 2px : 0px;
+            border-color: CentralTokens.color-border-focus;
 
-            Text {
-                text: "‹";
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-body-md;
-                horizontal-alignment: center;
-                vertical-alignment: center;
+            Image {
+                source: CentralIcons.arrow-back;
+                width: 20px;
+                height: 20px;
+                colorize: CentralTokens.color-on-surface;
             }
-
-            back-ta := TouchArea {
-                accessible-role: button;
-                accessible-label: "SHL.RAL.110.003.DSK";
-                accessible-value: "back";
-                accessible-action-default => { root.back(); }
+            back-keys := FocusScope {
+                key-pressed(event) => {
+                    if event.text == " " || event.text == Key.Return {
+                        root.back();
+                        return accept;
+                    }
+                    reject
+                }
+            }
+            back-touch := TouchArea {
                 mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: "SHL.RAL.120.204.DSK";
+                accessible-description: "Back";
+                accessible-action-default => { root.back(); }
                 clicked => { root.back(); }
             }
         }
@@ -200,11 +411,22 @@ export component MenuHeader inherits Rectangle {
         Text {
             horizontal-stretch: 1;
             text: root.title;
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-body-md;
-            font-weight: 600;
+            color: CentralTokens.color-on-surface;
+            font-size: CentralTokens.font-body-lg;
+            font-weight: 500;
             vertical-alignment: center;
             overflow: elide;
+        }
+
+        if root.show-new : VerticalLayout {
+            alignment: center;
+            SplitButton {
+                new-code: "SHL.RAL.120.205.DSK";
+                more-code: "SHL.RAL.120.205.DSK";
+                more-value: "choose";
+                new-clicked => { root.new-clicked(); }
+                more-clicked => { root.new-more-clicked(); }
+            }
         }
     }
 }

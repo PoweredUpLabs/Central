@@ -72,8 +72,7 @@ export { SettingsPrivacyHost, SettingsPrivacyBridge } from "settings-privacy.sli
 import { VaultEntryScreens } from "onboarding/vault-entry.slint";
 import { OnboardingUiBridge } from "onboarding/phrase.slint";
 import { VaultUnlock } from "onboarding/unlock.slint";
-import { SectionArrow, RailRow, ListSection, MenuHeader } from "rail/rail-parts.slint";
-import { SpaceHeader, ResizeHandle, RailFrame, SpaceRail } from "rail/space-rail.slint";
+import { RailFrame } from "rail/space-rail.slint";
 import { SpaceBentos } from "rail/space-bentos.slint";
 export { OnboardingUiBridge } from "onboarding/phrase.slint";
 export { PreferencesUiBridge } from "components/entry-chrome.slint";
@@ -357,14 +356,8 @@ export component CentralShell inherits Window {
                 clip: true;
                 background: CentralTokens.color-surface-background;
 
-                // The rail card from the frame: rounded at the foot, 12px clear of the edge.
-                Rectangle {
-                    y: 0px;
-                    height: parent.height - 12px;
-                    background: CentralTokens.color-surface;
-                    border-bottom-left-radius: CentralTokens.radius-lg;
-                    border-bottom-right-radius: CentralTokens.radius-lg;
-                    clip: true;
+                RailFrame {
+                    hide => { CentralUiBridge.space_sidebar_collapsed = true; }
 
                     SpaceSidebar {
                         height: 100%;
