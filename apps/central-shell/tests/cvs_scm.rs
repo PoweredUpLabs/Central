@@ -19,6 +19,8 @@ mod cvs_scm_210_201;
 mod cvs_scm_210_202;
 #[path = "suite/cvs_scm_210_203.rs"]
 mod cvs_scm_210_203;
+#[path = "suite/cvs_scm_210_203_catalog.rs"]
+mod cvs_scm_210_203_catalog;
 #[path = "suite/cvs_scm_220_201.rs"]
 mod cvs_scm_220_201;
 #[path = "suite/cvs_scm_220_202.rs"]
@@ -174,6 +176,15 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_scm_210_203", "cvs_scm_210_203_type_library_restore_hidden") => {
             cvs_scm_210_203::cvs_scm_210_203_type_library_restore_hidden()
         }
+        ("cvs_scm_210_203_catalog", "cvs_scm_210_203_catalog_adds_and_opens_with_the_mouse") => {
+            cvs_scm_210_203_catalog::cvs_scm_210_203_catalog_adds_and_opens_with_the_mouse()
+        }
+        ("cvs_scm_210_203_catalog", "cvs_scm_210_203_catalog_works_from_the_keyboard") => {
+            cvs_scm_210_203_catalog::cvs_scm_210_203_catalog_works_from_the_keyboard()
+        }
+        ("cvs_scm_210_203_catalog", "shl_ent_011_144_strip_jumps_to_a_letter") => {
+            cvs_scm_210_203_catalog::shl_ent_011_144_strip_jumps_to_a_letter()
+        }
         ("cvs_scm_220_201", "cvs_scm_220_201_template_block_tree_editor") => {
             cvs_scm_220_201::cvs_scm_220_201_template_block_tree_editor()
         }
@@ -277,6 +288,18 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_scm_210_203",
         "cvs_scm_210_203_type_library_restore_hidden",
+    ),
+    (
+        "cvs_scm_210_203_catalog",
+        "cvs_scm_210_203_catalog_adds_and_opens_with_the_mouse",
+    ),
+    (
+        "cvs_scm_210_203_catalog",
+        "cvs_scm_210_203_catalog_works_from_the_keyboard",
+    ),
+    (
+        "cvs_scm_210_203_catalog",
+        "shl_ent_011_144_strip_jumps_to_a_letter",
     ),
     (
         "cvs_scm_220_201",

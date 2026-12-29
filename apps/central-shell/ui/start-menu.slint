@@ -214,8 +214,9 @@ export component StartMenu inherits FocusScope {
         else if id == "calendar" || id == "kanban" || id == "graph" { root.show-layout(id); }
         else if id == "types" { SchemaUiBridge.open-content-model(); }
         else if id == "properties" {
-            SchemaUiBridge.open-content-model();
+            SchemaUiBridge.refresh-content-model();
             SchemaUiBridge.space_settings_page = "properties";
+            SchemaUiBridge.space_settings_open = true;
         }
         else if id == "bin" {
             SchemaUiBridge.space_settings_page = "bin";
