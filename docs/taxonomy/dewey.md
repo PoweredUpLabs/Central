@@ -266,7 +266,7 @@ Full list with names and old codes: §9.4.
 - `SHL.RAL.210.205.DSK` Click Object Type → route Zone 4 to Query View (component `widgets-sidebar`, row) (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.RAL.430.002.DSK` + New Type popover / custom type creation (component `new-type-dialog`) (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateCustomType`
 - `SHL.RAL.210.206.DSK` New object of the type selected in Object Types (`+ New ‹type›`) (📋) — `space-sidebar.slint`; approved 2026-12-03
-- `SHL.RAL.210.003.DSK` Pinned Favorites list (📋)
+- `SHL.RAL.210.003.DSK` Favorites list (📋)
 - `SHL.RAL.210.004.DSK` Saved Views nav links (📋)
 - `SHL.RAL.210.005.DSK` Installed Tool shortcut links (📋)
 - `SHL.RAL.210.207.DSK` Shared data sidebar link: opens Settings › Privacy & sharing filtered to the Space (`SHL.SHR`) (📋) — `space-sidebar.slint`; approved 2026-12-03. (`230.104` is per-member favorites on the later roadmap.)
@@ -1742,7 +1742,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.210.008.DSK` | Favorites only the member sees | `SHL.ARL.230.104` |
 | `SHL.RAL.210.009.DSK` | Space overview pin | `SHL.ARL.110.201` |
 | `SHL.RAL.210.010.DSK` | Space links | `SHL.ARL.110.203` |
-| `SHL.RAL.210.011.DSK` | Pinned section on the left side rail (`space-bento/pinned`, draft) | `2403:17356` |
+| `SHL.RAL.210.011.DSK` | Pinned section: pins sit at the root folder level at the top of the left side rail, separate from Favorites and not fed from saved views (Powerline, 2026-12-28) (`space-bento/pinned`, draft) | `2403:17356` |
 | `SHL.RAL.210.102.DSK` | Show or hide empty types | `SHL.ARL.220.203`, `SHL.ARL.110.302` |
 | `SHL.RAL.210.203.DSK` | Open an agent's chat | `SHL.ARL.210.201` |
 | `SHL.RAL.210.204.DSK` | New agent | `SHL.ARL.210.202` |
@@ -1876,7 +1876,7 @@ Figma "Central — Team Library" **Dewey index** page changelog (its own page si
 
 ### 7.0.0 (2026-12-28)
 
-**MAJOR.** On Powerline's decision, `CVS.DSH` is retired and every dashboard code moves to `SHL.BNT` (§9.5). `CVS.DSH.210.003` (Home) folds into `SHL.BNT.240.101` (Command Center). 5.2.0 (#1036), 5.3.0 (#1042) and 6.0.0 (#1045) are taken.
+**MAJOR.** On Powerline's decision, `CVS.DSH` is retired and every dashboard code moves to `SHL.BNT` (§9.5). `CVS.DSH.210.003` (Home) folds into `SHL.BNT.240.101` (Command Center). Pins and favorites are different: `SHL.RAL.210.003` is the Favorites list and `SHL.RAL.210.011` holds the pins rule. 5.2.0 (#1036), 5.3.0 (#1042) and 6.0.0 (#1045) are taken.
 
 ### 5.1.0 (2026-12-27)
 

@@ -22,6 +22,8 @@ Source: Powerline, 2026-12-28: everything `CVS.DSH` moves to `SHL.BNT`.
 | Renamed | `CVS.DSH.310.105` | **`SHL.BNT.310.105`** | File backup bento |
 | Retired | `CVS.DSH.210.003` (Home Command Center) | **`SHL.BNT.240.101`** | Folded into Command Center |
 | Retired | `CVS.DSH` (module) | **`SHL.BNT`** | |
+| Reworded | `SHL.RAL.210.003` (Pinned Favorites list) | **`SHL.RAL.210.003`** (Favorites list) | Same code; a favorite is not a pin |
+| Reworded | `SHL.RAL.210.011` (Pinned section) | **`SHL.RAL.210.011`** | Same code; pins sit at the root folder level at the top of the rail, not fed from saved views |
 
 ## Unreleased (2026-12-28)
 

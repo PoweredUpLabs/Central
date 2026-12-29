@@ -61,7 +61,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.RAL.210.205.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.RAL.430.002.DSK` + New Type popover / custom type creation <!-- prior evidence unverified (✅): `UiIntent::CreateCustomType` -->
 - [ ] `SHL.RAL.210.206.DSK` Sidebar New object offers Task and opens the new task <!-- tests: shl_ral_210_206_*; not promoted pending Joshua review -->
-- [ ] `SHL.RAL.210.003.DSK` Pinned Favorites list
+- [ ] `SHL.RAL.210.003.DSK` Favorites list
 - [ ] `SHL.RAL.210.004.DSK` Saved Views nav links
 - [ ] `SHL.RAL.210.005.DSK` Installed Tool shortcut links
 - [ ] `SHL.RAL.240.001.DSK` Trash / Bin soft-delete list
