@@ -61,6 +61,11 @@ export struct UiProperty {
     // "text" | "number" | "select" | "date" | "checkbox" | "object"
     prop_type: string,
     value: string,
+    // Date only: values carry a time; its local day (YYYY-MM-DD), hour and minute.
+    includes_time: bool,
+    day: string,
+    hour: string,
+    minute: string,
     is_public: bool,
     target_object_id: string,
     target_object_title: string,
@@ -70,7 +75,7 @@ export struct UiProperty {
     value_color: string,
     options: [UiPropertyOption],
     option_names_key: string,
-    // SHL.RSB.210.101: "header" | "panel" | "object" (type section the row comes from),
+    // SHL.RAL.270.001: "header" | "panel" | "object" (type section the row comes from),
     // app-set rows (Created by, dates) shown as text, and an empty row's prompt.
     section: string,
     read_only: bool,
@@ -164,7 +169,7 @@ export struct UiTemplateCard {
     block_preview: string,
 }
 
-/// One property row in the type editor or Properties widget (`SHL.RSB.340`).
+/// One property row in the type editor or Properties widget (`SHL.RAL.340`).
 export struct UiTypePropertyRow {
     id: string,
     key: string,

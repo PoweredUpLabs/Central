@@ -27,7 +27,7 @@ component ModeSwitch inherits Rectangle {
         width: 100%;
         height: 100%;
         accessible-role: button;
-        accessible-label: "SHL.SPC.250.101.DSK";
+        accessible-label: "SHL.RAL.350.101.DSK";
         accessible-value: CentralUiBridge.s19_sidebar_mode;
         clicked => {
             if CentralUiBridge.s19_sidebar_mode == "compact_links" {
@@ -46,7 +46,7 @@ component WidgetOpener inherits Rectangle {
 
     Text {
         text: "Open widget";
-        color: CentralTokens.color-text-primary;
+        color: CentralTokens.color-on-accent;
         font-size: CentralTokens.font-caption;
         font-weight: 700;
         horizontal-alignment: center;
@@ -57,7 +57,7 @@ component WidgetOpener inherits Rectangle {
         width: 100%;
         height: 100%;
         accessible-role: button;
-        accessible-label: "SHL.SPC.250.201.DSK";
+        accessible-label: "SHL.RAL.350.201.DSK";
         accessible-value: CentralUiBridge.s19_opened;
         clicked => {
             CentralUiBridge.open_sidebar_widget("");
@@ -100,7 +100,7 @@ component WidgetBoard inherits VerticalLayout {
     Rectangle {
         height: 16px;
         accessible-role: text;
-        accessible-label: "SHL.SPC.250.101.DSK";
+        accessible-label: "SHL.RAL.350.101.DSK";
         accessible-value: "widget-board";
     }
 }
@@ -120,7 +120,7 @@ component CompactLinkList inherits VerticalLayout {
     Rectangle {
         height: 16px;
         accessible-role: text;
-        accessible-label: "SHL.SPC.250.101.DSK";
+        accessible-label: "SHL.RAL.350.101.DSK";
         accessible-value: "compact-list";
     }
 }
@@ -163,7 +163,7 @@ component FavoritesTree inherits Rectangle {
         width: 100%;
         height: 100%;
         accessible-role: button;
-        accessible-label: "SHL.CHN.230.201.DSK";
+        accessible-label: "SHL.DOK.230.201.DSK";
         accessible-value: CentralUiBridge.s19_favorites_value;
     }
 }
@@ -190,7 +190,7 @@ component ConversationEntry inherits Rectangle {
         width: 100%;
         height: 100%;
         accessible-role: button;
-        accessible-label: "SHL.SPC.320.201.DSK";
+        accessible-label: "SHL.RAL.210.209.DSK";
         accessible-value: CentralUiBridge.s19_conversation_id;
         clicked => {
             CentralUiBridge.open_space_conversation();
@@ -322,7 +322,7 @@ export component Sprint19Conversation inherits Rectangle {
 
                 Text {
                     text: "Mark as read";
-                    color: CentralTokens.color-text-primary;
+                    color: CentralTokens.color-on-accent;
                     font-size: CentralTokens.font-body-sm;
                     font-weight: 700;
                     horizontal-alignment: center;

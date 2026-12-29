@@ -10,6 +10,10 @@ export component DatePickerCard inherits Rectangle {
     in property <string> title: "Date";
     // The property's current value (YYYY-MM-DD), filled in the grid.
     in property <string> value: "";
+    // The property carries a time: `value` is then the local day, with its hour and minute.
+    in property <bool> includes-time;
+    in-out property <string> hour;
+    in-out property <string> minute;
     in property <int> today-year: 2026;
     in property <int> today-month: 1;
     in property <int> today-day: 1;
@@ -26,6 +30,27 @@ export component DatePickerCard inherits Rectangle {
 
     pure function iso(y: int, m: int, d: int) -> string {
         return y + "-" + root.pad(m) + "-" + root.pad(d);
+    }
+
+    pure function time-ok() -> bool {
+        return root.hour.is-float() && root.minute.is-float()
+            && root.hour.to-float() >= 0 && root.hour.to-float() < 24
+            && root.minute.to-float() >= 0 && root.minute.to-float() < 60;
+    }
+
+    // A picked day keeps the time when there is one.
+    function choose(day: string) {
+        if root.includes-time && root.time-ok() {
+            root.picked(day + "T" + root.hour + ":" + root.minute);
+        } else {
+            root.picked(day);
+        }
+    }
+
+    function apply-time() {
+        if root.time-ok() {
+            root.choose(root.value != "" ? root.value : root.today-iso);
+        }
     }
 
     pure function is-leap(y: int) -> bool {
@@ -211,7 +236,7 @@ export component DatePickerCard inherits Rectangle {
                     accessible-role: button;
                     accessible-label: parent.shown ? "CVS.BLK.140.005.DSK" : "";
                     accessible-value: "day:" + parent.date;
-                    clicked => { root.picked(parent.date); }
+                    clicked => { root.choose(parent.date); }
                 }
             }
         }
@@ -238,8 +263,60 @@ export component DatePickerCard inherits Rectangle {
                     accessible-label: "CVS.BLK.140.005.DSK";
                     accessible-value: chip.key;
                     clicked => {
-                        root.picked(root.after(root.today-year, root.today-month, root.today-day, i == 0 ? 0 : (i == 1 ? 1 : 7)));
+                        root.choose(root.after(root.today-year, root.today-month, root.today-day, i == 0 ? 0 : (i == 1 ? 1 : 7)));
                     }
+                }
+            }
+        }
+
+        if root.includes-time : HorizontalLayout {
+            height: 28px;
+            spacing: CentralTokens.spacing-xs;
+            alignment: start;
+
+            Text {
+                text: "Time";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+            }
+            for part[i] in [{ name: "hour", hint: "HH" }, { name: "minute", hint: "MM" }] : Rectangle {
+                width: 40px;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-bg-surface-elevated;
+                border-width: field.has-focus ? 2px : 0px;
+                border-color: CentralTokens.color-border-focus;
+                field := TextInput {
+                    accessible-label: "CVS.BLK.140.201.DSK";
+                    accessible-value: part.name + ":" + self.text;
+                    text: i == 0 ? root.hour : root.minute;
+                    input-type: number;
+                    single-line: true;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-sm;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    edited => {
+                        if i == 0 {
+                            root.hour = self.text;
+                        } else {
+                            root.minute = self.text;
+                        }
+                    }
+                    accepted => { root.apply-time(); }
+                }
+            }
+            Text {
+                text: "Set";
+                color: set-touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+                set-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.140.201.DSK";
+                    accessible-value: "set";
+                    accessible-action-default => { root.apply-time(); }
+                    clicked => { root.apply-time(); }
                 }
             }
         }

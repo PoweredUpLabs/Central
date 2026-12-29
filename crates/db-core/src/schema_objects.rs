@@ -52,7 +52,7 @@ fn option_object_id(property_id: &str, option_key: &str) -> String {
     format!("{property_id}-opt-{option_key}")
 }
 
-fn member_object_id(space_id: &str, member_id: &str) -> String {
+pub(crate) fn member_object_id(space_id: &str, member_id: &str) -> String {
     format!("{space_id}-member-{member_id}")
 }
 
@@ -1456,6 +1456,22 @@ impl VaultManager {
         self.apply_local(property_id, |managed| {
             managed.set_property(false, "name", PropertyValue::Text(name.to_string()))?;
             managed.set_property(false, "title", PropertyValue::Text(name.to_string()))?;
+            Ok(())
+        })
+    }
+
+    /// Say whether a date property's values carry a time of day. Stored values are not changed.
+    pub fn set_property_date_includes_time(
+        &self,
+        property_id: &str,
+        includes_time: bool,
+    ) -> Result<ObjectDoc, VaultError> {
+        self.apply_local(property_id, |managed| {
+            managed.set_property(
+                false,
+                "date_includes_time",
+                PropertyValue::Text(includes_time.to_string()),
+            )?;
             Ok(())
         })
     }

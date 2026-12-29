@@ -1,4 +1,4 @@
-# Licence audit for Central (sprint 34 / ENG.OPS.020.101.BLD).
+# Licence audit for Central (sprint 34 / DEV.OPS.020.101.BLD).
 # Do not change the workspace `license` field (decision D11).
 # Core allow list from the sprint; additional entries cover licences already
 # present via transitive deps (iroh, Slint royalty-free, LLVM exception, etc.).

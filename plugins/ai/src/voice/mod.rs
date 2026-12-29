@@ -1,4 +1,4 @@
-//! Voice stack (`PLG.AIX.6xx`): pipeline, realtime server, and UI helpers.
+//! Voice stack (`AGT.RUN.6xx`): pipeline, realtime server, and UI helpers.
 
 pub mod app;
 pub mod central_talk_env;

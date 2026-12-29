@@ -1,0 +1,112 @@
+// Side rail containers (#939, CNTRL-F-449).
+// Source: Team Library `NBPi6LZ9HKe2En69WBqo7N`:
+//   Space header  `SHL.RAL.110.001.DSK` (354:9061)
+//   Rail frame    `SHL.RAL.001.001.DSK` (1621:38) — bottom corners rounded 12px, 12px bottom space
+//   Resize handle `SHL.RAL.001.301.DSK` (1621:38)
+//   Space rail    `SHL.RAL.020.001.DSK` (1760:9323)
+import { CentralTokens } from "../design-tokens.slint";
+
+export component SpaceHeader inherits Rectangle {
+    in property <string> space-name: "Central";
+    in property <string> icon-text: "◈";
+    callback switcher-clicked();
+
+    height: 44px;
+    background: ta.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+    accessible-role: button;
+    accessible-label: "SHL.RAL.110.001.DSK";
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        Text {
+            text: root.icon-text;
+            color: CentralTokens.color-accent-primary;
+            font-size: CentralTokens.font-body-md;
+            vertical-alignment: center;
+        }
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.space-name;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        Text {
+            text: "▾";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.switcher-clicked(); }
+    }
+}
+
+export component ResizeHandle inherits Rectangle {
+    callback dragged(/* delta */ length);
+
+    width: 4px;
+    background: ta.has-hover ? CentralTokens.color-accent-primary : transparent;
+    accessible-role: button;
+    accessible-label: "SHL.RAL.001.301.DSK";
+
+    ta := TouchArea {
+        mouse-cursor: col-resize;
+        moved => {
+            if self.pressed {
+                root.dragged(self.mouse-x - self.pressed-x);
+            }
+        }
+    }
+}
+
+export component RailFrame inherits VerticalLayout {
+    in property <length> rail-width: 256px;
+    padding-bottom: 12px;
+    width: root.rail-width;
+    accessible-role: groupbox;
+    accessible-label: "SHL.RAL.001.001.DSK";
+
+    Rectangle {
+        vertical-stretch: 1;
+        background: CentralTokens.color-bg-rail-outer;
+        border-bottom-left-radius: 12px;
+        border-bottom-right-radius: 12px;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        clip: true;
+
+        VerticalLayout {
+            @children
+        }
+    }
+}
+
+export component SpaceRail inherits RailFrame {
+    in property <string> space-name: "Central";
+    callback switcher-clicked();
+    accessible-label: "SHL.RAL.020.001.DSK";
+
+    SpaceHeader {
+        space-name: root.space-name;
+        switcher-clicked => { root.switcher-clicked(); }
+    }
+
+    VerticalLayout {
+        vertical-stretch: 1;
+        padding: CentralTokens.spacing-xs;
+        spacing: CentralTokens.spacing-xs;
+        @children
+    }
+}

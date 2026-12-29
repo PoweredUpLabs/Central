@@ -10,7 +10,7 @@
 | Branch | `cursor/central-dev-cloud` |
 
 Adapted content lives under Central `docs/` with Central-only product naming
-(Spaces, Objects, Types, Pepper, Slint, Vault, UCAN, Packs, extensions). Blind
+(Spaces, Objects, Types, Central agent, Slint, Vault, UCAN, Packs, extensions). Blind
 copies of Node / Electron / Tauri / PWA product blueprints were **not** checked
 in. Upstream forge URLs above are historical attribution only.
 

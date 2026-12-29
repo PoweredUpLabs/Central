@@ -1,4 +1,4 @@
-//! Central's optional AI plugin crate (`PLG.AIX`, CNTRL-F-028 / #187).
+//! Central's optional AI plugin crate (`AGT.RUN`, CNTRL-F-028 / #187).
 
 use agent::registration::{AgentTypeRegistration, AgentsSpaceSection};
 use central_plugin_sdk::{
@@ -14,11 +14,12 @@ pub mod assistant;
 pub mod chrome;
 pub mod mcp;
 pub mod memory;
+pub mod sprint25_controls;
 pub mod voice;
 
 use chrome::AiChrome;
 
-/// `PLG.AIX.010.101.COR` — AI plugin registration (manifest via `plugin.toml`).
+/// `AGT.RUN.010.101.COR` — AI plugin registration (manifest via `plugin.toml`).
 pub struct AiPlugin {
     chrome: AiChrome,
 }
@@ -44,12 +45,20 @@ impl Plugin for AiPlugin {
 
     fn activate(&self, host: &dyn Host) -> Result<(), PluginError> {
         voice::app::register_voice_grantees(host)?;
+        agent::remote_ask::register_phone_grantee(host)?;
         voice::app::conversation_turn::bind_conversation_sink();
         let voice = voice::central_talk_env::CentralTalkVoiceEnv::load();
         voice::central_talk_env::apply_to_process(&voice);
         voice::ui::apply_voice_env_file_if_present();
         voice::ui::spawn_embedded_voice_if_enabled();
+        agent::schedule::spawn_schedule_loop();
+        agent::hub::dispatch_loop::start();
+        agent::remote_relay::spawn_agent_ask_relay();
         Ok(())
+    }
+
+    fn deactivate(&self, host: &dyn Host) {
+        agent::hub::dispatch_loop::stop(Some(host));
     }
 
     fn topbar(&self) -> Option<&dyn Topbar> {
@@ -80,7 +89,7 @@ impl Plugin for AiPlugin {
     }
 }
 
-/// `PLG.AIX.010.201` — when plugin settings have no AI flag, read `sprint33_ai.json`.
+/// `AGT.RUN.010.201` — when plugin settings have no AI flag, read `sprint33_ai.json`.
 pub fn seed_ai_enabled_from_legacy(vault: &db_core::VaultManager, migrate: impl FnOnce(bool)) {
     if let Ok(legacy) = assistant::legacy_pref(vault) {
         if legacy.enabled {

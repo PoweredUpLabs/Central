@@ -370,7 +370,7 @@ step_package() {
   note "packaged $ARCH_OUT/${ARCH_INSTALL}"
 }
 
-# Windows 11 release files (CNTRL-F-001 decisions 3, 4, 5, 12; ENG.OPS.100.101/102.BLD).
+# Windows 11 release files (CNTRL-F-001 decisions 3, 4, 5, 12; DEV.OPS.100.101/102.BLD).
 # Builds natively in Git Bash on Windows, or cross-compiles with cargo-xwin on Linux.
 # Both paths call makensis on packaging/windows/central.nsi and bsdtar for the zip.
 step_windows() {
@@ -552,7 +552,7 @@ write_checksums() {
   done
 }
 
-# Automated verification step (ENG.QAH.050.101.BLD). Non-zero exit on any failure.
+# Automated verification step (DEV.TST.050.101.BLD). Non-zero exit on any failure.
 step_verify() {
   local files f failures=0
   mapfile -t files < <(assets)
@@ -865,7 +865,7 @@ step_upload() {
   note "upload: updated ${GH_TAG} with unified SHA256SUMS and notes"
 }
 
-# Production promotion (CNTRL-F-001 decisions 13 & 14; ENG.OPS.100.201.BLD).
+# Production promotion (CNTRL-F-001 decisions 13 & 14; DEV.OPS.100.201.BLD).
 # Copies a smoke-tested batch byte-for-byte into the production SemVer draft; never rebuilds.
 step_promote() {
   [[ -n "$BUILD_STAMP" ]] || die "promote requires --build-stamp <vYY.MM.DDbN>"

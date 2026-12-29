@@ -1,6 +1,6 @@
 name: Cargo test (workspace)
 
-# Dewey: ENG.OPS.020.202.BLD (Ubuntu workspace tests; pairs with omarchy.yml on PRs)
+# Dewey: DEV.OPS.020.202.BLD (Ubuntu workspace tests; pairs with omarchy.yml on PRs)
 on:
   push:
     branches:

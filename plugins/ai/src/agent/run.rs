@@ -1,4 +1,4 @@
-//! Agent runs, approvals and Stop all (`PLG.AIX.510.401.COR`, `AGT.CMD.210.205.DSK`,
+//! Agent runs, approvals and Stop all (`AGT.RUN.510.401.COR`, `AGT.CMD.210.205.DSK`,
 //! `AGT.CMD.210.208.DSK`, `AGT.CMD.110.201.DSK`; CNTRL-F-015 / #141).
 //!
 //! - [`RunRecorder`] collects one turn's tool calls, changes, approvals and usage, and saves
@@ -333,12 +333,17 @@ impl RunRecorder {
         if !self.needs_run() {
             return Ok(None);
         }
+        self.save(host).map(Some)
+    }
+
+    /// Save the Agent run even when the turn made no tool call: background runs always leave
+    /// one, with their status and tokens.
+    pub fn save(&self, host: &dyn Host) -> Result<String, HostError> {
         host.create_object(
             &self.ctx.space_id,
             AGENT_RUN_TYPE,
             self.properties(self.status),
         )
-        .map(Some)
     }
 }
 

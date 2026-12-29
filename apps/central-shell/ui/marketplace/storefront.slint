@@ -1,4 +1,4 @@
-// MKT.STR — Extension Library overlay frame and marketplace search.
+// MKT.STR — Marketplace overlay frame and search.
 // Central's own storefront. Not an external gallery or connector store.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
@@ -6,6 +6,7 @@ import { MarketplaceState } from "catalog.slint";
 import { HubTab } from "hubs.slint";
 import { PackTab } from "packs.slint";
 import { PluginTab } from "plugins.slint";
+import { ToolTab } from "tools.slint";
 
 export component MarketplaceOverlay inherits Rectangle {
     callback request-close();
@@ -48,19 +49,12 @@ export component MarketplaceOverlay inherits Rectangle {
                         width: 24px;
                         height: 24px;
                     }
-                    VerticalLayout {
-                        spacing: CentralTokens.spacing-2xs;
-                        Text {
-                            text: "Extension Library";
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-h3;
-                            font-weight: 700;
-                        }
-                        Text {
-                            text: "Central Marketplace";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: CentralTokens.font-caption;
-                        }
+                    Text {
+                        text: "Marketplace";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-h3;
+                        font-weight: 700;
+                        vertical-alignment: center;
                     }
                 }
 
@@ -104,7 +98,7 @@ export component MarketplaceOverlay inherits Rectangle {
                 if MarketplaceState.search-query == "" : Text {
                     x: 40px;
                     width: parent.width - 52px;
-                    text: "Search the Extension Library";
+                    text: "Search the Marketplace";
                     color: CentralTokens.color-text-muted;
                     font-size: CentralTokens.font-body-sm;
                     vertical-alignment: center;
@@ -162,7 +156,7 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: tab;
-                        accessible-label: "MKT.THB.210.201.DSK";
+                        accessible-label: "MKT.HUB.210.201.DSK";
                         accessible-value: "tab";
                         clicked => {
                             MarketplaceState.active-tab = 0;
@@ -188,7 +182,7 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: tab;
-                        accessible-label: "MKT.TPK.210.201.DSK";
+                        accessible-label: "MKT.PCK.210.201.DSK";
                         accessible-value: "tab";
                         clicked => {
                             MarketplaceState.active-tab = 1;
@@ -214,10 +208,36 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: tab;
-                        accessible-label: "MKT.TPL.210.201.DSK";
+                        accessible-label: "MKT.PLG.210.201.DSK";
                         accessible-value: "tab";
                         clicked => {
                             MarketplaceState.active-tab = 2;
+                        }
+                    }
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                    border-radius: CentralTokens.radius-sm;
+                    background: MarketplaceState.active-tab == 3
+                        ? CentralTokens.color-bg-surface-active
+                        : CentralTokens.color-bg-surface-card;
+                    Text {
+                        text: "Tools";
+                        color: MarketplaceState.active-tab == 3
+                            ? CentralTokens.color-text-primary
+                            : CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        accessible-role: tab;
+                        accessible-label: "MKT.TOL.210.201.DSK";
+                        accessible-value: "tab";
+                        clicked => {
+                            MarketplaceState.active-tab = 3;
                         }
                     }
                 }
@@ -242,6 +262,7 @@ export component MarketplaceOverlay inherits Rectangle {
                     if MarketplaceState.active-tab == 0 : HubTab { }
                     if MarketplaceState.active-tab == 1 : PackTab { }
                     if MarketplaceState.active-tab == 2 : PluginTab { }
+                    if MarketplaceState.active-tab == 3 : ToolTab { }
                 }
             }
         }

@@ -31,6 +31,8 @@ mod cvs_blk_140_003;
 mod cvs_blk_140_006;
 #[path = "suite/cvs_blk_140_101.rs"]
 mod cvs_blk_140_101;
+#[path = "suite/cvs_blk_140_201.rs"]
+mod cvs_blk_140_201;
 #[path = "suite/cvs_blk_140_task_basics.rs"]
 mod cvs_blk_140_task_basics;
 #[path = "suite/cvs_blk_150_101.rs"]
@@ -216,6 +218,7 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_210_310", "cvs_blk_210_310") => cvs_blk_210_310::cvs_blk_210_310(),
         ("cvs_blk_220_201", "cvs_blk_220_201_inline_query_or_collection_block") => cvs_blk_220_201::cvs_blk_220_201_inline_query_or_collection_block(),
         ("cvs_blk_220_202", "cvs_blk_220_202_named_view_groups") => cvs_blk_220_202::cvs_blk_220_202_named_view_groups(),
+        ("cvs_blk_140_201", "cvs_blk_140_201_time_is_set_and_kept_when_the_day_changes") => cvs_blk_140_201::cvs_blk_140_201_time_is_set_and_kept_when_the_day_changes(),
         ("cvs_blk_230_201", "cvs_blk_230_201") => cvs_blk_230_201::cvs_blk_230_201(),
         ("cvs_blk_230_202", "cvs_blk_230_202") => cvs_blk_230_202::cvs_blk_230_202(),
         ("cvs_blk_230_203", "cvs_blk_230_203") => cvs_blk_230_203::cvs_blk_230_203(),
@@ -430,6 +433,10 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_blk_220_201_inline_query_or_collection_block",
     ),
     ("cvs_blk_220_202", "cvs_blk_220_202_named_view_groups"),
+    (
+        "cvs_blk_140_201",
+        "cvs_blk_140_201_time_is_set_and_kept_when_the_day_changes",
+    ),
     ("cvs_blk_230_201", "cvs_blk_230_201"),
     ("cvs_blk_230_202", "cvs_blk_230_202"),
     ("cvs_blk_230_203", "cvs_blk_230_203"),

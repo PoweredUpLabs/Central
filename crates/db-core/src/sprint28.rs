@@ -1535,7 +1535,7 @@ fn object_type_from_name(name: &str) -> ObjectType {
         "time_block" => ObjectType::TimeBlock,
         "media_file" => ObjectType::MediaFile,
         "book" => ObjectType::Book,
-        "company" => ObjectType::Company,
+        "organization" | "company" => ObjectType::Organization,
         "document" => ObjectType::Document,
         "efforts" => ObjectType::Efforts,
         "errand" => ObjectType::Errand,

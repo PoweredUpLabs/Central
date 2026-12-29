@@ -1,5 +1,8 @@
 //! Sprint 38 acceptance: ENG.VLT.330.*.COR — schema as objects.
 
+#[path = "support/saved_key.rs"]
+mod saved_key;
+
 use db_core::{
     LibraryPropertyDraft, ObjectLayout, ObjectQuery, ObjectType, PropertyFormat, PropertyValue,
     QueryCapability, VaultManager,
@@ -46,7 +49,7 @@ fn eng_vlt_330_201_type_is_an_object_and_rename_propagates() {
     assert_eq!(a.object_type.canonical_name(), "errand");
     assert_eq!(b.object_type.canonical_name(), "errand");
 
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     let changes: i64 = conn
         .query_row(
             "SELECT COUNT(*) FROM changes WHERE object_id = ?1",
@@ -270,7 +273,7 @@ fn eng_vlt_330_206_member_object_backs_created_by() {
 #[test]
 fn eng_vlt_330_207_side_tables_are_gone_and_old_tests_pass() {
     let (_dir, vault) = open_vault();
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     for table in [
         "space_properties",
         "property_library",
@@ -348,16 +351,7 @@ fn eng_vlt_330_201_type_syncs_between_replicas() {
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    std::fs::create_dir_all(dir_b.path()).unwrap();
-    let mut secrets_a = dir_a.path().as_os_str().to_os_string();
-    secrets_a.push(".secrets");
-    let mut secrets_b = dir_b.path().as_os_str().to_os_string();
-    secrets_b.push(".secrets");
-    std::fs::copy(secrets_a, secrets_b).unwrap();
-    drop(vault_a);
-
-    let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    let vault_b = VaultManager::init_or_load(dir_b.path()).unwrap();
+    let vault_b = saved_key::open_second_device(&vault_a, dir_b.path());
     let space = "space-personal-vault";
 
     let created = vault_a

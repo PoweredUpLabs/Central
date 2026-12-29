@@ -140,6 +140,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         bridge.set_selected_property_id(SharedString::from(""));
         bridge.set_property_dialog_name(SharedString::from(""));
         bridge.set_property_dialog_format(SharedString::from("text"));
+        bridge.set_property_dialog_include_time(false);
         bridge.set_property_allowed_types(SharedString::from(""));
         bridge.set_property_dialog_open(true);
         Ok(())
@@ -167,6 +168,20 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
                     let vault = vault.lock().expect("schema vault");
                     if let Err(err) = open_property_editor(&window, &vault, &id) {
                         tracing::warn!("edit property: {err}");
+                    }
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_property_options(move |id| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    if let Err(err) = open_property_options(&window, &vault, &id) {
+                        tracing::warn!("property options: {err}");
                     }
                 }
             });
@@ -753,6 +768,10 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
                 name,
             },
         )?;
+        if format == PropertyFormat::Date {
+            vault
+                .set_property_date_includes_time(&id, bridge.get_property_dialog_include_time())?;
+        }
         if matches!(format, PropertyFormat::Select | PropertyFormat::MultiSelect) {
             open_option_editor(window, vault, &id)?;
         }
@@ -793,6 +812,9 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
             .find(|doc| property_name_of(doc) == name);
         let type_id = bridge.get_selected_type_id().to_string();
         if let Some(prop) = created {
+            if format == PropertyFormat::Date && bridge.get_property_dialog_include_time() {
+                vault.set_property_date_includes_time(&prop.id, true)?;
+            }
             if !type_id.is_empty() {
                 apply_schema_intent(
                     vault,
@@ -864,10 +886,10 @@ fn apply_formats_probe(window: &CentralShell, vault: &VaultManager) -> Result<()
 }
 
 thread_local! {
-    /// The type as it was when the editing type sidebar opened (`SHL.RSB.220.201`):
+    /// The type as it was when the editing type sidebar opened (`SHL.RAL.250.207`):
     /// Cancel puts its layout and Description switch back.
     static TYPE_DRAFT: std::cell::RefCell<Option<TypeDraft>> = const { std::cell::RefCell::new(None) };
-    /// Properties widget section lists (`SHL.RSB.340`), draft until Save.
+    /// Properties widget section lists (`SHL.RAL.340`), draft until Save.
     static TYPE_PROPERTY_DRAFT: std::cell::RefCell<Option<TypePropertyDraft>> =
         const { std::cell::RefCell::new(None) };
 }
@@ -1017,7 +1039,7 @@ fn load_type_editor(
     Ok(())
 }
 
-/// SHL.RSB.220.101 — Edit from the Types panel or space settings: the editing type
+/// SHL.RAL.250.001 — Edit from the Types panel or space settings: the editing type
 /// sidebar with its layout preview, over the window.
 fn open_type_editor(
     window: &CentralShell,
@@ -1029,7 +1051,7 @@ fn open_type_editor(
     Ok(())
 }
 
-/// SHL.RSB.220.101 — Edit type from the object properties sidebar: the same sidebar
+/// SHL.RAL.250.001 — Edit type from the object properties sidebar: the same sidebar
 /// in the right sidebar frame, in place of the properties sidebar.
 fn open_type_editor_beside(
     window: &CentralShell,
@@ -1084,7 +1106,7 @@ fn refresh_open_object(
     Ok(())
 }
 
-/// SHL.RSB.220.201 Save: apply the names typed in the sidebar. On an error the
+/// SHL.RAL.250.207 Save: apply the names typed in the sidebar. On an error the
 /// message shows, the sidebar stays open and its fields keep what was typed.
 fn save_type_draft(
     window: &CentralShell,
@@ -1124,7 +1146,7 @@ fn save_type_draft(
     project(window, vault)
 }
 
-/// SHL.RSB.220.201 Cancel (also × and a click outside): put back what the Layout
+/// SHL.RAL.250.207 Cancel (also × and a click outside): put back what the Layout
 /// widget and Description switch changed, and close.
 fn cancel_type_draft(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let draft = TYPE_DRAFT.with(|slot| slot.borrow().clone());
@@ -1143,6 +1165,28 @@ fn cancel_type_draft(window: &CentralShell, vault: &VaultManager) -> Result<(), 
     Ok(())
 }
 
+fn includes_time(vault: &VaultManager, doc: &db_core::ObjectDoc) -> Result<bool, VaultError> {
+    Ok(vault
+        .library_record_from_property_object(doc)?
+        .date_includes_time)
+}
+
+/// The Property options panel (`SHL.RAL.260.001`) for one property.
+fn open_property_options(
+    window: &CentralShell,
+    vault: &VaultManager,
+    property_id: &str,
+) -> Result<(), VaultError> {
+    let doc = vault
+        .get_object(property_id)?
+        .ok_or_else(|| VaultError::ObjectNotFound(property_id.into()))?;
+    let bridge = window.global::<SchemaUiBridge>();
+    bridge.set_property_edit_id(SharedString::from(property_id));
+    project_property_editor(window, vault, &doc)?;
+    bridge.set_property_editor_open(true);
+    Ok(())
+}
+
 fn open_property_editor(
     window: &CentralShell,
     vault: &VaultManager,
@@ -1154,15 +1198,13 @@ fn open_property_editor(
     let bridge = window.global::<SchemaUiBridge>();
     // From space settings, open the property detail sidebar (CVS.SCM.230.101).
     if bridge.get_space_settings_open() {
-        bridge.set_property_edit_id(SharedString::from(property_id));
-        project_property_editor(window, vault, &doc)?;
-        bridge.set_property_editor_open(true);
-        return Ok(());
+        return open_property_options(window, vault, property_id);
     }
     bridge.set_editing_property(true);
     bridge.set_selected_property_id(SharedString::from(property_id));
     bridge.set_property_dialog_name(SharedString::from(property_name_of(&doc)));
     bridge.set_property_dialog_format(SharedString::from(format_token(&property_format_of(&doc))));
+    bridge.set_property_dialog_include_time(includes_time(vault, &doc)?);
     bridge.set_property_dialog_open(true);
     if matches!(
         property_format_of(&doc),
@@ -1440,7 +1482,7 @@ fn tier_locked(doc: &db_core::ObjectDoc) -> bool {
 }
 
 /// Save the Layout widget's settings for the type in the editing-type sidebar
-/// (`SHL.RSB.320.201`-`204`) and redraw the sidebar, its preview and, when it is of
+/// (`SHL.RAL.320.206`-`204`) and redraw the sidebar, its preview and, when it is of
 /// this type, the open object's header.
 fn save_type_layout(
     window: &CentralShell,
@@ -1509,7 +1551,7 @@ fn project_type_editor(
     project_type_property_draft(window, vault)
 }
 
-/// SHL.RSB.330.101 — the Templates widget's cards: the type's templates in title
+/// SHL.RAL.330.101 — the Templates widget's cards: the type's templates in title
 /// order, each with the start of its body.
 fn project_type_templates(
     window: &CentralShell,
@@ -1536,7 +1578,7 @@ fn project_type_templates(
     Ok(())
 }
 
-/// SHL.RSB.330.201 — plus: a "New ‹type›" template, opened in Zone 4 while the
+/// SHL.RAL.330.201 — plus: a "New ‹type›" template, opened in Zone 4 while the
 /// editing type sidebar and its draft stay open. It is the default only when the
 /// type had no template yet.
 fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<String, VaultError> {
@@ -1569,7 +1611,7 @@ fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<Stri
     Ok(made.id)
 }
 
-/// SHL.RSB.330.101 — open a template in Zone 4; the right sidebar keeps the editing
+/// SHL.RAL.330.101 — open a template in Zone 4; the right sidebar keeps the editing
 /// type sidebar. Called with the vault unlocked: opening an object reads it.
 fn open_template(window: &CentralShell, template_id: &str) {
     let shell = window.global::<crate::CentralUiBridge>();
@@ -1589,6 +1631,7 @@ fn project_property_editor(
     bridge.set_property_edit_error(SharedString::from(""));
     bridge.set_property_edit_name(SharedString::from(property_name_of(doc)));
     bridge.set_property_edit_format(SharedString::from(format_token(&format)));
+    bridge.set_property_edit_include_time(includes_time(vault, doc)?);
     bridge.set_property_edit_has_options(matches!(
         format,
         PropertyFormat::Select | PropertyFormat::MultiSelect
@@ -1722,7 +1765,7 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
         });
     }
     {
-        // SHL.RSB.320.205 (proposed, #198) — Description switch. Applies to every
+        // SHL.RAL.320.205 (proposed, #198) — Description switch. Applies to every
         // object of the type; an open object of that type updates in place.
         let (weak, vault) = (window.as_weak(), vault.clone());
         bridge.on_type_edit_set_description_visible(move |visible| {
@@ -1748,6 +1791,18 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
                 let bridge = window.global::<SchemaUiBridge>();
                 let id = bridge.get_property_edit_id().to_string();
                 let doc = vault.rename_property_object(&id, name.as_str())?;
+                project_property_editor(window, vault, &doc)?;
+                project(window, vault)
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_property_edit_set_include_time(move |on| {
+            with(&weak, &vault, |window, vault| {
+                let bridge = window.global::<SchemaUiBridge>();
+                let id = bridge.get_property_edit_id().to_string();
+                let doc = vault.set_property_date_includes_time(&id, on)?;
                 project_property_editor(window, vault, &doc)?;
                 project(window, vault)
             });

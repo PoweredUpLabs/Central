@@ -1,8 +1,8 @@
-// SHL.RSB.220 — Editing type sidebar (#203, CNTRL-F-039).
+// SHL.RAL.250 — Editing type sidebar (#203, CNTRL-F-039).
 //
-//   SHL.RSB.220.101.DSK  sidebar frame (value lists widget slots)
-//   SHL.RSB.220.201.DSK  Cancel and Save (values `cancel`, `save`; × is `close`)
-//   SHL.RSB.310.201.DSK  type name and plural (description `name`, `plural`, `icon`)
+//   SHL.RAL.250.001.DSK  sidebar frame (value lists widget slots)
+//   SHL.RAL.250.207.DSK  Cancel and Save (values `cancel`, `save`; × is `close`)
+//   SHL.RAL.310.201.DSK  type name and plural (description `name`, `plural`, `icon`)
 // Slots for Layout (#204), Templates (#205), and Properties (#206) are filled by
 // sibling widgets under `ui/rsb/` when those issues land.
 
@@ -17,11 +17,10 @@ import {
     NameField,
     DraftButton,
     LockNote,
-    SectionTitle,
     UiPreviewProperty,
 } from "../schema/type-edit-sidebar.slint";
 
-/// SHL.RSB.220.101 — editing-type sidebar. Name and plural are a draft until
+/// SHL.RAL.250.001 — editing-type sidebar. Name and plural are a draft until
 /// Save; Cancel (or ×) drops it. A System type's name is read-only.
 export component TypeEditSidebar inherits SidebarFrame {
     in property <string> type_id;
@@ -54,12 +53,12 @@ export component TypeEditSidebar inherits SidebarFrame {
     callback property-menu-action(string, string);
     callback found-property-add(string);
     callback remove-type-property(string);
-    // SHL.RSB.320.205 (proposed, #198) — Description under the title.
+    // SHL.RAL.320.205 (proposed, #198) — Description under the title.
     in property <bool> show_description: true;
     in-out property <bool> icon_picker_open: false;
     // Why the last Save stopped, shown under the buttons.
     in property <string> error;
-    // SHL.RSB.330 — the type's templates; `default_template` is the draft pick.
+    // SHL.RAL.330 — the type's templates; `default_template` is the draft pick.
     in property <[UiTemplateCard]> templates;
     in property <string> template_ids;
     in property <string> default_template;
@@ -74,10 +73,10 @@ export component TypeEditSidebar inherits SidebarFrame {
     callback delete-type();
 
     heading: root.locked ? "System type" : "Editing type";
-    dewey: "SHL.RSB.220.101.DSK";
+    dewey: "SHL.RAL.250.001.DSK";
     value: "type:" + root.type_id + ";widgets:names,layout,templates,properties"
         + (root.locked ? ";locked" : "");
-    close-dewey: "SHL.RSB.220.201.DSK";
+    close-dewey: "SHL.RAL.250.207.DSK";
     close => { root.cancel(); }
 
     HorizontalLayout {
@@ -137,7 +136,7 @@ export component TypeEditSidebar inherits SidebarFrame {
                 }
                 icon-touch := TouchArea {
                     accessible-role: button;
-                    accessible-label: "SHL.RSB.310.201.DSK";
+                    accessible-label: "SHL.RAL.310.201.DSK";
                     accessible-description: "icon";
                     accessible-value: root.icon_token;
                     clicked => { root.icon_picker_open = !root.icon_picker_open; }
@@ -147,7 +146,7 @@ export component TypeEditSidebar inherits SidebarFrame {
                 horizontal-stretch: 1;
                 text: root.type_name;
                 locked: root.locked;
-                dewey: "SHL.RSB.310.201.DSK";
+                dewey: "SHL.RAL.310.201.DSK";
                 part: "name";
             }
         }
@@ -169,7 +168,7 @@ export component TypeEditSidebar inherits SidebarFrame {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "SHL.RSB.310.202.DSK";
+                    accessible-label: "SHL.RAL.310.202.DSK";
                     accessible-value: "pick|" + tok;
                     clicked => {
                         root.set-icon(tok);
@@ -185,7 +184,7 @@ export component TypeEditSidebar inherits SidebarFrame {
         plural-field := NameField {
             text: root.plural_name;
             locked: false;
-            dewey: "SHL.RSB.310.201.DSK";
+            dewey: "SHL.RAL.310.201.DSK";
             part: "plural";
         }
     }
@@ -237,7 +236,7 @@ export component TypeEditSidebar inherits SidebarFrame {
         move-down(id) => { root.property-menu-action(id, "down"); }
     }
 
-    // SHL.RSB.220.202 — Delete type (User types only; disabled for the Space default type).
+    // SHL.RAL.250.208 — Delete type (User types only; disabled for the Space default type).
     if !root.locked : Rectangle {
         height: 32px;
         border-radius: CentralTokens.radius-sm;
@@ -259,7 +258,7 @@ export component TypeEditSidebar inherits SidebarFrame {
         del-touch := TouchArea {
             enabled: !root.is_default_type;
             accessible-role: button;
-            accessible-label: "SHL.RSB.220.202.DSK";
+            accessible-label: "SHL.RAL.250.208.DSK";
             accessible-value: root.is_default_type ? "disabled:default" : "delete";
             clicked => { root.delete-type(); }
         }

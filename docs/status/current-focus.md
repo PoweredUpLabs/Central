@@ -1,7 +1,7 @@
 # Current focus — read this before you start
 
 > Handoff for any agent or person joining Central work. Last updated
-> 2026-12-11 (UTC). Update this file when the focus changes, and
+> 2026-12-12 (UTC). Update this file when the focus changes, and
 > add what you did to [`CHANGELOG.md`](../../CHANGELOG.md).
 >
 > Statements marked **(chat)** come from Powerline's decisions in the project
@@ -28,6 +28,27 @@ whether one of the open PRs below already changes it, and branch from that
 work or wait for it to merge.
 
 ## 2. Where things were left
+
+**2026-12-26:** CNTRL-T-067 (#768, Grokbot, draft PR #769): Dewey **3.0.0** — **`SHL.CRL`** module (`SHL.CXR`/`SHL.RSB` code pass), `docs/types-and-properties/`, Bundle 1 Buttons + audit docs. Further audit codes still **(proposed)** until promoted.
+
+**2026-12-12:** CNTRL-T-040 (#368, Grokbot, branch `grok/cntrl-t-040-central-agent-rename`): user-facing rename of the built-in AI agent from Pepper to Central agent / Central Agent, and global command surface labels to **Agent CC**, in shell and AI plugin UI, docs (`dewey.md` / `dewey-proposed.md` **0.2.1** PATCH per Powerline), Design notes, and comments. Code identifiers left unchanged for Powerline (#368).
+
+**2026-12-12:** CNTRL-F-081 (#351, Grokbot, PR #357): shared `VaultKeyField` with word-bar blur preview, eye reveal and copy on vault key entry, display and Settings verification.
+
+**2026-12-12:** CNTRL-F-080 (#350, Grokbot): vault key stored in the OS credential manager (merged on `staging`).
+
+**2026-12-12:** CNTRL-F-019 (#145, Grokbot) Part A (`grok/issue-145-scheduled-runs`): Schedule and Trigger
+types, scheduler loop in `plugins/ai/src/agent/schedule.rs`, Agent CC Schedules and device picker UI.
+**2026-12-12:** CNTRL-F-019 (#145, Grokbot) Part B (`grok/issue-145-scheduled-runs-partb`): `POST /v1/agent/ask`
+on `apps/server-node`, `central-node agent ask`, phone grantee in the AI plugin. Desktop Iroh
+listener connects when Central opens an agent-ask stream to the node (no new desktop HTTP port).
+
+**2026-12-12:** CNTRL-F-017 (#143, Grokbot, `grok/issue-143-hub-dashboard`) lands Agent Hub delegation:
+`delegate` MCP tool, hub dispatcher, Agent CC cards and Slint tests in `plugins/ai/`.
+
+**2026-12-12:** CNTRL-F-015 (#141) part 2 (Grokbot, `grok/issue-141-part2-screens`) lands the
+Agent Hub safety Slint screens on `plugins/ai/ui/agt/` (approval card, Waiting on you, Stop all,
+run trace, Tool grants picker). Part 1 (policy, runs, Undo) merged as PR #325.
 
 **2026-12-11:** F-028 phase 4 (#298 / CNTRL-F-055) adds MCP `EffectClass` on plugin tools and
 exposes registry tools on the AI plugin MCP server. Phase 3 (#297 / CNTRL-F-054) moved
@@ -63,9 +84,10 @@ GitHub Releases, `scripts/release.sh`, `docs/releases.md`), #75
 - #76: `scripts/release.sh` can't cut `vX.Y.Z` yet; the update notice ignores
   pre-release ordering; PKGBUILDs need `epoch=1`.
 - #77: the Slint `material-dark` build style is gone (`CNTRL-T-004` switched
-  `apps/central-shell/build.rs` to `fluent-dark`). The 17 icons in `ui/icons`
-  are Material Symbols placeholders until the Figma icon set is exported
-  (`CNTRL-T-005`); #72 adds two Material comments.
+  `apps/central-shell/build.rs` to `fluent-dark`). Shell `ui/icons` use Material
+  Symbols Outlined (`CNTRL-F-085`); Lucide originals are archived under
+  `ui/icons/archived-lucide/`. Figma export (`CNTRL-T-005`) may still replace
+  individual glyphs later.
 - `Design/design-process/README.md` still describes page 2 of the Figma file as
   empty and doesn't list page 4 or the team library. Fix it after #72 and #77
   merge.
@@ -99,7 +121,7 @@ Screens on the working file that new work must keep:
 - **Set a PIN dialog** `SHL.SET.410.001.DSK`.
 - **Page 4 "Merged from older files"**: 12 Anytype-style menus, three
   `Central/shadow-*` effect styles, and the screens
-  `CVS.QRY.110.204.DSK`, `CVS.BLK.240.303.DSK`, `SHL.SPC.250.201.DSK`.
+  `CVS.QRY.110.204.DSK`, `CVS.BLK.240.303.DSK`, `SHL.RAL.350.201.DSK`.
 
 These `SHL.SET` codes are in Figma only. They still need rows in
 `docs/taxonomy/` once #72 is merged; don't reuse them for anything else. Some
@@ -110,12 +132,12 @@ sizes) is made up.
 
 | Decision | Source |
 |----------|--------|
-| No Material 3 / Google Material Design. Central builds its own components and icons in Figma, implemented in Slint and reused for the WebAssembly web app. | #77, [`docs/rules/design-system.md`](../rules/design-system.md) |
+| Shell icons: Material **Symbols** Outlined (glyphs only), not Material 3 / MUI / Material Web. Lucide archived under `ui/icons/archived-lucide/` (revoked 2026-12-12). Central still builds its own Slint components and Figma library. | CNTRL-F-085 / PR #374, [`docs/rules/design-system.md`](../rules/design-system.md) |
 | The GUI looks like Anytype (dark, quiet, object-first). | `Design/design-process/README.md` |
 | Every component, page, feature, Slint control and Figma layer carries its Dewey v4 code, so breakages can be found by code. Nobody invents a code; uncoded items are marked `UNCODED · …` and go to `Design/design-process/findings.md`. | **(chat)**, `Design/design-process/README.md`, `Design/design-process/labeling.md` |
 | Source-of-truth order: GitHub docs, then Figma, then Slint. | `Design/design-process/README.md` |
 | Vault key: 12 words, used once to sign a device in to a vault, which then stays signed in. It must be stored offline (text file or password manager). If lost, the vault can't be recovered by anyone. | **(chat)**, Figma screens `SHL.SET.020`, `050` |
-| PIN login is optional and off by default. It is turned on in Settings, not asked for in first-run setup, and the Unlock screen shows only when it is on. | **(chat)**, Figma `SHL.SET.060`, `070.001`, `410.001` |
+| The app lock (PIN or password) is optional and off by default. Vault entry offers it (Add login security) and Settings can turn it on. When on, Central opens locked; the vault key is the way back from a forgotten one. | **(chat)**, Figma `SHL.SET.060`, `070.001`, `410.001` |
 | Chat, sites, members, multiplayer and the Windows build are off the MVP but stay on the roadmap. | **(chat)** |
 | Work items go on Powerline's "Central Development Feature Map / Roadmap" board in their Anytype main workspace, using the **New task** template and the **Central** tag. | **(chat)**; the template and tag rule is in #77's `agent-mandate.md` change |
 | Public releases use SemVer from `0.1.0`; batch builds are nightly pre-releases. | #76 |

@@ -1,6 +1,8 @@
-// Sprint 44 — create / edit a property (CVS.SCM.110.201).
+// Property format menu & dialog (`CVS.SCM.110.201`).
+// Source: Team Library `NBPi6LZ9HKe2En69WBqo7N` `313:556` (`#680`).
 
 import { CentralTokens } from "../design-tokens.slint";
+import { Switch } from "../components/switch.slint";
 
 export component PropertyDialog inherits Rectangle {
     in-out property <bool> open: false;
@@ -9,6 +11,7 @@ export component PropertyDialog inherits Rectangle {
     in-out property <string> property_name: "";
     in-out property <string> property_format: "text";
     in-out property <string> allowed_types_csv: "";
+    in-out property <bool> include_time: false;
     in-out property <string> format_disabled_label: "enabled";
     callback save();
     callback cancel();
@@ -115,6 +118,21 @@ export component PropertyDialog inherits Rectangle {
                     }
                 }
 
+                if root.property_format == "date" : HorizontalLayout {
+                    spacing: CentralTokens.spacing-sm;
+                    Text {
+                        horizontal-stretch: 1;
+                        text: "Include time";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                    }
+                    Switch {
+                        checked: root.include_time;
+                        toggled(on) => { root.include_time = on; }
+                    }
+                }
+
                 if root.property_format == "objects" : VerticalLayout {
                     spacing: CentralTokens.spacing-xs;
                     Text {
@@ -175,7 +193,7 @@ export component PropertyDialog inherits Rectangle {
                         background: CentralTokens.color-accent-primary;
                         Text {
                             text: root.editing ? "Save" : "Create";
-                            color: CentralTokens.color-text-primary;
+                            color: CentralTokens.color-on-accent;
                             font-size: CentralTokens.font-body-sm;
                             font-weight: 700;
                             horizontal-alignment: center;

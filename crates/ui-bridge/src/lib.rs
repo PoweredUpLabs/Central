@@ -1,16 +1,21 @@
 pub mod contracts;
+pub mod dashboard_data;
 pub mod editor;
 pub mod graph_layout;
 pub mod io;
+pub mod key_recovery;
 pub mod privacy;
 pub mod schema;
 pub mod search;
 pub mod settings;
 pub mod shared_with;
 pub mod sidebar;
+mod sign_out;
 pub mod templates;
 pub mod type_draft;
 pub mod type_property_draft;
+mod vault_create;
+pub mod vault_entry;
 pub mod views;
 
 pub use io::{apply_io_intent, IoBridgeError, IoIntent, IoState};
@@ -26,9 +31,10 @@ pub use search::{
     apply_search_intent, PaletteHit, SearchError, SearchIntent, SearchPaletteState, SyncPillStatus,
 };
 pub use settings::{
-    advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, refresh_from_vault,
-    refuses_non_local_dials, valid_local_api_port, vault_exists, DeviceRow, NetworkMode,
-    SettingsError, SettingsIntent, SettingsState, LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS,
+    advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, is_vault_key,
+    lock_for_startup, refresh_from_vault, refuses_non_local_dials, valid_local_api_port,
+    vault_exists, DeviceRow, NetworkMode, SettingsError, SettingsIntent, SettingsState,
+    LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS, MIN_LOCK_PASSWORD_CHARS, NEUTRAL_VAULT_NAME,
 };
 pub use shared_with::{
     append_shared_with_sidebar_row, project_shared_with_popover, refresh_active_shared_with,
@@ -38,11 +44,13 @@ pub use sidebar::{
     apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,
     BLANK_TEMPLATE_ID,
 };
+pub use sign_out::{sign_out, SignedOut};
 pub use templates::{
     apply_template_intent, chrome_digest, refresh_editor, refresh_picker, view_defaults_digest,
     Cover, Prefill, TemplateIntent, TemplatePickerRow, TemplatesSession,
 };
 pub use type_property_draft::TypePropertyDraft;
+pub use vault_create::create_vault_from_answers;
 pub use views::{BatchMode, CardSize, CoverFit, ListStyle, ViewsIntent, ViewsSession};
 
 use contracts::{
@@ -114,6 +122,16 @@ pub struct UiProperty {
     /// `"text"` | `"number"` | `"select"` | `"date"` | `"checkbox"` | `"object"`
     pub prop_type: String,
     pub value: String,
+    /// Date only: the property's values carry a time of day.
+    #[serde(default)]
+    pub includes_time: bool,
+    /// Date with a time: the local day (`YYYY-MM-DD`) and the hour and minute, empty without one.
+    #[serde(default)]
+    pub day: String,
+    #[serde(default)]
+    pub hour: String,
+    #[serde(default)]
+    pub minute: String,
     pub is_public: bool,
     pub target_object_id: String,
     pub target_object_title: String,
@@ -128,7 +146,7 @@ pub struct UiProperty {
     /// Select only: every option name, lower case, each between `|` marks
     /// ("|todo|done|"), so the popover can tell an exact match from a new name.
     pub option_names_key: String,
-    /// Where the row sits in the Properties sidebar (`SHL.RSB.210.101.DSK`):
+    /// Where the row sits in the Properties sidebar (`SHL.RAL.270.001.DSK`):
     /// `"header"` and `"panel"` follow the type's sections, `"object"` is a
     /// value the type doesn't list.
     #[serde(default)]
@@ -315,7 +333,7 @@ pub enum UiIntent {
         object_id: ObjectId,
         prop_key: String,
     },
-    /// Local row's "Add to type" (`SHL.RSB.210.202.DSK@to-type:<key>`): attach the
+    /// Local row's "Add to type" (`SHL.RAL.270.002.DSK@to-type:<key>`): attach the
     /// property to the end of the object's type Properties panel.
     MovePropertyToType {
         object_id: ObjectId,
@@ -488,7 +506,7 @@ pub enum UiIntent {
     RevokeShareGrant {
         grant_id: String,
     },
-    /// Exclude or restore one object for a grantee (`SHL.RSB.410.401.DSK`).
+    /// Exclude or restore one object for a grantee (`SHL.RAL.440.401.DSK`).
     ToggleSharedWithGrant {
         object_id: String,
         grant_id: String,
@@ -585,17 +603,19 @@ pub struct UiViewportSnapshot {
     pub selected_template_id: String,
     pub active_object_card: Option<UiObjectCard>,
     pub active_object_properties: Vec<UiProperty>,
+    /// The type's Hidden properties, shown only when the rail's Hidden row is open.
+    pub active_object_hidden_properties: Vec<UiProperty>,
     /// Properties sidebar row keys, Type first ("type,tag,status"), for
-    /// `SHL.RSB.210.101.DSK`'s accessible value.
+    /// `SHL.RAL.270.001.DSK`'s accessible value.
     #[serde(default)]
     pub active_object_property_rows: String,
-    /// Local section keys (`SHL.RSB.210.202.DSK`), comma-separated.
+    /// Local section keys (`SHL.RAL.270.002.DSK`), comma-separated.
     #[serde(default)]
     pub active_object_local_rows: String,
     /// The active object's type object id, for the sidebar's Edit type button.
     #[serde(default)]
     pub active_object_type_id: String,
-    /// The open object's header, from its type's Layout widget (`SHL.RSB.320`):
+    /// The open object's header, from its type's Layout widget (`SHL.RAL.320`):
     /// `left`, `center` or `right`.
     #[serde(default = "default_header_position")]
     pub active_object_header_position: String,
@@ -615,7 +635,7 @@ pub struct UiViewportSnapshot {
     /// Incoming backlinks for the open object (`CVS.BLK.150.101.DSK`).
     #[serde(default)]
     pub active_object_backlinks: Vec<UiObjectCard>,
-    /// "Who can see this" popover rows (`SHL.RSB.410.401.DSK`).
+    /// "Who can see this" popover rows (`SHL.RAL.440.401.DSK`).
     #[serde(default)]
     pub active_shared_with_rows: Vec<UiSharedWithPopoverRow>,
     #[serde(default)]
@@ -740,7 +760,7 @@ fn default_properties_view() -> String {
 }
 
 impl UiViewportSnapshot {
-    /// The open object's header settings from its type (`SHL.RSB.320.202`-`204`).
+    /// The open object's header settings from its type (`SHL.RAL.320.202`-`204`).
     /// Old `collapsible` and `hidden` views read as `line`.
     fn set_active_header_layout(&mut self, vault: &VaultManager) {
         self.reset_active_header_layout();
@@ -802,7 +822,7 @@ impl UiViewportSnapshot {
             top_bar: TopBarContract {
                 breadcrumbs: Vec::new(),
                 active_view_mode: ViewLayout::Grid,
-                sync_health: SyncHealthState::SyncedUpToDate { connected_peers: 1 },
+                sync_health: SyncHealthState::OfflineLocal,
                 active_conflicts: Vec::new(),
                 search_query: String::new(),
             },
@@ -845,6 +865,7 @@ impl UiViewportSnapshot {
             selected_template_id: String::new(),
             active_object_card: None,
             active_object_properties: Vec::new(),
+            active_object_hidden_properties: Vec::new(),
             active_object_property_rows: String::new(),
             active_object_local_rows: String::new(),
             active_object_type_id: String::new(),
@@ -937,7 +958,13 @@ impl UiViewportSnapshot {
     /// Recomputes all reactive models (`ui_spaces`, `ui_object_types`, `ui_query_objects`,
     /// `kanban`, `active_object_*`, `ui_share_grants`) directly from SQLite WAL + Automerge.
     pub fn sync_with_vault(&mut self, vault: &VaultManager) {
-        let spaces = vault.list_spaces().unwrap_or_default();
+        let mut spaces = vault.list_spaces().unwrap_or_default();
+        // A vault made before the rename keeps its stored name; show the new one.
+        for space in &mut spaces {
+            if space.space_id == "space-personal-vault" && space.name == "Personal Vault" {
+                space.name = "Personal Space".to_string();
+            }
+        }
         if !spaces
             .iter()
             .any(|s| s.space_id == self.sidebar.active_space_id)
@@ -1048,7 +1075,7 @@ impl UiViewportSnapshot {
             // Keep the selected type visible even when empty so "New Type" can
             // land on a zero-count row; otherwise honour show-empty. Note and Task
             // are always offered, as in Anytype, so a fresh vault can create both
-            // (SHL.SPC.110.302 / SHL.TOP.130.201).
+            // (SHL.RAL.210.102 / SHL.TOP.130.201).
             let always_offered = key == "note" || key == "task";
             if *count == 0 && !show_empty && !is_selected && !always_offered {
                 continue;
@@ -1261,6 +1288,8 @@ impl UiViewportSnapshot {
                 self.active_object_property_rows =
                     property_rows_key(&self.active_object_properties);
                 self.active_object_local_rows = local_rows_key(&self.active_object_properties);
+                self.active_object_hidden_properties =
+                    build_ui_hidden_properties(vault, &doc, &all_space_objs);
                 refresh_active_shared_with(self, vault);
                 self.active_object_type_id = vault
                     .type_object_by_key(&doc.space_id, doc.object_type.canonical_name())
@@ -1279,6 +1308,7 @@ impl UiViewportSnapshot {
             } else {
                 self.active_object_card = None;
                 self.active_object_properties.clear();
+                self.active_object_hidden_properties.clear();
                 self.active_object_property_rows.clear();
                 self.active_object_local_rows.clear();
                 self.active_shared_with_rows.clear();
@@ -1298,7 +1328,7 @@ impl UiViewportSnapshot {
             .iter()
             .find(|s| s.space_id == active_space_id)
             .map(|s| s.name.clone())
-            .unwrap_or_else(|| "Personal Vault".to_string());
+            .unwrap_or_else(|| "Personal Space".to_string());
 
         let mut crumbs = vec![
             BreadcrumbSegment {
@@ -1883,6 +1913,7 @@ impl UiViewportSnapshot {
                     self.selected_type_key = "task".to_string();
                     self.active_object_card = None;
                     self.active_object_properties.clear();
+                    self.active_object_hidden_properties.clear();
                     self.active_object_property_rows.clear();
                     self.active_object_local_rows.clear();
                     self.active_object_local_rows.clear();
@@ -2357,6 +2388,7 @@ impl UiViewportSnapshot {
                         | SidebarIntent::WidgetFromOpenObject
                         | SidebarIntent::WidgetFromDrop { .. }
                         | SidebarIntent::CycleWidgetLayout { .. }
+                        | SidebarIntent::SetWidgetLayout { .. }
                 ) {
                     self.sprint19_opened = self.sidebar_session.opened_widget.clone();
                 }
@@ -3100,7 +3132,7 @@ fn template_block_bytes(raw: &str) -> Vec<u8> {
     machine.to_automerge_bytes()
 }
 
-/// SHL.RSB.330.101 — the start of a template's body for its card: the `body` property
+/// SHL.RAL.330.101 — the start of a template's body for its card: the `body` property
 /// when it has one, otherwise its blocks. At most three non-empty lines.
 pub fn template_card_preview(doc: &db_core::ObjectDoc) -> String {
     let text = doc
@@ -3277,7 +3309,7 @@ fn radial_clock_from_cards(
     }
 }
 
-/// Properties set by the app, read-only to the user (`docs/content-model/properties.md`,
+/// Properties set by the app, read-only to the user (`docs/types-and-properties/properties.md`,
 /// "Set by" App). They show in the sidebar only where the type lists them.
 const APP_SET_PROPERTY_KEYS: &[&str] = &[
     "created_by",
@@ -3297,7 +3329,7 @@ fn is_non_row_key(key: &str) -> bool {
     matches!(key, "name" | "title" | "type")
 }
 
-/// Properties sidebar rows (`SHL.RSB.210.101.DSK`): the type's Header section,
+/// Properties sidebar rows (`SHL.RAL.270.001.DSK`): the type's Header section,
 /// then its Properties panel, each in the type's order; Hidden never shows.
 /// Values the type doesn't list follow as `"object"` rows.
 fn build_ui_properties_for_doc(
@@ -3385,7 +3417,66 @@ fn build_ui_properties_for_doc(
     if !seen.contains(SHARED_WITH_KEY) {
         append_shared_with_sidebar_row(vault, &doc.id, &mut out);
     }
+    fill_date_times(vault, doc, &mut out);
     out
+}
+
+/// Rows for the type's Hidden properties (`SHL.RAL.270.003.DSK`).
+fn build_ui_hidden_properties(
+    vault: &VaultManager,
+    doc: &db_core::ObjectDoc,
+    space_objects: &[db_core::ObjectDoc],
+) -> Vec<UiProperty> {
+    let Some(layout) = vault
+        .get_type_layout_config(&doc.space_id, &doc.object_type)
+        .ok()
+        .flatten()
+    else {
+        return Vec::new();
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out = Vec::new();
+    for key in &layout.hidden_properties {
+        // The object's icon is editor chrome, not a row.
+        if is_non_row_key(key) || key.starts_with("icon") || !seen.insert(key.clone()) {
+            continue;
+        }
+        let mut row = type_property_row(vault, doc, key, space_objects);
+        row.section = "hidden".to_string();
+        out.push(row);
+    }
+    fill_date_times(vault, doc, &mut out);
+    out
+}
+
+/// Say which date rows carry a time, and show the local time of those that have one.
+fn fill_date_times(vault: &VaultManager, doc: &db_core::ObjectDoc, rows: &mut [UiProperty]) {
+    for row in rows.iter_mut().filter(|row| row.prop_type == "date") {
+        let timed = vault
+            .library_property(&doc.space_id, &row.key)
+            .ok()
+            .flatten()
+            .is_some_and(|p| p.date_includes_time);
+        if !timed {
+            continue;
+        }
+        row.includes_time = true;
+        let Some(PropertyValue::DateTime(ms)) = doc_property(doc, &row.key) else {
+            continue;
+        };
+        let Some(at) = chrono::DateTime::from_timestamp_millis(*ms) else {
+            continue;
+        };
+        if db_core::is_day_value(*ms) {
+            row.day = at.format("%Y-%m-%d").to_string();
+            continue;
+        }
+        let at = at.with_timezone(&chrono::Local);
+        row.value = at.format("%b %-d, %Y %H:%M").to_string();
+        row.day = at.format("%Y-%m-%d").to_string();
+        row.hour = at.format("%H").to_string();
+        row.minute = at.format("%M").to_string();
+    }
 }
 
 /// One row for a property the type lists: the object's value, or an empty
@@ -3409,7 +3500,7 @@ fn type_property_row(
             .unwrap_or(if key == DUE_DATE_KEY {
                 "Select date"
             } else {
-                "Empty"
+                "Add text"
             });
     if let Some(value) = doc_property(doc, key) {
         let is_public = doc.public_properties.contains_key(key)
@@ -3471,15 +3562,16 @@ fn ui_prop_type_for_format(format: &db_core::PropertyFormat) -> &'static str {
 fn empty_prompt_for_format(format: &db_core::PropertyFormat) -> &'static str {
     use db_core::PropertyFormat as F;
     match format {
-        F::Objects => "Select objects",
+        F::Objects => "Select object",
         F::Select | F::MultiSelect => "Select options",
-        F::Url => "Add link",
+        F::Url => "Add URL",
+        F::Number => "Add number",
         F::Date => "Select date",
         F::Email => "Add email",
         F::Phone => "Add phone",
         F::FilesMedia => "Add files",
         F::Checkbox => "",
-        _ => "Empty",
+        _ => "Add text",
     }
 }
 
@@ -3571,6 +3663,10 @@ fn empty_date_property(key: &str) -> UiProperty {
         name,
         prop_type: "date".to_string(),
         value: String::new(),
+        includes_time: false,
+        day: String::new(),
+        hour: String::new(),
+        minute: String::new(),
         is_public: true,
         target_object_id: String::new(),
         target_object_title: String::new(),
@@ -3770,6 +3866,10 @@ fn make_ui_property(
         name: display_name,
         prop_type: prop_type.to_string(),
         value: value_str,
+        includes_time: false,
+        day: String::new(),
+        hour: String::new(),
+        minute: String::new(),
         is_public,
         target_object_id: rel_id,
         target_object_title: rel_title,
@@ -4108,24 +4208,33 @@ mod tests {
             .unwrap();
 
         let rows = build_ui_properties_for_doc(&vault, &doc, &[]);
+        // `shared_with` is appended for every object (access ledger; CNTRL-F-046), not a type
+        // schema property — see `append_shared_with_sidebar_row`.
         assert_eq!(
             property_rows_key(&rows),
-            "type,tag,status,assignee,url,due_date"
+            "type,tag,status,assignee,url,due_date,shared_with"
         );
         let sections: Vec<&str> = rows.iter().map(|r| r.section.as_str()).collect();
-        assert_eq!(sections, ["header", "header", "panel", "panel", "panel"]);
+        assert_eq!(
+            sections,
+            ["header", "header", "panel", "panel", "panel", "panel"]
+        );
         assert_eq!(rows[0].value, "Home");
         let prompts: Vec<&str> = rows.iter().map(|r| r.placeholder.as_str()).collect();
         assert_eq!(
             prompts[1..],
             [
                 "Select options",
-                "Select objects",
-                "Add link",
-                "Select date"
+                "Select object",
+                "Add URL",
+                "Select date",
+                ""
             ]
         );
-        assert!(rows.iter().all(|r| !r.read_only));
+        assert!(rows
+            .iter()
+            .filter(|r| r.key != "shared_with")
+            .all(|r| !r.read_only));
 
         // An app-set date shows read-only once the type lists it.
         let created = prop_id("created_date", "Created date", PropertyFormat::Date);
@@ -4148,7 +4257,7 @@ mod tests {
         let snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
 
         assert_eq!(snapshot.ui_spaces.len(), 1);
-        assert_eq!(snapshot.ui_spaces[0].name, "Personal Vault");
+        assert_eq!(snapshot.ui_spaces[0].name, "Personal Space");
         assert!(snapshot.ui_spaces[0].is_private);
 
         // Empty types are hidden by default (sprint 51). The auto-selected type

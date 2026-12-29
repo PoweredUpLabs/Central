@@ -9,11 +9,11 @@ draws UI itself. The manifest is `plugin.toml`; every id a plugin offers must be
 
 - `[plugin] default_installed = true` installs the plugin on first run. Only a first-party
   build with the `central-plugin-` id prefix honours it; anything else gets a warning and
-  stays uninstalled (`ENG.XRT.010.103.COR`).
+  stays uninstalled (`ENG.EXT.010.103.COR`).
 - `[contributes] widgets = ["…"]` lists the widget ids the plugin may draw
-  (`ENG.XRT.010.202.COR`). Widget ids share one namespace with panels, commands and settings
+  (`ENG.EXT.010.202.COR`). Widget ids share one namespace with panels, commands and settings
   pages, so a duplicate is refused.
-- `[permissions] notify = true` lets the plugin show notices (`ENG.XRT.010.203.COR`).
+- `[permissions] notify = true` lets the plugin show notices (`ENG.EXT.010.203.COR`).
 
 ## Widgets
 

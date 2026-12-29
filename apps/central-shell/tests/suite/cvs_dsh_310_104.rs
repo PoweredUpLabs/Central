@@ -30,9 +30,35 @@ pub fn cvs_dsh_310_104_storage_health_card() {
             Some(format_storage_health(820, 1024).as_str())
         );
 
+        // With a vault open, the reading is the vault folder's real size and no
+        // invented budget.
+        let (_dir, vault) = temp_vault();
+        vault
+            .lock()
+            .unwrap()
+            .create_file_object_from_bytes(
+                "space-personal-vault",
+                "big.bin",
+                "application/octet-stream",
+                &vec![7u8; 3 << 20],
+            )
+            .unwrap();
+        dash.set_storage_used_mb(0);
+        central_shell::dashboard::wire_dashboard(&window, vault);
+        assert!(
+            wait_until(|| dash.get_storage_used_mb() >= 3).await,
+            "vault size never reached the card"
+        );
+        assert_eq!(
+            card[0].accessible_value().as_deref(),
+            Some(format_storage_health(dash.get_storage_used_mb(), 0).as_str())
+        );
+
         slint::quit_event_loop().unwrap();
     })
     .unwrap();
 
     slint::run_event_loop().unwrap();
 }
+
+include!("support/dashboard_vault.rs");

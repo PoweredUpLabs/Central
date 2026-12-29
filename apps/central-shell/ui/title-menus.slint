@@ -1,0 +1,194 @@
+// SHL.TTL.410.102.DSK — window menu (#511).
+// SHL.TTL.410.103.DSK — recently opened (#512).
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { UiObjectCard } from "models.slint";
+
+export global TitleMenuBridge {
+    // Which menu is open: "", "window", "recent".
+    in-out property <string> open: "";
+    // Off: the Home frame has no tab strip. The window menu turns it on.
+    in-out property <bool> show-tabs: false;
+    // Previous (-1) or next (1) object tab from the open one.
+    callback step(int);
+}
+
+export component TitleMenuRow inherits Rectangle {
+    in property <image> icon;
+    in property <string> text;
+    in property <string> code;
+    in property <string> value;
+    in property <bool> has-switch;
+    in property <bool> on;
+    callback activated();
+
+    height: 36px;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.has-hover || focus.has-focus ? CentralTokens.color-bg-surface-active : transparent;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-md;
+        padding-right: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-md;
+        if !root.has-switch : Image {
+            source: root.icon;
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+            colorize: CentralTokens.color-text-secondary;
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: root.text;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.has-switch : Rectangle {
+            width: 34px;
+            height: 20px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-full;
+            background: root.on ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-active;
+            Rectangle {
+                x: root.on ? parent.width - 18px : 2px;
+                y: 2px;
+                width: 16px;
+                height: 16px;
+                border-radius: CentralTokens.radius-full;
+                background: CentralTokens.color-text-primary;
+            }
+        }
+    }
+
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.code;
+        accessible-value: root.value;
+        accessible-checkable: root.has-switch;
+        accessible-checked: root.on;
+        accessible-action-default => { root.activated(); }
+        clicked => { root.activated(); }
+    }
+    focus := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == " " {
+                root.activated();
+                return accept;
+            }
+            if event.text == Key.Escape {
+                TitleMenuBridge.open = "";
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
+// A card anchored under the top bar; a click outside or Escape closes it.
+export component TitleMenuCard inherits Rectangle {
+    in property <length> anchor-x;
+    in property <length> anchor-y;
+    in property <length> card-width: 280px;
+
+    init => { keys.focus(); }
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                TitleMenuBridge.open = "";
+                return accept;
+            }
+            reject
+        }
+    }
+    // dewey-exempt: backdrop, a click outside closes what is in front
+    TouchArea { clicked => { TitleMenuBridge.open = ""; } }
+
+    Rectangle {
+        x: min(root.anchor-x, root.width - self.width - CentralTokens.spacing-sm);
+        y: root.anchor-y;
+        width: root.card-width;
+        height: min(rows.preferred-height, root.height - self.y - CentralTokens.spacing-sm);
+        clip: true;
+        background: CentralTokens.color-bg-surface-card;
+        border-radius: CentralTokens.radius-md;
+        drop-shadow-blur: 16px;
+        drop-shadow-offset-y: 4px;
+        drop-shadow-color: #00000066;
+        TouchArea { }
+        rows := VerticalLayout {
+            padding: CentralTokens.spacing-sm;
+            @children
+        }
+    }
+}
+
+export component WindowMenu inherits TitleMenuCard {
+    in property <bool> full-screen;
+    callback previous-tab();
+    callback next-tab();
+    callback toggle-full-screen();
+
+    TitleMenuRow {
+        icon: CentralIcons.arrow-back;
+        text: "Previous tab";
+        code: "SHL.TTL.410.102.DSK";
+        value: "previous-tab";
+        activated => { root.previous-tab(); TitleMenuBridge.open = ""; }
+    }
+    TitleMenuRow {
+        icon: CentralIcons.arrow-forward;
+        text: "Next tab";
+        code: "SHL.TTL.410.102.DSK";
+        value: "next-tab";
+        activated => { root.next-tab(); TitleMenuBridge.open = ""; }
+    }
+    Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
+    TitleMenuRow {
+        icon: CentralIcons.line-page;
+        text: "Recently opened";
+        code: "SHL.TTL.410.103.DSK";
+        value: TitleMenuBridge.open == "recent" ? "open" : "closed";
+        activated => { TitleMenuBridge.open = "recent"; }
+    }
+    TitleMenuRow {
+        text: "Show tab bar";
+        code: "SHL.TTL.410.102.DSK";
+        value: "show-tab-bar";
+        has-switch: true;
+        on: TitleMenuBridge.show-tabs;
+        activated => { TitleMenuBridge.show-tabs = !TitleMenuBridge.show-tabs; }
+    }
+    TitleMenuRow {
+        icon: CentralIcons.line-page;
+        text: root.full-screen ? "Leave full screen" : "Full screen";
+        code: "SHL.TTL.410.102.DSK";
+        value: "full-screen";
+        activated => { root.toggle-full-screen(); TitleMenuBridge.open = ""; }
+    }
+}
+
+export component RecentMenu inherits TitleMenuCard {
+    in property <[UiObjectCard]> objects;
+    callback pick(string);
+    card-width: 328px;
+
+    if root.objects.length == 0 : Text {
+        height: 36px;
+        text: "Nothing opened yet";
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-body-sm;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    for object[index] in root.objects : TitleMenuRow {
+        visible: index < 10;
+        height: index < 10 ? 36px : 0px;
+        icon: CentralIcons.line-page;
+        text: object.title == "" ? "Untitled" : object.title;
+        code: "SHL.TTL.410.103.DSK";
+        value: "open|" + object.id;
+        activated => { root.pick(object.id); TitleMenuBridge.open = ""; }
+    }
+}

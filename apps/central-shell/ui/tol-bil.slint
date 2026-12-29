@@ -62,7 +62,7 @@ component InjectInvoiceSchemas inherits VerticalLayout {
             width: 100%;
             height: 100%;
             text: TolBillbotState.schemas_injected ? "Invoice schema injected" : "Inject Invoice schema";
-            color: CentralTokens.color-text-primary;
+            color: TolBillbotState.schemas_injected ? CentralTokens.color-text-primary : CentralTokens.color-on-accent;
             font-size: CentralTokens.font-body-sm;
             font-weight: 700;
             horizontal-alignment: center;
@@ -70,7 +70,7 @@ component InjectInvoiceSchemas inherits VerticalLayout {
         }
         TouchArea {
             accessible-role: button;
-            accessible-label: "TOL.BIL.110.201.DSK";
+            accessible-label: "PLG.INV.110.201.DSK";
             accessible-value: TolBillbotState.schemas_injected ? TolBillbotState.schema_summary : "pending";
             clicked => { TolBillbotState.schemas_injected = true; }
         }
@@ -144,7 +144,7 @@ component InvoicePreviewBoard inherits Rectangle {
     property <string> shown_cents: TolBillbotState.invoice_rows.length > 0 ? TolBillbotState.invoice_rows[0].total_cents : "0";
     property <string> rows_count: "\{TolBillbotState.invoice_rows.length}";
     accessible-role: text;
-    accessible-label: "TOL.BIL.210.201.DSK";
+    accessible-label: "PLG.INV.210.201.DSK";
     accessible-description: TolBillbotState.invoice_rows.length > 0 ? TolBillbotState.invoice_rows[0].invoice_number + " · " + TolBillbotState.invoice_rows[0].total_label : "";
     accessible-value: shown_number + "|" + shown_status + "|" + shown_cents + "|rows:" + rows_count;
     VerticalLayout {
@@ -176,7 +176,7 @@ component UnpaidInvoicesBento inherits Rectangle {
     border-width: 1px;
     border-color: CentralTokens.color-border-subtle;
     accessible-role: text;
-    accessible-label: "TOL.BIL.310.101.DSK";
+    accessible-label: "PLG.INV.310.101.DSK";
     accessible-description: TolBillbotState.unpaid_amount_label;
     accessible-value: "count:" + TolBillbotState.unpaid_count + "|total:" + TolBillbotState.unpaid_total;
     HorizontalLayout {
@@ -236,7 +236,7 @@ component GenerateInvoiceTool inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: "TOL.BIL.510.501.DSK";
+                accessible-label: "PLG.INV.510.501.DSK";
                 accessible-value: TolBillbotState.tool_registered ? TolBillbotState.tool_name + "|" + TolBillbotState.pending_total : "unregistered";
                 clicked => { TolBillbotState.tool_registered = true; }
             }
@@ -273,7 +273,7 @@ component InvoiceSlashEmbedCard inherits Rectangle {
     }
     TouchArea {
         accessible-role: button;
-        accessible-label: "TOL.BIL.350.201.DSK";
+        accessible-label: "PLG.INV.350.201.DSK";
         accessible-description: TolBillbotState.embed_open ? TolBillbotState.slash_command + " " + TolBillbotState.invoice_ref : "";
         accessible-value: TolBillbotState.embed_open ? TolBillbotState.slash_command + "|" + TolBillbotState.invoice_ref : "closed";
         clicked => {
@@ -291,7 +291,7 @@ export component TolBillbotTools inherits Window {
     min-width: 720px;
     min-height: 640px;
     background: CentralTokens.color-bg-canvas;
-    default-font-family: "sans-serif";
+    default-font-family: "Roboto";
     default-font-size: CentralTokens.font-body-md;
 
     VerticalLayout {

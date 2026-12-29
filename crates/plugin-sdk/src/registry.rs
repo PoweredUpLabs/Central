@@ -1,4 +1,4 @@
-//! Host-side plugin registry (`ENG.XRT.010.201.COR`, MCP routing `ENG.XRT.510.501.COR`).
+//! Host-side plugin registry (`ENG.EXT.010.201.COR`, MCP routing `ENG.EXT.510.501.COR`).
 //!
 //! Central's shell builds one [`PluginHost`], registers its compiled-in plugins and asks it
 //! for the Marketplace catalog and for each seam's contributions. Every call into a plugin
@@ -74,7 +74,7 @@ pub struct CatalogEntry {
     /// Why it can't be installed, for example "Needs plugin SDK 0.2".
     pub reason: Option<String>,
     pub installed: bool,
-    /// Type pack ids from `[requires] packs`, offered before install (`MKT.TPK.210.203.DSK`).
+    /// Type pack ids from `[requires] packs`, offered before install (`MKT.PCK.210.203.DSK`).
     pub required_packs: Vec<String>,
 }
 
@@ -483,7 +483,7 @@ impl PluginHost {
         Ok(panels.on_event(&self.host_for(plugin_id), event)?)
     }
 
-    /// Whether the shell installs this plugin on first run (`ENG.XRT.010.103.COR`). Only a
+    /// Whether the shell installs this plugin on first run (`ENG.EXT.010.103.COR`). Only a
     /// first-party build can ask for it.
     pub fn default_installed(&self, id: &str) -> bool {
         self.with_entry(id, |e| e.default_installed)
@@ -512,7 +512,7 @@ impl PluginHost {
         Ok(widgets.on_event(&self.host_for(plugin_id), event)?)
     }
 
-    /// Fire a wake timer for an installed plugin (`ENG.XRT.010.203.COR`).
+    /// Fire a wake timer for an installed plugin (`ENG.EXT.010.203.COR`).
     pub fn wake(&self, plugin_id: &str, id: &str) -> Result<(), UseError> {
         let p = self.installed_plugin(plugin_id)?;
         Ok(p.on_wake(&self.host_for(plugin_id), id)?)
@@ -741,7 +741,7 @@ impl Host for PermissionedHost {
         if read.is_empty() {
             return Ok(Vec::new());
         }
-        // A range query needs a type the plugin may read (`ENG.XRT.010.203.COR`).
+        // A range query needs a type the plugin may read (`ENG.EXT.010.203.COR`).
         if !q.ranges.is_empty() {
             match &q.type_key {
                 Some(t) if type_allowed(read, t) => {}
@@ -802,7 +802,13 @@ impl Host for PermissionedHost {
     }
 
     fn setting(&self, key: &str) -> Option<SettingValue> {
-        self.backend().ok()?.setting(&self.qualify(key))
+        let backend = self.backend().ok()?;
+        let qualified = if key.starts_with("central/") {
+            key.to_string()
+        } else {
+            self.qualify(key)
+        };
+        backend.setting(&qualified)
     }
 
     fn secret(&self, key: &str) -> Result<Option<String>, HostError> {

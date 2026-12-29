@@ -1,5 +1,5 @@
 // CVS.BLK.160.101 — Version history, in place of the properties panel beside the
-// object page, like Anytype (Figma page 6, frame 55:9739; Team Library 44:639): the
+// object page, like Anytype (Figma `6VXAVTK9pJc1hTw0nyKvhu`, node `1100:16756`): the
 // title "Version history" with close, the object's saved versions newest first under
 // day headings ("Today", "Yesterday", a date), each a 28px row with its time and what
 // changed. Picking an older version and pressing Restore this version
@@ -73,10 +73,10 @@ export component VersionHistoryPanel inherits Rectangle {
     property <bool> can-restore: root.selected-index < root.revisions.length
         && !root.revisions[root.selected-index].current;
 
-    min-width: 300px;
+    min-width: 320px;
     horizontal-stretch: 1;
     vertical-stretch: 1;
-    background: CentralTokens.color-bg-rail-outer;
+    background: CentralTokens.color-surface;
     accessible-role: groupbox;
     accessible-label: "CVS.BLK.160.101.DSK";
     accessible-value: "panel:" + root.revisions.length;

@@ -1,0 +1,227 @@
+// Timeline layout body (`CVS.QRY.280.203.DSK`): bars from start to end across days (CNTRL-F-048).
+import { CentralTokens } from "../design-tokens.slint";
+import { ViewsUiBridge } from "views-bridge.slint";
+import { StrikeTitle } from "../strike-title.slint";
+
+component ScaleButton inherits Rectangle {
+    in property <string> text;
+    in property <string> value;
+    in property <bool> selected;
+    callback clicked();
+
+    width: label.preferred-width + 2 * CentralTokens.spacing-sm;
+    height: 28px;
+    border-radius: CentralTokens.radius-full;
+    background: touch.has-hover || root.selected ? CentralTokens.color-bg-surface-active : transparent;
+    border-width: focus.has-focus ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+
+    label := Text {
+        text: root.text;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: "CVS.QRY.290.302.DSK";
+        accessible-value: root.value;
+        accessible-checked: root.selected;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+    focus := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == " " {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
+export component TimelineView inherits VerticalLayout {
+    spacing: CentralTokens.spacing-xs;
+    vertical-stretch: 1;
+
+    property <length> gutter: 180px;
+    property <length> row-height: 28px;
+
+    HorizontalLayout {
+        height: 32px;
+        spacing: CentralTokens.spacing-xs;
+        Text {
+            horizontal-stretch: 1;
+            text: ViewsUiBridge.timeline_label;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-h3;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+        for scale in [
+            { id: "day", label: "Day" },
+            { id: "week", label: "Week" },
+            { id: "month", label: "Month" },
+            { id: "quarter", label: "Quarter" },
+        ] : ScaleButton {
+            text: scale.label;
+            value: scale.id;
+            selected: ViewsUiBridge.timeline_scale == scale.id;
+            clicked => { ViewsUiBridge.set_timeline_scale(scale.id); }
+        }
+        ScaleButton { text: "‹"; value: "previous"; clicked => { ViewsUiBridge.step_timeline(-1); } }
+        ScaleButton { text: "Today"; value: "today"; clicked => { ViewsUiBridge.step_timeline(0); } }
+        ScaleButton { text: "›"; value: "next"; clicked => { ViewsUiBridge.step_timeline(1); } }
+    }
+
+    // Date header.
+    Rectangle {
+        height: 18px;
+        clip: true;
+        for tick in ViewsUiBridge.timeline_ticks : Text {
+            x: root.gutter + tick.at * (parent.width - root.gutter);
+            text: tick.label;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+        }
+    }
+
+    if ViewsUiBridge.timeline_rows.length == 0 : Text {
+        text: "Nothing in this range.";
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-body-sm;
+        accessible-label: "CVS.QRY.290.901.DSK";
+        accessible-value: self.text;
+    }
+
+    Flickable {
+        vertical-stretch: 2;
+        content-width: self.width;
+        content-height: ViewsUiBridge.timeline_rows.length * root.row-height;
+
+        for row[index] in ViewsUiBridge.timeline_rows : Rectangle {
+            y: index * root.row-height;
+            width: parent.width;
+            height: root.row-height;
+
+            Rectangle { y: parent.height - 1px; height: 1px; background: CentralTokens.color-border-subtle; }
+            if row.header : Text {
+                x: 0px;
+                text: row.title;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+                vertical-alignment: center;
+                accessible-label: "CVS.QRY.290.102.DSK";
+                accessible-value: "lane|" + row.title;
+            }
+            if !row.header : StrikeTitle {
+                x: 0px;
+                width: root.gutter - CentralTokens.spacing-sm;
+                text: row.title;
+                done: row.done;
+                font-size: CentralTokens.font-caption;
+            }
+            if !row.header : Rectangle {
+                property <length> lane-width: parent.width - root.gutter;
+                property <length> day-width: self.lane-width / ViewsUiBridge.timeline_days;
+                property <length> moved: move.pressed ? move.mouse-x - move.pressed-x : 0px;
+                property <length> stretched: resize.pressed ? resize.mouse-x - resize.pressed-x : 0px;
+                x: root.gutter + row.from * self.lane-width + self.moved;
+                y: 4px;
+                width: max(6px, (row.to - row.from) * self.lane-width + self.stretched);
+                height: parent.height - 8px;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-active;
+
+                // Drag to move both dates by whole days; a click opens the object.
+                move := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.280.204.DSK";
+                    accessible-value: row.id + "|" + row.span;
+                    accessible-action-default => { ViewsUiBridge.open_beside(row.id); }
+                    mouse-cursor: self.pressed ? MouseCursor.grabbing : MouseCursor.pointer;
+                    pointer-event(event) => {
+                        if event.kind != PointerEventKind.up || event.button != PointerEventButton.left {
+                            return;
+                        }
+                        if abs((self.mouse-x - self.pressed-x) / 1px) < 6 {
+                            ViewsUiBridge.open_beside(row.id);
+                            return;
+                        }
+                        ViewsUiBridge.move_span(row.id,
+                            round((self.mouse-x - self.pressed-x) / parent.day-width),
+                            round((self.mouse-x - self.pressed-x) / parent.day-width));
+                    }
+                }
+                // The right end changes only the end date.
+                resize := TouchArea {
+                    x: parent.width - self.width;
+                    width: 8px;
+                    enabled: ViewsUiBridge.end_property != "";
+                    visible: self.enabled;
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.290.301.DSK";
+                    accessible-value: "resize|" + row.id;
+                    mouse-cursor: MouseCursor.ew-resize;
+                    pointer-event(event) => {
+                        if event.kind == PointerEventKind.up && event.button == PointerEventButton.left {
+                            ViewsUiBridge.move_span(row.id, 0, round((self.mouse-x - self.pressed-x) / parent.day-width));
+                        }
+                    }
+                }
+            }
+        }
+
+        // Today.
+        if ViewsUiBridge.timeline_today >= 0 : Rectangle {
+            x: root.gutter + ViewsUiBridge.timeline_today * (parent.width - root.gutter);
+            width: 2px;
+            height: parent.height;
+            background: CentralTokens.color-accent-primary;
+        }
+    }
+
+    Rectangle {
+        height: 0px;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.280.203.DSK";
+        accessible-value: ViewsUiBridge.timeline_scale + "|" + ViewsUiBridge.timeline_from;
+    }
+
+    if ViewsUiBridge.timeline_undated.length > 0 : VerticalLayout {
+        vertical-stretch: 1;
+        spacing: CentralTokens.spacing-2xs;
+        Text {
+            text: "No dates · " + ViewsUiBridge.timeline_undated.length;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+        }
+        Flickable {
+            content-width: self.width;
+            content-height: tray.preferred-height;
+            tray := VerticalLayout {
+                alignment: start;
+                for item in ViewsUiBridge.timeline_undated : Rectangle {
+                    height: 22px;
+                    StrikeTitle {
+                        width: parent.width;
+                        text: item.title;
+                        done: item.done;
+                        font-size: CentralTokens.font-caption;
+                    }
+                    TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.290.102.DSK";
+                        accessible-value: "undated|" + item.id;
+                        accessible-action-default => { ViewsUiBridge.open_beside(item.id); }
+                        clicked => { ViewsUiBridge.open_beside(item.id); }
+                    }
+                }
+            }
+        }
+    }
+}

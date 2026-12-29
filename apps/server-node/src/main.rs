@@ -2,6 +2,8 @@
 
 use std::path::PathBuf;
 
+mod agent_ask_cli;
+
 use server_node::{Node, NodeConfig, NodeError};
 
 fn print_usage() {
@@ -12,7 +14,8 @@ fn print_usage() {
          central-node enroll <account-public-hex> [--quota-gb N] [--data-dir <dir>]\n\
          central-node client-config [--data-dir <dir>] [--listen <addr>]\n\
          central-node usage <account-public-hex> [--data-dir <dir>]\n\
-         central-node export <dir> [--data-dir <dir>]\n"
+         central-node export <dir> [--data-dir <dir>]\n\
+         central-node agent ask --account <hex> --device-cert <hex> --device-key <hex> --agent <name> \"<question>\" [--node <url>]\n"
     );
 }
 
@@ -75,6 +78,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 usage.envelopes_bytes,
                 usage.blobs_bytes
             );
+        }
+        "agent" => {
+            let sub = args.get(1).map(String::as_str).unwrap_or("");
+            if sub != "ask" {
+                return Err("agent subcommand must be `ask`".into());
+            }
+            agent_ask_cli::run_agent_ask(&args[2..])?;
         }
         "export" => {
             let dest = args.get(1).ok_or("export requires <dir>")?;

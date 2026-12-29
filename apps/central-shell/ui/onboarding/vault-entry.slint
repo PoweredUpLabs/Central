@@ -1,0 +1,199 @@
+// Vault entry: the screen for the step `OnboardingUiBridge` is on, and Preferences over it.
+// Figma: Central — Screens & Workflows, page "1 ∙ Vault Entry", prototype from 207:18815.
+import { CentralTokens } from "../design-tokens.slint";
+import { PreferencesUiBridge } from "../components/entry-chrome.slint";
+import { OnboardingNotice, OnboardingUiBridge } from "phrase.slint";
+import { OnboardingWelcome } from "welcome.slint";
+import { OnboardingCreateSpace } from "create-space.slint";
+import { OnboardingTeamSize } from "team-size.slint";
+import { OnboardingTeamRoles } from "team-roles.slint";
+import { OnboardingTeamPermissions } from "team-permissions.slint";
+import { OnboardingGroupName } from "group-name.slint";
+import { OnboardingInviteMembers } from "invite-members.slint";
+import { OnboardingCommunityType } from "community-type.slint";
+import { OnboardingCommunityInvites } from "community-invites.slint";
+import { OnboardingChooseTemplate } from "choose-template.slint";
+import { OnboardingBasicSetup } from "basic-setup.slint";
+import { OnboardingSetupDone } from "setup-done.slint";
+import { NameYourVaultScreen } from "name-your-vault.slint";
+import { ChooseLocationScreen } from "choose-location.slint";
+import { YourKeyScreen } from "your-key.slint";
+import { SaveYourKeyScreen } from "save-your-key.slint";
+import { OnboardingSetup } from "setting-up.slint";
+import { VaultIsReadyScreen } from "vault-is-ready.slint";
+import { AddLoginSecurity } from "login-security.slint";
+import { EnterYourKeyScreen } from "enter-your-key.slint";
+import { OpenVaultScreen } from "open-vault.slint";
+import { VaultPreferences } from "preferences.slint";
+
+export component VaultEntryScreens inherits Rectangle {
+    background: CentralTokens.color-surface-background;
+    z: 80;
+
+    if OnboardingUiBridge.step == "welcome" : OnboardingWelcome { }
+    if OnboardingUiBridge.step == "create-space" : OnboardingCreateSpace {
+        selected <=> OnboardingUiBridge.space_row;
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+
+    // Team
+    if OnboardingUiBridge.step == "team-size" : OnboardingTeamSize {
+        selected <=> OnboardingUiBridge.team_size_row;
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+        skipped => { OnboardingUiBridge.step-skip(); }
+    }
+    if OnboardingUiBridge.step == "team-roles" : OnboardingTeamRoles {
+        selected <=> OnboardingUiBridge.team_role_row;
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+    if OnboardingUiBridge.step == "team-permissions" : OnboardingTeamPermissions {
+        first <=> OnboardingUiBridge.team_invite;
+        second <=> OnboardingUiBridge.team_create;
+        third <=> OnboardingUiBridge.team_share;
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+
+    // Friends and family
+    if OnboardingUiBridge.step == "group-name" : OnboardingGroupName {
+        name <=> OnboardingUiBridge.group_name;
+        name-error: OnboardingUiBridge.name_error;
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+    if OnboardingUiBridge.step == "invite-members" : OnboardingInviteMembers {
+        email <=> OnboardingUiBridge.invite_email;
+        email-error <=> OnboardingUiBridge.invite_error;
+        invites: OnboardingUiBridge.invites;
+        add(address) => { OnboardingUiBridge.add-invite(address); }
+        remove(index) => { OnboardingUiBridge.remove-invite(index); }
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+
+    // Community
+    if OnboardingUiBridge.step == "community-type" : OnboardingCommunityType {
+        selected <=> OnboardingUiBridge.community_type_row;
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+    if OnboardingUiBridge.step == "invite-settings" : OnboardingCommunityInvites {
+        first <=> OnboardingUiBridge.invite_link;
+        second <=> OnboardingUiBridge.approve_members;
+        third <=> OnboardingUiBridge.members_invite;
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+
+    if OnboardingUiBridge.step == "template" : OnboardingChooseTemplate {
+        selected <=> OnboardingUiBridge.template_row;
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+        skipped => { OnboardingUiBridge.step-skip(); }
+    }
+    if OnboardingUiBridge.step == "basic-setup" : OnboardingBasicSetup {
+        name <=> OnboardingUiBridge.your_name;
+        name-error: OnboardingUiBridge.name_error;
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+    if OnboardingUiBridge.step == "setup-done" : OnboardingSetupDone {
+        title: OnboardingUiBridge.space_row == 1 ? "Your team is set up"
+            : OnboardingUiBridge.space_row == 2 ? "Your group is set up"
+            : OnboardingUiBridge.space_row == 3 ? "Your community is set up"
+            : "You're set up";
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+
+    // Shared by every kind of space.
+    if OnboardingUiBridge.step == "name-vault" : NameYourVaultScreen {
+        vault-name <=> OnboardingUiBridge.vault_name;
+        name-error: OnboardingUiBridge.name_error;
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+    if OnboardingUiBridge.step == "choose-location" : ChooseLocationScreen {
+        folder-path <=> OnboardingUiBridge.folder_path;
+        location-error: OnboardingUiBridge.location_error;
+        browse => { OnboardingUiBridge.browse-folder(); }
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+    if OnboardingUiBridge.step == "your-key" : YourKeyScreen {
+        recovery-phrase <=> OnboardingUiBridge.pending_phrase;
+        blur-preview: OnboardingUiBridge.phrase_blur_image;
+        revealed <=> OnboardingUiBridge.phrase_key_revealed;
+        copied: OnboardingUiBridge.key_copied;
+        error: OnboardingUiBridge.last_error;
+        key-copied => { OnboardingUiBridge.key_copied = true; }
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+    if OnboardingUiBridge.step == "save-key" : SaveYourKeyScreen {
+        saved <=> OnboardingUiBridge.phrase_ack;
+        save-key <=> OnboardingUiBridge.save_key;
+        keychain: OnboardingUiBridge.keychain;
+        back => { OnboardingUiBridge.step-back(); }
+        next => { OnboardingUiBridge.step-next(); }
+    }
+    if OnboardingUiBridge.step == "setup" : OnboardingSetup {
+        vault-name: OnboardingUiBridge.vault_name;
+        error: OnboardingUiBridge.last_error;
+        make => { OnboardingUiBridge.confirm-phrase(); }
+        back => {
+            OnboardingUiBridge.last_error = "";
+            OnboardingUiBridge.step = "save-key";
+        }
+    }
+    // "Add login security" opens over "Vault is ready".
+    if OnboardingUiBridge.step == "vault-ready" || OnboardingUiBridge.step == "login-security" : VaultIsReadyScreen {
+        vault-name: OnboardingUiBridge.vault_name;
+        open-vault => { OnboardingUiBridge.step-next(); }
+    }
+    if OnboardingUiBridge.step == "login-security" : AddLoginSecurity {
+        width: 100%;
+        height: 100%;
+        error <=> OnboardingUiBridge.login_error;
+        turn-on(password, secret, again) => { OnboardingUiBridge.turn-on-login-security(password, secret, again); }
+        not-now => { OnboardingUiBridge.skip-login-security(); }
+        back => { OnboardingUiBridge.step-back(); }
+    }
+
+    // "I already have a vault key"
+    if OnboardingUiBridge.step == "restore" : EnterYourKeyScreen {
+        words <=> OnboardingUiBridge.restore_words;
+        revealed <=> OnboardingUiBridge.restore_key_revealed;
+        blur-preview: OnboardingUiBridge.restore_blur_image;
+        error: OnboardingUiBridge.last_error;
+        account: OnboardingUiBridge.account_pub;
+        edited(words) => { OnboardingUiBridge.restore-key-edited(words); }
+        submit => { OnboardingUiBridge.verify-key(); }
+        back => {
+            OnboardingUiBridge.last_error = "";
+            OnboardingUiBridge.restore_key_revealed = false;
+            OnboardingUiBridge.step = "welcome";
+        }
+    }
+    if OnboardingUiBridge.step == "verify" : OnboardingSetup {
+        screen-code: "SHL.SET.050.002.DSK";
+        doing: "Verifying your vault key";
+        vault-name: OnboardingUiBridge.restore_vault_name;
+        make => { OnboardingUiBridge.restore-vault(); }
+        back => { OnboardingUiBridge.step = "restore"; }
+    }
+    if OnboardingUiBridge.step == "open-vault" : OpenVaultScreen {
+        vault-name: OnboardingUiBridge.restore_vault_name;
+        open-vault => { OnboardingUiBridge.onboarding_open = false; }
+    }
+
+    if OnboardingUiBridge.step == "notice" : OnboardingNotice { }
+
+    if PreferencesUiBridge.open : VaultPreferences {
+        width: 100%;
+        height: 100%;
+    }
+}

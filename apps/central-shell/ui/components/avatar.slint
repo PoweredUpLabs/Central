@@ -1,0 +1,75 @@
+// Central — Team Library `avatar` component (`SHL.ENT.011.001.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `5:127`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export enum AvatarSize {
+    small,
+    medium,
+    large,
+}
+
+export component Avatar inherits Rectangle {
+    in property <string> initials: "PL";
+    in property <AvatarSize> size: AvatarSize.medium;
+    in property <bool> interactive: false;
+    callback clicked();
+    out property <bool> outline-shown;
+
+    property <length> diameter: root.size == AvatarSize.small
+        ? 20px
+        : (root.size == AvatarSize.large ? 40px : 28px);
+
+    width: root.diameter;
+    height: root.diameter;
+    border-radius: CentralTokens.radius-full;
+    background: touch.has-hover && root.interactive
+        ? CentralTokens.color-bg-surface-elevated
+        : CentralTokens.color-bg-surface-active;
+    border-width: root.outline-shown && root.interactive ? 2px : 1px;
+    border-color: root.outline-shown && root.interactive
+        ? CentralTokens.color-border-focus
+        : CentralTokens.color-outline-subtle;
+    forward-focus: keys;
+    accessible-role: root.interactive ? button : image;
+    accessible-label: "SHL.ENT.011.001.DSK";
+    accessible-action-default => {
+        if root.interactive {
+            root.clicked();
+        }
+    }
+
+    keys := FocusScope {
+        enabled: root.interactive;
+        focus-gained(reason) => {
+            root.outline-shown = reason == FocusReason.tab-navigation;
+        }
+        focus-lost(reason) => {
+            root.outline-shown = false;
+        }
+        key-pressed(event) => {
+            root.outline-shown = true;
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    Text {
+        text: root.initials;
+        color: CentralTokens.color-on-surface;
+        font-size: root.size == AvatarSize.small ? CentralTokens.font-caption : CentralTokens.font-body-sm;
+        font-weight: 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        enabled: root.interactive;
+        mouse-cursor: root.interactive ? pointer : default;
+        clicked => {
+            root.clicked();
+        }
+    }
+}

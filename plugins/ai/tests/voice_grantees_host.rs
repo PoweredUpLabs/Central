@@ -59,9 +59,9 @@ impl Host for MockHost {
     }
 }
 
-/// Dewey: `PLG.AIX.650.103.COR`
+/// Dewey: `PLG.CHT.650.103.COR`
 #[test]
-fn plg_aix_650_103_voice_grantees_from_host() {
+fn plg_cht_650_103_voice_grantees_from_host() {
     let off = VoiceGrantees::from_host(&MockHost { stt_on: false }).unwrap();
     assert!(!off.stt_enabled);
     assert!(off.block_message().is_some());

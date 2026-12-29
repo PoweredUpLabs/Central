@@ -1,0 +1,186 @@
+//! Dewey: `SHL.RAL.270.002.DSK` — object-only properties (#202). The "Local" caret
+//! row is closed when the rail opens; the plus under it adds a property to this
+//! object only, and the data path that moves it into the type still works.
+
+#![allow(dead_code, unused_imports)]
+include!("support/cvs_blk_harness.rs");
+
+use std::sync::Arc;
+
+use central_shell::{bind_snapshot_to_slint, CentralShell};
+use db_core::{ObjectType, VaultManager};
+use ui_bridge::{UiIntent, UiViewportSnapshot};
+
+const SPACE: &str = "space-personal-vault";
+
+fn open(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>, object_id: &str) {
+    let mut vault = vault.lock().expect("vault");
+    let mut snapshot = UiViewportSnapshot::from_vault(&vault, SPACE);
+    snapshot.apply_intent_with_vault(
+        &mut vault,
+        &UiIntent::OpenObject {
+            object_id: object_id.to_string(),
+        },
+    );
+    bind_snapshot_to_slint(window, &snapshot);
+    window
+        .global::<central_shell::CentralUiBridge>()
+        .set_active_view_mode(SharedString::from("object_editor"));
+}
+
+fn apply(vault: &Arc<Mutex<VaultManager>>, intents: &Rc<RefCell<Vec<UiIntent>>>) {
+    let mut vault = vault.lock().expect("vault");
+    let mut snapshot = UiViewportSnapshot::from_vault(&vault, SPACE);
+    for intent in intents.borrow_mut().drain(..) {
+        snapshot.apply_intent_with_vault(&mut vault, &intent);
+    }
+}
+
+fn local(window: &CentralShell) -> String {
+    window
+        .global::<central_shell::CentralUiBridge>()
+        .get_active_object_local_rows()
+        .to_string()
+}
+
+fn mood_rows(window: &CentralShell) -> usize {
+    ElementHandle::find_by_accessible_label(window, "CVS.BLK.120.201.DSK")
+        .filter(|row| {
+            row.accessible_value()
+                .is_some_and(|value| value.starts_with("mood="))
+        })
+        .count()
+}
+
+fn note_panel(vault: &Arc<Mutex<VaultManager>>) -> Vec<String> {
+    vault
+        .lock()
+        .expect("vault")
+        .get_type_layout_config(SPACE, &ObjectType::Note)
+        .expect("layout")
+        .expect("note layout")
+        .panel_properties
+}
+
+async fn click(window: &CentralShell, key: &str) -> Result<(), String> {
+    let found = by_label(window, key);
+    if found.len() != 1 {
+        return Err(format!("expected 1 {key}, found {}", found.len()));
+    }
+    found[0].single_click(PointerEventButton::Left).await;
+    Ok(())
+}
+
+pub fn shl_ral_270_002_local_properties() {
+    let _guard = lock_slint();
+    let dir = tempfile::tempdir().expect("temp vault");
+    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
+    let a = vault
+        .create_object(SPACE, ObjectType::Note, "Note A", None)
+        .expect("a")
+        .id;
+    let b = vault
+        .create_object(SPACE, ObjectType::Note, "Note B", None)
+        .expect("b")
+        .id;
+    let vault = Arc::new(Mutex::new(vault));
+    let failure = Rc::new(RefCell::new(String::new()));
+    let slot = failure.clone();
+
+    slint::spawn_local(async move {
+        let result: Result<(), String> = async {
+            let window = CentralShell::new().map_err(|e| e.to_string())?;
+            let bridge = window.global::<central_shell::CentralUiBridge>();
+            let intents = Rc::new(RefCell::new(Vec::new()));
+            let q = intents.clone();
+            bridge.on_add_property_to_object(move |id, name, ty, value, public, save| {
+                q.borrow_mut().push(UiIntent::AddPropertyToObject {
+                    object_id: id.to_string(),
+                    prop_name: name.to_string(),
+                    prop_type: ty.to_string(),
+                    initial_value: value.to_string(),
+                    is_public: public,
+                    save_to_type_schema: save,
+                });
+            });
+            let q = intents.clone();
+            bridge.on_move_property_to_type(move |id, key| {
+                q.borrow_mut().push(UiIntent::MovePropertyToType {
+                    object_id: id.to_string(),
+                    prop_key: key.to_string(),
+                });
+            });
+            window.show().map_err(|e| e.to_string())?;
+            window
+                .window()
+                .set_size(slint::LogicalSize::new(1500.0, 900.0));
+            open(&window, &vault, &a);
+            let panel_before = note_panel(&vault);
+
+            if by_label(&window, "SHL.RAL.270.002.DSK@collapsed").len() != 1 {
+                return Err("Local should start closed".into());
+            }
+            if !by_label(&window, "SHL.RAL.270.002.DSK@add").is_empty() {
+                return Err("the plus shows while Local is closed".into());
+            }
+
+            // Add "Mood" on A only.
+            click(&window, "SHL.RAL.270.002.DSK@collapsed").await?;
+            click(&window, "SHL.RAL.270.002.DSK@add").await?;
+            bridge.set_new_prop_name(SharedString::from("Mood"));
+            click(&window, "CVS.BLK.120.202.DSK@add").await?;
+            apply(&vault, &intents);
+            open(&window, &vault, &a);
+            if local(&window) != "mood" {
+                return Err(format!("A local after add {:?}", local(&window)));
+            }
+            if mood_rows(&window) != 1 {
+                return Err(format!("mood rows on A: {}", mood_rows(&window)));
+            }
+            if note_panel(&vault) != panel_before {
+                return Err("adding to the object changed the type".into());
+            }
+            click(&window, "SHL.RAL.270.002.DSK@expanded").await?;
+            if mood_rows(&window) != 0 {
+                return Err("a local property shows while Local is closed".into());
+            }
+            open(&window, &vault, &b);
+            if !local(&window).is_empty() {
+                return Err(format!("B local {:?}", local(&window)));
+            }
+
+            // Move it into the type from A (no button for now).
+            open(&window, &vault, &a);
+            bridge.invoke_move_property_to_type(a.as_str().into(), "mood".into());
+            apply(&vault, &intents);
+            if note_panel(&vault).last().map(String::as_str) != Some("mood") {
+                return Err(format!("Note panel {:?}", note_panel(&vault)));
+            }
+            open(&window, &vault, &a);
+            if !local(&window).is_empty() {
+                return Err(format!("A local after move {:?}", local(&window)));
+            }
+            open(&window, &vault, &b);
+            let rows = by_label(&window, "SHL.RAL.270.001.DSK#groupbox")
+                .first()
+                .and_then(|p| p.accessible_value())
+                .unwrap_or_default()
+                .to_string();
+            if !rows.split(',').any(|key| key == "mood") {
+                return Err(format!("B rows missing mood: {rows}"));
+            }
+            Ok(())
+        }
+        .await;
+        if let Err(err) = result {
+            *slot.borrow_mut() = err;
+        }
+        let _ = slint::quit_event_loop();
+    })
+    .expect("spawn");
+    slint::run_event_loop().expect("event loop");
+    let message = failure.borrow().clone();
+    if !message.is_empty() {
+        panic!("{message}");
+    }
+}

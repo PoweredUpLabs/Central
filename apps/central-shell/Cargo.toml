@@ -16,9 +16,13 @@ path = "src/lib.rs"
 name = "central-shell"
 path = "src/main.rs"
 
+[[bin]]
+name = "central-overhaul-demo"
+path = "src/bin/overhaul_demo.rs"
+
 [features]
 default = []
-# One feature per first-party plugin (ENG.OPS.080.101). Hello is the example; release leaves it out.
+# One feature per first-party plugin (DEV.OPS.080.101). Hello is the example; release leaves it out.
 plugin-hello = ["dep:central-plugin-hello"]
 plugin-finance = ["dep:central-plugin-finance"]
 # Optional AI plugin crate (#187): MCP server for outside agents on the local API.
@@ -26,6 +30,7 @@ plugin-ai = ["dep:central-plugin-ai"]
 mic = ["plugin-ai", "central-plugin-ai/mic"]
 
 [dependencies]
+chrono.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
@@ -47,6 +52,8 @@ central-plugin-ai = { workspace = true, optional = true }
 central-plugin-sdk = { workspace = true, features = ["host"] }
 central-plugin-hello = { workspace = true, optional = true }
 central-plugin-finance = { workspace = true, optional = true }
+fontdue = "0.9"
+image.workspace = true
 
 # Linux: portal file dialogs (sprint 37). Other hosts keep rfd's native backend.
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -61,7 +68,7 @@ windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
 
 [dev-dependencies]
 tempfile.workspace = true
-i-slint-backend-testing.workspace = true
+i-slint-backend-testing = { workspace = true, features = ["renderer-software"] }
 tokio.workspace = true
 db-core.workspace = true
 ui-bridge.workspace = true
@@ -72,11 +79,6 @@ central-plugin-hello.workspace = true
 central-plugin-ai = { workspace = true }
 
 arboard = { version = "3.4", default-features = false, features = ["wayland-data-control"] }
-
-[[test]]
-name = "plugin_ai"
-harness = false
-required-features = ["plugin-ai"]
 
 [build-dependencies]
 slint-build.workspace = true
@@ -113,5 +115,9 @@ harness = false
 
 [[test]]
 name = "smoke"
+harness = false
+
+[[test]]
+name = "eng"
 harness = false
 

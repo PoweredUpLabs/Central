@@ -1,0 +1,11 @@
+// Vault entry · Roles: the role new team members get. It is required.
+// Made from Figma: Central — Screens & Workflows, frame 207:19361.
+import { EntryPickPage } from "../components/entry-steps.slint";
+
+// Rows: 0 Admin, 1 Editor, 2 Member, 3 Viewer, 4 Guest.
+export component OnboardingTeamRoles inherits EntryPickPage {
+    screen-code: "SHL.SET.010.004.DSK";
+    title: "Roles";
+    options: ["Admin", "Editor", "Member", "Viewer", "Guest"];
+    code: "Role for new members";
+}

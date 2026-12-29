@@ -1,4 +1,4 @@
-//! Dewey: `MKT.TPK.210.203.DSK` — packs as plugin dependencies.
+//! Dewey: `MKT.PCK.210.203.DSK` — packs as plugin dependencies.
 //!
 //! A plugin lists the type packs it needs in `plugin.toml` (`[requires] packs`). The shell
 //! reads that list and passes the pack ids in here, so this crate needs no plugin types.

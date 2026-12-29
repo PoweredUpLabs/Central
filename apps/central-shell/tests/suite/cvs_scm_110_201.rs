@@ -43,15 +43,25 @@ pub fn cvs_scm_110_201_create_each_format() {
             wait_ms(Duration::from_millis(40)).await;
         }
 
-        // Objects property limited to two types ("Across" -> task, note).
+        // Objects property limited to two types ("Limited link" -> task, note).
         let bridge = window.global::<central_shell::SchemaUiBridge>();
         bridge.set_editing_property(false);
-        bridge.set_property_dialog_name("Across".into());
+        bridge.set_property_dialog_name("Limited link".into());
         bridge.set_property_dialog_format("objects".into());
         bridge.set_property_allowed_types("task, note".into());
         bridge.set_property_dialog_open(true);
         wait_ms(Duration::from_millis(30)).await;
-        click_label(&window, "Save property dialog").await?;
+        click_label(&window, "CVS.SCM.110.201.DSK@save").await?;
+        wait_ms(Duration::from_millis(40)).await;
+
+        // A date property with a time: the switch is saved with it.
+        bridge.set_editing_property(false);
+        bridge.set_property_dialog_name("Starts".into());
+        bridge.set_property_dialog_format("date".into());
+        bridge.set_property_dialog_include_time(true);
+        bridge.set_property_dialog_open(true);
+        wait_ms(Duration::from_millis(30)).await;
+        click_label(&window, "CVS.SCM.110.201.DSK@save").await?;
         wait_ms(Duration::from_millis(40)).await;
 
         bridge.set_editing_property(true);
@@ -91,10 +101,25 @@ pub fn cvs_scm_110_201_create_each_format() {
         );
     }
 
+    let starts = props
+        .iter()
+        .find(|doc| db_core::model::property_name_of(doc) == "Starts")
+        .expect("Starts property");
+    let record = |doc| {
+        vault
+            .library_record_from_property_object(doc)
+            .expect("record")
+    };
+    assert!(record(starts).date_includes_time);
+    let off = vault
+        .set_property_date_includes_time(&starts.id, false)
+        .expect("switch off");
+    assert!(!record(&off).date_includes_time);
+
     let across = props
         .iter()
-        .find(|doc| db_core::model::property_name_of(doc) == "Across")
-        .expect("Across property");
+        .find(|doc| db_core::model::property_name_of(doc) == "Limited link")
+        .expect("Limited link property");
     let task_obj = vault
         .create_object(SPACE, db_core::ObjectType::Task, "T1", None)
         .expect("task");
@@ -117,6 +142,6 @@ pub fn cvs_scm_110_201_create_each_format() {
                 &db_core::PropertyValue::Objects(vec![proj_obj.id])
             )
             .is_err(),
-        "project should be rejected by Across allowed_type_ids"
+        "project should be rejected by the allowed types"
     );
 }

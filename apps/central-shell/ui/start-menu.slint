@@ -1,0 +1,406 @@
+// SHL.STM.410.001.DSK — the Start menu (Team Library `start-menu`, 864:23619).
+// An entry with no view in the app yet is shown dimmed and does nothing.
+
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { CentralUiBridge } from "shell-bridge.slint";
+import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
+import { SettingsUiBridge } from "settings/vault.slint";
+import { SchemaUiBridge } from "cvs-scm.slint";
+import { MarketplaceState } from "marketplace/catalog.slint";
+import { CvsDsh } from "cvs-dsh.slint";
+
+struct StartEntry { id: string, label: string, icon: image }
+
+component Divider inherits Rectangle {
+    height: 9px;
+    Rectangle {
+        y: 4px;
+        height: 1px;
+        background: CentralTokens.color-outline-subtle;
+    }
+}
+
+component SectionLabel inherits Rectangle {
+    in property <string> text <=> label.text;
+    height: 24px;
+    label := Text {
+        x: 12px;
+        y: 8px;
+        height: 12px;
+        vertical-alignment: center;
+        color: CentralTokens.color-on-surface-variant;
+        font-size: 11px;
+        font-weight: 500;
+    }
+}
+
+// SHL.DOK.310.101.DSK — one app tile.
+component AppTile inherits Rectangle {
+    in property <StartEntry> entry;
+    in property <bool> available;
+    callback clicked();
+    width: 68px;
+    height: 60px;
+    border-radius: 12px;
+    opacity: root.available ? 1.0 : 0.38;
+    background: root.available && touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
+    Image {
+        x: (parent.width - self.width) / 2;
+        y: 8px;
+        width: 24px;
+        height: 24px;
+        source: root.entry.icon;
+        colorize: CentralTokens.color-on-surface;
+    }
+    Text {
+        y: 36px;
+        height: 16px;
+        width: 100%;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        text: root.entry.label;
+        color: CentralTokens.color-on-surface-variant;
+        font-size: 11px;
+        font-weight: 500;
+    }
+    touch := TouchArea {
+        enabled: root.available;
+        mouse-cursor: root.available ? pointer : default;
+        accessible-role: button;
+        accessible-label: "SHL.DOK.310.101.DSK";
+        accessible-value: root.entry.id;
+        accessible-description: root.entry.label;
+        accessible-enabled: root.available;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+// SHL.ENT.011.074.DSK — list-item row.
+component MenuRow inherits Rectangle {
+    in property <StartEntry> entry;
+    in property <bool> available;
+    callback clicked();
+    height: 36px;
+    border-radius: 8px;
+    opacity: root.available ? 1.0 : 0.38;
+    background: root.available && touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
+    Image {
+        x: 12px;
+        y: 8px;
+        width: 20px;
+        height: 20px;
+        source: root.entry.icon;
+        colorize: CentralTokens.color-on-surface;
+    }
+    Text {
+        x: 44px;
+        width: parent.width - self.x - 12px;
+        height: 100%;
+        vertical-alignment: center;
+        text: root.entry.label;
+        overflow: elide;
+        color: CentralTokens.color-on-surface;
+        font-size: 14px;
+    }
+    touch := TouchArea {
+        enabled: root.available;
+        mouse-cursor: root.available ? pointer : default;
+        accessible-role: button;
+        accessible-label: "SHL.ENT.011.074.DSK";
+        accessible-value: root.entry.id;
+        accessible-description: root.entry.label;
+        accessible-enabled: root.available;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+// Covers the window under the menu, so a click outside closes it. Escape too.
+export component StartMenu inherits FocusScope {
+    private property <[[StartEntry]]> pinned: [
+        [
+            { id: "notes", label: "Notes", icon: @image-url("icons/start/notes.svg") },
+            { id: "tasks", label: "Tasks", icon: @image-url("icons/start/tasks.svg") },
+            { id: "calendar", label: "Calendar", icon: @image-url("icons/start/calendar.svg") },
+            { id: "kanban", label: "Kanban", icon: @image-url("icons/start/kanban.svg") },
+            { id: "timeline", label: "Timeline", icon: @image-url("icons/start/timeline.svg") },
+        ],
+        [
+            { id: "graph", label: "Graph", icon: @image-url("icons/start/graph.svg") },
+            { id: "tools", label: "Tools", icon: @image-url("icons/start/tools.svg") },
+            { id: "files", label: "Files", icon: @image-url("icons/start/files.svg") },
+            { id: "types", label: "Types", icon: @image-url("icons/start/types.svg") },
+            { id: "properties", label: "Properties", icon: @image-url("icons/start/properties.svg") },
+        ],
+        [
+            { id: "templates", label: "Templates", icon: @image-url("icons/start/templates.svg") },
+            { id: "spaces", label: "Spaces", icon: @image-url("icons/start/spaces.svg") },
+            { id: "inbox", label: "Inbox", icon: @image-url("icons/start/inbox.svg") },
+            { id: "projects", label: "Projects", icon: @image-url("icons/start/projects.svg") },
+            { id: "views", label: "Views", icon: @image-url("icons/start/views.svg") },
+        ],
+    ];
+    private property <[StartEntry]> all-apps: [
+        { id: "bin", label: "Bin", icon: @image-url("icons/start/bin.svg") },
+        { id: "bookmarks", label: "Bookmarks", icon: @image-url("icons/start/bookmarks.svg") },
+        { id: "calendar", label: "Calendar", icon: @image-url("icons/start/calendar.svg") },
+        { id: "contacts", label: "Contacts", icon: @image-url("icons/start/contacts.svg") },
+        { id: "files", label: "Files", icon: @image-url("icons/start/files.svg") },
+        { id: "graph", label: "Graph", icon: @image-url("icons/start/graph.svg") },
+        { id: "import", label: "Import", icon: @image-url("icons/start/import.svg") },
+        { id: "inbox", label: "Inbox", icon: @image-url("icons/start/inbox.svg") },
+        { id: "journal", label: "Journal", icon: @image-url("icons/start/journal.svg") },
+        { id: "kanban", label: "Kanban", icon: @image-url("icons/start/kanban.svg") },
+        { id: "notes", label: "Notes", icon: @image-url("icons/start/notes.svg") },
+        { id: "projects", label: "Projects", icon: @image-url("icons/start/projects.svg") },
+        { id: "properties", label: "Properties", icon: @image-url("icons/start/properties.svg") },
+        { id: "spaces", label: "Spaces", icon: @image-url("icons/start/spaces.svg") },
+        { id: "tasks", label: "Tasks", icon: @image-url("icons/start/tasks.svg") },
+        { id: "templates", label: "Templates", icon: @image-url("icons/start/templates.svg") },
+        { id: "timeline", label: "Timeline", icon: @image-url("icons/start/timeline.svg") },
+        { id: "tools", label: "Tools", icon: @image-url("icons/start/tools.svg") },
+        { id: "types", label: "Types", icon: @image-url("icons/start/types.svg") },
+        { id: "vault", label: "Vault", icon: @image-url("icons/start/vault.svg") },
+        { id: "views", label: "Views", icon: @image-url("icons/start/views.svg") },
+    ];
+    private property <[StartEntry]> store: [
+        { id: "marketplace", label: "Marketplace", icon: @image-url("icons/start/marketplace.svg") },
+        { id: "plugins", label: "Plugins", icon: @image-url("icons/start/spaces.svg") },
+        { id: "connectors", label: "Connectors", icon: @image-url("icons/start/connectors.svg") },
+    ];
+
+    pure function available(id: string) -> bool {
+        return id == "notes" || id == "tasks" || id == "projects" || id == "files"
+            || id == "calendar" || id == "kanban" || id == "graph" || id == "types"
+            || id == "properties" || id == "bin" || id == "import" || id == "vault"
+            || id == "marketplace" || id == "plugins";
+    }
+
+    function close() { CentralUiBridge.start_menu_open = false; }
+
+    function show-type(key: string, name: string, plural: string) {
+        CvsDsh.open = false;
+        CentralUiBridge.selected_type_key = key;
+        CentralUiBridge.selected_type_name = name;
+        CentralUiBridge.selected_type_plural = plural;
+        CentralUiBridge.active_view_mode = "query_view";
+        if CentralUiBridge.active_view_tab == "shared_data" {
+            CentralUiBridge.active_view_tab = "table";
+        }
+        CentralUiBridge.select_type_set(key);
+    }
+
+    function show-layout(layout: string) {
+        CvsDsh.open = false;
+        CentralUiBridge.active_view_mode = "query_view";
+        CentralUiBridge.set_view_tab(layout);
+    }
+
+    function show-settings(tab: string) {
+        SettingsUiBridge.settings_tab = tab;
+        CentralUiBridge.confirm_wipe_open = false;
+        CentralUiBridge.settings_modal_open = true;
+    }
+
+    function open-entry(id: string) {
+        root.close();
+        if id == "notes" { root.show-type("note", "Note", "Notes"); }
+        else if id == "tasks" { root.show-type("task", "Task", "Tasks"); }
+        else if id == "projects" { root.show-type("project", "Project", "Projects"); }
+        else if id == "files" { root.show-type("file", "File", "Files"); }
+        else if id == "calendar" || id == "kanban" || id == "graph" { root.show-layout(id); }
+        else if id == "types" { SchemaUiBridge.open-content-model(); }
+        else if id == "properties" {
+            SchemaUiBridge.open-content-model();
+            SchemaUiBridge.space_settings_page = "properties";
+        }
+        else if id == "bin" {
+            SchemaUiBridge.space_settings_page = "bin";
+            SchemaUiBridge.space_settings_open = true;
+            SidebarUiBridge.open-bin();
+        }
+        else if id == "import" || id == "vault" { root.show-settings("vault"); }
+        else if id == "marketplace" || id == "plugins" {
+            MarketplaceState.active-tab = id == "plugins" ? 2 : 0;
+            CentralUiBridge.extension_library_open = true;
+        }
+    }
+
+    init => { self.focus(); }
+    key-pressed(event) => {
+        if event.text == Key.Escape {
+            root.close();
+            return accept;
+        }
+        reject
+    }
+
+    // dewey-exempt: backdrop, a click outside closes what is in front
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    menu := Rectangle {
+        // Beside the Dock, as low as the Start button.
+        x: 72px;
+        width: 392px;
+        height: min(807px, root.height - 16px);
+        y: root.height - self.height - 8px;
+        background: CentralTokens.color-surface;
+        border-radius: 12px;
+        drop-shadow-blur: 8px;
+        drop-shadow-offset-y: 4px;
+        drop-shadow-color: #0000004d;
+        accessible-role: groupbox;
+        accessible-label: "SHL.STM.410.001.DSK";
+
+        // Clicks on the menu's own background stay in the menu.
+        TouchArea { }
+
+        VerticalLayout {
+            padding-left: 8px;
+            padding-right: 8px;
+            padding-top: 8px;
+            padding-bottom: 12px;
+            spacing: 4px;
+
+            // Search opens the app's own search.
+            Rectangle {
+                height: 40px;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: CentralTokens.color-outline-subtle;
+                Image {
+                    x: 12px;
+                    y: 10px;
+                    width: 20px;
+                    height: 20px;
+                    source: @image-url("icons/start/search.svg");
+                    colorize: CentralTokens.color-text-disabled;
+                }
+                Text {
+                    x: 40px;
+                    height: 100%;
+                    vertical-alignment: center;
+                    text: "Search";
+                    color: CentralTokens.color-text-disabled;
+                    font-size: 16px;
+                }
+                TouchArea {
+                    mouse-cursor: text;
+                    accessible-role: button;
+                    accessible-label: "SHL.ENT.011.014.DSK";
+                    accessible-value: "search";
+                    clicked => {
+                        root.close();
+                        CentralUiBridge.search_palette_open = true;
+                    }
+                }
+            }
+
+            SectionLabel { text: "Pinned"; }
+
+            VerticalLayout {
+                spacing: 4px;
+                for row in root.pinned: HorizontalLayout {
+                    alignment: space-between;
+                    for app in row: AppTile {
+                        entry: app;
+                        available: root.available(app.id);
+                        clicked => { root.open-entry(app.id); }
+                    }
+                }
+            }
+
+            Divider { }
+            SectionLabel { text: "All apps"; }
+
+            Flickable {
+                // Eight rows; fewer when the window is short.
+                preferred-height: 288px;
+                max-height: 288px;
+                min-height: 36px;
+                vertical-stretch: 1;
+                viewport-height: root.all-apps.length * 36px;
+                for app[index] in root.all-apps: MenuRow {
+                    y: index * 36px;
+                    width: parent.width;
+                    entry: app;
+                    available: root.available(app.id);
+                    clicked => { root.open-entry(app.id); }
+                }
+            }
+
+            Divider { }
+
+            VerticalLayout {
+                for item in root.store: MenuRow {
+                    entry: item;
+                    available: root.available(item.id);
+                    clicked => { root.open-entry(item.id); }
+                }
+            }
+
+            Divider { }
+
+            // Footer: the account and Settings.
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 4px;
+                padding-top: 8px;
+                padding-bottom: 4px;
+                spacing: 8px;
+                height: 52px;
+
+                Rectangle {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 20px;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-outline-subtle;
+                    background: CentralTokens.color-surface-highlight;
+                    Image {
+                        width: 20px;
+                        height: 20px;
+                        source: CentralIcons.person;
+                        colorize: CentralTokens.color-on-surface;
+                    }
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    text: CentralUiBridge.profile_username;
+                    color: CentralTokens.color-on-surface;
+                    font-size: 14px;
+                }
+                // SHL.ENT.011.142.DSK — icon-button Settings.
+                Rectangle {
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 20px;
+                    background: gear.has-hover ? CentralTokens.color-surface-elevated : transparent;
+                    Image {
+                        width: 24px;
+                        height: 24px;
+                        source: @image-url("icons/start/settings.svg");
+                        colorize: CentralTokens.color-on-surface;
+                    }
+                    gear := TouchArea {
+                        mouse-cursor: pointer;
+                        accessible-role: button;
+                        accessible-label: "SHL.ENT.011.142.DSK";
+                        accessible-value: "settings";
+                        accessible-action-default => { self.clicked(); }
+                        clicked => {
+                            root.close();
+                            CentralUiBridge.confirm_wipe_open = false;
+                            CentralUiBridge.settings_modal_open = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

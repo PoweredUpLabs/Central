@@ -111,6 +111,32 @@ pub fn call(vault: &VaultManager, key: &LocalApiKey, def: &ToolDef, args: &Value
         "append_note" => {
             routes::append_note_for_key(vault, key, s(args, "object_id"), s(args, "text"))
         }
+        "delegate" => {
+            let space = s(args, "space_id");
+            let target = s(args, "target_agent_id");
+            let title = s(args, "title");
+            let body = s(args, "body");
+            if target.is_empty() {
+                return Err(bad("target_agent_id is required"));
+            }
+            if title.trim().is_empty() {
+                return Err(bad("title is required"));
+            }
+            let created = routes::create_task_for_key(vault, key, space, title, None, Some(false))?;
+            let task_id = created
+                .get("object_id")
+                .or_else(|| created.get("id"))
+                .and_then(Value::as_str)
+                .ok_or_else(|| bad("create_task returned no id"))?;
+            let mut map: BTreeMap<String, Value> = BTreeMap::new();
+            map.insert("task_agent".into(), json!(target));
+            map.insert("status".into(), json!("To do"));
+            if !body.is_empty() {
+                map.insert("description".into(), json!(body));
+            }
+            routes::update_properties_for_key(vault, key, task_id, &map)?;
+            Ok(json!({ "task_id": task_id }))
+        }
         other => Err(bad(format!("unknown tool: {other}"))),
     }
 }

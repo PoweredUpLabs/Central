@@ -4,12 +4,12 @@ use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 
+use db_core::key_choice::open_secret_store;
 use db_core::model::FileObjectMeta;
-use db_core::store::account::{default_secrets_path, LOCAL_SECRETS_PASSPHRASE};
 use db_core::{ObjectType, QueryCapability, VaultManager};
 use iroh::NodeAddr;
 use tokio::sync::Mutex;
-use vault_keys::{store_account_phrase, Phrase, SealedFileStore};
+use vault_keys::Phrase;
 
 use super::session::Replicator;
 use crate::{IdentityKeypair, IrohP2pNode, SyncError};
@@ -32,11 +32,9 @@ pub async fn restore_account_from_node(
     }
     fs::create_dir_all(dest_dir).map_err(|e| SyncError::Vault(e.to_string()))?;
 
-    let secrets_path = default_secrets_path(dest_dir);
-    let store = SealedFileStore::open(&secrets_path, LOCAL_SECRETS_PASSPHRASE)
-        .map_err(|e| SyncError::Vault(e.to_string()))?;
-    store_account_phrase(&store, phrase).map_err(|e| SyncError::Vault(e.to_string()))?;
-
+    // Opening saves the key unless this device was told not to for this account.
+    let store =
+        open_secret_store(dest_dir, Some(phrase)).map_err(|e| SyncError::Vault(e.to_string()))?;
     let vault = VaultManager::init_with_phrase(dest_dir, phrase, &store)
         .map_err(|e| SyncError::Vault(e.to_string()))?;
 
@@ -63,8 +61,8 @@ pub async fn restore_account_from_node(
     }
     drop(vault);
 
-    let store = SealedFileStore::open(&secrets_path, LOCAL_SECRETS_PASSPHRASE)
-        .map_err(|e| SyncError::Vault(e.to_string()))?;
+    let store =
+        open_secret_store(dest_dir, Some(phrase)).map_err(|e| SyncError::Vault(e.to_string()))?;
     VaultManager::init_with_phrase(dest_dir, phrase, &store)
         .map_err(|e| SyncError::Vault(e.to_string()))
 }

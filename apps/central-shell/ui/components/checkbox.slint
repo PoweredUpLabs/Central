@@ -1,0 +1,102 @@
+// Central — Team Library `checkboxes` component (`SHL.ENT.011.006.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `640:95`.
+import { CentralIcons, CentralTokens } from "../design-tokens.slint";
+
+export enum CheckboxSize {
+    default,
+    compact,
+}
+
+export component Checkbox inherits Rectangle {
+    in-out property <bool> checked: false;
+    in property <CheckboxSize> size: CheckboxSize.default;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+    out property <bool> outline-shown;
+
+    property <length> hit-size: root.size == CheckboxSize.compact ? 16px : 48px;
+    property <length> layer-size: root.size == CheckboxSize.compact ? 16px : 40px;
+    property <length> box-size: root.size == CheckboxSize.compact ? 16px : 18px;
+    property <length> icon-size: root.size == CheckboxSize.compact ? 12px : 14px;
+
+    width: root.hit-size;
+    height: root.hit-size;
+    background: transparent;
+    forward-focus: keys;
+    accessible-role: checkbox;
+    accessible-label: "SHL.ENT.011.006.DSK";
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+
+    keys := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.outline-shown = reason == FocusReason.tab-navigation;
+        }
+        focus-lost(reason) => {
+            root.outline-shown = false;
+        }
+        key-pressed(event) => {
+            root.outline-shown = true;
+            if event.text == " " || event.text == Key.Return {
+                root.checked = !root.checked;
+                root.toggled(root.checked);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    // State-layer (40×40px circle in Default, 16×16px in Compact)
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: root.layer-size;
+        height: root.layer-size;
+        border-radius: root.size == CheckboxSize.compact ? CentralTokens.radius-xs : CentralTokens.radius-full;
+        background: touch.has-hover && root.enabled && root.size == CheckboxSize.default
+            ? CentralTokens.color-bg-surface-elevated
+            : transparent;
+        border-width: root.outline-shown && root.enabled ? 2px : 0px;
+        border-color: CentralTokens.color-border-focus;
+
+        // Checkbox box (18×18px Default, 16×16px Compact)
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: root.box-size;
+            height: root.box-size;
+            border-radius: CentralTokens.radius-xs;
+            background: !root.checked
+                ? transparent
+                : (root.enabled ? CentralTokens.color-accent-bg-default : CentralTokens.color-bg-disabled);
+            border-width: root.checked ? 0px : 2px;
+            border-color: root.enabled ? CentralTokens.color-on-surface-muted : CentralTokens.color-text-disabled;
+
+            if root.checked : Image {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: root.icon-size;
+                height: root.icon-size;
+                source: CentralIcons.check;
+                colorize: root.enabled ? CentralTokens.color-accent-text-on-filled : CentralTokens.color-text-disabled;
+            }
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}

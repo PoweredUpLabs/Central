@@ -10,7 +10,7 @@ export struct TolLedgerRow {
 
 export global TolLedgerState {
     in-out property <string> extension_id: "tool-ledger-finance";
-    in-out property <string> space_name: "Personal Vault";
+    in-out property <string> space_name: "Personal Space";
     in-out property <string> manifest_name: "Actual-Style Double-Entry Ledger";
     in-out property <bool> ledger_active: false;
     in-out property <string> schema_summary: "";
@@ -69,7 +69,7 @@ component ActivateLedger inherits VerticalLayout {
             width: 100%;
             height: 100%;
             text: TolLedgerState.ledger_active ? "Ledger active in " + TolLedgerState.space_name : "Activate Ledger in " + TolLedgerState.space_name;
-            color: CentralTokens.color-text-primary;
+            color: TolLedgerState.ledger_active ? CentralTokens.color-text-primary : CentralTokens.color-on-accent;
             font-size: CentralTokens.font-body-sm;
             font-weight: 700;
             horizontal-alignment: center;
@@ -77,7 +77,7 @@ component ActivateLedger inherits VerticalLayout {
         }
         TouchArea {
             accessible-role: button;
-            accessible-label: "TOL.LDG.010.201.DSK";
+            accessible-label: "APP.LDG.010.201.DSK";
             accessible-description: TolLedgerState.manifest_name;
             accessible-value: TolLedgerState.extension_id + "|" + TolLedgerState.space_name + "|" + (TolLedgerState.ledger_active ? "active" : "inactive");
             clicked => { TolLedgerState.ledger_active = true; }
@@ -101,7 +101,7 @@ component InjectLedgerSchemas inherits VerticalLayout {
             width: 100%;
             height: 100%;
             text: TolLedgerState.schemas_injected ? "Schemas injected" : "Inject Transaction, BudgetAccount, and Receipt";
-            color: CentralTokens.color-text-primary;
+            color: TolLedgerState.schemas_injected ? CentralTokens.color-text-primary : CentralTokens.color-on-accent;
             font-size: CentralTokens.font-body-sm;
             font-weight: 700;
             horizontal-alignment: center;
@@ -109,7 +109,7 @@ component InjectLedgerSchemas inherits VerticalLayout {
         }
         TouchArea {
             accessible-role: button;
-            accessible-label: "TOL.LDG.110.201.DSK";
+            accessible-label: "APP.LDG.110.201.DSK";
             accessible-value: TolLedgerState.schemas_injected ? TolLedgerState.schema_summary : "pending";
             clicked => { TolLedgerState.schemas_injected = true; }
         }
@@ -122,7 +122,7 @@ component NetWorthBento inherits Rectangle {
     border-width: 1px;
     border-color: CentralTokens.color-border-subtle;
     accessible-role: text;
-    accessible-label: "TOL.LDG.310.101.DSK";
+    accessible-label: "APP.LDG.310.101.DSK";
     accessible-description: TolLedgerState.net_label;
     accessible-value: "net:" + TolLedgerState.net_cents + "|budget:" + TolLedgerState.budget_cents + "|remaining:" + TolLedgerState.remaining_cents;
     HorizontalLayout {
@@ -185,7 +185,7 @@ component CategorizeTool inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: "TOL.LDG.510.501.DSK";
+                accessible-label: "APP.LDG.510.501.DSK";
                 accessible-value: TolLedgerState.tool_registered ? TolLedgerState.tool_name + "|" + TolLedgerState.pending_category + "|" + TolLedgerState.pending_deductible : "unregistered";
                 clicked => { TolLedgerState.tool_registered = true; }
             }
@@ -253,7 +253,7 @@ component DoubleEntryLedgerView inherits Rectangle {
     property <string> shown_amount: TolLedgerState.ledger_rows.length > 0 ? TolLedgerState.ledger_rows[0].amount_cents : "0";
     property <string> rows_count: "\{TolLedgerState.ledger_rows.length}";
     accessible-role: text;
-    accessible-label: "TOL.LDG.210.201.DSK";
+    accessible-label: "APP.LDG.210.201.DSK";
     accessible-description: TolLedgerState.ledger_rows.length > 0 ? TolLedgerState.ledger_rows[0].description : "";
     accessible-value: state_label + "|" + shown_debit + "|" + shown_credit + "|" + shown_amount + "|rows:" + rows_count;
     VerticalLayout {
@@ -313,7 +313,7 @@ component ReceiptInspector inherits Rectangle {
     border-width: 1px;
     border-color: CentralTokens.color-border-subtle;
     accessible-role: text;
-    accessible-label: "TOL.LDG.220.201.DSK";
+    accessible-label: "APP.LDG.220.201.DSK";
     accessible-description: TolLedgerState.receipt_total_label;
     accessible-value: TolLedgerState.receipt_merchant + "|" + TolLedgerState.receipt_total_cents + "|" + TolLedgerState.receipt_scan_cid;
     VerticalLayout {
@@ -358,7 +358,7 @@ export component TolLedgerTools inherits Window {
     min-width: 720px;
     min-height: 640px;
     background: CentralTokens.color-bg-canvas;
-    default-font-family: "sans-serif";
+    default-font-family: "Roboto";
     default-font-size: CentralTokens.font-body-md;
 
     VerticalLayout {

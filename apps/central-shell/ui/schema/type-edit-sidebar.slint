@@ -1,28 +1,24 @@
-// SHL.RSB — right-hand edit sidebars for a type and a property (Anytype style),
+// SHL.RAL — right-hand edit sidebars for a type and a property (Anytype style),
 // and the canvas preview of a type's default object layout.
 //
-// Codes (Figma Team Library, Types page `type-edit-sidebar`):
-//   SHL.RSB.220.101.DSK  editing-type sidebar
-//   SHL.RSB.220.201.DSK  Cancel and Save (values `cancel`, `save`; the × is `close`)
-//   SHL.RSB.310.201.DSK  type name and plural (description `name`, `plural`)
-//   SHL.RSB.320.*        Layout widget (`../rsb/layout-widget.slint`)
-//   SHL.RSB.330.*        Templates widget (`../rsb/templates-widget.slint`)
-//   SHL.RSB.340.101.DSK  header properties list
+// Codes (Figma `6VXAVTK9pJc1hTw0nyKvhu`, node `1264:1216`, `type-edit-sidebar`):
+//   SHL.RAL.250.001.DSK  editing-type sidebar
+//   SHL.RAL.250.207.DSK  Cancel and Save (values `cancel`, `save`; the × is `close`)
+//   SHL.RAL.310.201.DSK  type name and plural (description `name`, `plural`)
+//   SHL.RAL.320.*        Layout widget (`../rsb/layout-widget.slint`)
+//   SHL.RAL.330.*        Templates widget (`../rsb/templates-widget.slint`)
+//   SHL.RAL.340.101.DSK  header properties list
 //   CVS.SCM.210.120.DSK  layout preview canvas (proposed)
+//   SHL.RAL.260.001.DSK  property options (values `cancel`, `save`)
 //   CVS.SCM.230.101.DSK  property detail sidebar
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { SettingRow } from "../rsb/layout-widget.slint";
+import { Switch } from "../components/switch.slint";
 
 export struct UiPreviewProperty {
     name: string,
     format: string,
-}
-
-export component SectionTitle inherits Text {
-    color: CentralTokens.color-text-primary;
-    font-size: CentralTokens.font-body-sm;
-    font-weight: 600;
 }
 
 export component LockNote inherits HorizontalLayout {
@@ -53,9 +49,7 @@ export component SidebarFrame inherits Rectangle {
     callback close();
 
     width: 320px;
-    background: CentralTokens.color-bg-surface-card;
-    border-width: 1px;
-    border-color: CentralTokens.color-border-subtle;
+    background: CentralTokens.color-surface;
     accessible-role: groupbox;
     accessible-label: root.dewey;
     accessible-value: root.value;
@@ -64,6 +58,8 @@ export component SidebarFrame inherits Rectangle {
 
     VerticalLayout {
         padding: CentralTokens.spacing-md;
+        // The 28px title row sits in the top bar's row.
+        padding-top: (CentralTokens.layout-topbar-height - 28px) / 2;
         spacing: CentralTokens.spacing-md;
         alignment: start;
 
@@ -144,7 +140,7 @@ export component TypeLayoutPreview inherits Rectangle {
     in property <string> properties_view: "line";
     in property <bool> full_width: false;
     in property <[UiPreviewProperty]> header_properties;
-    // SHL.RSB.320.205 — Description under the title when the type shows it.
+    // SHL.RAL.320.205 — Description under the title when the type shows it.
     in property <bool> show_description: true;
 
     property <TextHorizontalAlignment> align: root.header_position == "center"
@@ -274,7 +270,7 @@ export component TypeLayoutPreview inherits Rectangle {
     }
 }
 
-/// SHL.RSB.220.201 — Cancel or Save at the top of the editing-type sidebar.
+/// SHL.RAL.250.207 — Cancel or Save at the top of the editing-type sidebar.
 export component DraftButton inherits Rectangle {
     in property <string> text;
     in property <string> action;
@@ -303,13 +299,54 @@ export component DraftButton inherits Rectangle {
     touch := TouchArea {
         enabled: root.enabled;
         accessible-role: button;
-        accessible-label: "SHL.RSB.220.201.DSK";
+        accessible-label: "SHL.RAL.250.207.DSK";
         accessible-value: root.action;
         clicked => { root.clicked(); }
     }
 }
 
-/// CVS.SCM.230.101 — property detail sidebar. A System property opens read-only.
+/// Property options, `right-side-rail/property-options` (SHL.RAL.260.001), for one
+/// property (CVS.SCM.230.101). A System property opens read-only.
+/// The name is applied on Enter or Save; Cancel closes without applying it.
+component SectionTitle inherits Text {
+    color: CentralTokens.color-on-surface-variant;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+component PillButton inherits Rectangle {
+    in property <string> text <=> label.text;
+    in property <string> code;
+    in property <string> value;
+    in property <bool> filled;
+    in property <bool> outline;
+    callback clicked();
+
+    width: label.preferred-width + 24px;
+    height: 36px;
+    border-radius: 18px;
+    border-width: root.outline ? 1px : 0px;
+    border-color: CentralTokens.color-text-white;
+    background: root.filled ? CentralTokens.color-accent-bg-default
+        : touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
+
+    label := Text {
+        color: CentralTokens.color-text-white;
+        font-size: 14px;
+        font-weight: 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        accessible-role: button;
+        accessible-label: root.code;
+        accessible-value: root.value;
+        clicked => { root.clicked(); }
+    }
+}
+
 export component PropertyEditSidebar inherits SidebarFrame {
     in property <string> property_name;
     in property <string> format_label;
@@ -317,12 +354,14 @@ export component PropertyEditSidebar inherits SidebarFrame {
     in property <bool> locked;
     in property <bool> has_options;
     in property <string> error_message: "";
+    in property <bool> include_time: false;
+    callback set-include-time(bool);
     callback rename(string);
     callback cycle-format();
     callback edit-options();
     callback delete-property();
 
-    heading: root.locked ? "System property" : "Editing property";
+    heading: "Property options";
     dewey: "CVS.SCM.230.101.DSK";
     close-dewey: "CVS.SCM.230.101.DSK";
     value: root.locked ? "locked" : "editable";
@@ -334,9 +373,10 @@ export component PropertyEditSidebar inherits SidebarFrame {
         text: root.error_message;
     }
 
-    SettingRow {
-        title: "Name";
-        NameField {
+    VerticalLayout {
+        spacing: 8px;
+        SectionTitle { text: "Name"; }
+        name-field := NameField {
             text: root.property_name;
             locked: root.locked;
             dewey: "CVS.SCM.230.102.DSK";
@@ -344,21 +384,50 @@ export component PropertyEditSidebar inherits SidebarFrame {
         }
     }
 
-    SettingRow {
-        title: "Format";
-        Rectangle {
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-canvas;
+    Rectangle {
+        height: 36px;
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            spacing: 12px;
             Text {
-                x: CentralTokens.spacing-sm;
-                text: root.format_label;
-                color: CentralTokens.color-text-muted;
-                font-size: CentralTokens.font-body-sm;
+                horizontal-stretch: 1;
+                text: "Property format";
+                color: CentralTokens.color-on-surface;
+                font-size: 14px;
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.format_label == "multi_select" ? "Multi-select" : root.format_label == "select" ? "Select"
+                    : root.format_label == "date" ? "Date" : root.format_label == "number" ? "Number"
+                    : root.format_label == "checkbox" ? "Checkbox" : root.format_label == "object" ? "Object"
+                    : root.format_label == "text" ? "Text" : root.format_label;
+                color: CentralTokens.color-on-surface-variant;
+                font-size: 11px;
+                font-weight: 500;
                 vertical-alignment: center;
                 accessible-role: text;
                 accessible-label: "CVS.SCM.230.201.DSK";
                 accessible-value: root.format_label;
+            }
+            // The format is fixed once a property exists.
+            Image {
+                width: 16px;
+                height: 16px;
+                y: (parent.height - self.height) / 2;
+                source: CentralIcons.lock;
+                colorize: CentralTokens.color-on-surface-variant;
+            }
+        }
+    }
+
+    if root.format_label == "date" : SettingRow {
+        title: "Include time";
+        HorizontalLayout {
+            alignment: start;
+            Switch {
+                checked: root.include_time;
+                toggled(on) => { root.set-include-time(on); }
             }
         }
     }
@@ -381,8 +450,9 @@ export component PropertyEditSidebar inherits SidebarFrame {
         }
     }
 
-    SettingRow {
-        title: "Used in";
+    VerticalLayout {
+        spacing: 8px;
+        SectionTitle { text: "Used in"; }
         Text {
             text: root.usage;
             color: CentralTokens.color-text-secondary;
@@ -391,27 +461,35 @@ export component PropertyEditSidebar inherits SidebarFrame {
         }
     }
 
-    if !root.locked : Rectangle {
-        height: 32px;
-        border-radius: CentralTokens.radius-sm;
-        background: prop-del-touch.has-hover
-            ? CentralTokens.color-bg-surface-active
-            : CentralTokens.color-bg-surface-elevated;
-        border-width: 1px;
-        border-color: CentralTokens.color-status-danger-revoke;
-        Text {
-            text: "Delete property";
-            color: CentralTokens.color-status-danger-revoke;
-            font-size: CentralTokens.font-body-sm;
-            font-weight: 600;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-        prop-del-touch := TouchArea {
-            accessible-role: button;
-            accessible-label: "CVS.SCM.230.210.DSK";
-            accessible-value: "delete";
+    HorizontalLayout {
+        spacing: 4px;
+        if !root.locked : PillButton {
+            text: "Delete";
+            outline: true;
+            code: "CVS.SCM.230.210.DSK";
+            value: "delete";
             clicked => { root.delete-property(); }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        PillButton {
+            text: "Cancel";
+            code: "SHL.RAL.260.001.DSK";
+            value: "cancel";
+            clicked => { root.close(); }
+        }
+        if !root.locked : PillButton {
+            text: "Save";
+            filled: true;
+            code: "SHL.RAL.260.001.DSK";
+            value: "save";
+            clicked => {
+                if name-field.value != root.property_name {
+                    root.rename(name-field.value);
+                }
+                if root.error_message == "" {
+                    root.close();
+                }
+            }
         }
     }
 }

@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 const OPEN_SPACES_FILE: &str = "member_open_spaces.json";
 
-/// Result of handing a Space root UCAN to another member (`CVS.SHR.220.202.DSK`).
+/// Result of handing a Space root UCAN to another member (`ENG.MBR.220.202.COR`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HandedSpaceRoot {
     pub member: SpaceMember,
@@ -23,7 +23,7 @@ pub struct HandedSpaceRoot {
     pub holder_pubkey: String,
 }
 
-/// Result of removing a member after offering a Space export (`CVS.SHR.230.202.DSK`).
+/// Result of removing a member after offering a Space export (`ENG.MBR.230.202.COR`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MemberRemovalOffer {
     pub member: SpaceMember,
@@ -143,7 +143,7 @@ impl VaultManager {
         }))
     }
 
-    /// Dewey: `CVS.SHR.220.202.DSK`.
+    /// Dewey: `ENG.MBR.220.202.COR`.
     ///
     /// The holder of the Space root capability hands that root to another member
     /// as a delegated UCAN (`can: space/admin`, `prf` → parent root CID).
@@ -236,7 +236,7 @@ impl VaultManager {
         })
     }
 
-    /// Dewey: `CVS.SHR.230.202.DSK`.
+    /// Dewey: `ENG.MBR.230.202.COR`.
     ///
     /// Removal offers an export of that Space, then drops the member's UCAN access
     /// even if the Space was open for them.
@@ -326,7 +326,7 @@ mod tests {
     use tempfile::tempdir;
 
     #[test]
-    fn cvs_shr_220_202_holder_hands_space_root_ucan() {
+    fn eng_mbr_220_202_holder_hands_space_root_ucan() {
         let dir = tempdir().unwrap();
         let vault = VaultManager::init_or_load(dir.path()).unwrap();
         let space = vault.create_space("Root Hand Lab", true).unwrap();
@@ -367,7 +367,7 @@ mod tests {
     }
 
     #[test]
-    fn cvs_shr_230_202_removal_offers_export_then_drops_open_access() {
+    fn eng_mbr_230_202_removal_offers_export_then_drops_open_access() {
         let dir = tempdir().unwrap();
         let vault = VaultManager::init_or_load(dir.path()).unwrap();
         let space = vault.create_space("Export Drop Lab", true).unwrap();

@@ -1,6 +1,6 @@
 //! Catalog seed tests for Alpha built-in properties (`ENG.VLT.320.2xx.COR`).
 //!
-//! One hand-written `#[test] fn` per Dewey ID (gate `ENG.OPS.020.102`).
+//! One hand-written `#[test] fn` per Dewey ID (gate `DEV.OPS.020.102`).
 //! Note: `320.220` (Description), `320.226` (Featured properties), and `320.280`
 //! (Type properties) are tested in `crates/db-core/tests/eng_vlt_320_note_header.rs`.
 

@@ -1,6 +1,6 @@
 name: Omarchy (Arch Linux) checks and release
 
-# Dewey: ENG.OPS.020.204.BLD
+# Dewey: DEV.OPS.020.204.BLD
 #
 # Central's main target is Arch Linux / Omarchy, so this workflow checks and packages it
 # inside an archlinux container, with Arch's own libraries and makepkg. It does not wait

@@ -141,7 +141,7 @@ export component SettingsButton inherits Rectangle {
         padding-right: CentralTokens.spacing-md;
         Text {
             text: root.label;
-            color: root.danger ? CentralTokens.color-accent-warning : CentralTokens.color-text-primary;
+            color: root.danger ? CentralTokens.color-accent-warning : (root.primary ? CentralTokens.color-on-accent : CentralTokens.color-text-primary);
             font-size: CentralTokens.font-body-sm;
             font-weight: root.primary ? 600 : 400;
             vertical-alignment: center;

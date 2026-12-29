@@ -1,0 +1,41 @@
+// Vault entry · Name your group, for friends and family.
+// Made from Figma: Central — Screens & Workflows, frame 207:19908.
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+import { EntryField } from "../components/entry-field.slint";
+
+export component OnboardingGroupName inherits EntryPage {
+    screen-code: "SHL.SET.010.007.DSK";
+    in-out property <string> name;
+    in property <string> name-error;
+    callback next();
+
+    title: "Name your group";
+    content-top: 404px;
+
+    VerticalLayout {
+        spacing: 16px;
+        // The field's error line hangs below these 40px, over the gap.
+        Rectangle {
+            height: 40px;
+            EntryField {
+                y: 0;
+                placeholder: "Group name";
+                code: "Group name";
+                text <=> root.name;
+                error: root.name-error;
+                init => { self.focus(); }
+                accepted => { if root.name != "" { root.next(); } }
+            }
+        }
+        HorizontalLayout {
+            alignment: center;
+            EntryButton {
+                label: "Continue";
+                code: "Continue";
+                enabled: root.name != "";
+                clicked => { root.next(); }
+                tabbed-to => { root.show-end(); }
+            }
+        }
+    }
+}

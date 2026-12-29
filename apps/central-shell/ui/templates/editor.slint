@@ -1,4 +1,5 @@
-// Sprint 57 — template editor: body, lock, use-as-template, label.
+// Template editor (`CVS.SCM.220.201.DSK`): body, lock, use-as-template, label.
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1264:1893` (`template-editor-bar` `1264:2098`, `48px` height).
 
 import { CentralTokens } from "../design-tokens.slint";
 import { TemplatesUiBridge } from "picker.slint";
@@ -106,7 +107,7 @@ export component TemplateEditor inherits Rectangle {
                 background: CentralTokens.color-accent-primary;
                 Text {
                     text: "Save body";
-                    color: CentralTokens.color-text-primary;
+                    color: CentralTokens.color-on-accent;
                     font-size: CentralTokens.font-caption;
                     font-weight: 700;
                     horizontal-alignment: center;
@@ -300,7 +301,7 @@ export component TemplateEditor inherits Rectangle {
             background: CentralTokens.color-accent-primary;
             Text {
                 text: "Set view template";
-                color: CentralTokens.color-text-primary;
+                color: CentralTokens.color-on-accent;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 horizontal-alignment: center;

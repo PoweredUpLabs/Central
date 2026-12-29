@@ -1,0 +1,343 @@
+// The Properties panel of the right side rail: Team Library
+// `right-side-rail/properties` (SHL.RAL.270.001, 265:314). One list of the type's
+// Header then Properties panel rows, edited in place, then two caret rows:
+// Hidden (SHL.RAL.270.003) and Local (SHL.RAL.270.002, this object only).
+// Rows are `right-side-rail-property` (CVS.BLK.120.201, the PropertyRow primitive).
+// Callbacks mirror ObjectPageEditor so the shell can wire both to the same handlers.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { UiObjectCard, UiProperty, UiSharedWithPopoverRow } from "../models.slint";
+import { PropertyLabel, PropertyRow, CentralGlyphs } from "../primitives.slint";
+import { SharedWithSidebarRow, SharedWithPopover } from "../rsb/shared-with.slint";
+import { RightSideRailHeader, CaretRow, AddLocalButton, AddPropertyCard } from "right-side-rail-parts.slint";
+
+// The property rows of one group, with their edits forwarded.
+component Rows inherits VerticalLayout {
+    in property <[UiProperty]> rows;
+    // "listed": the type's rows. "local": on this object only. "hidden": all given.
+    in property <string> group;
+    in property <bool> show-locks;
+    callback update-value(string, string, string, bool);
+    callback open-target(string);
+    callback create-option(string, string, bool);
+    callback edit-options(string);
+    callback open-options(string);
+    callback toggle-lock(string);
+    callback open-shared-with();
+
+    for prop in root.rows : VerticalLayout {
+        // The gap rides on the row, so rows left out of this group take no room.
+        padding-bottom: self.shown ? CentralTokens.spacing-xs : 0px;
+        property <bool> shown: prop.key != "icon" && prop.key != "icon_color" && prop.section != "editor"
+            && (root.group == "hidden" || (root.group == "local") == (prop.section == "local"));
+        if self.shown && prop.key == "shared_with" : SharedWithSidebarRow {
+            summary: prop.value;
+            open-popover => { root.open-shared-with(); }
+        }
+        if self.shown && prop.key != "shared_with" : PropertyRow {
+            property: prop;
+            read-only: prop.read_only;
+            show-lock: root.show-locks;
+            toggle-lock(key) => { root.toggle-lock(key); }
+            update-value(key, prop-type, value, is-public) => { root.update-value(key, prop-type, value, is-public); }
+            open-property-target(id) => { root.open-target(id); }
+            create-option(key, name, is-public) => { root.create-option(key, name, is-public); }
+            edit-options(id) => { root.edit-options(id); }
+            open-options(id) => { root.open-options(id); }
+        }
+    }
+}
+
+export component RightSideRailProperties inherits Rectangle {
+    in property <UiObjectCard> active-object;
+    in-out property <[UiProperty]> properties: [];
+    in property <[UiObjectCard]> backlinks: [];
+    in property <string> space-name: "";
+    // Mounted on the main window's object page: show each property's privacy lock,
+    // hide the panel's own "More" (the page header has the object menu), and show
+    // the object's visibility read-only until it has a write path.
+    in property <bool> show-locks: false;
+    // Row keys, Type first ("type,tag,status"), from the bridge.
+    in property <string> rows-key: "type";
+    // Local section keys (SHL.RAL.270.002.DSK), comma-separated.
+    in property <string> local-key: "";
+    in property <[UiProperty]> hidden-properties: [];
+    // Both start closed each time the sidebar opens.
+    in-out property <bool> local-open: false;
+    in-out property <bool> hidden-open: false;
+    in property <bool> visibility-editable: true;
+    in-out property <bool> add-property-open: false;
+    in-out property <string> new-prop-name: "";
+    in-out property <string> new-prop-type: "text";
+    in-out property <bool> type-picking: false;
+    in-out property <bool> shared-with-open: false;
+    in property <[UiSharedWithPopoverRow]> shared-with-rows: [];
+
+    callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
+    callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
+    callback create-option(/* obj-id */ string, /* key */ string, /* name */ string, /* is-public */ bool);
+    callback open-options(/* property-id */ string);
+    callback edit-options(/* property-id */ string);
+    callback toggle-object-visibility(/* obj-id */ string);
+    callback open-object(/* obj-id */ string);
+    callback edit-type();
+    callback move-to-type(/* obj-id */ string, /* key */ string);
+    callback toggle-visibility(/* obj-id */ string, /* key */ string);
+    callback toggle-shared-with-row(/* grant-id */ string);
+    callback open-privacy-for-object();
+    callback move-shared-person(/* grantee-key */ string);
+
+    horizontal-stretch: 1;
+    min-width: 0px;
+    vertical-stretch: 1;
+    background: CentralTokens.color-surface;
+    accessible-role: groupbox;
+    // SHL.RAL.270.001.DSK Properties sidebar: rows in the type's Header then
+    // Properties panel order (Hidden never shows). Menu CVS.BLK.410.001.DSK.
+    accessible-label: "SHL.RAL.270.001.DSK";
+    accessible-value: "rows:" + root.rows-key;
+
+    SharedWithPopover {
+        object-id: root.active-object.id;
+        open <=> root.shared-with-open;
+        rows: root.shared-with-rows;
+        close => { root.shared-with-open = false; }
+        toggle-row(grant-id) => { root.toggle-shared-with-row(grant-id); }
+        open-privacy => { root.open-privacy-for-object(); }
+        move-private-space(key) => { root.move-shared-person(key); }
+    }
+
+    VerticalLayout {
+        padding: 12px;
+        // The header sits in the top bar's row, beside it.
+        padding-top: (CentralTokens.layout-topbar-height - 36px) / 2;
+        padding-bottom: 0px;
+        spacing: 12px;
+
+        RightSideRailHeader {
+            edit => { root.edit-type(); }
+        }
+
+        Flickable {
+            vertical-stretch: 1;
+
+            VerticalLayout {
+                alignment: start;
+                padding-left: 12px;
+                padding-right: 12px;
+                padding-top: 4px;
+                padding-bottom: CentralTokens.spacing-lg;
+                spacing: CentralTokens.spacing-xs;
+
+                VerticalLayout {
+                    spacing: CentralTokens.spacing-xs;
+
+                // CVS.BLK.120.101.DSK Dynamic properties header: the list of this object's properties.
+                Rectangle {
+                    accessible-role: list;
+                    accessible-label: "CVS.BLK.120.101.DSK";
+                    accessible-value: "properties:\{root.properties.length}";
+
+                    VerticalLayout {
+                        spacing: CentralTokens.spacing-xs;
+
+                    // Type (object-level, read from the active object).
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        padding-top: CentralTokens.spacing-2xs;
+                        padding-bottom: CentralTokens.spacing-2xs;
+
+                        PropertyLabel {
+                            icon: CentralIcons.page;
+                            label: "Object type";
+                        }
+
+                        HorizontalLayout {
+                            horizontal-stretch: 1;
+                            padding-left: 6px;
+                            spacing: 6px;
+
+                            Image {
+                                width: 14px;
+                                height: 14px;
+                                y: (parent.height - self.height) / 2;
+                                source: CentralGlyphs.for-type(root.active-object.type-key);
+                                colorize: CentralTokens.color-text-secondary;
+                            }
+
+                            Text {
+                                horizontal-stretch: 1;
+                                text: root.active-object.type-name;
+                                color: CentralTokens.color-text-white;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                    }
+
+                        Rows {
+                            rows: root.properties;
+                            group: "listed";
+                            show-locks: root.show-locks;
+                            toggle-lock(key) => { root.toggle-visibility(root.active-object.id, key); }
+                            update-value(key, prop-type, value, is-public) => { root.update-property(root.active-object.id, key, prop-type, value, is-public); }
+                            open-target(id) => { root.open-object(id); }
+                            create-option(key, name, is-public) => { root.create-option(root.active-object.id, key, name, is-public); }
+                            edit-options(id) => { root.edit-options(id); }
+                            open-options(id) => { root.open-options(id); }
+                            open-shared-with => { root.shared-with-open = true; }
+                        }
+                    }
+                }
+
+                    // Space (object-level).
+                    if root.space-name != "" : HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        padding-top: CentralTokens.spacing-2xs;
+                        padding-bottom: CentralTokens.spacing-2xs;
+
+                        PropertyLabel {
+                            icon: CentralIcons.hub;
+                            label: "Space";
+                        }
+
+                        HorizontalLayout {
+                            horizontal-stretch: 1;
+                            padding-left: 6px;
+
+                            Text {
+                                text: root.space-name;
+                                color: CentralTokens.color-text-white;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
+                        }
+                    }
+
+                    // Visibility (object-level): Private vault or shared over UCAN.
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        padding-top: CentralTokens.spacing-2xs;
+                        padding-bottom: CentralTokens.spacing-2xs;
+
+                        PropertyLabel {
+                            icon: CentralIcons.lock;
+                            label: "Visibility";
+                        }
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            height: 26px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: vis-touch.has-hover && root.visibility-editable ? CentralTokens.color-bg-rail-inner : transparent;
+
+                            vis-touch := TouchArea {
+                                enabled: root.visibility-editable;
+                                accessible-role: button;
+                                accessible-label: "CVS.BLK.110.401.DSK";
+                                accessible-value: root.active-object.is-private ? "private" : "shared";
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    root.toggle-object-visibility(root.active-object.id);
+                                }
+                            }
+
+                            HorizontalLayout {
+                                padding-left: 6px;
+                                spacing: 6px;
+                                alignment: start;
+
+                                Image {
+                                    width: 13px;
+                                    height: 13px;
+                                    y: (parent.height - self.height) / 2;
+                                    source: root.active-object.is-private ? CentralIcons.lock : CentralIcons.hub;
+                                    colorize: root.active-object.is-private
+                                        ? CentralTokens.color-privacy-private-vault
+                                        : CentralTokens.color-privacy-shared-ucan;
+                                }
+
+                                Text {
+                                    text: root.active-object.is-private ? "Private" : "Shared";
+                                    color: root.active-object.is-private
+                                        ? CentralTokens.color-privacy-private-vault
+                                        : CentralTokens.color-privacy-shared-ucan;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+
+                    // The section gap before the two caret rows.
+                    Rectangle { height: CentralTokens.spacing-lg; }
+
+                    CaretRow {
+                        text: "Hidden";
+                        code: "SHL.RAL.270.003.DSK";
+                        open: root.hidden-open;
+                        clicked => { root.hidden-open = !root.hidden-open; }
+                    }
+                    if root.hidden-open : Rows {
+                        rows: root.hidden-properties;
+                        group: "hidden";
+                        show-locks: root.show-locks;
+                        toggle-lock(key) => { root.toggle-visibility(root.active-object.id, key); }
+                        update-value(key, prop-type, value, is-public) => { root.update-property(root.active-object.id, key, prop-type, value, is-public); }
+                        open-target(id) => { root.open-object(id); }
+                        create-option(key, name, is-public) => { root.create-option(root.active-object.id, key, name, is-public); }
+                        edit-options(id) => { root.edit-options(id); }
+                        open-options(id) => { root.open-options(id); }
+                        open-shared-with => { root.shared-with-open = true; }
+                    }
+
+                    CaretRow {
+                        text: "Local";
+                        code: "SHL.RAL.270.002.DSK";
+                        tip: "Only on this object, not on its type";
+                        open: root.local-open;
+                        clicked => { root.local-open = !root.local-open; }
+                    }
+                    if root.local-open : Rows {
+                        rows: root.properties;
+                        group: "local";
+                        show-locks: root.show-locks;
+                        toggle-lock(key) => { root.toggle-visibility(root.active-object.id, key); }
+                        update-value(key, prop-type, value, is-public) => { root.update-property(root.active-object.id, key, prop-type, value, is-public); }
+                        open-target(id) => { root.open-object(id); }
+                        create-option(key, name, is-public) => { root.create-option(root.active-object.id, key, name, is-public); }
+                        edit-options(id) => { root.edit-options(id); }
+                        open-options(id) => { root.open-options(id); }
+                        open-shared-with => { root.shared-with-open = true; }
+                    }
+                    if root.local-open && !root.add-property-open : HorizontalLayout {
+                        alignment: start;
+                        AddLocalButton {
+                            clicked => { root.add-property-open = true; }
+                        }
+                    }
+                    if root.add-property-open : AddPropertyCard {
+                        name <=> root.new-prop-name;
+                        format <=> root.new-prop-type;
+                        picking <=> root.type-picking;
+                        add => {
+                            if root.new-prop-name != "" {
+                                root.add-property(root.active-object.id, root.new-prop-name, root.new-prop-type, "", true, false);
+                                root.new-prop-name = "";
+                                root.add-property-open = false;
+                                root.type-picking = false;
+                            }
+                        }
+                        cancel => {
+                            root.new-prop-name = "";
+                            root.add-property-open = false;
+                            root.type-picking = false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,154 @@
+// Shell · Title bar (`SHL.TTL.010.001.DSK`): the brand, the open tab and the window buttons.
+// Made from Figma: Team Library title-bar 2355:99302, as used by the Home frame 1502:6687.
+import { CentralTokens } from "design-tokens.slint";
+
+// One 46px wide window button; its glyph is passed in.
+component WindowButton inherits Rectangle {
+    in property <string> code;
+    in property <string> action;
+    callback activate();
+
+    width: 46px;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+    border-width: keys.has-focus ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    accessible-role: button;
+    accessible-label: root.code;
+    accessible-description: root.action;
+    accessible-action-default => { root.activate(); }
+    forward-focus: keys;
+
+    keys := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.activate();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        clicked => { root.activate(); }
+    }
+
+    @children
+}
+
+export component TitleBar inherits Rectangle {
+    in property <string> tab-label;
+    callback drag-window();
+    callback minimize();
+    callback toggle-maximize();
+    callback close-window();
+
+    height: 44px;
+    background: CentralTokens.color-surface-background;
+    accessible-role: groupbox;
+    accessible-label: "SHL.TTL.010.001.DSK";
+    accessible-description: root.tab-label;
+
+    // dewey-exempt: the bar itself only moves the window, as any title bar does
+    TouchArea {
+        property <bool> dragging;
+        pointer-event(event) => {
+            self.dragging = event.button == PointerEventButton.left && event.kind == PointerEventKind.down;
+        }
+        moved => {
+            // Hand the press to the window system on the first movement.
+            if self.dragging {
+                self.dragging = false;
+                root.drag-window();
+            }
+        }
+        double-clicked => { root.toggle-maximize(); }
+    }
+
+    Image {
+        x: 18px;
+        y: 12px;
+        width: 20px;
+        height: 20px;
+        source: @image-url("../assets/brand/central-mark.png");
+    }
+    Text {
+        x: 45.64px;
+        height: parent.height;
+        text: "central";
+        color: CentralTokens.color-text-white;
+        font-family: "Inter";
+        font-size: 19.76px;
+        font-weight: 700;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+
+    Rectangle {
+        // No tab while there is nothing to name, such as when the app is locked.
+        visible: root.tab-label != "";
+        x: 127px;
+        y: 6px;
+        width: max(87px, tab-text.preferred-width + 32px);
+        height: 32px;
+        border-radius: self.height / 2;
+        background: CentralTokens.color-surface;
+
+        tab-text := Text {
+            x: 16px;
+            width: parent.width - 32px;
+            height: parent.height;
+            text: root.tab-label;
+            color: CentralTokens.color-on-surface;
+            font-family: "Roboto";
+            font-size: CentralTokens.font-label;
+            letter-spacing: 0.4px;
+            vertical-alignment: center;
+            overflow: elide;
+            // The bar says it, so the page's name is not read out a second time.
+            accessible-role: none;
+        }
+    }
+
+    HorizontalLayout {
+        x: parent.width - self.width;
+        width: 138px;
+        height: parent.height;
+
+        WindowButton {
+            code: "SHL.TTL.140.201.DSK";
+            action: "Minimize";
+            activate => { root.minimize(); }
+            Rectangle {
+                width: 9.34px;
+                height: 1.33px;
+                background: CentralTokens.color-on-surface-variant;
+            }
+        }
+        WindowButton {
+            code: "SHL.TTL.140.202.DSK";
+            action: "Maximize";
+            activate => { root.toggle-maximize(); }
+            Rectangle {
+                width: 10.67px;
+                height: 10.67px;
+                border-width: 1.33px;
+                border-color: CentralTokens.color-on-surface-variant;
+            }
+        }
+        WindowButton {
+            code: "SHL.TTL.140.203.DSK";
+            action: "Close";
+            activate => { root.close-window(); }
+            Path {
+                width: 9.3px;
+                height: 9.3px;
+                viewbox-width: 8;
+                viewbox-height: 8;
+                stroke: CentralTokens.color-on-surface-variant;
+                stroke-width: 1.33px;
+                commands: "M 0 0 L 8 8 M 8 0 L 0 8";
+            }
+        }
+    }
+}

@@ -95,6 +95,10 @@ pub fn cvs_blk_140_003_note_leads_with_title_then_body() {
             if !fresh.contains("description:shown") {
                 return Err(format!("description should show by default: {fresh}"));
             }
+            // Figma 1100:15728: the empty body says what to do.
+            if by_label(&window, "CVS.BLK.180.201.DSK@hint").len() != 1 {
+                return Err("a new note's empty body has no hint".into());
+            }
             type_text(&window, "Idea");
             let title = field(&window, "CVS.BLK.110.201.DSK")?;
             if title != "Idea" {
@@ -117,7 +121,11 @@ pub fn cvs_blk_140_003_note_leads_with_title_then_body() {
                 ));
             }
 
-            // SHL.RSB.320.205 (#198): a type can hide the description line.
+            if !by_label(&window, "CVS.BLK.180.201.DSK@hint").is_empty() {
+                return Err("the hint stayed after typing in the body".into());
+            }
+
+            // SHL.RAL.320.205 (#198): a type can hide the description line.
             bridge.set_editor_description_visible(false);
             slint::platform::update_timers_and_animations();
             if !by_label(&window, "CVS.BLK.110.205.DSK").is_empty() {

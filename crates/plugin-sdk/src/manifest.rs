@@ -1,5 +1,5 @@
 //! `plugin.toml`: the plugin manifest, trust tier, category and SDK compatibility
-//! (`ENG.XRT.010.101.COR`, `ENG.XRT.010.102.COR`, `ENG.XRT.010.401.COR`).
+//! (`ENG.EXT.010.101.COR`, `ENG.EXT.010.102.COR`, `ENG.EXT.010.401.COR`).
 
 use std::collections::BTreeSet;
 
@@ -34,12 +34,12 @@ pub struct PluginInfo {
     pub tier: Tier,
     pub category: Category,
     pub summary: String,
-    /// Lucide icon name.
+    /// Material Symbols glyph name for the shell icon picker.
     pub icon: String,
     pub authors: Vec<String>,
     pub license: String,
     pub repository: Option<String>,
-    /// Install on first run. Only honoured in a first-party build (`ENG.XRT.010.103.COR`).
+    /// Install on first run. Only honoured in a first-party build (`ENG.EXT.010.103.COR`).
     pub default_installed: bool,
 }
 
@@ -154,7 +154,7 @@ pub struct Permissions {
     pub secrets: bool,
     /// May read the MCP catalog and call other plugins' tools.
     pub serve_mcp: bool,
-    /// May show notices (`Host::notify`, `ENG.XRT.010.203.COR`).
+    /// May show notices (`Host::notify`, `ENG.EXT.010.203.COR`).
     pub notify: bool,
 }
 
@@ -172,7 +172,7 @@ pub struct Contributes {
     pub types: Vec<String>,
     pub type_properties: Vec<String>,
     pub space_sections: Vec<String>,
-    /// Widget ids (`ENG.XRT.010.202.COR`); share the seam namespace with panels and commands.
+    /// Widget ids (`ENG.EXT.010.202.COR`); share the seam namespace with panels and commands.
     pub widgets: Vec<String>,
 }
 
@@ -182,7 +182,7 @@ pub struct Contributes {
 pub struct Requires {
     /// Type pack ids the plugin needs in the Space, lowercase kebab case
     /// (`pack-freelance-ops`). Installing the plugin offers to install any that are
-    /// missing first (`MKT.TPK.210.203.DSK`).
+    /// missing first (`MKT.PCK.210.203.DSK`).
     pub packs: Vec<String>,
 }
 
@@ -432,7 +432,7 @@ pub fn effective_tier(declared: Tier, id: &str, proof: TierProof) -> Tier {
     }
 }
 
-/// Whether the shell installs a plugin on first run (`ENG.XRT.010.103.COR`). Only a first-party
+/// Whether the shell installs a plugin on first run (`ENG.EXT.010.103.COR`). Only a first-party
 /// build with the reserved id prefix can ask for it.
 pub fn effective_default_installed(declared: bool, id: &str, proof: TierProof) -> bool {
     declared && proof == TierProof::FirstPartyBuild && id.starts_with(FIRST_PARTY_PREFIX)

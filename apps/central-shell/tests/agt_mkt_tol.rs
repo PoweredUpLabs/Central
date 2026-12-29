@@ -5,30 +5,50 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
+#[path = "suite/app_ldg_010_201.rs"]
+mod app_ldg_010_201;
+#[path = "suite/app_ldg_110_201.rs"]
+mod app_ldg_110_201;
+#[path = "suite/app_ldg_210_201.rs"]
+mod app_ldg_210_201;
+#[path = "suite/app_ldg_220_201.rs"]
+mod app_ldg_220_201;
+#[path = "suite/app_ldg_310_101.rs"]
+mod app_ldg_310_101;
+#[path = "suite/app_ldg_510_501.rs"]
+mod app_ldg_510_501;
 #[path = "suite/hub_cus_010_401.rs"]
 mod hub_cus_010_401;
+#[path = "suite/mkt_hub_210_201.rs"]
+mod mkt_hub_210_201;
+#[path = "suite/mkt_pck_210_201.rs"]
+mod mkt_pck_210_201;
+#[path = "suite/mkt_pck_210_202.rs"]
+mod mkt_pck_210_202;
+#[path = "suite/mkt_pck_210_203.rs"]
+mod mkt_pck_210_203;
+#[path = "suite/mkt_plg_110_101.rs"]
+mod mkt_plg_110_101;
+#[path = "suite/mkt_plg_210_101.rs"]
+mod mkt_plg_210_101;
+#[path = "suite/mkt_plg_210_201.rs"]
+mod mkt_plg_210_201;
+#[path = "suite/mkt_plg_310_101.rs"]
+mod mkt_plg_310_101;
+#[path = "suite/mkt_plg_910_101.rs"]
+mod mkt_plg_910_101;
 #[path = "suite/mkt_str_010_001.rs"]
 mod mkt_str_010_001;
 #[path = "suite/mkt_str_110_101.rs"]
 mod mkt_str_110_101;
-#[path = "suite/mkt_thb_210_201.rs"]
-mod mkt_thb_210_201;
-#[path = "suite/mkt_tpk_210_201.rs"]
-mod mkt_tpk_210_201;
-#[path = "suite/mkt_tpk_210_202.rs"]
-mod mkt_tpk_210_202;
-#[path = "suite/mkt_tpk_210_203.rs"]
-mod mkt_tpk_210_203;
-#[path = "suite/mkt_tpl_110_101.rs"]
-mod mkt_tpl_110_101;
-#[path = "suite/mkt_tpl_210_101.rs"]
-mod mkt_tpl_210_101;
-#[path = "suite/mkt_tpl_210_201.rs"]
-mod mkt_tpl_210_201;
-#[path = "suite/mkt_tpl_310_101.rs"]
-mod mkt_tpl_310_101;
-#[path = "suite/mkt_tpl_910_101.rs"]
-mod mkt_tpl_910_101;
+#[path = "suite/mkt_tol_210_101.rs"]
+mod mkt_tol_210_101;
+#[path = "suite/mkt_tol_210_201.rs"]
+mod mkt_tol_210_201;
+#[path = "suite/mkt_tol_310_101.rs"]
+mod mkt_tol_310_101;
+#[path = "suite/mkt_tol_910_101.rs"]
+mod mkt_tol_910_101;
 #[path = "suite/pck_crm_110_201.rs"]
 mod pck_crm_110_201;
 #[path = "suite/pck_jrn_110_201.rs"]
@@ -39,68 +59,95 @@ mod plg_atp_610_201;
 mod plg_gcl_610_201;
 #[path = "suite/plg_gml_610_201.rs"]
 mod plg_gml_610_201;
+#[path = "suite/plg_inv_110_201.rs"]
+mod plg_inv_110_201;
+#[path = "suite/plg_inv_210_201.rs"]
+mod plg_inv_210_201;
+#[path = "suite/plg_inv_310_101.rs"]
+mod plg_inv_310_101;
+#[path = "suite/plg_inv_350_201.rs"]
+mod plg_inv_350_201;
+#[path = "suite/plg_inv_510_501.rs"]
+mod plg_inv_510_501;
 #[path = "suite/plg_med_610_201.rs"]
 mod plg_med_610_201;
 #[path = "suite/plg_nfc_410_401.rs"]
 mod plg_nfc_410_401;
-#[path = "suite/tol_bil_110_201.rs"]
-mod tol_bil_110_201;
-#[path = "suite/tol_bil_210_201.rs"]
-mod tol_bil_210_201;
-#[path = "suite/tol_bil_310_101.rs"]
-mod tol_bil_310_101;
-#[path = "suite/tol_bil_350_201.rs"]
-mod tol_bil_350_201;
-#[path = "suite/tol_bil_510_501.rs"]
-mod tol_bil_510_501;
-#[path = "suite/tol_cal_310_201.rs"]
-mod tol_cal_310_201;
-#[path = "suite/tol_ldg_010_201.rs"]
-mod tol_ldg_010_201;
-#[path = "suite/tol_ldg_110_201.rs"]
-mod tol_ldg_110_201;
-#[path = "suite/tol_ldg_210_201.rs"]
-mod tol_ldg_210_201;
-#[path = "suite/tol_ldg_220_201.rs"]
-mod tol_ldg_220_201;
-#[path = "suite/tol_ldg_310_101.rs"]
-mod tol_ldg_310_101;
-#[path = "suite/tol_ldg_510_501.rs"]
-mod tol_ldg_510_501;
-#[path = "suite/tol_tim_110_201.rs"]
-mod tol_tim_110_201;
-#[path = "suite/tol_tim_210_201.rs"]
-mod tol_tim_210_201;
-#[path = "suite/tol_tim_310_101.rs"]
-mod tol_tim_310_101;
-#[path = "suite/tol_tim_350_201.rs"]
-mod tol_tim_350_201;
-#[path = "suite/tol_vot_110_201.rs"]
-mod tol_vot_110_201;
-#[path = "suite/tol_vot_210_201.rs"]
-mod tol_vot_210_201;
-#[path = "suite/tol_vot_310_101.rs"]
-mod tol_vot_310_101;
+#[path = "suite/plg_tpo_110_201.rs"]
+mod plg_tpo_110_201;
+#[path = "suite/plg_tpo_210_201.rs"]
+mod plg_tpo_210_201;
+#[path = "suite/plg_tpo_310_101.rs"]
+mod plg_tpo_310_101;
+#[path = "suite/plg_tpo_350_201.rs"]
+mod plg_tpo_350_201;
+#[path = "suite/tol_clc_310_201.rs"]
+mod tol_clc_310_201;
+#[path = "suite/tol_pol_110_201.rs"]
+mod tol_pol_110_201;
+#[path = "suite/tol_pol_210_201.rs"]
+mod tol_pol_210_201;
+#[path = "suite/tol_pol_310_101.rs"]
+mod tol_pol_310_101;
+
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/agt_cmd_210_207.rs"]
+mod agt_cmd_210_207;
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/agt_prf_210_503.rs"]
+mod agt_prf_210_503;
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/shl_chn_120_201.rs"]
+mod shl_chn_120_201;
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/shl_ral_210_001.rs"]
+mod shl_ral_210_001;
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/shl_ral_210_203.rs"]
+mod shl_ral_210_203;
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/shl_ral_210_204.rs"]
+mod shl_ral_210_204;
+#[cfg(feature = "plugin-ai")]
+#[path = "suite/shl_top_150_201.rs"]
+mod shl_top_150_201;
 
 use std::process::{Command, ExitCode};
+
+fn for_each_test(mut f: impl FnMut(&str, &str)) {
+    for &(module, test) in TESTS {
+        f(module, test);
+    }
+    #[cfg(feature = "plugin-ai")]
+    for &(module, test) in PLUGIN_AI_TESTS {
+        f(module, test);
+    }
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "--list") {
-        for (module, test) in TESTS {
+        for_each_test(|module, test| {
             println!("{module}::{test}: test");
-        }
+        });
         println!();
         return ExitCode::SUCCESS;
     }
 
     if let Ok(child) = std::env::var("CENTRAL_SHELL_TEST_CHILD") {
-        for (module, test) in TESTS {
+        let mut found = false;
+        for_each_test(|module, test| {
+            if found {
+                return;
+            }
             let key = format!("{module}::{test}");
             if key == child {
                 dispatch(module, test);
-                return ExitCode::SUCCESS;
+                found = true;
             }
+        });
+        if found {
+            return ExitCode::SUCCESS;
         }
         eprintln!("unknown CENTRAL_SHELL_TEST_CHILD={child}");
         return ExitCode::from(2);
@@ -117,15 +164,15 @@ fn main() -> ExitCode {
     let mut passed = 0usize;
     let mut failed = 0usize;
     let mut failures = Vec::new();
-    for (module, test) in TESTS {
+    for_each_test(|module, test| {
         let key = format!("{module}::{test}");
         if let Some(ref f) = filter {
             if exact {
-                if &key != f && *test != f.as_str() {
-                    continue;
+                if &key != f && test != f.as_str() {
+                    return;
                 }
             } else if !key.contains(f) && !test.contains(f) {
-                continue;
+                return;
             }
         }
         print!("test {key} ... ");
@@ -141,7 +188,7 @@ fn main() -> ExitCode {
             failed += 1;
             failures.push(key);
         }
-    }
+    });
 
     println!();
     if !failures.is_empty() {
@@ -175,32 +222,44 @@ fn dispatch(module: &str, test: &str) {
         ("mkt_str_110_101", "mkt_str_110_101_marketplace_search_field") => {
             mkt_str_110_101::mkt_str_110_101_marketplace_search_field()
         }
-        ("mkt_thb_210_201", "mkt_thb_210_201_browse_join_community_hubs") => {
-            mkt_thb_210_201::mkt_thb_210_201_browse_join_community_hubs()
+        ("mkt_hub_210_201", "mkt_hub_210_201_browse_join_community_hubs") => {
+            mkt_hub_210_201::mkt_hub_210_201_browse_join_community_hubs()
         }
-        ("mkt_tpk_210_201", "mkt_tpk_210_201_preview_inject_pack_templates") => {
-            mkt_tpk_210_201::mkt_tpk_210_201_preview_inject_pack_templates()
+        ("mkt_pck_210_201", "mkt_pck_210_201_preview_inject_pack_templates") => {
+            mkt_pck_210_201::mkt_pck_210_201_preview_inject_pack_templates()
         }
-        ("mkt_tpk_210_202", "mkt_tpk_210_202_install_and_remove_type_pack") => {
-            mkt_tpk_210_202::mkt_tpk_210_202_install_and_remove_type_pack()
+        ("mkt_pck_210_202", "mkt_pck_210_202_install_and_remove_type_pack") => {
+            mkt_pck_210_202::mkt_pck_210_202_install_and_remove_type_pack()
         }
-        ("mkt_tpk_210_203", "mkt_tpk_210_203_plugin_install_offers_packs") => {
-            mkt_tpk_210_203::mkt_tpk_210_203_plugin_install_offers_packs()
+        ("mkt_pck_210_203", "mkt_pck_210_203_plugin_install_offers_packs") => {
+            mkt_pck_210_203::mkt_pck_210_203_plugin_install_offers_packs()
         }
-        ("mkt_tpl_210_201", "mkt_tpl_210_201_install_plugins") => {
-            mkt_tpl_210_201::mkt_tpl_210_201_install_plugins()
+        ("mkt_plg_210_201", "mkt_plg_210_201_install_plugins") => {
+            mkt_plg_210_201::mkt_plg_210_201_install_plugins()
         }
-        ("mkt_tpl_110_101", "mkt_tpl_110_101_category_chips") => {
-            mkt_tpl_110_101::mkt_tpl_110_101_category_chips()
+        ("mkt_plg_110_101", "mkt_plg_110_101_category_chips") => {
+            mkt_plg_110_101::mkt_plg_110_101_category_chips()
         }
-        ("mkt_tpl_210_101", "mkt_tpl_210_101_plugin_order") => {
-            mkt_tpl_210_101::mkt_tpl_210_101_plugin_order()
+        ("mkt_plg_210_101", "mkt_plg_210_101_plugin_order") => {
+            mkt_plg_210_101::mkt_plg_210_101_plugin_order()
         }
-        ("mkt_tpl_310_101", "mkt_tpl_310_101_plugin_card") => {
-            mkt_tpl_310_101::mkt_tpl_310_101_plugin_card()
+        ("mkt_plg_310_101", "mkt_plg_310_101_plugin_card") => {
+            mkt_plg_310_101::mkt_plg_310_101_plugin_card()
         }
-        ("mkt_tpl_910_101", "mkt_tpl_910_101_empty_and_incompatible") => {
-            mkt_tpl_910_101::mkt_tpl_910_101_empty_and_incompatible()
+        ("mkt_plg_910_101", "mkt_plg_910_101_empty_and_incompatible") => {
+            mkt_plg_910_101::mkt_plg_910_101_empty_and_incompatible()
+        }
+        ("mkt_tol_210_101", "mkt_tol_210_101_tool_order") => {
+            mkt_tol_210_101::mkt_tol_210_101_tool_order()
+        }
+        ("mkt_tol_210_201", "mkt_tol_210_201_install_tools") => {
+            mkt_tol_210_201::mkt_tol_210_201_install_tools()
+        }
+        ("mkt_tol_310_101", "mkt_tol_310_101_tool_card") => {
+            mkt_tol_310_101::mkt_tol_310_101_tool_card()
+        }
+        ("mkt_tol_910_101", "mkt_tol_910_101_empty_and_incompatible") => {
+            mkt_tol_910_101::mkt_tol_910_101_empty_and_incompatible()
         }
         ("pck_crm_110_201", "pck_crm_110_201_sovereign_crm_pack_injection") => {
             pck_crm_110_201::pck_crm_110_201_sovereign_crm_pack_injection()
@@ -223,71 +282,128 @@ fn dispatch(module: &str, test: &str) {
         ("plg_nfc_410_401", "plg_nfc_410_401_ntag424_tag_tap_verification") => {
             plg_nfc_410_401::plg_nfc_410_401_ntag424_tag_tap_verification()
         }
-        ("tol_bil_110_201", "tol_bil_110_201_inject_invoice_schemas") => {
-            tol_bil_110_201::tol_bil_110_201_inject_invoice_schemas()
+        ("plg_inv_110_201", "plg_inv_110_201_inject_invoice_schemas") => {
+            plg_inv_110_201::plg_inv_110_201_inject_invoice_schemas()
         }
-        ("tol_bil_210_201", "tol_bil_210_201_mount_invoice_preview") => {
-            tol_bil_210_201::tol_bil_210_201_mount_invoice_preview()
+        ("plg_inv_210_201", "plg_inv_210_201_mount_invoice_preview") => {
+            plg_inv_210_201::plg_inv_210_201_mount_invoice_preview()
         }
-        ("tol_bil_310_101", "tol_bil_310_101_unpaid_invoices_bento") => {
-            tol_bil_310_101::tol_bil_310_101_unpaid_invoices_bento()
+        ("plg_inv_310_101", "plg_inv_310_101_unpaid_invoices_bento") => {
+            plg_inv_310_101::plg_inv_310_101_unpaid_invoices_bento()
         }
-        ("tol_bil_350_201", "tol_bil_350_201_invoice_slash_embed") => {
-            tol_bil_350_201::tol_bil_350_201_invoice_slash_embed()
+        ("plg_inv_350_201", "plg_inv_350_201_invoice_slash_embed") => {
+            plg_inv_350_201::plg_inv_350_201_invoice_slash_embed()
         }
-        ("tol_bil_510_501", "tol_bil_510_501_register_generate_invoice") => {
-            tol_bil_510_501::tol_bil_510_501_register_generate_invoice()
+        ("plg_inv_510_501", "plg_inv_510_501_register_generate_invoice") => {
+            plg_inv_510_501::plg_inv_510_501_register_generate_invoice()
         }
-        ("tol_cal_310_201", "tol_cal_310_201_compound_interest_1099_estimator") => {
-            tol_cal_310_201::tol_cal_310_201_compound_interest_1099_estimator()
+        ("tol_clc_310_201", "tol_clc_310_201_compound_interest_1099_estimator") => {
+            tol_clc_310_201::tol_clc_310_201_compound_interest_1099_estimator()
         }
-        ("tol_ldg_010_201", "tol_ldg_010_201_ledger_finance_manifest_space_activation") => {
-            tol_ldg_010_201::tol_ldg_010_201_ledger_finance_manifest_space_activation()
+        ("app_ldg_010_201", "app_ldg_010_201_ledger_finance_manifest_space_activation") => {
+            app_ldg_010_201::app_ldg_010_201_ledger_finance_manifest_space_activation()
         }
-        ("tol_ldg_110_201", "tol_ldg_110_201_inject_transaction_budget_receipt_schemas") => {
-            tol_ldg_110_201::tol_ldg_110_201_inject_transaction_budget_receipt_schemas()
+        ("app_ldg_110_201", "app_ldg_110_201_inject_transaction_budget_receipt_schemas") => {
+            app_ldg_110_201::app_ldg_110_201_inject_transaction_budget_receipt_schemas()
         }
-        ("tol_ldg_210_201", "tol_ldg_210_201_mount_double_entry_ledger") => {
-            tol_ldg_210_201::tol_ldg_210_201_mount_double_entry_ledger()
+        ("app_ldg_210_201", "app_ldg_210_201_mount_double_entry_ledger") => {
+            app_ldg_210_201::app_ldg_210_201_mount_double_entry_ledger()
         }
-        ("tol_ldg_220_201", "tol_ldg_220_201_mount_receipt_inspector") => {
-            tol_ldg_220_201::tol_ldg_220_201_mount_receipt_inspector()
+        ("app_ldg_220_201", "app_ldg_220_201_mount_receipt_inspector") => {
+            app_ldg_220_201::app_ldg_220_201_mount_receipt_inspector()
         }
-        ("tol_ldg_310_101", "tol_ldg_310_101_net_worth_budget_bento") => {
-            tol_ldg_310_101::tol_ldg_310_101_net_worth_budget_bento()
+        ("app_ldg_310_101", "app_ldg_310_101_net_worth_budget_bento") => {
+            app_ldg_310_101::app_ldg_310_101_net_worth_budget_bento()
         }
-        ("tol_ldg_510_501", "tol_ldg_510_501_register_categorize_transactions") => {
-            tol_ldg_510_501::tol_ldg_510_501_register_categorize_transactions()
+        ("app_ldg_510_501", "app_ldg_510_501_register_categorize_transactions") => {
+            app_ldg_510_501::app_ldg_510_501_register_categorize_transactions()
         }
-        ("tol_tim_110_201", "tol_tim_110_201_inject_time_block_schema") => {
-            tol_tim_110_201::tol_tim_110_201_inject_time_block_schema()
+        ("plg_tpo_110_201", "plg_tpo_110_201_inject_time_block_schema") => {
+            plg_tpo_110_201::plg_tpo_110_201_inject_time_block_schema()
         }
-        ("tol_tim_210_201", "tol_tim_210_201_mount_auto_scheduler") => {
-            tol_tim_210_201::tol_tim_210_201_mount_auto_scheduler()
+        ("plg_tpo_210_201", "plg_tpo_210_201_mount_auto_scheduler") => {
+            plg_tpo_210_201::plg_tpo_210_201_mount_auto_scheduler()
         }
-        ("tol_tim_310_101", "tol_tim_310_101_active_billable_timer") => {
-            tol_tim_310_101::tol_tim_310_101_active_billable_timer()
+        ("plg_tpo_310_101", "plg_tpo_310_101_active_billable_timer") => {
+            plg_tpo_310_101::plg_tpo_310_101_active_billable_timer()
         }
-        ("tol_tim_350_201", "tol_tim_350_201_compact_timer_pill") => {
-            tol_tim_350_201::tol_tim_350_201_compact_timer_pill()
+        ("plg_tpo_350_201", "plg_tpo_350_201_compact_timer_pill") => {
+            plg_tpo_350_201::plg_tpo_350_201_compact_timer_pill()
         }
-        ("tol_vot_110_201", "tol_vot_110_201_inject_voting_topic_schema") => {
-            tol_vot_110_201::tol_vot_110_201_inject_voting_topic_schema()
+        ("tol_pol_110_201", "tol_pol_110_201_inject_voting_topic_schema") => {
+            tol_pol_110_201::tol_pol_110_201_inject_voting_topic_schema()
         }
-        ("tol_vot_210_201", "tol_vot_210_201_mount_topic_voting_board") => {
-            tol_vot_210_201::tol_vot_210_201_mount_topic_voting_board()
+        ("tol_pol_210_201", "tol_pol_210_201_mount_topic_voting_board") => {
+            tol_pol_210_201::tol_pol_210_201_mount_topic_voting_board()
         }
-        ("tol_vot_310_101", "tol_vot_310_101_top_active_polls") => {
-            tol_vot_310_101::tol_vot_310_101_top_active_polls()
+        ("tol_pol_310_101", "tol_pol_310_101_top_active_polls") => {
+            tol_pol_310_101::tol_pol_310_101_top_active_polls()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("shl_top_150_201", "shl_top_150_201_central_talk_drawer_toggle") => {
+            shl_top_150_201::shl_top_150_201_central_talk_drawer_toggle()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("shl_chn_120_201", "shl_chn_120_201_agent_cc_pin") => {
+            shl_chn_120_201::shl_chn_120_201_agent_cc_pin()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("shl_ral_210_001", "shl_ral_210_001_agents_section_lists_system_agents") => {
+            shl_ral_210_001::shl_ral_210_001_agents_section_lists_system_agents()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("shl_ral_210_203", "shl_ral_210_203_click_agent_opens_agent_chat") => {
+            shl_ral_210_203::shl_ral_210_203_click_agent_opens_agent_chat()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("shl_ral_210_204", "shl_ral_210_204_new_agent_creates_system_agent") => {
+            shl_ral_210_204::shl_ral_210_204_new_agent_creates_system_agent()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("agt_cmd_210_207", "agt_cmd_210_207_ai_surfaces_absent_until_turned_on") => {
+            agt_cmd_210_207::agt_cmd_210_207_ai_surfaces_absent_until_turned_on()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("agt_prf_210_503", "agt_prf_210_503_create_and_bulk_edit_in_invited_space") => {
+            agt_prf_210_503::agt_prf_210_503_create_and_bulk_edit_in_invited_space()
         }
         other => panic!("unhandled test {other:?}"),
     }
 }
 
+#[cfg(feature = "plugin-ai")]
+const PLUGIN_AI_TESTS: &[(&str, &str)] = &[
+    (
+        "shl_top_150_201",
+        "shl_top_150_201_central_talk_drawer_toggle",
+    ),
+    ("shl_chn_120_201", "shl_chn_120_201_agent_cc_pin"),
+    (
+        "shl_ral_210_001",
+        "shl_ral_210_001_agents_section_lists_system_agents",
+    ),
+    (
+        "shl_ral_210_203",
+        "shl_ral_210_203_click_agent_opens_agent_chat",
+    ),
+    (
+        "shl_ral_210_204",
+        "shl_ral_210_204_new_agent_creates_system_agent",
+    ),
+    (
+        "agt_cmd_210_207",
+        "agt_cmd_210_207_ai_surfaces_absent_until_turned_on",
+    ),
+    (
+        "agt_prf_210_503",
+        "agt_prf_210_503_create_and_bulk_edit_in_invited_space",
+    ),
+];
+
 const TESTS: &[(&str, &str)] = &[
     (
-        "agt_arb_410_501_conflict",
-        "agt_arb_410_501_conflict_pick_winner_card",
+        "shl_cfl_410_501_conflict",
+        "shl_cfl_410_501_conflict_pick_winner_card",
     ),
     (
         "agt_cmd_210_201_multi",
@@ -302,48 +418,40 @@ const TESTS: &[(&str, &str)] = &[
         "agt_cmd_210_203_procedural_memory_browser",
     ),
     (
-        "agt_cmd_210_207",
-        "agt_cmd_210_207_ai_surfaces_absent_until_turned_on",
-    ),
-    (
         "agt_cmd_310_201_local",
         "agt_cmd_310_201_local_gguf_model_manager",
     ),
     (
-        "agt_drw_010_001",
-        "agt_drw_010_001_central_talk_drawer_chrome",
+        "agt_cmd_010_001",
+        "agt_cmd_010_001_central_talk_drawer_chrome",
     ),
     (
-        "agt_drw_210_501_context",
-        "agt_drw_210_501_context_aware_chat",
+        "agt_cmd_210_501_context",
+        "agt_cmd_210_501_context_aware_chat",
     ),
     (
-        "agt_obj_110_401_system",
-        "agt_obj_110_401_system_prompt_editor",
+        "agt_prf_110_401_system",
+        "agt_prf_110_401_system_prompt_editor",
     ),
     (
-        "agt_obj_110_402_temperature",
-        "agt_obj_110_402_temperature_and_routing",
+        "agt_prf_110_402_temperature",
+        "agt_prf_110_402_temperature_and_routing",
     ),
     (
-        "agt_obj_110_403_scoped",
-        "agt_obj_110_403_scoped_space_memory_lock",
+        "agt_prf_110_403_scoped",
+        "agt_prf_110_403_scoped_space_memory_lock",
     ),
     (
-        "agt_obj_110_404_mcp",
-        "agt_obj_110_404_mcp_tool_grant_checkboxes",
+        "agt_prf_110_404_mcp",
+        "agt_prf_110_404_mcp_tool_grant_checkboxes",
     ),
     (
-        "agt_obj_210_501_persistent",
-        "agt_obj_210_501_persistent_conversation_thread",
+        "agt_prf_210_501_persistent",
+        "agt_prf_210_501_persistent_conversation_thread",
     ),
     (
-        "agt_obj_210_502_agent",
-        "agt_obj_210_502_agent_to_agent_query_hooks",
-    ),
-    (
-        "agt_obj_210_503",
-        "agt_obj_210_503_create_and_bulk_edit_in_invited_space",
+        "agt_prf_210_502_agent",
+        "agt_prf_210_502_agent_to_agent_query_hooks",
     ),
     ("hub_cus_010_401", "hub_cus_010_401_custom_hub_join_host"),
     (
@@ -355,26 +463,30 @@ const TESTS: &[(&str, &str)] = &[
         "mkt_str_110_101_marketplace_search_field",
     ),
     (
-        "mkt_thb_210_201",
-        "mkt_thb_210_201_browse_join_community_hubs",
+        "mkt_hub_210_201",
+        "mkt_hub_210_201_browse_join_community_hubs",
     ),
     (
-        "mkt_tpk_210_201",
-        "mkt_tpk_210_201_preview_inject_pack_templates",
+        "mkt_pck_210_201",
+        "mkt_pck_210_201_preview_inject_pack_templates",
     ),
     (
-        "mkt_tpk_210_202",
-        "mkt_tpk_210_202_install_and_remove_type_pack",
+        "mkt_pck_210_202",
+        "mkt_pck_210_202_install_and_remove_type_pack",
     ),
     (
-        "mkt_tpk_210_203",
-        "mkt_tpk_210_203_plugin_install_offers_packs",
+        "mkt_pck_210_203",
+        "mkt_pck_210_203_plugin_install_offers_packs",
     ),
-    ("mkt_tpl_210_201", "mkt_tpl_210_201_install_plugins"),
-    ("mkt_tpl_110_101", "mkt_tpl_110_101_category_chips"),
-    ("mkt_tpl_210_101", "mkt_tpl_210_101_plugin_order"),
-    ("mkt_tpl_310_101", "mkt_tpl_310_101_plugin_card"),
-    ("mkt_tpl_910_101", "mkt_tpl_910_101_empty_and_incompatible"),
+    ("mkt_plg_210_201", "mkt_plg_210_201_install_plugins"),
+    ("mkt_plg_110_101", "mkt_plg_110_101_category_chips"),
+    ("mkt_plg_210_101", "mkt_plg_210_101_plugin_order"),
+    ("mkt_plg_310_101", "mkt_plg_310_101_plugin_card"),
+    ("mkt_plg_910_101", "mkt_plg_910_101_empty_and_incompatible"),
+    ("mkt_tol_210_101", "mkt_tol_210_101_tool_order"),
+    ("mkt_tol_210_201", "mkt_tol_210_201_install_tools"),
+    ("mkt_tol_310_101", "mkt_tol_310_101_tool_card"),
+    ("mkt_tol_910_101", "mkt_tol_910_101_empty_and_incompatible"),
     (
         "pck_crm_110_201",
         "pck_crm_110_201_sovereign_crm_pack_injection",
@@ -394,50 +506,50 @@ const TESTS: &[(&str, &str)] = &[
         "plg_nfc_410_401",
         "plg_nfc_410_401_ntag424_tag_tap_verification",
     ),
-    ("tol_bil_110_201", "tol_bil_110_201_inject_invoice_schemas"),
-    ("tol_bil_210_201", "tol_bil_210_201_mount_invoice_preview"),
-    ("tol_bil_310_101", "tol_bil_310_101_unpaid_invoices_bento"),
-    ("tol_bil_350_201", "tol_bil_350_201_invoice_slash_embed"),
+    ("plg_inv_110_201", "plg_inv_110_201_inject_invoice_schemas"),
+    ("plg_inv_210_201", "plg_inv_210_201_mount_invoice_preview"),
+    ("plg_inv_310_101", "plg_inv_310_101_unpaid_invoices_bento"),
+    ("plg_inv_350_201", "plg_inv_350_201_invoice_slash_embed"),
     (
-        "tol_bil_510_501",
-        "tol_bil_510_501_register_generate_invoice",
+        "plg_inv_510_501",
+        "plg_inv_510_501_register_generate_invoice",
     ),
     (
-        "tol_cal_310_201",
-        "tol_cal_310_201_compound_interest_1099_estimator",
+        "tol_clc_310_201",
+        "tol_clc_310_201_compound_interest_1099_estimator",
     ),
     (
-        "tol_ldg_010_201",
-        "tol_ldg_010_201_ledger_finance_manifest_space_activation",
+        "app_ldg_010_201",
+        "app_ldg_010_201_ledger_finance_manifest_space_activation",
     ),
     (
-        "tol_ldg_110_201",
-        "tol_ldg_110_201_inject_transaction_budget_receipt_schemas",
+        "app_ldg_110_201",
+        "app_ldg_110_201_inject_transaction_budget_receipt_schemas",
     ),
     (
-        "tol_ldg_210_201",
-        "tol_ldg_210_201_mount_double_entry_ledger",
+        "app_ldg_210_201",
+        "app_ldg_210_201_mount_double_entry_ledger",
     ),
-    ("tol_ldg_220_201", "tol_ldg_220_201_mount_receipt_inspector"),
-    ("tol_ldg_310_101", "tol_ldg_310_101_net_worth_budget_bento"),
+    ("app_ldg_220_201", "app_ldg_220_201_mount_receipt_inspector"),
+    ("app_ldg_310_101", "app_ldg_310_101_net_worth_budget_bento"),
     (
-        "tol_ldg_510_501",
-        "tol_ldg_510_501_register_categorize_transactions",
-    ),
-    (
-        "tol_tim_110_201",
-        "tol_tim_110_201_inject_time_block_schema",
-    ),
-    ("tol_tim_210_201", "tol_tim_210_201_mount_auto_scheduler"),
-    ("tol_tim_310_101", "tol_tim_310_101_active_billable_timer"),
-    ("tol_tim_350_201", "tol_tim_350_201_compact_timer_pill"),
-    (
-        "tol_vot_110_201",
-        "tol_vot_110_201_inject_voting_topic_schema",
+        "app_ldg_510_501",
+        "app_ldg_510_501_register_categorize_transactions",
     ),
     (
-        "tol_vot_210_201",
-        "tol_vot_210_201_mount_topic_voting_board",
+        "plg_tpo_110_201",
+        "plg_tpo_110_201_inject_time_block_schema",
     ),
-    ("tol_vot_310_101", "tol_vot_310_101_top_active_polls"),
+    ("plg_tpo_210_201", "plg_tpo_210_201_mount_auto_scheduler"),
+    ("plg_tpo_310_101", "plg_tpo_310_101_active_billable_timer"),
+    ("plg_tpo_350_201", "plg_tpo_350_201_compact_timer_pill"),
+    (
+        "tol_pol_110_201",
+        "tol_pol_110_201_inject_voting_topic_schema",
+    ),
+    (
+        "tol_pol_210_201",
+        "tol_pol_210_201_mount_topic_voting_board",
+    ),
+    ("tol_pol_310_101", "tol_pol_310_101_top_active_polls"),
 ];

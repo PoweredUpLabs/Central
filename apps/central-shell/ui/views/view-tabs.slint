@@ -1,4 +1,5 @@
-// Sprint 43 views in the Anytype view bar: text tabs and "+" on the left, and the
+// View bar tabs & view settings menu (`CVS.QRY.120.202.DSK`).
+// Source: Team Library `NBPi6LZ9HKe2En69WBqo7N` `743:216` (`#647`).
 // view settings menu (name, layout, duplicate, reorder, delete) behind "⋯".
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { ViewsUiBridge, UiViewTab } from "views-bridge.slint";
@@ -91,12 +92,67 @@ export component ViewSettingsMenu inherits VerticalLayout {
         { id: "kanban", label: "Kanban" },
         { id: "calendar", label: "Calendar" },
         { id: "graph", label: "Graph" },
+        { id: "schedule", label: "Schedule" },
+        { id: "timeline", label: "Timeline" },
     ] : MenuItem {
         label: lay.label;
         selected: ViewsUiBridge.layout == lay.id;
         dewey: "CVS.QRY.120.203.DSK";
         value: "layout:" + lay.id;
         clicked => { ViewsUiBridge.set_layout(lay.id); }
+    }
+
+    if ViewsUiBridge.layout == "timeline" : VerticalLayout {
+        MenuDivider { }
+        MenuHeading {
+            text: "Group by";
+        }
+        MenuItem {
+            label: "None";
+            selected: ViewsUiBridge.timeline_group == "";
+            dewey: "CVS.QRY.290.102.DSK";
+            value: "group:";
+            clicked => { ViewsUiBridge.set_timeline_group(""); }
+        }
+        for property in ViewsUiBridge.group_properties : MenuItem {
+            label: property.name;
+            selected: ViewsUiBridge.timeline_group == property.key;
+            dewey: "CVS.QRY.290.102.DSK";
+            value: "group:" + property.key;
+            clicked => { ViewsUiBridge.set_timeline_group(property.key); }
+        }
+    }
+
+    // Date layouts: which properties give each object its start and end.
+    if ViewsUiBridge.layout == "calendar" || ViewsUiBridge.layout == "schedule" || ViewsUiBridge.layout == "timeline" : VerticalLayout {
+        MenuDivider { }
+        MenuHeading {
+            text: ViewsUiBridge.layout == "calendar" ? "Date" : "Start";
+        }
+        for property in ViewsUiBridge.date_properties : MenuItem {
+            label: property.name;
+            selected: ViewsUiBridge.calendar_date_property == property.key;
+            dewey: "CVS.QRY.230.101.DSK";
+            value: "start:" + property.key;
+            clicked => { ViewsUiBridge.set_date_binding("start", property.key); }
+        }
+        MenuHeading {
+            text: "End";
+        }
+        MenuItem {
+            label: "None";
+            selected: ViewsUiBridge.end_property == "";
+            dewey: "CVS.QRY.230.101.DSK";
+            value: "end:";
+            clicked => { ViewsUiBridge.set_date_binding("end", ""); }
+        }
+        for property in ViewsUiBridge.date_properties : MenuItem {
+            label: property.name;
+            selected: ViewsUiBridge.end_property == property.key;
+            dewey: "CVS.QRY.230.101.DSK";
+            value: "end:" + property.key;
+            clicked => { ViewsUiBridge.set_date_binding("end", property.key); }
+        }
     }
 
     MenuDivider { }

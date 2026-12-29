@@ -1,483 +1,52 @@
-// Zone 1 channel sidebar (`SHL.CHN`): the spaces and channels list, one sidebar.
-// Three widths: full 200px, slim 64px icon rail, hidden 0px. The top-left toggles that
-// switch it (and the Zone 2 widgets sidebar) are `SidebarToggles`, drawn by shell.slint
-// over the top-left corner so they stay on the canvas when both sidebars are hidden.
+// Zone 1 (`SHL.DOK.010.001`): the host of the slim 64px Dock, shown or hidden by the
+// top bar's dock toggle. The Dock itself is shell-dock.slint.
 // Host geometry stays on `zone-channels` in shell.slint.
-// The settings footer is passed through `@children` so `open-settings` stays on the window.
 
-import { CentralTokens, CentralIcons } from "design-tokens.slint";
-import { UiSpace, UiCommunityHub } from "models.slint";
+import { CentralTokens } from "design-tokens.slint";
+import { UiSpace } from "models.slint";
 import { CvsDsh } from "cvs-dsh.slint";
 import { PluginUiBridge, UiPluginChannelPin } from "plugin-slots.slint";
-
-component ChannelPin inherits Rectangle {
-    in property <string> caption;
-    in property <string> dewey;
-    in property <bool> selected;
-    in property <color> accent;
-    in property <image> icon;
-    in property <bool> slim: false;
-    callback activate();
-
-    height: 36px;
-    border-radius: CentralTokens.radius-sm;
-    background: root.selected ? CentralTokens.color-bg-surface-active : transparent;
-    border-width: root.selected ? 1px : 0px;
-    border-color: root.accent;
-
-    HorizontalLayout {
-        padding-left: root.slim ? 0px : CentralTokens.spacing-sm;
-        padding-right: root.slim ? 0px : CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-sm;
-        alignment: center;
-
-        Image {
-            source: root.icon;
-            width: 16px;
-            height: 16px;
-        }
-
-        if !root.slim : Text {
-            text: root.caption;
-            horizontal-stretch: 1;
-            overflow: elide;
-            vertical-alignment: center;
-            color: root.selected ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-body-sm;
-            font-weight: root.selected ? 600 : 500;
-        }
-    }
-
-    TouchArea {
-        accessible-role: button;
-        accessible-checkable: true;
-        accessible-checked: root.selected;
-        accessible-label: root.dewey;
-        accessible-description: root.caption;
-        clicked => { root.activate(); }
-        accessible-action-default => { root.activate(); }
-    }
-}
-
-// Top-left corner toggles (Anytype style). The channel sidebar toggle steps
-// 200px -> 64px -> 0px -> 200px; the widgets toggle shows or hides the widgets sidebar.
-component SidebarToggleButton inherits Rectangle {
-    in property <image> icon;
-    in property <string> dewey;
-    in property <string> action;
-    in property <string> caption;
-    in property <bool> active;
-    callback activate();
-
-    width: CentralTokens.layout-sidebar-toggle-size;
-    height: CentralTokens.layout-sidebar-toggle-size;
-    border-radius: CentralTokens.radius-sm;
-    background: toggle-touch.has-hover
-        ? CentralTokens.color-bg-surface-active
-        : (root.active ? CentralTokens.color-bg-surface-elevated : transparent);
-
-    Image {
-        source: root.icon;
-        width: 16px;
-        height: 16px;
-        x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2;
-        opacity: root.active ? 1.0 : 0.6;
-    }
-
-    toggle-touch := TouchArea {
-        accessible-role: button;
-        accessible-label: root.dewey;
-        accessible-value: root.action;
-        accessible-description: root.caption;
-        accessible-checkable: true;
-        accessible-checked: root.active;
-        clicked => { root.activate(); }
-        accessible-action-default => { root.activate(); }
-    }
-}
-
-export component SidebarToggles inherits HorizontalLayout {
-    // Channel sidebar: collapsed = slim 64px rail, hidden = 0px.
-    in property <bool> channels-collapsed;
-    in property <bool> channels-hidden;
-    // Widgets sidebar: hidden = 0px.
-    in property <bool> widgets-hidden;
-    callback cycle-channels();
-    callback toggle-widgets();
-
-    spacing: 4px;
-    alignment: start;
-
-    channel-sidebar-toggle := SidebarToggleButton {
-        icon: CentralIcons.left-panel;
-        dewey: "SHL.CHN.010.001.DSK";
-        caption: "Channel sidebar";
-        active: !root.channels-hidden;
-        // The value names what the next click does.
-        action: root.channels-hidden ? "expand" : (root.channels-collapsed ? "hide" : "collapse");
-        activate => { root.cycle-channels(); }
-    }
-
-    widgets-sidebar-toggle := SidebarToggleButton {
-        icon: CentralIcons.widgets;
-        dewey: "SHL.SPC.010.001.DSK";
-        caption: "Widgets sidebar";
-        active: !root.widgets-hidden;
-        action: root.widgets-hidden ? "show" : "hide";
-        activate => { root.toggle-widgets(); }
-    }
-}
+import { ShellDock } from "shell-dock.slint";
 
 export component ChannelSidebar inherits Rectangle {
     in property <length> shell-width;
-    // collapsed = slim 64px icon rail; hidden = 0px (the top-left toggle steps through them).
-    in-out property <bool> collapsed: false;
     in-out property <bool> hidden: false;
     in-out property <string> active-pin: "";
-    // Sprint 33 — Pepper HQ stays absent until the owner turns AI on.
+    // Sprint 33 — Agent CC stays absent until the owner turns AI on.
     in property <[UiPluginChannelPin]> channel-pins: [];
     in property <[UiSpace]> spaces: [];
-    in property <[UiCommunityHub]> hubs: [];
-    in-out property <string> filter-query: "";
-    callback open-new-space();
     callback select-space(string);
-    callback filter-edited(string);
+    callback open-start-menu();
 
-    width: root.shell-width < 760px || root.hidden
-        ? 0px
-        : (root.collapsed ? CentralTokens.layout-channels-rail-slim-width : CentralTokens.layout-channels-rail-width);
+    width: root.shell-width < 760px || root.hidden ? 0px : CentralTokens.layout-channels-rail-slim-width;
     vertical-stretch: 1;
     clip: true;
-    background: CentralTokens.color-bg-rail-outer;
     accessible-role: navigation;
-    accessible-label: "SHL.CHN.010.001.DSK";
+    accessible-label: "SHL.DOK.010.001.DSK";
     accessible-expandable: true;
-    accessible-expanded: !root.collapsed && !root.hidden;
-    accessible-value: root.hidden ? "hidden" : (root.collapsed ? "collapsed" : "open");
-    accessible-action-default => {
-        root.hidden = false;
-        root.collapsed = !root.collapsed;
-    }
+    accessible-expanded: !root.hidden;
+    accessible-value: root.hidden ? "hidden" : "open";
+    accessible-action-default => { root.hidden = !root.hidden; }
 
-    VerticalLayout {
-        width: 100%;
-        height: 100%;
-        padding: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-sm;
-
-        HorizontalLayout {
-            // 28px plus the 8px padding above and below centres it on the 44px topbar.
-            height: CentralTokens.layout-topbar-height - 2 * CentralTokens.spacing-sm;
-            alignment: space-between;
-            padding-left: 0px;
-            padding-right: CentralTokens.spacing-xs;
-
-            // Room for the top-left sidebar toggles, which shell.slint draws over this corner.
-            channel-sidebar-toggle-slot := Rectangle {
-                width: CentralTokens.layout-sidebar-toggle-corner - CentralTokens.spacing-sm - CentralTokens.spacing-xs;
-                height: 24px;
-            }
-
-            if !root.collapsed : Text {
-                text: "Spaces";
-                horizontal-stretch: 1;
-                overflow: elide;
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-h3;
-                font-weight: 600;
-                vertical-alignment: center;
-            }
-
-            if !root.collapsed : Rectangle {
-                width: 24px;
-                height: 24px;
-                border-radius: CentralTokens.radius-sm;
-                background: new-space-touch.has-hover
-                    ? CentralTokens.color-bg-surface-active
-                    : CentralTokens.color-bg-surface-elevated;
-
-                Image {
-                    source: CentralIcons.add;
-                    width: 16px;
-                    height: 16px;
-                    x: (parent.width - self.width) / 2;
-                    y: (parent.height - self.height) / 2;
-                }
-
-                new-space-touch := TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.CHN.410.201.DSK";
-                    accessible-description: "New Space";
-                    clicked => { root.open-new-space(); }
-                    accessible-action-default => { root.open-new-space(); }
-                }
-            }
+    if !root.hidden : ShellDock {
+        width: parent.width;
+        height: parent.height;
+        spaces: root.spaces;
+        pins: root.channel-pins;
+        command-center-current: root.active-pin == "command_center";
+        open-command-center => {
+            root.active-pin = "command_center";
+            CvsDsh.scope = "command_center";
+            CvsDsh.open = true;
         }
-
-        VerticalLayout {
-            spacing: 4px;
-
-            ChannelPin {
-                slim: root.collapsed;
-                caption: "Command Center";
-                dewey: "SHL.CHN.110.201.DSK";
-                icon: CentralIcons.home;
-                accent: CentralTokens.color-accent-primary;
-                selected: root.active-pin == "command_center";
-                // SHL.CHN.110.201 opens the Command Center dashboard (CVS.DSH.210.101).
-                activate => {
-                    root.active-pin = "command_center";
-                    CvsDsh.scope = "command_center";
-                    CvsDsh.open = true;
-                }
-            }
-
-            for pin[index] in root.channel-pins : ChannelPin {
-                slim: root.collapsed;
-                caption: pin.label;
-                dewey: pin.dewey;
-                icon: CentralIcons.stars-filled;
-                accent: CentralTokens.color-accent-secondary;
-                selected: pin.selected;
-                activate => {
-                    root.active-pin = pin.pin-key;
-                    PluginUiBridge.activate-channel-pin(pin.plugin-id, pin.pin-key);
-                }
-            }
+        select-space(space-id) => {
+            root.active-pin = "";
+            root.select-space(space-id);
         }
-
-        // Kept ahead of every other text field so the shell filter stays the first TextInput.
-        // The slim rail has no room for it, so it shows only at full width.
-        if !root.collapsed : Rectangle {
-            height: 30px;
-            background: CentralTokens.color-bg-surface-card;
-            border-radius: CentralTokens.radius-sm;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
-
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-sm;
-                padding-right: CentralTokens.spacing-sm;
-                spacing: 6px;
-
-                Image {
-                    source: CentralIcons.search;
-                    width: 14px;
-                    height: 14px;
-                    vertical-alignment: center;
-                }
-
-                TextInput {
-                    accessible-label: "SHL.CHN.010.001.DSK";
-                    accessible-value: "filter";
-                    horizontal-stretch: 1;
-                    text <=> root.filter-query;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
-                    edited => { root.filter-edited(self.text); }
-                }
-            }
+        activate-pin(plugin-id, pin-key) => {
+            root.active-pin = pin-key;
+            PluginUiBridge.activate-channel-pin(plugin-id, pin-key);
         }
-
-        channels-spaces-list := Rectangle {
-            vertical-stretch: 1;
-            accessible-role: list;
-            accessible-label: "SHL.CHN.210.101.DSK";
-            accessible-item-count: root.spaces.length;
-
-            VerticalLayout {
-                spacing: 4px;
-                alignment: start;
-
-                for sp in root.spaces : Rectangle {
-                    height: root.collapsed ? 40px : 36px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: sp.is_active ? CentralTokens.color-bg-surface-active : transparent;
-                    border-width: sp.is_active ? 1px : 0px;
-                    border-color: CentralTokens.color-accent-primary;
-
-                    HorizontalLayout {
-                        padding-left: root.collapsed ? 0px : CentralTokens.spacing-sm;
-                        padding-right: root.collapsed ? 0px : CentralTokens.spacing-sm;
-                        spacing: CentralTokens.spacing-sm;
-                        alignment: root.collapsed ? LayoutAlignment.center : LayoutAlignment.stretch;
-
-                        Rectangle {
-                            // The slim rail shows each space as a larger avatar only.
-                            width: root.collapsed ? 32px : 22px;
-                            height: self.width;
-                            y: (parent.height - self.height) / 2;
-                            border-radius: self.width / 2;
-                            background: sp.is_private
-                                ? CentralTokens.color-privacy-private-vault
-                                : CentralTokens.color-accent-primary;
-
-                            Text {
-                                text: sp.icon;
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-caption;
-                                font-weight: 700;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                        }
-
-                        if !root.collapsed : VerticalLayout {
-                            horizontal-stretch: 1;
-                            alignment: center;
-                            Text {
-                                text: sp.name;
-                                overflow: elide;
-                                color: sp.is_active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
-                                font-size: CentralTokens.font-body-sm;
-                                font-weight: sp.is_active ? 600 : 500;
-                            }
-                            Text {
-                                text: sp.is_private ? "🔒 Private Vault" : "🌐 Shared Space";
-                                color: CentralTokens.color-text-muted;
-                                font-size: 10px;
-                            }
-                        }
-
-                        if !root.collapsed : Text {
-                            text: "\{sp.object_count}";
-                            color: CentralTokens.color-text-muted;
-                            font-size: CentralTokens.font-caption;
-                            vertical-alignment: center;
-                        }
-                    }
-
-                    TouchArea {
-                        accessible-role: list-item;
-                        accessible-label: "SHL.CHN.210.201.DSK";
-                        accessible-description: sp.id;
-                        accessible-item-selected: sp.is_active;
-                        clicked => {
-                            root.active-pin = "";
-                            root.select-space(sp.id);
-                        }
-                        accessible-action-default => {
-                            root.active-pin = "";
-                            root.select-space(sp.id);
-                        }
-                    }
-                }
-            }
-        }
-
-        // The slim rail keeps "+ New Space" as a round button under the space avatars.
-        if root.collapsed : HorizontalLayout {
-            alignment: center;
-            Rectangle {
-                width: 32px;
-                height: 32px;
-                border-radius: 16px;
-                background: new-space-slim-touch.has-hover
-                    ? CentralTokens.color-bg-surface-active
-                    : CentralTokens.color-bg-surface-elevated;
-
-                Image {
-                    source: CentralIcons.add;
-                    width: 16px;
-                    height: 16px;
-                    x: (parent.width - self.width) / 2;
-                    y: (parent.height - self.height) / 2;
-                }
-
-                new-space-slim-touch := TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.CHN.410.201.DSK";
-                    accessible-description: "New Space";
-                    clicked => { root.open-new-space(); }
-                    accessible-action-default => { root.open-new-space(); }
-                }
-            }
-        }
-
-        if !root.collapsed : VerticalLayout {
-            spacing: 4px;
-
-            Text {
-                text: "Community Hubs";
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-caption;
-                font-weight: 700;
-            }
-
-            channels-hubs-list := Rectangle {
-                height: root.hubs.length == 0 ? 28px : root.hubs.length * 40px;
-                accessible-role: list;
-                accessible-label: "SHL.CHN.220.101.DSK";
-                accessible-item-count: root.hubs.length;
-
-                if root.hubs.length == 0 : Text {
-                    text: "No joined hubs";
-                    color: CentralTokens.color-text-muted;
-                    font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
-                }
-
-                VerticalLayout {
-                    spacing: 4px;
-                    alignment: start;
-
-                    for hub in root.hubs : Rectangle {
-                        height: 36px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: transparent;
-
-                        HorizontalLayout {
-                            padding-left: CentralTokens.spacing-sm;
-                            padding-right: CentralTokens.spacing-sm;
-                            spacing: CentralTokens.spacing-sm;
-
-                            Image {
-                                source: CentralIcons.hub;
-                                width: 16px;
-                                height: 16px;
-                            }
-
-                            VerticalLayout {
-                                horizontal-stretch: 1;
-                                alignment: center;
-                                Text {
-                                    text: hub.display_name;
-                                    overflow: elide;
-                                    accessible-role: none;
-                                    color: CentralTokens.color-text-secondary;
-                                    font-size: CentralTokens.font-body-sm;
-                                    font-weight: 500;
-                                }
-                                Text {
-                                    text: hub.relay_url;
-                                    overflow: elide;
-                                    accessible-role: none;
-                                    color: CentralTokens.color-text-muted;
-                                    font-size: 10px;
-                                }
-                            }
-                        }
-
-                        TouchArea {
-                            accessible-role: list-item;
-                            accessible-label: "SHL.CHN.220.101.DSK";
-                            accessible-value: hub.display_name;
-                            accessible-description: hub.hub_id;
-                        }
-                    }
-                }
-            }
-        }
-
-        @children
-    }
-
-    channels-rail-right-border := Rectangle {
-        x: parent.width - self.width;
-        width: 1px;
-        height: 100%;
-        background: CentralTokens.color-border-subtle;
+        open-apps => { root.open-start-menu(); }
     }
 }

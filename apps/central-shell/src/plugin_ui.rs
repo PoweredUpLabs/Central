@@ -1,4 +1,4 @@
-//! Renders installed plugin contributions into shell chrome (`SHL.HST.120.101.DSK`).
+//! Renders installed plugin contributions into shell chrome (`SHL.ENT.120.101.DSK`).
 
 use central_plugin_sdk::registry::PluginHost;
 use central_plugin_sdk::{CommandOutcome, Host, Seam, SettingValue};
@@ -137,14 +137,14 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
                     .global::<crate::CentralUiBridge>()
                     .set_channels_active_pin(pin_key);
                 #[cfg(feature = "plugin-ai")]
-                central_plugin_ai::agt_ui::show_pepper_hq();
+                central_plugin_ai::agt_ui::show_agent_cc();
             }
         });
 
     let weak = window.as_weak();
     let setup_weak = window.as_weak();
     runtime.on_ui_request(move |req| {
-        // CVS.PNL.030.001 — panel requests go to the setup modal.
+        // SHL.SET.420.001 — panel requests go to the setup modal.
         crate::plugin_setup::on_request(setup_weak.clone(), runtime, &req);
         match req {
             UiRequest::Refresh(Seam::Topbar)
@@ -348,9 +348,7 @@ fn open_plugin_panel(window: &CentralShell, plugin_id: &str, panel: &str) {
                 .global::<PluginUiBridge>()
                 .set_central_talk_open(true);
         }
-        p if p == central_plugin_ai::chrome::PANEL_HQ => {
-            central_plugin_ai::agt_ui::show_pepper_hq()
-        }
+        p if p == central_plugin_ai::chrome::PANEL_HQ => central_plugin_ai::agt_ui::show_agent_cc(),
         _ => {}
     }
 }

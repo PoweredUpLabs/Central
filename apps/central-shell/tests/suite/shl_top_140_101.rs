@@ -1,4 +1,4 @@
-//! Dewey: `SHL.TOP.140.101.DSK` — sync status pill (rebound to SyncPill).
+//! Dewey: `SHL.TOP.140.101.DSK` — sync status, on the top bar globe button.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
@@ -12,9 +12,9 @@ pub fn shl_top_140_101_sync_status_pill() {
         central_shell::install_topbar(&window, None);
         window.show().unwrap();
 
-        // Rebound control shares the SyncPill TouchArea label.
+        // The globe button carries the sync state as its value.
         let pill: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.140.101.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "SHL.ENT.011.204.DSK").collect();
         assert!(!pill.is_empty());
 
         central_shell::set_topbar_sync_status(&window, SyncPillStatus::Offline);

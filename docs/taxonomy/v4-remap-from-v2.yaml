@@ -6,10 +6,10 @@ schemaVersion: 4
 oldScheme: "APP.PP.AA.SSS.FFF"
 priorV4Scheme: "PPP.LLL.MMM.SSS.FFF"
 newScheme: "LLL.MMM.SSS.FFF.PPP"
-grepRegex: '\\b[A-Z]{3}\\.[A-Z]{3}\\.\\d{3}\\.\\d{3}\\.[A-Z]{3}(?:-\\d{3})?\\b'
+grepRegex: '\\b[A-Z]{3}\\.(?:[A-Z]{3}|X\\d{4})\\.\\d{3}\\.\\d{3}\\.[A-Z]{3}(?:-\\d{3})?\\b'
 seeds:
   - old: CT.DT.UI.001.001
-    new: [SHL.HST.010.001.DSK, SHL.HST.030.001.WIN]
+    new: [SHL.ENT.010.001.DSK, SHL.ENT.030.001.WIN]
     name: Win11 4-zone Slint shell
   - old: CT.DT.VT.001.001
     new: [ENG.VLT.210.201.COR]
@@ -22,15 +22,15 @@ seeds:
     new: [ENG.SYN.210.401.COR]
     name: Iroh / UCAN share grants
   - old: CT.CX.DV.001.001
-    new: [ENG.OPS.010.101.BLD]
+    new: [DEV.OPS.010.101.BLD]
     name: Docs / Dewey ingest
 priorV4ToTrailing:
   - old: AND.PLG.NFC.410.401
     new: PLG.NFC.410.401.AND
   - old: BLD.ENG.OPS.010.101
-    new: ENG.OPS.010.101.BLD
+    new: DEV.OPS.010.101.BLD
   - old: DSK.AGT.ARB.410.501
-    new: AGT.ARB.410.501.DSK
+    new: SHL.CFL.410.501.DSK
   - old: DSK.AGT.CMD.210.201
     new: AGT.CMD.210.201.DSK
   - old: DSK.AGT.CMD.210.202
@@ -40,21 +40,21 @@ priorV4ToTrailing:
   - old: DSK.AGT.CMD.310.201
     new: AGT.CMD.310.201.DSK
   - old: DSK.AGT.DRW.010.001
-    new: AGT.DRW.010.001.DSK
+    new: AGT.CMD.010.001.DSK
   - old: DSK.AGT.DRW.210.501
-    new: AGT.DRW.210.501.DSK
+    new: AGT.CMD.210.501.DSK
   - old: DSK.AGT.OBJ.110.401
-    new: AGT.OBJ.110.401.DSK
+    new: AGT.PRF.110.401.DSK
   - old: DSK.AGT.OBJ.110.402
-    new: AGT.OBJ.110.402.DSK
+    new: AGT.PRF.110.402.DSK
   - old: DSK.AGT.OBJ.110.403
-    new: AGT.OBJ.110.403.DSK
+    new: AGT.PRF.110.403.DSK
   - old: DSK.AGT.OBJ.110.404
-    new: AGT.OBJ.110.404.DSK
+    new: AGT.PRF.110.404.DSK
   - old: DSK.AGT.OBJ.210.501
-    new: AGT.OBJ.210.501.DSK
+    new: AGT.PRF.210.501.DSK
   - old: DSK.AGT.OBJ.210.502
-    new: AGT.OBJ.210.502.DSK
+    new: AGT.PRF.210.502.DSK
   - old: DSK.AGT.RTR.210.201
     new: AGT.RTR.210.201.COR
   - old: DSK.CVS.BLK.010.001
@@ -138,21 +138,21 @@ priorV4ToTrailing:
   - old: DSK.CVS.SCM.220.202
     new: CVS.SCM.220.202.DSK
   - old: DSK.CVS.SHR.210.101
-    new: CVS.SHR.210.101.DSK
+    new: SHL.SHR.210.101.DSK
   - old: DSK.CVS.SHR.210.102
-    new: CVS.SHR.210.102.DSK
+    new: SHL.SHR.210.102.DSK
   - old: DSK.CVS.SHR.210.103
-    new: CVS.SHR.210.103.DSK
+    new: SHL.SHR.210.103.DSK
   - old: DSK.CVS.SHR.210.401
-    new: CVS.SHR.210.401.DSK
+    new: SHL.SHR.210.401.DSK
   - old: DSK.ENG.CAS.210.201
     new: ENG.CAS.210.201.COR
   - old: DSK.ENG.QAH.010.101
-    new: ENG.QAH.010.101.BLD
+    new: DEV.TST.010.101.BLD
   - old: DSK.ENG.SYN.210.401
     new: ENG.SYN.210.401.COR
   - old: DSK.ENG.VEC.210.101
-    new: ENG.VEC.210.101.COR
+    new: AGT.VEC.210.101.COR
   - old: DSK.ENG.VLT.210.201
     new: ENG.VLT.210.201.COR
   - old: DSK.ENG.VLT.220.101
@@ -164,7 +164,7 @@ priorV4ToTrailing:
   - old: DSK.ENG.VLT.220.203
     new: ENG.VLT.220.203.COR
   - old: DSK.ENG.XRT.210.201
-    new: ENG.XRT.210.201.COR
+    new: ENG.EXT.210.201.COR
   - old: DSK.HUB.AXM.210.101
     new: HUB.AXM.210.101.DSK
   - old: DSK.HUB.CUS.010.401
@@ -183,14 +183,14 @@ priorV4ToTrailing:
     new: MKT.STR.010.001.DSK
   - old: DSK.MKT.STR.110.101
     new: MKT.STR.110.101.DSK
-  - old: DSK.MKT.THB.210.201
-    new: MKT.THB.210.201.DSK
+  - old: DSK.MKT.HUB.210.201
+    new: MKT.HUB.210.201.DSK
   - old: DSK.MKT.TOL.210.201
     new: MKT.TOL.210.201.DSK
-  - old: DSK.MKT.TPK.210.201
-    new: MKT.TPK.210.201.DSK
-  - old: DSK.MKT.TPL.210.201
-    new: MKT.TPL.210.201.DSK
+  - old: DSK.MKT.PCK.210.201
+    new: MKT.PCK.210.201.DSK
+  - old: DSK.MKT.PLG.210.201
+    new: MKT.PLG.210.201.DSK
   - old: DSK.MKT.TTL.210.201
     new: MKT.TTL.210.201.DSK
   - old: DSK.PCK.CRM.110.201
@@ -228,11 +228,11 @@ priorV4ToTrailing:
   - old: DSK.SHL.CHN.410.201
     new: SHL.CHN.410.201.DSK
   - old: DSK.SHL.HST.010.001
-    new: SHL.HST.010.001.DSK
+    new: SHL.ENT.010.001.DSK
   - old: DSK.SHL.HST.010.002
-    new: SHL.HST.010.002.DSK
+    new: SHL.ENT.010.002.DSK
   - old: DSK.SHL.HST.010.003
-    new: SHL.HST.010.003.DSK
+    new: SHL.ENT.010.003.DSK
   - old: DSK.SHL.SET.210.201
     new: SHL.SET.210.201.DSK
   - old: DSK.SHL.SET.210.202
@@ -241,34 +241,34 @@ priorV4ToTrailing:
     new: SHL.SET.220.101.DSK
   - old: DSK.SHL.SET.220.201
     new: SHL.SET.220.201.DSK
-  - old: DSK.SHL.SPC.010.001
-    new: SHL.SPC.010.001.DSK
-  - old: DSK.SHL.SPC.110.201
-    new: SHL.SPC.110.201.DSK
-  - old: DSK.SHL.SPC.210.101
-    new: SHL.SPC.210.101.DSK
-  - old: DSK.SHL.SPC.210.201
-    new: SHL.SPC.210.201.DSK
-  - old: DSK.SHL.SPC.210.202
-    new: SHL.SPC.210.202.DSK
-  - old: DSK.SHL.SPC.220.101
-    new: SHL.SPC.220.101.DSK
-  - old: DSK.SHL.SPC.220.201
-    new: SHL.SPC.220.201.DSK
-  - old: DSK.SHL.SPC.220.202
-    new: SHL.SPC.220.202.DSK
-  - old: DSK.SHL.SPC.230.101
-    new: SHL.SPC.230.101.DSK
-  - old: DSK.SHL.SPC.230.102
-    new: SHL.SPC.230.102.DSK
-  - old: DSK.SHL.SPC.230.103
-    new: SHL.SPC.230.103.DSK
-  - old: DSK.SHL.SPC.240.201
-    new: SHL.SPC.240.201.DSK
-  - old: DSK.SHL.SPC.240.202
-    new: SHL.SPC.240.202.DSK
-  - old: DSK.SHL.SPC.240.203
-    new: SHL.SPC.240.203.DSK
+  - old: DSK.SHL.RAL.020.001
+    new: SHL.RAL.020.001.DSK
+  - old: DSK.SHL.RAL.210.009
+    new: SHL.RAL.210.009.DSK
+  - old: DSK.SHL.RAL.210.001
+    new: SHL.RAL.210.001.DSK
+  - old: DSK.SHL.RAL.210.203
+    new: SHL.RAL.210.203.DSK
+  - old: DSK.SHL.RAL.210.204
+    new: SHL.RAL.210.204.DSK
+  - old: DSK.SHL.RAL.210.002
+    new: SHL.RAL.210.002.DSK
+  - old: DSK.SHL.RAL.210.205
+    new: SHL.RAL.210.205.DSK
+  - old: DSK.SHL.RAL.430.002
+    new: SHL.RAL.430.002.DSK
+  - old: DSK.SHL.RAL.210.003
+    new: SHL.RAL.210.003.DSK
+  - old: DSK.SHL.RAL.210.004
+    new: SHL.RAL.210.004.DSK
+  - old: DSK.SHL.RAL.210.005
+    new: SHL.RAL.210.005.DSK
+  - old: DSK.SHL.RAL.240.001
+    new: SHL.RAL.240.001.DSK
+  - old: DSK.SHL.RAL.240.202
+    new: SHL.RAL.240.202.DSK
+  - old: DSK.SHL.RAL.240.203
+    new: SHL.RAL.240.203.DSK
   - old: DSK.SHL.TOP.010.001
     new: SHL.TOP.010.001.DSK
   - old: DSK.SHL.TOP.110.101
@@ -286,51 +286,91 @@ priorV4ToTrailing:
   - old: DSK.SHL.TOP.150.201
     new: SHL.TOP.150.201.DSK
   - old: DSK.TOL.BIL.110.201
-    new: TOL.BIL.110.201.DSK
+    new: PLG.INV.110.201.DSK
   - old: DSK.TOL.BIL.210.201
-    new: TOL.BIL.210.201.DSK
+    new: PLG.INV.210.201.DSK
   - old: DSK.TOL.BIL.310.101
-    new: TOL.BIL.310.101.DSK
+    new: PLG.INV.310.101.DSK
   - old: DSK.TOL.BIL.350.201
-    new: TOL.BIL.350.201.DSK
+    new: PLG.INV.350.201.DSK
   - old: DSK.TOL.BIL.510.501
-    new: TOL.BIL.510.501.DSK
+    new: PLG.INV.510.501.DSK
   - old: DSK.TOL.CAL.310.201
-    new: TOL.CAL.310.201.DSK
+    new: TOL.CLC.310.201.DSK
   - old: DSK.TOL.LDG.010.201
-    new: TOL.LDG.010.201.DSK
+    new: APP.LDG.010.201.DSK
   - old: DSK.TOL.LDG.110.201
-    new: TOL.LDG.110.201.DSK
+    new: APP.LDG.110.201.DSK
   - old: DSK.TOL.LDG.210.201
-    new: TOL.LDG.210.201.DSK
+    new: APP.LDG.210.201.DSK
   - old: DSK.TOL.LDG.220.201
-    new: TOL.LDG.220.201.DSK
+    new: APP.LDG.220.201.DSK
   - old: DSK.TOL.LDG.310.101
-    new: TOL.LDG.310.101.DSK
+    new: APP.LDG.310.101.DSK
   - old: DSK.TOL.LDG.510.501
-    new: TOL.LDG.510.501.DSK
+    new: APP.LDG.510.501.DSK
   - old: DSK.TOL.TIM.110.201
-    new: TOL.TIM.110.201.DSK
+    new: PLG.TPO.110.201.DSK
   - old: DSK.TOL.TIM.210.201
-    new: TOL.TIM.210.201.DSK
+    new: PLG.TPO.210.201.DSK
   - old: DSK.TOL.TIM.310.101
-    new: TOL.TIM.310.101.DSK
+    new: PLG.TPO.310.101.DSK
   - old: DSK.TOL.TIM.350.201
-    new: TOL.TIM.350.201.DSK
+    new: PLG.TPO.350.201.DSK
   - old: DSK.TOL.VOT.110.201
-    new: TOL.VOT.110.201.DSK
+    new: TOL.POL.110.201.DSK
   - old: DSK.TOL.VOT.210.201
-    new: TOL.VOT.210.201.DSK
+    new: TOL.POL.210.201.DSK
   - old: DSK.TOL.VOT.310.101
-    new: TOL.VOT.310.101.DSK
+    new: TOL.POL.310.101.DSK
   - old: MOB.SHL.HST.020.001
-    new: SHL.HST.020.001.MOB
+    new: SHL.ENT.020.001.MOB
   - old: SVR.ENG.SRV.010.201
     new: ENG.SRV.010.201.SVR
   - old: SVR.ENG.VLT.010.001
     new: ENG.VLT.010.001.COR
   - old: WIN.SHL.HST.030.001
-    new: SHL.HST.030.001.WIN
+    new: SHL.ENT.030.001.WIN
+# Approved by Joshua (Powerline), 2026-12-12 — drop T-prefix Marketplace tab mnemonics.
+tplRetired20261212:
+  note: "TPL retired (Joshua 2026-12-12). MKT.TPL Plugins tab → MKT.PLG; hub/community templates HUB.TPL → HUB.TMP; deferred Templates tab MKT.TMP (templates only)."
+
+mktTtlToTolReinstated20261212:
+  note: "MKT.TTL retired #213; MKT.TOL reinstated as dedicated single-type Tools tab (Joshua 2026-12-12). Tools chip removed from MKT.PLG.110.101."
+  maps:
+    - old: MKT.TTL.210.201.DSK
+      new: MKT.TOL.210.201.DSK
+  mappings:
+  - old: MKT.TPL.110.101.DSK
+    new: MKT.PLG.110.101.DSK
+  - old: MKT.TPL.210.101.DSK
+    new: MKT.PLG.210.101.DSK
+  - old: MKT.TPL.210.201.DSK
+    new: MKT.PLG.210.201.DSK
+  - old: MKT.TPL.310.101.DSK
+    new: MKT.PLG.310.101.DSK
+  - old: MKT.TPL.910.101.DSK
+    new: MKT.PLG.910.101.DSK
+  - old: HUB.TPL.DSH.110.201.DSK
+    new: HUB.TMP.DSH.110.201.DSK
+  - old: HUB.TPL.CVS.110.201.DSK
+    new: HUB.TMP.CVS.110.201.DSK
+mktTabRemap20261212:
+  - old: MKT.THB.210.201.DSK
+    new: MKT.HUB.210.201.DSK
+  - old: MKT.TPK.210.201.DSK
+    new: MKT.PCK.210.201.DSK
+  - old: MKT.TPK.210.202.DSK
+    new: MKT.PCK.210.202.DSK
+  - old: MKT.TPK.210.203.DSK
+    new: MKT.PCK.210.203.DSK
+allObjectsRemap20261226:
+  note: "All Objects canvas page promoted to CVS.QRY (#449, CNTRL-F-138, Powerline 2026-12-26)."
+  mappings:
+  - old: SHL.SPC.260.101.DSK
+    new: CVS.QRY.210.101.DSK
+  - old: SHL.ARL.260.101
+    new: CVS.QRY.210.101.DSK
 omittedBrandSeeds:
   note: >
     Former brand ecosystems are not remapped. HUB and PCK layers remain generic;

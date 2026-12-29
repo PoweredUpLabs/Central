@@ -7,9 +7,12 @@ use std::sync::{Arc, Mutex};
 use db_core::VaultManager;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use ui_bridge::{
-    apply_settings_intent, refresh_from_vault, NetworkMode, SettingsIntent, SettingsState,
+    apply_settings_intent, is_vault_key, lock_for_startup, refresh_from_vault, NetworkMode,
+    SettingsIntent, SettingsState,
 };
 
+use crate::onboarding::turn_on_lock;
+use crate::vault_key_blur;
 use crate::{CentralShell, SettingsUiBridge, UiDeviceRow};
 
 struct SettingsSlot {
@@ -22,12 +25,9 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
     let mut state = SettingsState::new(data_dir);
     if let Ok(v) = vault.lock() {
         let _ = refresh_from_vault(&v, &mut state);
-        // Don't force lock on every settings wire in the live shell unless PIN is set
-        // and we are simulating reboot; leave unlocked until idle / explicit lock.
-        if state.pin_set {
-            state.pin_locked = false;
-        }
     }
+    // SHL.SET.060.001/002 — with a PIN or password set, the app opens locked.
+    lock_for_startup(&mut state);
     let slot = Rc::new(RefCell::new(SettingsSlot { state, vault }));
     publish(window, &slot.borrow().state);
 
@@ -157,6 +157,8 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
             let mut slot = slot.borrow_mut();
             slot.state.phrase_revealed = None;
             slot.state.phrase_copied = false;
+            let bridge = window.global::<SettingsUiBridge>();
+            bridge.set_phrase_key_revealed(false);
             publish(&window, &slot.state);
         });
     }
@@ -194,28 +196,13 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
                 );
             });
     }
+    wire_lock_screen(window, &slot);
     wire_unit(
         window,
         &slot,
         |bridge, cb| bridge.on_clear_pin(cb),
         |_| SettingsIntent::ClearPin,
     );
-    {
-        let slot = slot.clone();
-        let weak = window.as_weak();
-        window.global::<SettingsUiBridge>().on_unlock(move |pin| {
-            let Some(window) = weak.upgrade() else {
-                return;
-            };
-            apply_and_publish(
-                &window,
-                &slot,
-                SettingsIntent::Unlock {
-                    pin: pin.to_string(),
-                },
-            );
-        });
-    }
     {
         let slot = slot.clone();
         let weak = window.as_weak();
@@ -285,6 +272,168 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
 }
 
 const IDLE_TICK_MS: u64 = 1000;
+
+const WRONG_VAULT_KEY: &str = "That key isn't right. Check it and try again.";
+
+/// Puts the lock screen back to its first step and forgets what was typed there.
+fn reset_lock_screen(window: &CentralShell) {
+    let bridge = window.global::<SettingsUiBridge>();
+    bridge.set_lock_step(SharedString::from(""));
+    bridge.set_pin_draft(SharedString::from(""));
+    bridge.set_lock_error(SharedString::from(""));
+    bridge.set_lock_words(SharedString::from(""));
+    bridge.set_lock_key_revealed(false);
+    bridge.set_lock_key_error(SharedString::from(""));
+    bridge.set_lock_blur_image(Default::default());
+    bridge.set_lock_new_error(SharedString::from(""));
+}
+
+/// SHL.SET.060.001/002 — unlocking, and the way back in with the vault key.
+fn wire_lock_screen(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>) {
+    let bridge = window.global::<SettingsUiBridge>();
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_unlock(move |secret| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            apply_and_publish(
+                &window,
+                &slot,
+                SettingsIntent::Unlock {
+                    pin: secret.to_string(),
+                },
+            );
+            let (locked, why, password) = {
+                let slot = slot.borrow();
+                (
+                    slot.state.pin_locked,
+                    slot.state.last_error.clone(),
+                    slot.state.lock_kind == "password",
+                )
+            };
+            if !locked {
+                reset_lock_screen(&window);
+                return;
+            }
+            let shown = match (why.starts_with("incorrect "), password) {
+                (true, true) => "That password isn't right. Try again.".to_string(),
+                (true, false) => "That PIN isn't right. Try again.".to_string(),
+                (false, _) => why,
+            };
+            let bridge = window.global::<SettingsUiBridge>();
+            // The next try starts from an empty field; the error stays until it is typed in.
+            bridge.set_pin_draft(SharedString::from(""));
+            bridge.set_lock_error(shown.into());
+        });
+    }
+    {
+        let weak = window.as_weak();
+        bridge.on_forgot_lock(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            reset_lock_screen(&window);
+            window
+                .global::<SettingsUiBridge>()
+                .set_lock_step("key".into());
+        });
+    }
+    {
+        let weak = window.as_weak();
+        bridge.on_leave_lock_reset(move || {
+            if let Some(window) = weak.upgrade() {
+                reset_lock_screen(&window);
+            }
+        });
+    }
+    {
+        let weak = window.as_weak();
+        bridge.on_lock_key_edited(move |words| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let bridge = window.global::<SettingsUiBridge>();
+            bridge.set_lock_key_error(SharedString::from(""));
+            bridge.set_lock_blur_image(vault_key_blur::blur_image_for_phrase(&words));
+        });
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_submit_lock_key(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let bridge = window.global::<SettingsUiBridge>();
+            let words = bridge.get_lock_words();
+            let vault = slot.borrow().vault.clone();
+            let checked = is_vault_key(&vault.lock().expect("vault"), &words);
+            match checked {
+                // The old lock stays until a new one is set or declined.
+                Ok(true) => {
+                    reset_lock_screen(&window);
+                    bridge.set_lock_step("new".into());
+                }
+                Ok(false) => bridge.set_lock_key_error(WRONG_VAULT_KEY.into()),
+                Err(err) => bridge.set_lock_key_error(err.to_string().into()),
+            }
+        });
+    }
+    {
+        let weak = window.as_weak();
+        bridge.on_set_new_lock(move |password, secret, again| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let bridge = window.global::<SettingsUiBridge>();
+            if bridge.get_lock_step() != "new" {
+                return;
+            }
+            // Holds no borrow of the settings: turning the lock on goes through them.
+            match turn_on_lock(&window, password, &secret, &again) {
+                Ok(()) => reset_lock_screen(&window),
+                Err(why) => bridge.set_lock_new_error(why.into()),
+            }
+        });
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_skip_new_lock(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let bridge = window.global::<SettingsUiBridge>();
+            if bridge.get_lock_step() != "new" {
+                return;
+            }
+            apply_and_publish(&window, &slot, SettingsIntent::ClearPin);
+            if bridge.get_pin_locked() {
+                bridge.set_lock_new_error(bridge.get_last_error());
+            } else {
+                reset_lock_screen(&window);
+            }
+        });
+    }
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        bridge.on_entered_vault_key(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            {
+                let mut slot = slot.borrow_mut();
+                slot.state.pin_locked = false;
+                slot.state.idle_ms = 0;
+                publish(&window, &slot.state);
+            }
+            reset_lock_screen(&window);
+        });
+    }
+}
 
 /// Applies an idle-clock intent (tick or activity) without locking the vault.
 /// Returns true when the PIN lock state changed and the UI needs republishing.
@@ -382,9 +531,9 @@ fn apply_and_publish(
 fn publish(window: &CentralShell, state: &SettingsState) {
     let bridge = window.global::<SettingsUiBridge>();
     bridge.set_account_pub_truncated(SharedString::from(state.account_pub_truncated.clone()));
-    bridge.set_phrase_revealed(SharedString::from(
-        state.phrase_revealed.clone().unwrap_or_default(),
-    ));
+    let phrase_text = state.phrase_revealed.clone().unwrap_or_default();
+    bridge.set_phrase_revealed(SharedString::from(phrase_text.as_str()));
+    bridge.set_phrase_blur_image(vault_key_blur::blur_image_for_phrase(&phrase_text));
     bridge.set_phrase_copied(state.phrase_copied);
     bridge.set_install_warning(SharedString::from(state.install_warning.clone()));
     bridge.set_network_mode(SharedString::from(state.network_mode.as_str()));

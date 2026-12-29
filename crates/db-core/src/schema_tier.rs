@@ -8,7 +8,7 @@
 //!
 //! `is_default` is a hidden backend flag on User types and properties that ship
 //! pre-installed in a new Space (Anytype's "pre-installed" model). It is never a
-//! third tier in the UI. Source of truth: `docs/content-model/types.md` and
+//! third tier in the UI. Source of truth: `docs/types-and-properties/types.md` and
 //! `properties.md` (class `system`).
 
 use crate::model::values::read_bool_prop;

@@ -1,4 +1,4 @@
-//! Release tag validation for `scripts/release.sh` (ENG.OPS.020.203.BLD).
+//! Release tag validation for `scripts/release.sh` (DEV.OPS.020.203.BLD).
 //!
 //! Staging/dev GitHub releases use date/build stamps (`vYY.MM.DD` / `vYY.MM.DDbX`).
 //! Production releases use SemVer git tags (`vMAJOR.MINOR.PATCH`) with the promoting
@@ -345,7 +345,9 @@ pub fn release_is_newer(latest: &str, running: &str) -> bool {
             cmp_app_semver(&l, &r) == Ordering::Greater
         }
         (Some(ParsedRelease::BuildStamp(_)), Some(ParsedRelease::AppSemver(r))) => {
-            r.prerelease.is_empty()
+            // Batch stamps apply to the pre-1.0 app SemVer line (§0); a higher stable
+            // SemVer such as a test sentinel must not be treated as behind staging batches.
+            r.major == 0 && r.prerelease.is_empty()
         }
         (Some(ParsedRelease::AppSemver(_)), Some(ParsedRelease::BuildStamp(_))) => false,
         _ => {
@@ -524,6 +526,7 @@ mod tests {
         assert!(release_is_newer("26.12.04b1", "26.12.03b3"));
         assert!(!release_is_newer("26.12.03b3", "26.12.04b1"));
         assert!(release_is_newer("v26.12.02b2", "0.0.2"));
+        assert!(!release_is_newer("26.12.02b2", "99.0.0"));
         assert!(!release_is_newer("0.0.2-nightly.20261203.3", "0.0.2"));
         assert!(release_is_newer("0.0.2", "0.0.2-nightly.20261203.3"));
         assert!(release_is_newer("0.0.2-rc.1", "0.0.2-nightly.20261203.3"));

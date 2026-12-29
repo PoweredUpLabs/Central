@@ -27,6 +27,10 @@ pub enum VaultError {
     Json(#[from] serde_json::Error),
     #[error("hex decode error: {0}")]
     Hex(#[from] hex::FromHexError),
+    #[error("vault key not found in the OS credential store; enter your vault key to unlock")]
+    MissingVaultKey,
+    #[error("That key doesn't open this vault. Check the words and try again.")]
+    WrongVaultKey,
     #[error("object not found in vault: {0}")]
     ObjectNotFound(String),
     #[error("object type not found in space {space_id}: {type_key}")]
@@ -80,6 +84,15 @@ pub enum VaultError {
     DeviceNotOwner(String),
     #[error("disk full: write refused; previous vault state left readable")]
     DiskFull,
+    /// The folder can't take a vault; the message says why (`SHL.SET.240.202.DSK`).
+    #[error("{0}")]
+    UnsafeVaultFolder(String),
+    #[error("Your vault is saved in {0}, but Central can't find it there. Reconnect the drive or put the folder back.")]
+    VaultFolderMissing(String),
+    #[error(
+        "This folder holds an unfinished copy of a vault. The original vault is where it was."
+    )]
+    UnfinishedVaultCopy,
 }
 
 /// Content-addressed UCAN root for a space. Stable for the same owner and space id.
@@ -133,12 +146,8 @@ impl VaultManager {
     /// that never had a phrase gets a fresh one on first open (sprint 50 shows it).
     pub fn init_or_load(data_dir: impl AsRef<Path>) -> Result<Self, VaultError> {
         let data_dir = data_dir.as_ref().to_path_buf();
-        let secrets_path = crate::store::account::default_secrets_path(&data_dir);
-        let store = vault_keys::SealedFileStore::open(
-            &secrets_path,
-            crate::store::account::LOCAL_SECRETS_PASSPHRASE,
-        )
-        .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        crate::host_state::make_room_for_new_vault(&data_dir, None)?;
+        let store = crate::key_choice::open_secret_store(&data_dir, None)?;
         Self::init_with_crypto(&data_dir, None, &store)
     }
 
@@ -156,6 +165,23 @@ impl VaultManager {
         phrase: Option<&vault_keys::Phrase>,
         store: &dyn vault_keys::SecretStore,
     ) -> Result<Self, VaultError> {
+        if crate::vault_location::is_unfinished_copy(data_dir) {
+            return Err(VaultError::UnfinishedVaultCopy);
+        }
+        crate::vault_creation::check_not_unfinished_vault(data_dir)?;
+        let vault = Self::init_unchecked(data_dir, phrase, store)?;
+        if phrase.is_some() {
+            crate::signed_out::clear_signed_out(data_dir, vault.public_key_hex())?;
+        }
+        Ok(vault)
+    }
+
+    /// [`Self::init_with_crypto`] for the run that is making the vault.
+    pub(crate) fn init_unchecked(
+        data_dir: &Path,
+        phrase: Option<&vault_keys::Phrase>,
+        store: &dyn vault_keys::SecretStore,
+    ) -> Result<Self, VaultError> {
         fs::create_dir_all(data_dir)?;
         fs::create_dir_all(data_dir.join("automerge"))?;
 
@@ -166,7 +192,26 @@ impl VaultManager {
         let automerge_actor = load_or_create_automerge_actor(data_dir)?;
 
         let db_path = data_dir.join("vault.sqlite");
-        let indexer = SqliteIndexer::open(&db_path)?;
+        let db_key = crypto.database_key();
+        let fresh = !db_path.exists();
+        // A new vault names its account first, so a stop part way leaves it openable.
+        if fresh {
+            crate::store::at_rest::write_header(data_dir, &public_key_hex)?;
+        }
+        if crate::store::at_rest::is_plaintext_database(&db_path) {
+            crate::store::encrypt_existing::encrypt_vault(data_dir, &db_key, &public_key_hex)?;
+        }
+        let indexer = SqliteIndexer::open_keyed(&db_path, &db_key).map_err(|err| match err {
+            IndexerError::Sqlite(e)
+                if e.sqlite_error_code() == Some(rusqlite::ErrorCode::NotADatabase) =>
+            {
+                VaultError::WrongVaultKey
+            }
+            other => other.into(),
+        })?;
+        if !fresh && crate::store::at_rest::needs_key(&db_path) {
+            crate::store::at_rest::write_header(data_dir, &public_key_hex)?;
+        }
 
         let mut manager = Self {
             data_dir: data_dir.to_path_buf(),
@@ -236,7 +281,15 @@ impl VaultManager {
         drop(old_lock);
         let _ = fs::remove_dir_all(&dummy);
 
-        for p in [&db_path, &wal_path, &shm_path, &id_path, &lock_path] {
+        let header_path = crate::store::at_rest::header_path(&data_dir);
+        for p in [
+            &db_path,
+            &wal_path,
+            &shm_path,
+            &header_path,
+            &id_path,
+            &lock_path,
+        ] {
             if p.exists() {
                 let _ = fs::remove_file(p);
             }
@@ -249,7 +302,7 @@ impl VaultManager {
             let _ = fs::remove_dir_all(&cas_dir);
         }
 
-        let fresh = Self::init_or_load(&data_dir)?;
+        let fresh = Self::open_as(&data_dir, self.session_phrase())?;
         *self = fresh;
         Ok(())
     }
@@ -267,6 +320,24 @@ impl VaultManager {
         &self.open_integrity
     }
 
+    /// A second connection to this vault's database, for maintenance and tests.
+    #[doc(hidden)]
+    pub fn open_db_connection(&self) -> Result<rusqlite::Connection, VaultError> {
+        let db = self.data_dir.join("vault.sqlite");
+        let conn = rusqlite::Connection::open(&db).map_err(IndexerError::Sqlite)?;
+        if let Some(crypto) = self
+            .crypto
+            .as_ref()
+            .filter(|_| crate::store::at_rest::needs_key(&db))
+        {
+            crypto
+                .database_key()
+                .apply(&conn)
+                .map_err(IndexerError::Sqlite)?;
+        }
+        Ok(conn)
+    }
+
     /// Low-level SQLite projection access for engines that must mutate the index.
     /// **Do not query objects through this** — callers (UI, HTTP, MCP) must use
     /// [`Self::query_objects`] (`ENG.VLT.220.101.COR`).
@@ -275,12 +346,12 @@ impl VaultManager {
     }
 
     fn seed_fresh_vault(&mut self) -> Result<(), VaultError> {
-        // One vault / one shell: seed only the private Personal Vault.
+        // One vault / one shell: seed only the private Personal Space.
         // Users create additional Spaces/channels via the shell ("+ New Space").
         let space_id = "space-personal-vault";
         let cfg = SpaceConfig {
             space_id: space_id.to_string(),
-            name: "Personal Vault".to_string(),
+            name: "Personal Space".to_string(),
             visibility: Visibility::Private,
             owner_pubkey: self.public_key_hex.clone(),
             ucan_root_cid: derive_ucan_root_cid(&self.public_key_hex, space_id),
@@ -288,7 +359,7 @@ impl VaultManager {
             installed_packs: Vec::new(),
         };
         self.indexer.upsert_space(&cfg)?;
-        self.register_space_keys(space_id, "Personal Vault")?;
+        self.register_space_keys(space_id, "Personal Space")?;
         self.install_central_seed_library(space_id)?;
         Ok(())
     }
@@ -487,7 +558,7 @@ impl VaultManager {
 
     /// Updates an existing ObjectType layout in a Space (name and/or panel properties).
     /// Dewey: `ENG.VLT.220.201.COR` (update path).
-    /// Sets a type's plural name (`SHL.RSB.310.201`). An empty plural saves as the
+    /// Sets a type's plural name (`SHL.RAL.310.201`). An empty plural saves as the
     /// name plus "s". Allowed on System types too: only the name is locked (#191).
     /// Returns the plural that was saved.
     pub fn set_type_plural_name(&self, type_id: &str, plural: &str) -> Result<String, VaultError> {
@@ -894,6 +965,7 @@ impl VaultManager {
         {
             return Err(VaultError::StampReadOnly);
         }
+        self.reject_member_access_write(object_id, prop_key)?;
 
         if matches!(
             prop_type.trim().to_ascii_lowercase().as_str(),
@@ -942,6 +1014,7 @@ impl VaultManager {
                 "Shared with is set by Central and can't be edited".into(),
             ));
         }
+        self.reject_member_access_write(object_id, key)?;
         self.reject_locked_schema_write(object_id, key, Some(&value))?;
         let now = chrono::Utc::now().timestamp_millis();
         let author = self.public_key_hex.clone();
@@ -965,6 +1038,7 @@ impl VaultManager {
         object_id: &str,
         prop_key: &str,
     ) -> Result<ObjectDoc, VaultError> {
+        self.reject_member_access_write(object_id, prop_key)?;
         self.apply_local(object_id, |managed| {
             if let Some(val) = managed.doc.public_properties.get(prop_key).cloned() {
                 managed.set_property(true, prop_key.to_string(), val)?;
@@ -1000,6 +1074,7 @@ impl VaultManager {
         } else {
             prop_key
         };
+        self.reject_member_access_write(object_id, &prop_key)?;
 
         let format = match prop_type {
             "number" => PropertyFormat::Number,
@@ -1500,6 +1575,7 @@ impl VaultManager {
             .indexer
             .get_object(object_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(object_id.to_string()))?;
+        self.reject_member_access_write(object_id, prop_key)?;
         self.reject_locked_schema_write(object_id, prop_key, Some(&value))?;
         let previous = doc
             .public_properties
@@ -1781,6 +1857,13 @@ pub fn parse_date_input(value_str: &str) -> Option<i64> {
     }
     if let Ok(ms) = text.parse::<i64>() {
         return Some(ms);
+    }
+    // A date with a time is in the device's time zone.
+    for format in ["%Y-%m-%dT%H:%M", "%b %d, %Y %H:%M"] {
+        if let Ok(local) = chrono::NaiveDateTime::parse_from_str(text, format) {
+            let at = local.and_local_timezone(Local).earliest()?;
+            return Some(crate::timed_value_ms(at.timestamp_millis()));
+        }
     }
     let day = match text.to_ascii_lowercase().as_str() {
         "today" => Some(Local::now().date_naive()),

@@ -1,5 +1,5 @@
-//! Object-level **Shared with** sidebar and popover (`SHL.RSB.210.401.DSK`,
-//! `SHL.RSB.410.401.DSK`), backed by `VaultManager::shared_with`.
+//! Object-level **Shared with** sidebar and popover (`SHL.RAL.270.401.DSK`,
+//! `SHL.RAL.440.401.DSK`), backed by `VaultManager::shared_with`.
 
 use db_core::{AccessDecision, GranteeKind, SharedWithEntry, VaultManager, SHARED_WITH_KEY};
 use serde::{Deserialize, Serialize};
@@ -129,6 +129,10 @@ impl UiProperty {
             name: String::new(),
             prop_type: "text".to_string(),
             value: String::new(),
+            includes_time: false,
+            day: String::new(),
+            hour: String::new(),
+            minute: String::new(),
             is_public: true,
             target_object_id: String::new(),
             target_object_title: String::new(),

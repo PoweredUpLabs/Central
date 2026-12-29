@@ -1,11 +1,13 @@
 // Central object page and block tree editor (CVS.BLK).
+// Properties row (`#728`, `CNTRL-F-397`): Figma `6VXAVTK9pJc1hTw0nyKvhu` node `1100:15276`.
 // CentralTokens. Dewey IDs are accessible labels, not visible copy.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { UiObjectCard, UiObjectType, UiProperty, UiBlock } from "models.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
+import { CentralGlyphs } from "primitives.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
-import { SlashMenu, SlashMenuRow } from "editor/slash-menu.slint";
+import { SlashMenu } from "editor/slash-menu.slint";
 import { MarksToolbar } from "editor/marks-toolbar.slint";
 import { BlockMenu } from "editor/block-menu.slint";
 import { TableBlock, TableCellRow } from "editor/table-block.slint";
@@ -68,12 +70,16 @@ export component ObjectPageEditor inherits Flickable {
     // Anytype page chrome: the properties panel beside the page and the object menu.
     in-out property <bool> properties-open: true;
     in-out property <bool> object-menu-open: false;
+    // CVS.BLK.010.001.DSK — layout width slider: 60% default up to 100% (Figma 1100:15276 / 1660:24152).
+    in-out property <float> layout-width-percent: 80.0;
 
     // Sprint 45 editor chrome
     in-out property <string> description-text: "";
     in-out property <bool> slash-open: false;
+    // The block whose "/…" text opened the menu; a pick clears it on screen too.
+    property <string> slash-from-id: "";
+    property <int> slash-taken-seq: 0;
     in-out property <string> slash-query: "";
-    in-out property <[SlashMenuRow]> slash-rows: [];
     in-out property <bool> marks-open: false;
     in-out property <string> marks-block-id: "";
     in-out property <int> marks-sel-start: 0;
@@ -171,10 +177,10 @@ export component ObjectPageEditor inherits Flickable {
     // Header row height (padding + bar) and the featured row's bottom edge, for menus.
     property <length> header-height: 38px;
 
-    // Zone 5 (SHL.RSB.010.001) is open in any mode, version history included.
+    // Zone 5 (SHL.RAL.040.001) is open in any mode, version history included.
     property <bool> sidebar-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
 
-    // SHL.RSB.320.202 / 203 — header position and properties view from the type.
+    // SHL.RAL.320.202 / 203 — header position and properties view from the type.
     property <LayoutAlignment> header-row-align: CentralUiBridge.editor_header_position == "center"
         ? LayoutAlignment.center
         : (CentralUiBridge.editor_header_position == "right" ? LayoutAlignment.end : LayoutAlignment.start);
@@ -185,7 +191,7 @@ export component ObjectPageEditor inherits Flickable {
 
     content-height: max(root.height, page.preferred-height);
 
-    // SHL.RSB.110.301 — Ctrl+Shift+R anywhere on the object page, including while
+    // SHL.ENT.011.203 — Ctrl+Shift+R anywhere on the object page, including while
     // typing in a block, the title or the description: their key handlers reject
     // unhandled chords, which bubble up to here. Control only; Omarchy owns Super.
     // `page` below keeps its old indentation so parallel edits merge cleanly.
@@ -215,15 +221,8 @@ export component ObjectPageEditor inherits Flickable {
             spacing: 2px;
             alignment: end;
 
-            // SHL.RSB.110.301 — Properties (Lucide `info`) opens and closes the right
-            // sidebar; Ctrl+Shift+R does the same (page-keys above).
-            BarIconButton {
-                icon: CentralIcons.info;
-                active: root.sidebar-open;
-                dewey: "SHL.RSB.110.301.DSK";
-                value: root.sidebar-open ? "panel:open" : "panel:closed";
-                clicked => { CentralUiBridge.toggle-right-sidebar(); }
-            }
+            // The properties rail opens from the top bar's panel button
+            // (SHL.ENT.011.203) and Ctrl+Shift+R (page-keys above).
             BarIconButton {
                 icon: CentralIcons.more-horiz;
                 active: root.object-menu-open;
@@ -240,35 +239,42 @@ export component ObjectPageEditor inherits Flickable {
             alignment: center;
 
             column := VerticalLayout {
-                // SHL.RSB.320.204 — a 728px column, or the canvas's whole width.
-                // Preferred width lets the layout shrink it on narrow canvases.
-                preferred-width: CentralUiBridge.editor_full_width ? 100000px : 728px;
-                max-width: CentralUiBridge.editor_full_width ? 100000px : 728px;
+                // CVS.BLK.010.001.DSK — 60% default to 100% of canvas width (supersedes fixed 728px / boolean toggle).
+                // The blocks take the percentage; the 64px gutters sit outside it.
+                preferred-width: min(parent.width, max(360px, parent.width * (root.layout-width-percent / 100.0) + 128px));
+                max-width: min(parent.width, max(360px, parent.width * (root.layout-width-percent / 100.0) + 128px));
                 horizontal-stretch: 1;
-                padding-top: 40px;
+                padding-top: 24px;
                 spacing: 0px;
 
-                // Icon, title, description and featured row sit 48px in, level with block text.
-                // SHL.RSB.320.202 — the type's header position puts them left, centred or
-                // right; SHL.RSB.320.203 draws the featured row as a line or a list.
+                // Icon, title, description and featured row sit 64px in (Figma 1100:15509).
+                // SHL.RAL.320.202 — the type's header position puts them left, centred or
+                // right; SHL.RAL.320.203 draws the featured row as a line or a list.
                 VerticalLayout {
-                    padding-left: 48px;
-                    padding-right: 48px;
-                    spacing: 4px;
+                    padding-left: 64px;
+                    padding-right: 64px;
+                    spacing: 12px;
 
-                    HorizontalLayout {
-                    alignment: root.header-row-align;
+                    // Left: icon beside the title. Centre and right headers stack them.
+                    title-row := Rectangle {
+                    property <bool> inline: root.header-row-align == LayoutAlignment.start;
+                    height: self.inline ? 40px : 92px;
+
                     icon-button := Rectangle {
-                        width: 56px;
-                        height: 56px;
-                        border-radius: CentralTokens.radius-md;
+                        x: title-row.inline ? 0px
+                            : root.header-row-align == LayoutAlignment.center ? (parent.width - self.width) / 2
+                            : parent.width - self.width;
+                        y: 0px;
+                        width: 40px;
+                        height: 40px;
+                        border-radius: CentralTokens.radius-sm;
                         background: icon-touch.has-hover || root.icon-picker-open
                             ? CentralTokens.color-bg-surface-elevated
                             : transparent;
 
                         if !ObjectIcons.is-emoji(root.object-icon) : Image {
-                            width: 40px;
-                            height: 40px;
+                            width: 32px;
+                            height: 32px;
                             source: root.icon-source(root.object-icon);
                             colorize: root.object-icon == "none"
                                 ? CentralTokens.color-text-muted
@@ -278,7 +284,7 @@ export component ObjectPageEditor inherits Flickable {
 
                         if ObjectIcons.is-emoji(root.object-icon) : Text {
                             text: ObjectIcons.emoji-text(root.object-icon);
-                            font-size: 36px;
+                            font-size: 28px;
                             horizontal-alignment: center;
                             vertical-alignment: center;
                         }
@@ -293,21 +299,23 @@ export component ObjectPageEditor inherits Flickable {
                             }
                         }
                     }
-                    }
 
                     title-field := Rectangle {
+                        x: title-row.inline ? 52px : 0px;
+                        y: title-row.inline ? 0px : 52px;
+                        width: parent.width - self.x;
                         property <string> title-for: root.active-object.id;
                         property <string> title-draft: root.active-object.title;
                         // CVS.BLK.140.002 — tasks get Anytype's checkbox before the title. It
                         // sits in the left margin so the title still lines up with the text.
                         property <bool> is-task: root.active-object.type-key == "task";
                         property <bool> is-note: root.is-note;
-                        property <length> text-x: 0px;
-                        property <length> title-size: 32px;
+                        property <length> text-x: title-row.inline && self.is-task ? 32px : 0px;
+                        property <length> title-size: 28px;
                         changed title-for => {
                             title-draft = root.active-object.title;
                         }
-                        height: 48px;
+                        height: 40px;
                         accessible-role: text;
                         accessible-label: title-field.is-note ? "CVS.BLK.140.003.DSK" : "";
                         accessible-value: title-field.is-note
@@ -315,7 +323,7 @@ export component ObjectPageEditor inherits Flickable {
                             : "";
 
                         if title-field.is-task : Rectangle {
-                            x: -36px;
+                            x: title-row.inline ? 0px : -36px;
                             width: 24px;
                             height: 24px;
                             y: (parent.height - self.height) / 2;
@@ -419,7 +427,9 @@ export component ObjectPageEditor inherits Flickable {
                         }
                     }
 
-                    // SHL.RSB.320.205.DSK: the type's Description switch hides this line
+                    }
+
+                    // SHL.RAL.320.205.DSK: the type's Description switch hides this line
                     // (the text is kept and comes back when the type shows it again).
                     if CentralUiBridge.editor_description_visible : description-slot := Rectangle {
                         height: 24px;
@@ -470,7 +480,7 @@ export component ObjectPageEditor inherits Flickable {
                     }
 
                     // Featured row: the type, then when it was last changed. In the List
-                    // view (SHL.RSB.320.203) each item takes its own line.
+                    // view (SHL.RAL.320.203) each item takes its own line.
                     HorizontalLayout {
                         height: 28px;
                         spacing: 6px;
@@ -488,18 +498,11 @@ export component ObjectPageEditor inherits Flickable {
                             type-row := HorizontalLayout {
                                 padding-left: 6px;
                                 padding-right: 6px;
-                                spacing: 6px;
-                                Image {
-                                    width: 14px;
-                                    height: 14px;
-                                    y: (parent.height - self.height) / 2;
-                                    source: CentralIcons.page;
-                                    colorize: CentralTokens.color-text-muted;
-                                }
                                 Text {
                                     text: root.active-object.type-name;
-                                    color: CentralTokens.color-text-secondary;
-                                    font-size: CentralTokens.font-body-sm;
+                                    color: CentralTokens.color-on-surface-muted;
+                                    font-size: 12px;
+                                    font-weight: 500;
                                     vertical-alignment: center;
                                 }
                             }
@@ -524,8 +527,8 @@ export component ObjectPageEditor inherits Flickable {
                             spacing: 6px;
                             if prop.section == "header" : Text {
                                 text: "·";
-                                color: CentralTokens.color-text-muted;
-                                font-size: CentralTokens.font-body-sm;
+                                color: CentralTokens.color-on-surface-muted;
+                                font-size: 12px;
                                 vertical-alignment: center;
                             }
                             if prop.section == "header" : Rectangle {
@@ -540,11 +543,15 @@ export component ObjectPageEditor inherits Flickable {
 
                                 chip-text := Text {
                                     x: 6px;
-                                    text: parent.shown != "" ? parent.shown : prop.name;
-                                    color: parent.shown != ""
-                                        ? CentralTokens.color-text-secondary
-                                        : CentralTokens.color-text-muted;
-                                    font-size: CentralTokens.font-body-sm;
+                                    // A link reads "Up: Central"; a tag keeps its colour.
+                                    text: parent.shown == "" ? prop.name
+                                        : prop.prop-type == "object" ? prop.name + ": " + parent.shown
+                                        : parent.shown;
+                                    color: parent.shown != "" && prop.value-color != ""
+                                        ? CentralGlyphs.token-fg(prop.value-color)
+                                        : CentralTokens.color-on-surface-muted;
+                                    font-size: 12px;
+                                    font-weight: 500;
                                     vertical-alignment: center;
                                 }
 
@@ -590,11 +597,11 @@ export component ObjectPageEditor inherits Flickable {
 
                         if root.featured-line && root.active-object.updated-at-label != "" : Text {
                             text: "·  Updated \{root.active-object.updated-at-label}";
-                            color: CentralTokens.color-text-muted;
-                            font-size: CentralTokens.font-body-sm;
+                            color: CentralTokens.color-on-surface-muted;
+                            font-size: 12px;
                             vertical-alignment: center;
                             accessible-role: text;
-                            accessible-label: "SHL.RSB.320.203.DSK";
+                            accessible-label: "SHL.RAL.320.203.DSK";
                             accessible-value: "featured:updated|view:line";
                         }
                     }
@@ -603,11 +610,11 @@ export component ObjectPageEditor inherits Flickable {
                         alignment: root.header-row-align;
                         Text {
                             text: "Updated \{root.active-object.updated-at-label}";
-                            color: CentralTokens.color-text-muted;
-                            font-size: CentralTokens.font-body-sm;
+                            color: CentralTokens.color-on-surface-muted;
+                            font-size: 12px;
                             vertical-alignment: center;
                             accessible-role: text;
-                            accessible-label: "SHL.RSB.320.203.DSK";
+                            accessible-label: "SHL.RAL.320.203.DSK";
                             accessible-value: "featured:updated|view:list";
                         }
                     }
@@ -669,7 +676,7 @@ export component ObjectPageEditor inherits Flickable {
                             background: CentralTokens.color-accent-primary;
                             Text {
                                 text: "Find";
-                                color: CentralTokens.color-text-primary;
+                                color: CentralTokens.color-on-accent;
                                 font-size: 11px;
                                 font-weight: 700;
                                 horizontal-alignment: center;
@@ -711,7 +718,7 @@ export component ObjectPageEditor inherits Flickable {
                 }
 
                 if root.toc-open : HorizontalLayout {
-                    padding-left: 48px;
+                    padding-left: 96px;
                     padding-bottom: 8px;
                     alignment: start;
                     TocRail {
@@ -719,27 +726,6 @@ export component ObjectPageEditor inherits Flickable {
                         entries: root.toc-entries;
                         focus-id <=> root.toc-focus-id;
                         jump(id) => { root.emit-editor("toc-jump", id, "", ""); }
-                    }
-                }
-
-                if root.slash-open : SlashMenu {
-                    open <=> root.slash-open;
-                    query <=> root.slash-query;
-                    rows: root.slash-rows;
-                    insert-kind(kind) => {
-                        if kind == "table" {
-                            root.emit-editor("insert-table", root.focused-block-id, "3", "3");
-                        } else if kind == "columns" {
-                            root.emit-editor("wrap-columns", root.focused-block-id, root.focused-block-id, "");
-                        } else if kind == "property" {
-                            root.emit-editor("insert-property", root.focused-block-id, "status", "");
-                        } else if kind == "link" {
-                            root.link-picker-block-id = root.focused-block-id;
-                            root.link-picker-open = true;
-                        } else {
-                            root.emit-editor("slash-insert", root.focused-block-id, kind, root.slash-query);
-                        }
-                        root.slash-open = false;
                     }
                 }
 
@@ -905,6 +891,13 @@ export component ObjectPageEditor inherits Flickable {
                     changed block-id => {
                         text-draft = block.text;
                     }
+                    property <int> slash-taken: root.slash-taken-seq;
+                    changed slash-taken => {
+                        if block.id == root.slash-from-id {
+                            text-draft = "";
+                            root.slash-from-id = "";
+                        }
+                    }
                     height: block.block-type == "h1" ? 44px
                         : block.block-type == "h2" ? 38px
                         : block.block-type == "h3" ? 34px
@@ -919,10 +912,12 @@ export component ObjectPageEditor inherits Flickable {
                     row-hover := TouchArea {
                         HorizontalLayout {
                             spacing: 0px;
+                            padding-right: 64px;
 
                             // Gutter: "+" adds a block below, the handle opens the block menu.
+                            // Block text sits 32px inside the header's 64px gutter (Figma).
                             HorizontalLayout {
-                                width: 48px;
+                                width: 96px;
                                 alignment: end;
                                 padding-right: 4px;
                                 spacing: 0px;
@@ -1077,6 +1072,20 @@ export component ObjectPageEditor inherits Flickable {
                                 border-radius: CentralTokens.radius-sm;
                                 background: block.block-type == "code" ? CentralTokens.color-bg-surface-elevated : transparent;
 
+                                // editor/state-empty (Figma 1100:15728): the hint on a new note's only line.
+                                if root.blocks.length == 1 && block-row.text-draft == "" && (block.block-type == "text" || block.block-type == "paragraph") : Text {
+                                    x: root.nest-pad(block-row.nest);
+                                    width: parent.width - self.x;
+                                    height: parent.height;
+                                    text: "Type text or / for commands";
+                                    color: CentralTokens.color-on-surface-muted;
+                                    font-size: CentralTokens.font-body-md;
+                                    vertical-alignment: center;
+                                    accessible-role: text;
+                                    accessible-label: "CVS.BLK.180.201.DSK";
+                                    accessible-value: "hint";
+                                }
+
                                 HorizontalLayout {
                                     padding-left: (block.block-type == "code" ? 12px : 0px) + root.nest-pad(block-row.nest);
                                     padding-right: block.block-type == "code" ? 8px : 0px;
@@ -1156,8 +1165,13 @@ export component ObjectPageEditor inherits Flickable {
                                         edited => {
                                             root.focused-block-id = block.id;
                                             root.update-block-text(root.active-object.id, block.id, self.text);
+                                            // Keep an open slash menu filtered by what follows the "/".
+                                            if root.slash-open {
+                                                root.slash-query = self.text;
+                                            }
                                             if self.text == "/" || self.text == "/h1" || self.text == "/h2" || self.text == "/h3" || self.text == "/todo" || self.text == "/code" || self.text == "/table" || self.text == "/columns" {
                                                 root.slash-open = true;
+                                                root.slash-from-id = block.id;
                                                 root.slash-query = self.text;
                                                 CentralUiBridge.slash_menu_open = true;
                                                 CentralUiBridge.slash_query = self.text;
@@ -1183,6 +1197,7 @@ export component ObjectPageEditor inherits Flickable {
                                         accepted => {
                                             if root.slash-open {
                                                 root.emit-editor("slash-insert", block.id, "", root.slash-query);
+                                                root.slash-taken-seq += 1;
                                                 root.slash-open = false;
                                                 CentralUiBridge.slash_menu_open = false;
                                             } else {
@@ -1279,13 +1294,40 @@ export component ObjectPageEditor inherits Flickable {
                     }
                 }
 
+                // Sits under the blocks, lined up with their text (Figma 1100:15963).
+                if root.slash-open : HorizontalLayout {
+                    padding-left: 96px;
+                    alignment: start;
+                    SlashMenu {
+                        open <=> root.slash-open;
+                        query <=> root.slash-query;
+                        rows: CentralUiBridge.slash-rows-for(root.slash-query);
+                        insert-kind(kind) => {
+                            if kind == "table" {
+                                root.emit-editor("insert-table", root.focused-block-id, "3", "3");
+                            } else if kind == "columns" {
+                                root.emit-editor("wrap-columns", root.focused-block-id, root.focused-block-id, "");
+                            } else if kind == "property" {
+                                root.emit-editor("insert-property", root.focused-block-id, "status", "");
+                            } else if kind == "link" {
+                                root.link-picker-block-id = root.focused-block-id;
+                                root.link-picker-open = true;
+                            } else {
+                                root.emit-editor("slash-insert", root.focused-block-id, kind, root.slash-query);
+                                root.slash-taken-seq += 1;
+                            }
+                            root.slash-open = false;
+                        }
+                    }
+                }
+
                 if root.blocks.length == 0 : HorizontalLayout {
-                    padding-left: 48px;
+                    padding-left: 96px;
                     Rectangle {
                         height: 30px;
                         Text {
                             x: 0;
-                            text: "Type / for commands";
+                            text: "Type text or / for commands";
                             color: CentralTokens.color-text-muted;
                             font-size: CentralTokens.font-body-md;
                             vertical-alignment: center;
@@ -1305,7 +1347,7 @@ export component ObjectPageEditor inherits Flickable {
 
                 // Drop zone at the end of the page (blocks dragged in from the sidebar land here).
                 HorizontalLayout {
-                    padding-left: 48px;
+                    padding-left: 96px;
                     padding-top: 8px;
                     drop-zone := Rectangle {
                         height: 28px;
@@ -1361,7 +1403,7 @@ export component ObjectPageEditor inherits Flickable {
             label: "Add to favorites";
             icon: CentralIcons.star;
             has-icon: true;
-            dewey: "SHL.SPC.230.101.DSK";
+            dewey: "SHL.RAL.210.003.DSK";
             value: "favorite:" + root.active-object.id;
             clicked => {
                 CentralUiBridge.toggle_favorite(root.active-object.id);
@@ -1385,7 +1427,6 @@ export component ObjectPageEditor inherits Flickable {
 
         MenuItem {
             label: "Find in page";
-            meta: "Ctrl+F";
             icon: CentralIcons.search;
             has-icon: true;
             dewey: "CVS.BLK.170.101.DSK";
@@ -1449,7 +1490,7 @@ export component ObjectPageEditor inherits Flickable {
             icon: CentralIcons.delete;
             has-icon: true;
             danger: true;
-            dewey: "SHL.SPC.240.203.DSK";
+            dewey: "SHL.RAL.240.203.DSK";
             value: "object:ask";
             clicked => { root.confirm-delete-open = true; }
         }
@@ -1459,7 +1500,7 @@ export component ObjectPageEditor inherits Flickable {
         if root.confirm-delete-open : MenuItem {
             label: "Delete for good";
             danger: true;
-            dewey: "SHL.SPC.240.203.DSK";
+            dewey: "SHL.RAL.240.203.DSK";
             value: "object:confirm";
             clicked => {
                 root.confirm-delete-open = false;
@@ -1469,7 +1510,7 @@ export component ObjectPageEditor inherits Flickable {
         }
         if root.confirm-delete-open : MenuItem {
             label: "Cancel";
-            dewey: "SHL.SPC.240.203.DSK";
+            dewey: "SHL.RAL.240.203.DSK";
             value: "object:cancel";
             clicked => { root.confirm-delete-open = false; }
         }

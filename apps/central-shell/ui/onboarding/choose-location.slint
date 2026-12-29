@@ -1,0 +1,64 @@
+// Vault entry · Choose location.
+// Made from Figma: Central — Screens & Workflows, frame 207:21247.
+import { CentralTokens } from "../design-tokens.slint";
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+import { EntryField } from "../components/entry-field.slint";
+
+export component ChooseLocationScreen inherits EntryPage {
+    screen-code: "SHL.SET.030.002.DSK";
+    in-out property <string> folder-path;
+    in property <string> location-error;
+    callback browse();
+    callback next();
+
+    title: "Choose location";
+    content-top: 404px;
+
+    VerticalLayout {
+        HorizontalLayout {
+            height: 40px;
+            spacing: 8px;
+            field := EntryField {
+                horizontal-stretch: 1;
+                height: 40px;
+                placeholder: "Vault location";
+                code: "Vault location";
+                text <=> root.folder-path;
+                // Folder errors are long, so they wrap across the whole row below.
+                error: root.location-error;
+                error-inline: false;
+                init => { self.focus(); }
+                accepted => { root.next(); }
+            }
+            VerticalLayout {
+                alignment: center;
+                EntryButton {
+                    label: "Browse";
+                    code: "Browse";
+                    outlined: true;
+                    clicked => { root.browse(); }
+                }
+            }
+        }
+        // 16px between the row and Continue; an error uses that space and grows it.
+        Text {
+            min-height: 16px;
+            text: root.location-error;
+            color: CentralTokens.color-status-danger-revoke;
+            font-family: "Roboto";
+            font-size: CentralTokens.font-label;
+            vertical-alignment: center;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+        HorizontalLayout {
+            height: 36px;
+            alignment: center;
+            EntryButton {
+                label: "Continue";
+                code: "Continue";
+                clicked => { root.next(); }
+            }
+        }
+    }
+}

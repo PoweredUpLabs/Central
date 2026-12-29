@@ -86,7 +86,7 @@ impl Plugin for Hello {
     }
 }
 
-/// The example widget: one icon button in the header bar (`ENG.XRT.010.202.COR`).
+/// The example widget: one icon button in the header bar (`ENG.EXT.010.202.COR`).
 impl Widgets for Hello {
     fn view(&self, _host: &dyn Host, widget_id: &str) -> Result<WidgetView, PluginError> {
         if widget_id != WIDGET {

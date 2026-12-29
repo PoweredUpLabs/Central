@@ -117,7 +117,7 @@ pub fn cvs_scm_210_110_object_types_user_first_system_locked() {
             return Err("preview did not follow the new settings".into());
         }
 
-        // Icon picker saves on a User type (SHL.RSB.310.202.DSK).
+        // Icon picker saves on a User type (SHL.RAL.310.202.DSK).
         bridge.invoke_type_edit_set_icon("star".into());
         wait_ms(Duration::from_millis(40)).await;
         if bridge.get_type_edit_icon() != "star" {
@@ -127,8 +127,8 @@ pub fn cvs_scm_210_110_object_types_user_first_system_locked() {
             ));
         }
 
-        // Delete on a User type opens the Keep / Bin objects dialog (SHL.RSB.220.202.DSK).
-        if visible_rows(&window, "SHL.RSB.220.202.DSK").is_empty() {
+        // Delete on a User type opens the Keep / Bin objects dialog (SHL.RAL.250.208.DSK).
+        if visible_rows(&window, "SHL.RAL.250.208.DSK").is_empty() {
             return Err("User type should show Delete type button".into());
         }
         bridge.invoke_type_edit_delete();
@@ -152,7 +152,7 @@ pub fn cvs_scm_210_110_object_types_user_first_system_locked() {
         if !bridge.get_type_editor_open() || !bridge.get_type_edit_locked() {
             return Err("System type should open a locked sidebar".into());
         }
-        if !visible_rows(&window, "SHL.RSB.220.202.DSK").is_empty() {
+        if !visible_rows(&window, "SHL.RAL.250.208.DSK").is_empty() {
             return Err("System type must not show Delete type button".into());
         }
 

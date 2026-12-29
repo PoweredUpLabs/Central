@@ -1,4 +1,4 @@
-//! Dewey: `CVS.QRY.120.203.DSK` — layout chooser lists six layouts.
+//! Dewey: `CVS.QRY.120.203.DSK` — layout chooser lists eight layouts.
 
 #[path = "support/views43.rs"]
 mod support;
@@ -22,6 +22,8 @@ pub fn cvs_qry_120_203_layout_chooser_lists_six_layouts() {
                 && value != "kanban"
                 && value != "calendar"
                 && value != "graph"
+                && value != "schedule"
+                && value != "timeline"
             {
                 return Err(format!("unexpected layout value {value}"));
             }
@@ -29,7 +31,7 @@ pub fn cvs_qry_120_203_layout_chooser_lists_six_layouts() {
             // and that setting kanban persists on the view.
             click_label(&window, "CVS.QRY.120.203.DSK").await?;
             // Prefer setting via bridge then verifying vault after a layout intent from UI button.
-            // The six options are rendered as children; use set_layout callback through ViewsUiBridge.
+            // The eight options are rendered as children; use set_layout callback through ViewsUiBridge.
             support::invoke_set_layout(&window, "kanban");
             settle(&window, &vault, &session, &intent_rx).await;
             let views = views_of(&vault.borrow(), &owner_id);

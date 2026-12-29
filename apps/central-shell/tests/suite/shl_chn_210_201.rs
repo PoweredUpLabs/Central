@@ -1,4 +1,4 @@
-//! Dewey: `SHL.CHN.210.201.DSK` — `select_space` switches the active vault partition.
+//! Dewey: `SHL.DOK.210.201.DSK` — `select_space` switches the active vault partition.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -61,7 +61,7 @@ pub fn shl_chn_210_201_select_space_switches_vault_partition() {
         window.show().unwrap();
 
         let rows: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.CHN.210.201.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "SHL.DOK.210.201.DSK").collect();
         assert_eq!(rows.len(), 2);
         let work_row = rows
             .iter()
@@ -69,7 +69,7 @@ pub fn shl_chn_210_201_select_space_switches_vault_partition() {
             .expect("work space row");
         assert_eq!(
             work_row.accessible_label().as_deref(),
-            Some("SHL.CHN.210.201.DSK")
+            Some("SHL.DOK.210.201.DSK")
         );
         work_row.single_click(PointerEventButton::Left).await;
 

@@ -115,6 +115,70 @@ pub fn cvs_blk_180_201_slash_menu_filters_and_inserts() {
         kinds.iter().any(|k| k == "heading2"),
         "expected heading2 in {kinds:?}"
     );
+
+    // Figma 1100:16218: the menu lists these first, and each row inserts its own kind.
+    let rows = central_shell::slash_menu_rows("");
+    let labels: Vec<&str> = rows.iter().take(5).map(|row| row.1).collect();
+    assert_eq!(
+        labels,
+        ["Text", "Heading 1", "Heading 2", "Heading 3", "Checkbox"]
+    );
+    assert_eq!(central_shell::slash_menu_rows("/quo")[0].0, "quote");
+    // Table, Link and Property go through their own intents, not slash-insert.
+    for (token, label, _) in rows {
+        if ["table", "link", "property"].contains(&token) {
+            continue;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let (mut snapshot, object_id) = open_page(&mut vault);
+        let block_id = first_block_id(&snapshot);
+        let before = outline_kinds(&vault, &object_id);
+        apply(
+            &mut snapshot,
+            &mut vault,
+            &object_id,
+            EditorIntent::SlashInsert {
+                block_id,
+                query: token.into(),
+            },
+        );
+        let mut after = outline_kinds(&vault, &object_id);
+        for kind in before {
+            let at = after.iter().position(|k| *k == kind);
+            after.remove(at.expect("the old block stays"));
+        }
+        assert_eq!(after, [token], "{label}");
+    }
+
+    // A picked kind survives typing in the block.
+    let dir = tempfile::tempdir().unwrap();
+    let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+    let (mut snapshot, object_id) = open_page(&mut vault);
+    let block_id = first_block_id(&snapshot);
+    for intent in [
+        EditorIntent::Splice {
+            block_id: block_id.clone(),
+            at: 0,
+            delete: 0,
+            insert: "/".into(),
+        },
+        EditorIntent::SlashInsert {
+            block_id: block_id.clone(),
+            query: "quote".into(),
+        },
+    ] {
+        apply(&mut snapshot, &mut vault, &object_id, intent);
+    }
+    let doc = vault.get_object(&object_id).unwrap().unwrap();
+    let mut sm = BlockTreeStateMachine::from_automerge_bytes(&doc.automerge_bytes).unwrap();
+    sm.update_block_text_or_slash(&block_id, "Said").unwrap();
+    let outline = sm.block_doc().outline().unwrap();
+    let typed = outline.iter().find(|b| b.id.0 == block_id).unwrap();
+    assert_eq!(
+        (typed.kind.as_str(), typed.text.as_str()),
+        ("quote", "Said")
+    );
 }
 
 /// Dewey: `CVS.BLK.180.202.DSK`

@@ -1,8 +1,8 @@
-//! Policy gate for agent tool calls (`PLG.AIX.510.401.COR`, CNTRL-F-015 / #141).
+//! Policy gate for agent tool calls (`AGT.RUN.510.401.COR`, CNTRL-F-015 / #141).
 //!
 //! Every tool call from the tool loop, ACP (#142) and delegation (#143) passes [`decide`]
 //! before it runs. The answer is one of allow, ask or never, from the tool's effect class,
-//! the agent's Space scope and its per-tool override in **Tool grants** (`AGT.OBJ.110.404`).
+//! the agent's Space scope and its per-tool override in **Tool grants** (`AGT.PRF.110.404`).
 
 use std::collections::BTreeMap;
 
@@ -44,7 +44,7 @@ impl ToolGrant {
 pub enum PolicyDecision {
     /// Run it now. Writes are logged on the Agent run and can be undone.
     Allow,
-    /// Hold it for an approval card (`AGT.OBJ.310.201`).
+    /// Hold it for an approval card (`AGT.PRF.310.201`).
     Ask,
     /// Refuse it; the model gets a refusal.
     Never,

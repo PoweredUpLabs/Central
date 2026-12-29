@@ -1,0 +1,210 @@
+// Side rail atomic parts (#938, CNTRL-F-448).
+// Source: Team Library `NBPi6LZ9HKe2En69WBqo7N`:
+//   Section arrow `SHL.RAL.360.002.DSK` (1778:17043)
+//   Rail row      `SHL.RAL.360.001.DSK` (1760:10918)
+//   List section  `SHL.RAL.130.001.DSK` (1609:3060)
+//   Menu header   `SHL.RAL.110.003.DSK` (1778:17055)
+import { CentralTokens } from "../design-tokens.slint";
+
+export component SectionArrow inherits Rectangle {
+    in-out property <bool> expanded: true;
+    callback toggled();
+
+    width: 20px;
+    height: 20px;
+    border-radius: CentralTokens.radius-xs;
+    background: ta.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+    accessible-role: button;
+    accessible-label: "SHL.RAL.360.002.DSK";
+
+    Text {
+        text: root.expanded ? "▾" : "▸";
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.expanded = !root.expanded;
+            root.toggled();
+        }
+    }
+}
+
+export component RailRow inherits Rectangle {
+    in property <string> label;
+    in property <string> icon-text: "";
+    in property <string> meta: "";
+    in property <bool> active: false;
+    callback clicked();
+
+    height: 32px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.active
+        ? CentralTokens.color-bg-surface-active
+        : (ta.has-hover ? CentralTokens.color-bg-surface-elevated : transparent);
+    accessible-role: button;
+    accessible-label: "SHL.RAL.360.001.DSK";
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        if root.icon-text != "": Text {
+            text: root.icon-text;
+            color: root.active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+        }
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.label;
+            color: root.active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: root.active ? 600 : 400;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        if root.meta != "": Text {
+            text: root.meta;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component ListSection inherits VerticalLayout {
+    in property <string> title;
+    in-out property <bool> expanded: true;
+    callback add-clicked();
+
+    spacing: 2px;
+    accessible-role: groupbox;
+    accessible-label: "SHL.RAL.130.001.DSK";
+
+    Rectangle {
+        height: 24px;
+        border-radius: CentralTokens.radius-xs;
+        background: transparent;
+
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-xs;
+            padding-right: CentralTokens.spacing-xs;
+            spacing: CentralTokens.spacing-xs;
+
+            SectionArrow {
+                expanded <=> root.expanded;
+            }
+
+            Text {
+                horizontal-stretch: 1;
+                text: root.title;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 600;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            Rectangle {
+                width: 20px;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: add-ta.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+                Text {
+                    text: "+";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-body-sm;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                add-ta := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.RAL.130.001.DSK";
+                    accessible-value: "add";
+                    accessible-action-default => { root.add-clicked(); }
+                    mouse-cursor: pointer;
+                    clicked => { root.add-clicked(); }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        visible: root.expanded;
+        height: root.expanded ? inner.preferred-height : 0px;
+        clip: true;
+
+        inner := VerticalLayout {
+            spacing: 2px;
+            @children
+        }
+    }
+}
+
+export component MenuHeader inherits Rectangle {
+    in property <string> title;
+    in property <bool> show-back: false;
+    callback back();
+
+    height: 36px;
+    background: transparent;
+    accessible-role: groupbox;
+    accessible-label: "SHL.RAL.110.003.DSK";
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        if root.show-back: Rectangle {
+            width: 24px;
+            height: 24px;
+            border-radius: CentralTokens.radius-xs;
+            background: back-ta.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+            Text {
+                text: "‹";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-md;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            back-ta := TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.RAL.110.003.DSK";
+                accessible-value: "back";
+                accessible-action-default => { root.back(); }
+                mouse-cursor: pointer;
+                clicked => { root.back(); }
+            }
+        }
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.title;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 600;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}

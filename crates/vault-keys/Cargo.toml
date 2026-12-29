@@ -6,12 +6,18 @@ license.workspace = true
 description = "Vault recovery phrase, account/device/space keys, sealing, and secret stores"
 publish = false
 
+[lints]
+workspace = true
+
 [dependencies]
+aes.workspace = true
+aes-gcm.workspace = true
 argon2.workspace = true
 bip39.workspace = true
 blake3.workspace = true
 chacha20poly1305.workspace = true
 ed25519-dalek.workspace = true
+hex.workspace = true
 hkdf.workspace = true
 rand.workspace = true
 sha2.workspace = true
@@ -22,6 +28,10 @@ zeroize.workspace = true
 [target.'cfg(target_os = "linux")'.dependencies]
 secret-service.workspace = true
 tokio.workspace = true
+
+# Windows Credential Manager and macOS Keychain.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+keyring.workspace = true
 
 [dev-dependencies]
 bip39.workspace = true

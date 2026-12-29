@@ -1,4 +1,4 @@
-// Plugin contribution slots (`SHL.HST.120.101.DSK`) — filled from the plugin registry.
+// Plugin contribution slots (`SHL.ENT.120.101.DSK`) — filled from the plugin registry.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 
@@ -49,7 +49,7 @@ export struct UiPluginSpaceSection {
     active-row-id: string,
 }
 
-// One node of a plugin panel (`PanelView`) for the setup modal (`CVS.PNL.030.001.DSK`).
+// One node of a plugin panel (`PanelView`) for the setup modal (`SHL.SET.420.001.DSK`).
 // `code` and `value` are the node id split at `@`: they go on accessible-label and
 // accessible-value. `kind` is the `NodeKind` in kebab case.
 export struct UiPanelNode {
@@ -73,7 +73,7 @@ export global PluginUiBridge {
     in-out property <[UiPluginSpaceSection]> space-sections: [];
     in-out property <bool> central-talk-open: false;
 
-    // CVS.PNL.030.001 — the plugin setup modal. Rust fills these from the open panel.
+    // SHL.SET.420.001 — the plugin setup modal. Rust fills these from the open panel.
     in-out property <bool> setup-open: false;
     in-out property <string> setup-plugin-id: "";
     in-out property <string> setup-panel-id: "";
@@ -83,7 +83,7 @@ export global PluginUiBridge {
     in-out property <int> setup-step: 0;
     in-out property <int> setup-steps: 0;
     in-out property <[UiPanelNode]> setup-nodes: [];
-    // CVS.PNL.030.201 — footer buttons, in the order the plugin listed them.
+    // SHL.SET.420.201 — footer buttons, in the order the plugin listed them.
     in-out property <[UiPanelNode]> setup-footer: [];
     in-out property <bool> setup-busy: false;
 
@@ -104,44 +104,4 @@ export global PluginUiBridge {
     callback setup-selected(string, string);
     // Esc or a click outside the card.
     callback setup-dismissed();
-}
-
-export component PluginTopbarLauncher inherits Rectangle {
-    in property <UiPluginTopbarBtn> item;
-
-    width: row.preferred-width;
-    height: 32px;
-    border-radius: CentralTokens.radius-md;
-    background: root.item.checked || touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
-
-    row := HorizontalLayout {
-        padding-left: 10px;
-        padding-right: 12px;
-        spacing: 6px;
-
-        Image {
-            source: CentralIcons.line-sparkle;
-            colorize: CentralTokens.color-text-secondary;
-            width: 16px;
-            height: 16px;
-            y: (parent.height - self.height) / 2;
-        }
-        Text {
-            text: root.item.label;
-            color: CentralTokens.color-text-primary;
-            font-size: 13px;
-            vertical-alignment: center;
-        }
-    }
-
-    touch := TouchArea {
-        accessible-role: button;
-        accessible-checkable: true;
-        accessible-checked: root.item.checked;
-        accessible-label: root.item.dewey;
-        accessible-value: root.item.value;
-        clicked => {
-            PluginUiBridge.run-plugin-command(root.item.plugin-id, root.item.command-id);
-        }
-    }
 }

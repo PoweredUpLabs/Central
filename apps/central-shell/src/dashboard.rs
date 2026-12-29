@@ -1,16 +1,206 @@
 //! Command Center and Space Overview bento (`CVS.DSH`).
 //!
 //! The Slint canvas in `ui/cvs-dsh.slint` renders these strings. Keep the
-//! formatters here and the `.slint` bindings on the same rules.
+//! formatters here and the `.slint` bindings on the same rules. The data itself comes
+//! from [`ui_bridge::dashboard_data`]; [`wire_dashboard`] feeds it to the canvas.
+
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use db_core::{QueryCapability, VaultManager};
+use slint::ComponentHandle;
+use ui_bridge::dashboard_data::{
+    file_backup, load_layout, save_layout, vault_storage, DashboardLayout, DashboardScope,
+    FileBackup, StorageHealth,
+};
 
 /// Built-in bento widgets, in slot-router order before rotation.
-pub const BUILTIN_WIDGETS: [&str; 5] = [
-    "quick-capture",
-    "today-schedule",
-    "pinned-objects",
-    "storage-health",
-    "file-backup",
-];
+pub use ui_bridge::dashboard_data::BUILTIN_WIDGETS;
+
+use crate::{CentralShell, CentralUiBridge, CvsDsh};
+
+/// How often the canvas is checked for a layout change or for having been opened.
+/// `cvs-dsh.slint` has no callback for either.
+const WATCH_TICK: Duration = Duration::from_millis(500);
+/// How long storage and file counts stay on an open dashboard before a recount.
+const COUNTS_MAX_AGE: Duration = Duration::from_secs(30);
+
+/// The layout settings `cvs-dsh.slint` has today: a column lock, a rotation of the
+/// built-in order, and up to three added slots.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct LayoutControls {
+    columns: i32,
+    rotation: i32,
+    extra_slots: i32,
+}
+
+impl LayoutControls {
+    fn read(dash: &CvsDsh) -> Self {
+        Self {
+            columns: dash.get_layout_columns(),
+            rotation: dash.get_rotation(),
+            extra_slots: dash.get_extra_slots(),
+        }
+    }
+
+    fn show(self, dash: &CvsDsh) {
+        dash.set_layout_columns(self.columns);
+        dash.set_rotation(self.rotation);
+        dash.set_extra_slots(self.extra_slots);
+    }
+
+    fn to_layout(self) -> DashboardLayout {
+        DashboardLayout::showing(
+            slot_order(self.rotation, self.extra_slots),
+            u8::try_from(self.columns).ok(),
+        )
+    }
+
+    /// The closest this canvas can show; an order that isn't a rotation starts at 0.
+    fn from_layout(layout: &DashboardLayout) -> Self {
+        let ids: Vec<&str> = layout.visible_ids().collect();
+        let (built_in, added): (Vec<&str>, Vec<&str>) =
+            ids.into_iter().partition(|id| BUILTIN_WIDGETS.contains(id));
+        let rotation = (0..BUILTIN_WIDGETS.len() as i32)
+            .find(|rotation| slot_order(*rotation, 0) == built_in)
+            .unwrap_or(0);
+        Self {
+            columns: layout.columns.map_or(0, i32::from),
+            rotation,
+            extra_slots: clamp_extra_slots(added.len() as i32),
+        }
+    }
+}
+
+/// What the watcher last saw, so it only acts on a change.
+struct Watch {
+    layout: LayoutControls,
+    counted: Option<(DashboardScope, Instant)>,
+}
+
+/// Feeds the dashboard from the open vault: storage, file counts and the saved layout.
+///
+/// Everything slow runs on its own thread, so a large vault never holds up the window.
+pub fn wire_dashboard(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
+    let data_dir: PathBuf = match vault.lock() {
+        Ok(vault) => vault.data_dir().to_path_buf(),
+        Err(_) => return,
+    };
+    let dash = window.global::<CvsDsh>();
+    // Unknown until counted, instead of the canvas's built-in 0 of 1024 MB.
+    dash.set_storage_budget_mb(0);
+    match load_layout(&data_dir, &DashboardScope::CommandCenter) {
+        Ok(Some(layout)) => LayoutControls::from_layout(&layout).show(&dash),
+        Ok(None) => {}
+        Err(err) => tracing::warn!("dashboard layout could not be loaded: {err}"),
+    }
+
+    let watch = RefCell::new(Watch {
+        layout: LayoutControls::read(&dash),
+        counted: None,
+    });
+    let counting = Arc::new(AtomicBool::new(false));
+    let weak = window.as_weak();
+    let timer = slint::Timer::default();
+    timer.start(slint::TimerMode::Repeated, WATCH_TICK, move || {
+        let Some(window) = weak.upgrade() else {
+            return;
+        };
+        let dash = window.global::<CvsDsh>();
+        let mut watch = watch.borrow_mut();
+
+        let layout = LayoutControls::read(&dash);
+        if layout != watch.layout {
+            watch.layout = layout;
+            // The canvas has one arrangement for both dashboards, so save it as one.
+            let scope = DashboardScope::CommandCenter;
+            if let Err(err) = save_layout(&data_dir, &scope, &layout.to_layout()) {
+                tracing::warn!("dashboard layout could not be saved: {err}");
+            }
+        }
+
+        if !dash.get_open() {
+            watch.counted = None;
+            return;
+        }
+        let scope = shown_scope(&window);
+        let fresh = watch
+            .counted
+            .as_ref()
+            .is_some_and(|(counted, at)| *counted == scope && at.elapsed() < COUNTS_MAX_AGE);
+        if fresh || counting.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        watch.counted = Some((scope.clone(), Instant::now()));
+        count_in_background(&window, &vault, &data_dir, scope, counting.clone());
+    });
+    // Lives as long as the window; the callback stops at the `weak` check after that.
+    std::mem::forget(timer);
+}
+
+fn shown_scope(window: &CentralShell) -> DashboardScope {
+    if window.global::<CvsDsh>().get_scope() == "space_overview" {
+        let space_id = window.global::<CentralUiBridge>().get_active_space_id();
+        DashboardScope::Space(space_id.to_string())
+    } else {
+        DashboardScope::CommandCenter
+    }
+}
+
+fn count_in_background(
+    window: &CentralShell,
+    vault: &Arc<Mutex<VaultManager>>,
+    data_dir: &Path,
+    scope: DashboardScope,
+    counting: Arc<AtomicBool>,
+) {
+    let weak = window.as_weak();
+    let vault = vault.clone();
+    let data_dir = data_dir.to_path_buf();
+    std::thread::spawn(move || {
+        // The card is about the vault on this device, whichever dashboard shows it.
+        let storage = vault_storage(&data_dir);
+        let files = vault
+            .lock()
+            .map_err(|_| "vault lock is poisoned".to_string())
+            .and_then(|vault| {
+                file_backup(&vault, &scope, &QueryCapability::owner())
+                    .map_err(|err| err.to_string())
+            });
+        drop(vault);
+        counting.store(false, Ordering::Release);
+        let _ = weak.upgrade_in_event_loop(move |window| {
+            let dash = window.global::<CvsDsh>();
+            show_storage(&dash, storage);
+            match files {
+                Ok(files) => show_files(&dash, files),
+                Err(err) => tracing::warn!("dashboard files could not be counted: {err}"),
+            }
+        });
+    });
+}
+
+/// Whole megabytes, rounded up so a small vault doesn't read as empty.
+fn megabytes(bytes: u64) -> i32 {
+    i32::try_from(bytes.div_ceil(1 << 20)).unwrap_or(i32::MAX)
+}
+
+fn show_storage(dash: &CvsDsh, storage: StorageHealth) {
+    dash.set_storage_used_mb(megabytes(storage.used_bytes));
+    // 0 is how the canvas says "unknown".
+    dash.set_storage_budget_mb(storage.budget_bytes.map_or(0, megabytes));
+}
+
+fn show_files(dash: &CvsDsh, files: FileBackup) {
+    let count = |files: u32| i32::try_from(files).unwrap_or(i32::MAX);
+    dash.set_files_stored(count(files.stored));
+    // The canvas has no "unknown" for these two.
+    dash.set_files_sending(count(files.sending.unwrap_or(0)));
+    dash.set_files_storage_limited(count(files.storage_limited.unwrap_or(0)));
+}
 
 /// How a file sits in the backup census (`CVS.DSH.310.105.DSK`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

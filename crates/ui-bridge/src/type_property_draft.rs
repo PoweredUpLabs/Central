@@ -1,4 +1,4 @@
-//! Properties widget draft (`SHL.RSB.340`) — section lists wait for sidebar Save.
+//! Properties widget draft (`SHL.RAL.340`) — section lists wait for sidebar Save.
 
 use std::collections::HashSet;
 
@@ -196,10 +196,15 @@ impl TypePropertyDraft {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::type_draft::apply_in_order;
     use db_core::{ObjectLayout, PropertyFormat};
 
     const SPACE: &str = "space-personal-vault";
 
+    /// Moving one panel row re-indexes every property whose slot changed. After
+    /// `[alpha, beta]` → `[beta, alpha]`, `save_intents` emits two
+    /// `AttachPropertyToType` intents (beta → index 0, alpha → index 1); the
+    /// second is not a duplicate — alpha's baseline index no longer matches.
     #[test]
     fn reorder_and_save_emits_indexed_attach() {
         let dir = tempfile::tempdir().unwrap();
@@ -222,15 +227,32 @@ mod tests {
         let mut draft = TypePropertyDraft::load(&vault, &ty.id).unwrap();
         draft.move_property(&b.id, PropertySection::Panel, 0);
         let intents = draft.save_intents(&ty.id);
-        assert_eq!(intents.len(), 1);
-        assert!(matches!(
-            &intents[0],
+        assert_eq!(
+            intents.len(),
+            2,
+            "beta and alpha both re-index in the panel"
+        );
+        assert!(intents.iter().any(|intent| matches!(
+            intent,
             SchemaIntent::AttachPropertyToType {
                 property_id,
                 index: Some(0),
                 section: PropertySection::Panel,
                 ..
             } if property_id == &b.id
-        ));
+        )));
+        assert!(intents.iter().any(|intent| matches!(
+            intent,
+            SchemaIntent::AttachPropertyToType {
+                property_id,
+                index: Some(1),
+                section: PropertySection::Panel,
+                ..
+            } if property_id == &a.id
+        )));
+
+        apply_in_order(&vault, &intents).unwrap();
+        let saved = TypePropertyDraft::load(&vault, &ty.id).unwrap();
+        assert_eq!(saved.panel, vec![b.id.clone(), a.id.clone()]);
     }
 }

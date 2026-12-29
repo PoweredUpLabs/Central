@@ -8,7 +8,8 @@ settings page, MCP tools) with plain data; Central renders it in its own look.
 central_plugin_sdk::export_plugin!(MyPlugin::new);
 ```
 
-See `docs/developers/plugins.md` in the Central repository for the full guide.
+See [`docs/developers/sdk/extension-types.md`](../../docs/developers/sdk/extension-types.md)
+for extension types (App, Plugin, Connector, Extension), ownership tiers, and Dewey placement.
 
 ## MCP tools
 
@@ -21,7 +22,7 @@ approval gate lands (#141).
 ## Setup modals
 
 A plugin that needs a setup (a bank, an account, a key) returns an ordinary panel and
-Central shows it in a centred modal (`CVS.PNL.030.001`, CNTRL-F-050). Mark the step with
+Central shows it in a centred modal (`SHL.SET.420.001`, CNTRL-F-050). Mark the step with
 [`PanelView::step`] and add footer buttons with [`PanelView::footer`]
 ([`setup::Footer`]: Back, Next, Cancel, Done). Before a footer press Central sends each
 changed text field as `Submitted`, so the plugin has what was typed when Next runs. Cancel

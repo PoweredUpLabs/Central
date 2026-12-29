@@ -1,4 +1,4 @@
-//! `ShellHost`: the shell's side of the plugin [`Host`] (`ENG.XRT.010.201.COR`), and the plugin
+//! `ShellHost`: the shell's side of the plugin [`Host`] (`ENG.EXT.010.201.COR`), and the plugin
 //! worker thread (#213 decision 13).
 //!
 //! The registry in `central-plugin-sdk` checks each plugin's permissions first, so every call
@@ -45,14 +45,21 @@ type Listener = Arc<dyn Fn(UiRequest) + Send + Sync>;
 /// An OS secret store plugins' secrets go to instead of the vault.
 pub type OsSecretStore = Arc<dyn SecretStore + Send + Sync>;
 
-/// The OS secret store for this platform: Secret Service on Linux. Other platforms have none
-/// yet and keep the vault seal (#159 tech debt).
+/// The OS secret store for this platform (plugin secrets, not the vault key). `None` outside
+/// the app, so tests never reach the real one.
 pub fn os_secret_store() -> Option<OsSecretStore> {
-    #[cfg(target_os = "linux")]
-    {
-        Some(Arc::new(vault_keys::SecretServiceStore::new()))
+    if !vault_keys::real_profile_in_use() {
+        return None;
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(windows)]
+    {
+        return Some(Arc::new(vault_keys::WindowsCredentialStore::new()));
+    }
+    #[cfg(all(target_os = "linux", not(windows)))]
+    {
+        return Some(Arc::new(vault_keys::SecretServiceStore::new()));
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
     {
         None
     }
@@ -138,7 +145,7 @@ impl ShellHost {
         *self.vault.lock().expect("plugin vault") = Some(vault);
     }
 
-    /// The connected vault, if any (`MKT.TPK.210.203.DSK` checks a plugin's packs in it).
+    /// The connected vault, if any (`MKT.PCK.210.203.DSK` checks a plugin's packs in it).
     pub fn connected_vault(&self) -> Option<Arc<Mutex<VaultManager>>> {
         self.vault.lock().expect("plugin vault").clone()
     }
@@ -175,6 +182,30 @@ impl ShellHost {
         let listener = self.listener.lock().expect("plugin listener").clone();
         if let Some(listener) = listener {
             listener(request);
+        }
+    }
+
+    /// Vault-backed settings any plugin may read as `central/<key>`.
+    fn central_vault_setting(&self, key: &str) -> Option<SettingValue> {
+        match key {
+            "account_public_hex" => self
+                .with_vault(|vault| Ok(SettingValue::Text(vault.public_key_hex().to_string())))
+                .ok(),
+            "node_config_toml" => self
+                .with_vault(|vault| {
+                    let Some(doc) = vault.get_object("account-settings").map_err(backend)? else {
+                        return Ok(SettingValue::Text(String::new()));
+                    };
+                    let toml = doc
+                        .public_properties
+                        .get("node_config")
+                        .and_then(PropertyValue::as_text)
+                        .unwrap_or("")
+                        .to_string();
+                    Ok(SettingValue::Text(toml))
+                })
+                .ok(),
+            _ => None,
         }
     }
 }
@@ -326,11 +357,14 @@ impl Host for ShellHost {
     }
 
     fn setting(&self, key: &str) -> Option<SettingValue> {
-        let (plugin, key) = split(key).ok()?;
+        let (plugin, subkey) = split(key).ok()?;
+        if plugin == "central" {
+            return self.central_vault_setting(subkey);
+        }
         self.prefs
             .lock()
             .expect("plugin prefs")
-            .setting(plugin, key)
+            .setting(plugin, subkey)
             .cloned()
     }
 

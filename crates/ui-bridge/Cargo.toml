@@ -15,6 +15,7 @@ thiserror.workspace = true
 tracing.workspace = true
 chrono.workspace = true
 db-core.workspace = true
+storage-cas.workspace = true
 editor-block.workspace = true
 vault-keys.workspace = true
 rand.workspace = true

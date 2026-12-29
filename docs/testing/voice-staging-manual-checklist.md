@@ -1,6 +1,6 @@
 # Central Talk / poweredup-voice — STAGING manual checklist
 
-**Dewey:** `ENG.QAH.040.101.BLD` · **Work item:** CNTRL-T-016
+**Dewey:** `DEV.TST.040.101.BLD` · **Work item:** CNTRL-T-016
 
 **Audience:** Joshua  
 **Scope:** End-to-end **local** OpenAI Realtime pipeline ([PR #146](https://github.com/PoweredUpLabs/Central/pull/146)) on a **STAGING** build.  
@@ -298,7 +298,7 @@ Send each bad frame; after each `error` event, confirm you can still send `input
 - [ ] Build: `cargo build -p central-shell --features plugin-ai` (no release build required).
   **Pass / Fail:**
 
-- [ ] Open Central Talk drawer (Ask Pepper / top bar). Voice bar shows idle state and focus badge (`Audio on` when focused).
+- [ ] Open Central Talk drawer (Ask Central Agent / top bar). Voice bar shows idle state and focus badge (`Audio on` when focused).
   **Pass / Fail:**
 
 - [ ] Push-to-talk: hold **Alt+V** in the drawer (or toolbar voice control) → state `listening`; release → `thinking` then live STT → agent → TTS (or status error). **Stop** returns to idle.

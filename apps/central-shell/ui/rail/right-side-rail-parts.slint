@@ -1,0 +1,317 @@
+// The parts of the Properties panel in the right side rail, as in the Team Library
+// `right-side-rail` (SHL.RAL.040.001): header, caret rows, add-property (14:90).
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { Tooltip } from "../components/tooltip.slint";
+
+// Button Style=Outline: white outline and text (text/white).
+component OutlineButton inherits Rectangle {
+    in property <string> text <=> label.text;
+    in property <string> code;
+    in property <string> value;
+    callback clicked();
+
+    width: max(36px, label.preferred-width + 24px);
+    height: 36px;
+    border-radius: 18px;
+    border-width: 1px;
+    border-color: CentralTokens.color-text-white;
+    background: touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
+
+    label := Text {
+        color: CentralTokens.color-text-white;
+        font-size: 14px;
+        font-weight: 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        accessible-role: button;
+        accessible-label: root.code;
+        accessible-value: root.value;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+export component RightSideRailHeader inherits HorizontalLayout {
+    callback edit();
+
+    height: 36px;
+    spacing: 8px;
+    Text {
+        horizontal-stretch: 1;
+        text: "Properties";
+        color: CentralTokens.color-on-surface;
+        font-size: 16px;
+        font-weight: 500;
+        vertical-alignment: center;
+    }
+    // Opens the editing type panel (SHL.RAL.250.001) in the same rail.
+    OutlineButton {
+        text: "Edit";
+        code: "SHL.RAL.270.001.DSK";
+        value: "edit-type";
+        clicked => { root.edit(); }
+    }
+}
+
+// The "Hidden" and "Local" rows under the list: a caret and a name.
+export component CaretRow inherits Rectangle {
+    in property <string> text;
+    in property <string> code;
+    in property <string> tip;
+    in property <bool> open;
+    callback clicked();
+
+    height: 24px;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
+
+    Image {
+        x: 4px;
+        y: (parent.height - self.height) / 2;
+        width: 14px;
+        height: 14px;
+        source: root.open ? CentralIcons.chevron-down : CentralIcons.chevron-right;
+        colorize: CentralTokens.color-on-surface-variant;
+    }
+    Text {
+        x: 28px;
+        height: parent.height;
+        text: root.text;
+        color: CentralTokens.color-on-surface-variant;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        vertical-alignment: center;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        accessible-role: button;
+        accessible-label: root.code;
+        accessible-value: root.open ? "expanded" : "collapsed";
+        accessible-description: root.tip;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+
+    if root.tip != "" && touch.has-hover : Tooltip {
+        x: 72px;
+        y: (parent.height - self.height) / 2;
+        label: root.tip;
+    }
+}
+
+// The plus under the local properties: adds one to this object only.
+export component AddLocalButton inherits Rectangle {
+    callback clicked();
+
+    width: 28px;
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
+
+    Image {
+        width: 19px;
+        height: 19px;
+        source: CentralIcons.add;
+        colorize: CentralTokens.color-on-surface-variant;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        accessible-role: button;
+        accessible-label: "SHL.RAL.270.002.DSK";
+        accessible-value: "add";
+        accessible-description: "Add local property";
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+
+    if touch.has-hover : Tooltip {
+        x: parent.width + 4px;
+        label: "Add local property";
+    }
+}
+
+// add-property, State=Open: a name, a type, then Add.
+export component AddPropertyCard inherits Rectangle {
+    in-out property <string> name;
+    in-out property <string> format: "text";
+    in-out property <bool> picking;
+    callback add();
+    callback cancel();
+
+    border-radius: 12px;
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 8px;
+
+        // text-field, Style=Placeholder.
+        Rectangle {
+            height: 40px;
+            border-radius: 12px;
+            border-width: input.has-focus ? 2px : 1px;
+            border-color: input.has-focus ? CentralTokens.color-accent-primary : CentralTokens.color-outline-subtle;
+
+            input := TextInput {
+                x: 12px;
+                width: parent.width - 24px;
+                height: parent.height;
+                single-line: true;
+                text <=> root.name;
+                color: CentralTokens.color-on-surface;
+                font-size: 16px;
+                vertical-alignment: center;
+                accessible-role: text-input;
+                accessible-label: "CVS.BLK.120.202.DSK";
+                accepted => { root.add(); }
+                init => { self.focus(); }
+            }
+            if root.name == "" : Text {
+                x: 12px;
+                height: parent.height;
+                text: "Property name";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: 16px;
+                vertical-alignment: center;
+            }
+        }
+
+        Rectangle {
+            height: 28px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-surface-background;
+
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                spacing: 8px;
+                Text {
+                    horizontal-stretch: 1;
+                    text: root.format == "text" ? "Text" : root.format == "number" ? "Number"
+                        : root.format == "select" ? "Select" : root.format == "date" ? "Date"
+                        : root.format == "checkbox" ? "Checkbox" : "Object";
+                    color: CentralTokens.color-on-surface;
+                    font-size: 14px;
+                    vertical-alignment: center;
+                }
+                Image {
+                    width: 19px;
+                    height: 19px;
+                    y: (parent.height - self.height) / 2;
+                    source: CentralIcons.chevron-down;
+                    colorize: CentralTokens.color-on-surface;
+                }
+            }
+            TouchArea {
+                mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: "CVS.BLK.120.202.DSK";
+                accessible-value: "type:\{root.format}";
+                clicked => { root.picking = !root.picking; }
+            }
+        }
+
+        // The type menu.
+        if root.picking : Rectangle {
+            border-radius: CentralTokens.radius-md;
+            background: CentralTokens.color-surface-elevated;
+
+            VerticalLayout {
+                padding: 4px;
+                for fmt in [
+                    { key: "text", label: "Text" },
+                    { key: "number", label: "Number" },
+                    { key: "select", label: "Select" },
+                    { key: "date", label: "Date" },
+                    { key: "checkbox", label: "Checkbox" },
+                    { key: "object", label: "Object" },
+                ]: Rectangle {
+                    height: 28px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: pick.has-hover ? CentralTokens.color-surface-highlight : transparent;
+                    Text {
+                        x: 8px;
+                        height: parent.height;
+                        text: fmt.label;
+                        color: CentralTokens.color-on-surface;
+                        font-size: 14px;
+                        vertical-alignment: center;
+                    }
+                    if root.format == fmt.key : Image {
+                        x: parent.width - 22px;
+                        y: 7px;
+                        width: 14px;
+                        height: 14px;
+                        source: CentralIcons.check;
+                        colorize: CentralTokens.color-accent-primary;
+                    }
+                    pick := TouchArea {
+                        mouse-cursor: pointer;
+                        accessible-role: button;
+                        accessible-label: "CVS.BLK.120.202.DSK";
+                        accessible-value: "type=" + fmt.key;
+                        clicked => {
+                            root.format = fmt.key;
+                            root.picking = false;
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            height: 36px;
+
+            Rectangle {
+                width: cancel-label.preferred-width + 16px;
+                border-radius: 18px;
+                background: cancel-touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
+                cancel-label := Text {
+                    text: "Cancel";
+                    color: CentralTokens.color-text-white;
+                    font-size: 14px;
+                    font-weight: 500;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                cancel-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.120.202.DSK";
+                    accessible-value: "cancel";
+                    clicked => { root.cancel(); }
+                }
+            }
+            Rectangle {
+                width: add-label.preferred-width + 24px;
+                border-radius: 18px;
+                background: CentralTokens.color-accent-bg-default;
+                opacity: root.name == "" ? 0.38 : 1.0;
+                add-label := Text {
+                    text: "Add";
+                    color: CentralTokens.color-text-white;
+                    font-size: 14px;
+                    font-weight: 500;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    accessible-role: button;
+                    accessible-label: "CVS.BLK.120.202.DSK";
+                    accessible-value: "add";
+                    clicked => { root.add(); }
+                }
+            }
+        }
+    }
+}

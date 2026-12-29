@@ -1,4 +1,4 @@
-//! The seams a plugin can fill and the [`Host`] it talks to (`ENG.XRT.010.201.COR`).
+//! The seams a plugin can fill and the [`Host`] it talks to (`ENG.EXT.010.201.COR`).
 //!
 //! Everything here is plain serde data, so the same API works for plugins compiled into
 //! Central today and Wasm plugins later. Central renders every descriptor with its own
@@ -45,25 +45,25 @@ pub trait Plugin: Send + Sync {
     fn contributed_local_runtime(&self) -> Option<&dyn ContributedLocalRuntime> {
         None
     }
-    /// Registers object types and library properties (`PLG.AIX.110.201.COR`).
+    /// Registers object types and library properties (`AGT.RUN.110.201.COR`).
     fn type_registration(&self) -> Option<&dyn TypeRegistration> {
         None
     }
-    /// One block in the Space sidebar widgets rail (`SHL.SPC.210.*`).
+    /// One block in the Space sidebar widgets rail (`SHL.RAL.210.*`).
     fn space_section(&self) -> Option<&dyn SpaceSection> {
         None
     }
-    /// Widgets on the canvas or in a header bar (`ENG.XRT.010.202.COR`).
+    /// Widgets on the canvas or in a header bar (`ENG.EXT.010.202.COR`).
     fn widgets(&self) -> Option<&dyn Widgets> {
         None
     }
-    /// A wake timer from [`Host::wake_at`] fired (`ENG.XRT.010.203.COR`).
+    /// A wake timer from [`Host::wake_at`] fired (`ENG.EXT.010.203.COR`).
     fn on_wake(&self, _host: &dyn Host, _id: &str) -> Result<(), PluginError> {
         Ok(())
     }
 }
 
-/// Plugin-contributed type library entries (`PLG.AIX.110.201.COR`).
+/// Plugin-contributed type library entries (`AGT.RUN.110.201.COR`).
 pub trait TypeRegistration: Send + Sync {
     fn types(&self) -> Vec<ContributedType>;
     fn properties(&self) -> Vec<ContributedProperty>;
@@ -161,7 +161,7 @@ impl ContributedProperty {
     }
 }
 
-/// Space sidebar section from a plugin (`SHL.SPC.210.101.DSK` and kin).
+/// Space sidebar section from a plugin (`SHL.RAL.210.001.DSK` and kin).
 pub trait SpaceSection: Send + Sync {
     fn section_id(&self) -> &str;
     fn title(&self) -> &str;
@@ -196,12 +196,12 @@ impl SpaceSectionRow {
     }
 }
 
-/// Top bar launcher buttons (`SHL.HST.120.101.DSK`).
+/// Top bar launcher buttons (`SHL.ENT.120.101.DSK`).
 pub trait Topbar: Send + Sync {
     fn launchers(&self, host: &dyn Host) -> Vec<TopbarLauncher>;
 }
 
-/// Channel rail pin below the command center (`SHL.CHN.120.201.DSK`).
+/// Channel rail pin below the command center (`SHL.DOK.120.201.DSK`).
 pub trait ChannelRail: Send + Sync {
     fn pins(&self, host: &dyn Host) -> Vec<ChannelPinItem>;
 }
@@ -267,7 +267,7 @@ pub trait Host: Send + Sync {
         Err(HostError::Unsupported)
     }
     /// Move an object to the bin, checked like [`Self::update_properties`]
-    /// (`ENG.XRT.010.402.COR`). Used by the AI plugin's run Undo (#141).
+    /// (`ENG.EXT.010.402.COR`). Used by the AI plugin's run Undo (#141).
     /// Hosts that can't bin return `Unsupported`.
     fn move_to_bin(&self, object_id: &str) -> Result<(), HostError> {
         let _ = object_id;
@@ -289,7 +289,7 @@ pub trait Host: Send + Sync {
     ) -> Result<serde_json::Value, HostError>;
 
     /// Object reads for an installed plugin, scoped to that plugin's grantee in
-    /// the access ledger (`ENG.XRT.010.402.COR`). Defaults to [`Self::query`] on
+    /// the access ledger (`ENG.EXT.010.402.COR`). Defaults to [`Self::query`] on
     /// test backends that don't model grants.
     fn query_for_plugin(
         &self,
@@ -300,7 +300,7 @@ pub trait Host: Send + Sync {
         self.query(q)
     }
 
-    /// Type lookup for a plugin-scoped object read (`ENG.XRT.010.402.COR`).
+    /// Type lookup for a plugin-scoped object read (`ENG.EXT.010.402.COR`).
     fn object_type_for_plugin(
         &self,
         plugin_id: &str,
@@ -350,7 +350,7 @@ pub trait Host: Send + Sync {
     }
 
     /// Ask Central to fire [`Plugin::on_wake`] with `id` at `at_ms` (Unix ms). Setting an id
-    /// again moves its timer (`ENG.XRT.010.203.COR`). Hosts without timers return `Unsupported`.
+    /// again moves its timer (`ENG.EXT.010.203.COR`). Hosts without timers return `Unsupported`.
     fn wake_at(&self, id: &str, at_ms: i64) -> Result<(), HostError> {
         let _ = (id, at_ms);
         Err(HostError::Unsupported)
@@ -376,7 +376,7 @@ pub trait Host: Send + Sync {
     }
 }
 
-/// A grantee row a plugin contributes to Privacy & sharing (`ENG.XRT.010.402.COR`, #218).
+/// A grantee row a plugin contributes to Privacy & sharing (`ENG.EXT.010.402.COR`, #218).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct ContributedGrantee {
@@ -517,7 +517,7 @@ pub enum NodeKind {
         author: String,
         text: String,
     },
-    /// A countdown bar for the current task (`ENG.XRT.010.202.COR`).
+    /// A countdown bar for the current task (`ENG.EXT.010.202.COR`).
     Countdown {
         ends_at_ms: i64,
         total_ms: i64,
@@ -577,7 +577,7 @@ pub enum EventKind {
 pub struct Command {
     pub id: String,
     pub title: String,
-    /// Lucide icon name.
+    /// Material Symbols glyph name for the shell icon picker.
     pub icon: String,
 }
 
@@ -929,7 +929,7 @@ pub struct ObjectQuery {
     /// Property key → value that must match.
     pub filters: BTreeMap<String, serde_json::Value>,
     pub limit: Option<usize>,
-    /// Property key and inclusive `[from, to]` range in Unix ms (`ENG.XRT.010.203.COR`).
+    /// Property key and inclusive `[from, to]` range in Unix ms (`ENG.EXT.010.203.COR`).
     #[serde(default)]
     pub ranges: Vec<(String, i64, i64)>,
 }
@@ -987,7 +987,7 @@ impl ObjectSnapshot {
     }
 }
 
-// ---- Widgets (ENG.XRT.010.202.COR) ----------------------------------------------------------
+// ---- Widgets (ENG.EXT.010.202.COR) ----------------------------------------------------------
 
 /// A widget a plugin describes; Central draws it on the canvas or in a header bar. A plugin
 /// never draws UI itself.
@@ -1076,7 +1076,7 @@ impl RowItem {
     }
 }
 
-/// A notice shown to the user (`Host::notify`, `ENG.XRT.010.203.COR`).
+/// A notice shown to the user (`Host::notify`, `ENG.EXT.010.203.COR`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Notice {

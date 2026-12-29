@@ -1,4 +1,4 @@
-//! Dewey: `SHL.TOP.140.301.DSK` — sync pill tracks live transport status.
+//! Dewey: `SHL.TOP.140.301.DSK` — the top bar sync button tracks live transport status.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
@@ -13,8 +13,8 @@ pub fn shl_top_140_301_pill_tracks_status() {
         window.show().unwrap();
 
         let pill: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.140.301.DSK").collect();
-        assert_eq!(pill.len(), 1, "sync pill missing");
+            ElementHandle::find_by_accessible_label(&window, "SHL.ENT.011.204.DSK").collect();
+        assert_eq!(pill.len(), 1, "sync button missing");
 
         central_shell::set_topbar_sync_status(&window, SyncPillStatus::Offline);
         assert_eq!(
@@ -34,9 +34,9 @@ pub fn shl_top_140_301_pill_tracks_status() {
         central_shell::set_topbar_sync_status(&window, SyncPillStatus::Error);
         assert_eq!(pill[0].accessible_value().as_deref(), Some("error|Error"));
 
-        // Click the rebound TouchArea — opens network settings (sprint 50).
+        // Click the globe button — opens network settings (sprint 50).
         let clickable: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.140.101.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "SHL.ENT.011.204.DSK").collect();
         assert!(!clickable.is_empty());
         clickable[0]
             .single_click(slint::platform::PointerEventButton::Left)

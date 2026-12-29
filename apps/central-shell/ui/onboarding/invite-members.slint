@@ -1,0 +1,132 @@
+// Vault entry · Invite members, for friends and family. Nobody has to be invited.
+// Made from Figma: Central — Screens & Workflows, frame 207:19987.
+import { CentralTokens } from "../design-tokens.slint";
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+import { EntryField } from "../components/entry-field.slint";
+
+// One invited address with a remove button.
+component InviteChip inherits Rectangle {
+    in property <string> email;
+    callback removed();
+    property <bool> ring-shown;
+
+    height: 28px;
+    border-radius: CentralTokens.radius-full;
+    background: CentralTokens.color-bg-rail-inner;
+    border-width: 1px;
+    border-color: root.ring-shown ? CentralTokens.color-border-focus : CentralTokens.color-outline-subtle;
+
+    HorizontalLayout {
+        padding-left: 13px;
+        padding-right: 9px;
+        spacing: 6px;
+        Text {
+            text: root.email;
+            color: CentralTokens.color-on-surface;
+            font-family: "Roboto";
+            font-size: CentralTokens.font-label;
+            font-weight: 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        Rectangle {
+            width: 16px;
+            accessible-role: button;
+            accessible-label: "SHL.ENT.011.104.DSK";
+            accessible-value: "remove:" + root.email;
+            accessible-action-default => { root.removed(); }
+            Image {
+                width: 16px;
+                height: 16px;
+                source: @image-url("../icons/close-outlined.svg");
+                colorize: CentralTokens.color-on-surface;
+            }
+            keys := FocusScope {
+                focus-on-click: false;
+                focus-gained(reason) => { root.ring-shown = reason == FocusReason.tab-navigation; }
+                focus-lost(reason) => { root.ring-shown = false; }
+                key-pressed(event) => {
+                    if event.text == " " || event.text == Key.Return || event.text == Key.Delete {
+                        root.removed();
+                        return accept;
+                    }
+                    reject
+                }
+            }
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.removed(); }
+            }
+        }
+    }
+}
+
+export component OnboardingInviteMembers inherits EntryPage {
+    screen-code: "SHL.SET.010.008.DSK";
+    // Being typed. The app empties it once `add` took the address, or sets `email-error`.
+    in-out property <string> email;
+    in-out property <string> email-error;
+    in property <[string]> invites;
+    callback add(string);
+    callback remove(int);
+    callback next();
+
+    title: "Invite members";
+    content-top: 382px;
+
+    // An address still in the field is added first, so it is never lost.
+    function finish() {
+        if root.email != "" {
+            root.add(root.email);
+        }
+        if root.email == "" {
+            root.next();
+        }
+    }
+
+    VerticalLayout {
+        spacing: 16px;
+        Rectangle {
+            height: 40px;
+            field := EntryField {
+                y: 0;
+                placeholder: "Email address";
+                code: "Email address";
+                text <=> root.email;
+                error: root.email-error;
+                init => { self.focus(); }
+                edited => { root.email-error = ""; }
+                accepted => {
+                    if root.email == "" {
+                        root.next();
+                    } else {
+                        root.add(root.email);
+                    }
+                }
+            }
+        }
+        if root.invites.length > 0 : FlexboxLayout {
+            flex-direction: row;
+            flex-wrap: wrap;
+            alignment: center;
+            spacing: 8px;
+            for invite[index] in root.invites : InviteChip {
+                max-width: min(480px, root.width - 2 * CentralTokens.spacing-lg);
+                email: invite;
+                removed => {
+                    field.focus();
+                    root.remove(index);
+                }
+            }
+        }
+        HorizontalLayout {
+            alignment: center;
+            EntryButton {
+                label: "Continue";
+                code: "Continue";
+                clicked => { root.finish(); }
+                tabbed-to => { root.show-end(); }
+            }
+        }
+    }
+}

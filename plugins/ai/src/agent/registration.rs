@@ -1,4 +1,4 @@
-//! Agent type pack registration and Space Agents sidebar (`PLG.AIX.110.201.COR`, `SHL.SPC.210.*`).
+//! Agent type pack registration and Space Agents sidebar (`AGT.RUN.110.201.COR`, `SHL.RAL.210.*`).
 
 use std::collections::BTreeMap;
 
@@ -9,6 +9,11 @@ use central_plugin_sdk::{
 
 use super::rules::{RULE_PROPERTY_KEYS, RULE_TYPE};
 use super::run::{RunStatus, AGENT_RUN_PROPERTY_KEYS, AGENT_RUN_TYPE};
+use super::schedule::{
+    PROP_AGENT, PROP_ENABLED, PROP_LAST_RUN, PROP_NEXT_RUN, PROP_PROMPT, PROP_REPEAT,
+    PROP_RUN_ON_DEVICE, PROP_TRIGGER_WATCH_SPACE, PROP_TRIGGER_WATCH_TYPE, PROP_TRIGGER_WHEN,
+    SCHEDULE_TYPE, TRIGGER_TYPE,
+};
 
 const AGENT_TYPE: &str = "system/agent";
 const AGENT_PANEL: &str = "agt.hq";
@@ -35,6 +40,27 @@ impl TypeRegistration for AgentTypeRegistration {
             .with_property_keys(AGENT_RUN_PROPERTY_KEYS.map(str::to_string).to_vec()),
             ContributedType::new(RULE_TYPE, "Rule", "Rules", "description", "note")
                 .with_property_keys(RULE_PROPERTY_KEYS.map(str::to_string).to_vec()),
+            ContributedType::new(SCHEDULE_TYPE, "Schedule", "Schedules", "schedule", "page")
+                .with_property_keys(vec![
+                    PROP_AGENT.into(),
+                    PROP_PROMPT.into(),
+                    PROP_REPEAT.into(),
+                    PROP_RUN_ON_DEVICE.into(),
+                    PROP_NEXT_RUN.into(),
+                    PROP_LAST_RUN.into(),
+                    PROP_ENABLED.into(),
+                ]),
+            ContributedType::new(TRIGGER_TYPE, "Trigger", "Triggers", "zap", "page")
+                .with_property_keys(vec![
+                    PROP_AGENT.into(),
+                    PROP_PROMPT.into(),
+                    PROP_RUN_ON_DEVICE.into(),
+                    PROP_LAST_RUN.into(),
+                    PROP_ENABLED.into(),
+                    PROP_TRIGGER_WHEN.into(),
+                    PROP_TRIGGER_WATCH_TYPE.into(),
+                    PROP_TRIGGER_WATCH_SPACE.into(),
+                ]),
         ]
     }
 
@@ -85,6 +111,39 @@ impl TypeRegistration for AgentTypeRegistration {
                 .with_description("The instruction agents follow"),
             ContributedProperty::new("rule_agent", "rule_agent", "text")
                 .with_description("Agent the rule is for; empty means every agent"),
+            ContributedProperty::new("task_agent", "task_agent", "text")
+                .with_description("Agent assigned to run this task (#143)"),
+            ContributedProperty::new("task_conversation", "task_conversation", "text")
+                .with_description("Conversation the delegated task came from (#143)"),
+            ContributedProperty::new("task_agent_run", "task_agent_run", "text")
+                .with_description("Agent run that completed this delegated task (#143)"),
+            // Schedule & trigger (#145).
+            ContributedProperty::new(PROP_AGENT, PROP_AGENT, "text")
+                .with_description("Agent that runs on this schedule or trigger"),
+            ContributedProperty::new(PROP_PROMPT, PROP_PROMPT, "long_text")
+                .with_description("Prompt sent to the agent each run"),
+            ContributedProperty::new(PROP_REPEAT, PROP_REPEAT, "short_text")
+                .with_description("Cadence: daily 08:00, weekdays 08:00, every 2h"),
+            ContributedProperty::new(PROP_RUN_ON_DEVICE, PROP_RUN_ON_DEVICE, "select")
+                .with_description("Device that runs this schedule or trigger"),
+            ContributedProperty::new(PROP_NEXT_RUN, PROP_NEXT_RUN, "date")
+                .with_description("Next scheduled run (app-set)"),
+            ContributedProperty::new(PROP_LAST_RUN, PROP_LAST_RUN, "text")
+                .with_description("Last Agent run object id"),
+            ContributedProperty::new(PROP_ENABLED, PROP_ENABLED, "checkbox")
+                .with_default(json!(true))
+                .with_description("When off, the schedule or trigger is paused"),
+            ContributedProperty::new(PROP_TRIGGER_WHEN, PROP_TRIGGER_WHEN, "select")
+                .with_options(vec![
+                    "object_created".into(),
+                    "property_changed".into(),
+                    "status_changed".into(),
+                ])
+                .with_description("What event fires the trigger"),
+            ContributedProperty::new(PROP_TRIGGER_WATCH_TYPE, PROP_TRIGGER_WATCH_TYPE, "text")
+                .with_description("Type key to watch"),
+            ContributedProperty::new(PROP_TRIGGER_WATCH_SPACE, PROP_TRIGGER_WATCH_SPACE, "text")
+                .with_description("Space id to watch"),
         ]
     }
 }
@@ -101,15 +160,15 @@ impl SpaceSection for AgentsSpaceSection {
     }
 
     fn header_dewey(&self) -> &str {
-        "SHL.SPC.210.101.DSK"
+        "SHL.RAL.210.001.DSK"
     }
 
     fn row_dewey(&self) -> &str {
-        "SHL.SPC.210.201.DSK"
+        "SHL.RAL.210.203.DSK"
     }
 
     fn add_dewey(&self) -> &str {
-        "SHL.SPC.210.202.DSK"
+        "SHL.RAL.210.204.DSK"
     }
 
     fn rows(&self, host: &dyn Host, space_id: &str) -> Vec<SpaceSectionRow> {

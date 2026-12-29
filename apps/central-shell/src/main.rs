@@ -4,13 +4,14 @@ use central_shell::{
     format_print_paths, needs_onboarding, resolve_vault_data_dir_with_override, wire_live_vault,
     wire_onboarding, CentralShell, HostCli,
 };
-use db_core::VaultManager;
-use slint::ComponentHandle;
+use db_core::{VaultError, VaultManager};
+use slint::{ComponentHandle, SharedString};
 use std::sync::{Arc, Mutex};
 use tracing::info;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    vault_keys::use_real_profile();
     let args: Vec<String> = std::env::args().skip(1).collect();
     // CNTRL-F-001 decision 7: the release exe is a GUI app, so CLI flags would print
     // nowhere. With any flag, attach to the parent console first; a double-click
@@ -37,7 +38,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let forward_link = cli.forward_link.clone();
 
-    // Crash reports on every OS (SHL.HST.030.002.WIN on Windows: %LOCALAPPDATA%\Central\state\crash).
+    // Crash reports on every OS (SHL.ENT.030.002.WIN on Windows: %LOCALAPPDATA%\Central\state\crash).
     let host_dirs = central_shell::app_dirs(&|key| std::env::var(key).ok());
     central_shell::install_panic_report(&host_dirs);
 
@@ -71,8 +72,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let _ = &forward_link;
     }
 
-    let data_dir = resolve_vault_data_dir_with_override(cli.data_dir.as_deref());
+    // The vault may have been made in a folder picked during setup. A saved folder that is
+    // missing stops here: opening the default one instead would offer a second vault.
+    let default_dir = resolve_vault_data_dir_with_override(cli.data_dir.as_deref());
+    let data_dir = db_core::vault_location::saved_vault_dir(&default_dir)?;
     if cli.installed {
+        // This surface has no lock screen, so it stays shut while the app lock is on.
+        let mut state = ui_bridge::SettingsState::new(&data_dir);
+        ui_bridge::lock_for_startup(&mut state);
+        if state.pin_set {
+            return Err("Central is locked. Open it without --installed and unlock it.".into());
+        }
         info!(
             "Opening Central packs, plugins, and custom hubs against {:?}",
             data_dir
@@ -81,6 +91,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let window = CentralShell::new()?;
     central_shell::apply_shell_initial_window_size(&window);
+    central_shell::wire_title_bar(&window);
     // Slint requires a platform before set_xdg_app_id; call after the first window.
     central_shell::apply_xdg_app_id();
 
@@ -113,7 +124,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Sprint 50: empty data dir shows create/restore before a vault is opened.
     if needs_onboarding(&data_dir) && !cli.reset_vault {
         let slot = Arc::new(Mutex::new(None));
-        wire_onboarding(&window, data_dir.clone(), slot);
+        wire_onboarding(&window, default_dir.clone(), slot);
         let catalog = central_shell::load_shell_font_catalog();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         bridge.set_fonts_loaded(true);
@@ -122,10 +133,37 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         bridge.set_icon_count(catalog.icon_count as i32);
         info!("Central first-run onboarding at {:?}", data_dir);
         window.run()?;
+        central_shell::flush_pending_edits().await;
         return Ok(());
     }
 
-    let mut vault = VaultManager::init_or_load(&data_dir)?;
+    let mut vault = match VaultManager::init_or_load(&data_dir) {
+        Ok(vault) => vault,
+        Err(VaultError::MissingVaultKey) => {
+            let slot = Arc::new(Mutex::new(None));
+            wire_onboarding(&window, default_dir.clone(), slot);
+            let onboarding = window.global::<central_shell::OnboardingUiBridge>();
+            onboarding.set_onboarding_open(true);
+            onboarding.set_step("restore".into());
+            onboarding.set_last_error(
+                "Your vault is on this device, but the saved vault key is missing. Enter your 12-word vault key. Central cannot recover it.".into(),
+            );
+            let catalog = central_shell::load_shell_font_catalog();
+            let bridge = window.global::<central_shell::CentralUiBridge>();
+            bridge.set_fonts_loaded(true);
+            bridge.set_ui_font_family(catalog.ui_family.into());
+            bridge.set_icon_font_family(catalog.icon_set.into());
+            bridge.set_icon_count(catalog.icon_count as i32);
+            info!(
+                "Vault data at {:?} needs the vault key; showing restore entry",
+                data_dir
+            );
+            window.run()?;
+            central_shell::flush_pending_edits().await;
+            return Ok(());
+        }
+        Err(err) => return Err(err.into()),
+    };
     if cli.reset_vault {
         info!(
             "--reset-vault flag detected; wiping and re-seeding clean local vault at {:?}",
@@ -162,7 +200,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mirrored = Arc::new(Mutex::new(
             vault.lock().ok().and_then(|_| None::<VaultManager>),
         ));
-        wire_onboarding(&window, data_dir.clone(), mirrored);
+        wire_onboarding(&window, default_dir.clone(), mirrored);
         if let Ok(v) = vault.lock() {
             if v.crypto()
                 .and_then(|c| c.generated_phrase_notice.clone())
@@ -174,7 +212,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     bridge.set_step("notice".into());
                     bridge.set_phrase_words(central_shell::phrase_words(&words));
                     bridge.set_key_copied(false);
-                    bridge.set_notice_phrase(words.into());
+                    bridge.set_notice_phrase(SharedString::from(words.as_str()));
+                    bridge.set_notice_blur_image(
+                        central_shell::vault_key_blur::blur_image_for_phrase(&words),
+                    );
+                    bridge.set_notice_key_revealed(false);
                 }
             }
         }
@@ -207,6 +249,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         data_dir
     );
     window.run()?;
+    central_shell::flush_pending_edits().await;
     Ok(())
 }
 

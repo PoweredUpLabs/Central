@@ -75,9 +75,9 @@ pub enum SchemaIntent {
         type_id: String,
         template_id: Option<String>,
     },
-    /// The Layout widget's four settings for a type (`SHL.RSB.320.201`-`204`). Applies
+    /// The Layout widget's four settings for a type (`SHL.RAL.320.206`-`204`). Applies
     /// to every object of the type; an object with its own layout keeps it. The
-    /// Description switch (`SHL.RSB.320.205`) saves on its own.
+    /// Description switch (`SHL.RAL.320.205`) saves on its own.
     SetTypeLayout {
         type_id: String,
         layout: db_core::ObjectLayout,
@@ -85,7 +85,7 @@ pub enum SchemaIntent {
         properties_view: db_core::PropertiesViewMode,
         full_width: bool,
     },
-    /// Type name and plural (`SHL.RSB.310.201`). `None` leaves that one alone. Renaming
+    /// Type name and plural (`SHL.RAL.310.201`). `None` leaves that one alone. Renaming
     /// changes the name, never the key; a System type refuses a new name. The plural
     /// is written after the name, since a rename resets it to the name plus "s".
     UpdateTypeNames {
@@ -93,7 +93,7 @@ pub enum SchemaIntent {
         name: Option<String>,
         plural: Option<String>,
     },
-    /// The Description switch (`SHL.RSB.320.205`) as an intent, so Cancel can undo it.
+    /// The Description switch (`SHL.RAL.320.205`) as an intent, so Cancel can undo it.
     SetTypeDescriptionVisible {
         type_id: String,
         visible: bool,
@@ -255,7 +255,7 @@ fn slug_key(name: &str) -> String {
     }
 }
 
-/// One content-model row for types or properties.
+/// One Types & Properties catalog row for types or properties.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SchemaListRow {
     pub id: String,

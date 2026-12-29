@@ -1,5 +1,5 @@
 //! Editor layout parts from the Figma "Powered Up Labs – Editor App UI" map:
-//! ObjectInspector (properties panel), PropertyRow, ObjectRow and BlockView,
+//! RightSideRailProperties (the rail's properties panel), PropertyRow, ObjectRow and BlockView,
 //! driven through the `EditorLayoutPreview` host and its sample data.
 //! Controls are found by their Dewey v4 accessible-label (docs/testing/test-tags.md).
 
@@ -59,7 +59,7 @@ pub fn editor_layout_preview_inspector_and_blocks() {
             window.on_toggle_todo(move |id| log.borrow_mut().push(format!("todo:{id}")));
 
             // Panel: 320px wide (layout-inspector-width), four sample properties.
-            let inspector = with_value(&window, "SHL.RSB.210.101.DSK", "rows:type")?;
+            let inspector = with_value(&window, "SHL.RAL.270.001.DSK", "rows:type")?;
             with_value(&window, "CVS.BLK.120.101.DSK", "properties:4")?;
             if (inspector.size().width - 320.0).abs() > 0.5 {
                 return Err(format!("inspector width {}", inspector.size().width));
@@ -81,18 +81,21 @@ pub fn editor_layout_preview_inspector_and_blocks() {
                 .single_click(PointerEventButton::Left)
                 .await;
 
-            // Backlinks render as ObjectRows and open their object.
-            let rows: Vec<_> =
-                ElementHandle::find_by_accessible_label(&window, "CVS.BLK.150.101.DSK").collect();
-            if rows.len() != 2 {
-                return Err(format!("expected 2 backlink rows, found {}", rows.len()));
+            // The rail has no Backlinks or Local sections for now (#377).
+            for gone in ["CVS.BLK.150.101.DSK", "CVS.BLK.120.202.DSK"] {
+                if ElementHandle::find_by_accessible_label(&window, gone)
+                    .next()
+                    .is_some()
+                {
+                    return Err(format!("{gone} is still in the rail"));
+                }
             }
-            with_value(&window, "CVS.BLK.150.101.DSK", "Stream schedule")?
+
+            // Add a property from the plus under Local: open, name it, add.
+            with_value(&window, "SHL.RAL.270.002.DSK", "collapsed")?
                 .single_click(PointerEventButton::Left)
                 .await;
-
-            // Add property from the Local section's plus: open, name it, add.
-            with_value(&window, "SHL.RSB.210.202.DSK", "add")?
+            with_value(&window, "SHL.RAL.270.002.DSK", "add")?
                 .single_click(PointerEventButton::Left)
                 .await;
             ElementHandle::find_by_accessible_label(&window, "CVS.BLK.120.202.DSK")
@@ -145,7 +148,6 @@ pub fn editor_layout_preview_inspector_and_blocks() {
                 "update:obj-roadmap:status:select:Done:true",
                 "update:obj-roadmap:reviewed:checkbox:true:true",
                 "open:obj-kit",
-                "open:obj-stream",
                 "add:obj-roadmap:Budget:text",
                 "todo:b3",
             ];

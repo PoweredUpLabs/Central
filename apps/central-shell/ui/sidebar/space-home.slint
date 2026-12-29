@@ -6,10 +6,11 @@ import { SidebarUiBridge } from "sidebar-bridge.slint";
 import { NavRow } from "rows.slint";
 
 export component SpaceHomePanel inherits NavRow {
+    lead: 22px;
     icon: CentralIcons.home;
     label: "Home page";
     meta: SidebarUiBridge.home_label == "home:last_opened" ? "Last opened" : SidebarUiBridge.home_label;
-    dewey: "SHL.SPC.110.202.DSK";
+    dewey: "SHL.RAL.210.210.DSK";
     value: SidebarUiBridge.home_label;
     clicked => {
         SidebarUiBridge.cycle-home();

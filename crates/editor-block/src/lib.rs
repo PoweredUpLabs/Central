@@ -616,9 +616,18 @@ impl BlockTreeStateMachine {
             return Ok(None);
         };
         let existing = &current_blocks[idx];
+        let existing_kind = existing.kind.clone();
         let new_kind = apply_editor_text(&existing.kind, raw_text);
         let updated = BlockNode::with_id(existing.id.clone(), new_kind);
-        self.update_block(idx, updated.clone())?;
+        if legacy_kind_to_v2(&existing_kind) == legacy_kind_to_v2(&updated.kind) {
+            // `update_block` would copy the flat list's kind onto the body; the
+            // text alone is mirrored below.
+            let map_id = self.get_block_obj_id(idx)?;
+            self.write_block_to_map(&map_id, &updated)?;
+            self.mutation_count += 1;
+        } else {
+            self.update_block(idx, updated.clone())?;
+        }
 
         // Delegate character-level text to BlockDoc when the body tree exists.
         if let Ok(true) = BlockDoc::new(&mut self.doc).has_body() {
@@ -630,8 +639,14 @@ impl BlockTreeStateMachine {
                     if views.iter().any(|v| v.id.as_str() == block_id) {
                         let text = updated.kind.text_content().unwrap_or("");
                         let _ = body.replace_text_minimal(&id, text);
+                        // Only when the typing itself changed the kind (a shortcut). The
+                        // body may hold a kind picked from the slash or block menu that
+                        // the flat list never learnt, and typing must not undo it.
+                        let was = legacy_kind_to_v2(&existing_kind);
                         if let Some(v2) = legacy_kind_to_v2(&updated.kind) {
-                            let _ = body.turn_into(&id, v2);
+                            if was != Some(v2) {
+                                let _ = body.turn_into(&id, v2);
+                            }
                         }
                     }
                 }

@@ -1,4 +1,4 @@
-//! Dewey: `SHL.CHN.230.201.DSK` — account favorites tree, synced across devices, separate from Space pins.
+//! Dewey: `SHL.DOK.230.201.DSK` — account favorites tree, synced across devices, separate from Space pins.
 
 #[path = "support/sprint19.rs"]
 mod sprint19;
@@ -57,7 +57,7 @@ pub fn shl_chn_230_201_account_favorites_tree_synced_apart_from_space_pins() {
             .any(|node| !node.is_folder && node.title == "Essay"));
     });
     drive_shell(boot, |window| async move {
-        let value = accessible_value(&window, "SHL.CHN.230.201.DSK")?;
+        let value = accessible_value(&window, "SHL.DOK.230.201.DSK")?;
         let expected = "folder:Reading|link:Essay:Reading|space-pins:Local pin";
         if value != expected {
             return Err(format!("favorites tree was {value}"));
@@ -65,7 +65,7 @@ pub fn shl_chn_230_201_account_favorites_tree_synced_apart_from_space_pins() {
         if value.contains("Pinned page") {
             return Err("device A space pin was synced into account favorites".into());
         }
-        let pins = accessible_value(&window, "SHL.SPC.230.101.DSK#text")?;
+        let pins = accessible_value(&window, "SHL.RAL.210.003.DSK#text")?;
         if pins != "1:Local pin" {
             return Err(format!("space pin list was {pins}"));
         }

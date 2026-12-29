@@ -1,6 +1,6 @@
 //! Catalog seed tests for Alpha built-in types (`ENG.VLT.310.2xx.COR`).
 //!
-//! One hand-written `#[test] fn` per Dewey ID (gate `ENG.OPS.020.102`).
+//! One hand-written `#[test] fn` per Dewey ID (gate `DEV.OPS.020.102`).
 
 use db_core::catalog::{type_seed_by_key, SeedClass};
 use db_core::model::{type_icon, type_is_hidden, type_layout_of, type_name, type_plural_name};

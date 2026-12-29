@@ -1,0 +1,37 @@
+// Team Library `circular-progress`, indeterminate (SHL.ENT.011.065): a ring with two gaps
+// that turns while something with no known length is running.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component CircularProgress inherits Rectangle {
+    width: 40px;
+    height: 40px;
+    accessible-role: progress-indicator;
+    accessible-label: "SHL.ENT.011.065.DSK";
+
+    // One turn every 1.4s.
+    property <angle> turn: 360deg * mod(animation-tick() / 1ms, 1400) / 1400;
+
+    function px(a: angle) -> float { return 20 + 18 * cos(a + root.turn); }
+    function py(a: angle) -> float { return 20 + 18 * sin(a + root.turn); }
+
+    // The long arc, 84° to 354°.
+    Path {
+        viewbox-width: 40;
+        viewbox-height: 40;
+        stroke: CentralTokens.color-bg-surface-active;
+        stroke-width: 4px;
+        stroke-line-cap: round;
+        MoveTo { x: root.px(84deg); y: root.py(84deg); }
+        ArcTo { x: root.px(354deg); y: root.py(354deg); radius-x: 18; radius-y: 18; large-arc: true; sweep: true; }
+    }
+    // The short arc, 12° to 66°.
+    Path {
+        viewbox-width: 40;
+        viewbox-height: 40;
+        stroke: CentralTokens.color-bg-surface-active;
+        stroke-width: 4px;
+        stroke-line-cap: round;
+        MoveTo { x: root.px(12deg); y: root.py(12deg); }
+        ArcTo { x: root.px(66deg); y: root.py(66deg); radius-x: 18; radius-y: 18; sweep: true; }
+    }
+}

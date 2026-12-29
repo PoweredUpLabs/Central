@@ -1,4 +1,4 @@
-//! Dewey: `SHL.CHN.410.201.DSK` — the new space dialog in Anytype's layout
+//! Dewey: `SHL.DOK.410.201.DSK` — the new space dialog in Anytype's layout
 //! (Team Library "new-space-dialog", 400px): the space's letter tile beside the
 //! name field, "Private to this vault", Cancel / Create space; and the UCAN root
 //! the new space gets.
@@ -58,15 +58,20 @@ pub fn shl_chn_410_201_new_space_modal_initializes_ucan_root() {
         });
         window.show().unwrap();
 
-        let opener: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.CHN.410.201.DSK").collect();
-        assert_eq!(opener.len(), 1);
-        assert_eq!(
-            opener[0].accessible_label().as_deref(),
-            Some("SHL.CHN.410.201.DSK")
-        );
+        // New space opens from the left rail's space switcher.
+        let pick = |key: &str| {
+            dewey_select(&window, key)
+                .into_iter()
+                .next()
+                .unwrap_or_else(|| panic!("{key}"))
+        };
         assert!(!bridge.get_new_space_modal_open());
-        opener[0].single_click(PointerEventButton::Left).await;
+        pick("SHL.RAL.020.001.DSK@switch")
+            .single_click(PointerEventButton::Left)
+            .await;
+        pick("SHL.DOK.410.201.DSK@switcher:new")
+            .single_click(PointerEventButton::Left)
+            .await;
         assert!(bridge.get_new_space_modal_open());
 
         let one = |key: &str| {
@@ -76,19 +81,19 @@ pub fn shl_chn_410_201_new_space_modal_initializes_ucan_root() {
         };
         // A 400px card: close, the letter tile beside the name field, the
         // private switch (on), then Cancel and Create space.
-        let card = one("SHL.CHN.410.201.DSK@dialog");
+        let card = one("SHL.DOK.410.201.DSK@dialog");
         assert!((card.size().width - 400.0).abs() < 0.5, "{:?}", card.size());
-        let close = one("SHL.CHN.410.201.DSK@close");
-        let tile = one("SHL.CHN.410.201.DSK@tile:");
-        let name = one("SHL.CHN.410.201.DSK@name");
+        let close = one("SHL.DOK.410.201.DSK@close");
+        let tile = one("SHL.DOK.410.201.DSK@tile:");
+        let name = one("SHL.DOK.410.201.DSK@name");
         assert!((tile.size().width - 48.0).abs() < 0.5, "{:?}", tile.size());
         assert!(name.absolute_position().x > tile.absolute_position().x + 47.0);
         assert!(tile.absolute_position().y > close.absolute_position().y);
-        let private = one("SHL.CHN.410.201.DSK@private");
+        let private = one("SHL.DOK.410.201.DSK@private");
         assert_eq!(private.accessible_checked(), Some(true));
         assert!(private.absolute_position().y > tile.absolute_position().y + 47.0);
-        let cancel = one("SHL.CHN.410.201.DSK@cancel");
-        let create = one("SHL.CHN.410.201.DSK@create");
+        let cancel = one("SHL.DOK.410.201.DSK@cancel");
+        let create = one("SHL.DOK.410.201.DSK@create");
         assert!(cancel.absolute_position().y > private.absolute_position().y);
         assert!(create.absolute_position().x > cancel.absolute_position().x);
 
@@ -101,13 +106,18 @@ pub fn shl_chn_410_201_new_space_modal_initializes_ucan_root() {
         assert!(bridge.get_new_space_modal_open());
         cancel.single_click(PointerEventButton::Left).await;
         assert!(!bridge.get_new_space_modal_open());
-        opener[0].single_click(PointerEventButton::Left).await;
+        pick("SHL.RAL.020.001.DSK@switch")
+            .single_click(PointerEventButton::Left)
+            .await;
+        pick("SHL.DOK.410.201.DSK@switcher:new")
+            .single_click(PointerEventButton::Left)
+            .await;
         assert!(bridge.get_new_space_modal_open());
 
         // The tile shows the name's first letter.
         // (The dialog was closed and opened again: look the field up anew.)
-        one("SHL.CHN.410.201.DSK@name").set_accessible_value("field notes");
-        one("SHL.CHN.410.201.DSK@tile:F");
+        one("SHL.DOK.410.201.DSK@name").set_accessible_value("field notes");
+        one("SHL.DOK.410.201.DSK@tile:F");
         bridge.set_new_space_name("Field Notes".into());
         let confirm: Vec<_> =
             ElementHandle::find_by_element_id(&window, "CentralShell::create-space-confirm")

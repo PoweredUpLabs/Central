@@ -19,24 +19,28 @@ import {
     UiSharedWithPopoverRow,
 } from "models.slint";
 import { UiSearchHit } from "topbar/search-palette.slint";
+import { SlashMenuRow } from "editor/slash-menu.slint";
+
+export { SlashMenuRow }
 
 export global CentralUiBridge {
+    // CVS.BLK.180.201 — the slash menu's rows for what has been typed.
+    pure callback slash-rows-for(string) -> [SlashMenuRow];
     // ------------------------------------------------------------------------
     // STEP 2 & 3: Reactive Space, Type & Navigation Models
     // ------------------------------------------------------------------------
     in-out property <[UiSpace]> spaces: [];
     in-out property <string> active_space_id: "space-personal-vault";
-    in-out property <string> active_space_name: "Personal Vault";
+    in-out property <string> active_space_name: "Personal Space";
     in-out property <bool> active_space_is_private: true;
     in-out property <string> space_filter_query: "";
     in-out property <bool> space_switcher_open: false;
     in-out property <string> profile_username: "ed25519:local";
     in-out property <string> vault_public_key: "";
-    in-out property <string> accent_theme: "blue";
-    in-out property <string> accent_hex: "#3B82F6";
-    in-out property <string> surface_token_strip: "#09090B|#111114|#1C1C21";
+    in-out property <string> accent_theme: "violet";
+    in-out property <string> accent_hex: "#E0B6FF";
+    in-out property <string> surface_token_strip: "#070708|#18181B|#18181B";
     // Channel sidebar (Zone 1): collapsed = slim 64px icon rail; hidden = 0px.
-    in-out property <bool> channels_rail_collapsed: false;
     in-out property <bool> channels_rail_hidden: false;
     in-out property <string> channels_active_pin: "";
     in-out property <[UiCommunityHub]> community_hubs: [];
@@ -50,10 +54,10 @@ export global CentralUiBridge {
     in-out property <bool> confirm_wipe_open: false;
 
     public function apply-accent(theme: string) {
-        if theme == "violet" {
-            self.accent_theme = "violet";
-            self.accent_hex = "#8B5CF6";
-            CentralTokens.color-accent-primary = #8B5CF6;
+        if theme == "blue" {
+            self.accent_theme = "blue";
+            self.accent_hex = "#3B82F6";
+            CentralTokens.color-accent-primary = #3B82F6;
         } else if theme == "teal" {
             self.accent_theme = "teal";
             self.accent_hex = "#14B8A6";
@@ -63,38 +67,31 @@ export global CentralUiBridge {
             self.accent_hex = "#F43F5E";
             CentralTokens.color-accent-primary = #F43F5E;
         } else {
-            self.accent_theme = "blue";
-            self.accent_hex = "#3B82F6";
-            CentralTokens.color-accent-primary = #3B82F6;
+            self.accent_theme = "violet";
+            self.accent_hex = "#E0B6FF";
+            CentralTokens.color-accent-primary = #E0B6FF;
         }
     }
 
     public function cycle-accent() {
-        if self.accent_theme == "blue" {
-            self.apply-accent("violet");
-        } else if self.accent_theme == "violet" {
+        if self.accent_theme == "violet" {
+            self.apply-accent("blue");
+        } else if self.accent_theme == "blue" {
             self.apply-accent("teal");
         } else if self.accent_theme == "teal" {
             self.apply-accent("rose");
         } else {
-            self.apply-accent("blue");
+            self.apply-accent("violet");
         }
     }
 
-    // Top-left channel sidebar toggle: 200px -> 64px -> 0px -> 200px.
+    // The top bar's dock toggle: shown <-> hidden.
     public function cycle-channel-sidebar() {
-        if self.channels_rail_hidden {
-            self.channels_rail_hidden = false;
-            self.channels_rail_collapsed = false;
-        } else if self.channels_rail_collapsed {
-            self.channels_rail_hidden = true;
-        } else {
-            self.channels_rail_collapsed = true;
-        }
+        self.channels_rail_hidden = !self.channels_rail_hidden;
     }
 
     // Top-left widgets sidebar toggle: 200px <-> 0px.
-    // SHL.RSB.110.301 — the object page's Properties button and Ctrl+Shift+R. Closes the
+    // SHL.ENT.011.203 — the top bar toggle and Ctrl+Shift+R. Closes the
     // right sidebar from any mode; opens it in Properties mode.
     public function toggle-right-sidebar() {
         if (self.object_properties_open || self.version_history_open) {
@@ -110,24 +107,12 @@ export global CentralUiBridge {
         self.space_sidebar_collapsed = !self.space_sidebar_collapsed;
     }
 
-    public function cycle-rails() {
-        self.channels_rail_hidden = false;
-        if !self.channels_rail_collapsed {
-            self.channels_rail_collapsed = true;
-        } else if !self.space_sidebar_collapsed {
-            self.space_sidebar_collapsed = true;
-        } else {
-            self.channels_rail_collapsed = false;
-            self.space_sidebar_collapsed = false;
-        }
-    }
-
     public function cycle-font() {
         if !self.fonts_loaded {
             self.ui_font_family = CentralFonts.ui-family;
             self.fonts_loaded = true;
         } else if self.ui_font_family == CentralFonts.ui-family {
-            self.ui_font_family = "monospace";
+            self.ui_font_family = CentralFonts.code-family;
         } else {
             self.ui_font_family = CentralFonts.ui-family;
         }
@@ -177,15 +162,19 @@ export global CentralUiBridge {
     in-out property <string> active_view_tab: "table";
     in-out property <string> breadcrumb_trail: "Personal Vault / Tasks";
     // SHL.TOP.110.101 — the trail split for display: earlier crumbs muted, the last one bright.
-    in-out property <string> breadcrumb_parent: "Personal Vault";
+    in-out property <string> breadcrumb_parent: "Personal Space";
     in-out property <string> breadcrumb_current: "Tasks";
-    in-out property <string> sync_status_label: "Iroh QUIC · 1 Peer";
-    in-out property <string> sync_tone: "synced";
+    in-out property <string> sync_status_label: "Offline Local Vault";
+    in-out property <string> sync_tone: "offline";
     in-out property <string> search_query: "";
     in-out property <string> search_results_label: "";
     in-out property <string> search_hit_id: "";
     in-out property <[UiSearchHit]> search_hits: [];
     in-out property <bool> search_palette_open: false;
+    // SHL.STM.410.001 — opened from the Dock's apps grid.
+    in-out property <bool> start_menu_open: false;
+    // SHL.RAL.001 — the right side rail's width, kept while the app runs.
+    in-out property <length> right_rail_width: 320px;
     // CVS.BLK.140.002 — the open task's Done property.
     in-out property <bool> active_object_done: false;
     // CVS.BLK.140.005 — today's date for the calendar (set from the host clock).
@@ -224,12 +213,13 @@ export global CentralUiBridge {
         thumbnail_bytes: 0,
     };
     in-out property <[UiProperty]> active_object_properties: [];
+    in-out property <[UiProperty]> active_object_hidden_properties: [];
     in-out property <bool> active_shared_with_popover_open: false;
     in-out property <[UiSharedWithPopoverRow]> active_shared_with_rows: [];
-    // SHL.RSB.210.101 Properties sidebar: row keys, Type first ("type,tag,status"),
+    // SHL.RAL.270.001 Properties sidebar: row keys, Type first ("type,tag,status"),
     // and the active object's type object id for the Edit type button.
     in-out property <string> active_object_property_rows: "type";
-    // SHL.RSB.210.202 — the Local section's keys, comma-separated.
+    // SHL.RAL.270.002 — the Local section's keys, comma-separated.
     in-out property <string> active_object_local_rows: "";
     in-out property <string> active_object_type_id: "";
     in-out property <[UiObjectCard]> active_object_links: [];
@@ -250,7 +240,7 @@ export global CentralUiBridge {
 
     // "+ Add Property" Popover State
     in-out property <bool> add_property_popover_open: false;
-    // SHL.RSB.010.001 — Zone 5 right sidebar beside the object page. Open while
+    // SHL.RAL.040.001 — Zone 5 right sidebar beside the object page. Open while
     // `object_properties_open` (or version history) is set; `right_sidebar_mode`
     // picks its panel: "properties" or "edit-type". Version history shows as
     // "history" mode while `version_history_open`.
@@ -355,7 +345,7 @@ export global CentralUiBridge {
     // CVS.BLK.120.201.DSK select popover: add an option and give the object that value.
     callback create_select_option(/* obj_id */ string, /* prop_key */ string, /* name */ string, /* is_public */ bool);
     callback toggle_property_visibility(/* obj_id */ string, /* prop_key */ string);
-    // SHL.RSB.210.202 — a Local row's "Add to type".
+    // SHL.RAL.270.002 — a Local row's "Add to type".
     callback move_property_to_type(/* obj_id */ string, /* prop_key */ string);
     callback add_property_to_object(/* obj_id */ string, /* prop_name */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool, /* save_to_schema */ bool);
 
@@ -370,7 +360,7 @@ export global CentralUiBridge {
     callback editor_intent(/* action */ string, /* arg1 */ string, /* arg2 */ string, /* arg3 */ string);
     in-out property <bool> marks_toolbar_open: false;
     in-out property <string> editor_description: "";
-    // SHL.RSB.320 — the open object's header, set by its type's Layout widget.
+    // SHL.RAL.320 — the open object's header, set by its type's Layout widget.
     in-out property <string> editor_header_position: "left";
     in-out property <string> editor_properties_view: "line";
     in-out property <bool> editor_full_width: false;

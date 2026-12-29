@@ -22,7 +22,7 @@ pub fn shl_top_010_001_sticky_topbar_layout() {
         assert_eq!(bar.len(), 1);
         assert_eq!(bar[0].accessible_value().as_deref(), Some("sticky"));
         assert!(
-            near(bar[0].size().height, 44.0),
+            near(bar[0].size().height, 40.0),
             "bar height {}",
             bar[0].size().height
         );
@@ -39,13 +39,14 @@ pub fn shl_top_010_001_sticky_topbar_layout() {
         assert_eq!(zone.len(), 1);
         assert_eq!(canvas.len(), 1);
         assert!(
-            near(zone[0].size().height, 44.0),
+            near(zone[0].size().height, 40.0),
             "zone height {}",
             zone[0].size().height
         );
+        // The bar spans the whole window, over the dock, the rails and the canvas.
         assert!(
-            (zone[0].size().width - canvas[0].size().width).abs() < 80.0,
-            "top bar {} and canvas {} share the main column",
+            near(zone[0].size().width, 1680.0) && canvas[0].size().width < zone[0].size().width,
+            "top bar {} spans the window, canvas {}",
             zone[0].size().width,
             canvas[0].size().width
         );

@@ -1,0 +1,37 @@
+// Vault entry · Basic setup, for "Just me": your name. Daily notes are not offered for now.
+// Made from Figma: Central — Screens & Workflows, frame 207:20997.
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+import { EntryField } from "../components/entry-field.slint";
+
+export component OnboardingBasicSetup inherits EntryPage {
+    screen-code: "SHL.SET.010.011.DSK";
+    in-out property <string> name;
+    in property <string> name-error;
+    callback next();
+
+    title: "Basic setup";
+    content-top: 378px;
+
+    Rectangle {
+        height: 92px;
+        field := EntryField {
+            y: 0;
+            placeholder: "Your name";
+            code: "Your name";
+            text <=> root.name;
+            error: root.name-error;
+            init => { self.focus(); }
+            accepted => { root.next(); }
+        }
+        HorizontalLayout {
+            y: 56px;
+            height: 36px;
+            alignment: center;
+            EntryButton {
+                label: "Continue";
+                code: "Continue";
+                clicked => { root.next(); }
+            }
+        }
+    }
+}

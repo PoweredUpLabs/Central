@@ -1,7 +1,7 @@
 //! Feed items to ledger objects (`PLG.BNK.610.201.DSK`), moved here from Central's core
 //! (`conn-banking-sync`, `installed-surfaces::banking`) and fixed:
 //!
-//! - Each bank account becomes a BudgetAccount (`TOL.LDG` schema) with path
+//! - Each bank account becomes a BudgetAccount (`APP.LDG` schema) with path
 //!   `Assets:<Org>:<Account>`, or `Liabilities:` for cards and loans.
 //! - The sign decides the entry (the old code took `abs()` and booked everything as spending):
 //!   an outflow debits `Expenses:Uncategorized` and credits the account; an inflow debits the

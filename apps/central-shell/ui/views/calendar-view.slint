@@ -1,212 +1,293 @@
-// Sprint 47 — calendar layout body (`CVS.QRY.260.*.DSK`).
+// Sprint 47 — calendar layout body (`CVS.QRY.260.*.DSK`): a month grid (#459).
 import { CentralTokens } from "../design-tokens.slint";
 import { ViewsUiBridge } from "views-bridge.slint";
 import { StrikeTitle } from "../strike-title.slint";
+
+component NavButton inherits Rectangle {
+    in property <string> text;
+    in property <string> value;
+    in property <string> code: "CVS.QRY.260.201.DSK";
+    in property <bool> selected;
+    callback clicked();
+
+    width: label.preferred-width + 2 * CentralTokens.spacing-sm;
+    height: 28px;
+    border-radius: CentralTokens.radius-full;
+    background: touch.has-hover || root.selected ? CentralTokens.color-bg-surface-active : transparent;
+    border-width: focus.has-focus ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+
+    label := Text {
+        text: root.text;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.code;
+        accessible-value: root.value;
+        accessible-checked: root.selected;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+    focus := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == " " {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+}
 
 export component CalendarView inherits VerticalLayout {
     spacing: CentralTokens.spacing-xs;
     vertical-stretch: 1;
 
     Rectangle {
-        height: 28px;
-        background: CentralTokens.color-bg-rail-outer;
-        border-radius: CentralTokens.radius-sm;
+        height: 32px;
         accessible-role: list;
         accessible-label: "CVS.QRY.260.201.DSK";
         accessible-value: ViewsUiBridge.calendar_date_property + "|" + ViewsUiBridge.calendar_month;
 
         HorizontalLayout {
-            padding-left: CentralTokens.spacing-xs;
-            padding-right: CentralTokens.spacing-xs;
             spacing: CentralTokens.spacing-xs;
             Text {
-                text: "Calendar · " + ViewsUiBridge.calendar_date_property;
-                color: CentralTokens.color-text-muted;
-                font-size: CentralTokens.font-caption;
+                horizontal-stretch: 1;
+                text: ViewsUiBridge.calendar_month_label;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h3;
+                font-weight: 600;
                 vertical-alignment: center;
             }
-            Rectangle {
-                width: 88px;
+            for span in ["month", "week"] : NavButton {
+                text: span == "month" ? "Month" : "Week";
+                code: "CVS.QRY.260.302.DSK";
+                value: span;
+                selected: ViewsUiBridge.calendar_span == span;
+                clicked => { ViewsUiBridge.set_calendar_span(span); }
+            }
+            NavButton { text: "‹"; code: "CVS.QRY.260.302.DSK"; value: "previous"; clicked => { ViewsUiBridge.show_calendar_month(-1); } }
+            NavButton { text: "Today"; code: "CVS.QRY.260.302.DSK"; value: "today"; clicked => { ViewsUiBridge.show_calendar_month(0); } }
+            NavButton { text: "›"; code: "CVS.QRY.260.302.DSK"; value: "next"; clicked => { ViewsUiBridge.show_calendar_month(1); } }
+        }
+    }
+
+    HorizontalLayout {
+        height: 20px;
+        for name in ViewsUiBridge.calendar_span == "week"
+            ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+            : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : Text {
+            horizontal-stretch: 1;
+            width: parent.width / 7;
+            text: name;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            horizontal-alignment: right;
+        }
+    }
+
+    if ViewsUiBridge.calendar_span == "week" : Rectangle {
+        height: 0px;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.260.204.DSK";
+        accessible-value: ViewsUiBridge.calendar_month_label;
+    }
+
+    grid := Rectangle {
+        vertical-stretch: 1;
+        min-height: 360px;
+        property <int> weeks: max(1, ViewsUiBridge.calendar_days.length / 7);
+        property <length> cell-width: self.width / 7;
+        property <length> cell-height: self.height / self.weeks;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.260.202.DSK";
+        accessible-value: ViewsUiBridge.draft_move_object_id + "->" + ViewsUiBridge.draft_calendar_day;
+
+        for cell[index] in ViewsUiBridge.calendar_days : Rectangle {
+            property <int> column: mod(index, 7);
+            property <int> week: floor(index / 7);
+            property <int> fits: max(0, floor((self.height - 28px) / 22px));
+            x: self.column * grid.cell-width;
+            y: self.week * grid.cell-height;
+            width: grid.cell-width;
+            height: grid.cell-height;
+            accessible-role: groupbox;
+            accessible-label: "CVS.QRY.260.203.DSK";
+            accessible-value: cell.day;
+
+            Rectangle { height: 1px; y: 0px; background: CentralTokens.color-border-subtle; }
+            Rectangle { width: 1px; x: parent.width - 1px; background: CentralTokens.color-border-subtle; }
+
+            // New object on this day: the "+" shows on hover.
+            add := TouchArea {
+                x: CentralTokens.spacing-xs;
+                y: CentralTokens.spacing-2xs;
+                width: 24px;
                 height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-bg-surface-elevated;
+                accessible-role: button;
+                accessible-label: "CVS.QRY.260.203.DSK";
+                accessible-value: "create|" + cell.day;
+                accessible-action-default => { ViewsUiBridge.create_on_day(cell.day); }
+                clicked => { ViewsUiBridge.create_on_day(cell.day); }
                 Text {
-                    text: "Bind due";
-                    color: CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    horizontal-alignment: center;
+                    text: "+";
+                    color: add.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-body-md;
+                }
+            }
+
+            // The day number opens the day's list.
+            number := Rectangle {
+                x: parent.width - self.width - CentralTokens.spacing-xs;
+                y: CentralTokens.spacing-2xs;
+                width: 28px;
+                height: 22px;
+                border-radius: CentralTokens.radius-sm;
+                border-width: day-focus.has-focus ? 2px : 0px;
+                border-color: CentralTokens.color-border-focus;
+                Text {
+                    text: cell.label;
+                    color: cell.today ? CentralTokens.color-accent-primary
+                        : (cell.in-month ? CentralTokens.color-text-primary : CentralTokens.color-text-muted);
+                    font-size: CentralTokens.font-caption;
+                    font-weight: cell.today ? 700 : 400;
+                    horizontal-alignment: right;
                     vertical-alignment: center;
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "CVS.QRY.260.201.DSK";
-                    accessible-value: "bind:due_date";
-                    clicked => { ViewsUiBridge.set_calendar_property("due_date"); }
+                    accessible-label: "CVS.QRY.260.203.DSK";
+                    accessible-value: "open|" + cell.day;
+                    accessible-action-default => { ViewsUiBridge.open_calendar_day(cell.day); }
+                    clicked => { ViewsUiBridge.open_calendar_day(cell.day); }
+                }
+                day-focus := FocusScope {
+                    width: 0px;
+                    key-pressed(event) => {
+                        if event.text == Key.Return || event.text == " " {
+                            ViewsUiBridge.open_calendar_day(cell.day);
+                            return accept;
+                        }
+                        reject
+                    }
+                }
+            }
+
+            for item[row] in cell.items : Rectangle {
+                property <length> drag-x: chip.pressed ? chip.mouse-x - chip.pressed-x : 0px;
+                property <length> drag-y: chip.pressed ? chip.mouse-y - chip.pressed-y : 0px;
+                visible: row < parent.fits;
+                x: CentralTokens.spacing-xs + self.drag-x;
+                y: 28px + row * 22px + self.drag-y;
+                z: chip.pressed ? 10 : 0;
+                width: parent.width - 2 * CentralTokens.spacing-xs;
+                height: 20px;
+                border-radius: CentralTokens.radius-xs;
+                background: CentralTokens.color-bg-surface-elevated;
+
+                Rectangle {
+                    x: CentralTokens.spacing-xs;
+                    y: (parent.height - self.height) / 2;
+                    width: 6px;
+                    height: 6px;
+                    border-radius: CentralTokens.radius-full;
+                    background: CentralTokens.color-accent-primary;
+                }
+                StrikeTitle {
+                    x: CentralTokens.spacing-lg;
+                    width: parent.width - self.x - CentralTokens.spacing-xs;
+                    text: item.title;
+                    done: item.done;
+                    font-size: CentralTokens.font-caption;
+                }
+                // Drag to another day to change the date; click opens the object.
+                chip := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.260.202.DSK";
+                    accessible-value: "item|" + item.id + "|" + cell.day;
+                    accessible-action-default => { ViewsUiBridge.open_beside(item.id); }
+                    pointer-event(event) => {
+                        if event.kind != PointerEventKind.up || event.button != PointerEventButton.left {
+                            return;
+                        }
+                        if abs((self.mouse-x - self.pressed-x) / 1px) < 6 && abs((self.mouse-y - self.pressed-y) / 1px) < 6 {
+                            ViewsUiBridge.open_beside(item.id);
+                            return;
+                        }
+                        // The pointer's place on the grid picks the day.
+                        root.drop(
+                            item.id,
+                            floor((self.absolute-position.x + self.mouse-x - grid.absolute-position.x) / grid.cell-width),
+                            floor((self.absolute-position.y + self.mouse-y - grid.absolute-position.y) / grid.cell-height));
+                    }
+                }
+            }
+
+            if cell.count > self.fits : Text {
+                x: CentralTokens.spacing-sm;
+                y: parent.height - self.height;
+                text: "+" + (cell.count - parent.fits) + " more";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+            }
+        }
+
+        if ViewsUiBridge.calendar_open_day != "" : Rectangle {
+            x: parent.width - self.width - CentralTokens.spacing-md;
+            y: CentralTokens.spacing-md;
+            z: 20;
+            width: 260px;
+            height: min(day-list.preferred-height, parent.height - 2 * CentralTokens.spacing-md);
+            clip: true;
+            background: CentralTokens.color-bg-surface-card;
+            border-radius: CentralTokens.radius-md;
+            drop-shadow-blur: 16px;
+            drop-shadow-color: #00000066;
+            accessible-role: list;
+            accessible-label: "CVS.QRY.260.301.DSK";
+            accessible-value: ViewsUiBridge.calendar_open_day + "|" + ViewsUiBridge.calendar_day_ids_csv;
+
+            TouchArea { }
+            day-list := VerticalLayout {
+                padding: CentralTokens.spacing-md;
+                spacing: CentralTokens.spacing-xs;
+                HorizontalLayout {
+                    Text {
+                        horizontal-stretch: 1;
+                        text: ViewsUiBridge.calendar_open_day;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                    NavButton { text: "✕"; value: "close-day"; clicked => { ViewsUiBridge.close_calendar_day(); } }
+                }
+                if ViewsUiBridge.calendar_day_rows.length == 0 : Text {
+                    text: "Nothing on this day";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-caption;
+                }
+                for row in ViewsUiBridge.calendar_day_rows : StrikeTitle {
+                    text: row.title;
+                    done: row.done;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 400;
                 }
             }
         }
     }
 
-    Rectangle {
-        vertical-stretch: 1;
-        background: CentralTokens.color-bg-surface-card;
-        border-radius: CentralTokens.radius-sm;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-
-        VerticalLayout {
-            padding: CentralTokens.spacing-sm;
-            spacing: CentralTokens.spacing-sm;
-
-            HorizontalLayout {
-                spacing: CentralTokens.spacing-xs;
-                alignment: start;
-                for cell in ViewsUiBridge.calendar_days : Rectangle {
-                    width: 72px;
-                    height: 64px;
-                    background: CentralTokens.color-bg-surface-elevated;
-                    border-radius: CentralTokens.radius-xs;
-                    border-width: 1px;
-                    border-color: ViewsUiBridge.calendar_open_day == cell.day ? CentralTokens.color-accent-primary : CentralTokens.color-border-subtle;
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.260.203.DSK";
-                    accessible-value: cell.day;
-
-                    VerticalLayout {
-                        padding: 4px;
-                        spacing: 2px;
-                        Text {
-                            text: cell.label;
-                            color: CentralTokens.color-text-primary;
-                            font-size: 10px;
-                            font-weight: 700;
-                        }
-                        Text {
-                            text: cell.count + " items";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: 9px;
-                        }
-                        HorizontalLayout {
-                            spacing: 2px;
-                            Rectangle {
-                                width: 28px;
-                                height: 16px;
-                                border-radius: 2px;
-                                background: CentralTokens.color-accent-primary;
-                                Text {
-                                    text: "+";
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: 10px;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
-                                }
-                                TouchArea {
-                                    accessible-role: button;
-                                    accessible-label: "CVS.QRY.260.203.DSK";
-                                    accessible-value: "create|" + cell.day;
-                                    clicked => { ViewsUiBridge.create_on_day(cell.day); }
-                                }
-                            }
-                            Rectangle {
-                                width: 32px;
-                                height: 16px;
-                                border-radius: 2px;
-                                background: CentralTokens.color-bg-rail-outer;
-                                Text {
-                                    text: "Open";
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: 9px;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
-                                }
-                                TouchArea {
-                                    accessible-role: button;
-                                    accessible-label: "CVS.QRY.260.203.DSK";
-                                    accessible-value: "open|" + cell.day;
-                                    clicked => { ViewsUiBridge.open_calendar_day(cell.day); }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Rectangle {
-                height: 28px;
-                background: CentralTokens.color-bg-rail-outer;
-                border-radius: CentralTokens.radius-xs;
-                accessible-role: list;
-                accessible-label: "CVS.QRY.260.202.DSK";
-                accessible-value: ViewsUiBridge.draft_move_object_id + "->" + ViewsUiBridge.draft_calendar_day;
-
-                HorizontalLayout {
-                    padding-left: CentralTokens.spacing-xs;
-                    spacing: CentralTokens.spacing-xs;
-                    Text {
-                        text: "Drag card to day";
-                        color: CentralTokens.color-text-muted;
-                        font-size: CentralTokens.font-caption;
-                        vertical-alignment: center;
-                    }
-                    Rectangle {
-                        width: 64px;
-                        height: 22px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: CentralTokens.radius-xs;
-                        background: CentralTokens.color-accent-primary;
-                        Text {
-                            text: "Drop";
-                            color: CentralTokens.color-text-primary;
-                            font-size: 10px;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            accessible-role: button;
-                            accessible-label: "CVS.QRY.260.202.DSK";
-                            accessible-value: "drag|" + ViewsUiBridge.draft_move_object_id + "|" + ViewsUiBridge.draft_calendar_day;
-                            clicked => {
-                                ViewsUiBridge.drag_calendar_card(
-                                    ViewsUiBridge.draft_move_object_id,
-                                    ViewsUiBridge.draft_calendar_day
-                                );
-                            }
-                        }
-                    }
-                }
-            }
-
-            Rectangle {
-                height: 72px;
-                background: CentralTokens.color-bg-surface-elevated;
-                border-radius: CentralTokens.radius-sm;
-                accessible-role: list;
-                accessible-label: "CVS.QRY.260.301.DSK";
-                accessible-value: ViewsUiBridge.calendar_open_day + "|" + ViewsUiBridge.calendar_day_ids_csv;
-
-                VerticalLayout {
-                    padding: CentralTokens.spacing-sm;
-                    spacing: 2px;
-                    Text {
-                        text: ViewsUiBridge.calendar_open_day == "" ? "Day list" : ("Day " + ViewsUiBridge.calendar_open_day);
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-body-sm;
-                        font-weight: 700;
-                    }
-                    if ViewsUiBridge.calendar_day_rows.length == 0 : Text {
-                        text: "(empty)";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-caption;
-                    }
-                    for row in ViewsUiBridge.calendar_day_rows : StrikeTitle {
-                        text: row.title;
-                        done: row.done;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 400;
-                    }
-                }
-            }
+    function drop(id: string, column: int, week: int) {
+        if column < 0 || column > 6 || week < 0 {
+            return;
+        }
+        if week * 7 + column < ViewsUiBridge.calendar_days.length {
+            ViewsUiBridge.drag_calendar_card(id, ViewsUiBridge.calendar_days[week * 7 + column].day);
         }
     }
 }

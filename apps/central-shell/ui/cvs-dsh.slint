@@ -3,6 +3,7 @@
 // Slot order, column breakpoints, storage health, and file-backup counts match
 // `apps/central-shell/src/dashboard.rs`.
 
+import { CentralUiBridge } from "shell-bridge.slint";
 import { CentralTokens } from "design-tokens.slint";
 import { UiObjectCard } from "models.slint";
 import { StrikeTitle } from "strike-title.slint";
@@ -218,7 +219,7 @@ component QuickCaptureCard inherits WidgetChrome {
 
     Rectangle {
         height: 32px;
-        background: CentralTokens.color-bg-canvas;
+        background: CentralTokens.color-surface-background;
         border-radius: CentralTokens.radius-sm;
         border-width: 1px;
         border-color: CentralTokens.color-border-subtle;
@@ -248,7 +249,7 @@ component QuickCaptureCard inherits WidgetChrome {
         background: CentralTokens.color-accent-primary;
         Text {
             text: "Capture";
-            color: CentralTokens.color-text-primary;
+            color: CentralTokens.color-on-accent;
             font-size: CentralTokens.font-body-sm;
             font-weight: 700;
             horizontal-alignment: center;
@@ -532,16 +533,15 @@ component RoutedSlot inherits Rectangle {
 
 export component CvsDashboard inherits Rectangle {
     visible: CvsDsh.open;
-    background: CentralTokens.color-bg-canvas;
+    background: CentralTokens.color-surface-background;
     clip: true;
 
-    in property <string> space-name: "Personal Vault";
+    in property <string> space-name: "Personal Space";
     in property <string> space-id: "space-personal-vault";
     in property <int> space-count: 0;
     in property <[UiObjectCard]> schedule-objects;
     in property <[UiObjectCard]> pinned-objects;
     in property <length> shell-width: 1680px;
-    in property <bool> channels-collapsed: false;
     in property <bool> channels-hidden: false;
     in property <bool> space-collapsed: false;
 
@@ -579,7 +579,7 @@ export component CvsDashboard inherits Rectangle {
                 wrap: word-wrap;
             }
             Text {
-                text: "Pepper · \{CvsDsh.ai-status}";
+                text: "Central agent · \{CvsDsh.ai-status}";
                 color: CentralTokens.color-text-secondary;
                 font-size: CentralTokens.font-body-sm;
             }
@@ -650,7 +650,10 @@ export component CvsDashboard inherits Rectangle {
                     ? CentralTokens.color-label-teal
                     : CentralTokens.color-bg-surface-card;
                 pressed => {
+                    // What the rail's Overview row did: the only way in now.
                     CvsDsh.scope = "space_overview";
+                    CentralUiBridge.active_view_mode = "space_overview";
+                    CentralUiBridge.open_space_overview();
                 }
             }
             ToolButton {
@@ -709,7 +712,7 @@ export component CvsDashboard inherits Rectangle {
             // (spacing-lg twice), so the track matches the canvas that actually fits.
             property <length> channels-span: root.shell-width < 760px || root.channels-hidden
                 ? 0px
-                : (root.channels-collapsed ? CentralTokens.layout-channels-rail-slim-width : CentralTokens.layout-channels-rail-width);
+                : CentralTokens.layout-channels-rail-slim-width;
             property <length> space-span: root.shell-width < 760px
                 ? 0px
                 : (root.space-collapsed ? 0px : CentralTokens.layout-space-sidebar-width);
