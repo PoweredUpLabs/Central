@@ -942,6 +942,10 @@ Powerline approved assigning codes to every Team Library component that had none
 | `CVS.BLK.230.003.DSK` | layout/3-col | `269:202` |
 | `CVS.BLK.230.004.DSK` | layout/mixed | `269:210` |
 | `CVS.BLK.420.101.DSK` | select-value-popover | `314:979` |
+| `CVS.BLK.420.102.DSK` | multi-select-value-popover | `2644:592` |
+| `CVS.BLK.420.103.DSK` | text-value-popover (short, long, markdown) | `2644:406` |
+| `CVS.BLK.420.104.DSK` | value-field-popover (number, URL, email, phone) | `2644:591` |
+| `CVS.BLK.420.105.DSK` | object-link-popover | `2644:634` |
 | `CVS.BLK.430.101.DSK` | object-menu | `313:517` |
 | `CVS.BLK.430.102.DSK` | submenu object-menu › Link to | `316:1001` |
 | `CVS.BLK.430.103.DSK` | submenu object-menu › Export | `316:1019` |
