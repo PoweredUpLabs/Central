@@ -32,6 +32,32 @@ Source: Powerline, 2026-12-29: Profile has one code everywhere; Book, Item, Movi
 
 | Change | From | To | What it is |
 |---|---|---|---|
+| Added | — | **`SHL.SET.070.015`**, **`SHL.SET.210.208`**, **`SHL.SET.230.302`**, **`SHL.SET.230.303`**, **`SHL.STM.410.005`**, **`SHL.STM.410.006`**, **`SHL.ENT.011.146`**, **`SHL.ENT.011.147`** (drawn in the library, now listed) | Powerline, settings and Contacts pass, 2026-12-29 |
+| Added | — | **`CVS.BLK.420.102.DSK`** to **`420.105.DSK`** (multi-select, text, number and link field, and object pickers) | Powerline, property pickers, 2026-12-29 |
+| Renamed | Agent `ENG.VLT.310.201.COR` | **`ENG.VLT.310.250.COR`** | Moved because `201` is Bookmark in the catalog |
+| Renamed | Audio `ENG.VLT.310.202.COR` | **`ENG.VLT.310.101.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Bookmark `ENG.VLT.310.204.COR` | **`ENG.VLT.310.201.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Collection `ENG.VLT.310.205.COR` | **`ENG.VLT.310.102.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Dashboard `ENG.VLT.310.209.COR` | **`ENG.VLT.310.103.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Date `ENG.VLT.310.210.COR` | **`ENG.VLT.310.104.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | File `ENG.VLT.310.213.COR` | **`ENG.VLT.310.105.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Goal `ENG.VLT.310.214.COR` | **`ENG.VLT.310.309.DEV`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Image `ENG.VLT.310.215.COR` | **`ENG.VLT.310.106.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Invoice `ENG.VLT.310.216.COR` | **`ENG.VLT.310.555.FIN`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Journal entry `ENG.VLT.310.217.COR` | **`ENG.VLT.310.406.LIF`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Note `ENG.VLT.310.219.COR` | **`ENG.VLT.310.107.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Project `ENG.VLT.310.224.COR` | **`ENG.VLT.310.203.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Property `ENG.VLT.310.225.COR` | **`ENG.VLT.310.110.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Query `ENG.VLT.310.227.COR` | **`ENG.VLT.310.111.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Receipt `ENG.VLT.310.228.COR` | **`ENG.VLT.310.558.FIN`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Space `ENG.VLT.310.232.COR` | **`ENG.VLT.310.112.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Task `ENG.VLT.310.234.COR` | **`ENG.VLT.310.113.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Template `ENG.VLT.310.235.COR` | **`ENG.VLT.310.114.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Time block `ENG.VLT.310.236.COR` | **`ENG.VLT.310.320.DEV`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Transaction `ENG.VLT.310.237.COR` | **`ENG.VLT.310.561.FIN`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Type `ENG.VLT.310.238.COR` | **`ENG.VLT.310.115.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Video `ENG.VLT.310.239.COR` | **`ENG.VLT.310.116.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | View `ENG.VLT.310.240.COR` | **`ENG.VLT.310.117.COR`** | Type code now matches `docs/catalog/types.md` |
 | Renamed | `ENG.VLT.310.223.COR` | **`ENG.VLT.310.109.COR`** | Profile type: `docs/types-and-properties` and the SDK guide now use the code the catalog, the app and Figma already had; 223 is not reused |
 | Renamed | Book `ENG.VLT.310.603.MED` (`310.203.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.246.COR`** | Pack type becomes a default type |
 | Renamed | Grocery item `ENG.VLT.310.403.LIF` | **Item `ENG.VLT.310.247.COR`** | Default type for shopping lists; "grocery item" stays a synonym |
