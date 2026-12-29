@@ -14,6 +14,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Settings now follows the approved Figma changes: the vault key shows only under Security, Remove vault sits under Vault & storage, "API keys" is now "APIs & MCPs", and Shortcuts & help is Key bindings, listed A to Z with Ctrl+P search, Ctrl+F find and Ctrl+E new object (claude/project-thread-8h54iv).
+
 
 - Catalog: Book, Item (was Grocery item), Movie and Recipe are default types, and "clip" is a synonym for Video. A new vault does not create the four yet; that needs a seed change in `db-core` (claude/project-thread-dotzbo).
 
