@@ -133,13 +133,33 @@ pub fn shl_ral_270_001_properties_sidebar() {
             if rows != "rows:type,tag,status,assignee,url,due_date,shared_with" {
                 return Err(format!("rows {rows}"));
             }
-            for prompt in ["Add link", "Select date", "Select objects"] {
+            for prompt in ["Add URL", "Select date", "Select object"] {
                 if by_label(&window, prompt).is_empty() {
                     return Err(format!("no empty prompt {prompt:?}"));
                 }
             }
             if !by_label(&window, "CVS.BLK.120.201.DSK@done=true").is_empty() {
                 return Err("a Hidden property shows".into());
+            }
+            // SHL.RAL.270.003 — the Hidden caret row shows them, and closes again.
+            let caret = by_label(&window, "SHL.RAL.270.003.DSK@collapsed");
+            if caret.len() != 1 {
+                return Err(format!("expected 1 Hidden row, found {}", caret.len()));
+            }
+            caret[0].single_click(PointerEventButton::Left).await;
+            if by_label(&window, "CVS.BLK.120.201.DSK@done=true").len() != 1 {
+                return Err("Hidden open does not show the Hidden property".into());
+            }
+            let caret = by_label(&window, "SHL.RAL.270.003.DSK@expanded");
+            if caret.len() != 1 {
+                return Err("Hidden row did not report open".into());
+            }
+            caret[0].single_click(PointerEventButton::Left).await;
+            if !by_label(&window, "CVS.BLK.120.201.DSK@done=true").is_empty() {
+                return Err("Hidden closed still shows the property".into());
+            }
+            if !by_label(&window, "Empty").is_empty() {
+                return Err("a row still says Empty".into());
             }
 
             // A value set on the object shows when it opens again.

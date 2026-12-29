@@ -603,6 +603,8 @@ pub struct UiViewportSnapshot {
     pub selected_template_id: String,
     pub active_object_card: Option<UiObjectCard>,
     pub active_object_properties: Vec<UiProperty>,
+    /// The type's Hidden properties, shown only when the rail's Hidden row is open.
+    pub active_object_hidden_properties: Vec<UiProperty>,
     /// Properties sidebar row keys, Type first ("type,tag,status"), for
     /// `SHL.RAL.270.001.DSK`'s accessible value.
     #[serde(default)]
@@ -863,6 +865,7 @@ impl UiViewportSnapshot {
             selected_template_id: String::new(),
             active_object_card: None,
             active_object_properties: Vec::new(),
+            active_object_hidden_properties: Vec::new(),
             active_object_property_rows: String::new(),
             active_object_local_rows: String::new(),
             active_object_type_id: String::new(),
@@ -1279,6 +1282,8 @@ impl UiViewportSnapshot {
                 self.active_object_property_rows =
                     property_rows_key(&self.active_object_properties);
                 self.active_object_local_rows = local_rows_key(&self.active_object_properties);
+                self.active_object_hidden_properties =
+                    build_ui_hidden_properties(vault, &doc, &all_space_objs);
                 refresh_active_shared_with(self, vault);
                 self.active_object_type_id = vault
                     .type_object_by_key(&doc.space_id, doc.object_type.canonical_name())
@@ -1297,6 +1302,7 @@ impl UiViewportSnapshot {
             } else {
                 self.active_object_card = None;
                 self.active_object_properties.clear();
+                self.active_object_hidden_properties.clear();
                 self.active_object_property_rows.clear();
                 self.active_object_local_rows.clear();
                 self.active_shared_with_rows.clear();
@@ -1901,6 +1907,7 @@ impl UiViewportSnapshot {
                     self.selected_type_key = "task".to_string();
                     self.active_object_card = None;
                     self.active_object_properties.clear();
+                    self.active_object_hidden_properties.clear();
                     self.active_object_property_rows.clear();
                     self.active_object_local_rows.clear();
                     self.active_object_local_rows.clear();
@@ -3408,6 +3415,34 @@ fn build_ui_properties_for_doc(
     out
 }
 
+/// Rows for the type's Hidden properties (`SHL.RAL.270.003.DSK`).
+fn build_ui_hidden_properties(
+    vault: &VaultManager,
+    doc: &db_core::ObjectDoc,
+    space_objects: &[db_core::ObjectDoc],
+) -> Vec<UiProperty> {
+    let Some(layout) = vault
+        .get_type_layout_config(&doc.space_id, &doc.object_type)
+        .ok()
+        .flatten()
+    else {
+        return Vec::new();
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out = Vec::new();
+    for key in &layout.hidden_properties {
+        // The object's icon is editor chrome, not a row.
+        if is_non_row_key(key) || key.starts_with("icon") || !seen.insert(key.clone()) {
+            continue;
+        }
+        let mut row = type_property_row(vault, doc, key, space_objects);
+        row.section = "hidden".to_string();
+        out.push(row);
+    }
+    fill_date_times(vault, doc, &mut out);
+    out
+}
+
 /// Say which date rows carry a time, and show the local time of those that have one.
 fn fill_date_times(vault: &VaultManager, doc: &db_core::ObjectDoc, rows: &mut [UiProperty]) {
     for row in rows.iter_mut().filter(|row| row.prop_type == "date") {
@@ -3459,7 +3494,7 @@ fn type_property_row(
             .unwrap_or(if key == DUE_DATE_KEY {
                 "Select date"
             } else {
-                "Empty"
+                "Add text"
             });
     if let Some(value) = doc_property(doc, key) {
         let is_public = doc.public_properties.contains_key(key)
@@ -3521,15 +3556,16 @@ fn ui_prop_type_for_format(format: &db_core::PropertyFormat) -> &'static str {
 fn empty_prompt_for_format(format: &db_core::PropertyFormat) -> &'static str {
     use db_core::PropertyFormat as F;
     match format {
-        F::Objects => "Select objects",
+        F::Objects => "Select object",
         F::Select | F::MultiSelect => "Select options",
-        F::Url => "Add link",
+        F::Url => "Add URL",
+        F::Number => "Add number",
         F::Date => "Select date",
         F::Email => "Add email",
         F::Phone => "Add phone",
         F::FilesMedia => "Add files",
         F::Checkbox => "",
-        _ => "Empty",
+        _ => "Add text",
     }
 }
 
@@ -4183,8 +4219,8 @@ mod tests {
             prompts[1..],
             [
                 "Select options",
-                "Select objects",
-                "Add link",
+                "Select object",
+                "Add URL",
                 "Select date",
                 ""
             ]

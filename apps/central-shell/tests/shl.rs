@@ -33,6 +33,8 @@ mod shl_ent_010_001;
 mod shl_ent_010_002;
 #[path = "suite/shl_ent_010_003.rs"]
 mod shl_ent_010_003;
+#[path = "suite/shl_ent_011_203.rs"]
+mod shl_ent_011_203;
 #[path = "suite/shl_ent_020_001.rs"]
 mod shl_ent_020_001;
 #[path = "suite/shl_ent_030_001.rs"]
@@ -65,8 +67,6 @@ mod shl_ral_020_001_b;
 mod shl_ral_020_201;
 #[path = "suite/shl_ral_040_001.rs"]
 mod shl_ral_040_001;
-#[path = "suite/shl_ral_040_301.rs"]
-mod shl_ral_040_301;
 #[path = "suite/shl_ral_210_002.rs"]
 mod shl_ral_210_002;
 #[path = "suite/shl_ral_210_003.rs"]
@@ -790,8 +790,8 @@ fn dispatch(module: &str, test: &str) {
         ("shl_ral_260_001", "shl_ral_260_001_name_opens_property_options") => {
             shl_ral_260_001::shl_ral_260_001_name_opens_property_options()
         }
-        ("shl_ral_040_301", "shl_ral_040_301_properties_toggle_and_ctrl_shift_r") => {
-            shl_ral_040_301::shl_ral_040_301_properties_toggle_and_ctrl_shift_r()
+        ("shl_ent_011_203", "shl_ent_011_203_properties_toggle_and_ctrl_shift_r") => {
+            shl_ent_011_203::shl_ent_011_203_properties_toggle_and_ctrl_shift_r()
         }
         ("shl_ral_270_001", "shl_ral_270_001_properties_sidebar") => {
             shl_ral_270_001::shl_ral_270_001_properties_sidebar()
@@ -1262,8 +1262,8 @@ const TESTS: &[(&str, &str)] = &[
         "shl_ral_260_001_name_opens_property_options",
     ),
     (
-        "shl_ral_040_301",
-        "shl_ral_040_301_properties_toggle_and_ctrl_shift_r",
+        "shl_ent_011_203",
+        "shl_ent_011_203_properties_toggle_and_ctrl_shift_r",
     ),
     ("shl_ral_270_001", "shl_ral_270_001_properties_sidebar"),
     ("shl_ral_270_401", "shl_ral_270_401_shared_with_row"),

@@ -1,16 +1,52 @@
-// The Properties panel of the right side rail: `right-side-rail`, Kind=Properties
-// (SHL.RAL.040.001, Team Library 265:314). Rows are `right-side-rail-property`
-// (CVS.BLK.120.201, the PropertyRow primitive) and `add-property` (CVS.BLK.120.202).
-// The Backlinks and Local sections are out of the rail for now (Powerline,
-// 2026-12-28): neither has an approved library part. Their data and callbacks
-// stay, and object-only properties list under All properties.
+// The Properties panel of the right side rail: Team Library
+// `right-side-rail/properties` (SHL.RAL.270.001, 265:314). One list of the type's
+// Header then Properties panel rows, edited in place, then two caret rows:
+// Hidden (SHL.RAL.270.003) and Local (SHL.RAL.270.002, this object only).
+// Rows are `right-side-rail-property` (CVS.BLK.120.201, the PropertyRow primitive).
 // Callbacks mirror ObjectPageEditor so the shell can wire both to the same handlers.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { UiObjectCard, UiProperty, UiSharedWithPopoverRow } from "../models.slint";
 import { PropertyLabel, PropertyRow, CentralGlyphs } from "../primitives.slint";
 import { SharedWithSidebarRow, SharedWithPopover } from "../rsb/shared-with.slint";
-import { RightSideRailHeader, RailSectionLabel, AddPropertyRow, AddPropertyCard } from "right-side-rail-parts.slint";
+import { RightSideRailHeader, CaretRow, AddLocalButton, AddPropertyCard } from "right-side-rail-parts.slint";
+
+// The property rows of one group, with their edits forwarded.
+component Rows inherits VerticalLayout {
+    in property <[UiProperty]> rows;
+    // "listed": the type's rows. "local": on this object only. "hidden": all given.
+    in property <string> group;
+    in property <bool> show-locks;
+    callback update-value(string, string, string, bool);
+    callback open-target(string);
+    callback create-option(string, string, bool);
+    callback edit-options(string);
+    callback open-options(string);
+    callback toggle-lock(string);
+    callback open-shared-with();
+
+    for prop in root.rows : VerticalLayout {
+        // The gap rides on the row, so rows left out of this group take no room.
+        padding-bottom: self.shown ? CentralTokens.spacing-xs : 0px;
+        property <bool> shown: prop.key != "icon" && prop.key != "icon_color" && prop.section != "editor"
+            && (root.group == "hidden" || (root.group == "local") == (prop.section == "local"));
+        if self.shown && prop.key == "shared_with" : SharedWithSidebarRow {
+            summary: prop.value;
+            open-popover => { root.open-shared-with(); }
+        }
+        if self.shown && prop.key != "shared_with" : PropertyRow {
+            property: prop;
+            read-only: prop.read_only;
+            show-lock: root.show-locks;
+            toggle-lock(key) => { root.toggle-lock(key); }
+            update-value(key, prop-type, value, is-public) => { root.update-value(key, prop-type, value, is-public); }
+            open-property-target(id) => { root.open-target(id); }
+            create-option(key, name, is-public) => { root.create-option(key, name, is-public); }
+            edit-options(id) => { root.edit-options(id); }
+            open-options(id) => { root.open-options(id); }
+        }
+    }
+}
 
 export component RightSideRailProperties inherits Rectangle {
     in property <UiObjectCard> active-object;
@@ -25,9 +61,10 @@ export component RightSideRailProperties inherits Rectangle {
     in property <string> rows-key: "type";
     // Local section keys (SHL.RAL.270.002.DSK), comma-separated.
     in property <string> local-key: "";
-    // Local starts collapsed each time the sidebar opens.
+    in property <[UiProperty]> hidden-properties: [];
+    // Both start closed each time the sidebar opens.
     in-out property <bool> local-open: false;
-    in-out property <bool> local-hint: false;
+    in-out property <bool> hidden-open: false;
     in property <bool> visibility-editable: true;
     in-out property <bool> add-property-open: false;
     in-out property <string> new-prop-name: "";
@@ -53,7 +90,7 @@ export component RightSideRailProperties inherits Rectangle {
     horizontal-stretch: 1;
     min-width: 0px;
     vertical-stretch: 1;
-    background: CentralTokens.color-surface-background;
+    background: CentralTokens.color-surface;
     accessible-role: groupbox;
     // SHL.RAL.270.001.DSK Properties sidebar: rows in the type's Header then
     // Properties panel order (Hidden never shows). Menu CVS.BLK.410.001.DSK.
@@ -95,117 +132,64 @@ export component RightSideRailProperties inherits Rectangle {
                 VerticalLayout {
                     spacing: CentralTokens.spacing-xs;
 
-                    // Object properties. The "icon" key is editor chrome, not a property.
-                    // CVS.BLK.120.101.DSK Dynamic properties header: the list of this object's properties.
-                    // The type's header rows are Featured, the rest All properties.
-                    Rectangle {
-                        accessible-role: list;
-                        accessible-label: "CVS.BLK.120.101.DSK";
-                        accessible-value: "properties:\{root.properties.length}";
+                // CVS.BLK.120.101.DSK Dynamic properties header: the list of this object's properties.
+                Rectangle {
+                    accessible-role: list;
+                    accessible-label: "CVS.BLK.120.101.DSK";
+                    accessible-value: "properties:\{root.properties.length}";
 
-                        VerticalLayout {
-                            spacing: CentralTokens.spacing-sm;
+                    VerticalLayout {
+                        spacing: CentralTokens.spacing-xs;
 
-                        if root.properties.length > 0 && root.properties[0].section == "header" : VerticalLayout {
-                            padding-bottom: 24px;
-                            spacing: CentralTokens.spacing-sm;
+                    // Type (object-level, read from the active object).
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        padding-top: CentralTokens.spacing-2xs;
+                        padding-bottom: CentralTokens.spacing-2xs;
 
-                            RailSectionLabel { text: "FEATURED"; }
-                        VerticalLayout {
-                        for prop in root.properties : VerticalLayout {
-                            if prop.section == "header" && prop.key != "icon" && prop.key != "icon_color" : PropertyRow {
-                                property: prop;
-                                read-only: prop.read_only;
-                                show-lock: root.show-locks;
-                                toggle-lock(key) => {
-                                    root.toggle-visibility(root.active-object.id, key);
-                                }
-                                update-value(key, prop-type, value, is-public) => {
-                                    root.update-property(root.active-object.id, key, prop-type, value, is-public);
-                                }
-                                open-property-target(id) => {
-                                    root.open-object(id);
-                                }
-                                create-option(key, name, is-public) => {
-                                    root.create-option(root.active-object.id, key, name, is-public);
-                                }
-                                edit-options(id) => {
-                                    root.edit-options(id);
-                                }
-                                open-options(id) => { root.open-options(id); }
-                            }
-                        }
-                        }
+                        PropertyLabel {
+                            icon: CentralIcons.page;
+                            label: "Object type";
                         }
 
-                        RailSectionLabel { text: "ALL PROPERTIES"; }
-
-                        // Type (object-level, read from the active object).
                         HorizontalLayout {
-                            spacing: CentralTokens.spacing-sm;
-                            padding-top: CentralTokens.spacing-2xs;
-                            padding-bottom: CentralTokens.spacing-2xs;
+                            horizontal-stretch: 1;
+                            padding-left: 6px;
+                            spacing: 6px;
 
-                            PropertyLabel {
-                                icon: CentralIcons.page;
-                                label: "Type";
+                            Image {
+                                width: 14px;
+                                height: 14px;
+                                y: (parent.height - self.height) / 2;
+                                source: CentralGlyphs.for-type(root.active-object.type-key);
+                                colorize: CentralTokens.color-text-secondary;
                             }
 
-                            HorizontalLayout {
+                            Text {
                                 horizontal-stretch: 1;
-                                padding-left: 6px;
-                                spacing: 6px;
-
-                                Image {
-                                    width: 14px;
-                                    height: 14px;
-                                    y: (parent.height - self.height) / 2;
-                                    source: CentralGlyphs.for-type(root.active-object.type-key);
-                                    colorize: CentralTokens.color-text-secondary;
-                                }
-
-                                Text {
-                                    horizontal-stretch: 1;
-                                    text: root.active-object.type-name;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: CentralTokens.font-body-sm;
-                                    vertical-alignment: center;
-                                    overflow: elide;
-                                }
+                                text: root.active-object.type-name;
+                                color: CentralTokens.color-text-white;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                                overflow: elide;
                             }
-                        }
-
-                        VerticalLayout {
-                        for prop in root.properties : VerticalLayout {
-                            if prop.key == "shared_with" : SharedWithSidebarRow {
-                                summary: prop.value;
-                                open-popover => { root.shared-with-open = true; }
-                            }
-                            if prop.key != "icon" && prop.key != "icon_color" && prop.key != "shared_with" && prop.section != "header" && prop.section != "editor" : PropertyRow {
-                                property: prop;
-                                read-only: prop.read_only;
-                                show-lock: root.show-locks;
-                                toggle-lock(key) => {
-                                    root.toggle-visibility(root.active-object.id, key);
-                                }
-                                update-value(key, prop-type, value, is-public) => {
-                                    root.update-property(root.active-object.id, key, prop-type, value, is-public);
-                                }
-                                open-property-target(id) => {
-                                    root.open-object(id);
-                                }
-                                create-option(key, name, is-public) => {
-                                    root.create-option(root.active-object.id, key, name, is-public);
-                                }
-                                edit-options(id) => {
-                                    root.edit-options(id);
-                                }
-                                open-options(id) => { root.open-options(id); }
-                            }
-                        }
-                        }
                         }
                     }
+
+                        Rows {
+                            rows: root.properties;
+                            group: "listed";
+                            show-locks: root.show-locks;
+                            toggle-lock(key) => { root.toggle-visibility(root.active-object.id, key); }
+                            update-value(key, prop-type, value, is-public) => { root.update-property(root.active-object.id, key, prop-type, value, is-public); }
+                            open-target(id) => { root.open-object(id); }
+                            create-option(key, name, is-public) => { root.create-option(root.active-object.id, key, name, is-public); }
+                            edit-options(id) => { root.edit-options(id); }
+                            open-options(id) => { root.open-options(id); }
+                            open-shared-with => { root.shared-with-open = true; }
+                        }
+                    }
+                }
 
                     // Space (object-level).
                     if root.space-name != "" : HorizontalLayout {
@@ -224,7 +208,7 @@ export component RightSideRailProperties inherits Rectangle {
 
                             Text {
                                 text: root.space-name;
-                                color: CentralTokens.color-text-primary;
+                                color: CentralTokens.color-text-white;
                                 font-size: CentralTokens.font-body-sm;
                                 vertical-alignment: center;
                                 overflow: elide;
@@ -287,8 +271,52 @@ export component RightSideRailProperties inherits Rectangle {
                         }
                     }
 
-                    if !root.add-property-open : AddPropertyRow {
-                        clicked => { root.add-property-open = true; }
+                    // The section gap before the two caret rows.
+                    Rectangle { height: CentralTokens.spacing-lg; }
+
+                    CaretRow {
+                        text: "Hidden";
+                        code: "SHL.RAL.270.003.DSK";
+                        open: root.hidden-open;
+                        clicked => { root.hidden-open = !root.hidden-open; }
+                    }
+                    if root.hidden-open : Rows {
+                        rows: root.hidden-properties;
+                        group: "hidden";
+                        show-locks: root.show-locks;
+                        toggle-lock(key) => { root.toggle-visibility(root.active-object.id, key); }
+                        update-value(key, prop-type, value, is-public) => { root.update-property(root.active-object.id, key, prop-type, value, is-public); }
+                        open-target(id) => { root.open-object(id); }
+                        create-option(key, name, is-public) => { root.create-option(root.active-object.id, key, name, is-public); }
+                        edit-options(id) => { root.edit-options(id); }
+                        open-options(id) => { root.open-options(id); }
+                        open-shared-with => { root.shared-with-open = true; }
+                    }
+
+                    CaretRow {
+                        text: "Local";
+                        code: "SHL.RAL.270.002.DSK";
+                        tip: "Only on this object, not on its type";
+                        open: root.local-open;
+                        clicked => { root.local-open = !root.local-open; }
+                    }
+                    if root.local-open : Rows {
+                        rows: root.properties;
+                        group: "local";
+                        show-locks: root.show-locks;
+                        toggle-lock(key) => { root.toggle-visibility(root.active-object.id, key); }
+                        update-value(key, prop-type, value, is-public) => { root.update-property(root.active-object.id, key, prop-type, value, is-public); }
+                        open-target(id) => { root.open-object(id); }
+                        create-option(key, name, is-public) => { root.create-option(root.active-object.id, key, name, is-public); }
+                        edit-options(id) => { root.edit-options(id); }
+                        open-options(id) => { root.open-options(id); }
+                        open-shared-with => { root.shared-with-open = true; }
+                    }
+                    if root.local-open && !root.add-property-open : HorizontalLayout {
+                        alignment: start;
+                        AddLocalButton {
+                            clicked => { root.add-property-open = true; }
+                        }
                     }
                     if root.add-property-open : AddPropertyCard {
                         name <=> root.new-prop-name;

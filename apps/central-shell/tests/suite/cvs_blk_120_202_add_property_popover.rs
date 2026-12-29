@@ -17,9 +17,13 @@ pub fn cvs_blk_120_202_add_property_popover() {
                     format!("{name}|{prop_type}|{value}|{is_public}|{save_schema}");
             },
         );
-        // The rail's Add property row opens a name field and a format list; Add
-        // creates it on this object only (#202).
-        let found = by_label(&window, "CVS.BLK.120.202.DSK@open");
+        // The plus under Local opens a name field and a format list; Add creates
+        // the property on this object only (#202).
+        let local = by_label(&window, "SHL.RAL.270.002.DSK@collapsed");
+        if local.len() == 1 {
+            local[0].single_click(PointerEventButton::Left).await;
+        }
+        let found = by_label(&window, "SHL.RAL.270.002.DSK@add");
         if found.len() != 1 {
             *slot.borrow_mut() = format!("expected 1 add-property row, found {}", found.len());
         } else {

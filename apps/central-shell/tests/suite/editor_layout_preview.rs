@@ -82,7 +82,7 @@ pub fn editor_layout_preview_inspector_and_blocks() {
                 .await;
 
             // The rail has no Backlinks or Local sections for now (#377).
-            for gone in ["CVS.BLK.150.101.DSK", "SHL.RAL.270.002.DSK"] {
+            for gone in ["CVS.BLK.150.101.DSK", "CVS.BLK.120.202.DSK"] {
                 if ElementHandle::find_by_accessible_label(&window, gone)
                     .next()
                     .is_some()
@@ -91,8 +91,11 @@ pub fn editor_layout_preview_inspector_and_blocks() {
                 }
             }
 
-            // Add property from the rail's row: open, name it, add.
-            with_value(&window, "CVS.BLK.120.202.DSK", "open")?
+            // Add a property from the plus under Local: open, name it, add.
+            with_value(&window, "SHL.RAL.270.002.DSK", "collapsed")?
+                .single_click(PointerEventButton::Left)
+                .await;
+            with_value(&window, "SHL.RAL.270.002.DSK", "add")?
                 .single_click(PointerEventButton::Left)
                 .await;
             ElementHandle::find_by_accessible_label(&window, "CVS.BLK.120.202.DSK")

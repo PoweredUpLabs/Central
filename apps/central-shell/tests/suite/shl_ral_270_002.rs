@@ -1,7 +1,6 @@
-//! Dewey: `SHL.RAL.270.002.DSK` — object-only properties (#202). The rail's Local
-//! section is out for now (Powerline, 2026-12-28): a property added from the rail
-//! still lands on this object only and lists under All properties, and the data
-//! path that moves it into the type still works.
+//! Dewey: `SHL.RAL.270.002.DSK` — object-only properties (#202). The "Local" caret
+//! row is closed when the rail opens; the plus under it adds a property to this
+//! object only, and the data path that moves it into the type still works.
 
 #![allow(dead_code, unused_imports)]
 include!("support/cvs_blk_harness.rs");
@@ -118,12 +117,16 @@ pub fn shl_ral_270_002_local_properties() {
             open(&window, &vault, &a);
             let panel_before = note_panel(&vault);
 
-            if !by_label(&window, "SHL.RAL.270.002.DSK#groupbox").is_empty() {
-                return Err("the Local section is still in the rail".into());
+            if by_label(&window, "SHL.RAL.270.002.DSK@collapsed").len() != 1 {
+                return Err("Local should start closed".into());
+            }
+            if !by_label(&window, "SHL.RAL.270.002.DSK@add").is_empty() {
+                return Err("the plus shows while Local is closed".into());
             }
 
             // Add "Mood" on A only.
-            click(&window, "CVS.BLK.120.202.DSK@open").await?;
+            click(&window, "SHL.RAL.270.002.DSK@collapsed").await?;
+            click(&window, "SHL.RAL.270.002.DSK@add").await?;
             bridge.set_new_prop_name(SharedString::from("Mood"));
             click(&window, "CVS.BLK.120.202.DSK@add").await?;
             apply(&vault, &intents);
@@ -136,6 +139,10 @@ pub fn shl_ral_270_002_local_properties() {
             }
             if note_panel(&vault) != panel_before {
                 return Err("adding to the object changed the type".into());
+            }
+            click(&window, "SHL.RAL.270.002.DSK@expanded").await?;
+            if mood_rows(&window) != 0 {
+                return Err("a local property shows while Local is closed".into());
             }
             open(&window, &vault, &b);
             if !local(&window).is_empty() {

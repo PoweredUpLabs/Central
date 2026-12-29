@@ -1,7 +1,8 @@
 // The parts of the Properties panel in the right side rail, as in the Team Library
-// `right-side-rail` (SHL.RAL.040.001): header, section label, add-property (14:90).
+// `right-side-rail` (SHL.RAL.040.001): header, caret rows, add-property (14:90).
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { Tooltip } from "../components/tooltip.slint";
 
 // Button Style=Outline: white outline and text (text/white).
 component OutlineButton inherits Rectangle {
@@ -57,47 +58,83 @@ export component RightSideRailHeader inherits HorizontalLayout {
     }
 }
 
-export component RailSectionLabel inherits Text {
-    color: CentralTokens.color-on-surface-muted;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-}
-
-// add-property, State=Closed: the ghost row at the end of the properties list.
-export component AddPropertyRow inherits Rectangle {
+// The "Hidden" and "Local" rows under the list: a caret and a name.
+export component CaretRow inherits Rectangle {
+    in property <string> text;
+    in property <string> code;
+    in property <string> tip;
+    in property <bool> open;
     callback clicked();
 
-    height: 28px;
+    height: 24px;
     border-radius: CentralTokens.radius-sm;
     background: touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
 
-    HorizontalLayout {
-        padding-left: 4px;
-        spacing: 8px;
-        alignment: start;
-        Image {
-            width: 19px;
-            height: 19px;
-            y: (parent.height - self.height) / 2;
-            source: CentralIcons.add;
-            colorize: CentralTokens.color-on-surface-muted;
-        }
-        Text {
-            text: "Add property";
-            color: CentralTokens.color-on-surface-muted;
-            font-size: 14px;
-            vertical-alignment: center;
-        }
+    Image {
+        x: 4px;
+        y: (parent.height - self.height) / 2;
+        width: 14px;
+        height: 14px;
+        source: root.open ? CentralIcons.chevron-down : CentralIcons.chevron-right;
+        colorize: CentralTokens.color-on-surface-variant;
+    }
+    Text {
+        x: 28px;
+        height: parent.height;
+        text: root.text;
+        color: CentralTokens.color-on-surface-variant;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        vertical-alignment: center;
     }
 
     touch := TouchArea {
         mouse-cursor: pointer;
         accessible-role: button;
-        accessible-label: "CVS.BLK.120.202.DSK";
-        accessible-value: "open";
+        accessible-label: root.code;
+        accessible-value: root.open ? "expanded" : "collapsed";
+        accessible-description: root.tip;
         accessible-action-default => { root.clicked(); }
         clicked => { root.clicked(); }
+    }
+
+    if root.tip != "" && touch.has-hover : Tooltip {
+        x: 72px;
+        y: (parent.height - self.height) / 2;
+        label: root.tip;
+    }
+}
+
+// The plus under the local properties: adds one to this object only.
+export component AddLocalButton inherits Rectangle {
+    callback clicked();
+
+    width: 28px;
+    height: 28px;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
+
+    Image {
+        width: 19px;
+        height: 19px;
+        source: CentralIcons.add;
+        colorize: CentralTokens.color-on-surface-variant;
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        accessible-role: button;
+        accessible-label: "SHL.RAL.270.002.DSK";
+        accessible-value: "add";
+        accessible-description: "Add local property";
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+
+    if touch.has-hover : Tooltip {
+        x: parent.width + 4px;
+        label: "Add local property";
     }
 }
 

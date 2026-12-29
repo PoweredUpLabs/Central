@@ -14,7 +14,6 @@ export component RightSidebar inherits Rectangle {
     width: CentralUiBridge.right_rail_width;
     horizontal-stretch: 0;
     vertical-stretch: 1;
-    background: CentralTokens.color-surface-background;
     accessible-role: groupbox;
     accessible-label: "SHL.RAL.040.001.DSK";
     accessible-value: "mode:" + root.mode;
@@ -22,8 +21,17 @@ export component RightSidebar inherits Rectangle {
     // Clicks inside the frame stay in it.
     TouchArea { }
 
-    HorizontalLayout {
-        @children
+    // A floating card like the left rail, ending short of the window's bottom edge.
+    Rectangle {
+        y: 0px;
+        height: parent.height - 10px;
+        background: CentralTokens.color-surface;
+        border-radius: CentralTokens.radius-lg;
+        clip: true;
+
+        HorizontalLayout {
+            @children
+        }
     }
 
     // side-rail/resize-handle (SHL.RAL.001.301) on the inner edge. Widths snap one

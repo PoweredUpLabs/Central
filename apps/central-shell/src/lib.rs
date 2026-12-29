@@ -667,61 +667,12 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     if let Some(card) = &snapshot.active_object_card {
         bridge.set_active_object(to_slint_card(card));
     }
-    let slint_props: Vec<UiProperty> = snapshot
-        .active_object_properties
-        .iter()
-        .map(|p| UiProperty {
-            key: SharedString::from(p.key.as_str()),
-            name: SharedString::from(p.name.as_str()),
-            prop_type: SharedString::from(p.prop_type.as_str()),
-            value: SharedString::from(p.value.as_str()),
-            includes_time: p.includes_time,
-            day: SharedString::from(p.day.as_str()),
-            hour: SharedString::from(p.hour.as_str()),
-            minute: SharedString::from(p.minute.as_str()),
-            is_public: p.is_public,
-            target_object_id: SharedString::from(p.target_object_id.as_str()),
-            target_object_title: SharedString::from(p.target_object_title.as_str()),
-            property_id: SharedString::from(p.property_id.as_str()),
-            value_color: SharedString::from(p.value_color.as_str()),
-            options: ModelRc::new(VecModel::from(
-                p.options
-                    .iter()
-                    .map(|o| UiPropertyOption {
-                        id: SharedString::from(o.id.as_str()),
-                        name: SharedString::from(o.name.as_str()),
-                        color: SharedString::from(o.color.as_str()),
-                    })
-                    .collect::<Vec<_>>(),
-            )),
-            option_names_key: SharedString::from(p.option_names_key.as_str()),
-            section: SharedString::from(p.section.as_str()),
-            read_only: p.read_only,
-            placeholder: SharedString::from(p.placeholder.as_str()),
-            linked_objects: ModelRc::new(VecModel::from(
-                p.linked_objects
-                    .iter()
-                    .map(|chip| UiObjectChip {
-                        id: SharedString::from(chip.id.as_str()),
-                        title: SharedString::from(chip.title.as_str()),
-                        type_key: SharedString::from(chip.type_key.as_str()),
-                    })
-                    .collect::<Vec<_>>(),
-            )),
-            picker_candidates: ModelRc::new(VecModel::from(
-                p.picker_candidates
-                    .iter()
-                    .map(|chip| UiObjectChip {
-                        id: SharedString::from(chip.id.as_str()),
-                        title: SharedString::from(chip.title.as_str()),
-                        type_key: SharedString::from(chip.type_key.as_str()),
-                    })
-                    .collect::<Vec<_>>(),
-            )),
-            allowed_types_csv: SharedString::from(p.allowed_types_csv.as_str()),
-            hover_tip: SharedString::from(p.hover_tip.as_str()),
-        })
-        .collect();
+    let slint_props = to_slint_properties(&snapshot.active_object_properties);
+    bridge.set_active_object_hidden_properties(sync_rows(
+        bridge.get_active_object_hidden_properties(),
+        to_slint_properties(&snapshot.active_object_hidden_properties),
+        |left, right| left.key == right.key,
+    ));
     // SHL.RAL.270.001 — the sidebar's row keys and the type for Edit type.
     bridge.set_active_object_property_rows(SharedString::from(
         snapshot.active_object_property_rows.as_str(),
@@ -2108,4 +2059,61 @@ mod save_worker_tests {
         snapshot.apply_intent_with_vault(&mut vault, &UiIntent::OpenObject { object_id });
         assert_eq!(snapshot.active_object_blocks[0].text, text);
     }
+}
+
+/// Property rows as the Slint side reads them.
+fn to_slint_properties(rows: &[ui_bridge::UiProperty]) -> Vec<UiProperty> {
+    rows.iter()
+        .map(|p| UiProperty {
+            key: SharedString::from(p.key.as_str()),
+            name: SharedString::from(p.name.as_str()),
+            prop_type: SharedString::from(p.prop_type.as_str()),
+            value: SharedString::from(p.value.as_str()),
+            includes_time: p.includes_time,
+            day: SharedString::from(p.day.as_str()),
+            hour: SharedString::from(p.hour.as_str()),
+            minute: SharedString::from(p.minute.as_str()),
+            is_public: p.is_public,
+            target_object_id: SharedString::from(p.target_object_id.as_str()),
+            target_object_title: SharedString::from(p.target_object_title.as_str()),
+            property_id: SharedString::from(p.property_id.as_str()),
+            value_color: SharedString::from(p.value_color.as_str()),
+            options: ModelRc::new(VecModel::from(
+                p.options
+                    .iter()
+                    .map(|o| UiPropertyOption {
+                        id: SharedString::from(o.id.as_str()),
+                        name: SharedString::from(o.name.as_str()),
+                        color: SharedString::from(o.color.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            option_names_key: SharedString::from(p.option_names_key.as_str()),
+            section: SharedString::from(p.section.as_str()),
+            read_only: p.read_only,
+            placeholder: SharedString::from(p.placeholder.as_str()),
+            linked_objects: ModelRc::new(VecModel::from(
+                p.linked_objects
+                    .iter()
+                    .map(|chip| UiObjectChip {
+                        id: SharedString::from(chip.id.as_str()),
+                        title: SharedString::from(chip.title.as_str()),
+                        type_key: SharedString::from(chip.type_key.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            picker_candidates: ModelRc::new(VecModel::from(
+                p.picker_candidates
+                    .iter()
+                    .map(|chip| UiObjectChip {
+                        id: SharedString::from(chip.id.as_str()),
+                        title: SharedString::from(chip.title.as_str()),
+                        type_key: SharedString::from(chip.type_key.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            allowed_types_csv: SharedString::from(p.allowed_types_csv.as_str()),
+            hover_tip: SharedString::from(p.hover_tip.as_str()),
+        })
+        .collect()
 }

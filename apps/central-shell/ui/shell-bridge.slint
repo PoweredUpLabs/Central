@@ -91,7 +91,7 @@ export global CentralUiBridge {
     }
 
     // Top-left widgets sidebar toggle: 200px <-> 0px.
-    // SHL.RAL.040.301 — the object page's Properties button and Ctrl+Shift+R. Closes the
+    // SHL.ENT.011.203 — the top bar toggle and Ctrl+Shift+R. Closes the
     // right sidebar from any mode; opens it in Properties mode.
     public function toggle-right-sidebar() {
         if (self.object_properties_open || self.version_history_open) {
@@ -213,6 +213,7 @@ export global CentralUiBridge {
         thumbnail_bytes: 0,
     };
     in-out property <[UiProperty]> active_object_properties: [];
+    in-out property <[UiProperty]> active_object_hidden_properties: [];
     in-out property <bool> active_shared_with_popover_open: false;
     in-out property <[UiSharedWithPopoverRow]> active_shared_with_rows: [];
     // SHL.RAL.270.001 Properties sidebar: row keys, Type first ("type,tag,status"),
