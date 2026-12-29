@@ -167,7 +167,7 @@ where
             window.show().map_err(|e| e.to_string())?;
             window
                 .window()
-                .set_size(slint::LogicalSize::new(1680.0, 900.0));
+                .set_size(slint::LogicalSize::new(1680.0, 1400.0));
             body(window, vault, fx).await
         }
         .await;
@@ -277,6 +277,10 @@ pub fn shl_ral_340_104_found_in_objects() {
             let window = CentralShell::new().map_err(|e| e.to_string())?;
             wire_schema_ui(&window, vault.clone());
             window.show().map_err(|e| e.to_string())?;
+            // Tall enough for the whole panel: what is scrolled out of view isn't found.
+            window
+                .window()
+                .set_size(slint::LogicalSize::new(1680.0, 1400.0));
             open_type_editor(&window, &ty.id).await?;
             if !by_label(&window, "SHL.RAL.340.104.DSK").is_empty() {
                 return Err("found section should hide when empty".into());
