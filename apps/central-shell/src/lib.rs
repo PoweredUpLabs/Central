@@ -78,6 +78,9 @@ pub use onboarding::{needs_onboarding, phrase_words, wire_onboarding, VAULT_KEY_
 mod settings_ui;
 pub use settings_ui::wire_settings_ui;
 
+mod restart;
+pub use restart::wait_for_previous_instance;
+
 mod io_ui;
 pub use io_ui::{wire_import_export, wire_import_export_host, wire_import_export_shell};
 

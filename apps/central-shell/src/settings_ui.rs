@@ -626,10 +626,8 @@ fn wire_sign_out(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>) {
             bridge.set_sign_out_open(false);
             bridge.set_sign_out_forget_key(false);
             // The vault asks for its key from the next start, so start again.
-            if let Ok(exe) = std::env::current_exe() {
-                let _ = std::process::Command::new(exe)
-                    .args(std::env::args_os().skip(1))
-                    .spawn();
+            if let Err(err) = crate::restart::restart_after_exit() {
+                tracing::warn!("signed out, but could not start Central again: {err}");
             }
             let _ = slint::quit_event_loop();
         });
