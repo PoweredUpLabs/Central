@@ -661,7 +661,8 @@ fn value_to_property(value: &Value) -> PropertyValue {
         Value::Bool(b) => PropertyValue::Boolean(*b),
         Value::Number(n) => PropertyValue::Number(n.as_f64().unwrap_or(0.0)),
         Value::String(s) => PropertyValue::Text(s.clone()),
-        Value::Array(items) => PropertyValue::MultiSelect(
+        // Any other list, such as a run's tool calls, is kept whole as JSON text below.
+        Value::Array(items) if items.iter().all(Value::is_string) => PropertyValue::MultiSelect(
             items
                 .iter()
                 .filter_map(|v| v.as_str().map(str::to_string))

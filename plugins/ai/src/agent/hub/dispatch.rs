@@ -382,7 +382,10 @@ fn task_from_snapshot(snap: &ObjectSnapshot) -> Option<QueuedTask> {
     })
 }
 
-pub(super) fn find_agent(host: &dyn Host, agent_id: &str) -> Result<Option<ObjectSnapshot>, HostError> {
+pub(super) fn find_agent(
+    host: &dyn Host,
+    agent_id: &str,
+) -> Result<Option<ObjectSnapshot>, HostError> {
     let agents = host.query(&ObjectQuery::of_type(AGENT_TYPE))?;
     Ok(agents.into_iter().find(|a| a.id == agent_id))
 }

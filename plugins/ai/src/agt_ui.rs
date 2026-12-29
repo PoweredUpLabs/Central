@@ -15,6 +15,8 @@ pub use agt_workspace::{AgtBridge, AgtCentralTalkHost, AgtWorkspaceHost};
 
 thread_local! {
     static CENTRAL_TALK_OPEN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static TALK_WINDOW: std::cell::RefCell<Option<AgtCentralTalkHost>> =
+        const { std::cell::RefCell::new(None) };
 }
 
 static AGENT_SAFETY: OnceLock<AgentSafety> = OnceLock::new();
@@ -77,6 +79,15 @@ pub fn show_central_talk_window() {
     set_central_talk_drawer_open(true);
     crate::voice::app::wire_central_talk_voice_bridge_host(&window);
     let _ = window.show();
+    TALK_WINDOW.with(|slot| *slot.borrow_mut() = Some(window));
+}
+
+/// Closes the window [`show_central_talk_window`] opened, if it is still up.
+pub fn hide_central_talk_window() {
+    set_central_talk_drawer_open(false);
+    if let Some(window) = TALK_WINDOW.with(|slot| slot.borrow_mut().take()) {
+        let _ = window.hide();
+    }
 }
 
 /// Shell `Alt+V` toggle (hands-free / listen) when Central Talk is focused in the main window.

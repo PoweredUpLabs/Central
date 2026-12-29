@@ -56,7 +56,7 @@ component TasksCard inherits PageCard {
         has-icon: true;
         icon: AgentIcons.history;
         code: "AGT.CMD.210.202.DSK";
-        clicked => { AgentPagesBridge.open("run", task.id); }
+        clicked => { AgentPagesBridge.open(task.id == "" ? "running" : "run", task.id); }
     }
 }
 
@@ -286,6 +286,7 @@ component ChatPage inherits VerticalLayout {
         request: item;
         narrow: root.narrow;
     }
+    if AgentPagesBridge.notice != "" : Notice { }
     Composer {
         placeholder: "Message " + AgentPagesBridge.agent-name;
         enabled: !AgentPagesBridge.replying;
@@ -421,6 +422,7 @@ export component AgentChatRail inherits Rectangle {
                     request: item;
                     narrow: true;
                 }
+                if AgentPagesBridge.notice != "" : Notice { }
             }
         }
         Composer {

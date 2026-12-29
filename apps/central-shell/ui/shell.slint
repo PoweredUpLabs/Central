@@ -87,6 +87,7 @@ import { NewObjectDialog } from "templates/new-object.slint";
 import { StartMenu } from "start-menu.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 import { BinPage } from "sidebar/bin-page.slint";
+import { AgentPagesBridge, AgentPagesHost, AgentChatRail } from "@ai/host.slint";
 export { UiSearchHit } from "topbar/search-palette.slint";
 
 export component CentralShell inherits Window {
@@ -113,6 +114,15 @@ export component CentralShell inherits Window {
             ShlBnt.open = false;
         }
         root.close-bin();
+        // An agent's own place is its chat page; anywhere else closes the agent pages.
+        if CentralUiBridge.active_view_mode == "agent_chat" {
+            AgentPagesBridge.open("chat", CentralUiBridge.active_object.id);
+        } else {
+            AgentPagesBridge.page = "";
+        }
+        if CentralUiBridge.active_view_mode != "object_editor" {
+            root.close-agent-rail();
+        }
     }
     property <bool> dash-watch-open: ShlBnt.open;
     changed dash-watch-open => {
@@ -121,6 +131,30 @@ export component CentralShell inherits Window {
         }
         if ShlBnt.open {
             root.close-bin();
+            AgentPagesBridge.page = "";
+        }
+    }
+    // The agent pages (AGT.CMD.210.201) share the canvas with the Bin and the dashboards.
+    property <string> agent-watch-page: AgentPagesBridge.page;
+    changed agent-watch-page => {
+        if AgentPagesBridge.page != "" {
+            root.close-bin();
+            ShlBnt.open = false;
+        } else if CentralUiBridge.dock_active_pin == "agent_cc" {
+            CentralUiBridge.dock_active_pin = "";
+        }
+    }
+    property <bool> bin-watch-open: SidebarUiBridge.bin_open;
+    changed bin-watch-open => {
+        if SidebarUiBridge.bin_open { AgentPagesBridge.page = ""; }
+    }
+    property <bool> history-watch-open: CentralUiBridge.version_history_open;
+    changed history-watch-open => {
+        if CentralUiBridge.version_history_open { root.close-agent-rail(); }
+    }
+    function close-agent-rail() {
+        if AgentPagesBridge.rail-open {
+            AgentPagesBridge.close-rail();
         }
     }
 
@@ -205,19 +239,29 @@ export component CentralShell inherits Window {
                             rail-hidden: CentralUiBridge.space_sidebar_collapsed;
                             cycle-dock => { CentralUiBridge.cycle-dock(); }
                             toggle-rail => { CentralUiBridge.toggle-widgets-sidebar(); }
-                            property <bool> on-object: CentralUiBridge.active_view_mode == "object_editor" && CentralUiBridge.active_object.id != "";
+                            property <bool> on-agents: AgentPagesBridge.page != "";
+                            property <bool> on-object: !self.on-agents && CentralUiBridge.active_view_mode == "object_editor" && CentralUiBridge.active_object.id != "";
                             // A type's page is titled with the type.
                             property <bool> on-type: SchemaUiBridge.type_editor_open;
-                            page-is-home: !self.on-type && !self.on-object && CentralUiBridge.breadcrumb_current == "";
+                            page-is-home: !self.on-type && !self.on-agents && !self.on-object && CentralUiBridge.breadcrumb_current == "";
                             page-title: self.on-type ? SchemaUiBridge.type_edit_name : self.on-object
                                 ? (CentralUiBridge.active_object.title == "" ? "Untitled" : CentralUiBridge.active_object.title)
+                                : self.on-agents ? AgentPagesBridge.page-title
                                 : (self.page-is-home ? "Home" : CentralUiBridge.breadcrumb_current);
                             page-icon: self.on-type ? "" : self.on-object ? CentralUiBridge.active_object_icon : "";
                             page-icon-color: self.on-object ? CentralUiBridge.active_object_icon_color : "";
                             view-mode <=> CentralUiBridge.active_view_mode;
-                            toggle-right-sidebar => { CentralUiBridge.toggle-right-sidebar(); }
+                            toggle-right-sidebar => {
+                                // The agent chat stands in the panel's place, so the panel takes it back.
+                                if AgentPagesBridge.rail-open {
+                                    root.close-agent-rail();
+                                    if CentralUiBridge.object_properties_open { return; }
+                                }
+                                CentralUiBridge.toggle-right-sidebar();
+                            }
                             find-requested => { if self.on-object { CentralUiBridge.find_open = true; } }
-                            right-side-rail-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
+                            right-side-rail-open: !AgentPagesBridge.rail-open
+                                && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open);
                             toggle-favorite(id) => { CentralUiBridge.toggle_favorite(id); }
                             palette-hits: CentralUiBridge.search_hits;
                             palette-open <=> CentralUiBridge.search_palette_open;
@@ -229,7 +273,7 @@ export component CentralShell inherits Window {
                             share-trigger <=> CentralUiBridge.share_trigger_label;
                             active-object-id: CentralUiBridge.active_object.id;
                             plugin-launchers: PluginUiBridge.topbar-launchers;
-                            can-back: CentralUiBridge.nav_can_back;
+                            can-back: self.on-agents || CentralUiBridge.nav_can_back;
                             can-forward: CentralUiBridge.nav_can_forward;
                             settings-open <=> CentralUiBridge.settings_modal_open;
                             open-network-settings => { SettingsUiBridge.settings_tab = "vault"; }
@@ -243,6 +287,10 @@ export component CentralShell inherits Window {
                                 CentralUiBridge.palette_space_filter_changed(space-id);
                             }
                             go-back => {
+                                if self.on-agents {
+                                    AgentPagesBridge.open("back", "");
+                                    return;
+                                }
                                 CentralUiBridge.navigate_back();
                             }
                             go-forward => {
@@ -535,6 +583,12 @@ export component CentralShell inherits Window {
                             width: 100%;
                             height: 100%;
                         }
+                        // Agent CC and its pages (AGT.CMD.210.201), from the AI plugin.
+                        if AgentPagesBridge.page != "" : AgentPagesHost {
+                            z: 3;
+                            width: 100%;
+                            height: 100%;
+                        }
                         // Settings window (SHL.SET.070.*): fills the canvas while it is open.
                         if CentralUiBridge.settings_modal_open : SettingsWindow {
                             // Above the dashboard (z 2) and the Types button (z 3).
@@ -645,6 +699,23 @@ export component CentralShell inherits Window {
             horizontal-stretch: 0;
         }
 
+        // AGT.CMD.010.001 — the agent chat beside an open object, in the right side rail's place.
+        if root.width >= 760px && root.active_view_mode == "object_editor" && AgentPagesBridge.rail-open
+            && AgentPagesBridge.page == ""
+            && !CentralUiBridge.settings_modal_open && !ShlBnt.open && !SidebarUiBridge.bin_open
+            && !SchemaUiBridge.type_editor_open : Rectangle {
+            width: 320px;
+            horizontal-stretch: 0;
+            Rectangle {
+                y: 0px;
+                height: parent.height - 10px;
+                background: CentralTokens.color-surface;
+                border-radius: CentralTokens.radius-lg;
+                clip: true;
+                AgentChatRail { }
+            }
+        }
+
         // SHL.RAL.040.001 — Zone 5, the right side rail: full height under the title
         // bar, beside the top bar. It shows one panel, chosen by its mode: version
         // history (CVS.BLK.160.101.DSK) takes the properties panel's place while open.
@@ -653,6 +724,7 @@ export component CentralShell inherits Window {
         if root.width >= 760px && root.active_view_mode == "object_editor"
             && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open)
             && !CentralUiBridge.settings_modal_open && !ShlBnt.open && !SidebarUiBridge.bin_open
+            && AgentPagesBridge.page == "" && !AgentPagesBridge.rail-open
             && !SchemaUiBridge.type_editor_open : RightSidebar {
             mode: CentralUiBridge.version_history_open ? "history" : CentralUiBridge.right_sidebar_mode;
             if CentralUiBridge.version_history_open : VersionHistoryPanel {

@@ -96,6 +96,8 @@ pub(crate) fn refresh_marketplace_installables(
     marketplace_plugins::fill_marketplace_plugins(window, catalog);
     marketplace_tools::fill_marketplace_tools(window, catalog);
 }
+#[cfg(feature = "plugin-ai")]
+pub mod agent_pages;
 pub mod plugin_setup;
 pub mod plugin_ui;
 pub mod plugins;
