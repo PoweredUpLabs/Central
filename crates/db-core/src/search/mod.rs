@@ -91,7 +91,7 @@ impl VaultManager {
                     continue;
                 }
             }
-            if let Some(type_key) = opts.type_key.as_deref() {
+            if let Some(type_key) = opts.type_key.as_deref().map(ObjectType::current_key) {
                 let Some(doc) = self.get_object(&object_id)? else {
                     continue;
                 };

@@ -215,8 +215,7 @@ fn walk(dir: &Path, extension: &str, out: &mut Vec<PathBuf>) {
     }
 }
 
-#[test]
-fn every_component_can_be_shown_by_the_app() {
+pub fn every_component_can_be_shown_by_the_app() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let ui = root.join("ui");
     let mut paths = Vec::new();
@@ -255,7 +254,7 @@ fn every_component_can_be_shown_by_the_app() {
             format!("{}::{name}", path.to_string_lossy().replace('\\', "/"))
         })
         .collect();
-    let allowed: BTreeSet<String> = include_str!("screen_reach_allowed.txt")
+    let allowed: BTreeSet<String> = include_str!("../screen_reach_allowed.txt")
         .lines()
         .map(str::trim)
         .filter(|line| !line.is_empty() && !line.starts_with('#'))
@@ -273,8 +272,7 @@ fn every_component_can_be_shown_by_the_app() {
     );
 }
 
-#[test]
-fn a_screen_only_a_demo_opens_is_reported() {
+pub fn a_screen_only_a_demo_opens_is_reported() {
     let files: Files = [
         (
             "ui/shell.slint",
