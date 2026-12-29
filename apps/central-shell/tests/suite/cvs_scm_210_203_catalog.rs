@@ -1,5 +1,6 @@
-//! Dewey: `CVS.SCM.210.203.DSK` — the Object type catalog lists every type A to Z,
-//! adds one with a click or from the keyboard, and closes with Escape.
+//! Dewey: `CVS.SCM.210.203.DSK` and `CVS.SCM.230.101.DSK` — the Object type and Property
+//! catalogs list every type or property A to Z, add one with a click or from the keyboard,
+//! and close with Escape.
 
 #[path = "support/schema_ui.rs"]
 mod schema_ui;
@@ -8,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use central_shell::{CentralShell, SchemaUiBridge};
-use db_core::VaultManager;
+use db_core::{PropertyFormat, VaultManager};
 use schema_ui::{accessible_value, dewey_select, drive_schema_ui, wait_ms, SPACE};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, SharedString};
@@ -175,6 +176,93 @@ pub fn cvs_scm_210_203_catalog_works_from_the_keyboard() {
         Ok(())
     });
     assert!(has_type(&after, "invoice"));
+}
+
+pub fn cvs_scm_230_101_property_catalog_adds_and_opens() {
+    let (_dir, vault) = vault();
+    let after = vault.clone();
+    drive_schema_ui(vault, |window| async move {
+        open(&window).await;
+        let bridge = window.global::<SchemaUiBridge>();
+        bridge.invoke_open_property_catalog();
+        wait_ms(Duration::from_millis(60)).await;
+        let page = accessible_value(&window, "CVS.SCM.230.101.DSK")?;
+        if !page.starts_with("properties|") {
+            return Err(format!("page says {page:?}"));
+        }
+        if !dewey_select(&window, PAGE).is_empty() {
+            return Err("the Object type catalog is still there".into());
+        }
+
+        // System properties are in every space.
+        row(&window, "Access|Select|added")?;
+        let address = row(&window, "Address|Text|add")?;
+        let (at, size) = (address.absolute_position(), address.size());
+        let position =
+            slint::LogicalPosition::new(at.x + size.width - 36.0, at.y + size.height / 2.0);
+        let button = PointerEventButton::Left;
+        window
+            .window()
+            .dispatch_event(WindowEvent::PointerMoved { position });
+        window
+            .window()
+            .dispatch_event(WindowEvent::PointerPressed { position, button });
+        window
+            .window()
+            .dispatch_event(WindowEvent::PointerReleased { position, button });
+        wait_ms(Duration::from_millis(60)).await;
+        row(&window, "Address|Text|added")?;
+        if bridge.get_property_editor_open() {
+            return Err("Add opened the editor".into());
+        }
+
+        // From the keyboard: b jumps to B, Enter adds.
+        press(&window, "b").await;
+        while !selected(&window).starts_with("Birthday|") {
+            if !selected(&window).starts_with('B') {
+                return Err("Birthday is missing under B".into());
+            }
+            press(&window, Key::DownArrow).await;
+        }
+        press(&window, Key::Return).await;
+        if selected(&window) != "Birthday|Date|added" {
+            return Err(format!("Enter left {:?}", selected(&window)));
+        }
+        press(&window, Key::Home).await;
+
+        // A click on an added row opens the property.
+        row(&window, "Address|Text|added")?
+            .single_click(button)
+            .await;
+        wait_ms(Duration::from_millis(60)).await;
+        if !bridge.get_property_editor_open() || bridge.get_property_edit_name() != "Address" {
+            return Err(format!(
+                "editor shows {:?}",
+                bridge.get_property_edit_name()
+            ));
+        }
+        // Escape closes the panel first, then the catalog.
+        press(&window, Key::Escape).await;
+        if bridge.get_property_editor_open() || bridge.get_catalog_open() != "properties" {
+            return Err("Escape did not go back to the catalog".into());
+        }
+        press(&window, Key::Escape).await;
+        if !bridge.get_catalog_open().is_empty() {
+            return Err("Escape left the catalog open".into());
+        }
+        Ok(())
+    });
+    let vault = after.lock().expect("vault");
+    for (key, format) in [
+        ("address", PropertyFormat::Text),
+        ("birthday", PropertyFormat::Date),
+    ] {
+        let property = vault
+            .library_property(SPACE, key)
+            .expect("read")
+            .expect(key);
+        assert_eq!(property.format, format, "{key}");
+    }
 }
 
 pub fn shl_ent_011_144_strip_jumps_to_a_letter() {
