@@ -74,7 +74,7 @@ pub fn invoice_schema() -> TypeSchema {
             },
             PropertyDefinition {
                 key: "client_id".to_string(),
-                kind: PropertyKind::Object(ObjectType::Person),
+                kind: PropertyKind::Object(ObjectType::Profile),
                 required: true,
                 default_private: false,
                 description: "Billed client or organization".to_string(),

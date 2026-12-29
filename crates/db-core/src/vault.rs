@@ -676,7 +676,7 @@ impl VaultManager {
         match type_key {
             "note" | "page" | "page / note" => ObjectType::Note,
             "task" => ObjectType::Task,
-            "person" | "contact" | "person / contact" => ObjectType::Person,
+            "profile" | "person" | "human" | "contact" | "person / contact" => ObjectType::Profile,
             "project" => ObjectType::Project,
             "invoice" => ObjectType::Invoice,
             "transaction" | "financial_transaction" | "financial transaction" => {
@@ -766,6 +766,7 @@ impl VaultManager {
             )));
         }
         let obj_id = object_id.to_string();
+        let object_type = object_type.folded();
         let visibility =
             if space_id == "space-personal-vault" || space_id.starts_with("space-owner-") {
                 Visibility::Private
@@ -812,7 +813,8 @@ impl VaultManager {
             ObjectType::Invoice | ObjectType::Transaction => {
                 managed.set_property(false, "amount", PropertyValue::Number(0.0))?;
             }
-            ObjectType::Person => {
+            ObjectType::Profile => {
+                managed.set_property(false, "kind", PropertyValue::Select("Human".into()))?;
                 managed.set_property(false, "email", PropertyValue::Text(String::new()))?;
                 // Phone defaults to private vault property!
                 managed.set_property(true, "phone", PropertyValue::Text(String::new()))?;
@@ -952,7 +954,19 @@ impl VaultManager {
         object_id: &str,
         new_type: ObjectType,
     ) -> Result<ObjectDoc, VaultError> {
+        let new_type = new_type.folded();
         self.apply_local(object_id, |managed| {
+            // An `account` property typed by hand must not become a real Account.
+            if new_type == ObjectType::Profile
+                && managed.doc.object_type != ObjectType::Profile
+                && managed
+                    .doc
+                    .public_properties
+                    .contains_key(crate::profile::ACCOUNT_KEY)
+            {
+                let empty = PropertyValue::Text(String::new());
+                managed.set_property(false, crate::profile::ACCOUNT_KEY, empty)?;
+            }
             managed.set_object_type(new_type.clone())?;
             Ok(())
         })

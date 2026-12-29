@@ -224,7 +224,7 @@ fn eng_vlt_330_205_formats_are_validated() {
         .is_ok());
 
     let doc = vault
-        .create_object(space, ObjectType::Person, "Ada", None)
+        .create_object(space, ObjectType::Profile, "Ada", None)
         .unwrap();
     let after = vault
         .set_property_value(

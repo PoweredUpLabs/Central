@@ -397,6 +397,13 @@ impl VaultManager {
         if locked {
             return Err(denied("a member's role and access can't be edited here"));
         }
+        if key == crate::profile::ACCOUNT_KEY
+            && self
+                .get_object(object_id)?
+                .is_some_and(|doc| doc.object_type == ObjectType::Profile)
+        {
+            return Err(denied("Account is set by Central and can't be edited"));
+        }
         Ok(())
     }
 

@@ -581,7 +581,8 @@ impl VaultManager {
             .into_iter()
             .filter(|doc| {
                 controls.type_name.is_empty()
-                    || doc.object_type.canonical_name() == controls.type_name
+                    || doc.object_type.canonical_name()
+                        == ObjectType::current_key(&controls.type_name)
             })
             .collect();
         let node_ids: BTreeSet<String> = nodes.iter().map(|doc| doc.id.clone()).collect();
@@ -1530,7 +1531,7 @@ pub fn property_day(doc: &ObjectDoc, key: &str) -> Option<String> {
 
 fn object_type_from_name(name: &str) -> ObjectType {
     match name {
-        "person" => ObjectType::Person,
+        "profile" | "person" | "human" | "contact" => ObjectType::Profile,
         "task" => ObjectType::Task,
         "note" => ObjectType::Note,
         "project" => ObjectType::Project,
@@ -1543,7 +1544,6 @@ fn object_type_from_name(name: &str) -> ObjectType {
         "errand" => ObjectType::Errand,
         "expense" => ObjectType::Expense,
         "goal" => ObjectType::Goal,
-        "human" => ObjectType::Human,
         "items" => ObjectType::Items,
         "movie" => ObjectType::Movie,
         "recipe" => ObjectType::Recipe,

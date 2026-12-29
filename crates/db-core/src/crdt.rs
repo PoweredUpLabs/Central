@@ -53,6 +53,7 @@ impl ManagedDoc {
     ) -> Result<Self, CrdtError> {
         let id = id.into();
         let space_id = space_id.into();
+        let object_type = object_type.folded();
         let mut automerge = AutoCommit::new();
         automerge.put(automerge::ROOT, "id", id.as_str())?;
         automerge.put(automerge::ROOT, "space_id", space_id.as_str())?;
@@ -189,6 +190,7 @@ impl ManagedDoc {
     }
 
     pub fn set_object_type(&mut self, object_type: ObjectType) -> Result<(), CrdtError> {
+        let object_type = object_type.folded();
         self.automerge.put(
             automerge::ROOT,
             "object_type",
@@ -484,13 +486,13 @@ fn object_type_wire_key(object_type: &ObjectType) -> String {
 
 fn object_type_from_key(key: &str) -> ObjectType {
     if let Some(name) = key.strip_prefix("custom/") {
-        return ObjectType::Custom(name.to_string());
+        return ObjectType::Custom(name.to_string()).folded();
     }
     match key {
         "note" => ObjectType::Note,
         "page" => ObjectType::Page,
         "task" => ObjectType::Task,
-        "person" | "contact" => ObjectType::Person,
+        "profile" | "person" | "human" | "contact" => ObjectType::Profile,
         "project" => ObjectType::Project,
         "invoice" => ObjectType::Invoice,
         "transaction" => ObjectType::Transaction,
@@ -509,7 +511,6 @@ fn object_type_from_key(key: &str) -> ObjectType {
         "errand" => ObjectType::Errand,
         "expense" => ObjectType::Expense,
         "goal" => ObjectType::Goal,
-        "human" => ObjectType::Human,
         "items" => ObjectType::Items,
         "movie" => ObjectType::Movie,
         "recipe" => ObjectType::Recipe,
