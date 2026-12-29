@@ -1,7 +1,8 @@
 // Shell · Dock (`CNTRL-F-313`, `#632`), the slim 64px column of spaces.
 // Made from Figma: Home frame 1502:6691; Team Library `dock` 1398:63131. Canvas colour; the
 // current item is a surface-elevated tile, hover is surface-highlight.
-import { CentralTokens } from "design-tokens.slint";
+import { CentralIcons, CentralTokens } from "design-tokens.slint";
+import { Tooltip } from "components/tooltip.slint";
 import { UiSpace } from "models.slint";
 import { UiPluginChannelPin } from "plugin-slots.slint";
 
@@ -10,6 +11,9 @@ component DockTile inherits Rectangle {
     in property <string> letter;
     in property <string> code;
     in property <string> description;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    in property <string> tip;
     in property <bool> current;
     callback activate();
 
@@ -28,7 +32,16 @@ component DockTile inherits Rectangle {
     accessible-action-default => { root.activate(); }
     forward-focus: keys;
 
-    Text {
+    if root.has-icon : Image {
+        source: root.icon;
+        width: 24px;
+        height: 24px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        colorize: CentralTokens.color-text-primary;
+    }
+
+    if !root.has-icon : Text {
         text: root.letter;
         color: CentralTokens.color-text-primary;
         font-size: CentralTokens.font-body-md;
@@ -50,6 +63,13 @@ component DockTile inherits Rectangle {
     touch := TouchArea {
         mouse-cursor: pointer;
         clicked => { root.activate(); }
+    }
+
+    // Icon-only tiles name themselves on hover (Figma `dock-command-center`, Hover).
+    if root.tip != "" && (touch.has-hover || keys.has-focus) : Tooltip {
+        x: 48px;
+        y: (parent.height - self.height) / 2;
+        label: root.tip;
     }
 }
 
@@ -74,6 +94,9 @@ export component ShellDock inherits Rectangle {
 
         DockTile {
             letter: "C";
+            icon: CentralIcons.dock-command-center;
+            has-icon: true;
+            tip: "Command Center";
             code: "SHL.DOK.110.201.DSK";
             description: "Command Center";
             current: root.command-center-current;
