@@ -30,6 +30,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - Catalog: Book, Item (was Grocery item), Movie and Recipe are default types, and "clip" is a synonym for Video. A new vault does not create the four yet; that needs a seed change in `db-core` (claude/project-thread-dotzbo).
 
+- The right rail's Properties panel works from the keyboard: Edit, Shared with, Hidden, Local and the add card take Tab, Enter and Escape, and the panel scrolls to what has the focus. **Who can see this** now opens beside the rail instead of on top of its rows, and stays open while you change a switch (CNTRL-F-319, claude/project-thread-gcypol).
 - Setting up a vault: a red name or folder error now goes away as soon as you type again, on Name your vault, Name your group, Basic setup and Choose location (CNTRL-T-079, claude/project-thread-gcypol).
 - Dewey: Profile is `ENG.VLT.310.109.COR` everywhere; `ENG.VLT.310.223.COR` is retired and not reused (claude/project-thread-dotzbo).
 

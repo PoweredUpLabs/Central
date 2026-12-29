@@ -639,8 +639,6 @@ pub struct UiViewportSnapshot {
     /// "Who can see this" popover rows (`SHL.RAL.440.401.DSK`).
     #[serde(default)]
     pub active_shared_with_rows: Vec<UiSharedWithPopoverRow>,
-    #[serde(default)]
-    pub active_shared_with_popover_open: bool,
     /// Saved versions of the open object, newest first (`CVS.BLK.160.101.DSK`).
     pub active_object_revisions: Vec<UiRevision>,
     pub active_object_blocks: Vec<UiBlock>,
@@ -880,7 +878,6 @@ impl UiViewportSnapshot {
             active_object_links: Vec::new(),
             active_object_backlinks: Vec::new(),
             active_shared_with_rows: Vec::new(),
-            active_shared_with_popover_open: false,
             active_object_revisions: Vec::new(),
             active_object_blocks: Vec::new(),
             editor_undo: BTreeMap::new(),
@@ -1317,7 +1314,6 @@ impl UiViewportSnapshot {
                 self.active_object_property_rows.clear();
                 self.active_object_local_rows.clear();
                 self.active_shared_with_rows.clear();
-                self.active_shared_with_popover_open = false;
                 self.active_object_type_id.clear();
                 self.reset_active_header_layout();
                 self.active_object_links.clear();

@@ -674,6 +674,10 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
 
     // 6. Active Object Editor state (`active_object`, `active_object_properties`, `active_object_blocks`)
     if let Some(card) = &snapshot.active_object_card {
+        // Who can see this stays open while its own switches change, not across objects.
+        if bridge.get_active_object().id != card.id.as_str() {
+            bridge.set_active_shared_with_popover_open(false);
+        }
         bridge.set_active_object(to_slint_card(card));
     }
     let slint_props = to_slint_properties(&snapshot.active_object_properties);
@@ -743,7 +747,6 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         })
         .collect();
     bridge.set_active_shared_with_rows(ModelRc::new(VecModel::from(shared_with_rows)));
-    bridge.set_active_shared_with_popover_open(snapshot.active_shared_with_popover_open);
     bridge.set_links_panel_digest(SharedString::from(snapshot.links_panel_digest.as_str()));
     // CVS.BLK.160.101 — Version history rows, newest first.
     let revisions: Vec<UiRevision> = snapshot

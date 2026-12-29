@@ -62,6 +62,7 @@ import { Sprint18EditorBlocks } from "sprint-18-blocks.slint";
 import { RightSideRailProperties } from "rail/right-side-rail.slint";
 import { VersionHistoryPanel } from "editor/version-history.slint";
 import { RightSidebar } from "rsb/right-sidebar.slint";
+import { SharedWithPopover } from "rsb/shared-with.slint";
 import { ImportExportSurface, ImportExportBridge } from "import-export.slint";
 export { ImportExportHost, ImportExportBridge } from "import-export.slint";
 import { SettingsApiSurface, SettingsApiBridge, SettingsApiKeyRow } from "settings-api.slint";
@@ -151,6 +152,10 @@ export component CentralShell inherits Window {
     title: "Central";
     // The shell draws its own title bar. Vault entry keeps the system's, since its frames
     // have none, and so does a phone sized window.
+    property <bool> right-rail-shown: self.width >= 760px && self.active_view_mode == "object_editor"
+        && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open)
+        && !CentralUiBridge.settings_modal_open && !ShlBnt.open && !SidebarUiBridge.bin_open
+        && !SchemaUiBridge.type_editor_open && SchemaUiBridge.catalog_open == "";
     out property <bool> title-bar-shown: !OnboardingUiBridge.onboarding_open && self.width >= 760px;
     no-frame: self.title-bar-shown;
     resize-border-width: self.title-bar-shown ? 4px : 0px;
@@ -673,10 +678,7 @@ export component CentralShell inherits Window {
         // history (CVS.BLK.160.101.DSK) takes the properties panel's place while open.
         // Pages drawn over the canvas (settings, dashboards, Bin) take its place,
         // and narrow windows drop it, like the left rails.
-        if root.width >= 760px && root.active_view_mode == "object_editor"
-            && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open)
-            && !CentralUiBridge.settings_modal_open && !ShlBnt.open && !SidebarUiBridge.bin_open
-            && !SchemaUiBridge.type_editor_open && SchemaUiBridge.catalog_open == "" : RightSidebar {
+        if root.right-rail-shown : RightSidebar {
             mode: CentralUiBridge.version_history_open ? "history" : CentralUiBridge.right_sidebar_mode;
             if CentralUiBridge.version_history_open : VersionHistoryPanel {
                 object-id: CentralUiBridge.active_object.id;
@@ -692,7 +694,6 @@ export component CentralShell inherits Window {
                 active-object: CentralUiBridge.active_object;
                 properties <=> CentralUiBridge.active_object_properties;
                 shared-with-open <=> CentralUiBridge.active_shared_with_popover_open;
-                shared-with-rows: CentralUiBridge.active_shared_with_rows;
                 space-name: CentralUiBridge.active_space_name;
                 backlinks: CentralUiBridge.active_object_backlinks;
                 show-locks: true;
@@ -720,19 +721,6 @@ export component CentralShell inherits Window {
                 }
                 toggle-visibility(obj-id, key) => {
                     CentralUiBridge.toggle_property_visibility(obj-id, key);
-                }
-                toggle-shared-with-row(grant-id) => {
-                    CentralUiBridge.toggle_shared_with_row(grant-id);
-                }
-                open-privacy-for-object() => {
-                    SettingsPrivacyBridge.open-for-object(CentralUiBridge.active_object.id);
-                    SettingsPrivacyBridge.set-view("table");
-                    SettingsUiBridge.settings_tab = "privacy";
-                    CentralUiBridge.settings_modal_open = true;
-                    CentralUiBridge.active_shared_with_popover_open = false;
-                }
-                move-shared-person(key) => {
-                    CentralUiBridge.move_shared_person(key);
                 }
                 create-option(obj-id, key, name, is-public) => {
                     CentralUiBridge.create_select_option(obj-id, key, name, is-public);
@@ -1288,6 +1276,24 @@ export component CentralShell inherits Window {
     }
 
     Sprint16Library {}
+
+    // SHL.RAL.440.401 — Who can see this, over the page beside the rail's row.
+    if root.right-rail-shown && !CentralUiBridge.version_history_open
+        && CentralUiBridge.right_sidebar_mode == "properties"
+        && CentralUiBridge.active_shared_with_popover_open : SharedWithPopover {
+        rows: CentralUiBridge.active_shared_with_rows;
+        anchor-x: root.width - CentralUiBridge.right_rail_width;
+        close => { CentralUiBridge.active_shared_with_popover_open = false; }
+        toggle-row(grant-id) => { CentralUiBridge.toggle_shared_with_row(grant-id); }
+        open-privacy => {
+            SettingsPrivacyBridge.open-for-object(CentralUiBridge.active_object.id);
+            SettingsPrivacyBridge.set-view("table");
+            SettingsUiBridge.settings_tab = "privacy";
+            CentralUiBridge.settings_modal_open = true;
+            CentralUiBridge.active_shared_with_popover_open = false;
+        }
+        move-private-space(key) => { CentralUiBridge.move_shared_person(key); }
+    }
 
     // SHL.TTL.410.102 — window menu, under its top bar button.
     if TitleMenuBridge.open == "window" : WindowMenu {
