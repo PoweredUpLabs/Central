@@ -380,7 +380,7 @@ export component SettingsWindow inherits Rectangle {
                         SettingsRow {
                             divider: true;
                             title: "Show the widgets sidebar";
-                            description: "Types, sets and widgets next to the channels rail.";
+                            description: "Types, sets and widgets next to the Dock.";
                             SettingsToggle {
                                 on: !CentralUiBridge.space_sidebar_collapsed;
                                 code: "SHL.SET.210.202.DSK-widgets";
@@ -514,21 +514,6 @@ export component SettingsWindow inherits Rectangle {
                                 code: "SHL.SET.250.304.DSK-set";
                                 picked(i) => {
                                     SettingsUiBridge.set-auto-lock(i == 0 ? 0 : (i == 1 ? 300 : (i == 2 ? 900 : 3600)));
-                                }
-                            }
-                        }
-                        SettingsRow {
-                            divider: true;
-                            title: "Sign out";
-                            description: "Go back to vault entry, where you can change vaults.";
-                            SettingsButton {
-                                label: "Sign out";
-                                danger: true;
-                                code: "SHL.SET.250.203.DSK";
-                                clicked => {
-                                    SettingsUiBridge.sign_out_error = "";
-                                    SettingsUiBridge.sign_out_forget_key = false;
-                                    SettingsUiBridge.sign_out_open = true;
                                 }
                             }
                         }

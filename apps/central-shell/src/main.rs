@@ -11,8 +11,6 @@ use tracing::info;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // A restart (after signing out) waits here until the old copy has exited.
-    central_shell::wait_for_previous_instance();
     vault_keys::use_real_profile();
     let args: Vec<String> = std::env::args().skip(1).collect();
     // CNTRL-F-001 decision 7: the release exe is a GUI app, so CLI flags would print

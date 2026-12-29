@@ -149,7 +149,7 @@ Decide per row: wire it, put it on a frame, park it for later, or archive it. Va
 | SHL.RAL.120.201 | Space settings button beside the Space name | Types & Properties page | - | 0 | yes | unattached |
 | SHL.RAL.130.001 | List section row | side-rail/list-section | - | 0 | yes | unattached |
 | SHL.RAL.210.001 | Space Agents section listing system/agent objects | space-bento/agents | - | 0 | yes | unattached |
-| SHL.RAL.210.003 | Pinned Favorites list | space-bento/favorites | - | 0 | yes | unattached |
+| SHL.RAL.210.003 | Favorites list | space-bento/favorites | - | 0 | yes | unattached |
 | SHL.RAL.210.004 | Saved Views nav links | space-bento/saved-views | - | 0 | yes | unattached |
 | SHL.RAL.210.005 | Installed Tool shortcut links | space-bento/tools | - | 0 | yes | unattached |
 | SHL.RAL.210.006 | Recently opened stays on this device | space-bento/recent | - | 0 | yes | unattached |

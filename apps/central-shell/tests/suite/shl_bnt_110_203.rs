@@ -1,21 +1,21 @@
-//! Dewey: `CVS.DSH.110.201.DSK` — Add Widget toolbar.
+//! Dewey: `SHL.BNT.110.203.DSK` — Add Widget toolbar.
 
 use central_shell::dashboard::{format_added_widgets, format_dashboard_route};
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-pub fn cvs_dsh_110_201_add_widget_toolbar() {
+pub fn shl_bnt_110_203_add_widget_toolbar() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
-        window.global::<central_shell::CvsDsh>().set_open(true);
+        window.global::<central_shell::ShlBnt>().set_open(true);
         window
             .window()
             .set_size(slint::LogicalSize::new(1680.0, 1600.0));
         window.show().unwrap();
 
-        let add: Vec<_> = dewey_select(&window, "CVS.DSH.110.201.DSK#button");
+        let add: Vec<_> = dewey_select(&window, "SHL.BNT.110.203.DSK#button");
         assert_eq!(add.len(), 1);
         assert_eq!(
             add[0].accessible_value().as_deref(),
@@ -28,10 +28,10 @@ pub fn cvs_dsh_110_201_add_widget_toolbar() {
             Some(format_added_widgets(1).as_str())
         );
 
-        let added: Vec<_> = dewey_select(&window, "CVS.DSH.110.201.DSK@added-slot-1");
+        let added: Vec<_> = dewey_select(&window, "SHL.BNT.110.203.DSK@added-slot-1");
         assert_eq!(added.len(), 1);
 
-        let canvas: Vec<_> = dewey_select(&window, "CVS.DSH.010.001.DSK#text");
+        let canvas: Vec<_> = dewey_select(&window, "SHL.BNT.010.002.DSK#text");
         let width = canvas[0].size().width;
         assert_eq!(
             canvas[0].accessible_value().unwrap().as_str(),

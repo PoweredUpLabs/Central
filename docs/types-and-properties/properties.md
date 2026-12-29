@@ -68,7 +68,7 @@ Sorted by name.
 | Due date | `ENG.VLT.320.222.COR` | user (default) | Date | User | Task | When the task should be finished. | `dueDate` | — | Alpha |
 | Email | `ENG.VLT.320.223.COR` | pack | Email | User | Profile | An email address. | `email` | Sovereign CRM (`PCK.CRM`) | With pack |
 | Exposure | `ENG.VLT.320.224.COR` | pack | Short text | App | Image | Exposure time read from the photo. | `exposure` | Media files (proposed) | With pack |
-| Favorite | `ENG.VLT.320.225.COR` | system | Checkbox | User | Every object | Pins the object to the Space's favorites. | `isFavorite` | — | Alpha |
+| Favorite | `ENG.VLT.320.225.COR` | system | Checkbox | User | Every object | Adds the object to the Space's favorites. A favorite is not a pin. | `isFavorite` | — | Alpha |
 | Featured properties | `ENG.VLT.320.226.COR` | system | Objects (Property) | User | Every object | The properties shown in the header under the title. | `featuredRelations` | — | Alpha |
 | File extension | `ENG.VLT.320.227.COR` | system | Short text | App | File, Image | The file's extension, such as pdf or png. | `fileExt` | — | Alpha |
 | Focal ratio | `ENG.VLT.320.228.COR` | pack | Number | App | Image | Focal ratio read from the photo. | `focalRatio` | Media files (proposed) | With pack |

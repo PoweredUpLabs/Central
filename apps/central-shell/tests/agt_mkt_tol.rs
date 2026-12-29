@@ -97,8 +97,8 @@ mod agt_cmd_210_207;
 #[path = "suite/agt_prf_210_503.rs"]
 mod agt_prf_210_503;
 #[cfg(feature = "plugin-ai")]
-#[path = "suite/shl_chn_120_201.rs"]
-mod shl_chn_120_201;
+#[path = "suite/shl_dok_120_201.rs"]
+mod shl_dok_120_201;
 #[cfg(feature = "plugin-ai")]
 #[path = "suite/shl_ral_210_001.rs"]
 mod shl_ral_210_001;
@@ -344,8 +344,8 @@ fn dispatch(module: &str, test: &str) {
             shl_top_150_201::shl_top_150_201_central_talk_drawer_toggle()
         }
         #[cfg(feature = "plugin-ai")]
-        ("shl_chn_120_201", "shl_chn_120_201_agent_cc_pin") => {
-            shl_chn_120_201::shl_chn_120_201_agent_cc_pin()
+        ("shl_dok_120_201", "shl_dok_120_201_agent_cc_pin") => {
+            shl_dok_120_201::shl_dok_120_201_agent_cc_pin()
         }
         #[cfg(feature = "plugin-ai")]
         ("shl_ral_210_001", "shl_ral_210_001_agents_section_lists_system_agents") => {
@@ -377,7 +377,7 @@ const PLUGIN_AI_TESTS: &[(&str, &str)] = &[
         "shl_top_150_201",
         "shl_top_150_201_central_talk_drawer_toggle",
     ),
-    ("shl_chn_120_201", "shl_chn_120_201_agent_cc_pin"),
+    ("shl_dok_120_201", "shl_dok_120_201_agent_cc_pin"),
     (
         "shl_ral_210_001",
         "shl_ral_210_001_agents_section_lists_system_agents",
