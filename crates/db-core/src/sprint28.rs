@@ -32,6 +32,8 @@ const ANCHOR_FILTER: &str = "s28_anchor_filter";
 const PRIMARY_COLLECTION: &str = "s28_primary_collection";
 const LINK_ORIGIN: &str = "s28_link_origin";
 const LINKS: &str = "links";
+use crate::store::side_file::{read_side_file, write_side_file, SideFileKey};
+
 const SCOPE_FILE: &str = "sprint28-scopes.json";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1127,10 +1129,10 @@ impl VaultManager {
                 "{collection_id} is not a collection in {space_id}"
             )));
         }
-        let mut file = read_scopes(self.data_dir())?;
+        let mut file = read_scopes(self.side_key().as_ref(), self.data_dir())?;
         file.limits
             .insert(scope_key(space_id, property_key), collection_id.to_string());
-        write_scopes(self.data_dir(), &file)
+        write_scopes(self.side_key().as_ref(), self.data_dir(), &file)
     }
 
     pub fn property_applies_to_object(
@@ -1140,7 +1142,7 @@ impl VaultManager {
         object_id: &str,
         capability: Option<&QueryCapability>,
     ) -> Result<bool, VaultError> {
-        let file = read_scopes(self.data_dir())?;
+        let file = read_scopes(self.side_key().as_ref(), self.data_dir())?;
         let Some(collection_id) = file.limits.get(&scope_key(space_id, property_key)) else {
             let doc = require_doc(self, object_id)?;
             return Ok(doc.space_id == space_id);
@@ -1955,22 +1957,24 @@ fn scope_key(space_id: &str, property_key: &str) -> String {
     format!("{space_id}\u{1}{property_key}")
 }
 
-fn read_scopes(dir: &Path) -> Result<ScopeFile, VaultError> {
-    let path = dir.join(SCOPE_FILE);
-    if !path.exists() {
+fn read_scopes(key: Option<&SideFileKey>, dir: &Path) -> Result<ScopeFile, VaultError> {
+    let Some(raw) = read_side_file(key, "state-json", &dir.join(SCOPE_FILE))? else {
+        return Ok(ScopeFile::default());
+    };
+    if raw.iter().all(u8::is_ascii_whitespace) {
         return Ok(ScopeFile::default());
     }
-    let raw = fs::read_to_string(path)?;
-    if raw.trim().is_empty() {
-        return Ok(ScopeFile::default());
-    }
-    Ok(serde_json::from_str(&raw)?)
+    Ok(serde_json::from_slice(&raw)?)
 }
 
-fn write_scopes(dir: &Path, file: &ScopeFile) -> Result<(), VaultError> {
+fn write_scopes(key: Option<&SideFileKey>, dir: &Path, file: &ScopeFile) -> Result<(), VaultError> {
     fs::create_dir_all(dir)?;
-    fs::write(dir.join(SCOPE_FILE), serde_json::to_string(file)?)?;
-    Ok(())
+    write_side_file(
+        key,
+        "state-json",
+        &dir.join(SCOPE_FILE),
+        &serde_json::to_vec(file)?,
+    )
 }
 
 fn write_options(

@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- JSON state files in the vault folder (device display, Space homes, property library and scopes, open Spaces, device session, recent items, device property values, file index, picker files) are now sealed under a key derived from the vault key. Older plain files still load and are sealed on the next write (CNTRL-B-027, claude/vault-seal-json-files).
+
 - Files, change payloads and key files are now sealed with AES-256-GCM (XAES-256-GCM) instead of XChaCha20-Poly1305. Data sealed before still opens; an older build can't read the new format (CNTRL-B-027, claude/vault-at-rest-aes).
 - Left side rail: the Bin stays at the foot, level with the apps button; rows line up on new indents; types no longer show a count; the default space is called "Personal Space" (#377).
 - A vault made before database encryption is now encrypted the first time it opens. The encrypted copy is checked against the original and a second encrypted backup is kept beside the vault before the plaintext database is replaced (CNTRL-B-027, claude/vault-at-rest-migration).

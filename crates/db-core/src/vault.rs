@@ -307,6 +307,11 @@ impl VaultManager {
         Ok(())
     }
 
+    /// Key that seals this vault's side files; `None` for a vault without keys.
+    pub fn side_key(&self) -> Option<crate::store::side_file::SideFileKey> {
+        self.crypto.as_ref().map(|c| c.side_file_key())
+    }
+
     pub fn data_dir(&self) -> &Path {
         &self.data_dir
     }

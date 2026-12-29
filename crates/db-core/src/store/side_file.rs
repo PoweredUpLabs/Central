@@ -58,6 +58,39 @@ impl std::fmt::Debug for SideFileKey {
     }
 }
 
+/// Reads a side file. `None` when it does not exist. Opens it with `key` when sealed;
+/// a plain older file is returned as it is.
+pub fn read_side_file(
+    key: Option<&SideFileKey>,
+    purpose: &str,
+    path: &std::path::Path,
+) -> Result<Option<Vec<u8>>, VaultError> {
+    let disk = match std::fs::read(path) {
+        Ok(disk) => disk,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) => return Err(err.into()),
+    };
+    if !is_sealed_side_file(&disk) {
+        return Ok(Some(disk));
+    }
+    let key = key.ok_or_else(|| VaultError::InvalidInput("sealed file but no vault key".into()))?;
+    key.open(purpose, &disk).map(Some)
+}
+
+/// Writes a side file sealed under `key` (plain only when the vault has no key).
+pub fn write_side_file(
+    key: Option<&SideFileKey>,
+    purpose: &str,
+    path: &std::path::Path,
+    bytes: &[u8],
+) -> Result<(), VaultError> {
+    match key {
+        Some(key) => std::fs::write(path, key.seal(purpose, bytes))?,
+        None => std::fs::write(path, bytes)?,
+    }
+    Ok(())
+}
+
 pub fn is_sealed_side_file(bytes: &[u8]) -> bool {
     bytes.starts_with(SIDE_MAGIC)
 }
