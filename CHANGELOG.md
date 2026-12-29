@@ -15,7 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
-- Settings pages: the Security page has the Figma header (lock icon, 28px bold title) and every Settings page now fills the canvas 24px in from its edges instead of stopping at 680px (CNTRL-F-304, claude/settings-page-frame).
+- Dewey: Profile is `ENG.VLT.310.109.COR` everywhere; `ENG.VLT.310.223.COR` is retired and not reused (claude/project-thread-dotzbo).
+
+- Editing type follows its approved design: Cancel and Save on one line, menus for each Layout setting, template cards, and one `⋯` menu per property. It works from the keyboard alone and scrolls in small windows (CNTRL-F-400, claude/project-thread-smuqjk).
+- Editing a type from the Object types list now opens the type's page: the canvas previews its layout as you change it, Editing type takes the right rail, and the left rail stays in view (CNTRL-F-404, claude/project-thread-smuqjk).
 - Find in the open object: Ctrl+F opens a find bar (search field, "n of N" count, previous and next arrows, Esc or X to close). Ctrl+P and Ctrl+K open the search palette; Ctrl+F no longer does. The block holding the current match is highlighted as you step; matches are not marked word by word (CVS.BLK.440.101, claude/find-bar).
 
 - The object page now follows its type's Normal / Full width setting, and **Set layout width** in the object menu opens the 60% to 100% layout width slider (`CVS.BLK.430.104.DSK`, built from `standard-slider` `SHL.ENT.011.033.DSK`, as in the Team Library). The slider width lasts for the session; storing it needs a percentage property (claude/layout-width-slider).
@@ -809,3 +812,4 @@ details are in [`docs/status/current-focus.md`](docs/status/current-focus.md).
   icons) is being built.
 - The new `SHL.SET` codes still need rows in `docs/taxonomy/` after the
   `staging` merge.
+- Settings pages: the Security page has the Figma header (lock icon, 28px bold title) and every Settings page now fills the canvas 24px in from its edges instead of stopping at 680px (CNTRL-F-304, claude/settings-page-frame).

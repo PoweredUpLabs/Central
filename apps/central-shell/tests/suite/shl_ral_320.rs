@@ -83,19 +83,24 @@ fn close_type_editor(window: &CentralShell) {
 }
 
 /// Click the one visible control with this label and value prefix.
+async fn press(window: &CentralShell, code: &str, value: &str) -> Result<(), String> {
+    visible(window, &format!("{code}@{value}*"))?
+        .single_click(PointerEventButton::Left)
+        .await;
+    wait(40).await;
+    Ok(())
+}
+
+/// Open a setting's menu and pick the choice with this value.
 async fn pick(window: &CentralShell, code: &str, value: &str) -> Result<(), String> {
-    let hits: Vec<_> = by_label(window, &format!("{code}@{value}*"))
-        .into_iter()
-        .filter(|h| h.size().height > 0.5)
-        .collect();
-    if hits.len() != 1 {
+    // The row opens its menu, then the choice is clicked.
+    press(window, code, "menu:").await?;
+    press(window, code, value).await?;
+    if !by_label(window, &format!("{code}@{value}*")).is_empty() {
         return Err(format!(
-            "expected 1 {code} control {value:?}, found {}",
-            hits.len()
+            "{code}: the menu stayed open after picking {value}"
         ));
     }
-    hits[0].single_click(PointerEventButton::Left).await;
-    wait(40).await;
     Ok(())
 }
 
@@ -306,8 +311,8 @@ pub fn cvs_blk_430_104_layout_width_slider() {
         wait(40).await;
         let normal = visible(&window, "CVS.BLK.110.205.DSK")?.size().width;
 
-        pick(&window, "CVS.BLK.410.001.DSK", "closed").await?;
-        pick(&window, "CVS.BLK.430.101.DSK", "layout-width").await?;
+        press(&window, "CVS.BLK.410.001.DSK", "closed").await?;
+        press(&window, "CVS.BLK.430.101.DSK", "layout-width").await?;
         let card = visible(&window, "CVS.BLK.430.104.DSK")?;
         if (card.size().width - 400.0).abs() > 0.5 || (card.size().height - 128.0).abs() > 0.5 {
             return Err(format!(
