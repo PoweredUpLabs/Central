@@ -114,7 +114,7 @@ pub fn shl_ral_240_001_bin_page() {
 
         // The page fills the canvas: title, Empty bin on the right, the note.
         let page = one(&window, "SHL.RAL.240.001.DSK#groupbox");
-        assert!(page.absolute_position().x >= 400.0, "page is on the canvas");
+        assert!(page.absolute_position().x >= 240.0, "page is on the canvas, right of the 240 px rail");
         assert!(page.size().width > 900.0);
         assert_eq!(texts(&window, "Bin").len(), 2, "sidebar row and page title");
         assert_eq!(
