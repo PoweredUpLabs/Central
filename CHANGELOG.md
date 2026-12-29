@@ -15,6 +15,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+### Added
+
+- CNTRL-F-060 part 1 (#317, PR #326): plugin SDK widget seam (`ENG.EXT.010.202.COR`), wake timers, notices, plugin settings and range queries (`ENG.EXT.010.203.COR`), and first-run install for first-party plugins (`ENG.EXT.010.103.COR`). Hello gets an example widget. Developer guide: `docs/developers/plugins.md`.
+
 - Files, change payloads and key files are now sealed with AES-256-GCM (XAES-256-GCM) instead of XChaCha20-Poly1305. Data sealed before still opens; an older build can't read the new format (CNTRL-B-027, claude/vault-at-rest-aes).
 - Left side rail: the Bin stays at the foot, level with the apps button; rows line up on new indents; types no longer show a count; the default space is called "Personal Space" (#377).
 - A vault made before database encryption is now encrypted the first time it opens. The encrypted copy is checked against the original and a second encrypted backup is kept beside the vault before the plaintext database is replaced (CNTRL-B-027, claude/vault-at-rest-migration).

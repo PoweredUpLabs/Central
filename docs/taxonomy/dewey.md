@@ -758,6 +758,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.EXT.010.201.COR` `crates/plugin-sdk` seams, `Host` trait and host registry with permission checks (📋) — #213, tests: `eng_ext_010_201_*`
 - `ENG.EXT.010.401.COR` `crates/plugin-sdk` SDK version compatibility (📋) — #213, tests: `eng_ext_010_401_*`
 - `ENG.EXT.010.402.COR` Plugin host reads through the plugin grantee in the access ledger (`query_for_plugin`) (📋) — #218, tests: `eng_ext_010_402_*`
+- `ENG.EXT.010.103.COR` `crates/plugin-sdk` default-installed first-party plugins (`default_installed`, honoured only in a first-party build) (🧪) — #317, tests: `eng_ext_010_103_*`
+- `ENG.EXT.010.202.COR` `crates/plugin-sdk` widget seam: `Widgets`, `WidgetView`, `Placement`, `Countdown`, `IconButton` and `Rows` nodes, `Seam::Widget` (🧪) — #317, tests: `eng_ext_010_202_*`
+- `ENG.EXT.010.203.COR` `crates/plugin-sdk` host additions: wake timers, notices (`notify`), a plugin's own settings (`set_setting`), range queries (`ObjectQuery::between`) (🧪) — #317, tests: `eng_ext_010_203_*`
 - `ENG.EXT.510.501.COR` `crates/plugin-sdk` MCP tool registry and routing for plugins; each tool carries an `EffectClass` for the MCP policy gate (🧪) — #213/#298, tests: `eng_ext_510_501_*`
 
 **ENG.SRV**
@@ -1990,3 +1993,4 @@ Baseline after the refactor; adds the **APP** layer (#370), semver rules, and th
 | 2026-12-12 | Added `PLG.AIX.510.401`, `510.501`, `AGT.CMD.110.201`, `AGT.CMD.210.205`, `AGT.CMD.210.208`, `AGT.PRF.310.201`; reworded `AGT.PRF.110.404` (Tool grants allow, ask or never); Agent run `ENG.VLT.310.242` and Rule `ENG.VLT.310.243` types in `types.md`; their 12 properties proposed in `dewey-proposed.md` (CNTRL-F-015, #141) | Claude |
 | 2026-12-12 | Added `AGT.CMD.210.204.DSK`, `AGT.CMD.220.201.DSK`; Schedule `ENG.VLT.310.244` and Trigger `ENG.VLT.310.245` types; schedule properties `ENG.VLT.320.300`–`309` (CNTRL-F-019, #145 Part A) | Grokbot |
 | 2026-12-12 | Added `ENG.SRV.040.206.SVR` (`POST /v1/agent/ask` phone agent-ask relay, CNTRL-F-019, #145 Part B). Moved from `dewey-proposed.md` | Grokbot |
+| 2026-12-12 | Added `ENG.EXT.010.103.COR` (default-installed first-party plugins), `ENG.EXT.010.202.COR` (widget seam) and `ENG.EXT.010.203.COR` (wake timers, notices, plugin settings, range queries), built and tested, CNTRL-F-060, #317. Figma index mirror still to do | Claude |
