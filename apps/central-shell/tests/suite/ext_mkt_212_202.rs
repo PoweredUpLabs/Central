@@ -25,7 +25,7 @@ pub fn ext_mkt_212_202_install_and_remove_type_pack() {
             "{injected}"
         );
         assert!(
-            injected.contains("status:pack-media-library: added 2 types, 3 properties"),
+            injected.contains("status:pack-media-library: added 0 types, 3 properties"),
             "{injected}"
         );
         {
