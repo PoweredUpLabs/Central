@@ -280,18 +280,77 @@ pub fn shl_ral_320_204_full_width() {
         open(&window, &vault, &fx.first);
         wait(40).await;
         let normal = visible(&window, "CVS.BLK.110.205.DSK")?.size().width;
-        if normal > 728.0 {
-            return Err(format!("normal width {normal} is over 728px"));
+        // Figma 1100:15509: Normal is 80% of the canvas, so it is neither empty nor full.
+        if normal <= 0.0 {
+            return Err(format!("normal width {normal} is empty"));
         }
         open_type_editor(&window, &fx.type_id).await?;
         pick(&window, "SHL.RAL.320.204.DSK", "full").await?;
         close_type_editor(&window);
         wait(40).await;
         let full = visible(&window, "CVS.BLK.110.205.DSK")?.size().width;
-        if full <= 728.0 {
+        if full <= normal {
             return Err(format!(
-                "full width {full} (normal {normal}) is not over 728px"
+                "full width {full} is not wider than normal {normal}"
             ));
+        }
+        Ok(())
+    });
+}
+
+/// `CVS.BLK.430.104.DSK`: "Set layout width" in the object menu opens the slider; moving it
+/// to 100% widens the page live (Figma `1387:316`).
+pub fn cvs_blk_430_104_layout_width_slider() {
+    run(|window, vault, fx| async move {
+        open(&window, &vault, &fx.first);
+        wait(40).await;
+        let normal = visible(&window, "CVS.BLK.110.205.DSK")?.size().width;
+
+        pick(&window, "CVS.BLK.410.001.DSK", "closed").await?;
+        pick(&window, "CVS.BLK.430.101.DSK", "layout-width").await?;
+        let card = visible(&window, "CVS.BLK.430.104.DSK")?;
+        if (card.size().width - 400.0).abs() > 0.5 || (card.size().height - 128.0).abs() > 0.5 {
+            return Err(format!(
+                "slider card is {}x{}, Figma is 400x128",
+                card.size().width,
+                card.size().height
+            ));
+        }
+        if card.accessible_value().unwrap_or_default() != "80%" {
+            return Err("slider should start at 80%".into());
+        }
+
+        // Press near the right end of the track: the value goes to 100%.
+        let slider = visible(&window, "SHL.ENT.011.033.DSK")?;
+        let pos = slider.absolute_position();
+        let at = slint::LogicalPosition::new(
+            pos.x + slider.size().width - 4.0,
+            pos.y + slider.size().height / 2.0,
+        );
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::PointerPressed {
+                position: at,
+                button: PointerEventButton::Left,
+            });
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::PointerReleased {
+                position: at,
+                button: PointerEventButton::Left,
+            });
+        wait(40).await;
+        let value = visible(&window, "CVS.BLK.430.104.DSK")?
+            .accessible_value()
+            .unwrap_or_default();
+        if value != "100%" {
+            return Err(format!(
+                "slider read {value:?} after pressing the right end"
+            ));
+        }
+        let wide = visible(&window, "CVS.BLK.110.205.DSK")?.size().width;
+        if wide <= normal {
+            return Err(format!("page is {wide} at 100%, not wider than {normal}"));
         }
         Ok(())
     });
