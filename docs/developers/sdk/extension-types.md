@@ -1061,10 +1061,10 @@ Real types/properties from this repo — **not** the full library.
 
 | Canonical id | Display name | Aliases (examples) | Dewey (registered) | In code / install today |
 |--------------|--------------|-------------------|--------------------|-------------------------|
-| `lib:type:note` | Note | `page`, `document` (informal) | `ENG.VLT.310.219.COR` | `ObjectType::Note`; seed library |
-| `lib:type:task` | Task | `todo`, `action item` **(proposed)** | `ENG.VLT.310.234.COR` | `ObjectType::Task`; seed library |
+| `lib:type:note` | Note | `page`, `document` (informal) | `ENG.VLT.310.107.COR` | `ObjectType::Note`; seed library |
+| `lib:type:task` | Task | `todo`, `action item` **(proposed)** | `ENG.VLT.310.113.COR` | `ObjectType::Task`; seed library |
 | `lib:type:profile` | Profile | `person`, `contact`, `contacts`, `human` | `ENG.VLT.310.109.COR` | `ObjectType::Profile` (`types.md` Anytype equiv. `contact`) |
-| `lib:type:transaction` | Transaction | `txn`, `ledger entry` **(proposed)** | `ENG.VLT.310.237.COR` | `ObjectType::Transaction`; `pack-freelance-ops/type-pack.json` |
+| `lib:type:transaction` | Transaction | `txn`, `ledger entry` **(proposed)** | `ENG.VLT.310.561.FIN` | `ObjectType::Transaction`; `pack-freelance-ops/type-pack.json` |
 | `lib:prop:due_date` | Due date | `dueDate`, `deadline`, `due` **(proposed)** | `ENG.VLT.320.222.COR` | Task property; `PropertyFormat::Date` |
 | `lib:prop:status` | Status | `stage`, `state` **(proposed)** | `ENG.VLT.320.270.COR` | Task **Select**; board columns |
 
