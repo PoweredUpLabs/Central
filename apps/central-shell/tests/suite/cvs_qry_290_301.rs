@@ -76,6 +76,31 @@ pub fn cvs_qry_290_301_move_and_resize_by_days() {
             if same != moved {
                 return Err(format!("resize moved the start: {same:?}"));
             }
+            // With an End property the left end moves the start, and stops at the end.
+            apply_views_intent(
+                &mut vault.borrow_mut(),
+                &mut session.borrow_mut(),
+                &ViewsIntent::SetDateBinding {
+                    owner_id: owner_id.clone(),
+                    view_id: view_id.clone(),
+                    start: None,
+                    end: Some("created_date".into()),
+                },
+            )
+            .map_err(|e| e.to_string())?;
+            vault
+                .borrow_mut()
+                .set_typed_property(&id, "created_date", PropertyValue::DateTime(day(8)), true)
+                .map_err(|e| e.to_string())?;
+            central_shell::publish_views_session(&window, &session.borrow());
+            settle(&window, &vault, &session, &intent_rx).await;
+            support::views_bridge(&window).invoke_move_span(id.as_str().into(), 9, 0);
+            settle(&window, &vault, &session, &intent_rx).await;
+            let pulled = due(&vault.borrow());
+            match pulled {
+                Some(PropertyValue::DateTime(ms)) if ms >= day(8) && ms < day(9) => {}
+                other => return Err(format!("the start passed the end: {other:?}")),
+            }
             Ok(())
         },
     );

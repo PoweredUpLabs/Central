@@ -162,6 +162,8 @@ export global ViewsUiBridge {
     in-out property <[UiDateProperty]> group_properties: [];
     callback set_timeline_group(/* property */ string);
     callback move_span(/* object_id */ string, /* start_days */ int, /* end_days */ int);
+    callback date_span(/* object_id */ string, /* day_offset */ int);
+    in-out property <bool> window_truncated: false;
     in-out property <string> schedule_day: "";
     in-out property <string> schedule_day_label: "";
     in-out property <[UiScheduleItem]> schedule_blocks: [];

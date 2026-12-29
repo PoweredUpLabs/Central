@@ -126,6 +126,14 @@ export component ScheduleView inherits VerticalLayout {
         DayButton { text: "›"; value: "next"; clicked => { ViewsUiBridge.step_schedule(1); } }
     }
 
+    if ViewsUiBridge.window_truncated : Text {
+        text: "Showing the first 500";
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-body-sm;
+        accessible-label: "CVS.QRY.230.901.DSK";
+        accessible-value: self.text;
+    }
+
     if ViewsUiBridge.schedule_all_day.length > 0 : VerticalLayout {
         spacing: CentralTokens.spacing-2xs;
         Text {

@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Timeline: click the line beside an undated row to date it, drag a bar's left end to change its start, and lanes follow the property's option order. Timeline, Schedule and Calendar say when they show only the first rows (CNTRL-F-048, claude/timeline-leftovers).
+
 - Docs: `docs/status/current-focus.md` brought up to 2026-12-28 (claude/current-focus-refresh).
 
 - Tests: the window baseline knows the overhaul demo, and the screen reachability test runs inside the `smoke` binary, so both repo checks pass again (the rest of #260 still needed; claude/shell-test-leftovers).

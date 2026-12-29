@@ -95,6 +95,7 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
             .collect::<Vec<_>>(),
     )));
     bridge.set_timeline_days(session.timeline_days.max(1) as i32);
+    bridge.set_window_truncated(session.window_truncated);
     publish_timeline(&bridge, session);
     bridge.set_calendar_span(SharedString::from(session.calendar_span.as_str()));
     bridge.set_calendar_month_label(SharedString::from(if session.calendar_span == "week" {
@@ -920,6 +921,15 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
     bind(window, &intent_tx, |b, tx, _win| {
         b.on_step_timeline(move |delta| {
             let _ = tx.try_send(UiIntent::Views(ViewsIntent::StepTimeline { delta }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_date_span(move |object_id, day_offset| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::DateSpan {
+                object_id: object_id.to_string(),
+                day_offset,
+            }));
         });
     });
 

@@ -97,6 +97,14 @@ export component TimelineView inherits VerticalLayout {
         accessible-value: self.text;
     }
 
+    if ViewsUiBridge.window_truncated : Text {
+        text: "Showing the first 1,000";
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-body-sm;
+        accessible-label: "CVS.QRY.290.901.DSK";
+        accessible-value: self.text;
+    }
+
     Flickable {
         vertical-stretch: 2;
         content-width: self.width;
@@ -130,9 +138,10 @@ export component TimelineView inherits VerticalLayout {
                 property <length> day-width: self.lane-width / ViewsUiBridge.timeline_days;
                 property <length> moved: move.pressed ? move.mouse-x - move.pressed-x : 0px;
                 property <length> stretched: resize.pressed ? resize.mouse-x - resize.pressed-x : 0px;
-                x: root.gutter + row.from * self.lane-width + self.moved;
+                property <length> pulled: pull.pressed ? pull.mouse-x - pull.pressed-x : 0px;
+                x: root.gutter + row.from * self.lane-width + self.moved + self.pulled;
                 y: 4px;
-                width: max(6px, (row.to - row.from) * self.lane-width + self.stretched);
+                width: max(6px, (row.to - row.from) * self.lane-width + self.stretched - self.pulled);
                 height: parent.height - 8px;
                 border-radius: CentralTokens.radius-xs;
                 background: CentralTokens.color-bg-surface-active;
@@ -155,6 +164,22 @@ export component TimelineView inherits VerticalLayout {
                         ViewsUiBridge.move_span(row.id,
                             round((self.mouse-x - self.pressed-x) / parent.day-width),
                             round((self.mouse-x - self.pressed-x) / parent.day-width));
+                    }
+                }
+                // The left end changes only the start date.
+                pull := TouchArea {
+                    x: 0px;
+                    width: 8px;
+                    enabled: ViewsUiBridge.end_property != "";
+                    visible: self.enabled;
+                    accessible-role: button;
+                    accessible-label: "CVS.QRY.290.301.DSK";
+                    accessible-value: "resize-start|" + row.id;
+                    mouse-cursor: MouseCursor.ew-resize;
+                    pointer-event(event) => {
+                        if event.kind == PointerEventKind.up && event.button == PointerEventButton.left {
+                            ViewsUiBridge.move_span(row.id, round((self.mouse-x - self.pressed-x) / parent.day-width), 0);
+                        }
                     }
                 }
                 // The right end changes only the end date.
@@ -208,17 +233,37 @@ export component TimelineView inherits VerticalLayout {
                 for item in ViewsUiBridge.timeline_undated : Rectangle {
                     height: 22px;
                     StrikeTitle {
-                        width: parent.width;
+                        width: root.gutter - CentralTokens.spacing-sm;
                         text: item.title;
                         done: item.done;
                         font-size: CentralTokens.font-caption;
                     }
                     TouchArea {
+                        x: 0px;
+                        width: root.gutter;
                         accessible-role: button;
                         accessible-label: "CVS.QRY.290.102.DSK";
                         accessible-value: "undated|" + item.id;
                         accessible-action-default => { ViewsUiBridge.open_beside(item.id); }
                         clicked => { ViewsUiBridge.open_beside(item.id); }
+                    }
+                    // Click the empty line under a day to start the row there.
+                    place := TouchArea {
+                        x: root.gutter;
+                        width: parent.width - root.gutter;
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.290.202.DSK";
+                        accessible-value: "date|" + item.id;
+                        // Keyboard and screen readers date it today, or at the range's start.
+                        accessible-action-default => {
+                            ViewsUiBridge.date_span(item.id,
+                                floor(max(0, ViewsUiBridge.timeline_today) * ViewsUiBridge.timeline_days));
+                        }
+                        mouse-cursor: MouseCursor.pointer;
+                        clicked => {
+                            ViewsUiBridge.date_span(item.id,
+                                floor(self.mouse-x / self.width * ViewsUiBridge.timeline_days));
+                        }
                     }
                 }
             }
