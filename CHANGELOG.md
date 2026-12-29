@@ -14,6 +14,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Settings page list now follows Figma: General, Notifications, Security, Identity, Appearance, Editor, Language & region, Vault & storage, Devices, APIs & MCPs, Privacy & sharing, Key bindings, Shortcuts & help, Updates; Settings opens on General. New pages: General (Space name, icon, default type, shown for now), Notifications (switches kept for the session), Key bindings (Grouped or A to Z) (SHL.SET.080.006, SHL.SET.080.002, SHL.SET.070.015, claude/project-thread-8h54iv).
 - Dewey: the types list and the app's seed data use the catalog's type codes (23 renumbered; Agent moved to `ENG.VLT.310.250.COR`) (claude/project-thread-dotzbo).
 
 - Account menu in the start menu (click your name): Switch vault, which asks for the PIN or password first when one is set, and Sign out. Sign out moved off Settings · Security (`SHL.STM.410.005`, `SHL.STM.410.006`, claude/project-thread-8h54iv).

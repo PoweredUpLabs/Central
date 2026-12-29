@@ -3,7 +3,7 @@
 // a page list on the left and one page of cards on the right. Page codes:
 //   070.001 Security · 070.002 Identity · 070.003 Appearance · 070.004 Editor ·
 //   070.005 Language & region · 070.006 Vault & storage · 070.007 Devices ·
-//   070.008 APIs & MCPs · 070.009 Key bindings · 070.010 Updates.
+//   070.008 APIs & MCPs · 070.009 Shortcuts & help · 070.015 Key bindings · 070.010 Updates.
 // The lock dialogs (SHL.SET.410.*) live in `lock-dialog.slint`.
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { CentralFonts } from "../central-fonts.slint";
@@ -208,16 +208,19 @@ export component SettingsWindow inherits Rectangle {
                 padding-top: CentralTokens.spacing-md;
                 spacing: 2px;
                 alignment: start;
+                NavItem { page: "general"; label: "General"; code: "SHL.SET.080.006.DSK"; icon: CentralIcons.tune; }
+                NavItem { page: "notifications"; label: "Notifications"; code: "SHL.SET.080.002.DSK"; icon: CentralIcons.chat; }
+                NavItem { page: "security"; label: "Security"; code: "SHL.SET.070.001.DSK"; icon: CentralIcons.lock; }
                 NavItem { page: "identity"; label: "Identity"; code: "SHL.SET.070.002.DSK"; icon: CentralIcons.person; }
                 NavItem { page: "appearance"; label: "Appearance"; code: "SHL.SET.070.003.DSK"; icon: CentralIcons.tune; }
                 NavItem { page: "editor"; label: "Editor"; code: "SHL.SET.070.004.DSK"; icon: CentralIcons.page; }
                 NavItem { page: "language"; label: "Language & region"; code: "SHL.SET.070.005.DSK"; icon: CentralIcons.language; }
-                NavItem { page: "security"; label: "Security"; code: "SHL.SET.070.001.DSK"; icon: CentralIcons.lock; }
                 NavItem { page: "vault"; label: "Vault & storage"; code: "SHL.SET.070.006.DSK"; icon: CentralIcons.folder; }
                 NavItem { page: "devices"; label: "Devices"; code: "SHL.SET.070.007.DSK"; icon: CentralIcons.hub; }
                 NavItem { page: "api"; label: "APIs & MCPs"; code: "SHL.SET.070.008.DSK"; icon: CentralIcons.link; }
                 NavItem { page: "privacy"; label: "Privacy & sharing"; code: "SHL.SET.070.012.DSK"; icon: CentralIcons.shield; }
-                NavItem { page: "shortcuts"; label: "Key bindings"; code: "SHL.SET.070.009.DSK"; icon: CentralIcons.help-outline; }
+                NavItem { page: "keybindings"; label: "Key bindings"; code: "SHL.SET.070.015.DSK"; icon: CentralIcons.tune; }
+                NavItem { page: "shortcuts"; label: "Shortcuts & help"; code: "SHL.SET.070.009.DSK"; icon: CentralIcons.help-outline; }
                 NavItem { page: "updates"; label: "Updates"; code: "SHL.SET.070.010.DSK"; icon: CentralIcons.sync; }
 
                 // Moved off the Space rail (Powerline, 2026-12-28), "for now".
@@ -263,6 +266,88 @@ export component SettingsWindow inherits Rectangle {
                 padding: CentralTokens.spacing-xl;
                 padding-top: 36px;
                 alignment: start;
+
+                // ------------------------------------------------------ General
+                if SettingsUiBridge.settings_tab == "general" : SettingsPage {
+                    title: "General";
+                    code: "SHL.SET.080.006.DSK";
+
+                    SettingsSection { text: "Space"; }
+                    SettingsCard {
+                        SettingsRow {
+                            title: "Name";
+                            description: "Shown in the Space rail and to its members.";
+                            SettingsValue { text: CentralUiBridge.active_space_name; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Icon";
+                            description: "A picture, emoji or initials.";
+                            SettingsValue { text: "Initials"; }
+                        }
+                    }
+                    SettingsSection { text: "New objects"; }
+                    SettingsCard {
+                        SettingsRow {
+                            title: "Default type";
+                            description: "Used when you make an object without picking a type.";
+                            SettingsValue { text: "Note"; }
+                        }
+                    }
+                }
+
+                // ------------------------------------------------- Notifications
+                if SettingsUiBridge.settings_tab == "notifications" : SettingsPage {
+                    title: "Notifications";
+                    code: "SHL.SET.080.002.DSK";
+
+                    SettingsSection { text: "Tell me about"; }
+                    SettingsCard {
+                        SettingsRow {
+                            divider: false;
+                            title: "Mentions";
+                            description: "Someone names you in this Space.";
+                            SettingsToggle {
+                                on: SettingsUiBridge.notify_mentions;
+                                code: "SHL.SET.080.002.DSK-mentions";
+                                toggled => { SettingsUiBridge.notify_mentions = self.on; }
+                            }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Replies";
+                            description: "Someone answers you.";
+                            SettingsToggle {
+                                on: SettingsUiBridge.notify_replies;
+                                code: "SHL.SET.080.002.DSK-replies";
+                                toggled => { SettingsUiBridge.notify_replies = self.on; }
+                            }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Invites";
+                            description: "Someone asks to join, or joins.";
+                            SettingsToggle {
+                                on: SettingsUiBridge.notify_invites;
+                                code: "SHL.SET.080.002.DSK-invites";
+                                toggled => { SettingsUiBridge.notify_invites = self.on; }
+                            }
+                        }
+                    }
+                    SettingsSection { text: "Quiet"; }
+                    SettingsCard {
+                        SettingsRow {
+                            divider: false;
+                            title: "Mute this Space";
+                            description: "Nothing from this Space reaches your inbox.";
+                            SettingsToggle {
+                                on: SettingsUiBridge.mute_space;
+                                code: "SHL.SET.080.002.DSK-mute";
+                                toggled => { SettingsUiBridge.mute_space = self.on; }
+                            }
+                        }
+                    }
+                }
 
                 // ---------------------------------------------------- Identity
                 if SettingsUiBridge.settings_tab == "identity" : SettingsPage {
@@ -732,40 +817,235 @@ export component SettingsWindow inherits Rectangle {
                     SettingsPrivacySurface { }
                 }
 
-                // -------------------------------------------- Shortcuts & help
-                if SettingsUiBridge.settings_tab == "shortcuts" : SettingsPage {
+                // -------------------------------------------------- Key bindings
+                if SettingsUiBridge.settings_tab == "keybindings" : SettingsPage {
                     title: "Key bindings";
-                    code: "SHL.SET.070.009.DSK";
+                    code: "SHL.SET.070.015.DSK";
 
-                    SettingsSection { text: "KEY BINDINGS · A TO Z"; }
+                    SettingsSection { text: "Find a binding"; }
                     SettingsCard {
                         SettingsRow {
-                            title: "Close settings";
+                            title: "Sort by";
+                            description: "Show the list by group or from A to Z.";
+                            SettingsSegmented {
+                                options: ["Grouped", "A to Z"];
+                                selected: SettingsUiBridge.bindings_a_to_z ? 1 : 0;
+                                code: "SHL.SET.070.015.DSK-sort";
+                                picked(i) => { SettingsUiBridge.bindings_a_to_z = i == 1; }
+                            }
+                        }
+                    }
+                    if !SettingsUiBridge.bindings_a_to_z : VerticalLayout {
+                        spacing: CentralTokens.spacing-md;
+                        SettingsSection { text: "General"; }
+                        SettingsCard {
+                        SettingsRow {
+                            divider: false;
+                            title: "Search";
+                            description: "Opens the search palette.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "P"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "New object";
+                            description: "Anywhere in Central.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "E"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Settings";
+                            description: "Anywhere in Central.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: ","; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Lock Central";
+                            description: "Anywhere in Central.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "L"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Window menu";
+                            description: "Title bar.";
+                            SettingsKey { key: "F10"; }
+                        }
+                        }
+                        SettingsSection { text: "Tabs and windows"; }
+                        SettingsCard {
+                        SettingsRow {
+                            divider: false;
+                            title: "New window";
+                            description: "Anywhere in Central.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "Shift"; }
+                            SettingsKey { key: "N"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Close tab";
+                            description: "Anywhere in Central.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "W"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Close window";
+                            description: "Anywhere in Central.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "Shift"; }
+                            SettingsKey { key: "W"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Quit Central";
+                            description: "Anywhere in Central.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "Q"; }
+                        }
+                        }
+                        SettingsSection { text: "Objects"; }
+                        SettingsCard {
+                        SettingsRow {
+                            divider: false;
+                            title: "Find in page";
+                            description: "In an open object.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "F"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Open result in a split";
+                            description: "In Search.";
+                            SettingsKey { key: "Alt"; }
+                            SettingsKey { key: "Enter"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Toggle right side rail";
+                            description: "On an object page.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "Shift"; }
+                            SettingsKey { key: "R"; }
+                        }
+                        }
+                    }
+                    if SettingsUiBridge.bindings_a_to_z : SettingsCard {
+                        SettingsRow {
+                            divider: false;
+                            title: "Close menus and dialogs";
+                            description: "This one can't be changed.";
                             SettingsKey { key: "Esc"; }
                         }
                         SettingsRow {
                             divider: true;
+                            title: "Close tab";
+                            description: "Anywhere in Central.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "W"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Close window";
+                            description: "Anywhere in Central.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "Shift"; }
+                            SettingsKey { key: "W"; }
+                        }
+                        SettingsRow {
+                            divider: true;
                             title: "Find in page";
+                            description: "In an open object.";
                             SettingsKey { key: "Ctrl"; }
                             SettingsKey { key: "F"; }
                         }
                         SettingsRow {
                             divider: true;
                             title: "Lock Central";
+                            description: "Anywhere in Central.";
                             SettingsKey { key: "Ctrl"; }
                             SettingsKey { key: "L"; }
                         }
                         SettingsRow {
                             divider: true;
                             title: "New object";
+                            description: "Anywhere in Central.";
                             SettingsKey { key: "Ctrl"; }
                             SettingsKey { key: "E"; }
                         }
                         SettingsRow {
                             divider: true;
+                            title: "New window";
+                            description: "Anywhere in Central.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "Shift"; }
+                            SettingsKey { key: "N"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Open result in a split";
+                            description: "In Search.";
+                            SettingsKey { key: "Alt"; }
+                            SettingsKey { key: "Enter"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Quit Central";
+                            description: "Anywhere in Central.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "Q"; }
+                        }
+                        SettingsRow {
+                            divider: true;
                             title: "Search";
+                            description: "Opens the search palette.";
                             SettingsKey { key: "Ctrl"; }
                             SettingsKey { key: "P"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Settings";
+                            description: "Anywhere in Central.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: ","; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Toggle right side rail";
+                            description: "On an object page.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "Shift"; }
+                            SettingsKey { key: "R"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Window menu";
+                            description: "Title bar.";
+                            SettingsKey { key: "F10"; }
+                        }
+                    }
+                }
+
+                // -------------------------------------------- Shortcuts & help
+                if SettingsUiBridge.settings_tab == "shortcuts" : SettingsPage {
+                    title: "Shortcuts & help";
+                    code: "SHL.SET.070.009.DSK";
+
+                    SettingsSection { text: "SHORTCUTS"; }
+                    SettingsCard {
+                        SettingsRow {
+                            title: "Search";
+                            description: "Opens the search palette.";
+                            SettingsKey { key: "Ctrl"; }
+                            SettingsKey { key: "P"; }
+                        }
+                        SettingsRow {
+                            divider: true;
+                            title: "Close settings";
+                            SettingsKey { key: "Esc"; }
                         }
                     }
                 }

@@ -85,17 +85,20 @@ async fn open_settings(window: &CentralShell) {
     slint::platform::update_timers_and_animations();
 }
 
-const PAGES: [(&str, &str, &str); 11] = [
+const PAGES: [(&str, &str, &str); 14] = [
+    ("general", "SHL.SET.080.006.DSK", "General"),
+    ("notifications", "SHL.SET.080.002.DSK", "Notifications"),
+    ("security", "SHL.SET.070.001.DSK", "Security"),
     ("identity", "SHL.SET.070.002.DSK", "Identity"),
     ("appearance", "SHL.SET.070.003.DSK", "Appearance"),
     ("editor", "SHL.SET.070.004.DSK", "Editor"),
     ("language", "SHL.SET.070.005.DSK", "Language & region"),
-    ("security", "SHL.SET.070.001.DSK", "Security"),
     ("vault", "SHL.SET.070.006.DSK", "Vault & storage"),
     ("devices", "SHL.SET.070.007.DSK", "Devices"),
     ("api", "SHL.SET.070.008.DSK", "APIs & MCPs"),
     ("privacy", "SHL.SET.070.012.DSK", "Privacy & sharing"),
-    ("shortcuts", "SHL.SET.070.009.DSK", "Key bindings"),
+    ("keybindings", "SHL.SET.070.015.DSK", "Key bindings"),
+    ("shortcuts", "SHL.SET.070.009.DSK", "Shortcuts & help"),
     ("updates", "SHL.SET.070.010.DSK", "Updates"),
 ];
 
@@ -105,15 +108,15 @@ pub fn shl_set_070_001_settings_window_pages() {
     run(|window| async move {
         let ui = window.global::<CentralUiBridge>();
         let settings = window.global::<SettingsUiBridge>();
-        assert!(found(&window, "SHL.SET.070.002.DSK").is_empty());
+        assert!(found(&window, "SHL.SET.080.006.DSK").is_empty());
 
         open_settings(&window).await;
         assert!(ui.get_settings_modal_open());
-        // Opens on Identity, like Anytype's account page.
-        let identity = one(&window, "SHL.SET.070.002.DSK");
-        assert_eq!(identity.accessible_value().as_deref(), Some("Identity"));
+        // Opens on General, the first page in Figma.
+        let identity = one(&window, "SHL.SET.080.006.DSK");
+        assert_eq!(identity.accessible_value().as_deref(), Some("General"));
 
-        // The page list sits left of the page and lists all eleven pages in order.
+        // The page list sits left of the page and lists all fourteen pages in order.
         let nav: Vec<String> = PAGES
             .iter()
             .map(|(_, code, _)| {
