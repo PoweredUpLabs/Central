@@ -1,12 +1,15 @@
 //! Agent Hub dashboard and delegation (`AGT.RUN.510.502.COR`, CNTRL-F-017 / #143).
 
 pub mod bridge;
+pub mod chat;
 pub mod delegate;
 pub mod dispatch;
 pub mod dispatch_loop;
 #[cfg(test)]
 mod dispatch_tests;
 pub mod fixture;
+#[cfg(test)]
+mod pages_tests;
 pub mod runner;
 pub mod usage;
 

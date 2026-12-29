@@ -65,11 +65,13 @@ pub fn cvs_blk_400_201_new_object_dialog() {
             object_type("invoice", "Invoice", ""),
             object_type("note", "Note", ""),
         ]))));
-        bridge.set_templates(ModelRc::from(Rc::new(VecModel::from(vec![
-            template("tpl-meeting", "Meeting notes", "page"),
-            template("tpl-weekly", "Weekly review", "page"),
-            template("tpl-bug", "Bug report", "task"),
-        ]))));
+        window
+            .global::<central_shell::TemplatesUiBridge>()
+            .set_type_templates(ModelRc::from(Rc::new(VecModel::from(vec![
+                template("tpl-meeting", "Meeting notes", "page"),
+                template("tpl-weekly", "Weekly review", "page"),
+                template("tpl-bug", "Bug report", "task"),
+            ]))));
         let sidebar = window.global::<central_shell::SidebarUiBridge>();
         sidebar.set_default_type_key("page".into());
         let created: Rc<RefCell<Vec<(String, String)>>> = Rc::default();

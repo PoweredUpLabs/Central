@@ -1,0 +1,13 @@
+// Stands in for `plugins/ai/ui/agt/shell-host/host.slint` when the shell is built without
+// `plugin-ai` (build.rs picks one as `@ai`). The pages never open, so nothing here draws.
+export global AgentPagesBridge {
+    in-out property <string> page: "";
+    in-out property <string> page-title: "";
+    in-out property <bool> rail-open: false;
+    callback open(string, string);
+    callback close-rail();
+}
+
+export component AgentPagesHost inherits Rectangle { }
+
+export component AgentChatRail inherits Rectangle { }

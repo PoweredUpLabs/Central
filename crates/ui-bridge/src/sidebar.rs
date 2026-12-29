@@ -611,11 +611,13 @@ pub fn apply_sidebar_intent(
             let doc = if let Some(template_id) = template.as_deref() {
                 session.create_used_template = true;
                 session.create_template_id = template_id.to_string();
-                vault.create_object_from_type_template(
+                let made = vault.create_object_from_type_template(
                     &space_id,
                     template_id,
                     Some(create_title.as_str()),
-                )?
+                )?;
+                crate::templates::copy_template_blocks(vault, template_id, &made.id)?;
+                made
             } else {
                 session.create_used_template = false;
                 session.create_template_id.clear();
