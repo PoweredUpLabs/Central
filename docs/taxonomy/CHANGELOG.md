@@ -33,8 +33,10 @@ Source: Powerline, 2026-12-29: Profile has one code everywhere; Book, Item, Movi
 | Change | From | To | What it is |
 |---|---|---|---|
 | Renamed | `ENG.VLT.310.223.COR` | **`ENG.VLT.310.109.COR`** | Profile type: `docs/types-and-properties` and the SDK guide now use the code the catalog, the app and Figma already had; 223 is not reused |
-| Renamed (name only) | Grocery item (type, `ENG.VLT.310.403.LIF`) | **Item** (same code) | Default type now, for shopping lists; "grocery item" stays a synonym |
-| Reclassed | Book `ENG.VLT.310.603.MED`, Movie `ENG.VLT.310.607.MED`, Recipe `ENG.VLT.310.411.LIF` | same codes | Pack types become default types |
+| Renamed | Book `ENG.VLT.310.603.MED` (`310.203.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.246.COR`** | Pack type becomes a default type |
+| Renamed | Grocery item `ENG.VLT.310.403.LIF` | **Item `ENG.VLT.310.247.COR`** | Default type for shopping lists; "grocery item" stays a synonym |
+| Renamed | Movie `ENG.VLT.310.607.MED` (`310.218.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.248.COR`** | Pack type becomes a default type |
+| Renamed | Recipe `ENG.VLT.310.411.LIF` (`310.229.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.249.COR`** | Pack type becomes a default type |
 
 ## Unreleased (2026-12-28)
 
