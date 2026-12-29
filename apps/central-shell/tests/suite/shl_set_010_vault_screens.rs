@@ -23,6 +23,20 @@ fn one(window: &CentralShell, code: &str) -> ElementHandle {
     all.into_iter().next().unwrap()
 }
 
+/// Click a field and type one letter.
+async fn type_in(window: &CentralShell, code: &str) {
+    one(window, code)
+        .single_click(PointerEventButton::Left)
+        .await;
+    let text = slint::SharedString::from("a");
+    for event in [
+        slint::platform::WindowEvent::KeyPressed { text: text.clone() },
+        slint::platform::WindowEvent::KeyReleased { text },
+    ] {
+        window.window().dispatch_event(event);
+    }
+}
+
 fn run<Fut>(f: impl FnOnce(CentralShell) -> Fut + 'static)
 where
     Fut: std::future::Future<Output = ()> + 'static,
@@ -136,6 +150,14 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
             .await;
         assert_eq!(bridge.get_step(), "name-vault");
         assert_ne!(bridge.get_name_error(), "");
+        // Typing takes the error away.
+        type_in(&window, "Vault name").await;
+        assert_eq!(bridge.get_name_error(), "");
+        bridge.set_vault_name("".into());
+        one(&window, "Continue")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_ne!(bridge.get_name_error(), "");
         one(&window, "SHL.ENT.011.105.DSK")
             .single_click(PointerEventButton::Left)
             .await;
@@ -161,6 +183,8 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
             assert_eq!(bridge.get_step(), "choose-location");
             assert_ne!(bridge.get_location_error(), "");
         }
+        type_in(&window, "Vault location").await;
+        assert_eq!(bridge.get_location_error(), "");
         bridge.set_folder_path(folder.display().to_string().into());
         one(&window, "Continue")
             .single_click(PointerEventButton::Left)
