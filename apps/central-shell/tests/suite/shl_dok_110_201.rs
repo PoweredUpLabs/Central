@@ -3,7 +3,7 @@
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 
-pub fn shl_chn_110_201_command_center_pin() {
+pub fn shl_dok_110_201_command_center_pin() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {

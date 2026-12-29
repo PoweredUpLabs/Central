@@ -91,6 +91,31 @@ pub fn write_side_file(
     Ok(())
 }
 
+/// Deletes every sealed side file under `dir`. For a reset, after which the vault has new
+/// keys and the old files could never be opened again.
+pub fn remove_sealed_side_files(dir: &std::path::Path) {
+    use std::io::Read;
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        match entry.file_type() {
+            Ok(kind) if kind.is_dir() => remove_sealed_side_files(&path),
+            Ok(kind) if kind.is_file() => {
+                let mut magic = [0u8; 4];
+                let sealed = std::fs::File::open(&path)
+                    .and_then(|mut file| file.read_exact(&mut magic))
+                    .is_ok_and(|()| &magic == SIDE_MAGIC);
+                if sealed {
+                    let _ = std::fs::remove_file(&path);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
 pub fn is_sealed_side_file(bytes: &[u8]) -> bool {
     bytes.starts_with(SIDE_MAGIC)
 }

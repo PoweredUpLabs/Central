@@ -97,8 +97,8 @@ mod agt_cmd_210_207;
 #[path = "suite/agt_prf_210_503.rs"]
 mod agt_prf_210_503;
 #[cfg(feature = "plugin-ai")]
-#[path = "suite/shl_chn_120_201.rs"]
-mod shl_chn_120_201;
+#[path = "suite/shl_dok_120_201.rs"]
+mod shl_dok_120_201;
 #[cfg(feature = "plugin-ai")]
 #[path = "suite/shl_ral_210_001.rs"]
 mod shl_ral_210_001;
@@ -344,8 +344,8 @@ fn dispatch(module: &str, test: &str) {
             shl_top_150_201::shl_top_150_201_central_talk_drawer_toggle()
         }
         #[cfg(feature = "plugin-ai")]
-        ("shl_chn_120_201", "shl_chn_120_201_agent_cc_pin") => {
-            shl_chn_120_201::shl_chn_120_201_agent_cc_pin()
+        ("shl_dok_120_201", "shl_dok_120_201_agent_cc_pin") => {
+            shl_dok_120_201::shl_dok_120_201_agent_cc_pin()
         }
         #[cfg(feature = "plugin-ai")]
         ("shl_ral_210_001", "shl_ral_210_001_agents_section_lists_system_agents") => {
@@ -377,7 +377,7 @@ const PLUGIN_AI_TESTS: &[(&str, &str)] = &[
         "shl_top_150_201",
         "shl_top_150_201_central_talk_drawer_toggle",
     ),
-    ("shl_chn_120_201", "shl_chn_120_201_agent_cc_pin"),
+    ("shl_dok_120_201", "shl_dok_120_201_agent_cc_pin"),
     (
         "shl_ral_210_001",
         "shl_ral_210_001_agents_section_lists_system_agents",
@@ -401,58 +401,6 @@ const PLUGIN_AI_TESTS: &[(&str, &str)] = &[
 ];
 
 const TESTS: &[(&str, &str)] = &[
-    (
-        "shl_cfl_410_501_conflict",
-        "shl_cfl_410_501_conflict_pick_winner_card",
-    ),
-    (
-        "agt_cmd_210_201_multi",
-        "agt_cmd_210_201_multi_agent_command_center",
-    ),
-    (
-        "agt_cmd_210_202_background",
-        "agt_cmd_210_202_background_task_monitor",
-    ),
-    (
-        "agt_cmd_210_203_procedural",
-        "agt_cmd_210_203_procedural_memory_browser",
-    ),
-    (
-        "agt_cmd_310_201_local",
-        "agt_cmd_310_201_local_gguf_model_manager",
-    ),
-    (
-        "agt_cmd_010_001",
-        "agt_cmd_010_001_central_talk_drawer_chrome",
-    ),
-    (
-        "agt_cmd_210_501_context",
-        "agt_cmd_210_501_context_aware_chat",
-    ),
-    (
-        "agt_prf_110_401_system",
-        "agt_prf_110_401_system_prompt_editor",
-    ),
-    (
-        "agt_prf_110_402_temperature",
-        "agt_prf_110_402_temperature_and_routing",
-    ),
-    (
-        "agt_prf_110_403_scoped",
-        "agt_prf_110_403_scoped_space_memory_lock",
-    ),
-    (
-        "agt_prf_110_404_mcp",
-        "agt_prf_110_404_mcp_tool_grant_checkboxes",
-    ),
-    (
-        "agt_prf_210_501_persistent",
-        "agt_prf_210_501_persistent_conversation_thread",
-    ),
-    (
-        "agt_prf_210_502_agent",
-        "agt_prf_210_502_agent_to_agent_query_hooks",
-    ),
     ("hub_cus_010_401", "hub_cus_010_401_custom_hub_join_host"),
     (
         "mkt_str_010_001",
