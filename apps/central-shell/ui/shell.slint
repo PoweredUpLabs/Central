@@ -36,6 +36,7 @@ import {
 import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen, BoundTypeEditSidebar } from "cvs-scm.slint";
 import { SpaceSettingsWindow } from "space-settings.slint";
 import { ZoneTopbar } from "topbar.slint";
+import { FindBar } from "components/find-bar.slint";
 import { TitleMenuBridge, WindowMenu, RecentMenu } from "title-menus.slint";
 export { TitleMenuBridge }
 import { PluginUiBridge } from "plugin-slots.slint";
@@ -214,6 +215,7 @@ export component CentralShell inherits Window {
                             page-icon-color: self.on-object ? CentralUiBridge.active_object_icon_color : "";
                             view-mode <=> CentralUiBridge.active_view_mode;
                             toggle-right-sidebar => { CentralUiBridge.toggle-right-sidebar(); }
+                            find-requested => { if self.on-object { CentralUiBridge.find_open = true; } }
                             right-side-rail-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
                             toggle-favorite(id) => { CentralUiBridge.toggle_favorite(id); }
                             palette-hits: CentralUiBridge.search_hits;
@@ -369,6 +371,7 @@ export component CentralShell inherits Window {
                             object-types: root.object_types;
                             properties <=> CentralUiBridge.active_object_properties;
                             blocks <=> CentralUiBridge.active_object_blocks;
+                            find-active-block-id: CentralUiBridge.find_open ? CentralUiBridge.find_active_block_id : "";
                             type-picker-open <=> CentralUiBridge.type_picker_open;
                             confirm-delete-open <=> CentralUiBridge.confirm_delete_open;
                             add-property-open <=> CentralUiBridge.add_property_popover_open;
@@ -1272,6 +1275,20 @@ export component CentralShell inherits Window {
         previous-tab => { TitleMenuBridge.step(-1); }
         next-tab => { TitleMenuBridge.step(1); }
         toggle-full-screen => { root.full-screen = !root.full-screen; }
+    }
+
+    // CVS.BLK.440.101 — Ctrl+F find in the open object, top right of the page.
+    if CentralUiBridge.find_open && CentralUiBridge.active_view_mode == "object_editor" : FindBar {
+        z: 64;
+        x: zone-topbar.absolute-position.x + zone-topbar.width - self.width - 24px;
+        y: CentralTokens.layout-topbar-height + 8px;
+        query <=> CentralUiBridge.find_query;
+        count: CentralUiBridge.find_count;
+        index: CentralUiBridge.find_index;
+        init => { self.focus-field(); CentralUiBridge.find_edited(CentralUiBridge.find_query); }
+        edited(q) => { CentralUiBridge.find_edited(q); }
+        step(d) => { CentralUiBridge.find_step(d); }
+        closed => { CentralUiBridge.find_open = false; }
     }
 
     // SHL.TTL.410.103 — recently opened, under its top bar button.
