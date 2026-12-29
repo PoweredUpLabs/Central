@@ -1,0 +1,73 @@
+// CVS.BLK.430.104.DSK — layout-width-slider, opened by "Set layout width" in the object menu.
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), component set `1387:316`
+// (`Width=60%` / `80%` / `100%`). Built from standard-slider (SHL.ENT.011.033.DSK).
+import { CentralTokens } from "../design-tokens.slint";
+import { StandardSlider } from "../components/slider.slint";
+
+export component LayoutWidthSlider inherits Rectangle {
+    // Percent of the canvas the text takes, 60 to 100.
+    in-out property <float> percent: 80;
+    callback changed(float);
+
+    width: 400px;
+    height: 128px;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-bg-surface-card;
+    drop-shadow-color: #00000026;
+    drop-shadow-blur: 6px;
+    drop-shadow-offset-y: 2px;
+    accessible-role: groupbox;
+    accessible-label: "CVS.BLK.430.104.DSK";
+    accessible-value: Math.round(root.percent) + "%";
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: CentralTokens.spacing-sm;
+
+        HorizontalLayout {
+            height: 20px;
+            Text {
+                text: "Set layout width";
+                color: CentralTokens.color-on-surface;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 500;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            Text {
+                text: Math.round(root.percent) + "%";
+                color: CentralTokens.color-on-surface;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 500;
+                vertical-alignment: center;
+                horizontal-alignment: right;
+            }
+        }
+
+        StandardSlider {
+            minimum: 60;
+            maximum: 100;
+            value: root.percent;
+            changed(v) => {
+                root.percent = v;
+                root.changed(v);
+            }
+        }
+
+        HorizontalLayout {
+            height: 16px;
+            Text {
+                text: "60%";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-label;
+                horizontal-stretch: 1;
+            }
+            Text {
+                text: "100%";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-label;
+                horizontal-alignment: right;
+            }
+        }
+    }
+}
