@@ -96,6 +96,26 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         tracing::warn!("schema ui project failed: {err}");
     }
 
+    // CVS.BLK.430.104 — the width chosen with the layout width slider outlasts a restart.
+    {
+        let shell = window.global::<crate::CentralUiBridge>();
+        match vault.lock().expect("schema vault").layout_width_percent() {
+            Ok(Some(percent)) => shell.set_editor_layout_width(percent),
+            Ok(None) => {}
+            Err(err) => tracing::warn!("layout width not loaded: {err}"),
+        }
+        let vault = vault.clone();
+        shell.on_save_layout_width(move |percent| {
+            if let Err(err) = vault
+                .lock()
+                .expect("schema vault")
+                .set_layout_width_percent(percent)
+            {
+                tracing::warn!("layout width not saved: {err}");
+            }
+        });
+    }
+
     on_unit!(window, vault, on_open_content_model, |window, vault| {
         let bridge = window.global::<SchemaUiBridge>();
         bridge.set_space_settings_page(SharedString::from("object_types"));
