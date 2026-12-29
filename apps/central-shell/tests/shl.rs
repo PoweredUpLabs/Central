@@ -880,6 +880,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_ral_320_205", "shl_ral_320_205_description_switch_and_note_header") => {
             shl_ral_320_205::shl_ral_320_205_description_switch_and_note_header()
         }
+        ("shl_ral_270_002", "shl_ral_270_002_keyboard_only") => {
+            shl_ral_270_002::shl_ral_270_002_keyboard_only()
+        }
         ("shl_ral_270_002", "shl_ral_270_002_local_properties") => {
             shl_ral_270_002::shl_ral_270_002_local_properties()
         }
@@ -1335,6 +1338,7 @@ const TESTS: &[(&str, &str)] = &[
         "shl_ral_320_205",
         "shl_ral_320_205_description_switch_and_note_header",
     ),
+    ("shl_ral_270_002", "shl_ral_270_002_keyboard_only"),
     ("shl_ral_270_002", "shl_ral_270_002_local_properties"),
     (
         "vault_entry_create_space",

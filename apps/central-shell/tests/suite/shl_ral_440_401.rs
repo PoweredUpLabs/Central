@@ -66,6 +66,39 @@ pub fn shl_ral_440_401_shared_with_popover() {
             popover_rows.iter().any(|v| v.contains("Claude")),
             "popover lists Claude: {popover_rows:?}"
         );
+
+        // It opens beside the rail, over the page, not on top of the rows.
+        let find = |start: &str| {
+            ElementHandle::find_by_accessible_label(&window, "SHL.RAL.440.401.DSK").find(|el| {
+                el.accessible_value()
+                    .is_some_and(|value| value.starts_with(start))
+            })
+        };
+        let last = find("open-privacy").expect("open in Privacy & sharing");
+        assert!(
+            last.absolute_position().x + last.size().width <= row.absolute_position().x,
+            "the popover covers the rail"
+        );
+
+        // Its switch leaves it open, and Escape closes it.
+        let toggled = std::rc::Rc::new(std::cell::RefCell::new(0));
+        let count = toggled.clone();
+        window
+            .global::<central_shell::CentralUiBridge>()
+            .on_toggle_shared_with_row(move |_| *count.borrow_mut() += 1);
+        let switch = find("switch:").expect("Claude's switch");
+        switch.single_click(PointerEventButton::Left).await;
+        assert_eq!(*toggled.borrow(), 1);
+        bind_snapshot_to_slint(&window, &snapshot);
+        assert!(find("open-privacy").is_some(), "the switch closed it");
+        let key: slint::SharedString = slint::platform::Key::Escape.into();
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::KeyPressed { text: key.clone() });
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::KeyReleased { text: key });
+        assert!(find("open-privacy").is_none(), "Escape leaves it open");
         slint::quit_event_loop().unwrap();
     })
     .unwrap();
