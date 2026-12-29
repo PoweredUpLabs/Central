@@ -12,7 +12,8 @@ import { CreateMenu } from "sidebar/create-menu.slint";
 import { SpaceHomePanel } from "sidebar/space-home.slint";
 import { WidgetsRailSections } from "sidebar/widgets-rail-sections.slint";
 import { WidgetsEditPanel } from "sidebar/widgets-edit.slint";
-import { IconButton, NavRow, RowIcon, WidgetSection, EmptyNote } from "sidebar/rows.slint";
+import { NavRow, WidgetSection } from "sidebar/rows.slint";
+import { SpaceHeader } from "rail/space-rail.slint";
 import { SchemaUiBridge } from "cvs-scm.slint";
 import { CvsDsh } from "cvs-dsh.slint";
 import { StrikeTitle } from "strike-title.slint";
@@ -37,127 +38,22 @@ export component SpaceSidebar inherits Rectangle {
             width: parent.width;
             padding-left: CentralTokens.spacing-sm;
             padding-right: CentralTokens.spacing-sm;
-            padding-top: CentralTokens.spacing-sm;
             padding-bottom: 12px;
             // The library Rail card's gap.
             spacing: CentralTokens.spacing-sm;
 
-            // ---- Space header (SHL.RAL.110.001): avatar, then the name with its
-            // dropdown and the New split button on one row.
+            // ---- Space header (SHL.RAL.110.001), with the space switcher under it.
             VerticalLayout {
                 spacing: 0px;
-                padding-top: 4px;
-                padding-bottom: CentralTokens.spacing-sm;
 
-                HorizontalLayout {
-                    padding-left: 4px;
-                    padding-right: 4px;
-                    alignment: start;
-                    for sp in CentralUiBridge.spaces : Rectangle {
-                        width: sp.is_active ? 40px : 0px;
-                        height: 40px;
-                        visible: sp.is_active;
-                        border-radius: 20px;
-                        border-width: 1px;
-                        border-color: CentralTokens.color-border-subtle;
-                        background: CentralTokens.color-surface-highlight;
-                        Text {
-                            text: sp.icon;
-                            color: CentralTokens.color-on-surface;
-                            font-size: CentralTokens.font-body-md;
-                            font-weight: 500;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
+                SpaceHeader {
+                    spaces: CentralUiBridge.spaces;
+                    space-name: CentralUiBridge.active_space_name;
+                    name-clicked => {
+                        CentralUiBridge.space_switcher_open = !CentralUiBridge.space_switcher_open;
                     }
-                }
-
-                HorizontalLayout {
-                    height: 26px;
-                    padding-left: 4px;
-                    padding-right: 4px;
-                    spacing: 8px;
-
-                    Rectangle {
-                        horizontal-stretch: 1;
-                        HorizontalLayout {
-                            alignment: start;
-                            spacing: 2px;
-                            Text {
-                                max-width: 180px;
-                                text: CentralUiBridge.active_space_name;
-                                color: CentralTokens.color-on-surface;
-                                font-size: CentralTokens.font-body-md;
-                                font-weight: 500;
-                                vertical-alignment: center;
-                                overflow: elide;
-                            }
-                            RowIcon {
-                                source: CentralIcons.rail-chevron-down;
-                                tint: CentralTokens.color-on-surface;
-                                size: 20px;
-                            }
-                        }
-                        switch-touch := TouchArea {
-                            accessible-role: button;
-                            accessible-label: "SHL.RAL.020.001.DSK";
-                            accessible-value: "switch";
-                            clicked => {
-                                CentralUiBridge.space_switcher_open = !CentralUiBridge.space_switcher_open;
-                            }
-                        }
-                    }
-
-                    // SHL.RAL.120.202 — New, as a split button: "+" creates, the arrow opens the choices.
-                    Rectangle {
-                        width: 51px;
-                        height: 21px;
-                        y: (parent.height - self.height) / 2;
-
-                        Rectangle {
-                            width: 29px;
-                            border-top-left-radius: self.height / 2;
-                            border-bottom-left-radius: self.height / 2;
-                            border-top-right-radius: 5px;
-                            border-bottom-right-radius: 5px;
-                            x: 0;
-                            background: new-touch.has-hover ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-default;
-                            Image {
-                                source: CentralIcons.rail-add;
-                                width: 14px;
-                                height: 14px;
-                                colorize: CentralTokens.color-text-white;
-                            }
-                            new-touch := TouchArea {
-                                accessible-role: button;
-                                accessible-label: "SHL.RAL.120.202.DSK";
-                                accessible-value: "new";
-                                clicked => { SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank"); }
-                            }
-                        }
-
-                        Rectangle {
-                            x: 30px;
-                            width: 21px;
-                            border-top-right-radius: self.height / 2;
-                            border-bottom-right-radius: self.height / 2;
-                            border-top-left-radius: 5px;
-                            border-bottom-left-radius: 5px;
-                            background: more-touch.has-hover ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-default;
-                            Image {
-                                source: CentralIcons.rail-chevron-down;
-                                width: 14px;
-                                height: 14px;
-                                colorize: CentralTokens.color-text-white;
-                            }
-                            more-touch := TouchArea {
-                                accessible-role: button;
-                                accessible-label: "SHL.RAL.210.206.DSK";
-                                accessible-value: "create";
-                                clicked => { SidebarUiBridge.open-create-menu(); }
-                            }
-                        }
-                    }
+                    new-clicked => { SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank"); }
+                    more-clicked => { SidebarUiBridge.open-create-menu(); }
                 }
 
                 if CentralUiBridge.space_switcher_open : Rectangle {
