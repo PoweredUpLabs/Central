@@ -37,6 +37,7 @@ Source: Powerline, 2026-12-29: Profile has one code everywhere; Book, Item, Movi
 | Renamed | Grocery item `ENG.VLT.310.403.LIF` | **Item `ENG.VLT.310.247.COR`** | Default type for shopping lists; "grocery item" stays a synonym |
 | Renamed | Movie `ENG.VLT.310.607.MED` (`310.218.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.248.COR`** | Pack type becomes a default type |
 | Renamed | Recipe `ENG.VLT.310.411.LIF` (`310.229.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.249.COR`** | Pack type becomes a default type |
+| Added | — | **`ENG.VLT.310.103/.104/.108/.116.COR`, `ENG.VLT.320.103 … .224.COR`** (21 properties) | Catalog types and properties the app now seeds into every new vault; codes come from the Figma catalog 3.0.0 |
 
 ## Unreleased (2026-12-28)
 

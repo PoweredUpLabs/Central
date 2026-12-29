@@ -4313,14 +4313,26 @@ mod tests {
             "show_empty defaults off"
         );
         // The default rail types are always offered for creation, even when empty
-        // (Figma `space-rail/default`). A new vault seeds only some of them.
+        // (Figma `space-rail/default`). A new vault seeds all of them.
         let mut visible: Vec<&str> = snapshot
             .ui_object_types
             .iter()
             .map(|t| t.key.as_str())
             .collect();
         visible.sort();
-        let seeded_defaults = ["collection", "file", "image", "note", "query", "task"];
+        let seeded_defaults = [
+            "book",
+            "bookmark",
+            "collection",
+            "file",
+            "image",
+            "items",
+            "movie",
+            "note",
+            "profile",
+            "query",
+            "task",
+        ];
         let mut expected = seeded_defaults.to_vec();
         expected.push(snapshot.selected_type_key.as_str());
         expected.sort();
@@ -4343,7 +4355,7 @@ mod tests {
             .split(',')
             .filter(|s| !s.is_empty())
             .count();
-        assert_eq!(count_keys, 7, "{}", snapshot.space_type_counts);
+        assert_eq!(count_keys, 18, "{}", snapshot.space_type_counts);
         assert!(snapshot.ui_query_objects.is_empty());
     }
 
