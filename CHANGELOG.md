@@ -14,6 +14,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Account menu in the start menu (click your name): Switch vault, which asks for the PIN or password first when one is set, and Sign out. Sign out moved off Settings · Security (`SHL.STM.410.005`, `SHL.STM.410.006`, claude/project-thread-8h54iv).
+
 - Settings now follows the approved Figma changes: the vault key shows only under Security, Remove vault sits under Vault & storage, "API keys" is now "APIs & MCPs", and Shortcuts & help is Key bindings, listed A to Z with Ctrl+P search, Ctrl+F find and Ctrl+E new object (claude/project-thread-8h54iv).
 
 

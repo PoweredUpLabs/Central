@@ -198,6 +198,7 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
     }
     wire_lock_screen(window, &slot);
     wire_sign_out(window, &slot);
+    wire_switch_vault(window, &slot);
     wire_unit(
         window,
         &slot,
@@ -638,5 +639,57 @@ fn wire_sign_out(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>) {
                     .spawn();
             }
             let _ = slint::quit_event_loop();
+        });
+}
+
+/// SHL.STM.410.006 — Switch vault: with a PIN or password set, it must be entered first; then
+/// the vault is signed out (key kept) and Central starts again on vault entry.
+fn wire_switch_vault(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>) {
+    let slot = slot.clone();
+    let weak = window.as_weak();
+    window
+        .global::<SettingsUiBridge>()
+        .on_switch_vault(move |secret| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let bridge = window.global::<SettingsUiBridge>();
+            let checked = {
+                let mut slot = slot.borrow_mut();
+                if slot.state.pin_set {
+                    // Unlock only compares the secret with the saved verifier.
+                    apply_settings_intent(
+                        None,
+                        &mut slot.state,
+                        &SettingsIntent::Unlock {
+                            pin: secret.to_string(),
+                        },
+                    )
+                    .map(|_| ())
+                    .map_err(|e| e.to_string())
+                } else {
+                    Ok(())
+                }
+            };
+            match checked {
+                Ok(()) => {
+                    bridge.set_switch_vault_error(SharedString::from(""));
+                    bridge.set_switch_vault_open(false);
+                    bridge.set_sign_out_error(SharedString::from(""));
+                    bridge.invoke_sign_out(false);
+                }
+                Err(why) => {
+                    let shown = if why.starts_with("incorrect ") {
+                        if bridge.get_lock_kind() == "password" {
+                            "That password isn't right. Try again.".to_string()
+                        } else {
+                            "That PIN isn't right. Try again.".to_string()
+                        }
+                    } else {
+                        why
+                    };
+                    bridge.set_switch_vault_error(shown.into());
+                }
+            }
         });
 }

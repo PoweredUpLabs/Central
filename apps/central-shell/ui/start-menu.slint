@@ -118,6 +118,8 @@ component MenuRow inherits Rectangle {
 
 // Covers the window under the menu, so a click outside closes it. Escape too.
 export component StartMenu inherits FocusScope {
+    // Account menu (SHL.STM.410.005): Switch vault and Sign out.
+    private property <bool> account-open: false;
     private property <[[StartEntry]]> pinned: [
         [
             { id: "notes", label: "Notes", icon: @image-url("icons/start/notes.svg") },
@@ -344,6 +346,32 @@ export component StartMenu inherits FocusScope {
 
             Divider { }
 
+            if root.account-open : VerticalLayout {
+                SectionLabel { text: "Personal Vault"; }
+                MenuRow {
+                    entry: { id: "switch-vault", label: "Switch vault", icon: CentralIcons.sync };
+                    available: true;
+                    clicked => {
+                        root.account-open = false;
+                        root.close();
+                        SettingsUiBridge.switch_vault_error = "";
+                        SettingsUiBridge.switch_vault_open = true;
+                    }
+                }
+                MenuRow {
+                    entry: { id: "sign-out", label: "Sign out", icon: CentralIcons.lock };
+                    available: true;
+                    clicked => {
+                        root.account-open = false;
+                        root.close();
+                        SettingsUiBridge.sign_out_error = "";
+                        SettingsUiBridge.sign_out_forget_key = false;
+                        SettingsUiBridge.sign_out_open = true;
+                    }
+                }
+                Divider { }
+            }
+
             // Footer: the account and Settings.
             HorizontalLayout {
                 padding-left: 8px;
@@ -367,13 +395,23 @@ export component StartMenu inherits FocusScope {
                         colorize: CentralTokens.color-on-surface;
                     }
                 }
-                Text {
+                Rectangle {
                     horizontal-stretch: 1;
-                    vertical-alignment: center;
-                    overflow: elide;
-                    text: CentralUiBridge.profile_username;
-                    color: CentralTokens.color-on-surface;
-                    font-size: 14px;
+                    Text {
+                        vertical-alignment: center;
+                        overflow: elide;
+                        text: CentralUiBridge.profile_username;
+                        color: CentralTokens.color-on-surface;
+                        font-size: 14px;
+                    }
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        accessible-role: button;
+                        accessible-label: "SHL.STM.410.005.DSK";
+                        accessible-value: root.account-open ? "open" : "closed";
+                        accessible-action-default => { root.account-open = !root.account-open; }
+                        clicked => { root.account-open = !root.account-open; }
+                    }
                 }
                 // SHL.ENT.011.142.DSK — icon-button Settings.
                 Rectangle {
