@@ -206,6 +206,21 @@ impl VaultManager {
         Ok(doc)
     }
 
+    /// Every type's templates in a space, ordered by title (`CVS.SCM.400.101`).
+    pub fn list_space_templates(&self, space_id: &str) -> Result<Vec<ObjectDoc>, VaultError> {
+        let collection_id = hidden_template_collection_id(space_id);
+        let mut docs = Vec::new();
+        for object_id in self.indexer.list_member_ids(&collection_id)? {
+            if let Some(doc) = self.get_object(&object_id)? {
+                if doc.space_id == space_id {
+                    docs.push(doc);
+                }
+            }
+        }
+        docs.sort_by(|left, right| left.title().cmp(right.title()).then(left.id.cmp(&right.id)));
+        Ok(docs)
+    }
+
     /// Templates for one type, ordered by title. Not an ordinary [`Self::query_objects`] result.
     pub fn list_type_templates(
         &self,

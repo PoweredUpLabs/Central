@@ -14,6 +14,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Templates (#734): a new, empty note shows its type's templates under the first line: pick one by mouse or keyboard, search them, start blank, or make a new template. The "Choose a type" window lists the type's real templates too (`CVS.SCM.400.101`, `CVS.BLK.400.201`, claude/project-thread-smuqjk).
+- An object made from a template now gets the template's text, not only its properties (`CVS.SCM.400.103`, claude/project-thread-smuqjk).
+- Search bar: its hint text is no longer cut to "…" (`SHL.ENT.011.014`, claude/project-thread-smuqjk).
 - Agent pages (#948): with AI on, Agent CC opens on the canvas with your agents, background tasks, what waits on you and procedural memory; from it you reach Waiting on you, one agent run with Undo, Local models, an agent's tool grants and its chat. `Ctrl+J` puts the chat beside the open object in the right side rail. It all lives in the AI plugin; a build without AI is unchanged (`AGT.CMD.210.201`, `.208`, `.205`, `.310.201`, `.010.001`, `AGT.PRF.310.201`, `.110.404`, `.210.501`, claude/project-thread-smuqjk).
 - Undo on an agent run now has the run's steps to work from: the list of tool calls was dropped when a run was saved, and the AI plugin could not read its own runs back (`PLG.AIX.510.401.COR`, claude/project-thread-smuqjk).
 - Search window: the row of key hints now stays on the bottom edge, however many results are listed (`SHL.TOP.120.301`, claude/project-thread-kl84oy).

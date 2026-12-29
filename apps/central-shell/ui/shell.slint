@@ -85,6 +85,7 @@ import { SwitchVaultDialog } from "settings/switch-vault-dialog.slint";
 export { SettingsUiBridge, UiDeviceRow, UiCatalogRow } from "settings/vault.slint";
 import { SearchPalette, UiSearchHit } from "topbar/search-palette.slint";
 import { NewObjectDialog } from "templates/new-object.slint";
+import { TemplatesUiBridge } from "templates/picker.slint";
 import { StartMenu } from "start-menu.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 import { BinPage } from "sidebar/bin-page.slint";
@@ -1454,7 +1455,7 @@ export component CentralShell inherits Window {
         z: 70;
         open <=> CentralUiBridge.quick_new_object_open;
         types: CentralUiBridge.create_types;
-        templates: CentralUiBridge.templates;
+        templates: TemplatesUiBridge.type_templates;
         default-type-key: SidebarUiBridge.default_type_key;
         init => { self.begin(); }
         create(type-key, template-id) => {

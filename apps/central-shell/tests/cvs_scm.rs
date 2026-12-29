@@ -69,6 +69,8 @@ mod cvs_scm_260_202;
 mod cvs_scm_260_203;
 #[path = "suite/cvs_scm_400_101.rs"]
 mod cvs_scm_400_101;
+#[path = "suite/cvs_scm_400_101_inline.rs"]
+mod cvs_scm_400_101_inline;
 #[path = "suite/cvs_scm_400_102.rs"]
 mod cvs_scm_400_102;
 #[path = "suite/cvs_scm_410_203.rs"]
@@ -263,6 +265,9 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_scm_400_101", "cvs_scm_400_101_template_picker_lists_titles_and_default") => {
             cvs_scm_400_101::cvs_scm_400_101_template_picker_lists_titles_and_default()
         }
+        ("cvs_scm_400_101_inline", "cvs_scm_400_101_new_note_offers_its_templates") => {
+            cvs_scm_400_101_inline::cvs_scm_400_101_new_note_offers_its_templates()
+        }
         ("cvs_scm_400_102", "cvs_scm_400_102_blank_start_in_template_picker") => {
             cvs_scm_400_102::cvs_scm_400_102_blank_start_in_template_picker()
         }
@@ -383,6 +388,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_scm_400_101",
         "cvs_scm_400_101_template_picker_lists_titles_and_default",
+    ),
+    (
+        "cvs_scm_400_101_inline",
+        "cvs_scm_400_101_new_note_offers_its_templates",
     ),
     (
         "cvs_scm_400_102",

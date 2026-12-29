@@ -657,15 +657,10 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_schema_property_summary(SharedString::from(
         snapshot.schema_property_summary.as_str(),
     ));
-    let slint_templates: Vec<UiTemplateCard> = snapshot
+    let slint_templates = snapshot
         .ui_templates
         .iter()
-        .map(|card| UiTemplateCard {
-            id: SharedString::from(card.id.as_str()),
-            name: SharedString::from(card.name.as_str()),
-            target_type: SharedString::from(card.target_type.as_str()),
-            block_preview: SharedString::from(card.block_preview.as_str()),
-        })
+        .map(templates_ui::to_slint_template)
         .collect();
     bridge.set_templates(sync_rows(
         bridge.get_templates(),

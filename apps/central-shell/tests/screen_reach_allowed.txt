@@ -17,7 +17,6 @@ components/checkbox.slint::Checkbox
 components/chip.slint::Chip
 components/icon-tile.slint::IconTile
 components/menu-check-row.slint::MenuCheckRow
-components/menu-divider.slint::MenuDivider
 components/menu-section-label.slint::MenuSectionLabel
 components/menu-toggle-row.slint::MenuToggleRow
 components/radio-button.slint::RadioButton
