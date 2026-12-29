@@ -198,6 +198,13 @@ pub fn load_or_create_crypto(
         derive_account(p)
     } else if !save_key {
         return Err(VaultError::MissingVaultKey);
+    } else if let Err(vault_keys::KeyError::Locked) = store.get(ACCOUNT_PHRASE_SECRET_NAME) {
+        // Kept only under a PIN or password. A vault the owner signed out of asks for the
+        // key itself, not the password.
+        return Err(match owner.as_deref().map(|a| is_signed_out(data_dir, a)) {
+            Some(Ok(true)) => VaultError::MissingVaultKey,
+            _ => VaultError::KeyLocked,
+        });
     } else if let Ok(Some(bytes)) = store.get(ACCOUNT_PHRASE_SECRET_NAME) {
         let words = String::from_utf8(bytes)
             .map_err(|_| VaultError::InvalidInput("stored phrase is not utf-8".into()))?;
@@ -271,7 +278,13 @@ pub fn load_or_create_crypto(
         (device.signing, device.certificate)
     };
 
-    if let Some(p) = phrase.filter(|_| save_key) {
+    // A key kept only under a PIN or password stays that way: opening with it must not
+    // write the plain key back.
+    let key_is_protected = matches!(
+        store.get(ACCOUNT_PHRASE_SECRET_NAME),
+        Err(vault_keys::KeyError::Locked)
+    );
+    if let Some(p) = phrase.filter(|_| save_key && !key_is_protected) {
         store_account_phrase(store, p).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
     }
 

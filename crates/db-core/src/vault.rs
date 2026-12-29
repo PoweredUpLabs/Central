@@ -29,6 +29,10 @@ pub enum VaultError {
     Hex(#[from] hex::FromHexError),
     #[error("vault key not found in the OS credential store; enter your vault key to unlock")]
     MissingVaultKey,
+    #[error("The vault key is protected by your PIN or password. Enter it to open the vault.")]
+    KeyLocked,
+    #[error("Incorrect PIN or password.")]
+    WrongPassword,
     #[error("That key doesn't open this vault. Check the words and try again.")]
     WrongVaultKey,
     #[error("object not found in vault: {0}")]
@@ -149,6 +153,26 @@ impl VaultManager {
         crate::host_state::make_room_for_new_vault(&data_dir, None)?;
         let store = crate::key_choice::open_secret_store(&data_dir, None)?;
         Self::init_with_crypto(&data_dir, None, &store)
+    }
+
+    /// Opens a vault whose saved key is kept only under a PIN or password. Nothing is
+    /// saved: the key is read with `password`, used, and dropped.
+    pub fn unlock_with_password(
+        data_dir: impl AsRef<Path>,
+        password: &str,
+    ) -> Result<Self, VaultError> {
+        let data_dir = data_dir.as_ref();
+        crate::host_state::make_room_for_new_vault(data_dir, None)?;
+        let store = crate::key_choice::open_secret_store(data_dir, None)?;
+        let words = store.unlock_vault_key(password).map_err(|err| match err {
+            vault_keys::KeyError::AuthFailed => VaultError::WrongPassword,
+            other => VaultError::InvalidInput(other.to_string()),
+        })?;
+        let words = std::str::from_utf8(&words)
+            .map_err(|_| VaultError::InvalidInput("stored phrase is not utf-8".into()))?;
+        let phrase = vault_keys::Phrase::parse(words)
+            .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        Self::init_with_crypto(data_dir, Some(&phrase), &store)
     }
 
     /// Open or create a vault whose account identity comes from `phrase`.
