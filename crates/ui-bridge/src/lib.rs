@@ -44,7 +44,7 @@ pub use sidebar::{
     apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,
     BLANK_TEMPLATE_ID,
 };
-pub use sign_out::{sign_out, SignedOut};
+pub use sign_out::{sign_out, sign_out_in_place, SignedOut};
 pub use templates::{
     apply_template_intent, chrome_digest, refresh_editor, refresh_picker, view_defaults_digest,
     Cover, Prefill, TemplateIntent, TemplatePickerRow, TemplatesSession,
