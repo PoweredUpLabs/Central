@@ -7,7 +7,7 @@ import { EntryField } from "../components/entry-field.slint";
 export component ChooseLocationScreen inherits EntryPage {
     screen-code: "SHL.SET.030.002.DSK";
     in-out property <string> folder-path;
-    in property <string> location-error;
+    in-out property <string> location-error;
     callback browse();
     callback next();
 
@@ -28,6 +28,7 @@ export component ChooseLocationScreen inherits EntryPage {
                 error: root.location-error;
                 error-inline: false;
                 init => { self.focus(); }
+                edited => { root.location-error = ""; }
                 accepted => { root.next(); }
             }
             VerticalLayout {

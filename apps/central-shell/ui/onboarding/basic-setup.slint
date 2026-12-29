@@ -6,7 +6,7 @@ import { EntryField } from "../components/entry-field.slint";
 export component OnboardingBasicSetup inherits EntryPage {
     screen-code: "SHL.SET.010.011.DSK";
     in-out property <string> name;
-    in property <string> name-error;
+    in-out property <string> name-error;
     callback next();
 
     title: "Basic setup";
@@ -21,6 +21,7 @@ export component OnboardingBasicSetup inherits EntryPage {
             text <=> root.name;
             error: root.name-error;
             init => { self.focus(); }
+            edited => { root.name-error = ""; }
             accepted => { root.next(); }
         }
         HorizontalLayout {

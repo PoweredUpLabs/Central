@@ -62,6 +62,7 @@ import { Sprint18EditorBlocks } from "sprint-18-blocks.slint";
 import { RightSideRailProperties } from "rail/right-side-rail.slint";
 import { VersionHistoryPanel } from "editor/version-history.slint";
 import { RightSidebar } from "rsb/right-sidebar.slint";
+import { SharedWithPopover } from "rsb/shared-with.slint";
 import { ImportExportSurface, ImportExportBridge } from "import-export.slint";
 export { ImportExportHost, ImportExportBridge } from "import-export.slint";
 import { SettingsApiSurface, SettingsApiBridge, SettingsApiKeyRow } from "settings-api.slint";
@@ -88,6 +89,7 @@ import { StartMenu } from "start-menu.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 import { BinPage } from "sidebar/bin-page.slint";
 import { AgentPagesBridge, AgentPagesHost, AgentChatRail } from "@ai/host.slint";
+import { CatalogPage } from "schema/catalog.slint";
 export { UiSearchHit } from "topbar/search-palette.slint";
 
 export component CentralShell inherits Window {
@@ -123,6 +125,7 @@ export component CentralShell inherits Window {
         if CentralUiBridge.active_view_mode != "object_editor" {
             root.close-agent-rail();
         }
+        SchemaUiBridge.catalog_open = "";
     }
     property <bool> dash-watch-open: ShlBnt.open;
     changed dash-watch-open => {
@@ -132,13 +135,16 @@ export component CentralShell inherits Window {
         if ShlBnt.open {
             root.close-bin();
             AgentPagesBridge.page = "";
+            SchemaUiBridge.catalog_open = "";
         }
     }
-    // The agent pages (AGT.CMD.210.201) share the canvas with the Bin and the dashboards.
+    // The agent pages (AGT.CMD.210.201), the catalogs (CVS.SCM.210.203) and the Bin take the
+    // same place, so opening one closes the others.
     property <string> agent-watch-page: AgentPagesBridge.page;
     changed agent-watch-page => {
-        if AgentPagesBridge.page != "" {
+        if root.agent-watch-page != "" {
             root.close-bin();
+            SchemaUiBridge.catalog_open = "";
             ShlBnt.open = false;
         } else if CentralUiBridge.dock_active_pin == "agent_cc" {
             CentralUiBridge.dock_active_pin = "";
@@ -146,7 +152,10 @@ export component CentralShell inherits Window {
     }
     property <bool> bin-watch-open: SidebarUiBridge.bin_open;
     changed bin-watch-open => {
-        if SidebarUiBridge.bin_open { AgentPagesBridge.page = ""; }
+        if root.bin-watch-open {
+            AgentPagesBridge.page = "";
+            SchemaUiBridge.catalog_open = "";
+        }
     }
     property <bool> history-watch-open: CentralUiBridge.version_history_open;
     changed history-watch-open => {
@@ -155,6 +164,13 @@ export component CentralShell inherits Window {
     function close-agent-rail() {
         if AgentPagesBridge.rail-open {
             AgentPagesBridge.close-rail();
+        }
+    }
+    property <string> catalog-watch-open: SchemaUiBridge.catalog_open;
+    changed catalog-watch-open => {
+        if root.catalog-watch-open != "" {
+            root.close-bin();
+            AgentPagesBridge.page = "";
         }
     }
 
@@ -169,6 +185,11 @@ export component CentralShell inherits Window {
     title: "Central";
     // The shell draws its own title bar. Vault entry keeps the system's, since its frames
     // have none, and so does a phone sized window.
+    property <bool> right-rail-shown: self.width >= 760px && self.active_view_mode == "object_editor"
+        && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open)
+        && !CentralUiBridge.settings_modal_open && !ShlBnt.open && !SidebarUiBridge.bin_open
+        && !SchemaUiBridge.type_editor_open && SchemaUiBridge.catalog_open == ""
+        && AgentPagesBridge.page == "" && !AgentPagesBridge.rail-open;
     out property <bool> title-bar-shown: !OnboardingUiBridge.onboarding_open && self.width >= 760px;
     no-frame: self.title-bar-shown;
     resize-border-width: self.title-bar-shown ? 4px : 0px;
@@ -589,6 +610,13 @@ export component CentralShell inherits Window {
                             width: 100%;
                             height: 100%;
                         }
+                        // Object type and Property catalogs (CVS.SCM.210.203, CVS.SCM.230.101): pages
+                        // over the canvas too.
+                        if SchemaUiBridge.catalog_open != "" : CatalogPage {
+                            z: 3;
+                            width: 100%;
+                            height: 100%;
+                        }
                         // Settings window (SHL.SET.070.*): fills the canvas while it is open.
                         if CentralUiBridge.settings_modal_open : SettingsWindow {
                             // Above the dashboard (z 2) and the Types button (z 3).
@@ -701,7 +729,7 @@ export component CentralShell inherits Window {
 
         // AGT.CMD.010.001 — the agent chat beside an open object, in the right side rail's place.
         if root.width >= 760px && root.active_view_mode == "object_editor" && AgentPagesBridge.rail-open
-            && AgentPagesBridge.page == ""
+            && AgentPagesBridge.page == "" && SchemaUiBridge.catalog_open == ""
             && !CentralUiBridge.settings_modal_open && !ShlBnt.open && !SidebarUiBridge.bin_open
             && !SchemaUiBridge.type_editor_open : Rectangle {
             width: 320px;
@@ -721,11 +749,7 @@ export component CentralShell inherits Window {
         // history (CVS.BLK.160.101.DSK) takes the properties panel's place while open.
         // Pages drawn over the canvas (settings, dashboards, Bin) take its place,
         // and narrow windows drop it, like the left rails.
-        if root.width >= 760px && root.active_view_mode == "object_editor"
-            && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open)
-            && !CentralUiBridge.settings_modal_open && !ShlBnt.open && !SidebarUiBridge.bin_open
-            && AgentPagesBridge.page == "" && !AgentPagesBridge.rail-open
-            && !SchemaUiBridge.type_editor_open : RightSidebar {
+        if root.right-rail-shown : RightSidebar {
             mode: CentralUiBridge.version_history_open ? "history" : CentralUiBridge.right_sidebar_mode;
             if CentralUiBridge.version_history_open : VersionHistoryPanel {
                 object-id: CentralUiBridge.active_object.id;
@@ -741,7 +765,6 @@ export component CentralShell inherits Window {
                 active-object: CentralUiBridge.active_object;
                 properties <=> CentralUiBridge.active_object_properties;
                 shared-with-open <=> CentralUiBridge.active_shared_with_popover_open;
-                shared-with-rows: CentralUiBridge.active_shared_with_rows;
                 space-name: CentralUiBridge.active_space_name;
                 backlinks: CentralUiBridge.active_object_backlinks;
                 show-locks: true;
@@ -769,19 +792,6 @@ export component CentralShell inherits Window {
                 }
                 toggle-visibility(obj-id, key) => {
                     CentralUiBridge.toggle_property_visibility(obj-id, key);
-                }
-                toggle-shared-with-row(grant-id) => {
-                    CentralUiBridge.toggle_shared_with_row(grant-id);
-                }
-                open-privacy-for-object() => {
-                    SettingsPrivacyBridge.open-for-object(CentralUiBridge.active_object.id);
-                    SettingsPrivacyBridge.set-view("table");
-                    SettingsUiBridge.settings_tab = "privacy";
-                    CentralUiBridge.settings_modal_open = true;
-                    CentralUiBridge.active_shared_with_popover_open = false;
-                }
-                move-shared-person(key) => {
-                    CentralUiBridge.move_shared_person(key);
                 }
                 create-option(obj-id, key, name, is-public) => {
                     CentralUiBridge.create_select_option(obj-id, key, name, is-public);
@@ -1337,6 +1347,24 @@ export component CentralShell inherits Window {
     }
 
     Sprint16Library {}
+
+    // SHL.RAL.440.401 — Who can see this, over the page beside the rail's row.
+    if root.right-rail-shown && !CentralUiBridge.version_history_open
+        && CentralUiBridge.right_sidebar_mode == "properties"
+        && CentralUiBridge.active_shared_with_popover_open : SharedWithPopover {
+        rows: CentralUiBridge.active_shared_with_rows;
+        anchor-x: root.width - CentralUiBridge.right_rail_width;
+        close => { CentralUiBridge.active_shared_with_popover_open = false; }
+        toggle-row(grant-id) => { CentralUiBridge.toggle_shared_with_row(grant-id); }
+        open-privacy => {
+            SettingsPrivacyBridge.open-for-object(CentralUiBridge.active_object.id);
+            SettingsPrivacyBridge.set-view("table");
+            SettingsUiBridge.settings_tab = "privacy";
+            CentralUiBridge.settings_modal_open = true;
+            CentralUiBridge.active_shared_with_popover_open = false;
+        }
+        move-private-space(key) => { CentralUiBridge.move_shared_person(key); }
+    }
 
     // SHL.TTL.410.102 — window menu, under its top bar button.
     if TitleMenuBridge.open == "window" : WindowMenu {

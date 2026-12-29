@@ -37,6 +37,17 @@ fn property_value_is_assigned(value: &PropertyValue) -> bool {
     }
 }
 
+/// Whether an object has a value for a property.
+pub(crate) fn object_uses_property(doc: &ObjectDoc, property_key: &str) -> bool {
+    [&doc.public_properties, &doc.private_properties]
+        .into_iter()
+        .any(|properties| {
+            properties
+                .get(property_key)
+                .is_some_and(property_value_is_assigned)
+        })
+}
+
 pub fn hidden_template_collection_id(space_id: &str) -> String {
     format!("collection-templates-{space_id}")
 }
@@ -534,8 +545,9 @@ impl VaultManager {
             .map_err(|e| VaultError::Indexer(e.into()))?
             .collect::<Result<Vec<_>, _>>()
             .map_err(|e| VaultError::Indexer(e.into()))?;
+        let types = self.type_objects(space_id)?;
         for doc in docs {
-            rows.push(self.library_record_from_property_object(&doc)?);
+            rows.push(self.library_record_among_types(&doc, &types)?);
         }
         if rows.is_empty() && self.indexer.schema_table_exists("property_library")? {
             rows = self.indexer.list_property_library(space_id)?;
@@ -554,15 +566,7 @@ impl VaultManager {
         capability: &QueryCapability,
     ) -> Result<Vec<ObjectDoc>, VaultError> {
         let mut docs = self.query_objects(space_id, None, &[], Some(capability))?;
-        docs.retain(|doc| {
-            doc.public_properties
-                .get(property_key)
-                .is_some_and(property_value_is_assigned)
-                || doc
-                    .private_properties
-                    .get(property_key)
-                    .is_some_and(property_value_is_assigned)
-        });
+        docs.retain(|doc| object_uses_property(doc, property_key));
         docs.sort_by(|left, right| left.title().cmp(right.title()).then(left.id.cmp(&right.id)));
         Ok(docs)
     }

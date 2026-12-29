@@ -16,7 +16,6 @@ components/avatar.slint::Avatar
 components/checkbox.slint::Checkbox
 components/chip.slint::Chip
 components/icon-tile.slint::IconTile
-components/list-item.slint::ListItem
 components/menu-check-row.slint::MenuCheckRow
 components/menu-divider.slint::MenuDivider
 components/menu-section-label.slint::MenuSectionLabel

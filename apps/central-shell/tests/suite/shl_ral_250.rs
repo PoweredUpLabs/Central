@@ -185,9 +185,11 @@ pub fn shl_ral_250_001_editing_type_sidebar() {
             return Err(format!("frame {mode:?} after Cancel"));
         }
 
-        // The Types panel (content model) Edit opens the same sidebar.
+        // The Types panel in the space's settings opens the same sidebar.
         let schema = window.global::<central_shell::SchemaUiBridge>();
-        schema.invoke_open_content_model();
+        schema.invoke_refresh_content_model();
+        schema.set_space_settings_page("object_types".into());
+        schema.set_space_settings_open(true);
         wait(40).await;
         click(&window, &format!("SHL.RAL.250.001.DSK@edit:{}", fx.type_id)).await?;
         if !schema.get_type_editor_open() {
