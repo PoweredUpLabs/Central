@@ -324,6 +324,21 @@ impl SealedFileStore {
         }
     }
 
+    /// Opens a file sealed under `old`, then seals it again under `new` with a fresh salt.
+    /// Used to move a file off a passphrase that is built into the app.
+    pub fn open_rekeyed(path: impl AsRef<Path>, old: &str, new: &str) -> Result<Self, KeyError> {
+        let mut store = Self::open(path, old)?;
+        if new.is_empty() {
+            return Err(KeyError::Store("passphrase required".into()));
+        }
+        let mut salt = [0u8; 16];
+        rand::rngs::OsRng.fill_bytes(&mut salt);
+        store.key = file_key_from_passphrase(new, &salt)?;
+        store.salt = salt;
+        store.persist()?;
+        Ok(store)
+    }
+
     fn persist(&self) -> Result<(), KeyError> {
         let map = self
             .inner

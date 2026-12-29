@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- The host secrets files (`device.secrets`, `vault-key.secrets`) are no longer sealed under a passphrase built into the app. On a computer with a secure key store each is sealed under a random key kept there, and old files are moved over the first time they open. Without a key store they keep the old passphrase and the vault key must be protected by a password (CNTRL-B-027).
 - Settings · Security now follows Figma: App lock (PIN or password · Add, Auto-lock select, Lock Central now, Sign out) and Vault key · View, built from the library settings-row, Button and menu/select parts. "Lock now" locks Central (CNTRL-F-304, claude/signout-dialog).
 - Settings · Security has a Sign out row. It opens the Sign out dialog with "Forget key on this device" (not ticked by default); signing out closes the vault, and Central restarts on Enter your key (CNTRL-F-304, #616, claude/signout-dialog).
 - Agent rule: whoever takes a ticket says so on it, and a ticket nobody is actively working on goes back to To Do (claude/take-and-release-rule).

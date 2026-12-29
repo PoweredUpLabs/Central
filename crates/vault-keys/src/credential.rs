@@ -82,6 +82,56 @@ fn prefer_host_file_vault_key() -> bool {
         || std::env::var("CI").is_ok()
 }
 
+/// Entry in the OS credential store that holds the random key of a host secrets file.
+fn file_key_entry(file: &str) -> String {
+    format!("central.file-key.{file}")
+}
+
+/// Opens a host secrets file. With a usable OS credential store the file is sealed under
+/// a random key kept there, so no passphrase is built into the app. A file made under the
+/// old built-in passphrase is moved to the random key the first time it is opened.
+/// With no credential store the file keeps the built-in passphrase: the vault key is then
+/// kept under the owner's password instead (see `protect_vault_key`).
+fn open_host_file(
+    path: PathBuf,
+    legacy: &str,
+    os: Option<&dyn SecretStore>,
+) -> Result<SealedFileStore, KeyError> {
+    let Some(os) = os else {
+        return SealedFileStore::open(path, legacy);
+    };
+    let entry = file_key_entry(
+        &path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+    );
+    let key = match os.get(&entry)? {
+        Some(bytes) => String::from_utf8(bytes).map_err(|e| KeyError::Store(e.to_string()))?,
+        None => {
+            let mut raw = [0u8; 32];
+            rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut raw);
+            let hex: String = raw.iter().map(|b| format!("{b:02x}")).collect();
+            os.put(&entry, hex.as_bytes())?;
+            hex
+        }
+    };
+    match SealedFileStore::open(&path, &key) {
+        Ok(store) => Ok(store),
+        Err(first) => SealedFileStore::open_rekeyed(&path, legacy, &key).map_err(|_| first),
+    }
+}
+
+/// The OS credential store that holds the file keys, when this computer has a usable one.
+fn host_file_os() -> Option<Box<dyn SecretStore>> {
+    if prefer_host_file_vault_key() {
+        return None;
+    }
+    os_vault_key_store()
+        .ok()
+        .filter(|os| os_credential_usable(os.as_ref()))
+}
+
 fn vault_key_backend(host_state_dir: &Path) -> Result<Box<dyn SecretStore>, KeyError> {
     if !prefer_host_file_vault_key() {
         if let Ok(os) = os_vault_key_store() {
@@ -91,9 +141,10 @@ fn vault_key_backend(host_state_dir: &Path) -> Result<Box<dyn SecretStore>, KeyE
         }
     }
     fs::create_dir_all(host_state_dir).map_err(|e| KeyError::Store(e.to_string()))?;
-    Ok(Box::new(SealedFileStore::open(
+    Ok(Box::new(open_host_file(
         host_vault_key_secrets_path(host_state_dir),
         HOST_VAULT_KEY_PASSPHRASE,
+        host_file_os().as_deref(),
     )?))
 }
 
@@ -199,7 +250,7 @@ pub fn locate_vault_key(
     let file = host_vault_key_secrets_path(host_state_dir);
     // Opening a missing file would create it.
     if file.is_file() {
-        let file = SealedFileStore::open(file, HOST_VAULT_KEY_PASSPHRASE)?;
+        let file = open_host_file(file, HOST_VAULT_KEY_PASSPHRASE, host_file_os().as_deref())?;
         if let Some(entry) = vault_key_entry(&file, account)? {
             return Ok((VaultKeyLocation::SealedFile, entry));
         }
@@ -261,7 +312,7 @@ fn forget_vault_key_in(
     ] {
         // Opening a missing file would create it.
         if path.is_file() {
-            let removed = SealedFileStore::open(path, passphrase)
+            let removed = open_host_file(path, passphrase, host_file_os().as_deref())
                 .and_then(|file| delete_vault_key(&file, account));
             result = result.and(removed);
         }
@@ -363,7 +414,11 @@ impl PartitionedSecretStore {
     ) -> Result<Self, KeyError> {
         fs::create_dir_all(host_state_dir).map_err(|e| KeyError::Store(e.to_string()))?;
         let local_path = host_device_secrets_path(host_state_dir);
-        let local = SealedFileStore::open(&local_path, LOCAL_DEVICE_PASSPHRASE)?;
+        let local = open_host_file(
+            local_path,
+            LOCAL_DEVICE_PASSPHRASE,
+            host_file_os().as_deref(),
+        )?;
         let store = Self {
             vault_key,
             account: Mutex::new(None),
@@ -842,6 +897,25 @@ mod tests {
             .unwrap();
         assert_eq!(cred.service, OS_STORE_SERVICE);
         assert_eq!(cred.account, TEST_ENTRY);
+    }
+
+    #[test]
+    fn cntrl_b_027_host_files_move_off_the_built_in_passphrase() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("device.secrets");
+        let old = SealedFileStore::open(&path, LOCAL_DEVICE_PASSPHRASE).unwrap();
+        old.put("a", b"one").unwrap();
+        drop(old);
+        let os = MemoryStore::new();
+        let store = open_host_file(path.clone(), LOCAL_DEVICE_PASSPHRASE, Some(&os)).unwrap();
+        assert_eq!(store.get("a").unwrap().as_deref(), Some(&b"one"[..]));
+        drop(store);
+        assert!(
+            SealedFileStore::open(&path, LOCAL_DEVICE_PASSPHRASE).is_err(),
+            "the built-in passphrase no longer opens the file"
+        );
+        let again = open_host_file(path, LOCAL_DEVICE_PASSPHRASE, Some(&os)).unwrap();
+        assert_eq!(again.get("a").unwrap().as_deref(), Some(&b"one"[..]));
     }
 
     #[test]
