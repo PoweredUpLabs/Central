@@ -22,6 +22,8 @@ export global OnboardingUiBridge {
     in-out property <bool> save_key: true;
     // Whether this computer has a system keychain to save the key in.
     in-out property <bool> keychain: true;
+    // The owner has read the no-key-store warning.
+    in-out property <bool> no_store_ack: false;
     in-out property <bool> key_copied: false;
     in-out property <image> phrase_blur_image;
     in-out property <image> notice_blur_image;

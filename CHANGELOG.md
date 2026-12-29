@@ -848,3 +848,4 @@ details are in [`docs/status/current-focus.md`](docs/status/current-focus.md).
 - Settings pages: the Security page has the Figma header (lock icon, 28px bold title) and every Settings page now fills the canvas 24px in from its edges instead of stopping at 680px (CNTRL-F-304, claude/settings-page-frame).
 - On a computer with no secure key store, the vault entry flow no longer lets the owner skip login security while saving the key: a password or PIN is required (CNTRL-B-027).
 - The dock's Command Center button is the dashboard icon from the Team Library (`dock-command-center`), with "Command Center" shown on hover instead of the letter C (`SHL.DOK.110.201.DSK`, claude/dock-command-center).
+- A computer with no secure key store now gets a pop-up on the Save your vault key step (`SHL.ENT.410.104.DSK`, `no-key-store-dialog.slint`): Central will use a password or PIN instead, which is less secure; update the system or hardware. Back or continue (CNTRL-B-027).

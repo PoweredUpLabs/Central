@@ -1298,7 +1298,7 @@ Approved or created under the new-code rule, 2026-12-27.
 |---|---|
 | `SHL.SET.410.003.DSK` | Sign out dialog |
 | `SHL.ENT.410.102.DSK` | Key saving warning (`key-saving-off-dialog`, Figma `688:2826`) |
-| `SHL.ENT.410.104.DSK` | No secure key store warning (Figma `4060:5012`, draft; shown as a note on the save-your-key step until the dialog is built) |
+| `SHL.ENT.410.104.DSK` | No secure key store warning (`no-key-store-dialog.slint`, Figma draft `4060:5012`; also a note on the save-your-key step) |
 
 ### 8.15 Codes added 5.0.0
 
