@@ -536,6 +536,7 @@ An entry is done when a Space created by the alpha build has it, with the right 
 - [x] `ENG.VLT.310.225.COR` Property type
 - [x] `ENG.VLT.310.226.COR` Property option type
 - [x] `ENG.VLT.310.227.COR` Query type
+- [ ] `ENG.VLT.310.109.COR` Profile type: one type for any actor, folding in Person and Human, with Account, merge and the Contacts view (catalog code in `docs/catalog/types.md`) <!-- tests: eng_vlt_310_109 in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.310.232.COR` Space type
 - [x] `ENG.VLT.310.233.COR` Space member type
 - [x] `ENG.VLT.310.235.COR` Template type
@@ -550,6 +551,8 @@ An entry is done when a Space created by the alpha build has it, with the right 
 
 #### Required properties
 
+- [ ] `ENG.VLT.320.115.COR` Kind property: Human or Bot, on Profile <!-- tests: eng_vlt_310_109 in crates/db-core -->
+- [ ] `ENG.VLT.320.133.COR` Account property: read-only signed-in identity on a Profile <!-- tests: eng_vlt_310_109 in crates/db-core -->
 - [x] `ENG.VLT.320.203.COR` Allowed types property
 - [x] `ENG.VLT.320.208.COR` Backlinks property
 - [x] `ENG.VLT.320.210.COR` Collection items property

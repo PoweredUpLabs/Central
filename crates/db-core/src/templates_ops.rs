@@ -388,6 +388,7 @@ fn is_meta_key(key: &str) -> bool {
             | SOURCE_TEMPLATE_ID_KEY
             | SOURCE_TEMPLATE_VERSION_KEY
             | "system_role"
+            | crate::profile::ACCOUNT_KEY
     )
 }
 

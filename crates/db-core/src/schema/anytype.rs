@@ -35,7 +35,6 @@ pub fn anytype_builtin_schemas() -> Vec<TypeSchema> {
         ),
         (ObjectType::Expense, "Expense", "Outflow or purchase item"),
         (ObjectType::Goal, "Goal", "Strategic objective or milestone"),
-        (ObjectType::Human, "Human", "Person or contact profile"),
         (
             ObjectType::Items,
             "Items",
