@@ -26,6 +26,14 @@ Source: Powerline, 2026-12-28: everything `CVS.DSH` moves to `SHL.BNT`.
 | Reworded | `SHL.RAL.210.003` (Pinned Favorites list) | **`SHL.RAL.210.003`** (Favorites list) | Same code; a favorite is not a pin |
 | Reworded | `SHL.RAL.210.011` (Pinned section) | **`SHL.RAL.210.011`** | Same code; pins sit at the root folder level at the top of the rail, not fed from saved views |
 
+## Unreleased (2026-12-29)
+
+Source: Powerline, 2026-12-29: Profile has one code everywhere.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Renamed | `ENG.VLT.310.223.COR` | **`ENG.VLT.310.109.COR`** | Profile type: `docs/types-and-properties` and the SDK guide now use the code the catalog, the app and Figma already had; 223 is not reused |
+
 ## Unreleased (2026-12-28)
 
 Source for all rows: Powerline, 2026-12-28. The app still carries `SHL.TTL.410.102` until the Window menu change lands.
