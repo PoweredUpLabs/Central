@@ -1,0 +1,48 @@
+// Central — Team Library `template-card` component (`CVS.SCM.400.103.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `41:149`.
+import { CentralTokens } from "../design-tokens.slint";
+import { Pressable } from "../rsb/type-panel-parts.slint";
+
+component Bar inherits Rectangle {
+    x: 8px;
+    height: 4px;
+    border-radius: CentralTokens.radius-xs;
+    background: CentralTokens.color-on-surface-muted;
+}
+
+export component TemplateCard inherits Pressable {
+    in property <string> name;
+
+    code: "CVS.SCM.400.103.DSK";
+    description: root.name;
+    width: 140px;
+    height: 116px;
+    border-radius: CentralTokens.radius-md;
+
+    // A drawing of a page, the same for every template.
+    Rectangle {
+        y: 0px;
+        height: 96px;
+        border-radius: CentralTokens.radius-md;
+        background: root.hovered ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
+
+        Bar { y: 8px; width: 70px; height: 6px; background: CentralTokens.color-on-surface-variant; }
+        Bar { y: 19px; width: 100px; }
+        Bar { y: 28px; width: 84px; }
+        Bar { y: 37px; width: 92px; }
+        Bar { y: 46px; width: 60px; }
+    }
+
+    Text {
+        y: 100px;
+        height: 16px;
+        width: parent.width;
+        text: root.name;
+        color: CentralTokens.color-on-surface;
+        font-size: CentralTokens.font-label;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}

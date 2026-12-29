@@ -38,7 +38,7 @@ After step 5, **core** has no `crates/voice-*`, no embedded voice spawn in `main
 | `central-talk-tray` | plugin binary (`talk-tray` feature) | Replaces shell `--voice-dashboard` / `--voice-settings` flags |
 | `voice.env` | config dir | Loaded in `AiPlugin::activate` |
 | `VOICE_API_KEY`, `VOICE_BIND_ADDR`, etc. | env | See `plugins/ai/voice.env.example` |
-| MCP HTTP | `local-api` mount | `plugin-ai` feature; registry tools (#213 `ENG.EXT.510.501`) |
+| MCP HTTP | `local-api` mount | `plugin-ai` feature; registry tools (#213 `ENG.EXH.510.501`) |
 | Plugin `Host` | `central-plugin-sdk` | query, secrets, MCP — no voice-specific HTTP in core |
 
 OpenAI **audio** endpoints (`/v1/audio/transcriptions`, `/v1/audio/speech`) are **clients** implemented in F-018 (`stt_openai.rs`, `tts/openai.rs`), not servers in Central.
@@ -95,7 +95,7 @@ One PR per #187 **step**, merged to `staging` in order unless noted. After each 
 **Dewey**
 
 - `AGT.RUN.010.101.COR` — manifest and registration.
-- Extend existing `eng_ext_010_201_*` cases (#213): host lists compiled-in `ai` plugin with and without `plugin-ai` feature (no second test file).
+- Extend existing `eng_exh_010_201_*` cases (#213): host lists compiled-in `ai` plugin with and without `plugin-ai` feature (no second test file).
 
 **Tests — what to run**
 
@@ -105,7 +105,7 @@ cargo build -p central-shell
 cargo build -p central-shell --features plugin-ai
 cargo test -p central-plugin-ai --test agt_cmd_010
 cargo test -p central-plugin-ai agt_run_010_101   # after adding manifest test
-cargo test -p db-core eng_ext_010_201
+cargo test -p db-core eng_exh_010_201
 ```
 
 **How to verify**
@@ -128,19 +128,19 @@ cargo test -p db-core eng_ext_010_201
 **Scope**
 
 - `ui/plugin-slots.slint` (`PluginUiBridge`); render plugin topbar launchers, status items, channel pins, Space sidebar section, settings rows in existing shell chrome.
-- Marketplace › Plugins on/off for compiled-in plugins (`MKT.PLG.210.201.DSK`).
+- Marketplace › Plugins on/off for compiled-in plugins (`EXT.MKT.213.201.DSK`).
 - Fake plugin in shell tests.
 
 **Dewey**
 
-- `SHL.ENT.120.101.DSK`, `MKT.PLG.210.201.DSK`, `ENG.EXT.010.201.COR` (extended cases).
+- `SHL.ENT.120.101.DSK`, `EXT.MKT.213.201.DSK`, `ENG.EXH.010.201.COR` (extended cases).
 
 **Tests**
 
 ```bash
 cargo test -p central-shell --test shl_ent_120_101
-cargo test -p central-shell --test mkt_tmp_210_201
-cargo test -p db-core eng_ext_010_201
+cargo test -p central-shell --test ext_mkt_217_201
+cargo test -p db-core eng_exh_010_201
 ```
 
 **How to verify**
@@ -185,7 +185,7 @@ plugin registry tools into `tools/list`, routes `tools/call` through `Host::call
 **Tests**
 
 ```bash
-cargo test -p central-plugin-sdk --features host eng_ext_510_501
+cargo test -p central-plugin-sdk --features host eng_exh_510_501
 cargo test -p central-plugin-ai --test agt_cmd_010
 ```
 

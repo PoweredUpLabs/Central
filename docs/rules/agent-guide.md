@@ -289,8 +289,8 @@ scheme is [`docs/taxonomy/dewey-v2-historical.md`](../taxonomy/dewey-v2-historic
 
 ### Names people see
 
-- "Extension" is our internal collective name for apps, plugins, connectors, packs, tools and hubs (Powerline, 2026-12-26). The app never shows it.
-- The feature is called **Marketplace**, and each item goes by its own kind: app, plugin, connector, pack, tool or hub.
+- "Extensions" is our collective name for apps, plugins, connectors, packs, tools and hubs, and the name of the area that holds them (Powerline, 2026-12-29).
+- Inside Extensions, the extension hub (`EXT.MGR`, Extensions: installed hub) manages what is installed and its settings, and the **Marketplace** (`EXT.MKT`, Extensions: marketplace) is where new things come from. Each item goes by its own kind: app, plugin, connector, pack, tool or hub.
 - Internal names stay: the `extensions/` folder, crate names, code names and Dewey codes.
 
 ### Figma to Slint

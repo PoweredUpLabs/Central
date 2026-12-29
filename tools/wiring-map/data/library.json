@@ -1964,35 +1964,35 @@
 },
 {
 "name": "marketplace-window",
-"code": "MKT.STR.010.001",
+"code": "EXT.MKT.010.001",
 "key": "7e17462c4dc57b222eee6478b86fa089dd8aa371",
 "variants": [
-"MKT.CON.210.201",
-"MKT.APP.210.201",
-"MKT.INS.210.201"
+"EXT.MKT.216.201",
+"EXT.MKT.215.201",
+"EXT.MGR.210.201"
 ]
 },
 {
 "name": "pack-preview",
-"code": "MKT.PCK.210.001",
+"code": "EXT.MKT.212.001",
 "key": "8d940517a8541e3c4550e3f6ce97d8a739f035c9",
 "variants": []
 },
 {
 "name": "marketplace-card",
-"code": "MKT.PCK.210.201",
+"code": "EXT.MKT.212.201",
 "key": "0f5136c6b462a9d8934d65aabf718b09c781c690",
 "variants": []
 },
 {
 "name": "hub-card",
-"code": "MKT.HUB.210.201",
+"code": "EXT.MKT.211.201",
 "key": "ae90d165c992f61d841597bb7e31209941b21ae3",
 "variants": []
 },
 {
 "name": "marketplace-empty-state",
-"code": "MKT.INS.910.101",
+"code": "EXT.MGR.910.101",
 "key": "3d11d47bfbedd580660eef4256d256be5867ca4c",
 "variants": []
 },
@@ -3000,25 +3000,25 @@
 },
 {
 "name": "draft/marketplace-card",
-"code": "MKT.PCK.210.201",
+"code": "EXT.MKT.212.201",
 "key": "9d5a84042c321757ac6c8ca2fa30e21d0fa633ea",
 "variants": []
 },
 {
 "name": "draft/hub-card",
-"code": "MKT.HUB.210.201",
+"code": "EXT.MKT.211.201",
 "key": "5d9848d0262fb52fe2c14aa4b1c1d7be81f8ba49",
 "variants": []
 },
 {
 "name": "draft/pack-preview",
-"code": "MKT.PCK.210.201",
+"code": "EXT.MKT.212.201",
 "key": "ddc11ee245d051842d24b120ea7087fa50674e01",
 "variants": []
 },
 {
 "name": "draft/marketplace-window",
-"code": "MKT.STR.010.001",
+"code": "EXT.MKT.010.001",
 "key": "ca8ef028b408fc75b68645bd683e440b097f2f67",
 "variants": []
 },

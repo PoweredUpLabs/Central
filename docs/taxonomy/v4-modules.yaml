@@ -41,20 +41,10 @@ modules:
     - { code: DRW, name: "RETIRED 2.0.0 — was Co-Pilot Drawer; use AGT.CMD and PLG.CHT" }
     - { code: RTR, name: Dual Model Router & Memory, localPath: plugins/ai/src/agent/central_agent.rs }
     - { code: ARB, name: "RETIRED 2.0.0 — was Conflict Arbiter; use SHL.CFL" }
-  MKT:
-    - { code: STR, name: Storefront Frame & Search }
-    - { code: THB, name: "RETIRED 1.0.0 — was Hubs tab; use MKT.HUB (Joshua 2026-12-12)" }
-    - { code: HUB, name: "Tab — Hubs & hub-published community (MKT layer; full prefix MKT.HUB — not HUB layer)" }
-    - { code: TPK, name: "RETIRED 1.0.0 — was Packs tab; use MKT.PCK (Joshua 2026-12-12)" }
-    - { code: PCK, name: "Tab — Packs / installed pack runtime (MKT layer; full prefix MKT.PCK — not PCK layer)" }
-    - { code: TTL, name: "RETIRED #213 — was Tools tab; use MKT.TOL (reinstated Joshua 2026-12-12)" }
-    - { code: TOL, name: "Tab — Tools (MKT.TOL; tools only; Joshua 2026-12-12)" }
-    - { code: TPL, name: "RETIRED 1.0.0 — was Plugins tab mnemonic; use MKT.PLG (TPL→PLG plugins tab, TPL→TMP templates; Joshua 2026-12-12)" }
-    - { code: PLG, name: "Tab — Plugins (MKT.PLG; layer PLG incl. connector subtype; Joshua 2026-12-12)" }
-    - { code: TMP, name: "Tab — Templates (MKT.TMP deferred; templates only when tab ships; Joshua 2026-12-12)" }
-    - { code: APP, name: "Tab — Apps" }
-    - { code: CON, name: "Tab — Connectors (items keep PLG codes)" }
-    - { code: INS, name: "Tab — Installed" }
+  EXT:
+    # Extensions (8.0.0). The MKT layer and its tab modules (STR, HUB, PCK, TOL, PLG, TMP, APP, CON; earlier THB, TPK, TTL, TPL) are retired.
+    - { code: MKT, name: "Marketplace: getting new things (tabs are CCC x11 Hubs, x12 Packs, x13 Plugins, x14 Tools, x15 Apps, x16 Connectors, x17 Templates deferred)" }
+    - { code: MGR, name: "Extension hub (manager): what is installed on this device and its settings" }
   TOL:
     - { code: POL, name: Polls (was TOL.VOT Community-Engine Voting), localPath: extensions/tool-community-engine }
     - { code: CLC, name: Finance & Tax Calculators (was TOL.CAL) }
@@ -95,7 +85,7 @@ modules:
     - { code: VLT, name: Vault Core, localPath: crates/db-core }
     - { code: SYN, name: P2P Sync & UCAN, localPath: crates/db-sync }
     - { code: CAS, name: CAS Media, localPath: crates/storage-cas }
-    - { code: EXT, name: Extension Host (was XRT Wasm/IPC Host), localPath: crates/ext-runtime }
+    - { code: EXH, name: Extension Host (was EXT, before that XRT Wasm/IPC Host), localPath: crates/ext-runtime }
     - { code: SRV, name: Headless Docker / NAS Server Node, localPath: apps/server-node }
     - { code: PRS, name: "Presence" }
     - { code: SWM, name: "Swarm" }

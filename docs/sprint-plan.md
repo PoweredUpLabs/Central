@@ -63,7 +63,7 @@ If an ID stays blocked, merge the IDs that pass, name the stuck IDs and the bloc
 | 8 | CVS block editor | 13 |
 | 9 | CVS query views | 14 |
 | 10 | AGT agents | 14 |
-| 11 | MKT marketplace shell | 6 |
+| 11 | Extensions: marketplace shell | 6 |
 | 12 | TOL ledger and billbot | 11 |
 | 13 | TOL time, voting, and calendar | 8 |
 | 14 | Packs, plugins, and hubs | 9 |
@@ -128,7 +128,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `ENG.SYN.210.401.COR` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P <!-- tests: eng_syn_210_401_* in crates/db-sync; not promoted pending Joshua review -->
 - `ENG.CAS.210.201.COR` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch <!-- tests: eng_cas_210_201_* in crates/storage-cas; not promoted pending Joshua review -->
 - `AGT.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search <!-- tests: agt_vec_210_101_* in central-plugin-ai; not promoted pending Joshua review -->
-- `ENG.EXT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_ext_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
+- `ENG.EXH.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_exh_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
 - `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify <!-- tests: eng_srv_010_201_* in apps/server-node; not promoted pending Joshua review -->
 - `DEV.TST.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: dev_tst_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
 - `DEV.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: dev_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
@@ -384,7 +384,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
-## Sprint 11 — MKT marketplace shell
+## Sprint 11 — Extensions: marketplace shell
 
 **IDs:** 6
 
@@ -398,13 +398,13 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `MKT.STR.010.001.DSK` Marketplace overlay frame <!-- prior evidence unverified (🧪): `extension_library_open` toggle only -->
-- `MKT.STR.110.101.DSK` Marketplace search field
-- `MKT.HUB.210.201.DSK` Tab 1: browse & join Community Hubs
-- `MKT.PCK.210.201.DSK` Tab 2: preview & inject `.pack` templates
+- `EXT.MKT.010.001.DSK` Marketplace overlay frame <!-- prior evidence unverified (🧪): `extension_library_open` toggle only -->
+- `EXT.MKT.110.101.DSK` Marketplace search field
+- `EXT.MKT.211.201.DSK` Tab 1: browse & join Community Hubs
+- `EXT.MKT.212.201.DSK` Tab 2: preview & inject `.pack` templates
 - `MKT.TTL.210.201.DSK` Tab 3: install / uninstall in-shell Tools
-- `MKT.PLG.210.201.DSK` Plugins tab: install / uninstall
-- `MKT.TOL.210.201.DSK` Tools tab: install / uninstall (`MKT.TTL` retired #213; reinstated Joshua 2026-12-12)
+- `EXT.MKT.213.201.DSK` Plugins tab: install / uninstall
+- `EXT.MKT.214.201.DSK` Tools tab: install / uninstall (`MKT.TTL` retired #213; reinstated Joshua 2026-12-12)
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 

@@ -14,9 +14,17 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Marketplace is now part of **Extensions**: codes move from `MKT` to `EXT.MKT` (Extensions: marketplace) and `EXT.MGR` (Extensions: installed hub), the Extension Host is `ENG.EXH`, and the app calls the area Extensions (claude/project-thread-f4ueea).
+- Templates (#734): a new, empty note shows its type's templates under the first line: pick one by mouse or keyboard, search them, start blank, or make a new template. The "Choose a type" window lists the type's real templates too (`CVS.SCM.400.101`, `CVS.BLK.400.201`, claude/project-thread-smuqjk).
+- An object made from a template now gets the template's text, not only its properties (`CVS.SCM.400.103`, claude/project-thread-smuqjk).
+- Search bar: its hint text is no longer cut to "…" (`SHL.ENT.011.014`, claude/project-thread-smuqjk).
+- Agent pages (#948): with AI on, Agent CC opens on the canvas with your agents, background tasks, what waits on you and procedural memory; from it you reach Waiting on you, one agent run with Undo, Local models, an agent's tool grants and its chat. `Ctrl+J` puts the chat beside the open object in the right side rail. It all lives in the AI plugin; a build without AI is unchanged (`AGT.CMD.210.201`, `.208`, `.205`, `.310.201`, `.010.001`, `AGT.PRF.310.201`, `.110.404`, `.210.501`, claude/project-thread-smuqjk).
+- Undo on an agent run now has the run's steps to work from: the list of tool calls was dropped when a run was saved, and the AI plugin could not read its own runs back (`PLG.AIX.510.401.COR`, claude/project-thread-smuqjk).
 - Search window: the row of key hints now stays on the bottom edge, however many results are listed (`SHL.TOP.120.301`, claude/project-thread-kl84oy).
 
 - Settings page list now follows Figma: General, Notifications, Security, Identity, Appearance, Editor, Language & region, Vault & storage, Devices, APIs & MCPs, Privacy & sharing, Key bindings, Shortcuts & help, Updates; Settings opens on General. New pages: General (Space name, icon, default type, shown for now), Notifications (switches kept for the session), Key bindings (Grouped or A to Z) (SHL.SET.080.006, SHL.SET.080.002, SHL.SET.070.015, claude/project-thread-8h54iv).
+- Opening a vault made before encryption at rest now seals what was left readable: old change documents, state files, attached file bytes, thumbnails and the upgrade copies beside the vault. The vault details file, which holds the vault name, is sealed too (CNTRL-B-027, #1022, claude/project-thread-g7pe6c).
+
 - Dewey: the types list and the app's seed data use the catalog's type codes (23 renumbered; Agent moved to `ENG.VLT.310.250.COR`) (claude/project-thread-dotzbo).
 
 - Account menu in the start menu (click your name): Switch vault, which asks for the PIN or password first when one is set, and Sign out. Sign out moved off Settings · Security (`SHL.STM.410.005`, `SHL.STM.410.006`, claude/project-thread-8h54iv).
@@ -30,12 +38,15 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - Catalog: Book, Item (was Grocery item), Movie and Recipe are default types, and "clip" is a synonym for Video. New vaults now create all four (claude/left-rail-default-types).
 
+- The right rail's Properties panel works from the keyboard: Edit, Shared with, Hidden, Local and the add card take Tab, Enter and Escape, and the panel scrolls to what has the focus. **Who can see this** now opens beside the rail instead of on top of its rows, and stays open while you change a switch (CNTRL-F-319, claude/project-thread-gcypol).
+- Setting up a vault: a red name or folder error now goes away as soon as you type again, on Name your vault, Name your group, Basic setup and Choose location (CNTRL-T-079, claude/project-thread-gcypol).
 - Dewey: Profile is `ENG.VLT.310.109.COR` everywhere; `ENG.VLT.310.223.COR` is retired and not reused (claude/project-thread-dotzbo).
 
 - Editing type follows its approved design: Cancel and Save on one line, menus for each Layout setting, template cards, and one `⋯` menu per property. It works from the keyboard alone and scrolls in small windows (CNTRL-F-400, claude/project-thread-smuqjk).
 - Editing a type from the Object types list now opens the type's page: the canvas previews its layout as you change it, Editing type takes the right rail, and the left rail stays in view (CNTRL-F-404, claude/project-thread-smuqjk).
 - Find in the open object: Ctrl+F opens a find bar (search field, "n of N" count, previous and next arrows, Esc or X to close). Ctrl+P and Ctrl+K open the search palette; Ctrl+F no longer does. The block holding the current match is highlighted as you step; matches are not marked word by word (CVS.BLK.440.101, claude/find-bar).
-
+- Property catalog: Properties opens one A to Z list of every property in the catalog, with its property type and Add or Added, a jump strip and New property. Clicking an added property opens it (CNTRL-F-402, claude/project-thread-gcypol).
+- Object type catalog: Object types opens one A to Z list of every type in the catalog, with its pack and Add or Added, a jump strip on the right, and New type. It works from the keyboard too. Clicking an added type opens it (CNTRL-F-354, claude/project-thread-gcypol).
 - The object page now follows its type's Normal / Full width setting, and **Set layout width** in the object menu opens the 60% to 100% layout width slider (`CVS.BLK.430.104.DSK`, built from `standard-slider` `SHL.ENT.011.033.DSK`, as in the Team Library). The slider width lasts for the session; storing it needs a percentage property (claude/layout-width-slider).
 - A computer with no secure key store now sees a plain warning on the save-your-key step: Central protects the key with a password or PIN instead, and says to update the system or hardware. Added `SHL.ENT.410.104.DSK` (CNTRL-B-027).
 - A PIN or password now protects the vault key itself: the key leaves the OS credential store and is kept wrapped under it (Argon2id + AES-256-GCM). Central shows a lock screen at launch and opens the vault only after the password is entered (CNTRL-B-027).
@@ -485,6 +496,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 - CNTRL-F-025 (#172, branch `claude/project-thread-gyjt4o`): epic closed. `Design/design-process/design-gates.md` and `README.md` name the screens page (`55:9349`), the same-PR rule for GUI code frames, the Team Library as the component source, and Production updates once per main release. Figma: the three batch codes without a layer on the screens page (`CVS.QRY.120.202`, `CVS.QRY.120.203`, `CVS.BLK.140.002`) now have one.
 - CNTRL-F-046 (#218, branch `claude/cntrl-f-046-arch-doc-fix`): `docs/ARCHITECTURE.md` now gives Shared with its approved code `ENG.VLT.320.289` (was the stale `320.287`, which Full width owns).
 - CNTRL-F-056 (#299): Agent type and sidebar section move to the AI plugin (`TypeRegistration`, `SpaceSection` seams, `PLG.AIX.110.201.COR`).
+- Settings now has Object types and Properties pages with **View catalog** (all 154 types and 122 properties with their synonyms, from the Figma catalog), a Spell check switch, a Date format select, a laptop+phone Devices icon, and a shortcut look-up on Key bindings (SHL.SET.070.016, SHL.SET.080.007, SHL.SET.070.015, claude/project-thread-8h54iv).
 
 ### Added
 

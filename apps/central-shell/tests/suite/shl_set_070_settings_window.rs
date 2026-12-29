@@ -85,7 +85,7 @@ async fn open_settings(window: &CentralShell) {
     slint::platform::update_timers_and_animations();
 }
 
-const PAGES: [(&str, &str, &str); 14] = [
+const PAGES: [(&str, &str, &str); 16] = [
     ("general", "SHL.SET.080.006.DSK", "General"),
     ("notifications", "SHL.SET.080.002.DSK", "Notifications"),
     ("security", "SHL.SET.070.001.DSK", "Security"),
@@ -100,6 +100,8 @@ const PAGES: [(&str, &str, &str); 14] = [
     ("keybindings", "SHL.SET.070.015.DSK", "Key bindings"),
     ("shortcuts", "SHL.SET.070.009.DSK", "Shortcuts & help"),
     ("updates", "SHL.SET.070.010.DSK", "Updates"),
+    ("types", "SHL.SET.070.016.DSK", "Object types"),
+    ("properties", "SHL.SET.080.007.DSK", "Properties"),
 ];
 
 /// The settings window opens in the content area with Anytype's page list on the left,
@@ -116,7 +118,7 @@ pub fn shl_set_070_001_settings_window_pages() {
         let identity = one(&window, "SHL.SET.080.006.DSK");
         assert_eq!(identity.accessible_value().as_deref(), Some("General"));
 
-        // The page list sits left of the page and lists all fourteen pages in order.
+        // The page list sits left of the page and lists all sixteen pages in order.
         let nav: Vec<String> = PAGES
             .iter()
             .map(|(_, code, _)| {
@@ -163,6 +165,9 @@ pub fn shl_set_070_001_settings_window_pages() {
         }
 
         // Updates shows the running version.
+        one(&window, "SHL.SET.070.010.DSK-nav")
+            .single_click(PointerEventButton::Left)
+            .await;
         settings.set_app_version("26.12.3".into());
         assert_eq!(
             one(&window, "SHL.SET.270.201.DSK")

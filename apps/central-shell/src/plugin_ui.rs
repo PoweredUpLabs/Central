@@ -29,6 +29,8 @@ const AI_PLUGIN: &str = "central-plugin-ai";
 pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
     sync_all(window, runtime.host());
     crate::plugin_setup::wire(window, runtime);
+    #[cfg(feature = "plugin-ai")]
+    crate::agent_pages::wire(window, runtime);
 
     let weak = window.as_weak();
     let worker = runtime.worker().clone();
@@ -46,7 +48,10 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
                     if let Some(window) = weak.upgrade() {
                         if let Ok(CommandOutcome::OpenPanel(panel)) = &outcome {
                             if plugin_for_then == AI_PLUGIN {
-                                open_plugin_panel(&window, &plugin_for_then, panel);
+                                #[cfg(feature = "plugin-ai")]
+                                if panel == central_plugin_ai::chrome::PANEL_HQ {
+                                    crate::agent_pages::open(&window, runtime, "home", "");
+                                }
                             } else {
                                 crate::plugin_setup::open(
                                     &window,
@@ -57,7 +62,12 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
                             }
                         }
                         #[cfg(feature = "plugin-ai")]
-                        update_central_talk_toggle(&window, &plugin_for_then, &command_for_then);
+                        update_central_talk_toggle(
+                            &window,
+                            runtime,
+                            &plugin_for_then,
+                            &command_for_then,
+                        );
                         sync_all(&window, runtime.host());
                     }
                 },
@@ -79,13 +89,11 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
                             central_plugin_ai::chrome::CMD_CENTRAL_TALK_TOGGLE,
                         )
                     },
-                    move |outcome| {
+                    move |_outcome| {
                         if let Some(window) = weak.upgrade() {
-                            if let Ok(CommandOutcome::OpenPanel(panel)) = &outcome {
-                                open_plugin_panel(&window, AI_PLUGIN, panel);
-                            }
                             update_central_talk_toggle(
                                 &window,
+                                runtime,
                                 AI_PLUGIN,
                                 central_plugin_ai::chrome::CMD_CENTRAL_TALK_TOGGLE,
                             );
@@ -137,7 +145,7 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
                     .global::<crate::CentralUiBridge>()
                     .set_dock_active_pin(pin_key);
                 #[cfg(feature = "plugin-ai")]
-                central_plugin_ai::agt_ui::show_agent_cc();
+                crate::agent_pages::open(&window, runtime, "home", "");
             }
         });
 
@@ -284,7 +292,10 @@ pub fn wire_plugin_ui(window: &CentralShell, runtime: &'static PluginRuntime) {
                                 }
                             }
                         }
-                        open_plugin_panel(&window, &plugin_for_panel, "agt.hq");
+                        #[cfg(feature = "plugin-ai")]
+                        if plugin_for_panel == AI_PLUGIN {
+                            crate::agent_pages::open(&window, runtime, "chat", &object_for_ui);
+                        }
                         let space_id = window
                             .global::<crate::CentralUiBridge>()
                             .get_active_space_id()
@@ -314,47 +325,31 @@ pub fn migrate_legacy_ai_pref(runtime: &PluginRuntime, vault: &VaultManager) {
     }
 }
 
-fn update_central_talk_toggle(window: &CentralShell, plugin_id: &str, command_id: &str) {
-    #[cfg(feature = "plugin-ai")]
-    {
-        if plugin_id != AI_PLUGIN {
-            return;
-        }
-        if command_id != central_plugin_ai::chrome::CMD_CENTRAL_TALK_TOGGLE
-            && command_id != central_plugin_ai::chrome::CMD_CENTRAL_TALK_OPEN
-        {
-            return;
-        }
-        let bridge = window.global::<PluginUiBridge>();
-        let open = if command_id == central_plugin_ai::chrome::CMD_CENTRAL_TALK_OPEN {
-            true
-        } else {
-            !bridge.get_central_talk_open()
-        };
-        bridge.set_central_talk_open(open);
-    }
-    let _ = (window, plugin_id, command_id);
-}
-
+/// Ask Central Agent: the chat beside the open object, or Central Talk's own window when no
+/// object is open.
 #[cfg(feature = "plugin-ai")]
-fn open_plugin_panel(window: &CentralShell, plugin_id: &str, panel: &str) {
-    if plugin_id != AI_PLUGIN {
+fn update_central_talk_toggle(
+    window: &CentralShell,
+    runtime: &'static PluginRuntime,
+    plugin_id: &str,
+    command_id: &str,
+) {
+    use central_plugin_ai::chrome;
+    let toggles = [chrome::CMD_CENTRAL_TALK_TOGGLE, chrome::CMD_CENTRAL_AGENT];
+    if plugin_id != AI_PLUGIN
+        || !(toggles.contains(&command_id) || command_id == chrome::CMD_CENTRAL_TALK_OPEN)
+    {
         return;
     }
-    match panel {
-        p if p == central_plugin_ai::chrome::PANEL_CENTRAL_TALK => {
-            central_plugin_ai::agt_ui::show_central_talk_window();
-            window
-                .global::<PluginUiBridge>()
-                .set_central_talk_open(true);
-        }
-        p if p == central_plugin_ai::chrome::PANEL_HQ => central_plugin_ai::agt_ui::show_agent_cc(),
-        _ => {}
+    let bridge = window.global::<PluginUiBridge>();
+    let open = !toggles.contains(&command_id) || !bridge.get_central_talk_open();
+    bridge.set_central_talk_open(open);
+    if open {
+        crate::agent_pages::open_talk(window, runtime);
+    } else {
+        crate::agent_pages::close_talk(window);
     }
 }
-
-#[cfg(not(feature = "plugin-ai"))]
-fn open_plugin_panel(_window: &CentralShell, _plugin_id: &str, _panel: &str) {}
 
 pub fn sync_space_sections(window: &CentralShell, host: &PluginHost, space_id: &str) {
     let ui = SPACE_SECTION_UI.lock().expect("space section ui");
@@ -429,6 +424,13 @@ pub fn sync_all(window: &CentralShell, host: &PluginHost) {
             },
         })
         .collect();
+    #[cfg(feature = "plugin-ai")]
+    if !matches!(
+        host.host_for(AI_PLUGIN).setting("ai_enabled"),
+        Some(SettingValue::Bool(true))
+    ) {
+        crate::agent_pages::close_all(window);
+    }
     bridge.set_topbar_launchers(ModelRc::new(VecModel::from(launchers)));
 
     let status: Vec<UiPluginStatusItem> = host

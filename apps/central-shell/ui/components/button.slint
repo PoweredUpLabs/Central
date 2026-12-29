@@ -21,6 +21,8 @@ export component Button inherits Rectangle {
     in property <string> code: "SHL.ENT.011.005.DSK";
     in property <string> value;
     in property <length> padding-x: CentralTokens.spacing-md;
+    // Off where a list around the button is one Tab stop and presses it for the row.
+    in property <bool> tab-stop: true;
     callback clicked();
     out property <bool> outline-shown;
 
@@ -77,6 +79,7 @@ export component Button inherits Rectangle {
 
     keys := FocusScope {
         enabled: root.enabled;
+        focus-on-tab-navigation: root.tab-stop;
         focus-gained(reason) => {
             root.outline-shown = reason == FocusReason.tab-navigation;
         }

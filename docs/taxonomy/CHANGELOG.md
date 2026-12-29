@@ -4,6 +4,24 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 8.0.0 (2026-12-29)
+
+Source: Powerline, 2026-12-29, on a voice call: Extensions is the area, with the extension hub for what is installed and the marketplace for getting new things; the Extension Host becomes `EXH`. Supersedes the 2026-12-12 decision "unified Marketplace, no separate Extensions view" (`MKT.EXT` withdrawn). `TOL`, `PCK`, `PLG`, `APP` and `HUB` are unchanged.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Renamed | `MKT` (layer, Marketplace) | **`EXT`** (layer, Extensions) | |
+| Moved | `MKT.STR.010.001`, `.110.101` | **`EXT.MKT.010.001`**, **`.110.101`** | Marketplace frame and search |
+| Moved | `MKT.HUB.210.201` | **`EXT.MKT.211.201`** | Marketplace: Hubs tab |
+| Moved | `MKT.PCK.210.001`, `.201`–`.203` | **`EXT.MKT.212.001`**, **`.201`–`.203`** | Marketplace: Packs tab |
+| Moved | `MKT.PLG.110.101`, `.210.101`, `.210.201`, `.310.101`, `.910.101` | **`EXT.MKT.113.101`**, **`.213.101`**, **`.213.201`**, **`.313.101`**, **`.913.101`** | Marketplace: Plugins tab |
+| Moved | `MKT.TOL.210.101`, `.210.201`, `.310.101`, `.910.101` | **`EXT.MKT.214.101`**, **`.214.201`**, **`.314.101`**, **`.914.101`** | Marketplace: Tools tab |
+| Moved | `MKT.APP.210.201` | **`EXT.MKT.215.201`** | Marketplace: Apps tab |
+| Moved | `MKT.CON.210.201` | **`EXT.MKT.216.201`** | Marketplace: Connectors tab |
+| Retired | `MKT.TMP` (module, deferred, no codes) | **`EXT.MKT.217`** reserved | Marketplace: Templates tab |
+| Renamed | `MKT.INS.210.201`, `.310.101`, `.910.101` | **`EXT.MGR.210.201`**, **`.310.101`**, **`.910.101`** | Extension hub (manager): installed tab, card, empty state |
+| Renamed | `ENG.EXT.*` | **`ENG.EXH.*`** (same numbers) | Extension Host |
+
 ## 7.0.0 (2026-12-28)
 
 Source: Powerline, 2026-12-28: everything `CVS.DSH` moves to `SHL.BNT`.

@@ -385,7 +385,7 @@ fn collect_test_names(root: &Path) -> Vec<String> {
                     || name.starts_with("cvs_")
                     || name.starts_with("agt_")
                     || name.starts_with("tol_")
-                    || name.starts_with("mkt_")
+                    || name.starts_with("ext_")
                     || name.starts_with("dev_")
                 {
                     names.push(name.to_string());
