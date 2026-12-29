@@ -81,6 +81,9 @@ pub struct ShellHost {
     /// Keys of plugin properties registered as private (#141): stored in
     /// `private_properties` so core strips them on grantee reads.
     private_keys: Mutex<BTreeSet<String>>,
+    /// Those same keys by the plugin and type they belong to, so the plugin that keeps them
+    /// can read them back.
+    own_private: Mutex<BTreeMap<(String, String), Vec<String>>>,
 }
 
 impl ShellHost {
@@ -91,6 +94,7 @@ impl ShellHost {
             listener: Mutex::new(None),
             secrets: Mutex::new(None),
             private_keys: Mutex::new(BTreeSet::new()),
+            own_private: Mutex::new(BTreeMap::new()),
         }
     }
 
@@ -167,6 +171,35 @@ impl ShellHost {
             .lock()
             .map(|keys| !keys.contains(key))
             .unwrap_or(true)
+    }
+
+    /// A plugin reads back the private properties it registered itself, such as the tool
+    /// calls Undo needs. Every other private property stays out of its reads.
+    fn add_own_private(
+        &self,
+        vault: &VaultManager,
+        plugin_id: &str,
+        rows: &mut [ObjectSnapshot],
+    ) -> Result<(), HostError> {
+        let own = self
+            .own_private
+            .lock()
+            .map(|own| own.clone())
+            .unwrap_or_default();
+        for row in rows.iter_mut() {
+            let Some(keys) = own.get(&(plugin_id.to_string(), row.type_key.clone())) else {
+                continue;
+            };
+            let Some(doc) = vault.get_object(&row.id).map_err(backend)? else {
+                continue;
+            };
+            for key in keys {
+                if let Some(value) = doc.private_properties.get(key) {
+                    row.properties.insert(key.clone(), property_to_json(value));
+                }
+            }
+        }
+        Ok(())
     }
 
     fn with_vault<T>(
@@ -279,7 +312,9 @@ impl Host for ShellHost {
     ) -> Result<Vec<ObjectSnapshot>, HostError> {
         self.with_vault(|vault| {
             let cap = plugin_capability(vault, plugin_id)?;
-            query_with_capability(vault, q, &cap)
+            let mut rows = query_with_capability(vault, q, &cap)?;
+            self.add_own_private(vault, plugin_id, &mut rows)?;
+            Ok(rows)
         })
     }
 
@@ -505,6 +540,18 @@ impl Host for ShellHost {
                     .map(|p| p.key.clone()),
             );
         }
+        if let Ok(mut own) = self.own_private.lock() {
+            for ty in types {
+                let keys: Vec<String> = properties
+                    .iter()
+                    .filter(|p| p.private && ty.property_keys.contains(&p.key))
+                    .map(|p| p.key.clone())
+                    .collect();
+                if !keys.is_empty() {
+                    own.insert((plugin_id.to_string(), ty.key.clone()), keys);
+                }
+            }
+        }
         self.with_vault(|vault| {
             let types: Vec<ContributedTypeSpec> = types
                 .iter()
@@ -571,7 +618,7 @@ fn object_type(key: &str) -> ObjectType {
     ObjectType::from_canonical_name(key).unwrap_or_else(|| ObjectType::Custom(key.to_string()))
 }
 
-/// Public properties only: plugins never see private ones.
+/// Public properties only: plugins never see private ones but their own (`add_own_private`).
 fn snapshot(doc: &ObjectDoc) -> ObjectSnapshot {
     let mut snap = ObjectSnapshot::new(
         doc.id.clone(),

@@ -232,6 +232,7 @@ impl TaskDispatcher {
             space_id: &task.space_id,
             conversation_id: &task.conversation_id,
             prompt: &prompt,
+            history: &[],
         };
         let attempt = runner::run(
             host,
@@ -290,6 +291,7 @@ impl TaskDispatcher {
             space_id,
             conversation_id: "",
             prompt,
+            history: &[],
         };
         let control = Arc::new(RunControl::new());
         let attempt = runner::run(
@@ -380,7 +382,7 @@ fn task_from_snapshot(snap: &ObjectSnapshot) -> Option<QueuedTask> {
     })
 }
 
-fn find_agent(host: &dyn Host, agent_id: &str) -> Result<Option<ObjectSnapshot>, HostError> {
+pub(super) fn find_agent(host: &dyn Host, agent_id: &str) -> Result<Option<ObjectSnapshot>, HostError> {
     let agents = host.query(&ObjectQuery::of_type(AGENT_TYPE))?;
     Ok(agents.into_iter().find(|a| a.id == agent_id))
 }
@@ -432,7 +434,7 @@ fn back_to_todo(host: &dyn Host, space_id: &str, task_id: &str) {
 }
 
 /// Save the Agent run. Failing to save it doesn't fail work that is already done.
-fn save_run(host: &dyn Host, recorder: &RunRecorder) -> Option<String> {
+pub(super) fn save_run(host: &dyn Host, recorder: &RunRecorder) -> Option<String> {
     recorder
         .save(host)
         .map_err(|e| tracing::warn!("agent run not saved: {e}"))
@@ -450,24 +452,49 @@ fn post_to_conversation(
     if task.conversation_id.is_empty() {
         return Ok(());
     }
-    let earlier = host.query(
+    post_message(host, &task.space_id, &task.conversation_id, author, text)
+}
+
+/// The chat orders its messages, and counts unread ones, by this running number.
+pub(super) fn posted_at(message: &ObjectSnapshot) -> f64 {
+    message
+        .properties
+        .get("posted_at")
+        .and_then(Value::as_f64)
+        .unwrap_or(0.0)
+}
+
+pub(super) fn conversation_messages(
+    host: &dyn Host,
+    space_id: &str,
+    conversation_id: &str,
+) -> Result<Vec<ObjectSnapshot>, HostError> {
+    host.query(
         &ObjectQuery::of_type(MESSAGE_TYPE)
-            .in_space(&task.space_id)
-            .filter("conversation_id", json!(task.conversation_id)),
-    )?;
-    // The chat orders its messages, and counts unread ones, by this running number.
-    let last = earlier
+            .in_space(space_id)
+            .filter("conversation_id", json!(conversation_id)),
+    )
+}
+
+pub(super) fn post_message(
+    host: &dyn Host,
+    space_id: &str,
+    conversation_id: &str,
+    author: &str,
+    text: &str,
+) -> Result<(), HostError> {
+    let last = conversation_messages(host, space_id, conversation_id)?
         .iter()
-        .filter_map(|m| m.properties.get("posted_at").and_then(Value::as_f64))
+        .map(posted_at)
         .fold(0.0, f64::max);
     let title: String = text.chars().take(120).collect();
     let props = BTreeMap::from([
         ("title".to_string(), json!(title)),
-        ("conversation_id".to_string(), json!(task.conversation_id)),
+        ("conversation_id".to_string(), json!(conversation_id)),
         ("author".to_string(), json!(author)),
         ("body".to_string(), json!(text)),
         ("posted_at".to_string(), json!(last + 1.0)),
     ]);
-    host.create_object(&task.space_id, MESSAGE_TYPE, props)
+    host.create_object(space_id, MESSAGE_TYPE, props)
         .map(|_| ())
 }
