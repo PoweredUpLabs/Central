@@ -75,6 +75,7 @@ mod onboarding;
 pub mod vault_key_blur;
 pub use onboarding::{needs_onboarding, phrase_words, wire_onboarding, VAULT_KEY_WORDS};
 
+pub mod launch_unlock;
 mod settings_ui;
 pub use settings_ui::wire_settings_ui;
 
@@ -511,6 +512,11 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     ));
     bridge.set_space_favorites_summary(SharedString::from(
         snapshot.space_favorites_summary.as_str(),
+    ));
+    bridge.set_space_pinned(sync_rows(
+        bridge.get_space_pinned(),
+        snapshot.ui_space_pinned.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
     ));
     bridge.set_space_saved_views(sync_rows(
         bridge.get_space_saved_views(),
