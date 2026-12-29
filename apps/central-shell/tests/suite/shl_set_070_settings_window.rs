@@ -209,7 +209,7 @@ pub fn shl_set_410_001_pin_dialog() {
             .single_click(PointerEventButton::Left)
             .await;
         let lock = one(&window, "SHL.SET.250.202.DSK");
-        assert_eq!(lock.accessible_checked(), Some(false));
+        assert!(!settings.get_pin_set());
         assert!(found(&window, "SHL.SET.250.303.DSK-change").is_empty());
         assert!(found(&window, "SHL.SET.410.001.DSK").is_empty());
 
@@ -250,9 +250,10 @@ pub fn shl_set_410_001_pin_dialog() {
             "dialog closes"
         );
         assert_eq!(settings.get_lock_new(), "", "the PIN is not kept in the UI");
-        assert_eq!(
-            one(&window, "SHL.SET.250.202.DSK").accessible_checked(),
-            Some(true)
+        assert!(settings.get_pin_set());
+        assert!(
+            found(&window, "SHL.SET.250.202.DSK").is_empty(),
+            "Add gives way to Change"
         );
 
         // With the lock on: Change PIN and the idle timer show.
@@ -293,15 +294,13 @@ pub fn shl_set_410_001_pin_dialog() {
             .single_click(PointerEventButton::Left)
             .await;
 
-        // Turning the switch off clears the PIN.
-        one(&window, "SHL.SET.250.202.DSK")
+        // Remove clears the PIN.
+        one(&window, "SHL.SET.250.202.DSK-remove")
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(*cleared.borrow(), 1);
-        assert_eq!(
-            one(&window, "SHL.SET.250.202.DSK").accessible_checked(),
-            Some(false)
-        );
+        assert!(!settings.get_pin_set());
+        one(&window, "SHL.SET.250.202.DSK");
         assert!(found(&window, "SHL.SET.410.001.DSK").is_empty());
     });
 }
@@ -378,10 +377,7 @@ pub fn shl_set_410_002_password_dialog() {
         // Security now says the password is on and offers to change it or go back to a PIN.
         one(&window, "SHL.SET.250.305.DSK");
         assert!(found(&window, "SHL.SET.250.303.DSK-change").is_empty());
-        assert_eq!(
-            choice(&window, "SHL.SET.250.202.DSK-unlock-with", "Password").accessible_checked(),
-            Some(true)
-        );
+        assert_eq!(settings.get_lock_kind(), "password");
         one(&window, "SHL.SET.250.305.DSK-change")
             .single_click(PointerEventButton::Left)
             .await;
@@ -394,7 +390,10 @@ pub fn shl_set_410_002_password_dialog() {
         one(&window, "SHL.SET.410.002.DSK-cancel")
             .single_click(PointerEventButton::Left)
             .await;
-        choice(&window, "SHL.SET.250.202.DSK-unlock-with", "PIN")
+        one(&window, "SHL.SET.250.305.DSK-change")
+            .single_click(PointerEventButton::Left)
+            .await;
+        choice(&window, "SHL.SET.250.202.DSK-kind", "PIN")
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(
@@ -480,6 +479,21 @@ pub fn shl_set_410_003_sign_out_dialog() {
             .single_click(PointerEventButton::Left)
             .await;
         assert!(found(&window, "SHL.SET.410.003.DSK").is_empty());
+        shot("slint-security-page.png");
+
+        // Figma rows: PIN or password · Add, Auto-lock, Lock Central now, Sign out, Vault key.
+        one(&window, "SHL.SET.250.202.DSK");
+        one(&window, "SHL.SET.250.304.DSK-set");
+        one(&window, "SHL.SET.250.301.DSK");
+        let locked_now = Rc::new(RefCell::new(0));
+        {
+            let locked_now = locked_now.clone();
+            settings.on_lock_now(move || *locked_now.borrow_mut() += 1);
+        }
+        one(&window, "SHL.SET.250.202.DSK-lock-now")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(*locked_now.borrow(), 1, "Lock now locks Central");
 
         // Mouse: the row opens the dialog, box off.
         one(&window, "SHL.SET.250.203.DSK")

@@ -201,6 +201,12 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
     wire_unit(
         window,
         &slot,
+        |bridge, cb| bridge.on_lock_now(cb),
+        |_| SettingsIntent::Lock,
+    );
+    wire_unit(
+        window,
+        &slot,
         |bridge, cb| bridge.on_clear_pin(cb),
         |_| SettingsIntent::ClearPin,
     );

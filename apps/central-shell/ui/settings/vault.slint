@@ -85,4 +85,6 @@ export global SettingsUiBridge {
     callback open-local-api();
     // Signs out of the vault; the bool is "Forget key on this device".
     callback sign-out(bool);
+    // Locks Central now (SHL.SET.250.202), when a PIN or password is set.
+    callback lock-now();
 }
