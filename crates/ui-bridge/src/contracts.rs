@@ -12,11 +12,11 @@ use editor_block::{BlockKind, BlockNode};
 use serde::{Deserialize, Serialize};
 
 // ============================================================================
-// 0. Outer Channels Rail Contract (`ChannelsRailContract` — Screenshots 01–04)
+// 0. Dock Contract (`DockContract` — Screenshots 01–04)
 // ============================================================================
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ChannelSpaceRailItem {
+pub struct DockSpaceItem {
     pub space_id: SpaceId,
     pub name: String,
     pub subtitle: String,
@@ -26,7 +26,7 @@ pub struct ChannelSpaceRailItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ChannelUserProfileFooter {
+pub struct DockUserFooter {
     pub username: String,
     /// Full Ed25519 public key hex for the vault inspector (`SHL.SET.220.101.DSK`).
     pub public_key_hex: String,
@@ -36,12 +36,12 @@ pub struct ChannelUserProfileFooter {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ChannelsRailContract {
+pub struct DockContract {
     pub filter_query: String,
-    pub pinned_spaces: Vec<ChannelSpaceRailItem>,
-    pub unpinned_spaces: Vec<ChannelSpaceRailItem>,
+    pub pinned_spaces: Vec<DockSpaceItem>,
+    pub unpinned_spaces: Vec<DockSpaceItem>,
     pub community_hubs: Vec<JoinedCommunityHub>,
-    pub user_profile: ChannelUserProfileFooter,
+    pub user_profile: DockUserFooter,
 }
 
 // ============================================================================

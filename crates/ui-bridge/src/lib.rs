@@ -54,10 +54,10 @@ pub use vault_create::create_vault_from_answers;
 pub use views::{BatchMode, CardSize, CoverFit, ListStyle, ViewsIntent, ViewsSession};
 
 use contracts::{
-    BlockEditorCanvasContract, BreadcrumbSegment, ChannelPreferencesContract, ChannelSpaceRailItem,
-    ChannelUserProfileFooter, ChannelsRailContract, DoubleEntryLedgerContract,
-    ExtensionLibraryContract, HeaderPosition, HomeDashboardContract, KanbanBoardContract,
-    KanbanCardContract, KanbanColumnContract, LegacyViewMode, ObjectId, ObjectLayout, ObjectType,
+    BlockEditorCanvasContract, BreadcrumbSegment, ChannelPreferencesContract, DockContract,
+    DockSpaceItem, DockUserFooter, DoubleEntryLedgerContract, ExtensionLibraryContract,
+    HeaderPosition, HomeDashboardContract, KanbanBoardContract, KanbanCardContract,
+    KanbanColumnContract, LegacyViewMode, ObjectId, ObjectLayout, ObjectType,
     ObjectTypeEditorContract, PropertiesViewMode, PropertyFormat, PropertyRegistryContract,
     PropertyValue, RadialClockPickerContract, SelectOptionPill, ShareDirection,
     SharedDataDashboardContract, SharedGrantRowContract, SidebarContract, SidebarObjectLinkItem,
@@ -409,7 +409,7 @@ pub enum UiIntent {
         target_space: SpaceId,
     },
     ResetVault,
-    FilterChannels {
+    FilterDock {
         query: String,
     },
     ToggleExtensionLibrary,
@@ -570,7 +570,7 @@ pub enum UiIntent {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct UiViewportSnapshot {
-    pub channels_rail: Option<ChannelsRailContract>,
+    pub dock: Option<DockContract>,
     pub sidebar: SidebarContract,
     pub top_bar: TopBarContract,
     pub channel_preferences: Option<ChannelPreferencesContract>,
@@ -791,12 +791,12 @@ impl UiViewportSnapshot {
     /// Builds a clean `UiViewportSnapshot` directly from a live `VaultManager` with zero hardcoded dummy rows.
     pub fn from_vault(vault: &VaultManager, active_space_id: &str) -> Self {
         let mut snap = Self {
-            channels_rail: Some(ChannelsRailContract {
+            dock: Some(DockContract {
                 filter_query: String::new(),
                 pinned_spaces: Vec::new(),
                 unpinned_spaces: Vec::new(),
                 community_hubs: Vec::new(),
-                user_profile: ChannelUserProfileFooter {
+                user_profile: DockUserFooter {
                     username: format!("ed25519:{}…", &vault.public_key_hex()[..8]),
                     public_key_hex: vault.public_key_hex().to_string(),
                     avatar_cid: None,
@@ -1018,7 +1018,7 @@ impl UiViewportSnapshot {
                 object_count: obj_count,
             });
 
-            rail_items.push(ChannelSpaceRailItem {
+            rail_items.push(DockSpaceItem {
                 space_id: sp.space_id.clone(),
                 name: sp.name.clone(),
                 subtitle: if is_private {
@@ -1109,7 +1109,7 @@ impl UiViewportSnapshot {
         self.ui_create_types = ui_create_types;
         self.sidebar.spaces = sidebar_spaces;
         self.sidebar.types_tree = types_tree;
-        if let Some(rail) = &mut self.channels_rail {
+        if let Some(rail) = &mut self.dock {
             rail.pinned_spaces = rail_items;
             rail.community_hubs = vault.list_joined_community_hubs().unwrap_or_default();
             rail.user_profile.username = format!("ed25519:{}…", &vault.public_key_hex()[..8]);
@@ -1931,8 +1931,8 @@ impl UiViewportSnapshot {
                     self.clock_minute_24h = 540;
                 }
             }
-            UiIntent::FilterChannels { query } => {
-                if let Some(rail) = &mut self.channels_rail {
+            UiIntent::FilterDock { query } => {
+                if let Some(rail) = &mut self.dock {
                     rail.filter_query = query.clone();
                 }
             }

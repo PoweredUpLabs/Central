@@ -87,7 +87,7 @@ pub fn shl_ral_dashboard_openers() {
         settle().await;
         assert!(dash.get_open());
         assert_eq!(dash.get_scope().as_str(), "command_center");
-        assert_eq!(bridge.get_channels_active_pin().as_str(), "command_center");
+        assert_eq!(bridge.get_dock_active_pin().as_str(), "command_center");
 
         // Close shuts it and lets the pin go.
         one(&window, "SHL.BNT.010.002.DSK@close")
@@ -95,7 +95,7 @@ pub fn shl_ral_dashboard_openers() {
             .await;
         settle().await;
         assert!(!dash.get_open());
-        assert_eq!(bridge.get_channels_active_pin().as_str(), "");
+        assert_eq!(bridge.get_dock_active_pin().as_str(), "");
 
         // The Overview row was removed on Powerline's instruction (a new way in is
         // pending): the Command Center's button opens the Space Overview dashboard.
@@ -125,7 +125,7 @@ pub fn shl_ral_dashboard_openers() {
         bridge.set_active_view_mode("object_editor".into());
         settle().await;
         assert!(!dash.get_open());
-        assert_eq!(bridge.get_channels_active_pin().as_str(), "");
+        assert_eq!(bridge.get_dock_active_pin().as_str(), "");
 
         slint::quit_event_loop().unwrap();
     })

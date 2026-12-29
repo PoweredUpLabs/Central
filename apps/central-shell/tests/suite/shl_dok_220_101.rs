@@ -6,7 +6,7 @@ use db_core::{JoinedCommunityHub, VaultManager};
 use slint::{ComponentHandle, Model};
 use ui_bridge::UiViewportSnapshot;
 
-pub fn shl_chn_220_101_joined_community_hubs_list() {
+pub fn shl_dok_220_101_joined_community_hubs_list() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     let dir = tempfile::tempdir().expect("temp vault");
@@ -49,10 +49,7 @@ pub fn shl_chn_220_101_joined_community_hubs_list() {
             })
             .unwrap();
         let joined = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
-        assert_eq!(
-            joined.channels_rail.as_ref().unwrap().community_hubs.len(),
-            2
-        );
+        assert_eq!(joined.dock.as_ref().unwrap().community_hubs.len(), 2);
         bind_snapshot_to_slint(&window, &joined);
 
         let hubs = window

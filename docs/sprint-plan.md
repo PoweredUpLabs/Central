@@ -23,7 +23,7 @@ Figma stays three pages: Production, Dev/Staging, Components. Sprint agents do n
 
 Every feature sprint is done when all of these are true:
 
-1. Each in-scope ID has one Rust test. UI tests look up `accessible-label`. Crate tests cover IDs with no widget. The test name contains the ID in snake case, such as `shl_chn_010_001` or `eng_vlt_220_201`.
+1. Each in-scope ID has one Rust test. UI tests look up `accessible-label`. Crate tests cover IDs with no widget. The test name contains the ID in snake case, such as `shl_dok_010_001` or `eng_vlt_220_201`.
 2. `cargo test` is green for every package the sprint touches.
 3. The branch contains the latest `origin/staging`.
 4. `cargo test --workspace` and the integrated shell tests pass on that combined tree.

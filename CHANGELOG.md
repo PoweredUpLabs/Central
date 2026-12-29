@@ -16,6 +16,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 ## [Unreleased]
 
 - Dewey 7.0.0: `CVS.DSH` is retired; dashboards are `SHL.BNT` in the taxonomy, docs, app, tests and wiring map (`cvs-dsh.slint` is now `shl-bnt.slint`) (claude/project-thread-kgnuag).
+- The unused Home page (`home-page.slint`) is removed; the overhaul demo shows All Objects only (claude/project-thread-kgnuag).
+- The Dock's host is named for the Dock: `channels.slint` is now `dock-host.slint`, `ChannelSidebar` is `DockHost`, and the channel-named ids that meant the Dock follow. Plugin channel pins keep their names (claude/project-thread-kgnuag).
 - Docs: `docs/status/current-focus.md` brought up to 2026-12-28 (claude/current-focus-refresh).
 
 - Tests: the window baseline knows the overhaul demo, and the screen reachability test runs inside the `smoke` binary, so both repo checks pass again (the rest of #260 still needed; claude/shell-test-leftovers).

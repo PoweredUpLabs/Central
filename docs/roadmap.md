@@ -39,7 +39,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `SHL.DOK`
 
-- [ ] `SHL.DOK.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
+- [ ] `SHL.DOK.010.001.DSK` Dock surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
 - [ ] `SHL.DOK.110.201.DSK` Global Pin 1: Master Command Center Dashboard button
 - [ ] `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button
 - [ ] `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
@@ -903,7 +903,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `SHL.ENT.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
 - [ ] `SHL.ENT.040.203.DSK` Show two objects side by side
 - [ ] `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar widgets
-- [ ] `SHL.DOK.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
+- [ ] `SHL.DOK.210.202.DSK` Pin spaces to the top of the Dock and switch the first nine with a shortcut
 - [ ] `SHL.DOK.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
 - [ ] `SHL.DOK.250.101.DSK` Vault contact book of profiles reachable across spaces
 - [ ] `SHL.DOK.410.203.DSK` First launch opens a sandbox space that stays separate from spaces the user creates
