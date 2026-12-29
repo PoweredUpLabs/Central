@@ -91,6 +91,11 @@ mod tol_pol_210_201;
 mod tol_pol_310_101;
 
 #[cfg(feature = "plugin-ai")]
+#[path = "suite/agt_cmd_210_201.rs"]
+mod agt_cmd_210_201;
+#[path = "suite/agt_cmd_210_201_off.rs"]
+mod agt_cmd_210_201_off;
+#[cfg(feature = "plugin-ai")]
 #[path = "suite/agt_cmd_210_207.rs"]
 mod agt_cmd_210_207;
 #[cfg(feature = "plugin-ai")]
@@ -367,12 +372,47 @@ fn dispatch(module: &str, test: &str) {
         ("agt_prf_210_503", "agt_prf_210_503_create_and_bulk_edit_in_invited_space") => {
             agt_prf_210_503::agt_prf_210_503_create_and_bulk_edit_in_invited_space()
         }
+        #[cfg(feature = "plugin-ai")]
+        ("agt_cmd_210_201", "agt_cmd_210_201_pages_show_real_agents_and_go_back") => {
+            agt_cmd_210_201::agt_cmd_210_201_pages_show_real_agents_and_go_back()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("agt_cmd_210_201", "agt_cmd_210_208_allow_and_stop_all_reach_the_agent") => {
+            agt_cmd_210_201::agt_cmd_210_208_allow_and_stop_all_reach_the_agent()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("agt_cmd_210_201", "agt_cmd_010_001_chat_takes_the_right_rail_beside_an_object") => {
+            agt_cmd_210_201::agt_cmd_010_001_chat_takes_the_right_rail_beside_an_object()
+        }
+        ("agt_cmd_210_201_off", "agt_cmd_210_201_off_leaves_the_shell_as_it_was") => {
+            agt_cmd_210_201_off::agt_cmd_210_201_off_leaves_the_shell_as_it_was()
+        }
+        #[cfg(feature = "plugin-ai")]
+        ("agt_cmd_210_201", "agt_cmd_210_205_run_page_undoes_what_the_agent_changed") => {
+            agt_cmd_210_201::agt_cmd_210_205_run_page_undoes_what_the_agent_changed()
+        }
         other => panic!("unhandled test {other:?}"),
     }
 }
 
 #[cfg(feature = "plugin-ai")]
 const PLUGIN_AI_TESTS: &[(&str, &str)] = &[
+    (
+        "agt_cmd_210_201",
+        "agt_cmd_210_205_run_page_undoes_what_the_agent_changed",
+    ),
+    (
+        "agt_cmd_210_201",
+        "agt_cmd_210_201_pages_show_real_agents_and_go_back",
+    ),
+    (
+        "agt_cmd_210_201",
+        "agt_cmd_210_208_allow_and_stop_all_reach_the_agent",
+    ),
+    (
+        "agt_cmd_210_201",
+        "agt_cmd_010_001_chat_takes_the_right_rail_beside_an_object",
+    ),
     (
         "shl_top_150_201",
         "shl_top_150_201_central_talk_drawer_toggle",
@@ -401,6 +441,10 @@ const PLUGIN_AI_TESTS: &[(&str, &str)] = &[
 ];
 
 const TESTS: &[(&str, &str)] = &[
+    (
+        "agt_cmd_210_201_off",
+        "agt_cmd_210_201_off_leaves_the_shell_as_it_was",
+    ),
     ("hub_cus_010_401", "hub_cus_010_401_custom_hub_join_host"),
     (
         "mkt_str_010_001",

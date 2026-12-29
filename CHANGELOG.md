@@ -14,6 +14,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Agent pages (#948): with AI on, Agent CC opens on the canvas with your agents, background tasks, what waits on you and procedural memory; from it you reach Waiting on you, one agent run with Undo, Local models, an agent's tool grants and its chat. `Ctrl+J` puts the chat beside the open object in the right side rail. It all lives in the AI plugin; a build without AI is unchanged (`AGT.CMD.210.201`, `.208`, `.205`, `.310.201`, `.010.001`, `AGT.PRF.310.201`, `.110.404`, `.210.501`, claude/project-thread-smuqjk).
+- Undo on an agent run now has the run's steps to work from: the list of tool calls was dropped when a run was saved, and the AI plugin could not read its own runs back (`PLG.AIX.510.401.COR`, claude/project-thread-smuqjk).
 - Search window: the row of key hints now stays on the bottom edge, however many results are listed (`SHL.TOP.120.301`, claude/project-thread-kl84oy).
 
 - Settings page list now follows Figma: General, Notifications, Security, Identity, Appearance, Editor, Language & region, Vault & storage, Devices, APIs & MCPs, Privacy & sharing, Key bindings, Shortcuts & help, Updates; Settings opens on General. New pages: General (Space name, icon, default type, shown for now), Notifications (switches kept for the session), Key bindings (Grouped or A to Z) (SHL.SET.080.006, SHL.SET.080.002, SHL.SET.070.015, claude/project-thread-8h54iv).
