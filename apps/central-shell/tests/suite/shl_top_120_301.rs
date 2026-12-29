@@ -182,3 +182,95 @@ pub fn shl_top_120_301_footer_stays_at_the_bottom() {
     .unwrap();
     slint::run_event_loop().unwrap();
 }
+
+/// `SHL.TOP.120.301.DSK` — Up and Down scroll the list so the highlighted row is in view,
+/// down to the create row, back up, and round both ends.
+pub fn shl_top_120_301_arrow_keys_scroll_to_the_highlighted_row() {
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
+    slint::spawn_local(async move {
+        let window = central_shell::CentralShell::new().expect("shell");
+        window.show().unwrap();
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(1440.0, 900.0));
+        let bridge = window.global::<central_shell::CentralUiBridge>();
+        bridge.set_search_palette_open(true);
+        bridge.set_search_palette_section("Objects".into());
+        let hits: Vec<_> = (0..30)
+            .map(|n| central_shell::UiSearchHit {
+                object_id: format!("o{n}").into(),
+                title: format!("Note {n}").into(),
+                type_name: "Note".into(),
+                group: if n % 10 == 0 {
+                    "Earlier".into()
+                } else {
+                    Default::default()
+                },
+                ..Default::default()
+            })
+            .collect();
+        bridge.set_search_hits(slint::ModelRc::new(slint::VecModel::from(hits)));
+        // Looking the field up builds the palette, which focuses it while the query is empty.
+        assert_eq!(
+            ElementHandle::find_by_accessible_label(&window, "SHL.TOP.120.101.DSK").count(),
+            1
+        );
+        bridge.set_search_palette_query("note".into());
+
+        // The list runs from under the tabs and section label down to the key hints.
+        let find = |label: &str| {
+            ElementHandle::find_by_accessible_label(&window, label)
+                .next()
+                .unwrap_or_else(|| panic!("no {label}"))
+        };
+        let top = {
+            let field = find("SHL.TOP.120.101.DSK");
+            field.absolute_position().y + 52.0 + 1.0 + 36.0 + 28.0
+        };
+        let bottom = find("Navigate").absolute_position().y - 8.0;
+
+        let row_count = 31;
+        let mut selected = 0;
+        let mut step = |key: Key, delta: i32| {
+            let text = SharedString::from(key);
+            window
+                .window()
+                .dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+            window
+                .window()
+                .dispatch_event(WindowEvent::KeyReleased { text });
+            slint::platform::update_timers_and_animations();
+            selected = (selected + delta).rem_euclid(row_count);
+            assert_eq!(bridge.get_search_palette_selected(), selected);
+            // Rows scrolled out of the list are not found, so match by id, not position.
+            let row = if selected == row_count - 1 {
+                find("SHL.TOP.120.401.DSK")
+            } else {
+                let id = format!("o{selected}|");
+                ElementHandle::find_by_accessible_label(&window, "SHL.TOP.120.102.DSK")
+                    .find(|row| {
+                        row.accessible_value()
+                            .is_some_and(|value| value.starts_with(&id))
+                    })
+                    .unwrap_or_else(|| panic!("row {selected} is scrolled out of view"))
+            };
+            let y = row.absolute_position().y;
+            assert!(
+                y >= top - 0.5 && y + row.size().height <= bottom + 0.5,
+                "row {selected} is out of view: {y}..{} not in {top}..{bottom}",
+                y + row.size().height
+            );
+        };
+        for _ in 0..row_count - 1 {
+            step(Key::DownArrow, 1);
+        }
+        for _ in 0..row_count - 1 {
+            step(Key::UpArrow, -1);
+        }
+        step(Key::UpArrow, -1);
+        step(Key::DownArrow, 1);
+        slint::quit_event_loop().unwrap();
+    })
+    .unwrap();
+    slint::run_event_loop().unwrap();
+}

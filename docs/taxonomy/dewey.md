@@ -818,7 +818,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **833** live codes in 8.0.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **834** live codes in 8.0.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -1795,6 +1795,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.210.009.DSK` | Space overview pin | `SHL.ARL.110.201` |
 | `SHL.RAL.210.010.DSK` | Space links | `SHL.ARL.110.203` |
 | `SHL.RAL.210.011.DSK` | Pinned section: pins sit at the root folder level at the top of the left side rail, separate from Favorites and not fed from saved views (Powerline, 2026-12-28) (`space-bento/pinned`, draft) | `2403:17356` |
+| `SHL.RAL.210.012.DSK` | Favorites section heading: caret, "Favorites" and a more button; click collapses the section (Powerline, 2026-12-29) (`space-bento/favorites-heading`, draft) | `2472:26072` |
 | `SHL.RAL.210.102.DSK` | Show or hide empty types | `SHL.ARL.220.203`, `SHL.ARL.110.302` |
 | `SHL.RAL.210.203.DSK` | Open an agent's chat | `SHL.ARL.210.201` |
 | `SHL.RAL.210.204.DSK` | New agent | `SHL.ARL.210.202` |
