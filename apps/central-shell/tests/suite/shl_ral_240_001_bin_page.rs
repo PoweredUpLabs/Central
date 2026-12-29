@@ -59,6 +59,13 @@ async fn settle() {
     }
 }
 
+fn press(window: &central_shell::CentralShell, key: slint::platform::Key) {
+    let text: slint::SharedString = key.into();
+    let w = window.window();
+    w.dispatch_event(slint::platform::WindowEvent::KeyPressed { text: text.clone() });
+    w.dispatch_event(slint::platform::WindowEvent::KeyReleased { text });
+}
+
 pub fn shl_ral_240_001_bin_page() {
     // Deleted objects reach the bin on the bridge first.
     crate::shl_ral_240_001::bin_lists_soft_deleted_objects();
@@ -188,6 +195,18 @@ pub fn shl_ral_240_001_bin_page() {
             .await;
         assert!(dewey_select(&window, "SHL.RAL.240.203.DSK#groupbox").is_empty());
         assert_eq!(log.borrow().len(), 2);
+
+        // By keyboard: the box opens on Cancel, Return presses it and Escape closes the box.
+        for key in [slint::platform::Key::Return, slint::platform::Key::Escape] {
+            one(&window, "SHL.RAL.240.203.DSK@all")
+                .single_click(PointerEventButton::Left)
+                .await;
+            settle().await;
+            press(&window, key);
+            settle().await;
+            assert!(dewey_select(&window, "SHL.RAL.240.203.DSK#groupbox").is_empty());
+            assert_eq!(log.borrow().len(), 2);
+        }
         one(&window, "SHL.RAL.240.203.DSK@all")
             .single_click(PointerEventButton::Left)
             .await;
