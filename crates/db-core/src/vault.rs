@@ -141,6 +141,27 @@ pub struct VaultManager {
     pub(crate) crypto: Option<crate::store::account::VaultCryptoState>,
 }
 
+/// A key store that never saves the vault key, so a key kept under a PIN or password stays
+/// that way while the vault opens with it.
+struct KeepKeyProtected<'a>(&'a dyn vault_keys::SecretStore);
+
+impl vault_keys::SecretStore for KeepKeyProtected<'_> {
+    fn put(&self, name: &str, secret: &[u8]) -> Result<(), vault_keys::KeyError> {
+        if name == vault_keys::ACCOUNT_PHRASE_SECRET_NAME {
+            return Ok(());
+        }
+        self.0.put(name, secret)
+    }
+
+    fn get(&self, name: &str) -> Result<Option<Vec<u8>>, vault_keys::KeyError> {
+        self.0.get(name)
+    }
+
+    fn delete(&self, name: &str) -> Result<(), vault_keys::KeyError> {
+        self.0.delete(name)
+    }
+}
+
 impl VaultManager {
     /// Initializes a clean local vault at `data_dir` or loads an existing one.
     ///
@@ -172,7 +193,22 @@ impl VaultManager {
             .map_err(|_| VaultError::InvalidInput("stored phrase is not utf-8".into()))?;
         let phrase = vault_keys::Phrase::parse(words)
             .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
-        Self::init_with_crypto(data_dir, Some(&phrase), &store)
+        Self::open_protected(data_dir, &phrase, &store)
+    }
+
+    /// Opens a vault whose key is kept under a PIN or password, with the key in hand. The
+    /// key stays under the password: opening writes nothing back.
+    pub(crate) fn open_protected(
+        data_dir: &Path,
+        phrase: &vault_keys::Phrase,
+        store: &dyn vault_keys::SecretStore,
+    ) -> Result<Self, VaultError> {
+        let mut vault = Self::init_with_crypto(data_dir, Some(phrase), &KeepKeyProtected(store))?;
+        if let Some(crypto) = vault.crypto.as_mut() {
+            crypto.session_phrase = Some(phrase.clone());
+            crypto.key_protected = true;
+        }
+        Ok(vault)
     }
 
     /// Open or create a vault whose account identity comes from `phrase`.

@@ -473,6 +473,10 @@ impl PartitionedSecretStore {
                 .map_err(|_| KeyError::Store("vault key account poisoned".into()))? =
                 Some(hex::encode(public));
         }
+        // A key saved plain again (the owner entered it) replaces any protected copy.
+        if let Some(entry) = self.protected_entry()? {
+            self.local.delete(&entry)?;
+        }
         Ok(())
     }
 

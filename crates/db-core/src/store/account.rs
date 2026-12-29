@@ -52,6 +52,9 @@ pub struct VaultCryptoState {
     pub generated_phrase_notice: Option<String>,
     /// The key, when the owner chose not to save it on this device. Memory only.
     pub(crate) session_phrase: Option<Phrase>,
+    /// The saved key is kept only under a PIN or password, so `session_phrase` holds it for
+    /// this run.
+    pub(crate) key_protected: bool,
 }
 
 impl VaultCryptoState {
@@ -278,13 +281,7 @@ pub fn load_or_create_crypto(
         (device.signing, device.certificate)
     };
 
-    // A key kept only under a PIN or password stays that way: opening with it must not
-    // write the plain key back.
-    let key_is_protected = matches!(
-        store.get(ACCOUNT_PHRASE_SECRET_NAME),
-        Err(vault_keys::KeyError::Locked)
-    );
-    if let Some(p) = phrase.filter(|_| save_key && !key_is_protected) {
+    if let Some(p) = phrase.filter(|_| save_key) {
         store_account_phrase(store, p).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
     }
 
@@ -296,6 +293,7 @@ pub fn load_or_create_crypto(
         space_keys: Mutex::new(HashMap::new()),
         generated_phrase_notice,
         session_phrase: phrase.filter(|_| !save_key).cloned(),
+        key_protected: false,
     })
 }
 

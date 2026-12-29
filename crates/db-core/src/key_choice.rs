@@ -145,7 +145,7 @@ pub fn forget_saved_key(vault_dir: &Path) -> Result<(), VaultError> {
 impl VaultManager {
     /// False when the owner chose not to keep the key on this device.
     pub fn vault_key_saved(&self) -> bool {
-        self.session_phrase().is_none()
+        self.session_phrase().is_none() || self.crypto().is_some_and(|c| c.key_protected)
     }
 
     /// The key held in memory because it isn't saved.
@@ -159,6 +159,9 @@ impl VaultManager {
         match session {
             Some(phrase) => {
                 let store = open_secret_store(vault_dir, Some(phrase))?;
+                if store.vault_key_is_protected().unwrap_or(false) {
+                    return Self::open_protected(vault_dir, phrase, &store);
+                }
                 Self::init_with_phrase(vault_dir, phrase, &store)
             }
             None => Self::init_or_load(vault_dir),
