@@ -84,23 +84,23 @@ priorV4ToTrailing:
   - old: DSK.CVS.BLK.210.305
     new: CVS.BLK.210.305.DSK
   - old: DSK.CVS.DSH.010.001
-    new: CVS.DSH.010.001.DSK
+    new: SHL.BNT.010.002.DSK
   - old: DSK.CVS.DSH.110.201
-    new: CVS.DSH.110.201.DSK
+    new: SHL.BNT.110.203.DSK
   - old: DSK.CVS.DSH.110.202
-    new: CVS.DSH.110.202.DSK
+    new: SHL.BNT.110.202.DSK
   - old: DSK.CVS.DSH.210.101
-    new: CVS.DSH.210.101.DSK
+    new: SHL.BNT.240.101.DSK
   - old: DSK.CVS.DSH.220.101
-    new: CVS.DSH.220.101.DSK
+    new: SHL.BNT.240.102.DSK
   - old: DSK.CVS.DSH.310.101
-    new: CVS.DSH.310.101.DSK
+    new: SHL.BNT.310.101.DSK
   - old: DSK.CVS.DSH.310.102
-    new: CVS.DSH.310.102.DSK
+    new: SHL.BNT.310.102.DSK
   - old: DSK.CVS.DSH.310.103
-    new: CVS.DSH.310.103.DSK
+    new: SHL.BNT.310.103.DSK
   - old: DSK.CVS.DSH.310.104
-    new: CVS.DSH.310.104.DSK
+    new: SHL.BNT.310.104.DSK
   - old: DSK.CVS.QRY.010.001
     new: CVS.QRY.010.001.DSK
   - old: DSK.CVS.QRY.010.201
@@ -375,3 +375,63 @@ omittedBrandSeeds:
   note: >
     Former brand ecosystems are not remapped. HUB and PCK layers remain generic;
     third-party MMM codes register when published. Vault does not seed them.
+
+# 8.0.0 (2026-12-29): Marketplace moves into the Extensions layer; Extension Host is EXH. Apply after the sections above.
+extensionsRemap20261229:
+  - old: MKT.STR.010.001.DSK
+    new: EXT.MKT.010.001.DSK  # Marketplace: overlay frame
+  - old: MKT.STR.110.101.DSK
+    new: EXT.MKT.110.101.DSK  # Marketplace: search field
+  - old: MKT.HUB.210.201.DSK
+    new: EXT.MKT.211.201.DSK  # Marketplace: Hubs tab
+  - old: MKT.PCK.210.001.DSK
+    new: EXT.MKT.212.001.DSK  # Marketplace: pack preview
+  - old: MKT.PCK.210.201.DSK
+    new: EXT.MKT.212.201.DSK  # Marketplace: Packs tab
+  - old: MKT.PCK.210.202.DSK
+    new: EXT.MKT.212.202.DSK  # Marketplace: pack install and remove
+  - old: MKT.PCK.210.203.DSK
+    new: EXT.MKT.212.203.DSK  # Marketplace: packs a plugin needs
+  - old: MKT.PLG.110.101.DSK
+    new: EXT.MKT.113.101.DSK  # Marketplace: plugin category chips
+  - old: MKT.PLG.210.101.DSK
+    new: EXT.MKT.213.101.DSK  # Marketplace: plugin list
+  - old: MKT.PLG.210.201.DSK
+    new: EXT.MKT.213.201.DSK  # Marketplace: install a plugin
+  - old: MKT.PLG.310.101.DSK
+    new: EXT.MKT.313.101.DSK  # Marketplace: plugin card
+  - old: MKT.PLG.910.101.DSK
+    new: EXT.MKT.913.101.DSK  # Marketplace: no plugins state
+  - old: MKT.TOL.210.101.DSK
+    new: EXT.MKT.214.101.DSK  # Marketplace: tool list
+  - old: MKT.TOL.210.201.DSK
+    new: EXT.MKT.214.201.DSK  # Marketplace: install a tool
+  - old: MKT.TOL.310.101.DSK
+    new: EXT.MKT.314.101.DSK  # Marketplace: tool card
+  - old: MKT.TOL.910.101.DSK
+    new: EXT.MKT.914.101.DSK  # Marketplace: no tools state
+  - old: MKT.APP.210.201.DSK
+    new: EXT.MKT.215.201.DSK  # Marketplace: Apps tab
+  - old: MKT.CON.210.201.DSK
+    new: EXT.MKT.216.201.DSK  # Marketplace: Connectors tab
+  - old: MKT.INS.210.201.DSK
+    new: EXT.MGR.210.201.DSK  # Extension hub: installed tab
+  - old: MKT.INS.310.101.DSK
+    new: EXT.MGR.310.101.DSK  # Extension hub: installed card
+  - old: MKT.INS.910.101.DSK
+    new: EXT.MGR.910.101.DSK  # Extension hub: empty state
+  # Extension Host, same numbers (COR)
+  - old: ENG.EXT.010.101.COR
+    new: ENG.EXH.010.101.COR  # Extension Host: plugin manifest
+  - old: ENG.EXT.010.102.COR
+    new: ENG.EXH.010.102.COR  # Extension Host: trust tier and category
+  - old: ENG.EXT.010.201.COR
+    new: ENG.EXH.010.201.COR  # Extension Host: seams and host registry
+  - old: ENG.EXT.010.401.COR
+    new: ENG.EXH.010.401.COR  # Extension Host: SDK compatibility
+  - old: ENG.EXT.010.402.COR
+    new: ENG.EXH.010.402.COR  # Extension Host: plugin grantee reads
+  - old: ENG.EXT.210.201.COR
+    new: ENG.EXH.210.201.COR  # Extension Host: Wasmtime supervisor
+  - old: ENG.EXT.510.501.COR
+    new: ENG.EXH.510.501.COR  # Extension Host: MCP tool registry

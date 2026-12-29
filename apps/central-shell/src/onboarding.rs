@@ -439,7 +439,7 @@ pub fn wire_onboarding(
                     if let Ok(mut guard) = live_slot.lock() {
                         *guard = None;
                     }
-                    crate::wire_live_vault(&window, live);
+                    crate::wire_live_vault(&window, live.clone());
                     // A new vault has no app lock, whatever was last kept for its folder.
                     window.global::<SettingsUiBridge>().invoke_clear_pin();
                     let bridge = window.global::<OnboardingUiBridge>();
@@ -451,13 +451,19 @@ pub fn wire_onboarding(
                     } else {
                         data_dir
                     };
-                    let _ = std::fs::create_dir_all(&meta_dir);
                     let meta = serde_json::json!({
                         "vault_name": vault_name,
                         "folder_path": meta_dir.display().to_string(),
                         "save_key": save_key,
                     });
-                    let _ = std::fs::write(meta_dir.join("vault-meta.json"), meta.to_string());
+                    // Sealed: the vault's name is vault data.
+                    if let Ok(vault) = live.lock() {
+                        let meta = meta.to_string();
+                        if let Err(err) = vault.write_state_file("vault-meta.json", meta.as_bytes())
+                        {
+                            tracing::warn!("could not write the vault's details: {err}");
+                        }
+                    }
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
                     // "Vault is ready" stays up until "Open vault" closes the vault entry.
                     bridge.set_step("vault-ready".into());
@@ -540,11 +546,17 @@ pub fn wire_onboarding(
             if slot.entry.step() != Step::LoginSecurity {
                 return;
             }
+            let bridge = window.global::<OnboardingUiBridge>();
+            if skip_needs_a_password(bridge.get_keychain(), bridge.get_save_key()) {
+                bridge.set_login_error(
+                    "This computer has no secure key store, so your saved key needs a password or PIN."
+                        .into(),
+                );
+                return;
+            }
             slot.entry.answers.login_security = Some(LoginSecurity::Declined);
             slot.entry.advance();
-            window
-                .global::<OnboardingUiBridge>()
-                .set_onboarding_open(false);
+            bridge.set_onboarding_open(false);
         });
     }
 
@@ -863,6 +875,12 @@ fn show_step(window: &CentralShell, slot: &mut OnboardingSlot) {
     }
 }
 
+/// A key saved on a computer with no secure key store has to be under a password or PIN,
+/// so the owner cannot skip that step then.
+fn skip_needs_a_password(has_keychain: bool, saves_key: bool) -> bool {
+    saves_key && !has_keychain
+}
+
 /// Whether a saved vault key goes to the system keychain. The same test `vault-keys`
 /// makes before it falls back to a file; this only reads.
 fn has_keychain() -> bool {
@@ -930,4 +948,16 @@ fn truncate(hex_key: &str) -> String {
         return hex_key.to_string();
     }
     format!("{}…{}", &hex_key[..8], &hex_key[hex_key.len() - 8..])
+}
+
+#[cfg(test)]
+mod no_key_store_tests {
+    use super::skip_needs_a_password;
+
+    #[test]
+    fn cntrl_b_027_no_key_store_means_a_password_is_required() {
+        assert!(skip_needs_a_password(false, true));
+        assert!(!skip_needs_a_password(true, true));
+        assert!(!skip_needs_a_password(false, false));
+    }
 }

@@ -147,10 +147,10 @@ export global CentralTokens {
     out property <length> shell-default-height: 920px;
 
     // Zone layout
-    // Channel sidebar (Zone 1): full 200px, slim 64px icon rail, or hidden (0px).
-    out property <length> layout-channels-rail-width: 200px;
-    out property <length> layout-channels-rail-slim-width: 64px;
-    // Widgets sidebar (Zone 2): 200px, the same as the full channel sidebar, or hidden.
+    // Dock (Zone 1): full 200px, slim 64px icon rail, or hidden (0px).
+    out property <length> layout-dock-full-width: 200px;
+    out property <length> layout-dock-width: 64px;
+    // Widgets sidebar (Zone 2): 200px, the same as the full Dock, or hidden.
     out property <length> layout-space-sidebar-width: 256px;
     // Top-left corner that holds the channel and widgets sidebar toggles.
     out property <length> layout-sidebar-toggle-size: 36px;
@@ -163,6 +163,7 @@ export global CentralTokens {
 
     // 8. Typography Sizes (family unlocked — Figma import / future in-app font loader)
     out property <length> font-hero-title: 28px;
+    out property <length> font-headline-sm: 24px;               // page titles (catalogs)
     out property <length> font-h1: 22px;
     out property <length> font-h2: 18px;
     out property <length> font-h3: 15px;
@@ -184,6 +185,10 @@ export global CentralIcons {
     out property <image> side-navigation: @image-url("icons/side-navigation-outlined.svg");
     out property <image> left-panel-close: @image-url("icons/left-panel-close-outlined.svg");
     out property <image> right-panel-close: @image-url("icons/right-panel-close-outlined.svg");
+    // CVS.BLK.440.101 — find-in-object bar.
+    out property <image> find-up: @image-url("icons/keyboard-arrow-up-outlined.svg");
+    out property <image> find-down: @image-url("icons/keyboard-arrow-down-outlined.svg");
+    out property <image> find-close: @image-url("icons/close-outlined.svg");
     // Space rail icons.
     out property <image> rail-arrow-right: @image-url("icons/arrow-right-outlined.svg");
     out property <image> rail-arrow-down: @image-url("icons/arrow-drop-down-outlined.svg");
@@ -192,6 +197,12 @@ export global CentralIcons {
     out property <image> rail-chevron-down: @image-url("icons/keyboard-arrow-down-outlined.svg");
     out property <image> rail-item: @image-url("icons/check-box-blank-outlined.svg");
     out property <image> rail-task: @image-url("icons/check-outlined.svg");
+    out property <image> rail-bookmark: @image-url("icons/bookmark-outlined.svg");
+    out property <image> rail-book: @image-url("icons/book-outlined.svg");
+    out property <image> rail-file: @image-url("icons/draft-outlined.svg");
+    out property <image> rail-image: @image-url("icons/image-outlined.svg");
+    out property <image> rail-movie: @image-url("icons/movie-outlined.svg");
+    out property <image> dock-command-center: @image-url("icons/space-dashboard-outlined.svg");
     out property <image> rail-type-library: @image-url("icons/grid-view-outlined.svg");
     out property <image> star-outlined: @image-url("icons/star-outlined.svg");
     out property <image> arrow-back: @image-url("icons/arrow_back.svg");
@@ -207,6 +218,7 @@ export global CentralIcons {
     out property <image> delete: @image-url("icons/delete.svg");
     out property <image> home: @image-url("icons/home.svg");
     out property <image> hub: @image-url("icons/hub.svg");
+    out property <image> devices: @image-url("icons/devices.svg");
     out property <image> notifications: @image-url("icons/notifications.svg");
     // Editor layout glyphs (placeholder SVGs, same style as above).
     out property <image> page: @image-url("icons/description.svg");
@@ -247,6 +259,8 @@ export global CentralIcons {
     out property <image> line-plus: @image-url("icons/line_plus.svg");
     out property <image> line-search: @image-url("icons/line_search.svg");
     out property <image> line-page: @image-url("icons/line_page.svg");
+    // Material Symbol `note_add`: "New template" (CVS.SCM.400.101).
+    out property <image> note-add: @image-url("icons/note_add.svg");
     out property <image> line-trash: @image-url("icons/line_trash.svg");
     // Material Symbols Outlined "undo", exported from the Bin frame (1234:8229).
     out property <image> undo: @image-url("icons/undo-outlined.svg");

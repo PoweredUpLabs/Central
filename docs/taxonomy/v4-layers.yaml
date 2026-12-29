@@ -12,8 +12,8 @@ layers:
   - code: AGT
     name: Central agent & Agent Spaces
     order: 3
-  - code: MKT
-    name: Marketplace (universal discovery & install for extension crates)
+  - code: EXT
+    name: Extensions (extension hub and marketplace)
     order: 4
     note: "Storefront only; implementations live in APP/PLG/TOL/PCK/HUB/etc. Proposed tab modules in dewey-proposed.md."
   - code: TOL

@@ -261,7 +261,6 @@ fn import_one_file(
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_else(|| path.display().to_string());
-    let lower = filename.to_ascii_lowercase();
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
         Err(err) => {
@@ -273,6 +272,30 @@ fn import_one_file(
             return Ok(());
         }
     };
+    import_text_file(
+        vault,
+        space_id,
+        &filename,
+        &text,
+        opts,
+        created_ids,
+        skipped,
+        failures,
+    )
+}
+
+fn import_text_file(
+    vault: &VaultManager,
+    space_id: &str,
+    filename: &str,
+    text: &str,
+    opts: &ImportOpts,
+    created_ids: &mut Vec<String>,
+    skipped: &mut Vec<String>,
+    failures: &mut Vec<ImportFailure>,
+) -> Result<(), VaultError> {
+    let lower = filename.to_ascii_lowercase();
+    let (filename, text) = (filename.to_string(), text.to_string());
     if lower.ends_with(".md") || lower.ends_with(".markdown") {
         import_markdown_text(
             vault,
@@ -339,7 +362,7 @@ pub(crate) fn import_source_via_path(
         | ImportSource::Html { filename, text }
         | ImportSource::PlainText { filename, text }
         | ImportSource::Csv { filename, text } => {
-            let dir = tempfile_dir()?;
+            // Runs from memory: the text never touches a temp file.
             let ext = match source {
                 ImportSource::Markdown { .. } => "md",
                 ImportSource::Html { .. } => "html",
@@ -351,19 +374,34 @@ pub(crate) fn import_source_via_path(
                 .file_stem()
                 .map(|s| s.to_string_lossy().to_string())
                 .unwrap_or_else(|| "import".into());
-            let path = dir.join(format!("{stem}.{ext}"));
-            std::fs::write(&path, text)?;
-            let report = vault.import_path(space_id, &path, ImportOpts::default())?;
-            let _ = std::fs::remove_dir_all(&dir);
+            let opts = ImportOpts::default();
+            let mut created_ids = Vec::new();
+            let mut skipped = Vec::new();
+            let mut failures = Vec::new();
+            import_text_file(
+                vault,
+                space_id,
+                &format!("{stem}.{ext}"),
+                text,
+                &opts,
+                &mut created_ids,
+                &mut skipped,
+                &mut failures,
+            )?;
+            failures.sort_by(|l, r| {
+                l.source
+                    .cmp(&r.source)
+                    .then(l.row.cmp(&r.row))
+                    .then(l.reason.cmp(&r.reason))
+            });
+            let report = ImportReport {
+                created_ids,
+                skipped,
+                failures,
+            };
             Ok(report)
         }
     }
-}
-
-fn tempfile_dir() -> Result<PathBuf, VaultError> {
-    let base = std::env::temp_dir().join(format!("central-import-{}", uuid::Uuid::new_v4()));
-    std::fs::create_dir_all(&base)?;
-    Ok(base)
 }
 
 pub(crate) fn resolve_conflict_title(

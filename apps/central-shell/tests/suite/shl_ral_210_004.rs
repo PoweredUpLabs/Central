@@ -18,6 +18,11 @@ pub fn shl_ral_210_004_saved_view_nav_opens_layout() {
         assert!(snapshot.space_saved_views_summary.contains("Open tasks"));
         assert_eq!(snapshot.ui_space_saved_views[0].detail, "kanban");
         common::bind(&window, &snapshot);
+        // Saved views stay hidden in the left rail (Figma space-rail/default).
+        assert!(common::labeled(&window, "SHL.RAL.210.004.DSK@!section@!toggle").is_empty());
+        window
+            .global::<central_shell::SidebarUiBridge>()
+            .set_show_saved_views_section(true);
 
         let links = common::labeled(&window, "SHL.RAL.210.004.DSK@!section@!toggle");
         assert_eq!(links.len(), 1);

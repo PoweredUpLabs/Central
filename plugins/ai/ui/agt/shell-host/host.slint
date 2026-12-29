@@ -1,0 +1,7 @@
+// What the shell imports as `@ai/host.slint` when it is built with `plugin-ai`. Without
+// the plugin, `apps/central-shell/ui-without-ai/host.slint` stands in with the same names.
+export {
+    AgentPagesBridge, AgentTone, AgentPageRow, AgentWaitingRow, AgentStepRow, AgentModelRow,
+    AgentGrantRow, AgentGrantGroup, AgentMessageRow,
+} from "../pages-bridge.slint";
+export { AgentPagesHost, AgentChatRail } from "../pages.slint";

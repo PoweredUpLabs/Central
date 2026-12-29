@@ -1,11 +1,12 @@
 // Settings building blocks in Anytype's settings style: a page title, cards of rows
 // (title, muted description, a control on the right), toggles, segmented pickers and
 // quiet buttons. Used by `window.slint` (SHL.SET.070.*) and the lock dialogs (SHL.SET.410.*).
-import { CentralTokens } from "../design-tokens.slint";
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
 
 export component SettingsPageTitle inherits Text {
     color: CentralTokens.color-text-primary;
-    font-size: CentralTokens.font-h1;
+    font-size: 28px;
     font-weight: 700;
 }
 
@@ -13,15 +14,16 @@ export component SettingsPageTitle inherits Text {
 export component SettingsSection inherits Text {
     color: CentralTokens.color-text-muted;
     font-size: CentralTokens.font-caption;
-    font-weight: 600;
-    letter-spacing: 0.4px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
 }
 
 // A rounded card that stacks rows. Rows draw their own divider.
 export component SettingsCard inherits Rectangle {
     in property <bool> danger;
-    background: CentralTokens.color-bg-surface-card;
-    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-lg;
+    clip: true;
     border-width: root.danger ? 1px : 0px;
     border-color: CentralTokens.color-accent-warning.with-alpha(0.6);
     VerticalLayout {
@@ -41,18 +43,19 @@ export component SettingsRow inherits Rectangle {
     HorizontalLayout {
         padding-left: CentralTokens.spacing-md + root.indent;
         padding-right: CentralTokens.spacing-md;
-        padding-top: 10px;
-        padding-bottom: 10px;
+        padding-top: CentralTokens.spacing-sm;
+        padding-bottom: CentralTokens.spacing-sm;
         spacing: CentralTokens.spacing-md;
 
         VerticalLayout {
             horizontal-stretch: 1;
             alignment: center;
-            spacing: 3px;
+            spacing: 2px;
             Text {
                 text: root.title;
                 color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-body-sm;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 500;
                 wrap: word-wrap;
             }
             if root.description != "" : Text {
@@ -228,6 +231,98 @@ export component SettingsKey inherits Rectangle {
             font-size: CentralTokens.font-caption;
             horizontal-alignment: center;
             vertical-alignment: center;
+        }
+    }
+}
+
+// Library `Button` (SHL.ENT.011.005.DSK) in a row, Style=Outline, carrying the row's Dewey code.
+export component SettingsAction inherits Rectangle {
+    in property <string> label;
+    in property <string> code;
+    callback clicked();
+    width: btn.width;
+    height: btn.height;
+    accessible-role: button;
+    accessible-label: root.code;
+    accessible-value: root.label;
+    accessible-action-default => { root.clicked(); }
+    btn := Button {
+        label: root.label;
+        style: ButtonStyle.outline;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Library `menu/select` (SHL.ENT.011.057.DSK): 200 x 36, elevated, with a menu of options.
+export component SettingsSelect inherits Rectangle {
+    in property <[string]> options;
+    in property <int> selected;
+    in property <string> code;
+    callback picked(int);
+
+    width: 200px;
+    height: 36px;
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-bg-surface-elevated;
+    accessible-role: combobox;
+    accessible-label: root.code;
+    accessible-value: root.options[root.selected];
+    accessible-action-default => { menu.show(); }
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-md;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        Text {
+            horizontal-stretch: 1;
+            text: root.options[root.selected];
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-md;
+            vertical-alignment: center;
+        }
+        Image {
+            y: (parent.height - self.height) / 2;
+            width: 20px;
+            height: 20px;
+            source: CentralIcons.chevron-down;
+            colorize: CentralTokens.color-text-secondary;
+        }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { menu.show(); }
+    }
+    menu := PopupWindow {
+        x: 0;
+        y: root.height + 2px;
+        width: root.width;
+        Rectangle {
+            background: CentralTokens.color-bg-surface-elevated;
+            border-radius: CentralTokens.radius-md;
+            border-width: 1px;
+            border-color: CentralTokens.color-border-subtle;
+            VerticalLayout {
+                padding: 4px;
+                for option[i] in root.options : Rectangle {
+                    height: 32px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: item.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+                    Text {
+                        x: CentralTokens.spacing-md;
+                        text: option;
+                        color: i == root.selected ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-body-md;
+                        vertical-alignment: center;
+                    }
+                    item := TouchArea {
+                        accessible-role: button;
+                        accessible-label: root.code + "-option";
+                        accessible-value: option;
+                        mouse-cursor: pointer;
+                        clicked => { root.picked(i); }
+                    }
+                }
+            }
         }
     }
 }

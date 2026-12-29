@@ -71,7 +71,7 @@ pub fn shl_ral_240_001_bin_page() {
             .set_size(slint::LogicalSize::new(1440.0, 900.0));
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let sidebar = window.global::<central_shell::SidebarUiBridge>();
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         // An unbound window has no rail sections until a vault session fills them.
         sidebar.set_section_slots(ModelRc::from(Rc::new(VecModel::from(vec![
             central_shell::UiSidebarSectionSlot {
@@ -121,7 +121,10 @@ pub fn shl_ral_240_001_bin_page() {
 
         // The page fills the canvas: title, the toolbar with Empty bin on the right, the grid.
         let page = one(&window, "SHL.RAL.240.001.DSK#groupbox");
-        assert!(page.absolute_position().x >= 256.0, "page is on the canvas");
+        assert!(
+            page.absolute_position().x >= 256.0,
+            "page is on the canvas, right of the 256 px rail"
+        );
         assert!(page.size().width > 900.0);
         assert_eq!(
             texts(&window, "Bin").len(),
