@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-016 part 3 (#142, branch `claude/cntrl-f-016-acp-core`, Rust core of PR #328): ACP adapter (`AGT.RTR.210.502.COR`, `plugins/ai/src/agent/acp.rs`) and outside MCP client (`AGT.RTR.210.503.COR`, `plugins/ai/src/agent/mcp_client.rs`, rmcp). Outside tools ask by default. Tool loop (`plugins/ai/src/agent/tool_loop.rs`): `ChatMessage` carries tool calls and results; the OpenAI wire serializes them and joins streamed tool-call fragments; ACP permissions and outside calls land on the run record. No app run path calls the loop yet; the Tool grants screen is not built.
+
 - Files, change payloads and key files are now sealed with AES-256-GCM (XAES-256-GCM) instead of XChaCha20-Poly1305. Data sealed before still opens; an older build can't read the new format (CNTRL-B-027, claude/vault-at-rest-aes).
 - Left side rail: the Bin stays at the foot, level with the apps button; rows line up on new indents; types no longer show a count; the default space is called "Personal Space" (#377).
 - A vault made before database encryption is now encrypted the first time it opens. The encrypted copy is checked against the original and a second encrypted backup is kept beside the vault before the plaintext database is replaced (CNTRL-B-027, claude/vault-at-rest-migration).
@@ -442,7 +444,6 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ### Added
 
-- CNTRL-F-016 part 3 (#142, branch `claude/cntrl-f-016-acp-outside-mcp`): ACP adapter (`AGT.RTR.210.502.COR`, `plugins/ai/src/agent/acp.rs`) and outside MCP client (`AGT.RTR.210.503.COR`, `plugins/ai/src/agent/mcp_client.rs`, rmcp). Outside tools ask by default. Tool loop (`plugins/ai/src/agent/tool_loop.rs`): `ChatMessage` carries tool calls and results; the OpenAI wire serializes them and joins streamed tool-call fragments; ACP permissions and outside calls land on the run record. No app run path calls the loop yet; the Tool grants screen is not built.
 - CNTRL-F-016 part 2 (#142, PR #323): one-shot CLI fallback in the AI plugin (`AGT.RTR.210.504.COR`, `plugins/ai/src/agent/oneshot.rs`). Runs a CLI agent with no ACP mode once per turn from a template like `claude -p {prompt}` (the prompt is one argument, never parsed by a shell; with no `{prompt}` it goes to stdin), returns stdout as one reply, stops it at 120 s, and never offers tools. New `ProviderWire::OneShotCli`.
 
 - CNTRL-F-016 part 1 (#142, PR #316): child-process supervisor in the AI plugin (`PLG.AIX.660.201.COR`, `plugins/ai/src/agent/children.rs`). Starts CLI agents and outside MCP servers with piped stdio, tracks them, cancels, kills and kills all; each child leads its own process group on Unix (SIGTERM, then SIGKILL after 2 s) and sits in a kill-on-close Job Object on Windows, with `PATHEXT` lookup so npm `.cmd` shims launch.
