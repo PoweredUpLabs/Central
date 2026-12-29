@@ -596,6 +596,18 @@ pub fn lock_for_startup(state: &mut SettingsState) {
         state.last_error = err.to_string();
     }
     state.pin_locked = state.pin_set;
+    // The owner already typed the PIN or password to open the vault: not twice.
+    if UNLOCKED_AT_LAUNCH.swap(false, std::sync::atomic::Ordering::SeqCst) {
+        state.pin_locked = false;
+    }
+}
+
+static UNLOCKED_AT_LAUNCH: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// Call once the vault was opened with the owner's PIN or password at launch.
+pub fn mark_unlocked_at_launch() {
+    UNLOCKED_AT_LAUNCH.store(true, std::sync::atomic::Ordering::SeqCst);
 }
 
 /// Whether `words` are the open vault's key. Spacing between the words does not matter.
