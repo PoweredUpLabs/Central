@@ -21,7 +21,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - Dewey: Book, Item, Movie and Recipe are `ENG.VLT.310.246.COR` to `.249.COR`; their old codes are retired (claude/project-thread-dotzbo).
 
-- Catalog: Book, Item (was Grocery item), Movie and Recipe are default types, and "clip" is a synonym for Video. A new vault does not create the four yet; that needs a seed change in `db-core` (claude/project-thread-dotzbo).
+- Catalog: Book, Item (was Grocery item), Movie and Recipe are default types, and "clip" is a synonym for Video. New vaults now create all four (claude/left-rail-default-types).
 
 - Dewey: Profile is `ENG.VLT.310.109.COR` everywhere; `ENG.VLT.310.223.COR` is retired and not reused (claude/project-thread-dotzbo).
 
