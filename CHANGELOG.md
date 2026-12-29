@@ -16,7 +16,6 @@ Every entry names its pull request or branch. "Open" means not merged into
 ## [Unreleased]
 - Search window: the arrow keys now scroll the list to the highlighted row (`SHL.TOP.120.301`, claude/project-thread-kl84oy).
 
-- On a computer with no secure key store, the vault entry flow no longer lets the owner skip login security while saving the key: a password or PIN is required (CNTRL-B-027).
 - The host secrets files (`device.secrets`, `vault-key.secrets`) are no longer sealed under a passphrase built into the app. On a computer with a secure key store each is sealed under a random key kept there, and old files are moved over the first time they open. Without a key store they keep the old passphrase and the vault key must be protected by a password (CNTRL-B-027).
 - Marketplace is now part of **Extensions**: codes move from `MKT` to `EXT.MKT` (Extensions: marketplace) and `EXT.MGR` (Extensions: installed hub), the Extension Host is `ENG.EXH`, and the app calls the area Extensions (claude/project-thread-f4ueea).
 - Templates (#734): a new, empty note shows its type's templates under the first line: pick one by mouse or keyboard, search them, start blank, or make a new template. The "Choose a type" window lists the type's real templates too (`CVS.SCM.400.101`, `CVS.BLK.400.201`, claude/project-thread-smuqjk).
@@ -843,3 +842,4 @@ details are in [`docs/status/current-focus.md`](docs/status/current-focus.md).
 - The new `SHL.SET` codes still need rows in `docs/taxonomy/` after the
   `staging` merge.
 - Settings pages: the Security page has the Figma header (lock icon, 28px bold title) and every Settings page now fills the canvas 24px in from its edges instead of stopping at 680px (CNTRL-F-304, claude/settings-page-frame).
+- On a computer with no secure key store, the vault entry flow no longer lets the owner skip login security while saving the key: a password or PIN is required (CNTRL-B-027).
