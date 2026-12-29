@@ -389,7 +389,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
 
     // 1. Spaces (`[UiSpace]`) & Active Space metadata
     let filter_q = snapshot
-        .channels_rail
+        .dock
         .as_ref()
         .map(|r| r.filter_query.to_lowercase())
         .unwrap_or_default();
@@ -433,7 +433,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         bridge.set_active_space_is_private(active_sp.is_private);
     }
 
-    if let Some(rail) = &snapshot.channels_rail {
+    if let Some(rail) = &snapshot.dock {
         bridge.set_profile_username(SharedString::from(rail.user_profile.username.as_str()));
         bridge.set_vault_public_key(SharedString::from(
             rail.user_profile.public_key_hex.as_str(),
@@ -1097,7 +1097,7 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
 
     let tx = ui_handle.intent_tx.clone();
     bridge.on_filter_spaces(move |query| {
-        let _ = tx.try_send(UiIntent::FilterChannels {
+        let _ = tx.try_send(UiIntent::FilterDock {
             query: query.to_string(),
         });
     });
@@ -1549,7 +1549,7 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     });
 
     let tx = ui_handle.intent_tx.clone();
-    window.global::<CvsDsh>().on_commit_capture(move |note| {
+    window.global::<ShlBnt>().on_commit_capture(move |note| {
         let _ = tx.try_send(UiIntent::CreateObject {
             type_key: "note".to_string(),
             title: note.to_string(),

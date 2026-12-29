@@ -39,7 +39,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `SHL.DOK`
 
-- [ ] `SHL.DOK.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
+- [ ] `SHL.DOK.010.001.DSK` Dock surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
 - [ ] `SHL.DOK.110.201.DSK` Global Pin 1: Master Command Center Dashboard button
 - [ ] `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button
 - [ ] `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
@@ -61,7 +61,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.RAL.210.205.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.RAL.430.002.DSK` + New Type popover / custom type creation <!-- prior evidence unverified (✅): `UiIntent::CreateCustomType` -->
 - [ ] `SHL.RAL.210.206.DSK` Sidebar New object offers Task and opens the new task <!-- tests: shl_ral_210_206_*; not promoted pending Joshua review -->
-- [ ] `SHL.RAL.210.003.DSK` Pinned Favorites list
+- [ ] `SHL.RAL.210.003.DSK` Favorites list
 - [ ] `SHL.RAL.210.004.DSK` Saved Views nav links
 - [ ] `SHL.RAL.210.005.DSK` Installed Tool shortcut links
 - [ ] `SHL.RAL.240.001.DSK` Trash / Bin soft-delete list
@@ -126,17 +126,17 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 ### CVS — Core Workspace Canvas (Zone 4 modes)
 
-#### `CVS.DSH`
+#### `SHL.BNT`
 
-- [ ] `CVS.DSH.010.001.DSK` Responsive bento-grid dashboard canvas & widget slot router <!-- tests: cvs_dsh_010_001_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.110.201.DSK` + Add Widget toolbar <!-- tests: cvs_dsh_110_201_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.110.202.DSK` Customize Dashboard Layout <!-- tests: cvs_dsh_110_202_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.210.101.DSK` Global Master Command Center view <!-- tests: cvs_dsh_210_101_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.220.101.DSK` Space Overview Dashboard view <!-- tests: cvs_dsh_220_101_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.101.DSK` Built-in Bento: QuickCaptureCard <!-- tests: cvs_dsh_310_101_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.102.DSK` Built-in Bento: TodayScheduleCard <!-- tests: cvs_dsh_310_102_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.103.DSK` Built-in Bento: PinnedObjectsCard <!-- tests: cvs_dsh_310_103_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.104.DSK` Built-in Bento: StorageHealthCard <!-- tests: cvs_dsh_310_104_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.010.002.DSK` Responsive bento-grid dashboard canvas & widget slot router <!-- tests: shl_bnt_010_002_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.110.203.DSK` + Add Widget toolbar <!-- tests: shl_bnt_110_203_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.110.202.DSK` Customize Dashboard Layout <!-- tests: shl_bnt_110_202_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.240.101.DSK` Global Master Command Center view <!-- tests: shl_bnt_240_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.240.102.DSK` Space Overview Dashboard view <!-- tests: shl_bnt_240_102_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.101.DSK` Built-in Bento: QuickCaptureCard <!-- tests: shl_bnt_310_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.102.DSK` Built-in Bento: TodayScheduleCard <!-- tests: shl_bnt_310_102_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.103.DSK` Built-in Bento: PinnedObjectsCard <!-- tests: shl_bnt_310_103_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.104.DSK` Built-in Bento: StorageHealthCard <!-- tests: shl_bnt_310_104_* in apps/central-shell; not promoted pending Joshua review -->
 
 #### `CVS.BLK`
 
@@ -779,7 +779,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `ENG.CAS.220.201.COR` Pin a file so its bytes stay on the device, or drop the local bytes once a backup exists, and reclaim cache that is safe to drop
 - [ ] `ENG.CAS.220.101.COR` Serve a thumbnail or the full bytes, and honor a playback range so a scrub fetches the requested span
 - [ ] `ENG.CAS.220.202.COR` A backup receipt marks a large file stored; until that receipt exists, another device can still fetch the bytes from a peer that holds them
-- [ ] `CVS.DSH.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited <!-- tests: cvs_dsh_310_105_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited <!-- tests: shl_bnt_310_105_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.230.205.COR` A property’s scope is fixed when it is created: everyone in the Space, the owner’s devices, or this device only
 - [ ] `ENG.VLT.230.206.COR` Values remain stored after a type change or after a collection is removed, and they show again when that schema returns
 - [ ] `ENG.VLT.230.208.COR` A property can be left out of search
@@ -895,7 +895,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [x] `CVS.SCM.230.110.DSK` Space settings > Types & Properties > Properties lists User properties first, then System properties with a lock (epic #122)
 - [x] `CVS.SCM.210.204.DSK` Edit-type sidebar saves layout (Basic, Profile, Action), header position (left, center, right), properties view (line, list) and width; System types refuse changes (epic #122)
 - [x] `CVS.SCM.210.120.DSK` Layout preview canvas beside the edit-type sidebar follows layout, header position and properties view (epic #122)
-- [x] `SHL.SET.080.001.DSK` Space settings window opened from the button beside the space name (`SHL.RAL.120.201.DSK`), with nav rows `SHL.SET.080.101.DSK` (epic #122)
+- [x] `SHL.SET.070.016.DSK` Space settings window opened from the button beside the space name (`SHL.RAL.120.201.DSK`), with nav rows `SHL.SET.080.101.DSK` (epic #122)
 - [ ] `CVS.BLK.150.201.DSK` Link two objects from the menu or the graph without inserting a block
 - [ ] `SHL.TOP.120.201.DSK` Save the current search as a new or existing collection
 
@@ -906,7 +906,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `SHL.ENT.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
 - [ ] `SHL.ENT.040.203.DSK` Show two objects side by side
 - [ ] `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar widgets
-- [ ] `SHL.DOK.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
+- [ ] `SHL.DOK.210.202.DSK` Pin spaces to the top of the Dock and switch the first nine with a shortcut
 - [ ] `SHL.DOK.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
 - [ ] `SHL.DOK.250.101.DSK` Vault contact book of profiles reachable across spaces
 - [ ] `SHL.DOK.410.203.DSK` First launch opens a sandbox space that stays separate from spaces the user creates

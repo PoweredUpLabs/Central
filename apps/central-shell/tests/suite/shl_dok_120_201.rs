@@ -10,7 +10,7 @@ mod plugins;
 
 const AI: &str = "central-plugin-ai";
 
-pub fn shl_chn_120_201_agent_cc_pin() {
+pub fn shl_dok_120_201_agent_cc_pin() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
@@ -35,7 +35,7 @@ pub fn shl_chn_120_201_agent_cc_pin() {
         assert_eq!(
             window
                 .global::<central_shell::CentralUiBridge>()
-                .get_channels_active_pin()
+                .get_dock_active_pin()
                 .as_str(),
             "agent_cc"
         );

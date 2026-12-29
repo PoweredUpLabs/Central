@@ -15,12 +15,17 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Dewey: added `SHL.SET.080.007` (Space settings page · Properties) and retired `SHL.SET.080.005` (Removal history, now the History tab of the Bin page) (CNTRL-F-459, claude/project-thread-awas7w).
+
+- Dewey 7.0.0: `CVS.DSH` is retired; dashboards are `SHL.BNT` in the taxonomy, docs, app, tests and wiring map (`cvs-dsh.slint` is now `shl-bnt.slint`) (claude/project-thread-kgnuag).
+- Object types moves to its own code: `SHL.SET.080.001` is retired and the Types & Properties page is `SHL.SET.070.016` (claude/project-thread-kgnuag).
+- The unused Home page (`home-page.slint`) is removed; the overhaul demo shows All Objects only (claude/project-thread-kgnuag).
+- The Dock's host is named for the Dock: `channels.slint` is now `dock-host.slint`, `ChannelSidebar` is `DockHost`, and the channel-named ids that meant the Dock follow. Plugin channel pins keep their names (claude/project-thread-kgnuag).
 - Gallery thumbnails and per-space backups are now sealed under a key derived from the vault key, and imported text runs from memory instead of a temp file. Older plain files still load (CNTRL-B-027, claude/vault-seal-thumbs-backups).
 
 - JSON state files in the vault folder (device display, Space homes, property library and scopes, open Spaces, device session, recent items, device property values, file index, picker files) are now sealed under a key derived from the vault key. Older plain files still load and are sealed on the next write (CNTRL-B-027, claude/vault-seal-json-files).
 
 - Agent rule: whoever takes a ticket says so on it, and a ticket nobody is actively working on goes back to To Do (claude/take-and-release-rule).
-
 - Docs: `docs/status/current-focus.md` brought up to 2026-12-28 (claude/current-focus-refresh).
 
 - Tests: the window baseline knows the overhaul demo, and the screen reachability test runs inside the `smoke` binary, so both repo checks pass again (the rest of #260 still needed; claude/shell-test-leftovers).

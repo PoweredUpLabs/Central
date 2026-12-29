@@ -360,6 +360,9 @@ impl VaultManager {
             let _ = fs::remove_dir_all(&cas_dir);
         }
 
+        // Sealed state files belong to the old keys: a fresh vault can't open them.
+        crate::store::side_file::remove_sealed_side_files(&data_dir);
+
         let fresh = Self::open_as(&data_dir, self.session_phrase())?;
         *self = fresh;
         Ok(())
