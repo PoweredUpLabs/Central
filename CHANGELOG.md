@@ -14,6 +14,21 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Search window: the row of key hints now stays on the bottom edge, however many results are listed (`SHL.TOP.120.301`, claude/project-thread-kl84oy).
+
+- Settings page list now follows Figma: General, Notifications, Security, Identity, Appearance, Editor, Language & region, Vault & storage, Devices, APIs & MCPs, Privacy & sharing, Key bindings, Shortcuts & help, Updates; Settings opens on General. New pages: General (Space name, icon, default type, shown for now), Notifications (switches kept for the session), Key bindings (Grouped or A to Z) (SHL.SET.080.006, SHL.SET.080.002, SHL.SET.070.015, claude/project-thread-8h54iv).
+- Dewey: the types list and the app's seed data use the catalog's type codes (23 renumbered; Agent moved to `ENG.VLT.310.250.COR`) (claude/project-thread-dotzbo).
+
+- Account menu in the start menu (click your name): Switch vault, which asks for the PIN or password first when one is set, and Sign out. Sign out moved off Settings · Security (`SHL.STM.410.005`, `SHL.STM.410.006`, claude/project-thread-8h54iv).
+
+- Settings now follows the approved Figma changes: the vault key shows only under Security, Remove vault sits under Vault & storage, "API keys" is now "APIs & MCPs", and Shortcuts & help is Key bindings, listed A to Z with Ctrl+P search, Ctrl+F find and Ctrl+E new object (claude/project-thread-8h54iv).
+
+
+- Dewey: Book, Item, Movie and Recipe are `ENG.VLT.310.246.COR` to `.249.COR`; their old codes are retired (claude/project-thread-dotzbo).
+
+- Catalog: Book, Item (was Grocery item), Movie and Recipe are default types, and "clip" is a synonym for Video. A new vault does not create the four yet; that needs a seed change in `db-core` (claude/project-thread-dotzbo).
+
+- Dewey: Profile is `ENG.VLT.310.109.COR` everywhere; `ENG.VLT.310.223.COR` is retired and not reused (claude/project-thread-dotzbo).
 
 - Editing type follows its approved design: Cancel and Save on one line, menus for each Layout setting, template cards, and one `⋯` menu per property. It works from the keyboard alone and scrolls in small windows (CNTRL-F-400, claude/project-thread-smuqjk).
 - Editing a type from the Object types list now opens the type's page: the canvas previews its layout as you change it, Editing type takes the right rail, and the left rail stays in view (CNTRL-F-404, claude/project-thread-smuqjk).
@@ -810,3 +825,4 @@ details are in [`docs/status/current-focus.md`](docs/status/current-focus.md).
   icons) is being built.
 - The new `SHL.SET` codes still need rows in `docs/taxonomy/` after the
   `staging` merge.
+- Settings pages: the Security page has the Figma header (lock icon, 28px bold title) and every Settings page now fills the canvas 24px in from its edges instead of stopping at 680px (CNTRL-F-304, claude/settings-page-frame).

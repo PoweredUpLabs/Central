@@ -357,6 +357,38 @@ pub fn cvs_blk_430_104_layout_width_slider() {
         if wide <= normal {
             return Err(format!("page is {wide} at 100%, not wider than {normal}"));
         }
+
+        // Clicking off the slider closes it and keeps the width, also after a restart.
+        let card_pos = visible(&window, "CVS.BLK.430.104.DSK")?.absolute_position();
+        let off = slint::LogicalPosition::new(card_pos.x + 200.0, card_pos.y - 120.0);
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::PointerPressed {
+                position: off,
+                button: PointerEventButton::Left,
+            });
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::PointerReleased {
+                position: off,
+                button: PointerEventButton::Left,
+            });
+        wait(40).await;
+        if !by_label(&window, "CVS.BLK.430.104.DSK").is_empty() {
+            return Err("slider is still open after clicking off".into());
+        }
+        let saved = vault.lock().expect("vault").layout_width_percent();
+        if saved.ok().flatten() != Some(100.0) {
+            return Err("the chosen width was not saved".into());
+        }
+        let again = CentralShell::new().map_err(|e| e.to_string())?;
+        wire_schema_ui(&again, vault.clone());
+        let loaded = again
+            .global::<central_shell::CentralUiBridge>()
+            .get_editor_layout_width();
+        if (loaded - 100.0).abs() > 0.01 {
+            return Err(format!("a new window loaded width {loaded}, not 100"));
+        }
         Ok(())
     });
 }

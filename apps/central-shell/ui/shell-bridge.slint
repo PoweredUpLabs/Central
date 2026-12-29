@@ -373,6 +373,10 @@ export global CentralUiBridge {
     in-out property <string> editor_header_position: "left";
     in-out property <string> editor_properties_view: "line";
     in-out property <bool> editor_full_width: false;
+    // CVS.BLK.430.104 — the page width chosen with the layout width slider, 60 to 100.
+    // 0 means nobody has moved it, so the type's Normal / Full width setting applies.
+    in-out property <float> editor_layout_width: 0;
+    callback save_layout_width(/* percent */ float);
     // ENG.VLT.320.220 — false when the active object's type hides Description
     // (CNTRL-F-035); the stored value is kept.
     in-out property <bool> editor_description_visible: true;

@@ -1043,7 +1043,7 @@ Without a shared catalogue, **near-duplicate** types and properties appear when 
 - Types: `lib:type:<key>` where `<key>` is `snake_case` (same normalization as `type_pack::slug`: lowercase, non-alphanumerics → `_`).
 - Properties: `lib:prop:<key>` with the same rules.
 
-**Dewey relationship:** Registered definition codes stay on the Types & Properties catalog rows only — e.g. `ENG.VLT.310.223.COR` (**Profile**), `ENG.VLT.320.222.COR` (**Due date**). A library entry **references** at most one such code when the row exists; do **not** invent new `ENG.VLT.*` codes in this guide. UI/feature Dewey (`CVS.SCM.*`, `PCK.*`) is unrelated to `lib:*` ids.
+**Dewey relationship:** Registered definition codes stay on the Types & Properties catalog rows only — e.g. `ENG.VLT.310.109.COR` (**Profile**), `ENG.VLT.320.222.COR` (**Due date**). A library entry **references** at most one such code when the row exists; do **not** invent new `ENG.VLT.*` codes in this guide. UI/feature Dewey (`CVS.SCM.*`, `PCK.*`) is unrelated to `lib:*` ids.
 
 | Mechanism | Definition |
 |-----------|------------|
@@ -1061,10 +1061,10 @@ Real types/properties from this repo — **not** the full library.
 
 | Canonical id | Display name | Aliases (examples) | Dewey (registered) | In code / install today |
 |--------------|--------------|-------------------|--------------------|-------------------------|
-| `lib:type:note` | Note | `page`, `document` (informal) | `ENG.VLT.310.219.COR` | `ObjectType::Note`; seed library |
-| `lib:type:task` | Task | `todo`, `action item` **(proposed)** | `ENG.VLT.310.234.COR` | `ObjectType::Task`; seed library |
-| `lib:type:profile` | Profile | `person`, `contact`, `contacts`, `human` | `ENG.VLT.310.223.COR` | `ObjectType::Profile` (`types.md` Anytype equiv. `contact`) |
-| `lib:type:transaction` | Transaction | `txn`, `ledger entry` **(proposed)** | `ENG.VLT.310.237.COR` | `ObjectType::Transaction`; `pack-freelance-ops/type-pack.json` |
+| `lib:type:note` | Note | `page`, `document` (informal) | `ENG.VLT.310.107.COR` | `ObjectType::Note`; seed library |
+| `lib:type:task` | Task | `todo`, `action item` **(proposed)** | `ENG.VLT.310.113.COR` | `ObjectType::Task`; seed library |
+| `lib:type:profile` | Profile | `person`, `contact`, `contacts`, `human` | `ENG.VLT.310.109.COR` | `ObjectType::Profile` (`types.md` Anytype equiv. `contact`) |
+| `lib:type:transaction` | Transaction | `txn`, `ledger entry` **(proposed)** | `ENG.VLT.310.561.FIN` | `ObjectType::Transaction`; `pack-freelance-ops/type-pack.json` |
 | `lib:prop:due_date` | Due date | `dueDate`, `deadline`, `due` **(proposed)** | `ENG.VLT.320.222.COR` | Task property; `PropertyFormat::Date` |
 | `lib:prop:status` | Status | `stage`, `state` **(proposed)** | `ENG.VLT.320.270.COR` | Task **Select**; board columns |
 
