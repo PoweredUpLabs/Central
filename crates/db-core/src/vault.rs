@@ -225,6 +225,7 @@ impl VaultManager {
         };
 
         let _ = manager.import_all_legacy_am_files();
+        let _ = manager.reseal_legacy_payloads();
         manager.open_integrity = manager.check_integrity()?;
         if !manager.open_integrity.affected_object_ids.is_empty()
             || !manager.open_integrity.sqlite_ok
@@ -305,6 +306,11 @@ impl VaultManager {
         let fresh = Self::open_as(&data_dir, self.session_phrase())?;
         *self = fresh;
         Ok(())
+    }
+
+    /// Key that seals this vault's side files; `None` for a vault without keys.
+    pub fn side_key(&self) -> Option<crate::store::side_file::SideFileKey> {
+        self.crypto.as_ref().map(|c| c.side_file_key())
     }
 
     pub fn data_dir(&self) -> &Path {
@@ -1406,13 +1412,30 @@ impl VaultManager {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
-        fs::write(&path, bytes)?;
+        let sealed = self.sealed_thumbnail_bytes(bytes);
+        crate::vault_location::write_atomic(&path, &sealed)?;
         self.set_object_property(object_id, "thumbnail_cid", "cid", cid.as_str(), true)?;
         Ok(GalleryThumbnailBinding {
             object_id: object_id.to_string(),
             cid,
             byte_len: bytes.len(),
         })
+    }
+
+    fn sealed_thumbnail_bytes(&self, bytes: &[u8]) -> Vec<u8> {
+        match self.crypto.as_ref() {
+            Some(crypto) => crypto.side_file_key().seal("thumbnail", bytes),
+            None => bytes.to_vec(),
+        }
+    }
+
+    /// Reads a gallery thumbnail, opening it with the vault key (older plain files load as they are).
+    pub fn read_gallery_thumbnail(&self, cid: &Blake3Hash) -> Option<Vec<u8>> {
+        let disk = fs::read(self.thumbnail_path(cid)).ok()?;
+        match self.crypto.as_ref() {
+            Some(crypto) => crypto.side_file_key().open("thumbnail", &disk).ok(),
+            None => Some(disk),
+        }
     }
 
     /// Resolves the thumbnail linked on a document returned by [`Self::query_objects`].
@@ -1426,7 +1449,7 @@ impl VaultManager {
             PropertyValue::Text(text) if !text.is_empty() => Blake3Hash::from_hex(text),
             _ => return None,
         };
-        let len = fs::metadata(self.thumbnail_path(&cid)).ok()?.len() as usize;
+        let len = self.read_gallery_thumbnail(&cid)?.len();
         if len == 0 || len >= GALLERY_THUMBNAIL_MAX_BYTES {
             return None;
         }
