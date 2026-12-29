@@ -98,3 +98,28 @@ pub fn shl_top_120_301_ctrl_k_no_super() {
     .unwrap();
     slint::run_event_loop().unwrap();
 }
+
+/// `CVS.BLK.440.101.DSK` — Ctrl+P opens the palette; Ctrl+F no longer does (it finds in the object).
+pub fn shl_top_120_301_ctrl_p_opens_palette_ctrl_f_does_not() {
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
+    slint::spawn_local(async move {
+        let window = central_shell::CentralShell::new().expect("shell");
+        central_shell::install_topbar(&window, None);
+        window.show().unwrap();
+        let bridge = window.global::<central_shell::CentralUiBridge>();
+        window.invoke_focus_topbar();
+        press_chord(&window, "f");
+        assert!(
+            !bridge.get_search_palette_open(),
+            "Ctrl+F must not open the palette"
+        );
+        press_chord(&window, "p");
+        assert!(
+            bridge.get_search_palette_open(),
+            "Ctrl+P must open the palette"
+        );
+        slint::quit_event_loop().unwrap();
+    })
+    .unwrap();
+    slint::run_event_loop().unwrap();
+}
