@@ -13,7 +13,7 @@ use ui_bridge::{
 
 use crate::onboarding::turn_on_lock;
 use crate::vault_key_blur;
-use crate::{CentralShell, SettingsUiBridge, UiDeviceRow};
+use crate::{CentralShell, SettingsUiBridge, UiCatalogRow, UiDeviceRow};
 
 struct SettingsSlot {
     state: SettingsState,
@@ -198,6 +198,31 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
     }
     wire_lock_screen(window, &slot);
     wire_sign_out(window, &slot);
+    {
+        let weak = window.as_weak();
+        window
+            .global::<SettingsUiBridge>()
+            .on_load_catalog(move |types| {
+                let Some(window) = weak.upgrade() else {
+                    return;
+                };
+                let source: &[(&str, &str)] = if types {
+                    &crate::catalog_synonyms::TYPE_CATALOG
+                } else {
+                    &crate::catalog_synonyms::PROPERTY_CATALOG
+                };
+                let rows: Vec<UiCatalogRow> = source
+                    .iter()
+                    .map(|(code, label)| UiCatalogRow {
+                        code: (*code).into(),
+                        label: (*label).into(),
+                    })
+                    .collect();
+                window
+                    .global::<SettingsUiBridge>()
+                    .set_catalog_rows(ModelRc::new(VecModel::from(rows)));
+            });
+    }
     wire_switch_vault(window, &slot);
     wire_unit(
         window,
