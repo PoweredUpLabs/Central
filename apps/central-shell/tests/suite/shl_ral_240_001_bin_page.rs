@@ -1,9 +1,8 @@
 //! Dewey: `SHL.RAL.240.001.DSK`, `SHL.RAL.240.202.DSK`, `SHL.RAL.240.203.DSK` — the Bin
-//! is a page on the canvas, as in Anytype (Figma page 6, frame 55:10863). A "Bin" row in
-//! the sidebar opens it; it shows the title, Empty bin, a note and a table of deleted
-//! objects (Object, Type, Deleted) with Restore and Delete forever on each row. Empty
-//! bin asks first. Going anywhere else, or opening a dashboard, closes it. The old
-//! folded Bin list in the sidebar is gone.
+//! is a page on the canvas (Screens & Workflows, node 1234:8229). A "Bin" row in the
+//! sidebar opens it; it shows the title, a toolbar and a grid of deleted objects with
+//! Restore and Delete on each row. Ticked rows restore or delete together. Deleting
+//! several asks first. Going anywhere else, or opening a dashboard, closes it.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -73,6 +72,14 @@ pub fn shl_ral_240_001_bin_page() {
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let sidebar = window.global::<central_shell::SidebarUiBridge>();
         let dash = window.global::<central_shell::CvsDsh>();
+        // An unbound window has no rail sections until a vault session fills them.
+        sidebar.set_section_slots(ModelRc::from(Rc::new(VecModel::from(vec![
+            central_shell::UiSidebarSectionSlot {
+                id: "types".into(),
+                title: "Types".into(),
+                visible: true,
+            },
+        ]))));
         sidebar.set_bin_rows(ModelRc::from(Rc::new(VecModel::from(vec![
             row("a", "Old rate card", "Page", "Dec 1"),
             row("b", "Test invoice", "Invoice", "Nov 28"),
@@ -112,29 +119,25 @@ pub fn shl_ral_240_001_bin_page() {
         assert!(sidebar.get_bin_open());
         assert_eq!(opens.get(), 1);
 
-        // The page fills the canvas: title, Empty bin on the right, the note.
+        // The page fills the canvas: title, the toolbar with Empty bin on the right, the grid.
         let page = one(&window, "SHL.RAL.240.001.DSK#groupbox");
-        assert!(page.absolute_position().x >= 400.0, "page is on the canvas");
+        assert!(page.absolute_position().x >= 256.0, "page is on the canvas");
         assert!(page.size().width > 900.0);
-        assert_eq!(texts(&window, "Bin").len(), 2, "sidebar row and page title");
         assert_eq!(
-            texts(
-                &window,
-                "Deleted objects stay here until you restore or purge them."
-            )
-            .len(),
-            1
+            texts(&window, "Bin").len(),
+            3,
+            "rail row, title and toolbar"
         );
         let empty = one(&window, "SHL.RAL.240.203.DSK@all");
         assert!(
             empty.absolute_position().x > page.absolute_position().x + page.size().width - 200.0,
             "Empty bin sits at the right"
         );
-        for head in ["OBJECT", "TYPE", "DELETED"] {
+        for head in ["Name", "Type", "Deleted", "Actions"] {
             assert_eq!(texts(&window, head).len(), 1, "{head} column");
         }
 
-        // One 41px row per deleted object, in order, with its type and date.
+        // One 40px row per deleted object, in order, with its type and date.
         let table = one(&window, "SHL.RAL.240.001.DSK#table");
         let rows = dewey_select(&window, "SHL.RAL.240.001.DSK@row:*");
         let ids: Vec<_> = rows
@@ -143,7 +146,7 @@ pub fn shl_ral_240_001_bin_page() {
             .collect();
         assert_eq!(ids, ["row:a", "row:b", "row:c"]);
         for r in &rows {
-            assert!(near(r.size().height, 41.0));
+            assert!(near(r.size().height, 40.0));
         }
         assert!(rows[1].absolute_position().y > rows[0].absolute_position().y);
         for text in ["Old rate card", "Invoice", "Dec 1", "Nov 20"] {
@@ -155,10 +158,10 @@ pub fn shl_ral_240_001_bin_page() {
         let purge = one(&window, "SHL.RAL.240.203.DSK@a");
         assert!(near(
             restore.absolute_position().x,
-            table.absolute_position().x + 649.0
+            table.absolute_position().x + table.size().width - 144.0
         ));
         assert!(purge.absolute_position().x > restore.absolute_position().x);
-        assert!(near(restore.size().height, 33.0));
+        assert!(near(restore.size().height, 24.0));
         restore.single_click(PointerEventButton::Left).await;
         one(&window, "SHL.RAL.240.203.DSK@b")
             .single_click(PointerEventButton::Left)
@@ -190,6 +193,43 @@ pub fn shl_ral_240_001_bin_page() {
             .await;
         assert_eq!(log.borrow().last().map(String::as_str), Some("purge:all"));
         assert!(sidebar.get_bin_open(), "the page stays open after emptying");
+
+        // With rows ticked the toolbar restores or deletes them together, asking before delete.
+        sidebar.set_bin_selected_count(2);
+        {
+            let l = Rc::clone(&log);
+            sidebar.on_restore_selected_bin(move || l.borrow_mut().push("restore:selected".into()));
+            let l = Rc::clone(&log);
+            sidebar.on_purge_selected_bin(move || l.borrow_mut().push("purge:selected".into()));
+        }
+        assert_eq!(texts(&window, "2 selected").len(), 1);
+        assert!(dewey_select(&window, "SHL.RAL.240.203.DSK@all").is_empty());
+        one(&window, "SHL.RAL.240.204.DSK@restore")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(
+            log.borrow().last().map(String::as_str),
+            Some("restore:selected")
+        );
+        one(&window, "SHL.RAL.240.204.DSK@delete")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(
+            texts(
+                &window,
+                "2 objects will be deleted forever. This can't be undone."
+            )
+            .len(),
+            1
+        );
+        one(&window, "SHL.RAL.240.203.DSK@confirm-selected")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(
+            log.borrow().last().map(String::as_str),
+            Some("purge:selected")
+        );
+        sidebar.set_bin_selected_count(0);
 
         // An empty bin says so and offers no Empty bin.
         sidebar.set_bin_rows(ModelRc::from(Rc::new(VecModel::from(Vec::<

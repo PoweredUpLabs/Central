@@ -129,6 +129,7 @@ pub fn publish_sidebar_session(window: &CentralShell, snapshot: &UiViewportSnaps
             selected: selected.iter().any(|id| id == &row.id),
         })
         .collect::<Vec<_>>();
+    bridge.set_bin_selected_count(bin_rows.iter().filter(|r| r.selected).count() as i32);
     bridge.set_bin_rows(ModelRc::new(VecModel::from(bin_rows)));
 
     let pins = pin_rows(snapshot);

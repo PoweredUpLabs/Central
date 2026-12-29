@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Bin page follows its Figma frame: a toolbar and a grid with tick boxes, so several objects can be restored or deleted together; deleting several asks first (#884, claude/ral-bin-884; open).
+
 - Docs: `docs/status/current-focus.md` brought up to 2026-12-28 (claude/current-focus-refresh).
 
 - Tests: the window baseline knows the overhaul demo, and the screen reachability test runs inside the `smoke` binary, so both repo checks pass again (the rest of #260 still needed; claude/shell-test-leftovers).

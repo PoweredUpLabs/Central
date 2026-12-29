@@ -718,11 +718,17 @@ pub fn apply_sidebar_intent(
         }
         SidebarIntent::SelectAllBin => {
             let items = vault.list_bin_items(&space_id)?;
-            session.bin_selected_csv = items
-                .into_iter()
-                .map(|e| e.object_id)
-                .collect::<Vec<_>>()
-                .join(",");
+            let selected = selected_set(&session.bin_selected_csv);
+            // Ticking the header again, with everything ticked, clears it.
+            session.bin_selected_csv = if items.iter().all(|e| selected.contains(&e.object_id)) {
+                String::new()
+            } else {
+                items
+                    .into_iter()
+                    .map(|e| e.object_id)
+                    .collect::<Vec<_>>()
+                    .join(",")
+            };
             session.bin_open = true;
         }
         SidebarIntent::ToggleBinSelection { object_id } => {
