@@ -4,7 +4,7 @@
 
 import { CentralTokens } from "design-tokens.slint";
 import { UiSpace } from "models.slint";
-import { CvsDsh } from "cvs-dsh.slint";
+import { ShlBnt } from "shl-bnt.slint";
 import { PluginUiBridge, UiPluginChannelPin } from "plugin-slots.slint";
 import { ShellDock } from "shell-dock.slint";
 
@@ -36,8 +36,8 @@ export component ChannelSidebar inherits Rectangle {
         command-center-current: root.active-pin == "command_center";
         open-command-center => {
             root.active-pin = "command_center";
-            CvsDsh.scope = "command_center";
-            CvsDsh.open = true;
+            ShlBnt.scope = "command_center";
+            ShlBnt.open = true;
         }
         select-space(space-id) => {
             root.active-pin = "";

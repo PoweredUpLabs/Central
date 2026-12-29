@@ -1,15 +1,15 @@
-//! Dewey: `CVS.DSH.310.101.DSK` — QuickCaptureCard.
+//! Dewey: `SHL.BNT.310.101.DSK` — QuickCaptureCard.
 
 use central_shell::dashboard::format_quick_capture;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-pub fn cvs_dsh_310_101_quick_capture_card() {
+pub fn shl_bnt_310_101_quick_capture_card() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         dash.set_open(true);
         dash.set_capture_draft("Ship the brief".into());
         window
@@ -17,14 +17,14 @@ pub fn cvs_dsh_310_101_quick_capture_card() {
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
         window.show().unwrap();
 
-        let card: Vec<_> = dewey_select(&window, "CVS.DSH.310.101.DSK#text");
+        let card: Vec<_> = dewey_select(&window, "SHL.BNT.310.101.DSK#text");
         assert_eq!(card.len(), 1);
         assert_eq!(
             card[0].accessible_value().as_deref(),
             Some(format_quick_capture("").as_str())
         );
 
-        let capture: Vec<_> = dewey_select(&window, "CVS.DSH.310.101.DSK@capture");
+        let capture: Vec<_> = dewey_select(&window, "SHL.BNT.310.101.DSK@capture");
         assert_eq!(capture.len(), 1);
         capture[0].single_click(PointerEventButton::Left).await;
 

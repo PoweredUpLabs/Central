@@ -126,17 +126,17 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 ### CVS — Core Workspace Canvas (Zone 4 modes)
 
-#### `CVS.DSH`
+#### `SHL.BNT`
 
-- [ ] `CVS.DSH.010.001.DSK` Responsive bento-grid dashboard canvas & widget slot router <!-- tests: cvs_dsh_010_001_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.110.201.DSK` + Add Widget toolbar <!-- tests: cvs_dsh_110_201_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.110.202.DSK` Customize Dashboard Layout <!-- tests: cvs_dsh_110_202_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.210.101.DSK` Global Master Command Center view <!-- tests: cvs_dsh_210_101_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.220.101.DSK` Space Overview Dashboard view <!-- tests: cvs_dsh_220_101_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.101.DSK` Built-in Bento: QuickCaptureCard <!-- tests: cvs_dsh_310_101_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.102.DSK` Built-in Bento: TodayScheduleCard <!-- tests: cvs_dsh_310_102_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.103.DSK` Built-in Bento: PinnedObjectsCard <!-- tests: cvs_dsh_310_103_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.104.DSK` Built-in Bento: StorageHealthCard <!-- tests: cvs_dsh_310_104_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.010.002.DSK` Responsive bento-grid dashboard canvas & widget slot router <!-- tests: shl_bnt_010_002_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.110.203.DSK` + Add Widget toolbar <!-- tests: shl_bnt_110_203_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.110.202.DSK` Customize Dashboard Layout <!-- tests: shl_bnt_110_202_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.240.101.DSK` Global Master Command Center view <!-- tests: shl_bnt_240_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.240.102.DSK` Space Overview Dashboard view <!-- tests: shl_bnt_240_102_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.101.DSK` Built-in Bento: QuickCaptureCard <!-- tests: shl_bnt_310_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.102.DSK` Built-in Bento: TodayScheduleCard <!-- tests: shl_bnt_310_102_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.103.DSK` Built-in Bento: PinnedObjectsCard <!-- tests: shl_bnt_310_103_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.104.DSK` Built-in Bento: StorageHealthCard <!-- tests: shl_bnt_310_104_* in apps/central-shell; not promoted pending Joshua review -->
 
 #### `CVS.BLK`
 
@@ -776,7 +776,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `ENG.CAS.220.201.COR` Pin a file so its bytes stay on the device, or drop the local bytes once a backup exists, and reclaim cache that is safe to drop
 - [ ] `ENG.CAS.220.101.COR` Serve a thumbnail or the full bytes, and honor a playback range so a scrub fetches the requested span
 - [ ] `ENG.CAS.220.202.COR` A backup receipt marks a large file stored; until that receipt exists, another device can still fetch the bytes from a peer that holds them
-- [ ] `CVS.DSH.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited <!-- tests: cvs_dsh_310_105_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited <!-- tests: shl_bnt_310_105_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.230.205.COR` A property’s scope is fixed when it is created: everyone in the Space, the owner’s devices, or this device only
 - [ ] `ENG.VLT.230.206.COR` Values remain stored after a type change or after a collection is removed, and they show again when that schema returns
 - [ ] `ENG.VLT.230.208.COR` A property can be left out of search

@@ -43,8 +43,8 @@ export { PluginUiBridge, UiPluginTopbarBtn, UiPluginStatusItem, UiPluginChannelP
 import { PluginSetupModal } from "plugin-setup-modal.slint";
 import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
 export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
-import { CvsDashboard, CvsDsh } from "cvs-dsh.slint";
-export { CvsDsh } from "cvs-dsh.slint";
+import { ShlBntDashboard, ShlBnt } from "shl-bnt.slint";
+export { ShlBnt } from "shl-bnt.slint";
 export { TolTimState } from "tol-tim.slint";
 export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
@@ -106,17 +106,17 @@ export component CentralShell inherits Window {
         + "|" + CentralUiBridge.selected_type_key + "|" + CentralUiBridge.active_space_id
         + "|" + CentralUiBridge.active_saved_view_id;
     changed dash-watch-place => {
-        if CentralUiBridge.active_view_mode != "space_overview" || CvsDsh.scope != "space_overview" {
-            CvsDsh.open = false;
+        if CentralUiBridge.active_view_mode != "space_overview" || ShlBnt.scope != "space_overview" {
+            ShlBnt.open = false;
         }
         root.close-bin();
     }
-    property <bool> dash-watch-open: CvsDsh.open;
+    property <bool> dash-watch-open: ShlBnt.open;
     changed dash-watch-open => {
-        if !CvsDsh.open && CentralUiBridge.channels_active_pin == "command_center" {
+        if !ShlBnt.open && CentralUiBridge.channels_active_pin == "command_center" {
             CentralUiBridge.channels_active_pin = "";
         }
-        if CvsDsh.open {
+        if ShlBnt.open {
             root.close-bin();
         }
     }
@@ -507,7 +507,7 @@ export component CentralShell inherits Window {
                             }
                         }
 
-                        CvsDashboard {
+                        ShlBntDashboard {
                             x: 0px;
                             y: 0px;
                             z: 2;
@@ -638,7 +638,7 @@ export component CentralShell inherits Window {
         // and narrow windows drop it, like the left rails.
         if root.width >= 760px && root.active_view_mode == "object_editor"
             && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open)
-            && !CentralUiBridge.settings_modal_open && !CvsDsh.open && !SidebarUiBridge.bin_open : RightSidebar {
+            && !CentralUiBridge.settings_modal_open && !ShlBnt.open && !SidebarUiBridge.bin_open : RightSidebar {
             mode: CentralUiBridge.version_history_open ? "history" : CentralUiBridge.right_sidebar_mode;
             if CentralUiBridge.version_history_open : VersionHistoryPanel {
                 object-id: CentralUiBridge.active_object.id;
@@ -1329,7 +1329,7 @@ export component CentralShell inherits Window {
         y: 0;
         width: root.width;
         tab-label: SettingsUiBridge.pin_locked ? ""
-            : CvsDsh.open ? "home" : CentralUiBridge.breadcrumb_current;
+            : ShlBnt.open ? "home" : CentralUiBridge.breadcrumb_current;
         drag-window => { root.drag-window(); }
         minimize => { root.minimize-window(); }
         toggle-maximize => { root.toggle-maximize-window(); }

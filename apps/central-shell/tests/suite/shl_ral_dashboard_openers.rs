@@ -1,7 +1,7 @@
 //! Dewey: `SHL.DOK.110.201.DSK`, `SHL.RAL.210.009.DSK`, `CVS.SCM.010.001.DSK` — no
 //! buttons float over the canvas any more, as in Anytype. The Command Center pin opens
-//! the Command Center dashboard (`CVS.DSH.210.101.DSK`), the Overview row opens the
-//! Space Overview dashboard (`CVS.DSH.220.101.DSK`), going somewhere else or Close
+//! the Command Center dashboard (`SHL.BNT.240.101.DSK`), the Overview row opens the
+//! Space Overview dashboard (`SHL.BNT.240.102.DSK`), going somewhere else or Close
 //! shuts it, and the type library opens from a "Type library" row in the sidebar.
 
 use i_slint_backend_testing::ElementHandle;
@@ -50,7 +50,7 @@ pub fn shl_ral_dashboard_openers() {
             .window()
             .set_size(slint::LogicalSize::new(1440.0, 900.0));
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         let opened = Rc::new(Cell::new(0));
         let count = Rc::clone(&opened);
         window
@@ -60,8 +60,8 @@ pub fn shl_ral_dashboard_openers() {
         // Nothing floats over the canvas: no Command Center, Space Overview or Types
         // buttons while the dashboard is closed.
         assert!(!dash.get_open());
-        assert!(dewey_select(&window, "CVS.DSH.210.101.DSK").is_empty());
-        assert!(dewey_select(&window, "CVS.DSH.220.101.DSK").is_empty());
+        assert!(dewey_select(&window, "SHL.BNT.240.101.DSK").is_empty());
+        assert!(dewey_select(&window, "SHL.BNT.240.102.DSK").is_empty());
         for gone in ["Command Center", "Space Overview", "Types"] {
             let floating: Vec<_> = ElementHandle::find_by_accessible_label(&window, gone)
                 .filter(|el| el.absolute_position().x >= 400.0)
@@ -90,7 +90,7 @@ pub fn shl_ral_dashboard_openers() {
         assert_eq!(bridge.get_channels_active_pin().as_str(), "command_center");
 
         // Close shuts it and lets the pin go.
-        one(&window, "CVS.DSH.010.001.DSK@close")
+        one(&window, "SHL.BNT.010.002.DSK@close")
             .single_click(PointerEventButton::Left)
             .await;
         settle().await;
@@ -103,7 +103,7 @@ pub fn shl_ral_dashboard_openers() {
             .single_click(PointerEventButton::Left)
             .await;
         settle().await;
-        one(&window, "CVS.DSH.220.101.DSK")
+        one(&window, "SHL.BNT.240.102.DSK")
             .single_click(PointerEventButton::Left)
             .await;
         settle().await;

@@ -1,4 +1,4 @@
-// Central — CVS.DSH Command Center and Space Overview bento.
+// Central — SHL.BNT Command Center and Space Overview bento.
 // CentralTokens only. Visible copy stays human; Dewey IDs are accessible-labels.
 // Slot order, column breakpoints, storage health, and file-backup counts match
 // `apps/central-shell/src/dashboard.rs`.
@@ -8,7 +8,7 @@ import { CentralTokens } from "design-tokens.slint";
 import { UiObjectCard } from "models.slint";
 import { StrikeTitle } from "strike-title.slint";
 
-export global CvsDsh {
+export global ShlBnt {
     in-out property <bool> open: false;
     in-out property <string> scope: "command_center";
     in-out property <bool> customize: false;
@@ -185,7 +185,7 @@ component WidgetChrome inherits Rectangle {
                     vertical-alignment: center;
                 }
                 Text {
-                    text: "Slot \{CvsDsh.slot-number(slot-kind)}";
+                    text: "Slot \{ShlBnt.slot-number(slot-kind)}";
                     color: CentralTokens.color-text-muted;
                     font-size: CentralTokens.font-caption;
                     vertical-alignment: center;
@@ -203,15 +203,15 @@ component WidgetChrome inherits Rectangle {
 }
 
 component QuickCaptureCard inherits WidgetChrome {
-    dewey: "CVS.DSH.310.101.DSK";
+    dewey: "SHL.BNT.310.101.DSK";
     card-title: "Quick capture";
     eyebrow: "Inbox";
     slot-kind: "quick-capture";
     accent: CentralTokens.color-accent-primary;
-    status-text: CvsDsh.captured-note == "" ? "empty" : CvsDsh.captured-note;
+    status-text: ShlBnt.captured-note == "" ? "empty" : ShlBnt.captured-note;
 
     Text {
-        text: CvsDsh.scope == "space_overview" ? "Saved into this space" : "Saved across the vault";
+        text: ShlBnt.scope == "space_overview" ? "Saved into this space" : "Saved across the vault";
         color: CentralTokens.color-text-muted;
         font-size: CentralTokens.font-caption;
         wrap: word-wrap;
@@ -228,16 +228,16 @@ component QuickCaptureCard inherits WidgetChrome {
             y: 4px;
             width: parent.width - 16px;
             height: 24px;
-            text <=> CvsDsh.capture-draft;
+            text <=> ShlBnt.capture-draft;
             color: CentralTokens.color-text-primary;
             font-size: CentralTokens.font-body-sm;
-            accessible-label: "CVS.DSH.310.101.DSK";
+            accessible-label: "SHL.BNT.310.101.DSK";
             accessible-value: "draft:" + self.text;
         }
     }
 
-    if CvsDsh.captured-note != "" : Text {
-        text: CvsDsh.captured-note;
+    if ShlBnt.captured-note != "" : Text {
+        text: ShlBnt.captured-note;
         color: CentralTokens.color-text-primary;
         font-size: CentralTokens.font-body-sm;
         wrap: word-wrap;
@@ -257,13 +257,13 @@ component QuickCaptureCard inherits WidgetChrome {
         }
         TouchArea {
             accessible-role: button;
-            accessible-label: "CVS.DSH.310.101.DSK";
+            accessible-label: "SHL.BNT.310.101.DSK";
             accessible-value: "capture";
             clicked => {
-                if CvsDsh.capture-draft != "" {
-                    CvsDsh.captured-note = CvsDsh.capture-draft;
-                    CvsDsh.commit-capture(CvsDsh.capture-draft);
-                    CvsDsh.capture-draft = "";
+                if ShlBnt.capture-draft != "" {
+                    ShlBnt.captured-note = ShlBnt.capture-draft;
+                    ShlBnt.commit-capture(ShlBnt.capture-draft);
+                    ShlBnt.capture-draft = "";
                 }
             }
         }
@@ -272,7 +272,7 @@ component QuickCaptureCard inherits WidgetChrome {
 
 component TodayScheduleCard inherits WidgetChrome {
     in property <[UiObjectCard]> entries;
-    dewey: "CVS.DSH.310.102.DSK";
+    dewey: "SHL.BNT.310.102.DSK";
     card-title: "Today";
     eyebrow: "Schedule";
     slot-kind: "today-schedule";
@@ -280,7 +280,7 @@ component TodayScheduleCard inherits WidgetChrome {
     status-text: "items:\{entries.length}";
 
     Text {
-        text: CvsDsh.scope == "space_overview" ? "Today in this space" : "Today across spaces";
+        text: ShlBnt.scope == "space_overview" ? "Today in this space" : "Today across spaces";
         color: CentralTokens.color-text-muted;
         font-size: CentralTokens.font-caption;
     }
@@ -295,7 +295,7 @@ component TodayScheduleCard inherits WidgetChrome {
         visible: true;
         height: 28px;
         accessible-role: list-item;
-        accessible-label: "CVS.DSH.310.102.DSK";
+        accessible-label: "SHL.BNT.310.102.DSK";
         accessible-value: "\{card.title}|\{card.start_minute_24h}";
         HorizontalLayout {
             spacing: CentralTokens.spacing-xs;
@@ -320,15 +320,15 @@ component TodayScheduleCard inherits WidgetChrome {
 
 component PinnedObjectsCard inherits WidgetChrome {
     in property <[UiObjectCard]> entries;
-    dewey: "CVS.DSH.310.103.DSK";
+    dewey: "SHL.BNT.310.103.DSK";
     card-title: "Pinned";
     eyebrow: "Objects";
     slot-kind: "pinned-objects";
     accent: CentralTokens.color-label-violet;
-    status-text: "pins:\{CvsDsh.hidden-pin-id == "" ? entries.length : entries.length - 1}|hidden:\{CvsDsh.hidden-pin-id}";
+    status-text: "pins:\{ShlBnt.hidden-pin-id == "" ? entries.length : entries.length - 1}|hidden:\{ShlBnt.hidden-pin-id}";
 
     Text {
-        text: CvsDsh.scope == "space_overview" ? "Pinned in this space" : "Pinned across spaces";
+        text: ShlBnt.scope == "space_overview" ? "Pinned in this space" : "Pinned across spaces";
         color: CentralTokens.color-text-muted;
         font-size: CentralTokens.font-caption;
     }
@@ -340,8 +340,8 @@ component PinnedObjectsCard inherits WidgetChrome {
     }
 
     for card in entries : Rectangle {
-        visible: card.id != CvsDsh.hidden-pin-id;
-        height: card.id == CvsDsh.hidden-pin-id ? 0px : 28px;
+        visible: card.id != ShlBnt.hidden-pin-id;
+        height: card.id == ShlBnt.hidden-pin-id ? 0px : 28px;
         HorizontalLayout {
             spacing: CentralTokens.spacing-sm;
             alignment: space-between;
@@ -366,10 +366,10 @@ component PinnedObjectsCard inherits WidgetChrome {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "CVS.DSH.310.103.DSK";
+                    accessible-label: "SHL.BNT.310.103.DSK";
                     accessible-value: "unpin:\{card.id}";
                     clicked => {
-                        CvsDsh.hidden-pin-id = card.id;
+                        ShlBnt.hidden-pin-id = card.id;
                     }
                 }
             }
@@ -378,24 +378,24 @@ component PinnedObjectsCard inherits WidgetChrome {
 }
 
 component StorageHealthCard inherits WidgetChrome {
-    dewey: "CVS.DSH.310.104.DSK";
+    dewey: "SHL.BNT.310.104.DSK";
     card-title: "Storage";
     eyebrow: "Vault";
     slot-kind: "storage-health";
     accent: CentralTokens.color-accent-success;
-    status-text: CvsDsh.storage-label();
+    status-text: ShlBnt.storage-label();
 
     Text {
-        text: CvsDsh.storage-word() == "healthy" ? "Local vault has room"
-            : (CvsDsh.storage-word() == "tight" ? "Local vault is nearly full"
-                : (CvsDsh.storage-word() == "full" ? "Local vault is full" : "Storage budget is unset"));
+        text: ShlBnt.storage-word() == "healthy" ? "Local vault has room"
+            : (ShlBnt.storage-word() == "tight" ? "Local vault is nearly full"
+                : (ShlBnt.storage-word() == "full" ? "Local vault is full" : "Storage budget is unset"));
         color: CentralTokens.color-text-secondary;
         font-size: CentralTokens.font-body-sm;
         wrap: word-wrap;
     }
 
     Text {
-        text: "\{CvsDsh.storage-used-mb} / \{CvsDsh.storage-budget-mb} MB";
+        text: "\{ShlBnt.storage-used-mb} / \{ShlBnt.storage-budget-mb} MB";
         color: CentralTokens.color-text-primary;
         font-size: CentralTokens.font-h3;
         font-weight: 700;
@@ -409,24 +409,24 @@ component StorageHealthCard inherits WidgetChrome {
             x: 0px;
             y: 0px;
             height: 8px;
-            width: CvsDsh.storage-budget-mb <= 0 ? 0px
-                : (CvsDsh.storage-used-mb >= CvsDsh.storage-budget-mb ? parent.width
-                    : parent.width * CvsDsh.storage-used-mb / CvsDsh.storage-budget-mb);
+            width: ShlBnt.storage-budget-mb <= 0 ? 0px
+                : (ShlBnt.storage-used-mb >= ShlBnt.storage-budget-mb ? parent.width
+                    : parent.width * ShlBnt.storage-used-mb / ShlBnt.storage-budget-mb);
             border-radius: CentralTokens.radius-full;
-            background: CvsDsh.storage-word() == "healthy" ? CentralTokens.color-accent-success
-                : (CvsDsh.storage-word() == "tight" ? CentralTokens.color-accent-warning
+            background: ShlBnt.storage-word() == "healthy" ? CentralTokens.color-accent-success
+                : (ShlBnt.storage-word() == "tight" ? CentralTokens.color-accent-warning
                     : CentralTokens.color-status-danger-revoke);
         }
     }
 }
 
 component FileBackupCard inherits WidgetChrome {
-    dewey: "CVS.DSH.310.105.DSK";
+    dewey: "SHL.BNT.310.105.DSK";
     card-title: "File backup";
     eyebrow: "Files";
     slot-kind: "file-backup";
     accent: CentralTokens.color-label-cyan;
-    status-text: "stored:\{CvsDsh.files-stored}|sending:\{CvsDsh.files-sending}|limited:\{CvsDsh.files-storage-limited}";
+    status-text: "stored:\{ShlBnt.files-stored}|sending:\{ShlBnt.files-sending}|limited:\{ShlBnt.files-storage-limited}";
 
     Text {
         text: "Stored, sending, or storage-limited";
@@ -440,7 +440,7 @@ component FileBackupCard inherits WidgetChrome {
             horizontal-stretch: 1;
             spacing: CentralTokens.spacing-xs;
             Text {
-                text: "\{CvsDsh.files-stored}";
+                text: "\{ShlBnt.files-stored}";
                 color: CentralTokens.color-status-balanced-green;
                 font-size: CentralTokens.font-h2;
                 font-weight: 700;
@@ -457,7 +457,7 @@ component FileBackupCard inherits WidgetChrome {
             horizontal-stretch: 1;
             spacing: CentralTokens.spacing-xs;
             Text {
-                text: "\{CvsDsh.files-sending}";
+                text: "\{ShlBnt.files-sending}";
                 color: CentralTokens.color-accent-warning;
                 font-size: CentralTokens.font-h2;
                 font-weight: 700;
@@ -474,7 +474,7 @@ component FileBackupCard inherits WidgetChrome {
             horizontal-stretch: 1;
             spacing: CentralTokens.spacing-xs;
             Text {
-                text: "\{CvsDsh.files-storage-limited}";
+                text: "\{ShlBnt.files-storage-limited}";
                 color: CentralTokens.color-status-danger-revoke;
                 font-size: CentralTokens.font-h3;
                 font-weight: 700;
@@ -499,7 +499,7 @@ component AddedSlot inherits Rectangle {
     border-width: 1px;
     border-color: CentralTokens.color-border-strong;
     accessible-role: text;
-    accessible-label: "CVS.DSH.110.201.DSK";
+    accessible-label: "SHL.BNT.110.203.DSK";
     accessible-value: "added-slot-\{n}";
 
     VerticalLayout {
@@ -520,7 +520,7 @@ component RoutedSlot inherits Rectangle {
     in property <[UiObjectCard]> pinned-entries;
     horizontal-stretch: 1;
     min-height: 168px;
-    property <string> kind: CvsDsh.rotated-kind(position);
+    property <string> kind: ShlBnt.rotated-kind(position);
 
     VerticalLayout {
         if kind == "quick-capture" : QuickCaptureCard {}
@@ -531,8 +531,8 @@ component RoutedSlot inherits Rectangle {
     }
 }
 
-export component CvsDashboard inherits Rectangle {
-    visible: CvsDsh.open;
+export component ShlBntDashboard inherits Rectangle {
+    visible: ShlBnt.open;
     background: CentralTokens.color-surface-background;
     clip: true;
 
@@ -558,14 +558,14 @@ export component CvsDashboard inherits Rectangle {
                 font-weight: 700;
             }
             Text {
-                text: CvsDsh.scope == "space_overview" ? "Space Overview" : "Command Center";
+                text: ShlBnt.scope == "space_overview" ? "Space Overview" : "Command Center";
                 color: CentralTokens.color-text-primary;
                 font-size: CentralTokens.font-hero-title;
                 font-weight: 700;
             }
         }
 
-        if CvsDsh.scope == "command_center" : VerticalLayout {
+        if ShlBnt.scope == "command_center" : VerticalLayout {
             spacing: CentralTokens.spacing-xs;
             Text {
                 text: "Morning brief across every space";
@@ -573,25 +573,25 @@ export component CvsDashboard inherits Rectangle {
                 font-size: CentralTokens.font-body-sm;
             }
             Text {
-                text: "\{space-count} spaces · \{CvsDsh.priority-count} high priority · \{CvsDsh.collision-count} property collisions";
+                text: "\{space-count} spaces · \{ShlBnt.priority-count} high priority · \{ShlBnt.collision-count} property collisions";
                 color: CentralTokens.color-text-primary;
                 font-size: CentralTokens.font-body-sm;
                 wrap: word-wrap;
             }
             Text {
-                text: "Central agent · \{CvsDsh.ai-status}";
+                text: "Central agent · \{ShlBnt.ai-status}";
                 color: CentralTokens.color-text-secondary;
                 font-size: CentralTokens.font-body-sm;
             }
             Text {
-                text: CvsDsh.timeline-label;
+                text: ShlBnt.timeline-label;
                 color: CentralTokens.color-text-muted;
                 font-size: CentralTokens.font-caption;
                 wrap: word-wrap;
             }
         }
 
-        if CvsDsh.scope == "space_overview" : VerticalLayout {
+        if ShlBnt.scope == "space_overview" : VerticalLayout {
             spacing: CentralTokens.spacing-xs;
             Text {
                 text: space-name;
@@ -610,21 +610,21 @@ export component CvsDashboard inherits Rectangle {
             spacing: CentralTokens.spacing-sm;
             ToolButton {
                 label: "+ Add widget";
-                access-name: "CVS.DSH.110.201.DSK";
-                status: CvsDsh.added-label();
+                access-name: "SHL.BNT.110.203.DSK";
+                status: ShlBnt.added-label();
                 button-fill: CentralTokens.color-accent-primary;
                 pressed => {
-                    if CvsDsh.extra-slots < 3 {
-                        CvsDsh.extra-slots += 1;
+                    if ShlBnt.extra-slots < 3 {
+                        ShlBnt.extra-slots += 1;
                     }
                 }
             }
             ToolButton {
                 label: "Customize layout";
-                access-name: "CVS.DSH.110.202.DSK";
-                status: CvsDsh.layout-label();
+                access-name: "SHL.BNT.110.202.DSK";
+                status: ShlBnt.layout-label();
                 pressed => {
-                    CvsDsh.customize = !CvsDsh.customize;
+                    ShlBnt.customize = !ShlBnt.customize;
                 }
             }
         }
@@ -633,71 +633,71 @@ export component CvsDashboard inherits Rectangle {
             spacing: CentralTokens.spacing-sm;
             ToolButton {
                 label: "Command Center";
-                access-name: "CVS.DSH.210.101.DSK";
-                status: CvsDsh.command-label(CvsDsh.scope == "command_center", space-count);
-                button-fill: CvsDsh.scope == "command_center"
+                access-name: "SHL.BNT.240.101.DSK";
+                status: ShlBnt.command-label(ShlBnt.scope == "command_center", space-count);
+                button-fill: ShlBnt.scope == "command_center"
                     ? CentralTokens.color-accent-primary
                     : CentralTokens.color-bg-surface-card;
                 pressed => {
-                    CvsDsh.scope = "command_center";
+                    ShlBnt.scope = "command_center";
                 }
             }
             ToolButton {
                 label: "Space Overview";
-                access-name: "CVS.DSH.220.101.DSK";
-                status: CvsDsh.space-label(CvsDsh.scope == "space_overview", space-id, space-name);
-                button-fill: CvsDsh.scope == "space_overview"
+                access-name: "SHL.BNT.240.102.DSK";
+                status: ShlBnt.space-label(ShlBnt.scope == "space_overview", space-id, space-name);
+                button-fill: ShlBnt.scope == "space_overview"
                     ? CentralTokens.color-label-teal
                     : CentralTokens.color-bg-surface-card;
                 pressed => {
                     // What the rail's Overview row did: the only way in now.
-                    CvsDsh.scope = "space_overview";
+                    ShlBnt.scope = "space_overview";
                     CentralUiBridge.active_view_mode = "space_overview";
                     CentralUiBridge.open_space_overview();
                 }
             }
             ToolButton {
                 label: "Close";
-                access-name: "CVS.DSH.010.001.DSK";
+                access-name: "SHL.BNT.010.002.DSK";
                 status: "close";
                 pressed => {
-                    CvsDsh.open = false;
+                    ShlBnt.open = false;
                 }
             }
         }
 
-        if CvsDsh.customize : HorizontalLayout {
+        if ShlBnt.customize : HorizontalLayout {
             spacing: CentralTokens.spacing-sm;
             ToolButton {
                 label: "1 column";
-                access-name: "CVS.DSH.110.202.DSK";
+                access-name: "SHL.BNT.110.202.DSK";
                 status: "set:columns:1";
                 pressed => {
-                    CvsDsh.layout-columns = 1;
+                    ShlBnt.layout-columns = 1;
                 }
             }
             ToolButton {
                 label: "2 columns";
-                access-name: "CVS.DSH.110.202.DSK";
+                access-name: "SHL.BNT.110.202.DSK";
                 status: "set:columns:2";
                 pressed => {
-                    CvsDsh.layout-columns = 2;
+                    ShlBnt.layout-columns = 2;
                 }
             }
             ToolButton {
                 label: "3 columns";
-                access-name: "CVS.DSH.110.202.DSK";
+                access-name: "SHL.BNT.110.202.DSK";
                 status: "set:columns:3";
                 pressed => {
-                    CvsDsh.layout-columns = 3;
+                    ShlBnt.layout-columns = 3;
                 }
             }
             ToolButton {
                 label: "Move later";
-                access-name: "CVS.DSH.110.202.DSK";
+                access-name: "SHL.BNT.110.202.DSK";
                 status: "set:move-later";
                 pressed => {
-                    CvsDsh.rotation = CvsDsh.rotation >= 4 ? 0 : CvsDsh.rotation + 1;
+                    ShlBnt.rotation = ShlBnt.rotation >= 4 ? 0 : ShlBnt.rotation + 1;
                 }
             }
         }
@@ -706,7 +706,7 @@ export component CvsDashboard inherits Rectangle {
             vertical-stretch: 1;
             horizontal-stretch: 0;
             accessible-role: text;
-            accessible-label: "CVS.DSH.010.001.DSK";
+            accessible-label: "SHL.BNT.010.002.DSK";
             // Rails follow the same 760px collapse as the shell. The 56px chrome is
             // the editor padding (spacing-md twice) plus this dashboard's padding
             // (spacing-lg twice), so the track matches the canvas that actually fits.
@@ -720,12 +720,12 @@ export component CvsDashboard inherits Rectangle {
             property <length> track: root.shell-width - self.channels-span - self.space-span - self.frame-chrome;
             width: track;
             clip: true;
-            property <int> clamped-extra: CvsDsh.extra-slots < 0 ? 0 : (CvsDsh.extra-slots > 3 ? 3 : CvsDsh.extra-slots);
-            property <int> columns: (CvsDsh.customize && CvsDsh.layout-columns > 0)
-                ? CvsDsh.layout-columns
+            property <int> clamped-extra: ShlBnt.extra-slots < 0 ? 0 : (ShlBnt.extra-slots > 3 ? 3 : ShlBnt.extra-slots);
+            property <int> columns: (ShlBnt.customize && ShlBnt.layout-columns > 0)
+                ? ShlBnt.layout-columns
                 : (self.width < 700px ? 1 : (self.width < 1000px ? 2 : 3));
             property <int> slot-total: 5 + clamped-extra;
-            accessible-value: "cols:\{columns}|slots:\{slot-total}|order:\{CvsDsh.order-list()}";
+            accessible-value: "cols:\{columns}|slots:\{slot-total}|order:\{ShlBnt.order-list()}";
 
             VerticalLayout {
                 spacing: CentralTokens.spacing-sm;
@@ -780,9 +780,9 @@ export component CvsDashboard inherits Rectangle {
                     }
                 }
 
-                if CvsDsh.extra-slots >= 1 : AddedSlot { n: 1; }
-                if CvsDsh.extra-slots >= 2 : AddedSlot { n: 2; }
-                if CvsDsh.extra-slots >= 3 : AddedSlot { n: 3; }
+                if ShlBnt.extra-slots >= 1 : AddedSlot { n: 1; }
+                if ShlBnt.extra-slots >= 2 : AddedSlot { n: 2; }
+                if ShlBnt.extra-slots >= 3 : AddedSlot { n: 3; }
             }
         }
     }

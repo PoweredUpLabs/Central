@@ -72,7 +72,7 @@ pub fn shl_ral_240_001_bin_page() {
             .set_size(slint::LogicalSize::new(1440.0, 900.0));
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let sidebar = window.global::<central_shell::SidebarUiBridge>();
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         sidebar.set_bin_rows(ModelRc::from(Rc::new(VecModel::from(vec![
             row("a", "Old rate card", "Page", "Dec 1"),
             row("b", "Test invoice", "Invoice", "Nov 28"),

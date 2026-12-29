@@ -4,6 +4,25 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 7.0.0 (2026-12-28)
+
+Source: Powerline, 2026-12-28: everything `CVS.DSH` moves to `SHL.BNT`.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Renamed | `CVS.DSH.210.101` | **`SHL.BNT.240.101`** | Command Center |
+| Renamed | `CVS.DSH.220.101` | **`SHL.BNT.240.102`** | Space Overview |
+| Renamed | `CVS.DSH.010.001` | **`SHL.BNT.010.002`** | Bento grid canvas and slot router |
+| Renamed | `CVS.DSH.110.201` | **`SHL.BNT.110.203`** | Add bento toolbar |
+| Renamed | `CVS.DSH.110.202` | **`SHL.BNT.110.202`** | Customize layout |
+| Renamed | `CVS.DSH.310.101` | **`SHL.BNT.310.101`** | Quick capture bento |
+| Renamed | `CVS.DSH.310.102` | **`SHL.BNT.310.102`** | Today schedule bento |
+| Renamed | `CVS.DSH.310.103` | **`SHL.BNT.310.103`** | Pinned objects bento |
+| Renamed | `CVS.DSH.310.104` | **`SHL.BNT.310.104`** | Storage health bento |
+| Renamed | `CVS.DSH.310.105` | **`SHL.BNT.310.105`** | File backup bento |
+| Retired | `CVS.DSH.210.003` (Home Command Center) | **`SHL.BNT.240.101`** | Folded into Command Center |
+| Retired | `CVS.DSH` (module) | **`SHL.BNT`** | |
+
 ## Unreleased (2026-12-28)
 
 Source for all rows: Powerline, 2026-12-28. The app still carries `SHL.TTL.410.102` until the Window menu change lands.

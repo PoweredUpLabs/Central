@@ -1548,7 +1548,7 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     });
 
     let tx = ui_handle.intent_tx.clone();
-    window.global::<CvsDsh>().on_commit_capture(move |note| {
+    window.global::<ShlBnt>().on_commit_capture(move |note| {
         let _ = tx.try_send(UiIntent::CreateObject {
             type_key: "note".to_string(),
             title: note.to_string(),

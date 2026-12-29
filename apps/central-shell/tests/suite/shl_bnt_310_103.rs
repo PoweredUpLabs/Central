@@ -1,4 +1,4 @@
-//! Dewey: `CVS.DSH.310.103.DSK` — PinnedObjectsCard.
+//! Dewey: `SHL.BNT.310.103.DSK` — PinnedObjectsCard.
 
 use std::rc::Rc;
 
@@ -26,13 +26,13 @@ fn pin(id: &str, title: &str) -> central_shell::UiObjectCard {
     }
 }
 
-pub fn cvs_dsh_310_103_pinned_objects_card() {
+pub fn shl_bnt_310_103_pinned_objects_card() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         bridge.set_recent_objects(ModelRc::from(Rc::new(VecModel::from(vec![
             pin("pin-a", "Vault notes"),
             pin("pin-b", "Sprint board"),
@@ -43,14 +43,14 @@ pub fn cvs_dsh_310_103_pinned_objects_card() {
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
         window.show().unwrap();
 
-        let card: Vec<_> = dewey_select(&window, "CVS.DSH.310.103.DSK#text");
+        let card: Vec<_> = dewey_select(&window, "SHL.BNT.310.103.DSK#text");
         assert_eq!(card.len(), 1);
         assert_eq!(
             card[0].accessible_value().as_deref(),
             Some(format_pinned(2, "").as_str())
         );
 
-        let unpin: Vec<_> = dewey_select(&window, "CVS.DSH.310.103.DSK@unpin:pin-a");
+        let unpin: Vec<_> = dewey_select(&window, "SHL.BNT.310.103.DSK@unpin:pin-a");
         assert_eq!(unpin.len(), 1);
         unpin[0].single_click(PointerEventButton::Left).await;
 
@@ -59,7 +59,7 @@ pub fn cvs_dsh_310_103_pinned_objects_card() {
             card[0].accessible_value().as_deref(),
             Some(format_pinned(2, "pin-a").as_str())
         );
-        let hidden: Vec<_> = dewey_select(&window, "CVS.DSH.310.103.DSK@unpin:pin-a");
+        let hidden: Vec<_> = dewey_select(&window, "SHL.BNT.310.103.DSK@unpin:pin-a");
         assert!(hidden.is_empty(), "unpinned row should leave the card");
 
         slint::quit_event_loop().unwrap();
