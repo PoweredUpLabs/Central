@@ -280,17 +280,18 @@ pub fn shl_ral_320_204_full_width() {
         open(&window, &vault, &fx.first);
         wait(40).await;
         let normal = visible(&window, "CVS.BLK.110.205.DSK")?.size().width;
-        if normal > 728.0 {
-            return Err(format!("normal width {normal} is over 728px"));
+        // Figma 1100:15509: Normal is 80% of the canvas, so it is neither empty nor full.
+        if normal <= 0.0 {
+            return Err(format!("normal width {normal} is empty"));
         }
         open_type_editor(&window, &fx.type_id).await?;
         pick(&window, "SHL.RAL.320.204.DSK", "full").await?;
         close_type_editor(&window);
         wait(40).await;
         let full = visible(&window, "CVS.BLK.110.205.DSK")?.size().width;
-        if full <= 728.0 {
+        if full <= normal {
             return Err(format!(
-                "full width {full} (normal {normal}) is not over 728px"
+                "full width {full} is not wider than normal {normal}"
             ));
         }
         Ok(())

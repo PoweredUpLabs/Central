@@ -71,7 +71,8 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <bool> properties-open: true;
     in-out property <bool> object-menu-open: false;
     // CVS.BLK.010.001.DSK — layout width slider: 60% default up to 100% (Figma 1100:15276 / 1660:24152).
-    in-out property <float> layout-width-percent: 80.0;
+    // The type's width setting: Normal is 80% of the canvas, Full width is 100% (Figma 1100:15509, 1660:24152).
+    in-out property <float> layout-width-percent: CentralUiBridge.editor_full_width ? 100.0 : 80.0;
 
     // Sprint 45 editor chrome
     in-out property <string> description-text: "";
