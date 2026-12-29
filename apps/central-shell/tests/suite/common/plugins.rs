@@ -64,6 +64,11 @@ pub fn wire(
     let dir = tempfile::tempdir().expect("config dir");
     let runtime: &'static PluginRuntime =
         Box::leak(Box::new(PluginRuntime::start(dir.path(), plugins)));
+    // Install and uninstall sync plugin grants, which needs an open vault.
+    let vault = std::sync::Arc::new(std::sync::Mutex::new(
+        db_core::VaultManager::init_or_load(&dir.path().join("vault")).expect("test vault"),
+    ));
+    runtime.connect_vault(vault);
     central_shell::marketplace_plugins::wire_marketplace_plugins(window, runtime);
     central_shell::marketplace_tools::wire_marketplace_tools(window, runtime);
     (dir, runtime)
