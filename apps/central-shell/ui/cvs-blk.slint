@@ -21,6 +21,8 @@ import { MediaBlock } from "editor/media-block.slint";
 import { BookmarkBlock } from "editor/bookmark-block.slint";
 import { InlineViewBlock } from "editor/inline-view.slint";
 import { IconPicker, ObjectIcons } from "editor/icon-picker.slint";
+import { InlineTemplatePicker } from "templates/inline-picker.slint";
+import { TemplatesUiBridge } from "templates/picker.slint";
 import { MenuCard, MenuHeading, MenuItem, MenuDivider, MenuNote, BarIconButton } from "views/view-menu.slint";
 
 export component ObjectPageEditor inherits Flickable {
@@ -101,6 +103,10 @@ export component ObjectPageEditor inherits Flickable {
     // Bumped when Enter should move the caret into the body even if the first
     // block was already the focused-block-id.
     in-out property <int> note-body-focus-seq: 0;
+    // CVS.SCM.400.101 — the object a template was just picked for: its first block takes the
+    // caret once the template's blocks arrive.
+    property <string> started-id: "";
+    property <string> template-query: "";
     in-out property <string> drop-indicator: "";
 
     // Sprint 48 chrome
@@ -1164,6 +1170,8 @@ export component ObjectPageEditor inherits Flickable {
                                     block-text-input := TextInput {
                                         property <string> focus-id: root.focused-block-id;
                                         property <int> body-focus-seq: root.note-body-focus-seq;
+                                        // A picked template replaces the blocks a moment later.
+                                        property <string> row-id: block.id;
                                         horizontal-stretch: 1;
                                         text <=> text-draft;
                                         color: block.block-type == "code"
@@ -1178,13 +1186,22 @@ export component ObjectPageEditor inherits Flickable {
                                         accessible-role: text;
                                         accessible-label: block.index == 0 ? "CVS.BLK.210.301.DSK" : "CVS.BLK.180.301.DSK";
                                         accessible-value: text-draft;
+                                        function take-start() {
+                                            if root.started-id != "" && root.started-id == root.active-object.id && block.index == 0 {
+                                                root.started-id = "";
+                                                root.focused-block-id = block.id;
+                                                self.focus();
+                                            }
+                                        }
+                                        init => { self.take-start(); }
+                                        changed row-id => { self.take-start(); }
                                         changed focus-id => {
                                             if root.is-note && block.id == root.focused-block-id {
                                                 self.focus();
                                             }
                                         }
                                         changed body-focus-seq => {
-                                            if root.is-note && block.id == root.focused-block-id {
+                                            if block.id == root.focused-block-id {
                                                 self.focus();
                                             }
                                         }
@@ -1343,6 +1360,37 @@ export component ObjectPageEditor inherits Flickable {
                                 root.slash-taken-seq += 1;
                             }
                             root.slash-open = false;
+                        }
+                    }
+                }
+
+                // A new, empty object offers its type's templates (Figma 1264:662).
+                if TemplatesUiBridge.inline_object_id != ""
+                    && TemplatesUiBridge.inline_object_id == root.active-object.id
+                    && !root.slash-open : HorizontalLayout {
+                    padding-left: 96px;
+                    padding-top: 12px;
+                    alignment: start;
+                    InlineTemplatePicker {
+                        width: clamp(root.width - 160px, 172px, 560px);
+                        templates: TemplatesUiBridge.cards-for(
+                            TemplatesUiBridge.type_templates,
+                            TemplatesUiBridge.inline_type_key,
+                            root.template-query);
+                        query <=> root.template-query;
+                        pick(template-id) => {
+                            root.template-query = "";
+                            if template-id != "blank" {
+                                root.started-id = root.active-object.id;
+                            } else if root.blocks.length > 0 {
+                                root.focused-block-id = root.blocks[0].id;
+                                root.note-body-focus-seq += 1;
+                            }
+                            TemplatesUiBridge.start-from(root.active-object.id, template-id);
+                        }
+                        new-template => {
+                            root.template-query = "";
+                            TemplatesUiBridge.new-for-type(TemplatesUiBridge.inline_type_key);
                         }
                     }
                 }

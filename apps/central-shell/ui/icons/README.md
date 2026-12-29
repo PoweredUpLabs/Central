@@ -56,6 +56,7 @@ Symbols while keeping Lucide restorable in [`archived-lucide/`](archived-lucide/
 | `lock.svg` | `lock` |
 | `more_horiz.svg` | `more_horiz` |
 | `more_vert.svg` | `more_vert` |
+| `note_add.svg` | `note_add` |
 | `notifications.svg` | `notifications` |
 | `person.svg` | `person` |
 | `radio_button_unchecked.svg` | `radio_button_unchecked` |
