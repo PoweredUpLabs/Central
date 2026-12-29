@@ -28,11 +28,13 @@ Source: Powerline, 2026-12-28: everything `CVS.DSH` moves to `SHL.BNT`.
 
 ## Unreleased (2026-12-29)
 
-Source: Powerline, 2026-12-29: Profile has one code everywhere.
+Source: Powerline, 2026-12-29: Profile has one code everywhere; Book, Item, Movie and Recipe are default types.
 
 | Change | From | To | What it is |
 |---|---|---|---|
 | Renamed | `ENG.VLT.310.223.COR` | **`ENG.VLT.310.109.COR`** | Profile type: `docs/types-and-properties` and the SDK guide now use the code the catalog, the app and Figma already had; 223 is not reused |
+| Renamed (name only) | Grocery item (type, `ENG.VLT.310.403.LIF`) | **Item** (same code) | Default type now, for shopping lists; "grocery item" stays a synonym |
+| Reclassed | Book `ENG.VLT.310.603.MED`, Movie `ENG.VLT.310.607.MED`, Recipe `ENG.VLT.310.411.LIF` | same codes | Pack types become default types |
 
 ## Unreleased (2026-12-28)
 

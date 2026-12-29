@@ -545,8 +545,12 @@ An entry is done when a Space created by the alpha build has it, with the right 
 
 #### Default types
 
+- [ ] `ENG.VLT.310.203.COR` Book type
+- [ ] `ENG.VLT.310.403.LIF` Item type
+- [ ] `ENG.VLT.310.218.COR` Movie type
 - [x] `ENG.VLT.310.219.COR` Note type
 - [x] `ENG.VLT.310.224.COR` Project type
+- [ ] `ENG.VLT.310.229.COR` Recipe type
 - [x] `ENG.VLT.310.234.COR` Task type
 
 #### Required properties
