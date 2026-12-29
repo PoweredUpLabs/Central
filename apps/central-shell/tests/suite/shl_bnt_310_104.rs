@@ -1,15 +1,15 @@
-//! Dewey: `CVS.DSH.310.104.DSK` — StorageHealthCard.
+//! Dewey: `SHL.BNT.310.104.DSK` — StorageHealthCard.
 
 use central_shell::dashboard::format_storage_health;
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 
-pub fn cvs_dsh_310_104_storage_health_card() {
+pub fn shl_bnt_310_104_storage_health_card() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         dash.set_open(true);
         window
             .window()
@@ -17,7 +17,7 @@ pub fn cvs_dsh_310_104_storage_health_card() {
         window.show().unwrap();
 
         let card: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "CVS.DSH.310.104.DSK").collect();
+            ElementHandle::find_by_accessible_label(&window, "SHL.BNT.310.104.DSK").collect();
         assert_eq!(card.len(), 1);
         assert_eq!(
             card[0].accessible_value().as_deref(),

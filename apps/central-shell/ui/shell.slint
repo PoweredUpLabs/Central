@@ -8,7 +8,7 @@ import { CentralFonts } from "central-fonts.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
 export { CentralUiBridge } from "shell-bridge.slint";
 import { SpaceSidebar } from "space-sidebar.slint";
-import { ChannelSidebar } from "channels.slint";
+import { DockHost } from "dock-host.slint";
 import { TitleBar } from "title-bar.slint";
 import {
     UiSpace,
@@ -43,8 +43,8 @@ export { PluginUiBridge, UiPluginTopbarBtn, UiPluginStatusItem, UiPluginChannelP
 import { PluginSetupModal } from "plugin-setup-modal.slint";
 import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
 export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
-import { CvsDashboard, CvsDsh } from "cvs-dsh.slint";
-export { CvsDsh } from "cvs-dsh.slint";
+import { ShlBntDashboard, ShlBnt } from "shl-bnt.slint";
+export { ShlBnt } from "shl-bnt.slint";
 export { TolTimState } from "tol-tim.slint";
 export { TolVotState } from "tol-vot.slint";
 export { TolCalState } from "tol-cal.slint";
@@ -107,17 +107,17 @@ export component CentralShell inherits Window {
         + "|" + CentralUiBridge.selected_type_key + "|" + CentralUiBridge.active_space_id
         + "|" + CentralUiBridge.active_saved_view_id;
     changed dash-watch-place => {
-        if CentralUiBridge.active_view_mode != "space_overview" || CvsDsh.scope != "space_overview" {
-            CvsDsh.open = false;
+        if CentralUiBridge.active_view_mode != "space_overview" || ShlBnt.scope != "space_overview" {
+            ShlBnt.open = false;
         }
         root.close-bin();
     }
-    property <bool> dash-watch-open: CvsDsh.open;
+    property <bool> dash-watch-open: ShlBnt.open;
     changed dash-watch-open => {
-        if !CvsDsh.open && CentralUiBridge.channels_active_pin == "command_center" {
-            CentralUiBridge.channels_active_pin = "";
+        if !ShlBnt.open && CentralUiBridge.dock_active_pin == "command_center" {
+            CentralUiBridge.dock_active_pin = "";
         }
-        if CvsDsh.open {
+        if ShlBnt.open {
             root.close-bin();
         }
     }
@@ -196,12 +196,12 @@ export component CentralShell inherits Window {
             // ZONE 3: the top bar, across the whole window.
                         zone-topbar := ZoneTopbar {
                             horizontal-stretch: 1;
-                            dock-width: zone-channels.width;
+                            dock-width: zone-dock.width;
                             rail-width: zone-space.width;
                                 narrow: root.width < 760px;
-                            dock-hidden: CentralUiBridge.channels_rail_hidden;
+                            dock-hidden: CentralUiBridge.dock_hidden;
                             rail-hidden: CentralUiBridge.space_sidebar_collapsed;
-                            cycle-dock => { CentralUiBridge.cycle-channel-sidebar(); }
+                            cycle-dock => { CentralUiBridge.cycle-dock(); }
                             toggle-rail => { CentralUiBridge.toggle-widgets-sidebar(); }
                             property <bool> on-object: CentralUiBridge.active_view_mode == "object_editor" && CentralUiBridge.active_object.id != "";
                             page-is-home: !self.on-object && CentralUiBridge.breadcrumb_current == "";
@@ -260,12 +260,12 @@ export component CentralShell inherits Window {
             vertical-stretch: 1;
 
             // ====================================================================
-            // ZONE 1: `ChannelSidebar` (200px full, 64px slim icon rail, or hidden)
+            // ZONE 1: `DockHost` (200px full, 64px slim icon rail, or hidden)
             // ====================================================================
-            zone-channels := ChannelSidebar {
+            zone-dock := DockHost {
                 shell-width: root.width;
-                hidden <=> CentralUiBridge.channels_rail_hidden;
-                active-pin <=> CentralUiBridge.channels_active_pin;
+                hidden <=> CentralUiBridge.dock_hidden;
+                active-pin <=> CentralUiBridge.dock_active_pin;
                 channel-pins: PluginUiBridge.channel-pins;
                 spaces: CentralUiBridge.spaces;
                 select-space(space-id) => {
@@ -508,14 +508,14 @@ export component CentralShell inherits Window {
                             }
                         }
 
-                        CvsDashboard {
+                        ShlBntDashboard {
                             x: 0px;
                             y: 0px;
                             z: 2;
                             width: 100%;
                             height: 100%;
                             shell-width: root.width;
-                            channels-hidden: CentralUiBridge.channels_rail_hidden;
+                            dock-hidden: CentralUiBridge.dock_hidden;
                             space-collapsed: CentralUiBridge.space_sidebar_collapsed;
                             space-name: CentralUiBridge.active_space_name;
                             space-id: CentralUiBridge.active_space_id;
@@ -639,7 +639,7 @@ export component CentralShell inherits Window {
         // and narrow windows drop it, like the left rails.
         if root.width >= 760px && root.active_view_mode == "object_editor"
             && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open)
-            && !CentralUiBridge.settings_modal_open && !CvsDsh.open && !SidebarUiBridge.bin_open : RightSidebar {
+            && !CentralUiBridge.settings_modal_open && !ShlBnt.open && !SidebarUiBridge.bin_open : RightSidebar {
             mode: CentralUiBridge.version_history_open ? "history" : CentralUiBridge.right_sidebar_mode;
             if CentralUiBridge.version_history_open : VersionHistoryPanel {
                 object-id: CentralUiBridge.active_object.id;
@@ -1332,7 +1332,7 @@ export component CentralShell inherits Window {
         y: 0;
         width: root.width;
         tab-label: SettingsUiBridge.pin_locked ? ""
-            : CvsDsh.open ? "home" : CentralUiBridge.breadcrumb_current;
+            : ShlBnt.open ? "home" : CentralUiBridge.breadcrumb_current;
         drag-window => { root.drag-window(); }
         minimize => { root.minimize-window(); }
         toggle-maximize => { root.toggle-maximize-window(); }

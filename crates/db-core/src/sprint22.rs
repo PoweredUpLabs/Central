@@ -28,6 +28,8 @@ const SELECT_OPTION_KEY: &str = "s22_select_option";
 const SOURCE_TYPES: &str = "source_types";
 const SOURCE_PROPERTIES: &str = "source_properties";
 const RECORD_LIST: &str = "record_list";
+use crate::store::side_file::{read_side_file, write_side_file, SideFileKey};
+
 const LIBRARY_FILE: &str = "sprint22-library.json";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1176,10 +1178,10 @@ impl VaultManager {
         space_id: &str,
         constraint: &PropertyConstraint,
     ) -> Result<(), VaultError> {
-        let mut file = read_library(self.data_dir())?;
+        let mut file = read_library(self.side_key().as_ref(), self.data_dir())?;
         file.constraints
             .insert(library_key(space_id, &constraint.key), constraint.clone());
-        write_library(self.data_dir(), &file)
+        write_library(self.side_key().as_ref(), self.data_dir(), &file)
     }
 
     pub fn property_constraint(
@@ -1187,13 +1189,13 @@ impl VaultManager {
         space_id: &str,
         key: &str,
     ) -> Result<Option<PropertyConstraint>, VaultError> {
-        let file = read_library(self.data_dir())?;
+        let file = read_library(self.side_key().as_ref(), self.data_dir())?;
         Ok(file.constraints.get(&library_key(space_id, key)).cloned())
     }
 
     pub fn apply_property_defaults(&self, object_id: &str) -> Result<ObjectDoc, VaultError> {
         let mut doc = require_doc(self, object_id)?;
-        let file = read_library(self.data_dir())?;
+        let file = read_library(self.side_key().as_ref(), self.data_dir())?;
         let prefix = format!("{}\u{1}", doc.space_id);
         let mut changed = false;
         for (map_key, constraint) in &file.constraints {
@@ -1291,10 +1293,10 @@ impl VaultManager {
         property_key: &str,
         picker: &LinkPicker,
     ) -> Result<(), VaultError> {
-        let mut file = read_library(self.data_dir())?;
+        let mut file = read_library(self.side_key().as_ref(), self.data_dir())?;
         file.link_pickers
             .insert(library_key(space_id, property_key), picker.clone());
-        write_library(self.data_dir(), &file)
+        write_library(self.side_key().as_ref(), self.data_dir(), &file)
     }
 
     pub fn link_picker_candidates(
@@ -1304,7 +1306,7 @@ impl VaultManager {
         now_millis: i64,
         capability: Option<&QueryCapability>,
     ) -> Result<Vec<ObjectDoc>, VaultError> {
-        let file = read_library(self.data_dir())?;
+        let file = read_library(self.side_key().as_ref(), self.data_dir())?;
         let picker = file
             .link_pickers
             .get(&library_key(space_id, property_key))
@@ -1335,10 +1337,10 @@ impl VaultManager {
         property_key: &str,
         maximum: f64,
     ) -> Result<(), VaultError> {
-        let mut file = read_library(self.data_dir())?;
+        let mut file = read_library(self.side_key().as_ref(), self.data_dir())?;
         file.number_max
             .insert(library_key(space_id, property_key), maximum);
-        write_library(self.data_dir(), &file)
+        write_library(self.side_key().as_ref(), self.data_dir(), &file)
     }
 
     pub fn number_bar_for(
@@ -1347,7 +1349,7 @@ impl VaultManager {
         property_key: &str,
         value: f64,
     ) -> Result<NumberBar, VaultError> {
-        let file = read_library(self.data_dir())?;
+        let file = read_library(self.side_key().as_ref(), self.data_dir())?;
         let maximum = file
             .number_max
             .get(&library_key(space_id, property_key))
@@ -1812,20 +1814,26 @@ fn load_json<T: DeserializeOwned>(doc: &ObjectDoc, key: &str) -> Result<Option<T
     }
 }
 
-fn read_library(dir: &Path) -> Result<LibraryFile, VaultError> {
-    let path = dir.join(LIBRARY_FILE);
-    if !path.exists() {
+fn read_library(key: Option<&SideFileKey>, dir: &Path) -> Result<LibraryFile, VaultError> {
+    let Some(raw) = read_side_file(key, "state-json", &dir.join(LIBRARY_FILE))? else {
+        return Ok(LibraryFile::default());
+    };
+    if raw.iter().all(u8::is_ascii_whitespace) {
         return Ok(LibraryFile::default());
     }
-    let raw = fs::read_to_string(path)?;
-    if raw.trim().is_empty() {
-        return Ok(LibraryFile::default());
-    }
-    Ok(serde_json::from_str(&raw)?)
+    Ok(serde_json::from_slice(&raw)?)
 }
 
-fn write_library(dir: &Path, file: &LibraryFile) -> Result<(), VaultError> {
+fn write_library(
+    key: Option<&SideFileKey>,
+    dir: &Path,
+    file: &LibraryFile,
+) -> Result<(), VaultError> {
     fs::create_dir_all(dir)?;
-    fs::write(dir.join(LIBRARY_FILE), serde_json::to_string(file)?)?;
-    Ok(())
+    write_side_file(
+        key,
+        "state-json",
+        &dir.join(LIBRARY_FILE),
+        &serde_json::to_vec(file)?,
+    )
 }

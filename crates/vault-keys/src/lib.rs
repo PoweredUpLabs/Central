@@ -13,6 +13,7 @@ mod keystore;
 mod phrase;
 mod profile;
 mod seal;
+mod wrapped_key;
 
 #[cfg(any(windows, target_os = "macos"))]
 pub use credential::KeyringStore;
@@ -35,4 +36,5 @@ pub use keystore::{
 };
 pub use phrase::Phrase;
 pub use profile::{isolated_profile_dir, real_profile_in_use, use_real_profile, TEST_ENTRY_PREFIX};
-pub use seal::{is_aes_sealed, open, seal, KeyError};
+pub use seal::{is_aes_sealed, open, seal, seal_legacy_for_test, KeyError};
+pub use wrapped_key::{is_password_wrapped, unwrap_with_password, wrap_with_password};
