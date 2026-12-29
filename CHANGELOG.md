@@ -17,6 +17,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 - Search window: the row of key hints now stays on the bottom edge, however many results are listed (`SHL.TOP.120.301`, claude/project-thread-kl84oy).
 
 - Settings page list now follows Figma: General, Notifications, Security, Identity, Appearance, Editor, Language & region, Vault & storage, Devices, APIs & MCPs, Privacy & sharing, Key bindings, Shortcuts & help, Updates; Settings opens on General. New pages: General (Space name, icon, default type, shown for now), Notifications (switches kept for the session), Key bindings (Grouped or A to Z) (SHL.SET.080.006, SHL.SET.080.002, SHL.SET.070.015, claude/project-thread-8h54iv).
+- Opening a vault made before encryption at rest now seals what was left readable: old change documents, state files, attached file bytes, thumbnails and the upgrade copies beside the vault. The vault details file, which holds the vault name, is sealed too (CNTRL-B-027, #1022, claude/project-thread-g7pe6c).
+
 - Dewey: the types list and the app's seed data use the catalog's type codes (23 renumbered; Agent moved to `ENG.VLT.310.250.COR`) (claude/project-thread-dotzbo).
 
 - Account menu in the start menu (click your name): Switch vault, which asks for the PIN or password first when one is set, and Sign out. Sign out moved off Settings · Security (`SHL.STM.410.005`, `SHL.STM.410.006`, claude/project-thread-8h54iv).
@@ -482,6 +484,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 - CNTRL-F-025 (#172, branch `claude/project-thread-gyjt4o`): epic closed. `Design/design-process/design-gates.md` and `README.md` name the screens page (`55:9349`), the same-PR rule for GUI code frames, the Team Library as the component source, and Production updates once per main release. Figma: the three batch codes without a layer on the screens page (`CVS.QRY.120.202`, `CVS.QRY.120.203`, `CVS.BLK.140.002`) now have one.
 - CNTRL-F-046 (#218, branch `claude/cntrl-f-046-arch-doc-fix`): `docs/ARCHITECTURE.md` now gives Shared with its approved code `ENG.VLT.320.289` (was the stale `320.287`, which Full width owns).
 - CNTRL-F-056 (#299): Agent type and sidebar section move to the AI plugin (`TypeRegistration`, `SpaceSection` seams, `PLG.AIX.110.201.COR`).
+- Settings now has Object types and Properties pages with **View catalog** (all 154 types and 122 properties with their synonyms, from the Figma catalog), a Spell check switch, a Date format select, a laptop+phone Devices icon, and a shortcut look-up on Key bindings (SHL.SET.070.016, SHL.SET.080.007, SHL.SET.070.015, claude/project-thread-8h54iv).
 
 ### Added
 

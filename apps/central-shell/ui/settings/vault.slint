@@ -2,6 +2,11 @@
 // (SHL.SET.410.*) and the unlock screen (SHL.SET.060.*).
 import { CentralTokens } from "../design-tokens.slint";
 
+export struct UiCatalogRow {
+    code: string,
+    label: string,
+}
+
 export struct UiDeviceRow {
     device_pub: string,
     name: string,
@@ -27,6 +32,14 @@ export global SettingsUiBridge {
     in-out property <bool> mute_space: false;
     // Key bindings · Sort by: false = Grouped, true = A to Z.
     in-out property <bool> bindings_a_to_z: false;
+    in-out property <string> bindings_lookup: "";
+    // Editor · Spell check; Language & region · Date format (0 Month D, YYYY · 1 D Month YYYY · 2 YYYY-MM-DD).
+    in-out property <bool> spell_check: true;
+    in-out property <int> date_format: 0;
+    // Settings · View catalog: every type or property with its synonyms (SHL.SET.070.016).
+    in-out property <bool> catalog_open: false;
+    in-out property <[UiCatalogRow]> catalog_rows;
+    callback load-catalog(bool);
     in-out property <string> switch_vault_error: "";
     in-out property <string> lock_new: "";
     in-out property <string> lock_repeat: "";

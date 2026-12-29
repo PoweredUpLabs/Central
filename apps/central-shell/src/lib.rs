@@ -76,6 +76,7 @@ mod onboarding;
 pub mod vault_key_blur;
 pub use onboarding::{needs_onboarding, phrase_words, wire_onboarding, VAULT_KEY_WORDS};
 
+mod catalog_synonyms;
 pub mod launch_unlock;
 mod settings_ui;
 pub use settings_ui::wire_settings_ui;

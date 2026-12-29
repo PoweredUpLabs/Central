@@ -211,7 +211,7 @@ impl VaultManager {
         bytes: &[u8],
     ) -> Result<(), VaultError> {
         // Sprint 39: file bytes live in CAS; object holds cid/size metadata.
-        let cid = crate::model::file_object::put_cas_bytes(self.data_dir(), bytes)?;
+        let cid = self.put_file_for_object(object_id, bytes)?;
         if self.get_object(object_id)?.is_some() {
             self.set_typed_property(
                 object_id,

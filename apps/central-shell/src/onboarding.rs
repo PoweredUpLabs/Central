@@ -439,7 +439,7 @@ pub fn wire_onboarding(
                     if let Ok(mut guard) = live_slot.lock() {
                         *guard = None;
                     }
-                    crate::wire_live_vault(&window, live);
+                    crate::wire_live_vault(&window, live.clone());
                     // A new vault has no app lock, whatever was last kept for its folder.
                     window.global::<SettingsUiBridge>().invoke_clear_pin();
                     let bridge = window.global::<OnboardingUiBridge>();
@@ -451,13 +451,19 @@ pub fn wire_onboarding(
                     } else {
                         data_dir
                     };
-                    let _ = std::fs::create_dir_all(&meta_dir);
                     let meta = serde_json::json!({
                         "vault_name": vault_name,
                         "folder_path": meta_dir.display().to_string(),
                         "save_key": save_key,
                     });
-                    let _ = std::fs::write(meta_dir.join("vault-meta.json"), meta.to_string());
+                    // Sealed: the vault's name is vault data.
+                    if let Ok(vault) = live.lock() {
+                        let meta = meta.to_string();
+                        if let Err(err) = vault.write_state_file("vault-meta.json", meta.as_bytes())
+                        {
+                            tracing::warn!("could not write the vault's details: {err}");
+                        }
+                    }
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
                     // "Vault is ready" stays up until "Open vault" closes the vault entry.
                     bridge.set_step("vault-ready".into());
