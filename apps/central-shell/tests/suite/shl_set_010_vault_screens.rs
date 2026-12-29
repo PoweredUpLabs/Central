@@ -10,7 +10,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-use central_shell::{CentralShell, OnboardingUiBridge, SettingsUiBridge};
+use central_shell::{CentralShell, KeyRecoveryUiBridge, OnboardingUiBridge, SettingsUiBridge};
 use ui_bridge::{apply_settings_intent, lock_for_startup, SettingsIntent, SettingsState};
 
 fn found(window: &CentralShell, code: &str) -> Vec<ElementHandle> {
@@ -400,11 +400,33 @@ pub fn shl_set_050_001_open_with_key_screen() {
         bridge.invoke_restore_key_edited("river".into());
         assert_eq!(bridge.get_last_error(), "");
 
-        // "I've lost my vault key" says it cannot be recovered.
+        // "I've lost my vault key" leads to this system's recovery screen. No vault was saved
+        // on this device, so it says so and gives no steps.
         click(&window, "SHL.SET.050.001.DSK-lost").await;
         one(&window, "SHL.SET.410.005.DSK");
-        click(&window, "SHL.SET.410.005.DSK-okay").await;
+        click(&window, "SHL.SET.410.005.DSK-steps").await;
         assert!(found(&window, "SHL.SET.410.005.DSK").is_empty());
+        one(&window, "SHL.SET.050.004.DSK");
+        assert!(found(&window, "SHL.ONB.010.202.DSK-input").is_empty());
+        let note = one(&window, "SHL.SET.050.004.DSK-note").accessible_description();
+        assert!(note.unwrap().contains("No saved key was found"));
+        assert!(found(&window, "SHL.SET.050.004.DSK-step").is_empty());
+        assert!(found(&window, "SHL.SET.050.004.DSK-copy").is_empty());
+
+        // With steps and a script, as on Windows.
+        let recovery = window.global::<KeyRecoveryUiBridge>();
+        recovery.set_note("".into());
+        recovery.set_steps(slint::ModelRc::new(slint::VecModel::from(vec![
+            "Open Windows PowerShell.".into(),
+            "Copy the script below.".into(),
+        ])));
+        recovery.set_script("# sample script".into());
+        wait(30).await;
+        assert_eq!(found(&window, "SHL.SET.050.004.DSK-step").len(), 2);
+        one(&window, "SHL.SET.050.004.DSK-script");
+        click(&window, "SHL.SET.050.004.DSK-copy").await;
+        click(&window, "SHL.SET.050.004.DSK-continue").await;
+        assert!(found(&window, "SHL.SET.050.004.DSK").is_empty());
         assert_eq!(bridge.get_step(), "restore");
 
         one(&window, "SHL.ENT.011.105.DSK")

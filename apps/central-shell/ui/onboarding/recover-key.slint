@@ -1,0 +1,146 @@
+// Vault entry · Recover your vault key: where this system keeps a saved key, and how to get it.
+// Made from Figma: Central — Screens & Workflows, frames 771:16478 (macOS), 771:16538 (Windows)
+// and 771:16598 (Linux). Rust fills the text for the system the build runs on.
+import { CentralTokens } from "../design-tokens.slint";
+import { CentralFonts } from "../central-fonts.slint";
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+
+export global KeyRecoveryUiBridge {
+    in property <string> title: "Recover your vault key";
+    // The two paragraphs over the steps. Empty when there are no steps to follow.
+    in property <string> intro;
+    in property <string> warning;
+    // Why there are no steps, or why the key store couldn't be checked.
+    in property <string> note;
+    in property <string> place;
+    in property <[string]> steps;
+    // Windows only: the script the steps ask people to run.
+    in property <string> script;
+    // Reads where the key is. Never reads the key.
+    callback load();
+}
+
+component Line inherits Text {
+    color: CentralTokens.color-on-surface-variant;
+    font-family: "Roboto";
+    font-size: CentralTokens.font-body-lg;
+    font-weight: 500;
+    horizontal-alignment: center;
+    wrap: word-wrap;
+}
+
+export component RecoverKeyScreen inherits Rectangle {
+    in property <bool> show-settings: true;
+    callback close();
+    property <bool> copied;
+
+    accessible-role: groupbox;
+    accessible-label: "SHL.SET.050.004.DSK";
+
+    EntryPage {
+        width: 100%;
+        height: 100%;
+        title: KeyRecoveryUiBridge.title;
+        content-top: 222px;
+        show-settings: root.show-settings;
+        back => { root.close(); }
+
+        VerticalLayout {
+            spacing: CentralTokens.spacing-md;
+            if KeyRecoveryUiBridge.intro != "" : Line { text: KeyRecoveryUiBridge.intro; }
+            if KeyRecoveryUiBridge.warning != "" : Line {
+                text: KeyRecoveryUiBridge.warning;
+                color: CentralTokens.color-on-surface;
+            }
+            if KeyRecoveryUiBridge.note != "" : Line {
+                text: KeyRecoveryUiBridge.note;
+                color: CentralTokens.color-on-surface;
+                accessible-label: "SHL.SET.050.004.DSK-note";
+                accessible-description: self.text;
+            }
+            if KeyRecoveryUiBridge.place != "" : Line { text: KeyRecoveryUiBridge.place; }
+            for step[index] in KeyRecoveryUiBridge.steps : Text {
+                x: CentralTokens.spacing-sm + CentralTokens.spacing-xs;
+                width: parent.width - 2 * self.x;
+                min-height: 36px;
+                text: (index + 1) + ". " + step;
+                color: CentralTokens.color-on-surface;
+                font-family: "Roboto";
+                font-size: CentralTokens.font-body-md;
+                vertical-alignment: center;
+                wrap: word-wrap;
+                accessible-label: "SHL.SET.050.004.DSK-step";
+                accessible-description: self.text;
+            }
+            if KeyRecoveryUiBridge.script != "" : Rectangle {
+                height: 160px;
+                background: CentralTokens.color-surface;
+                border-radius: CentralTokens.radius-md;
+                accessible-role: groupbox;
+                accessible-label: "SHL.SET.050.004.DSK-script";
+
+                VerticalLayout {
+                    padding: CentralTokens.spacing-sm + CentralTokens.spacing-xs;
+                    spacing: CentralTokens.spacing-xs;
+                    Text {
+                        text: "PowerShell";
+                        color: CentralTokens.color-on-surface-muted;
+                        font-family: "Roboto";
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 500;
+                    }
+                    // Read it before running it: the whole script scrolls here.
+                    Flickable {
+                        content-width: self.width;
+                        content-height: max(self.height, code.preferred-height);
+                        code := Text {
+                            width: parent.width;
+                            y: 0;
+                            text: KeyRecoveryUiBridge.script;
+                            color: CentralTokens.color-on-surface;
+                            font-family: CentralFonts.code-family;
+                            font-size: CentralTokens.font-mono;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+            if KeyRecoveryUiBridge.script != "" : HorizontalLayout {
+                alignment: center;
+                EntryButton {
+                    label: root.copied ? "Copied" : "Copy script";
+                    code: "SHL.SET.050.004.DSK-copy";
+                    outlined: true;
+                    clicked => {
+                        clipboard.text = KeyRecoveryUiBridge.script;
+                        clipboard.select-all();
+                        clipboard.copy();
+                        clipboard.clear-selection();
+                        root.copied = true;
+                    }
+                }
+            }
+            Rectangle { height: CentralTokens.spacing-sm; }
+            HorizontalLayout {
+                alignment: center;
+                EntryButton {
+                    label: "Continue";
+                    code: "SHL.SET.050.004.DSK-continue";
+                    init => { self.focus(); }
+                    clicked => { root.close(); }
+                }
+            }
+        }
+    }
+
+    clipboard := TextInput {
+        x: 0;
+        y: 0;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        read-only: true;
+        single-line: false;
+        accessible-role: none;
+    }
+}

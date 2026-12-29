@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- "I've lost my vault key" now leads to **Recover your vault key**: where this system keeps a saved key and how to get it, with a copyable script on Windows. It says so when there is no saved key or no steps for this system (`SHL.SET.050.004.DSK`, CNTRL-F-300, claude/cleaner-343-552-627).
+
 - Docs: `docs/status/current-focus.md` brought up to 2026-12-28 (claude/current-focus-refresh).
 
 - Tests: the window baseline knows the overhaul demo, and the screen reachability test runs inside the `smoke` binary, so both repo checks pass again (the rest of #260 still needed; claude/shell-test-leftovers).
