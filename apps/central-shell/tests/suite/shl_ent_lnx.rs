@@ -34,10 +34,12 @@ pub fn shl_ent_070_004_no_second_top_level_window() {
     // Baseline: shell root plus harness/tool Window hosts. Product dialogs stay
     // inside the root window; settings-api.slint is the sprint 56 test host only;
     // settings-privacy.slint is the privacy settings test host only;
-    // editor-layout.slint is the unmounted editor layout preview host.
+    // editor-layout.slint is the unmounted editor layout preview host;
+    // overhaul-demo.slint is the window of the separate central-overhaul-demo binary.
     const BASELINE: &[&str] = &[
         "editor-layout.slint",
         "import-export.slint",
+        "overhaul-demo.slint",
         "settings-api.slint",
         "settings-privacy.slint",
         "shell.slint",
