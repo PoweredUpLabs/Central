@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 - Settings page list now follows Figma: General, Notifications, Security, Identity, Appearance, Editor, Language & region, Vault & storage, Devices, APIs & MCPs, Privacy & sharing, Key bindings, Shortcuts & help, Updates; Settings opens on General. New pages: General (Space name, icon, default type, shown for now), Notifications (switches kept for the session), Key bindings (Grouped or A to Z) (SHL.SET.080.006, SHL.SET.080.002, SHL.SET.070.015, claude/project-thread-8h54iv).
+- Dewey: the types list and the app's seed data use the catalog's type codes (23 renumbered; Agent moved to `ENG.VLT.310.250.COR`) (claude/project-thread-dotzbo).
 
 - Account menu in the start menu (click your name): Switch vault, which asks for the PIN or password first when one is set, and Sign out. Sign out moved off Settings · Security (`SHL.STM.410.005`, `SHL.STM.410.006`, claude/project-thread-8h54iv).
 
@@ -822,3 +823,4 @@ details are in [`docs/status/current-focus.md`](docs/status/current-focus.md).
   icons) is being built.
 - The new `SHL.SET` codes still need rows in `docs/taxonomy/` after the
   `staging` merge.
+- Settings pages: the Security page has the Figma header (lock icon, 28px bold title) and every Settings page now fills the canvas 24px in from its edges instead of stopping at 680px (CNTRL-F-304, claude/settings-page-frame).
