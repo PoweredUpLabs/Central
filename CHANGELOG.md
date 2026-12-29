@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Find in the open object: Ctrl+F opens a find bar (search field, "n of N" count, previous and next arrows, Esc or X to close). Ctrl+P and Ctrl+K open the search palette; Ctrl+F no longer does. Matches are counted, not yet highlighted in the text (CVS.BLK.440.101, claude/find-bar).
+
 - Docs: `docs/status/current-focus.md` brought up to 2026-12-28 (claude/current-focus-refresh).
 
 - Tests: the window baseline knows the overhaul demo, and the screen reachability test runs inside the `smoke` binary, so both repo checks pass again (the rest of #260 still needed; claude/shell-test-leftovers).

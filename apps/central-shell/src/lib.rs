@@ -19,6 +19,7 @@ pub use shell_window::{
 };
 
 mod editor_ui;
+mod find_ui;
 mod marketplace_packs;
 mod object_chrome_ui;
 mod sidebar_ui;

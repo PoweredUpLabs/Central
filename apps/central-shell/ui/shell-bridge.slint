@@ -171,6 +171,13 @@ export global CentralUiBridge {
     in-out property <string> search_hit_id: "";
     in-out property <[UiSearchHit]> search_hits: [];
     in-out property <bool> search_palette_open: false;
+    // CVS.BLK.440.101 — Ctrl+F find in the open object. Rust counts the matches.
+    in-out property <bool> find_open: false;
+    in-out property <string> find_query: "";
+    in-out property <int> find_count: 0;
+    in-out property <int> find_index: 0;
+    callback find_edited(/* query */ string);
+    callback find_step(/* delta */ int);
     // SHL.STM.410.001 — opened from the Dock's apps grid.
     in-out property <bool> start_menu_open: false;
     // SHL.RAL.001 — the right side rail's width, kept while the app runs.
