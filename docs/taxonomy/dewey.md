@@ -739,6 +739,31 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.390.205.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict (📋) — recoded from `ENG.VLT.310.204.COR`, which was then the Bookmark type in `docs/types-and-properties/types.md`
 - `ENG.VLT.390.206.COR` Saving keeps history, so a replica holding older history still merges (📋) — recoded from `ENG.VLT.310.205.COR`, which was then the Collection type in `docs/types-and-properties/types.md`
 - `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key (📋) — recoded from `ENG.VLT.310.206.COR`, which was then the Organization type (was Company) in `docs/types-and-properties/types.md`
+- `ENG.VLT.310.103.COR` Dashboard: catalog type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.310.104.COR` Date: catalog type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.310.108.COR` Participant: catalog type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.310.116.COR` Video: catalog type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.103.COR` added date: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.105.COR` cover: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.107.COR` created in context: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.114.COR` is me: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.116.COR` last message date: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.122.COR` notification subscribers: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.124.COR` origin: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.127.COR` source: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.128.COR` source object: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.129.COR` unread mentions: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.130.COR` unread messages: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.205.COR` blockers: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.207.COR` collection of: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.209.COR` duration: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.211.COR` end date: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.212.COR` estimated hours: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.213.COR` list: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.218.COR` project: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.219.COR` role: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.223.COR` task: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.224.COR` URL: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
 - `ENG.VLT.390.208.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message (📋) — recoded from `ENG.VLT.320.202.COR`, which is the Album property in `docs/types-and-properties/properties.md`
 - `ENG.VLT.390.209.COR` The vault is copied to a dated backup before the first migration of a launch (📋) — recoded from `ENG.VLT.320.203.COR`, which is the Allowed types property in `docs/types-and-properties/properties.md`
 - `ENG.VLT.390.210.COR` Only one process can open a vault directory at a time (📋) — recoded from `ENG.VLT.320.204.COR`, which is the Aperture property in `docs/types-and-properties/properties.md`

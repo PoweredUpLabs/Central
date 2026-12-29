@@ -196,7 +196,7 @@ pub fn cvs_scm_230_101_property_catalog_adds_and_opens() {
 
         // System properties are in every space.
         row(&window, "Access|Select|added")?;
-        let address = row(&window, "Address|Text|add")?;
+        let address = row(&window, "Answer|Text|add")?;
         let (at, size) = (address.absolute_position(), address.size());
         let position =
             slint::LogicalPosition::new(at.x + size.width - 36.0, at.y + size.height / 2.0);
@@ -211,31 +211,32 @@ pub fn cvs_scm_230_101_property_catalog_adds_and_opens() {
             .window()
             .dispatch_event(WindowEvent::PointerReleased { position, button });
         wait_ms(Duration::from_millis(60)).await;
-        row(&window, "Address|Text|added")?;
+        row(&window, "Answer|Text|added")?;
         if bridge.get_property_editor_open() {
             return Err("Add opened the editor".into());
         }
 
-        // From the keyboard: b jumps to B, Enter adds.
+        // From the keyboard: b jumps to B, Enter adds. (Birthday is a default property
+        // every vault already has, so the test adds Billing date.)
         press(&window, "b").await;
-        while !selected(&window).starts_with("Birthday|") {
+        while !selected(&window).starts_with("Billing date|") {
             if !selected(&window).starts_with('B') {
-                return Err("Birthday is missing under B".into());
+                return Err("Billing date is missing under B".into());
             }
             press(&window, Key::DownArrow).await;
         }
         press(&window, Key::Return).await;
-        if selected(&window) != "Birthday|Date|added" {
+        if selected(&window) != "Billing date|Date|added" {
             return Err(format!("Enter left {:?}", selected(&window)));
         }
         press(&window, Key::Home).await;
 
         // A click on an added row opens the property.
-        row(&window, "Address|Text|added")?
+        row(&window, "Answer|Text|added")?
             .single_click(button)
             .await;
         wait_ms(Duration::from_millis(60)).await;
-        if !bridge.get_property_editor_open() || bridge.get_property_edit_name() != "Address" {
+        if !bridge.get_property_editor_open() || bridge.get_property_edit_name() != "Answer" {
             return Err(format!(
                 "editor shows {:?}",
                 bridge.get_property_edit_name()

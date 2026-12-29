@@ -18,7 +18,7 @@ pub fn cvs_scm_230_202_display_formats() {
     drive_sprint16(vault, |window| async move {
         click_label(&window, "CVS.SCM.230.202.DSK").await?;
         let value = accessible_value(&window, "CVS.SCM.230.202.DSK")?;
-        let expected = "currency:$12.50|percent:25%|rating:4/5|duration:1h 30m|date_range:2026-01-01 - 2026-01-05|map_point:41.88, -87.63";
+        let expected = "currency:$12.50|percent:25%|rating:4/5|run_time:1h 30m|date_range:2026-01-01 - 2026-01-05|map_point:41.88, -87.63";
         if value != expected {
             return Err(format!("display value was {value}"));
         }
