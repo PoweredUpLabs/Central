@@ -9,7 +9,7 @@ pub fn shl_cfl_410_501_conflict_pick_winner_card() {
         let mut node_a = ManagedDoc::new(
             "person-alice",
             "space-shared",
-            ObjectType::Person,
+            ObjectType::Profile,
             Visibility::SharedSpace,
         )
         .expect("doc")

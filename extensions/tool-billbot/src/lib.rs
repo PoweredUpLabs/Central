@@ -62,7 +62,7 @@ pub fn capability_manifest() -> ExtensionCapabilityManifest {
         version: "0.1.0".to_string(),
         is_connector: false,
         wasm_cid: None,
-        allowed_read_types: vec![ObjectType::TimeBlock, ObjectType::Person],
+        allowed_read_types: vec![ObjectType::TimeBlock, ObjectType::Profile],
         allowed_emit_types: vec![ObjectType::Invoice],
         allowed_domains: vec![],
         required_ucan_capabilities: vec!["object/read".to_string(), "object/write".to_string()],

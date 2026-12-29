@@ -21,6 +21,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - Tests: the window baseline knows the overhaul demo, and the screen reachability test runs inside the `smoke` binary, so both repo checks pass again (the rest of #260 still needed; claude/shell-test-leftovers).
 
+- People are one Profile type: the old Person and Human types fold into it and stored objects carry over. Profiles gain Kind (Human or Bot) and a read-only Account that marks a real signed-in user (Owner or Member); merging duplicates keeps the one with the Account, and Contacts is a saved view (ENG.VLT.310.109.COR, claude/project-thread-x3qi10).
 - Files, change payloads and key files are now sealed with AES-256-GCM (XAES-256-GCM) instead of XChaCha20-Poly1305. Data sealed before still opens; an older build can't read the new format (CNTRL-B-027, claude/vault-at-rest-aes).
 - Left side rail: the Bin stays at the foot, level with the apps button; rows line up on new indents; types no longer show a count; the default space is called "Personal Space" (#377).
 - A vault made before database encryption is now encrypted the first time it opens. The encrypted copy is checked against the original and a second encrypted backup is kept beside the vault before the plaintext database is replaced (CNTRL-B-027, claude/vault-at-rest-migration).

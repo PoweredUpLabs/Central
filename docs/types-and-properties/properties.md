@@ -41,19 +41,20 @@ Sorted by name.
 
 | Name | Dewey code | Class | Format | Set by | Applies to | Description | Anytype equivalent | Suggested pack | Target |
 |---|---|---|---|---|---|---|---|---|---|
+| Account | `ENG.VLT.320.133.COR` | system | Short text | App | Profile | The signed-in identity behind a Profile. Read-only; a Profile with one is a real user, and is the Owner or a Member of the Space. | — | — | Alpha |
 | Added date | `ENG.VLT.320.201.COR` | system | Date | App | File types | When the file was added to the vault. | `addedDate` | — | Later |
 | Album | `ENG.VLT.320.202.COR` | pack | Short text | User | Audio | The album a track belongs to. | `audioAlbum` | Media files (proposed) | With pack |
 | Allowed types | `ENG.VLT.320.203.COR` | system | Objects (Type) | User | Property | For a property that links objects, the types it may point to. | `relationFormatObjectTypes` | — | Alpha |
 | Aperture | `ENG.VLT.320.204.COR` | pack | Short text | App | Image | Camera aperture read from the photo. | `aperture` | Media files (proposed) | With pack |
 | Approvals | `ENG.VLT.320.297.COR` | pack | Long text (structured, private) | App | Agent run | Each approval card the run raised and the owner's answer (Allowed once, Declined or Stopped). Private: never syncs to share peers. Stored as `approvals` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Artist | `ENG.VLT.320.205.COR` | pack | Short text | User | Audio | Who performed the track. | `artist` | Media files (proposed) | With pack |
-| Assignee | `ENG.VLT.320.206.COR` | user (default) | Objects (Space member, Person) | User | Task | Who is doing the task. | `assignee` | — | Alpha |
-| Author | `ENG.VLT.320.207.COR` | pack | Objects (Person) | User | Book | Who wrote it. | `author` | `pack-media-library` | With pack |
+| Assignee | `ENG.VLT.320.206.COR` | user (default) | Objects (Space member, Profile) | User | Task | Who is doing the task. | `assignee` | — | Alpha |
+| Author | `ENG.VLT.320.207.COR` | pack | Objects (Profile) | User | Book | Who wrote it. | `author` | `pack-media-library` | With pack |
 | Backlinks | `ENG.VLT.320.208.COR` | system | Objects | App | Every object | Objects that link to this one. | `backlinks` | — | Alpha |
 | Camera | `ENG.VLT.320.209.COR` | pack | Short text | App | Image | Camera model read from the photo. | `camera` | Media files (proposed) | With pack |
 | Changed objects | `ENG.VLT.320.296.COR` | pack | Long text (object ids) | App | Agent run | Objects the run created or changed, in order. Stored as `changed_objects` (#141; code proposed). | — | AI plugin (`plugins/ai`) | With pack |
 | Collection items | `ENG.VLT.320.210.COR` | system | Objects (ordered) | User | Collection | The objects in a collection, in their saved order. | — (Anytype keeps the list inside the collection) | — | Alpha |
-| Company | `ENG.VLT.320.211.COR` | pack | Objects (Organization) | User | Person | Where the person works. | `company` | Sovereign CRM (`PCK.CRM`) | With pack |
+| Company | `ENG.VLT.320.211.COR` | pack | Objects (Organization) | User | Profile | Where the person works. | `company` | Sovereign CRM (`PCK.CRM`) | With pack |
 | Cooking time | `ENG.VLT.320.212.COR` | pack | Number | User | Recipe | Minutes the recipe takes. | `time` | Kitchen (proposed) | With pack |
 | Cover | `ENG.VLT.320.213.COR` | system | Image or color | User | Every object | A banner image or color behind the header, with a focal position. | `coverId`, `coverType`, `coverX`, `coverY`, `coverScale` | — | Later |
 | Created by | `ENG.VLT.320.214.COR` | system | Objects (Space member) | App | Every object | The member who created the object. | `creator` | — | Alpha |
@@ -65,7 +66,7 @@ Sorted by name.
 | Description | `ENG.VLT.320.220.COR` | system | Long text | User | Every object | A short summary under the title. | `description` | — | Alpha |
 | Done | `ENG.VLT.320.221.COR` | system | Checkbox | User | Task | Whether the task is finished; a done task strikes its title. | `done` | — | Alpha |
 | Due date | `ENG.VLT.320.222.COR` | user (default) | Date | User | Task | When the task should be finished. | `dueDate` | — | Alpha |
-| Email | `ENG.VLT.320.223.COR` | pack | Email | User | Person | An email address. | `email` | Sovereign CRM (`PCK.CRM`) | With pack |
+| Email | `ENG.VLT.320.223.COR` | pack | Email | User | Profile | An email address. | `email` | Sovereign CRM (`PCK.CRM`) | With pack |
 | Exposure | `ENG.VLT.320.224.COR` | pack | Short text | App | Image | Exposure time read from the photo. | `exposure` | Media files (proposed) | With pack |
 | Favorite | `ENG.VLT.320.225.COR` | system | Checkbox | User | Every object | Pins the object to the Space's favorites. | `isFavorite` | — | Alpha |
 | Featured properties | `ENG.VLT.320.226.COR` | system | Objects (Property) | User | Every object | The properties shown in the header under the title. | `featuredRelations` | — | Alpha |
@@ -83,6 +84,7 @@ Sorted by name.
 | Installed from | `ENG.VLT.320.237.COR` | system | Objects (Pack) | App | Type, Property, Template | The marketplace pack that added this definition. | `sourceObject` | — | Later |
 | ISO | `ENG.VLT.320.238.COR` | pack | Number | App | Image | ISO speed read from the photo. | `cameraIso` | Media files (proposed) | With pack |
 | Key | `ENG.VLT.320.239.COR` | system | Short text | App | Type, Property | A stable internal name that survives renames. | `uniqueKey`, `relationKey` | — | Alpha |
+| Kind | `ENG.VLT.320.115.COR` | system | Select | User | Profile | Human or Bot. A Profile with none set counts as Human. | — | — | Alpha |
 | Last modified by | `ENG.VLT.320.240.COR` | system | Objects (Space member) | App | Every object | The member who made the latest change. | `lastModifiedBy` | — | Alpha |
 | Last modified date | `ENG.VLT.320.241.COR` | system | Date | App | Every object | When the latest change was made. | `lastModifiedDate` | — | Alpha |
 | Last opened date | `ENG.VLT.320.242.COR` | system | Date | App | Every object | When the object was last opened on this account's devices. | `lastOpenedDate` | — | Alpha |
@@ -102,7 +104,7 @@ Sorted by name.
 | Option color | `ENG.VLT.320.255.COR` | system | Select | User | Property option | The color of the option's pill. | `relationOptionColor` | — | Alpha |
 | Origin | `ENG.VLT.320.256.COR` | system | Select | App | Every object | How the object came in: created, imported, pasted or clipped. | `origin` | — | Later |
 | Permissions | `ENG.VLT.320.257.COR` | system | Select | User | Space member | What the member may do in the Space; Central backs it with a UCAN grant. | `participantPermissions` | — | Later |
-| Phone | `ENG.VLT.320.258.COR` | pack | Phone | User | Person | A phone number. | `phone` | Sovereign CRM (`PCK.CRM`) | With pack |
+| Phone | `ENG.VLT.320.258.COR` | pack | Phone | User | Profile | A phone number. | `phone` | Sovereign CRM (`PCK.CRM`) | With pack |
 | Plural name | `ENG.VLT.320.259.COR` | system | Short text | User | Type | The name used for lists, such as Tasks. | `pluralName` | — | Alpha |
 | Priority | `ENG.VLT.320.260.COR` | user (default) | Select | User | Task | How urgent the task is; ships with High, Medium and Low. | `priority` | — | Alpha |
 | Progress | `ENG.VLT.320.261.COR` | pack | Number | User | Goal | How far along the goal is, as a percent. | `progress` | Goals & planning (proposed) | With pack |
