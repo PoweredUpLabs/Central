@@ -139,6 +139,8 @@ mod shl_ral_350_205;
 mod shl_ral_350_207;
 #[path = "suite/shl_ral_410_101.rs"]
 mod shl_ral_410_101;
+#[path = "suite/shl_ral_410_103.rs"]
+mod shl_ral_410_103;
 #[path = "suite/shl_ral_420_101.rs"]
 mod shl_ral_420_101;
 #[path = "suite/shl_ral_420_201.rs"]
@@ -589,6 +591,9 @@ fn dispatch(module: &str, test: &str) {
         }
         ("shl_ral_240_001_bin_page", "shl_ral_240_001_bin_page") => {
             shl_ral_240_001_bin_page::shl_ral_240_001_bin_page()
+        }
+        ("shl_ral_410_103", "shl_ral_410_103_section_menus_open_from_the_heading") => {
+            shl_ral_410_103::shl_ral_410_103_section_menus_open_from_the_heading()
         }
         ("shl_ral_210_011", "shl_ral_210_011_pinned_objects_open_from_the_rail") => {
             shl_ral_210_011::shl_ral_210_011_pinned_objects_open_from_the_rail()
@@ -1103,6 +1108,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_ral_210_009",
         "shl_ral_210_009_space_overview_opens_from_pin",
+    ),
+    (
+        "shl_ral_410_103",
+        "shl_ral_410_103_section_menus_open_from_the_heading",
     ),
     (
         "shl_ral_210_011",
