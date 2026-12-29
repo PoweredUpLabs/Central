@@ -80,6 +80,7 @@ import { SettingsUiBridge, UiDeviceRow } from "settings/vault.slint";
 import { SettingsWindow } from "settings/window.slint";
 import { LockDialog } from "settings/lock-dialog.slint";
 import { SignOutDialog } from "settings/sign-out-dialog.slint";
+import { SwitchVaultDialog } from "settings/switch-vault-dialog.slint";
 export { SettingsUiBridge, UiDeviceRow } from "settings/vault.slint";
 import { SearchPalette, UiSearchHit } from "topbar/search-palette.slint";
 import { NewObjectDialog } from "templates/new-object.slint";
@@ -1192,6 +1193,7 @@ export component CentralShell inherits Window {
     if SettingsUiBridge.lock_dialog != "" : LockDialog { }
     // Sign out dialog (SHL.SET.410.003).
     if SettingsUiBridge.sign_out_open : SignOutDialog { }
+    if SettingsUiBridge.switch_vault_open : SwitchVaultDialog { }
 
     if CentralUiBridge.extension_library_open : MarketplaceOverlay {
         request-close => {

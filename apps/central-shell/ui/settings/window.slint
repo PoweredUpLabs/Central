@@ -450,20 +450,6 @@ export component SettingsWindow inherits Rectangle {
                                 clicked => { SettingsUiBridge.lock-now(); }
                             }
                         }
-                        SettingsRow {
-                            divider: true;
-                            title: "Sign out";
-                            description: "Go back to vault entry, where you can change vaults.";
-                            SettingsAction {
-                                label: "Sign out";
-                                code: "SHL.SET.250.203.DSK";
-                                clicked => {
-                                    SettingsUiBridge.sign_out_error = "";
-                                    SettingsUiBridge.sign_out_forget_key = false;
-                                    SettingsUiBridge.sign_out_open = true;
-                                }
-                            }
-                        }
                     }
                     SettingsSection { text: "Vault key"; }
                     SettingsCard {

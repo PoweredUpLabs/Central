@@ -19,6 +19,8 @@ export global SettingsUiBridge {
     in-out property <bool> sign_out_open: false;
     in-out property <bool> sign_out_forget_key: false;
     in-out property <string> sign_out_error: "";
+    in-out property <bool> switch_vault_open: false;
+    in-out property <string> switch_vault_error: "";
     in-out property <string> lock_new: "";
     in-out property <string> lock_repeat: "";
     in-out property <string> app_version: "";
@@ -85,6 +87,8 @@ export global SettingsUiBridge {
     callback open-local-api();
     // Signs out of the vault; the bool is "Forget key on this device".
     callback sign-out(bool);
+    // Switch vault: asks the PIN or password first when one is set (SHL.STM.410.006).
+    callback switch-vault(string);
     // Locks Central now (SHL.SET.250.202), when a PIN or password is set.
     callback lock-now();
 }
