@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- The object page now follows its type's Normal / Full width setting, and **Set layout width** in the object menu opens the 60% to 100% layout width slider (`CVS.BLK.430.104.DSK`, built from `standard-slider` `SHL.ENT.011.033.DSK`, as in the Team Library). The slider width lasts for the session; storing it needs a percentage property (claude/layout-width-slider).
 - A computer with no secure key store now sees a plain warning on the save-your-key step: Central protects the key with a password or PIN instead, and says to update the system or hardware. Added `SHL.ENT.410.104.DSK` (CNTRL-B-027).
 - A PIN or password now protects the vault key itself: the key leaves the OS credential store and is kept wrapped under it (Argon2id + AES-256-GCM). Central shows a lock screen at launch and opens the vault only after the password is entered (CNTRL-B-027).
 - Settings · Security now follows Figma: App lock (PIN or password · Add, Auto-lock select, Lock Central now, Sign out) and Vault key · View, built from the library settings-row, Button and menu/select parts. "Lock now" locks Central (CNTRL-F-304, claude/signout-dialog).
