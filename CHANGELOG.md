@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- A computer with no secure key store now sees a plain warning on the save-your-key step: Central protects the key with a password or PIN instead, and says to update the system or hardware. Added `SHL.ENT.410.104.DSK` (CNTRL-B-027).
 - A PIN or password now protects the vault key itself: the key leaves the OS credential store and is kept wrapped under it (Argon2id + AES-256-GCM). Central shows a lock screen at launch and opens the vault only after the password is entered (CNTRL-B-027).
 - Dewey: added `SHL.SET.080.007` (Space settings page · Properties) and retired `SHL.SET.080.005` (Removal history, now the History tab of the Bin page) (CNTRL-F-459, claude/project-thread-awas7w).
 

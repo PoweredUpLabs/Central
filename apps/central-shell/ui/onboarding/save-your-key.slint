@@ -23,7 +23,7 @@ export component SaveYourKeyScreen inherits EntryPage {
             checked <=> root.saved;
         }
         EntrySwitchRow {
-            label: root.keychain ? "Save my vault key on this device" : "Keep my vault key in a file on this computer";
+            label: root.keychain ? "Save my vault key on this device" : "Protect my vault key with a password or PIN";
             code: "SHL.SET.020.002.DSK-save";
             checked <=> root.save-key;
         }
@@ -31,7 +31,7 @@ export component SaveYourKeyScreen inherits EntryPage {
             // Lines up with the row's label.
             padding-left: 12px;
             Text {
-                text: "This computer has no keychain, so the saved key isn’t well protected.";
+                text: "No secure key store on this computer, so Central will protect your key with a password or PIN instead. That is less secure and not how Central normally works. Update this computer’s system or hardware to use a secure key store.";
                 color: CentralTokens.color-on-surface-variant;
                 font-family: "Roboto";
                 font-size: CentralTokens.font-label;
