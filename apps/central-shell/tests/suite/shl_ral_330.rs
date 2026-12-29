@@ -19,7 +19,7 @@ use ui_bridge::{UiIntent, UiViewportSnapshot};
 
 const SPACE: &str = "space-personal-vault";
 
-/// A User type "Recipe" with one object, "Soup", and, when asked, templates "Alpha"
+/// A User type "Cookbook" with one object, "Soup", and, when asked, templates "Alpha"
 /// (default) and "Beta" (body starts "Summary:").
 struct Fixture {
     type_id: String,
@@ -30,23 +30,29 @@ struct Fixture {
 
 fn fixture(vault: &VaultManager, templates: bool) -> Fixture {
     let ty = vault
-        .create_type_object(SPACE, "recipe", "Recipe", "Recipes", ObjectLayout::Basic)
-        .expect("recipe type");
+        .create_type_object(
+            SPACE,
+            "cookbook",
+            "Cookbook",
+            "Cookbooks",
+            ObjectLayout::Basic,
+        )
+        .expect("cookbook type");
     let soup = vault
-        .create_object(SPACE, ObjectType::Custom("recipe".into()), "Soup", None)
+        .create_object(SPACE, ObjectType::Custom("cookbook".into()), "Soup", None)
         .expect("soup")
         .id;
     let (mut alpha, mut beta) = (String::new(), String::new());
     if templates {
         let body = |text: &str| BTreeMap::from([("body".into(), PropertyValue::Text(text.into()))]);
         alpha = vault
-            .create_type_template(SPACE, "recipe", "Alpha", body("Alpha body"), true)
+            .create_type_template(SPACE, "cookbook", "Alpha", body("Alpha body"), true)
             .expect("alpha")
             .id;
         beta = vault
             .create_type_template(
                 SPACE,
-                "recipe",
+                "cookbook",
                 "Beta",
                 body("Summary: soup\nSecond line"),
                 false,
@@ -227,7 +233,7 @@ pub fn shl_ral_330_101_template_cards() {
     });
 }
 
-/// Dewey: `SHL.RAL.330.201.DSK` — plus adds "New Recipe", opens it and makes it the
+/// Dewey: `SHL.RAL.330.201.DSK` — plus adds "New Cookbook", opens it and makes it the
 /// default when the type had no template; a second plus adds one that is not.
 pub fn shl_ral_330_201_add_template() {
     run(false, |window, vault, fx| async move {
@@ -241,10 +247,10 @@ pub fn shl_ral_330_201_add_template() {
         let templates = vault
             .lock()
             .unwrap()
-            .list_type_templates(SPACE, "recipe", &db_core::QueryCapability::owner())
+            .list_type_templates(SPACE, "cookbook", &db_core::QueryCapability::owner())
             .map_err(|e| e.to_string())?;
         let first = match templates.as_slice() {
-            [one] if one.title() == "New Recipe" => one.id.clone(),
+            [one] if one.title() == "New Cookbook" => one.id.clone(),
             other => return Err(format!("{} templates after plus", other.len())),
         };
         let want = format!("cards:{first};default:{first}");
@@ -265,7 +271,7 @@ pub fn shl_ral_330_201_add_template() {
         let default = vault
             .lock()
             .unwrap()
-            .default_template_id(SPACE, "recipe")
+            .default_template_id(SPACE, "cookbook")
             .map_err(|e| e.to_string())?;
         if default.as_deref() != Some(first.as_str()) {
             return Err(format!("default {default:?} after second plus"));
@@ -290,7 +296,7 @@ pub fn shl_ral_330_202_set_default_template() {
             vault
                 .lock()
                 .unwrap()
-                .default_template_id(SPACE, "recipe")
+                .default_template_id(SPACE, "cookbook")
                 .unwrap()
         };
         if stored(&vault).as_deref() != Some(fx.alpha.as_str()) {

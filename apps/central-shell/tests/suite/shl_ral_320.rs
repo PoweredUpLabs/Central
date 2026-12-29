@@ -20,7 +20,7 @@ use ui_bridge::{UiIntent, UiViewportSnapshot};
 
 const SPACE: &str = "space-personal-vault";
 
-/// A User type "Recipe" with two objects.
+/// A User type "Cookbook" with two objects.
 struct Fixture {
     type_id: String,
     first: String,
@@ -29,12 +29,18 @@ struct Fixture {
 
 fn fixture(vault: &VaultManager) -> Fixture {
     let ty = vault
-        .create_type_object(SPACE, "recipe", "Recipe", "Recipes", ObjectLayout::Basic)
-        .expect("recipe type");
+        .create_type_object(
+            SPACE,
+            "cookbook",
+            "Cookbook",
+            "Cookbooks",
+            ObjectLayout::Basic,
+        )
+        .expect("cookbook type");
     let make = |title: &str| {
         vault
-            .create_object(SPACE, ObjectType::Custom("recipe".into()), title, None)
-            .expect("recipe")
+            .create_object(SPACE, ObjectType::Custom("cookbook".into()), title, None)
+            .expect("cookbook")
             .id
     };
     Fixture {
@@ -200,7 +206,7 @@ pub fn shl_ral_320_206_layout() {
         let new_id = vault
             .lock()
             .unwrap()
-            .create_object(SPACE, ObjectType::Custom("recipe".into()), "Cake", None)
+            .create_object(SPACE, ObjectType::Custom("cookbook".into()), "Cake", None)
             .map_err(|e| e.to_string())?
             .id;
         for id in [&fx.second, &new_id] {

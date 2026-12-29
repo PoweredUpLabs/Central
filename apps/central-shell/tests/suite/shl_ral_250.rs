@@ -22,7 +22,7 @@ use ui_bridge::{UiIntent, UiViewportSnapshot};
 
 const SPACE: &str = "space-personal-vault";
 
-/// A User type "Recipe" with one object, "Soup".
+/// A User type "Cookbook" with one object, "Soup".
 struct Fixture {
     type_id: String,
     soup: String,
@@ -30,10 +30,16 @@ struct Fixture {
 
 fn fixture(vault: &VaultManager) -> Fixture {
     let ty = vault
-        .create_type_object(SPACE, "recipe", "Recipe", "Recipes", ObjectLayout::Basic)
-        .expect("recipe type");
+        .create_type_object(
+            SPACE,
+            "cookbook",
+            "Cookbook",
+            "Cookbooks",
+            ObjectLayout::Basic,
+        )
+        .expect("cookbook type");
     let soup = vault
-        .create_object(SPACE, ObjectType::Custom("recipe".into()), "Soup", None)
+        .create_object(SPACE, ObjectType::Custom("cookbook".into()), "Soup", None)
         .expect("soup")
         .id;
     Fixture {
@@ -207,7 +213,7 @@ pub fn shl_ral_250_001_editing_type_sidebar() {
     });
 }
 
-/// Dewey: `SHL.RAL.250.207.DSK` — Cancel leaves "Recipe"; Save renames it to "Dish"
+/// Dewey: `SHL.RAL.250.207.DSK` — Cancel leaves "Cookbook"; Save renames it to "Dish"
 /// in the vault, the Types panel and the open object's sidebar, and brings the
 /// properties sidebar back. A refused Save shows why and keeps the sidebar open.
 pub fn shl_ral_250_207_save_and_cancel() {
@@ -218,7 +224,7 @@ pub fn shl_ral_250_207_save_and_cancel() {
         field(&window, "name")?.set_accessible_value("Dish");
         wait(20).await;
         click(&window, "SHL.RAL.250.207.DSK@cancel").await?;
-        if names(&vault, &fx.type_id).0 != "Recipe" {
+        if names(&vault, &fx.type_id).0 != "Cookbook" {
             return Err("Cancel renamed the type".into());
         }
         if value_of(&window, "SHL.RAL.040.001.DSK")? != "mode:properties" {
