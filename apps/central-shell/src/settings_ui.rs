@@ -197,6 +197,7 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
             });
     }
     wire_lock_screen(window, &slot);
+    wire_sign_out(window, &slot);
     wire_unit(
         window,
         &slot,
@@ -588,4 +589,48 @@ fn publish(window: &CentralShell, state: &SettingsState) {
         })
         .collect();
     bridge.set_devices(ModelRc::new(VecModel::from(rows)));
+}
+
+/// SHL.SET.410.003 — signs out: the vault is marked, then Central starts again and opens on
+/// "Enter your key". The saved key stays unless "Forget key on this device" was ticked.
+fn wire_sign_out(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>) {
+    let slot = slot.clone();
+    let weak = window.as_weak();
+    window
+        .global::<SettingsUiBridge>()
+        .on_sign_out(move |forget_key| {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let bridge = window.global::<SettingsUiBridge>();
+            let result = {
+                let slot = slot.borrow();
+                let vault = slot.vault.lock().expect("vault");
+                ui_bridge::sign_out_in_place(&vault, forget_key)
+            };
+            match result {
+                Ok(None) => {}
+                Ok(Some(_)) => {
+                    // Signed out all the same; say that the saved key may still be here.
+                    bridge.set_sign_out_error(
+                        "Signed out, but Central could not remove the saved key from this device."
+                            .into(),
+                    );
+                    return;
+                }
+                Err(err) => {
+                    bridge.set_sign_out_error(err.to_string().into());
+                    return;
+                }
+            }
+            bridge.set_sign_out_open(false);
+            bridge.set_sign_out_forget_key(false);
+            // The vault asks for its key from the next start, so start again.
+            if let Ok(exe) = std::env::current_exe() {
+                let _ = std::process::Command::new(exe)
+                    .args(std::env::args_os().skip(1))
+                    .spawn();
+            }
+            let _ = slint::quit_event_loop();
+        });
 }

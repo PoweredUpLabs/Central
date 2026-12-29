@@ -517,6 +517,21 @@ export component SettingsWindow inherits Rectangle {
                                 }
                             }
                         }
+                        SettingsRow {
+                            divider: true;
+                            title: "Sign out";
+                            description: "Close this vault and go back to vault entry. You enter your vault key to get back in.";
+                            SettingsButton {
+                                label: "Sign out";
+                                danger: true;
+                                code: "SHL.SET.250.203.DSK";
+                                clicked => {
+                                    SettingsUiBridge.sign_out_error = "";
+                                    SettingsUiBridge.sign_out_forget_key = false;
+                                    SettingsUiBridge.sign_out_open = true;
+                                }
+                            }
+                        }
                     }
                     if SettingsUiBridge.last_error != "" && SettingsUiBridge.lock_dialog == "" : Text {
                         text: SettingsUiBridge.last_error;
