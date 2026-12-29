@@ -42,7 +42,7 @@ pub enum ExtensionHostError {
 /// Numeric ABI codes used across the Host/Guest `.wasm` boundary for `ObjectType` checks.
 pub fn abi_code_to_object_type(code: i32) -> ObjectType {
     match code {
-        1 => ObjectType::Person,
+        1 => ObjectType::Profile,
         2 => ObjectType::Task,
         3 => ObjectType::Note,
         4 => ObjectType::Project,
@@ -61,7 +61,7 @@ pub fn abi_code_to_object_type(code: i32) -> ObjectType {
 
 pub fn object_type_to_abi_code(object_type: &ObjectType) -> i32 {
     match object_type {
-        ObjectType::Person => 1,
+        ObjectType::Profile => 1,
         ObjectType::Task => 2,
         ObjectType::Note => 3,
         ObjectType::Project => 4,
@@ -474,11 +474,11 @@ mod tests {
             )
             .unwrap();
 
-        // 3. Verify unauthorized read of ObjectType::Person (contains private SSN/phone) is strictly blocked!
+        // 3. Verify unauthorized read of ObjectType::Profile (contains private SSN/phone) is strictly blocked!
         let unauthorized_read = marketplace.sandbox.invoke_guest_read_check(
             "tool-ledger-finance",
             "space-personal",
-            &ObjectType::Person,
+            &ObjectType::Profile,
         );
         assert!(matches!(
             unauthorized_read,
