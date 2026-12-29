@@ -76,9 +76,9 @@ const PAGES: [(&str, &str, &str); 11] = [
     ("security", "SHL.SET.070.001.DSK", "Security"),
     ("vault", "SHL.SET.070.006.DSK", "Vault & storage"),
     ("devices", "SHL.SET.070.007.DSK", "Devices"),
-    ("api", "SHL.SET.070.008.DSK", "API keys"),
+    ("api", "SHL.SET.070.008.DSK", "APIs & MCPs"),
     ("privacy", "SHL.SET.070.012.DSK", "Privacy & sharing"),
-    ("shortcuts", "SHL.SET.070.009.DSK", "Shortcuts & help"),
+    ("shortcuts", "SHL.SET.070.009.DSK", "Key bindings"),
     ("updates", "SHL.SET.070.010.DSK", "Updates"),
 ];
 
