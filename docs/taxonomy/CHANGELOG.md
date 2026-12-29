@@ -50,6 +50,8 @@ Source: Powerline, 2026-12-29: Profile has one code everywhere; Book, Item, Movi
 
 | Change | From | To | What it is |
 |---|---|---|---|
+| Added | — | **`SHL.SET.070.015`**, **`SHL.SET.210.208`**, **`SHL.SET.230.302`**, **`SHL.SET.230.303`**, **`SHL.STM.410.005`**, **`SHL.STM.410.006`**, **`SHL.ENT.011.146`**, **`SHL.ENT.011.147`** (drawn in the library, now listed) | Powerline, settings and Contacts pass, 2026-12-29 |
+| Added | — | **`CVS.BLK.420.102.DSK`** to **`420.105.DSK`** (multi-select, text, number and link field, and object pickers) | Powerline, property pickers, 2026-12-29 |
 | Renamed | Agent `ENG.VLT.310.201.COR` | **`ENG.VLT.310.250.COR`** | Moved because `201` is Bookmark in the catalog |
 | Renamed | Audio `ENG.VLT.310.202.COR` | **`ENG.VLT.310.101.COR`** | Type code now matches `docs/catalog/types.md` |
 | Renamed | Bookmark `ENG.VLT.310.204.COR` | **`ENG.VLT.310.201.COR`** | Type code now matches `docs/catalog/types.md` |
