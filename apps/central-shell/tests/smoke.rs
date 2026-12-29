@@ -7,6 +7,8 @@ mod i_slint_backend_testing;
 
 #[path = "suite/dev_tst_020.rs"]
 mod dev_tst_020;
+#[path = "suite/screen_reach.rs"]
+mod screen_reach;
 #[path = "suite/shell_ui_smoke.rs"]
 mod shell_ui_smoke;
 
@@ -106,11 +108,19 @@ fn dispatch(module: &str, test: &str) {
         ("shell_ui_smoke", "dev_tst_010_101_slint_ui_smoke_harness_opens_settings") => {
             shell_ui_smoke::dev_tst_010_101_slint_ui_smoke_harness_opens_settings()
         }
+        ("screen_reach", "every_component_can_be_shown_by_the_app") => {
+            screen_reach::every_component_can_be_shown_by_the_app()
+        }
+        ("screen_reach", "a_screen_only_a_demo_opens_is_reported") => {
+            screen_reach::a_screen_only_a_demo_opens_is_reported()
+        }
         other => panic!("unhandled test {other:?}"),
     }
 }
 
 const TESTS: &[(&str, &str)] = &[
+    ("screen_reach", "every_component_can_be_shown_by_the_app"),
+    ("screen_reach", "a_screen_only_a_demo_opens_is_reported"),
     (
         "dev_tst_020",
         "dev_tst_020_201_shell_tests_link_into_grouped_binaries",
