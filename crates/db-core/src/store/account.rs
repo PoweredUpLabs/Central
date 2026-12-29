@@ -52,6 +52,8 @@ pub struct VaultCryptoState {
     pub generated_phrase_notice: Option<String>,
     /// The key, when the owner chose not to save it on this device. Memory only.
     pub(crate) session_phrase: Option<Phrase>,
+    /// The key, held for this run because it is kept only under a PIN or password.
+    pub(crate) held_phrase: std::sync::OnceLock<Phrase>,
 }
 
 impl VaultCryptoState {
@@ -198,6 +200,13 @@ pub fn load_or_create_crypto(
         derive_account(p)
     } else if !save_key {
         return Err(VaultError::MissingVaultKey);
+    } else if let Err(vault_keys::KeyError::Locked) = store.get(ACCOUNT_PHRASE_SECRET_NAME) {
+        // Kept only under a PIN or password. A vault the owner signed out of asks for the
+        // key itself, not the password.
+        return Err(match owner.as_deref().map(|a| is_signed_out(data_dir, a)) {
+            Some(Ok(true)) => VaultError::MissingVaultKey,
+            _ => VaultError::KeyLocked,
+        });
     } else if let Ok(Some(bytes)) = store.get(ACCOUNT_PHRASE_SECRET_NAME) {
         let words = String::from_utf8(bytes)
             .map_err(|_| VaultError::InvalidInput("stored phrase is not utf-8".into()))?;
@@ -284,6 +293,7 @@ pub fn load_or_create_crypto(
         space_keys: Mutex::new(HashMap::new()),
         generated_phrase_notice,
         session_phrase: phrase.filter(|_| !save_key).cloned(),
+        held_phrase: std::sync::OnceLock::new(),
     })
 }
 

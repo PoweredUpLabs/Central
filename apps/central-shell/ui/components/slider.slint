@@ -1,0 +1,111 @@
+// Central — Team Library `standard-slider` component (`SHL.ENT.011.033.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `243:268`; sizes and radii from
+// the layout-width-slider variants (`1387:259`, `1387:282`, `1387:299`).
+import { CentralTokens } from "../design-tokens.slint";
+
+export component StandardSlider inherits Rectangle {
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in-out property <float> value: 50;
+    in property <bool> enabled: true;
+    // Fires while dragging and on a key step, with the new value.
+    callback changed(float);
+
+    // 4px handle with a 6px gap each side; the two tracks share what is left.
+    property <length> room: root.width - 16px;
+    property <float> fraction: root.maximum > root.minimum
+        ? Math.clamp((root.value - root.minimum) / (root.maximum - root.minimum), 0, 1)
+        : 0;
+    property <length> active-width: root.fraction * root.room;
+    property <length> inactive-width: root.room - root.active-width;
+
+    height: 44px;
+    accessible-role: slider;
+    accessible-label: "SHL.ENT.011.033.DSK";
+    accessible-value: root.value;
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-value-step: 1;
+    accessible-enabled: root.enabled;
+    accessible-action-set-value(v) => {
+        root.set-value(v.to-float());
+    }
+    accessible-action-increment => { root.set-value(root.value + 1); }
+    accessible-action-decrement => { root.set-value(root.value - 1); }
+
+    function set-value(v: float) {
+        if root.enabled {
+            root.value = Math.clamp(v, root.minimum, root.maximum);
+            root.changed(root.value);
+        }
+    }
+
+    // Active track: 16px high, a full round on the left and 2px corners on the right.
+    Path {
+        x: 0px;
+        y: 14px;
+        width: root.active-width;
+        height: 16px;
+        visible: root.active-width > 0px;
+        fill: CentralTokens.color-accent-bg-default;
+        viewbox-width: self.width / 1px;
+        viewbox-height: 16;
+        MoveTo { x: 8; y: 0; }
+        LineTo { x: parent.viewbox-width - 2; y: 0; }
+        ArcTo { x: parent.viewbox-width; y: 2; radius-x: 2; radius-y: 2; sweep: true; }
+        LineTo { x: parent.viewbox-width; y: 14; }
+        ArcTo { x: parent.viewbox-width - 2; y: 16; radius-x: 2; radius-y: 2; sweep: true; }
+        LineTo { x: 8; y: 16; }
+        ArcTo { x: 8; y: 0; radius-x: 8; radius-y: 8; sweep: true; }
+        Close { }
+    }
+
+    Rectangle {
+        x: root.active-width + 6px;
+        y: 0px;
+        width: 4px;
+        height: 44px;
+        background: CentralTokens.color-accent-bg-default;
+    }
+
+    // Inactive track: 2px corners on the left and a full round on the right.
+    Path {
+        x: root.active-width + 16px;
+        y: 14px;
+        width: root.inactive-width;
+        height: 16px;
+        visible: root.inactive-width > 0px;
+        fill: CentralTokens.color-text-white;
+        viewbox-width: self.width / 1px;
+        viewbox-height: 16;
+        MoveTo { x: 2; y: 0; }
+        LineTo { x: parent.viewbox-width - 8; y: 0; }
+        ArcTo { x: parent.viewbox-width - 8; y: 16; radius-x: 8; radius-y: 8; sweep: true; }
+        LineTo { x: 2; y: 16; }
+        ArcTo { x: 0; y: 14; radius-x: 2; radius-y: 2; sweep: true; }
+        LineTo { x: 0; y: 2; }
+        ArcTo { x: 2; y: 0; radius-x: 2; radius-y: 2; sweep: true; }
+        Close { }
+    }
+
+    if root.inactive-width > 12px : Rectangle {
+        x: root.active-width + 16px + root.inactive-width - 8px;
+        y: 20px;
+        width: 4px;
+        height: 4px;
+        border-radius: 2px;
+        background: CentralTokens.color-on-surface-muted;
+    }
+
+    // dewey-exempt: the slider itself carries the code; this only reads the pointer
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: MouseCursor.pointer;
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down || (self.pressed && event.kind == PointerEventKind.move) {
+                root.set-value(root.minimum
+                    + Math.clamp((self.mouse-x - 8px) / root.room, 0, 1) * (root.maximum - root.minimum));
+            }
+        }
+    }
+}

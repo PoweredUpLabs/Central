@@ -31,6 +31,8 @@ pub enum KeyError {
     NotFound,
     #[error("invalid PIN")]
     InvalidPin,
+    #[error("the vault key is protected by a PIN or password")]
+    Locked,
 }
 
 /// Start of a payload sealed with AES-256-GCM. Older payloads start with a random nonce.

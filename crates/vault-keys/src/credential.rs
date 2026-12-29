@@ -20,6 +20,8 @@ use crate::profile::real_profile_in_use;
 use crate::seal::KeyError;
 
 const DEVICE_SECRETS_FILE: &str = "device.secrets";
+/// Entry (host device secrets) holding the vault key wrapped under a PIN or password.
+const PROTECTED_KEY_PREFIX: &str = "central.vault.key.protected.";
 const VAULT_KEY_SECRETS_FILE: &str = "vault-key.secrets";
 const LOCAL_DEVICE_PASSPHRASE: &str = "central-host-device-v1";
 const HOST_VAULT_KEY_PASSPHRASE: &str = "central-vault-key-file-v1";
@@ -397,7 +399,63 @@ impl PartitionedSecretStore {
         if self.has_nothing_to_match(account.as_deref()) {
             return Ok(None);
         }
-        Ok(find_vault_key(self.vault_key.as_ref(), account.as_deref())?.map(|(_, secret)| secret))
+        let found = find_vault_key(self.vault_key.as_ref(), account.as_deref())?;
+        if found.is_none() && self.vault_key_is_protected()? {
+            return Err(KeyError::Locked);
+        }
+        Ok(found.map(|(_, secret)| secret))
+    }
+
+    fn protected_entry(&self) -> Result<Option<String>, KeyError> {
+        Ok(self
+            .account()?
+            .map(|account| format!("{PROTECTED_KEY_PREFIX}{account}")))
+    }
+
+    /// Whether the saved vault key is kept only under a PIN or password.
+    pub fn vault_key_is_protected(&self) -> Result<bool, KeyError> {
+        let Some(entry) = self.protected_entry()? else {
+            return Ok(false);
+        };
+        Ok(self
+            .local
+            .get(&entry)?
+            .is_some_and(|bytes| crate::is_password_wrapped(&bytes)))
+    }
+
+    /// Keeps the saved vault key only under `password`: it is wrapped, read back and
+    /// compared, and only then is the plain entry deleted. No saved key is an error.
+    pub fn protect_vault_key(&self, password: &str) -> Result<(), KeyError> {
+        let entry = self.protected_entry()?.ok_or(KeyError::NotFound)?;
+        let plain = find_vault_key(self.vault_key.as_ref(), self.account()?.as_deref())?
+            .map(|(_, secret)| zeroize::Zeroizing::new(secret))
+            .ok_or(KeyError::NotFound)?;
+        let wrapped = crate::wrap_with_password(password, &plain)?;
+        self.local.put(&entry, &wrapped)?;
+        let back = self.local.get(&entry)?.ok_or(KeyError::NotFound)?;
+        if crate::unwrap_with_password(password, &back)?.as_slice() != plain.as_slice() {
+            let _ = self.local.delete(&entry);
+            return Err(KeyError::Crypto);
+        }
+        self.delete_vault_key()
+    }
+
+    /// The vault key words, opened with `password`. Nothing is saved.
+    pub fn unlock_vault_key(
+        &self,
+        password: &str,
+    ) -> Result<zeroize::Zeroizing<Vec<u8>>, KeyError> {
+        let entry = self.protected_entry()?.ok_or(KeyError::NotFound)?;
+        let wrapped = self.local.get(&entry)?.ok_or(KeyError::NotFound)?;
+        crate::unwrap_with_password(password, &wrapped)
+    }
+
+    /// Takes the protection off: the key is saved plain again and the wrapped copy removed.
+    pub fn unprotect_vault_key(&self, password: &str) -> Result<(), KeyError> {
+        let entry = self.protected_entry()?.ok_or(KeyError::NotFound)?;
+        let plain = self.unlock_vault_key(password)?;
+        self.put_vault_key(&plain)?;
+        self.local.delete(&entry)
     }
 
     fn put_vault_key(&self, secret: &[u8]) -> Result<(), KeyError> {
@@ -412,6 +470,10 @@ impl PartitionedSecretStore {
                 .lock()
                 .map_err(|_| KeyError::Store("vault key account poisoned".into()))? =
                 Some(hex::encode(public));
+        }
+        // A key saved plain again (the owner entered it) replaces any protected copy.
+        if let Some(entry) = self.protected_entry()? {
+            self.local.delete(&entry)?;
         }
         Ok(())
     }
@@ -782,5 +844,50 @@ mod tests {
             .unwrap();
         assert_eq!(cred.service, OS_STORE_SERVICE);
         assert_eq!(cred.account, TEST_ENTRY);
+    }
+
+    #[test]
+    fn cntrl_b_027_protected_vault_key_needs_the_password() {
+        let dir = tempfile::tempdir().unwrap();
+        let (data, state) = (dir.path().join("vault"), dir.path().join("state"));
+        let phrase = Phrase::generate();
+        let words = phrase.words();
+        let open = || {
+            PartitionedSecretStore::open_with_vault_key(&data, &state, Box::new(MemoryStore::new()))
+                .unwrap()
+        };
+        let store = open();
+        assert!(!store.vault_key_is_protected().unwrap());
+        store
+            .put(ACCOUNT_PHRASE_SECRET_NAME, words.as_bytes())
+            .unwrap();
+        store.protect_vault_key("long password").unwrap();
+        assert!(store.vault_key_is_protected().unwrap());
+        // The plain key is gone, so reading it asks for the password.
+        assert!(matches!(
+            store.get(ACCOUNT_PHRASE_SECRET_NAME),
+            Err(KeyError::Locked)
+        ));
+        assert!(matches!(
+            store.unlock_vault_key("wrong"),
+            Err(KeyError::AuthFailed)
+        ));
+        let opened = store.unlock_vault_key("long password").unwrap();
+        assert_eq!(opened.as_slice(), words.as_bytes());
+        // Nothing readable is left in the host files.
+        for file in [
+            host_device_secrets_path(&state),
+            host_vault_key_secrets_path(&state),
+        ] {
+            if let Ok(bytes) = std::fs::read(file) {
+                assert!(!bytes.windows(words.len()).any(|w| w == words.as_bytes()));
+            }
+        }
+        store.unprotect_vault_key("long password").unwrap();
+        assert!(!store.vault_key_is_protected().unwrap());
+        assert_eq!(
+            store.get(ACCOUNT_PHRASE_SECRET_NAME).unwrap().unwrap(),
+            words.as_bytes()
+        );
     }
 }

@@ -23,16 +23,22 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 | `ENG.VLT.310.113.COR` | Task | to-do, todo, action item, chore, errand, housework, ticket, issue, work item, story | something to get done, with status and dates. |
 | `ENG.VLT.310.114.COR` | Template | preset, blueprint, starter, boilerplate | reusable starting object for a type. |
 | `ENG.VLT.310.115.COR` | Type | object type, kind, class | the kind of an object; sets its layout, properties and templates. |
-| `ENG.VLT.310.116.COR` | Video | footage, movie file | video file. |
+| `ENG.VLT.310.116.COR` | Video | footage, movie file, clip | video file. |
 | `ENG.VLT.310.117.COR` | View | layout view, saved view, perspective, lens | a saved way to show a set of objects, with its own sorts, filters and layout (list, table, kanban, calendar, timeline). |
 
 ## Default (COR)
 
 | Code | Type | Synonyms | Definition |
 |---|---|---|---|
+| `ENG.VLT.310.246.COR` | Book | novel, ebook, audiobook, title | a book. |
 | `ENG.VLT.310.201.COR` | Bookmark | link, web clip, URL, favorite, saved page | saved web address with preview. |
+| `ENG.VLT.310.247.COR` | Item | grocery item, shopping item, pantry item, wishlist item, want | thing to buy or stock, for shopping lists (your Anytype "Item"). |
+| `ENG.VLT.310.248.COR` | Movie | film, feature, flick | a film. |
 | `ENG.VLT.310.206.COR` | Organization | company, business, org, client, customer, brand, nonprofit, agency, employer | a group of people acting as one. |
 | `ENG.VLT.310.203.COR` | Project | efforts, initiative, program, workstream | group of tasks toward one outcome. |
+| `ENG.VLT.310.249.COR` | Recipe | dish, meal, cooking instructions | how to cook something. |
+
+Book, Item, Movie and Recipe became default types on 2026-12-29 and are numbered 246 to 249. Their old codes (`603.MED`, `403.LIF`, `607.MED`, `411.LIF`) are retired and not reused.
 
 ## Work, product and engineering (DEV)
 
@@ -86,7 +92,6 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 |---|---|---|---|
 | `ENG.VLT.310.401.LIF` | Document record | ID record, certificate | note about an important paper (never the ID number). |
 | `ENG.VLT.310.402.LIF` | Gift idea | present, gift | gift to give. |
-| `ENG.VLT.310.403.LIF` | Grocery item | shopping item, pantry item, item, wishlist item, want | thing to buy or stock (your Anytype "Item"). |
 | `ENG.VLT.310.404.LIF` | Habit | streak, ritual | repeated behavior tracked. |
 | `ENG.VLT.310.405.LIF` | Household bill | utility, rent, bill | recurring home cost. |
 | `ENG.VLT.310.406.LIF` | Journal entry | diary, log, reflection | personal written entry. |
@@ -94,7 +99,6 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 | `ENG.VLT.310.408.LIF` | Pet | animal, companion | a pet's record. |
 | `ENG.VLT.310.409.LIF` | Place | location, spot, address, POI | a place you care about. |
 | `ENG.VLT.310.410.LIF` | Plant | garden plant, houseplant | plant care record. |
-| `ENG.VLT.310.411.LIF` | Recipe | dish, meal, cooking instructions | how to cook something. |
 | `ENG.VLT.310.412.LIF` | Reservation | booking, ticket, confirmation | reserved spot. |
 | `ENG.VLT.310.413.LIF` | Trip | travel, vacation, journey, itinerary | planned travel. |
 | `ENG.VLT.310.414.LIF` | Vehicle | car, bike, truck | a vehicle's record. |
@@ -158,11 +162,9 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 |---|---|---|---|
 | `ENG.VLT.310.601.MED` | Article | blog post, story, essay, read-later | written piece online. |
 | `ENG.VLT.310.602.MED` | Artist | band, musician, performer, creator | who makes the work (links to Profile). |
-| `ENG.VLT.310.603.MED` | Book | novel, ebook, audiobook, title | a book. |
 | `ENG.VLT.310.604.MED` | Collectible | vinyl, piece | item in a collection. |
 | `ENG.VLT.310.605.MED` | Course material | handout, slide deck, reading | learning content. |
 | `ENG.VLT.310.606.MED` | Highlight | annotation, clipping, marked passage, quote, quotation, excerpt, citation | marked bit of a source. |
-| `ENG.VLT.310.607.MED` | Movie | film, feature, flick | a film. |
 | `ENG.VLT.310.608.MED` | Music album | record, LP, EP | collection of songs. |
 | `ENG.VLT.310.609.MED` | Podcast | show, audio series | podcast show or episode. |
 | `ENG.VLT.310.610.MED` | Song | track, tune, single | one piece of music. |
@@ -239,4 +241,4 @@ Carried over from the old `docs/types-and-properties/types.md` (summarized; the 
 - **Tiers.** People see two tiers only, System and User (owner decision, Dec 10, #122). "Default" is a backend flag marking User items that shipped pre-installed. In code the tier lives in `crates/db-core/src/schema_tier.rs`.
 - **Seed library.** `ENG.VLT.250.203.COR` (`install_central_seed_library`, `crates/db-core/src/catalog.rs`) seeds every Space, including the first-run Personal Vault. The `eng_vlt_250_203` test checks the catalog table against `catalog.rs`; the code and that test still use the old type codes until they are aligned with this catalog.
 - **Differences from Anytype.** Anytype locks Bookmark, Date, Chat and Discussion and treats audio and video as built-in file kinds.
-- **Older `ObjectType` names.** Some names in the Rust `ObjectType` enum are older aliases or the owner's own types: `Efforts` maps to Project, `Errand` to Task, `Items` to Grocery item, `Document` to Note, `User` to Profile or Participant (stored `person`, `human` and `contact` already resolve to Profile), and `MediaFile` to File. `Expense` is a FIN pack type (Expense). None of them are built-ins.
+- **Older `ObjectType` names.** Some names in the Rust `ObjectType` enum are older aliases or the owner's own types: `Efforts` maps to Project, `Errand` to Task, `Items` to Item, `Document` to Note, `User` to Profile or Participant (stored `person`, `human` and `contact` already resolve to Profile), and `MediaFile` to File. `Expense` is a FIN pack type (Expense). None of them are built-ins.

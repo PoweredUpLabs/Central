@@ -86,6 +86,17 @@ fn close_type_editor(window: &CentralShell) {
     slint::platform::update_timers_and_animations();
 }
 
+/// Opens the Description menu in the type editor.
+async fn open_description_menu(window: &CentralShell) -> Result<(), String> {
+    let row = by_label(window, "SHL.RAL.320.205.DSK@menu:*");
+    if row.len() != 1 {
+        return Err(format!("expected 1 Description row, found {}", row.len()));
+    }
+    row[0].single_click(PointerEventButton::Left).await;
+    slint::platform::update_timers_and_animations();
+    Ok(())
+}
+
 /// Dewey: `SHL.RAL.320.205.DSK` — a note shows Up, X and Library after its
 /// type; hiding Description on the Note type hides the line on an open note
 /// and keeps its text, and Show brings it back.
@@ -145,6 +156,7 @@ pub fn shl_ral_320_205_description_switch_and_note_header() {
             // Edit the note's type (from space settings, where the editing type
             // sidebar opens today) → Description: Hide.
             open_type_editor(&window);
+            open_description_menu(&window).await?;
             if by_label(&window, "SHL.RAL.320.205.DSK@show|selected").len() != 1 {
                 return Err("Description should start on Show".into());
             }
@@ -154,7 +166,7 @@ pub fn shl_ral_320_205_description_switch_and_note_header() {
             }
             hide[0].single_click(PointerEventButton::Left).await;
             slint::platform::update_timers_and_animations();
-            if by_label(&window, "SHL.RAL.320.205.DSK@hide|selected").len() != 1 {
+            if by_label(&window, "SHL.RAL.320.205.DSK@menu:hide").len() != 1 {
                 return Err("Hide did not stay selected".into());
             }
             if !by_label(&window, "CVS.BLK.110.205.DSK").is_empty() {
@@ -183,6 +195,7 @@ pub fn shl_ral_320_205_description_switch_and_note_header() {
                 return Err("description came back after reopening".into());
             }
             open_type_editor(&window);
+            open_description_menu(&window).await?;
             let show = by_label(&window, "SHL.RAL.320.205.DSK@show");
             if show.len() != 1 {
                 return Err(format!("expected 1 Show choice, found {}", show.len()));
