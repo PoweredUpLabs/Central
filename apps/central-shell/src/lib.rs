@@ -512,6 +512,11 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_space_favorites_summary(SharedString::from(
         snapshot.space_favorites_summary.as_str(),
     ));
+    bridge.set_space_pinned(sync_rows(
+        bridge.get_space_pinned(),
+        snapshot.ui_space_pinned.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
     bridge.set_space_saved_views(sync_rows(
         bridge.get_space_saved_views(),
         snapshot

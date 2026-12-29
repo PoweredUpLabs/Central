@@ -700,6 +700,9 @@ pub struct UiViewportSnapshot {
     pub gallery_thumb_bytes: i32,
     pub clock_minute_24h: i32,
     pub ui_space_favorites: Vec<UiNavLink>,
+    /// SHL.RAL.210.011 — objects pinned at the root of the left rail (the `pinned` checkbox), by title.
+    #[serde(default)]
+    pub ui_space_pinned: Vec<UiNavLink>,
     pub ui_space_saved_views: Vec<UiNavLink>,
     pub ui_space_tools: Vec<UiNavLink>,
     pub ui_space_bin: Vec<UiNavLink>,
@@ -908,6 +911,7 @@ impl UiViewportSnapshot {
             gallery_thumb_bytes: 0,
             clock_minute_24h: 540,
             ui_space_favorites: Vec::new(),
+            ui_space_pinned: Vec::new(),
             ui_space_saved_views: Vec::new(),
             ui_space_tools: Vec::new(),
             ui_space_bin: Vec::new(),
@@ -2472,6 +2476,29 @@ impl UiViewportSnapshot {
             })
             .collect();
         self.sidebar.pinned_objects = favorites.iter().map(|link| link.id.clone()).collect();
+
+        let mut pinned: Vec<UiNavLink> = all_space_objs
+            .iter()
+            .filter(|doc| {
+                matches!(
+                    doc.public_properties.get("pinned"),
+                    Some(PropertyValue::Boolean(true))
+                )
+            })
+            .map(|doc| UiNavLink {
+                done: object_is_done(doc),
+                id: doc.id.clone(),
+                title: doc.title().to_string(),
+                detail: doc.object_type.display_name().to_string(),
+            })
+            .collect();
+        pinned.sort_by(|a, b| {
+            a.title
+                .to_lowercase()
+                .cmp(&b.title.to_lowercase())
+                .then(a.id.cmp(&b.id))
+        });
+        self.ui_space_pinned = pinned;
 
         let saved_views: Vec<UiNavLink> = all_space_objs
             .iter()
