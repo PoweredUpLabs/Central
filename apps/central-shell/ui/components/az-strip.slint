@@ -1,0 +1,57 @@
+// Central — Team Library `az-strip` component (`SHL.ENT.011.144.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `1616:633`.
+// A to Z jump strip for one long alphabetical list: click a letter, or drag along the
+// strip, to jump to the first item that starts with it.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component AzStrip inherits Rectangle {
+    // The letter in view, 0 (A) to 25 (Z).
+    in property <int> current: 0;
+    callback jump(/* letter */ int);
+
+    property <[string]> letters: [
+        "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+        "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
+    ];
+    property <length> letter-height: 16px;
+    property <length> pitch: max(1px, (root.height - root.letter-height) / 25);
+    // A short window has no room for every letter, so it shows every second or third.
+    property <int> step: max(1, ceil(12px / root.pitch));
+
+    width: 24px;
+    accessible-role: slider;
+    accessible-label: "SHL.ENT.011.144.DSK";
+    accessible-value: root.letters[root.current];
+    accessible-action-increment => { root.jump(min(25, root.current + 1)); }
+    accessible-action-decrement => { root.jump(max(0, root.current - 1)); }
+
+    for letter[i] in root.letters : Text {
+        visible: mod(i, root.step) == 0;
+        y: i * root.pitch;
+        width: 100%;
+        height: root.letter-height;
+        text: letter;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        color: i == root.current ? CentralTokens.color-accent-text-accent : CentralTokens.color-on-surface-muted;
+        font-size: CentralTokens.font-caption;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+
+    touch := TouchArea {
+        property <int> letter: clamp(round((self.mouse-y - root.letter-height / 2) / root.pitch), 0, 25);
+        mouse-cursor: pointer;
+        // The press already jumped, so the click has nothing left to do.
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                root.jump(self.letter);
+            }
+        }
+        moved => {
+            if self.pressed && self.letter != root.current {
+                root.jump(self.letter);
+            }
+        }
+    }
+}

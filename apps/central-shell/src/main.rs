@@ -137,7 +137,36 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
-    let mut vault = match VaultManager::init_or_load(&data_dir) {
+    let loaded = match VaultManager::init_or_load(&data_dir) {
+        // The saved vault key is kept under the owner's PIN or password: ask for it before
+        // anything of the vault opens (CNTRL-B-027).
+        Err(VaultError::KeyLocked) => {
+            let catalog = central_shell::load_shell_font_catalog();
+            let bridge = window.global::<central_shell::CentralUiBridge>();
+            bridge.set_fonts_loaded(true);
+            bridge.set_ui_font_family(catalog.ui_family.into());
+            bridge.set_icon_font_family(catalog.icon_set.into());
+            bridge.set_icon_count(catalog.icon_count as i32);
+            match central_shell::launch_unlock::unlock_at_launch(&window, &data_dir) {
+                central_shell::launch_unlock::LaunchUnlock::Opened(vault) => Ok(*vault),
+                central_shell::launch_unlock::LaunchUnlock::Closed => {
+                    central_shell::flush_pending_edits().await;
+                    return Ok(());
+                }
+                central_shell::launch_unlock::LaunchUnlock::UseVaultKey => {
+                    // Typing the vault key proves it is theirs, so the lock does not ask again
+                    // right after.
+                    window
+                        .global::<central_shell::SettingsUiBridge>()
+                        .set_pin_locked(false);
+                    ui_bridge::mark_unlocked_at_launch();
+                    Err(VaultError::MissingVaultKey)
+                }
+            }
+        }
+        other => other,
+    };
+    let mut vault = match loaded {
         Ok(vault) => vault,
         Err(VaultError::MissingVaultKey) => {
             let slot = Arc::new(Mutex::new(None));

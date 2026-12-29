@@ -340,7 +340,7 @@ fn display_summary(vault: &VaultManager) -> Result<String, VaultError> {
         "currency",
         "percent",
         "rating",
-        "duration",
+        "run_time",
         "date_range",
         "map_point",
     ] {
@@ -431,7 +431,7 @@ fn apply_display_formats(vault: &VaultManager) -> Result<(), VaultError> {
         ),
         ("Rating", PropertyFormat::Number, DisplayFormat::Rating, "4"),
         (
-            "Duration",
+            "Run time",
             PropertyFormat::Number,
             DisplayFormat::Duration,
             "90",

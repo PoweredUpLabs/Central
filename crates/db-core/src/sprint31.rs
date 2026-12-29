@@ -39,23 +39,29 @@ struct OpenMemberSpaces {
     entries: BTreeMap<String, String>,
 }
 
+use crate::store::side_file::{read_side_file, write_side_file};
+
 impl VaultManager {
     fn open_spaces_path(&self) -> PathBuf {
         self.data_dir.join(OPEN_SPACES_FILE)
     }
 
     fn load_open_spaces(&self) -> Result<OpenMemberSpaces, VaultError> {
-        let path = self.open_spaces_path();
-        if !path.exists() {
+        let key = self.side_key();
+        let Some(raw) = read_side_file(key.as_ref(), "state-json", &self.open_spaces_path())?
+        else {
             return Ok(OpenMemberSpaces::default());
-        }
-        let raw = fs::read_to_string(path)?;
-        Ok(serde_json::from_str(&raw).unwrap_or_default())
+        };
+        Ok(serde_json::from_slice(&raw).unwrap_or_default())
     }
 
     fn store_open_spaces(&self, open: &OpenMemberSpaces) -> Result<(), VaultError> {
-        fs::write(self.open_spaces_path(), serde_json::to_string_pretty(open)?)?;
-        Ok(())
+        write_side_file(
+            self.side_key().as_ref(),
+            "state-json",
+            &self.open_spaces_path(),
+            &serde_json::to_vec_pretty(open)?,
+        )
     }
 
     /// Marks a Space as open for an active member. Used to prove removal drops

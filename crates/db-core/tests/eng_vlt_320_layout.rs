@@ -15,9 +15,15 @@ fn vault_with_recipe() -> (TempDir, String) {
     let dir = tempdir().unwrap();
     let vault = VaultManager::init_or_load(dir.path()).unwrap();
     let recipe = vault
-        .create_type_object(SPACE, "recipe", "Recipe", "Recipes", ObjectLayout::Basic)
+        .create_type_object(
+            SPACE,
+            "cookbook",
+            "Cookbook",
+            "Cookbooks",
+            ObjectLayout::Basic,
+        )
         .unwrap();
-    assert_eq!(type_key_of(&recipe).as_deref(), Some("recipe"));
+    assert_eq!(type_key_of(&recipe).as_deref(), Some("cookbook"));
     (dir, recipe.id)
 }
 

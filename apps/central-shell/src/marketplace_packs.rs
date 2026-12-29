@@ -1,4 +1,4 @@
-//! Dewey: `MKT.PCK.210.202.DSK` — Marketplace Packs tab installs and removes packs
+//! Dewey: `EXT.MKT.212.202.DSK` — Marketplace Packs tab installs and removes packs
 //! in the live vault.
 
 use std::sync::{Arc, Mutex};
@@ -94,19 +94,22 @@ pub fn wire_marketplace_packs(window: &CentralShell, vault: Arc<Mutex<VaultManag
 mod tests {
     use super::*;
 
-    /// Dewey: `MKT.PCK.210.202.DSK` — the Packs tab path installs, then removes, Media library.
+    /// Dewey: `EXT.MKT.212.202.DSK` — the Packs tab path installs, then removes, Media library.
     #[test]
-    fn mkt_pck_210_202_marketplace_install_and_remove_status() {
+    fn ext_mkt_212_202_marketplace_install_and_remove_status() {
         let dir = tempfile::tempdir().expect("temp vault");
         let vault = VaultManager::init_or_load(dir.path()).expect("vault");
         let installed = install_marketplace_pack(&vault, PERSONAL_SPACE, "pack-media-library");
         assert!(
-            installed.starts_with("pack-media-library: added 2 types"),
+            installed.starts_with("pack-media-library: added 0 types, 3 properties"),
+            "Book and Movie are default types now, so the pack reuses them: {installed}"
+        );
+        assert!(
+            installed.contains("reused book, movie, status"),
             "{installed}"
         );
-        assert!(installed.contains("reused status"), "{installed}");
         let removed = remove_marketplace_pack(&vault, PERSONAL_SPACE, "pack-media-library");
-        assert!(removed.contains("removed 2 types"), "{removed}");
+        assert!(removed.contains("removed 0 types"), "{removed}");
         assert!(
             install_marketplace_pack(&vault, PERSONAL_SPACE, "pack-nope").contains("not found")
         );

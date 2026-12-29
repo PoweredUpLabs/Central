@@ -26,7 +26,7 @@ use crate::{
     UiTemplateCard, UiTypePropertyRow,
 };
 
-fn active_space(window: &CentralShell) -> String {
+pub(crate) fn active_space(window: &CentralShell) -> String {
     let from_schema = window.global::<SchemaUiBridge>().get_space_id().to_string();
     let from_shell = window
         .global::<crate::CentralUiBridge>()
@@ -96,13 +96,40 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         tracing::warn!("schema ui project failed: {err}");
     }
 
+    // CVS.BLK.430.104 — the width chosen with the layout width slider outlasts a restart.
+    {
+        let shell = window.global::<crate::CentralUiBridge>();
+        match vault.lock().expect("schema vault").layout_width_percent() {
+            Ok(Some(percent)) => shell.set_editor_layout_width(percent),
+            Ok(None) => {}
+            Err(err) => tracing::warn!("layout width not loaded: {err}"),
+        }
+        let vault = vault.clone();
+        shell.on_save_layout_width(move |percent| {
+            if let Err(err) = vault
+                .lock()
+                .expect("schema vault")
+                .set_layout_width_percent(percent)
+            {
+                tracing::warn!("layout width not saved: {err}");
+            }
+        });
+    }
+
     on_unit!(window, vault, on_open_content_model, |window, vault| {
         let bridge = window.global::<SchemaUiBridge>();
-        bridge.set_space_settings_page(SharedString::from("object_types"));
-        bridge.set_space_settings_open(true);
+        bridge.set_space_settings_open(false);
+        bridge.set_catalog_open(SharedString::from(crate::schema_catalog::TYPES));
+        project(window, vault)
+    });
+    on_unit!(window, vault, on_open_property_catalog, |window, vault| {
+        let bridge = window.global::<SchemaUiBridge>();
+        bridge.set_space_settings_open(false);
+        bridge.set_catalog_open(SharedString::from(crate::schema_catalog::PROPERTIES));
         project(window, vault)
     });
     on_unit!(window, vault, on_refresh_content_model, project);
+    crate::schema_catalog::wire_catalog(window, &vault);
     wire_edit_sidebars(window, &vault);
 
     on_unit!(window, vault, on_new_type, |window, vault| {
@@ -127,8 +154,11 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         bridge.set_selected_type_key(SharedString::from(actual_key));
         bridge.set_selected_type_name(SharedString::from(name));
         bridge.set_type_edit_id(SharedString::from(created.id.as_str()));
-        bridge.set_space_settings_page(SharedString::from("object_types"));
-        bridge.set_space_settings_open(true);
+        // From the catalog, closing the editor goes back to the catalog.
+        if bridge.get_catalog_open().is_empty() {
+            bridge.set_space_settings_page(SharedString::from("object_types"));
+            bridge.set_space_settings_open(true);
+        }
         project_type_editor(window, vault, &created)?;
         bridge.set_type_editor_open(true);
         project(window, vault)
@@ -1248,12 +1278,13 @@ fn open_option_editor(
     Ok(())
 }
 
-fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
+pub(crate) fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let space_id = active_space(window);
     let bridge = window.global::<SchemaUiBridge>();
     bridge.set_space_id(SharedString::from(space_id.as_str()));
     let type_rows = content_model_type_rows(vault, &space_id)?;
     let prop_rows = content_model_property_rows(vault, &space_id)?;
+    crate::schema_catalog::project_catalog(window, &type_rows, &prop_rows);
 
     let installed: Vec<String> = type_rows
         .iter()
@@ -2038,7 +2069,7 @@ fn refresh_type_edit_property_picker(window: &CentralShell, vault: &VaultManager
     let _ = type_id;
 }
 
-fn model_rows<T: Clone + 'static>(rows: Vec<T>) -> ModelRc<T> {
+pub(crate) fn model_rows<T: Clone + 'static>(rows: Vec<T>) -> ModelRc<T> {
     ModelRc::from(Rc::new(VecModel::from(rows)))
 }
 

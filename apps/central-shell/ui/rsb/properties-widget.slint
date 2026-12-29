@@ -1,4 +1,5 @@
-// SHL.RAL.340 — Properties widget in the editing-type sidebar (#206, CNTRL-F-042).
+// SHL.RAL.340 — Properties widget in the editing-type sidebar (#206, #731).
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `2368:45983`.
 //
 //   SHL.RAL.340.001.DSK  widget frame
 //   SHL.RAL.340.101.DSK  Header section list
@@ -6,90 +7,144 @@
 //   SHL.RAL.340.103.DSK  Hidden section list
 //   SHL.RAL.340.104.DSK  Found in objects section
 //   SHL.RAL.340.201.DSK  add, found-add, remove (values `add:…`, `found:…`, `remove:…`)
-//   SHL.RAL.340.301.DSK  drag between sections / reorder (value `drag:…`)
+//   SHL.RAL.340.301.DSK  move between sections / reorder. `drag:<id>` picks a row up,
+//                        and the handle of another row puts it there; `menu:<id>`
+//                        opens the row's menu (`header:`, `panel:`, `hidden:`, `up:`, `down:`)
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { CentralGlyphs } from "../primitives.slint";
 import { UiTypePropertyRow } from "../models.slint";
+import {
+    Pressable,
+    PanelIconButton,
+    SectionLabel,
+    SectionHead,
+    MenuBox,
+    MenuOption,
+} from "./type-panel-parts.slint";
 
-component PropertyRow inherits Rectangle {
+component PropertyRow inherits VerticalLayout {
     in property <UiTypePropertyRow> property-row;
     in property <int> row-index;
+    in property <int> row-count;
     in property <string> section-key;
     in property <string> drag-armed-id;
-    in property <string> drag-from-section;
+    in property <bool> menu-open;
     callback arm-drag(string, string);
     callback drop-on(string, string, int);
     callback menu-action(string, string);
+    callback toggle-menu();
+    callback remove();
 
-    min-height: 32px;
-    border-radius: CentralTokens.radius-xs;
-    background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+    property <bool> held: root.drag-armed-id == root.property-row.id;
+    property <bool> target: root.drag-armed-id != "" && !root.held;
 
-    HorizontalLayout {
-        padding-left: 4px;
-        padding-right: 4px;
-        spacing: CentralTokens.spacing-xs;
-        Rectangle {
-            width: 20px;
-            Image {
-                source: CentralIcons.drag;
-                width: 14px;
-                height: 14px;
-                colorize: CentralTokens.color-text-muted;
-                vertical-alignment: center;
+    Rectangle {
+        height: 30px;
+        border-radius: CentralTokens.radius-sm;
+        background: root.held ? CentralTokens.color-accent-bg-muted
+            : touch.has-hover || root.menu-open ? CentralTokens.color-surface-elevated : transparent;
+
+        // dewey-exempt: drop-zone backdrop for drag reorder, not a user-facing control
+        touch := TouchArea {
+            clicked => {
+                if root.target {
+                    root.drop-on(root.drag-armed-id, root.section-key, root.row-index + 1);
+                }
             }
-            handle-touch := TouchArea {
-                accessible-role: button;
-                accessible-label: "SHL.RAL.340.301.DSK";
-                accessible-value: "drag:" + root.property-row.id;
+        }
+        // Where a held row would land.
+        if root.target && touch.has-hover : Rectangle {
+            y: parent.height - 1px;
+            height: 2px;
+            background: CentralTokens.color-accent-primary;
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            Pressable {
+                width: 14px;
+                cursor: grab;
+                code: "SHL.RAL.340.301.DSK";
+                value: "drag:" + root.property-row.id;
+                description: root.target ? "Put it at \{root.property-row.name}" : "Pick up \{root.property-row.name}";
                 clicked => {
-                    if root.drag-armed-id != "" && root.drag-armed-id != root.property-row.id {
+                    if root.target {
                         root.drop-on(root.drag-armed-id, root.section-key, root.row-index);
                     } else {
                         root.arm-drag(root.property-row.id, root.section-key);
                     }
                 }
+                Image {
+                    width: 14px;
+                    height: 14px;
+                    source: CentralIcons.drag;
+                    colorize: root.held ? CentralTokens.color-accent-primary : CentralTokens.color-text-primary;
+                }
             }
-        }
-        Image {
-            source: CentralGlyphs.for-property(root.property-row.key, root.property-row.format);
-            width: 14px;
-            height: 14px;
-            colorize: CentralTokens.color-text-muted;
-        }
-        Text {
-            text: root.property-row.name;
-            color: CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-caption;
-            horizontal-stretch: 1;
-            overflow: elide;
-            vertical-alignment: center;
-        }
-        menu-touch := TouchArea {
-            width: 24px;
-            accessible-role: button;
-            accessible-label: "SHL.RAL.340.301.DSK";
-            accessible-value: "menu:" + root.property-row.id;
-            clicked => {
-                root.menu-action(root.property-row.id, "hidden");
+            Rectangle {
+                width: 14px;
+                Image {
+                    width: 14px;
+                    height: 14px;
+                    source: CentralGlyphs.for-property(root.property-row.key, root.property-row.format);
+                    colorize: CentralTokens.color-text-primary;
+                }
             }
-        }
-        Text {
-            text: "⋯";
-            color: CentralTokens.color-text-muted;
-            font-size: CentralTokens.font-caption;
-            vertical-alignment: center;
+            Text {
+                horizontal-stretch: 1;
+                text: root.property-row.name;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            Rectangle {
+                width: 24px;
+                menu := PanelIconButton {
+                    icon: CentralIcons.more-horiz;
+                    opacity: touch.has-hover || self.hovered || self.ring || root.menu-open ? 1 : 0;
+                    code: "SHL.RAL.340.301.DSK";
+                    value: "menu:" + root.property-row.id;
+                    description: "Move or remove \{root.property-row.name}";
+                    clicked => { root.toggle-menu(); }
+                    dismissed => {
+                        if root.menu-open {
+                            root.toggle-menu();
+                        }
+                    }
+                }
+            }
         }
     }
 
-    // dewey-exempt: drop-zone backdrop for drag reorder, not a user-facing control
-    touch := TouchArea {
-        width: 100%;
-        height: 100%;
-        clicked => {
-            if root.drag-armed-id != "" && root.drag-armed-id != root.property-row.id {
-                root.drop-on(root.drag-armed-id, root.section-key, root.row-index + 1);
+    if root.menu-open : MenuBox {
+        for option in [
+            { key: "header", label: "Move to Header", shown: root.section-key != "header" },
+            { key: "panel", label: "Move to Properties panel", shown: root.section-key != "panel" },
+            { key: "hidden", label: "Hide", shown: root.section-key != "hidden" },
+            { key: "up", label: "Move up", shown: root.row-index > 0 },
+            { key: "down", label: "Move down", shown: root.row-index < root.row-count - 1 },
+            { key: "remove", label: "Remove from type", shown: true },
+        ] : VerticalLayout {
+            if option.shown : MenuOption {
+                label: option.label;
+                danger: option.key == "remove";
+                code: option.key == "remove" ? "SHL.RAL.340.201.DSK" : "SHL.RAL.340.301.DSK";
+                value: option.key + ":" + root.property-row.id;
+                clicked => {
+                    // The menu goes first: the move below rebuilds the rows.
+                    root.toggle-menu();
+                    if option.key == "remove" {
+                        root.remove();
+                    } else {
+                        root.menu-action(root.property-row.id, option.key);
+                    }
+                }
+                dismissed => {
+                    menu.grab(true);
+                    root.toggle-menu();
+                }
             }
         }
     }
@@ -102,17 +157,26 @@ component PropertySectionBlock inherits VerticalLayout {
     in property <string> list-value;
     in property <[UiTypePropertyRow]> rows;
     in property <string> drag-armed-id;
-    in property <string> drag-from-section;
+    in-out property <string> open-menu;
     callback arm-drag(string, string);
     callback drop-on(string, string, int);
     callback menu-action(string, string);
+    callback remove-property(string);
 
     spacing: 2px;
-    Text {
-        text: root.title;
-        color: CentralTokens.color-text-primary;
-        font-size: CentralTokens.font-body-sm;
-        font-weight: 600;
+    Rectangle {
+        height: 16px;
+        border-radius: CentralTokens.radius-xs;
+        background: root.drag-armed-id != "" && title-touch.has-hover ? CentralTokens.color-accent-bg-muted : transparent;
+        SectionLabel {
+            x: 0;
+            text: root.title;
+        }
+        // dewey-exempt: drop-zone at the top of the section, not a user-facing control
+        title-touch := TouchArea {
+            enabled: root.drag-armed-id != "";
+            clicked => { root.drop-on(root.drag-armed-id, root.section-key, 0); }
+        }
     }
     VerticalLayout {
         spacing: 2px;
@@ -122,18 +186,21 @@ component PropertySectionBlock inherits VerticalLayout {
         for row[i] in root.rows : PropertyRow {
             property-row: row;
             row-index: i;
+            row-count: root.rows.length;
             section-key: root.section-key;
             drag-armed-id: root.drag-armed-id;
-            drag-from-section: root.drag-from-section;
+            menu-open: root.open-menu == row.id;
+            toggle-menu => { root.open-menu = root.open-menu == row.id ? "" : row.id; }
             arm-drag(id, section) => { root.arm-drag(id, section); }
             drop-on(id, section, index) => { root.drop-on(id, section, index); }
             menu-action(id, action) => { root.menu-action(id, action); }
+            remove => { root.remove-property(row.id); }
         }
     }
 }
 
 /// SHL.RAL.340.001 — Properties widget. Edits are draft until the sidebar saves.
-export component PropertiesWidget inherits Rectangle {
+export component PropertiesWidget inherits VerticalLayout {
     in property <string> widget-value: "";
     in property <[UiTypePropertyRow]> header_rows;
     in property <[UiTypePropertyRow]> panel_rows;
@@ -145,8 +212,8 @@ export component PropertiesWidget inherits Rectangle {
     in property <string> found_value: "";
     in property <bool> show_found: true;
     in property <string> drag-armed-id: "";
-    in property <string> drag-from-section: "";
-    in property <bool> picker-open: false;
+    // The row whose menu is open.
+    property <string> open-menu;
 
     callback arm-drag(string, string);
     callback drop-on(string, string, int);
@@ -154,46 +221,19 @@ export component PropertiesWidget inherits Rectangle {
     callback add-property();
     callback found-add(string);
     callback remove-property(string);
-    callback move-to-header(string);
-    callback move-to-panel(string);
-    callback move-up(string);
-    callback move-down(string);
 
     accessible-role: groupbox;
     accessible-label: "SHL.RAL.340.001.DSK";
     accessible-value: root.widget-value;
 
-    VerticalLayout {
-    padding-top: 0px;
-    spacing: CentralTokens.spacing-sm;
+    spacing: 12px;
 
-    HorizontalLayout {
-        height: 24px;
-        Text {
-            text: "Properties";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-body-sm;
-            font-weight: 600;
-            vertical-alignment: center;
-            horizontal-stretch: 1;
-        }
-        Rectangle {
-            width: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: add-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
-            Image {
-                source: CentralIcons.add;
-                width: 16px;
-                height: 16px;
-                colorize: CentralTokens.color-text-secondary;
-            }
-            add-touch := TouchArea {
-                accessible-role: button;
-                accessible-label: "SHL.RAL.340.201.DSK";
-                accessible-value: "add:";
-                clicked => { root.add-property(); }
-            }
-        }
+    SectionHead {
+        title: "PROPERTIES";
+        code: "SHL.RAL.340.201.DSK";
+        value: "add:";
+        description: "Add property";
+        add => { root.add-property(); }
     }
 
     PropertySectionBlock {
@@ -203,10 +243,11 @@ export component PropertiesWidget inherits Rectangle {
         list-value: root.header_value;
         rows: root.header_rows;
         drag-armed-id: root.drag-armed-id;
-        drag-from-section: root.drag-from-section;
+        open-menu <=> root.open-menu;
         arm-drag(id, section) => { root.arm-drag(id, section); }
         drop-on(id, section, index) => { root.drop-on(id, section, index); }
         menu-action(id, action) => { root.menu-action(id, action); }
+        remove-property(id) => { root.remove-property(id); }
     }
 
     PropertySectionBlock {
@@ -216,10 +257,11 @@ export component PropertiesWidget inherits Rectangle {
         list-value: root.panel_value;
         rows: root.panel_rows;
         drag-armed-id: root.drag-armed-id;
-        drag-from-section: root.drag-from-section;
+        open-menu <=> root.open-menu;
         arm-drag(id, section) => { root.arm-drag(id, section); }
         drop-on(id, section, index) => { root.drop-on(id, section, index); }
         menu-action(id, action) => { root.menu-action(id, action); }
+        remove-property(id) => { root.remove-property(id); }
     }
 
     PropertySectionBlock {
@@ -229,25 +271,27 @@ export component PropertiesWidget inherits Rectangle {
         list-value: root.hidden_value;
         rows: root.hidden_rows;
         drag-armed-id: root.drag-armed-id;
-        drag-from-section: root.drag-from-section;
+        open-menu <=> root.open-menu;
         arm-drag(id, section) => { root.arm-drag(id, section); }
         drop-on(id, section, index) => { root.drop-on(id, section, index); }
         menu-action(id, action) => { root.menu-action(id, action); }
+        remove-property(id) => { root.remove-property(id); }
     }
 
     if root.show_found && root.found_rows.length > 0 : VerticalLayout {
-        spacing: 2px;
-        Text {
-            text: "Found in objects";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-body-sm;
-            font-weight: 600;
-        }
-        Text {
-            text: "These properties exist in some objects but aren't part of the type. Add them to make them appear in all objects of this type.";
-            color: CentralTokens.color-text-muted;
-            font-size: CentralTokens.font-caption;
-            wrap: word-wrap;
+        spacing: 4px;
+        SectionLabel { text: "Found in objects"; }
+        // A box as tall as the wrapped text, so what follows keeps its gap.
+        Rectangle {
+            height: note.preferred-height;
+            note := Text {
+                width: parent.width;
+                text: "These properties exist in some objects but aren't part of the type. Add them to make them appear in all objects of this type.";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 500;
+                wrap: word-wrap;
+            }
         }
         VerticalLayout {
             spacing: 2px;
@@ -255,37 +299,36 @@ export component PropertiesWidget inherits Rectangle {
             accessible-label: "SHL.RAL.340.104.DSK";
             accessible-value: root.found_value;
             for row in root.found_rows : HorizontalLayout {
-                spacing: CentralTokens.spacing-xs;
-                Image {
-                    source: CentralGlyphs.for-property(row.key, row.format);
+                height: 30px;
+                spacing: 8px;
+                Rectangle {
                     width: 14px;
-                    height: 14px;
-                    colorize: CentralTokens.color-text-muted;
+                    Image {
+                        width: 14px;
+                        height: 14px;
+                        source: CentralGlyphs.for-property(row.key, row.format);
+                        colorize: CentralTokens.color-text-primary;
+                    }
                 }
                 Text {
-                    text: row.name;
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-caption;
                     horizontal-stretch: 1;
+                    text: row.name;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-md;
+                    vertical-alignment: center;
                     overflow: elide;
                 }
                 Rectangle {
                     width: 24px;
-                    found-touch := TouchArea {
-                        accessible-role: button;
-                        accessible-label: "SHL.RAL.340.201.DSK";
-                        accessible-value: "found:" + row.key;
+                    PanelIconButton {
+                        icon: CentralIcons.add;
+                        code: "SHL.RAL.340.201.DSK";
+                        value: "found:" + row.key;
+                        description: "Add \{row.name} to the type";
                         clicked => { root.found-add(row.key); }
-                    }
-                    Image {
-                        source: CentralIcons.add;
-                        width: 14px;
-                        height: 14px;
-                        colorize: CentralTokens.color-text-secondary;
                     }
                 }
             }
         }
-    }
     }
 }

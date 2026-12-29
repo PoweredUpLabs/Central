@@ -20,7 +20,7 @@ use ui_bridge::{UiIntent, UiViewportSnapshot};
 
 const SPACE: &str = "space-personal-vault";
 
-/// A User type "Recipe" with two objects.
+/// A User type "Cookbook" with two objects.
 struct Fixture {
     type_id: String,
     first: String,
@@ -29,12 +29,18 @@ struct Fixture {
 
 fn fixture(vault: &VaultManager) -> Fixture {
     let ty = vault
-        .create_type_object(SPACE, "recipe", "Recipe", "Recipes", ObjectLayout::Basic)
-        .expect("recipe type");
+        .create_type_object(
+            SPACE,
+            "cookbook",
+            "Cookbook",
+            "Cookbooks",
+            ObjectLayout::Basic,
+        )
+        .expect("cookbook type");
     let make = |title: &str| {
         vault
-            .create_object(SPACE, ObjectType::Custom("recipe".into()), title, None)
-            .expect("recipe")
+            .create_object(SPACE, ObjectType::Custom("cookbook".into()), title, None)
+            .expect("cookbook")
             .id
     };
     Fixture {
@@ -83,19 +89,24 @@ fn close_type_editor(window: &CentralShell) {
 }
 
 /// Click the one visible control with this label and value prefix.
+async fn press(window: &CentralShell, code: &str, value: &str) -> Result<(), String> {
+    visible(window, &format!("{code}@{value}*"))?
+        .single_click(PointerEventButton::Left)
+        .await;
+    wait(40).await;
+    Ok(())
+}
+
+/// Open a setting's menu and pick the choice with this value.
 async fn pick(window: &CentralShell, code: &str, value: &str) -> Result<(), String> {
-    let hits: Vec<_> = by_label(window, &format!("{code}@{value}*"))
-        .into_iter()
-        .filter(|h| h.size().height > 0.5)
-        .collect();
-    if hits.len() != 1 {
+    // The row opens its menu, then the choice is clicked.
+    press(window, code, "menu:").await?;
+    press(window, code, value).await?;
+    if !by_label(window, &format!("{code}@{value}*")).is_empty() {
         return Err(format!(
-            "expected 1 {code} control {value:?}, found {}",
-            hits.len()
+            "{code}: the menu stayed open after picking {value}"
         ));
     }
-    hits[0].single_click(PointerEventButton::Left).await;
-    wait(40).await;
     Ok(())
 }
 
@@ -195,7 +206,7 @@ pub fn shl_ral_320_206_layout() {
         let new_id = vault
             .lock()
             .unwrap()
-            .create_object(SPACE, ObjectType::Custom("recipe".into()), "Cake", None)
+            .create_object(SPACE, ObjectType::Custom("cookbook".into()), "Cake", None)
             .map_err(|e| e.to_string())?
             .id;
         for id in [&fx.second, &new_id] {
@@ -280,18 +291,109 @@ pub fn shl_ral_320_204_full_width() {
         open(&window, &vault, &fx.first);
         wait(40).await;
         let normal = visible(&window, "CVS.BLK.110.205.DSK")?.size().width;
-        if normal > 728.0 {
-            return Err(format!("normal width {normal} is over 728px"));
+        // Figma 1100:15509: Normal is 80% of the canvas, so it is neither empty nor full.
+        if normal <= 0.0 {
+            return Err(format!("normal width {normal} is empty"));
         }
         open_type_editor(&window, &fx.type_id).await?;
         pick(&window, "SHL.RAL.320.204.DSK", "full").await?;
         close_type_editor(&window);
         wait(40).await;
         let full = visible(&window, "CVS.BLK.110.205.DSK")?.size().width;
-        if full <= 728.0 {
+        if full <= normal {
             return Err(format!(
-                "full width {full} (normal {normal}) is not over 728px"
+                "full width {full} is not wider than normal {normal}"
             ));
+        }
+        Ok(())
+    });
+}
+
+/// `CVS.BLK.430.104.DSK`: "Set layout width" in the object menu opens the slider; moving it
+/// to 100% widens the page live (Figma `1387:316`).
+pub fn cvs_blk_430_104_layout_width_slider() {
+    run(|window, vault, fx| async move {
+        open(&window, &vault, &fx.first);
+        wait(40).await;
+        let normal = visible(&window, "CVS.BLK.110.205.DSK")?.size().width;
+
+        press(&window, "CVS.BLK.410.001.DSK", "closed").await?;
+        press(&window, "CVS.BLK.430.101.DSK", "layout-width").await?;
+        let card = visible(&window, "CVS.BLK.430.104.DSK")?;
+        if (card.size().width - 400.0).abs() > 0.5 || (card.size().height - 128.0).abs() > 0.5 {
+            return Err(format!(
+                "slider card is {}x{}, Figma is 400x128",
+                card.size().width,
+                card.size().height
+            ));
+        }
+        if card.accessible_value().unwrap_or_default() != "80%" {
+            return Err("slider should start at 80%".into());
+        }
+
+        // Press near the right end of the track: the value goes to 100%.
+        let slider = visible(&window, "SHL.ENT.011.033.DSK")?;
+        let pos = slider.absolute_position();
+        let at = slint::LogicalPosition::new(
+            pos.x + slider.size().width - 4.0,
+            pos.y + slider.size().height / 2.0,
+        );
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::PointerPressed {
+                position: at,
+                button: PointerEventButton::Left,
+            });
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::PointerReleased {
+                position: at,
+                button: PointerEventButton::Left,
+            });
+        wait(40).await;
+        let value = visible(&window, "CVS.BLK.430.104.DSK")?
+            .accessible_value()
+            .unwrap_or_default();
+        if value != "100%" {
+            return Err(format!(
+                "slider read {value:?} after pressing the right end"
+            ));
+        }
+        let wide = visible(&window, "CVS.BLK.110.205.DSK")?.size().width;
+        if wide <= normal {
+            return Err(format!("page is {wide} at 100%, not wider than {normal}"));
+        }
+
+        // Clicking off the slider closes it and keeps the width, also after a restart.
+        let card_pos = visible(&window, "CVS.BLK.430.104.DSK")?.absolute_position();
+        let off = slint::LogicalPosition::new(card_pos.x + 200.0, card_pos.y - 120.0);
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::PointerPressed {
+                position: off,
+                button: PointerEventButton::Left,
+            });
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::PointerReleased {
+                position: off,
+                button: PointerEventButton::Left,
+            });
+        wait(40).await;
+        if !by_label(&window, "CVS.BLK.430.104.DSK").is_empty() {
+            return Err("slider is still open after clicking off".into());
+        }
+        let saved = vault.lock().expect("vault").layout_width_percent();
+        if saved.ok().flatten() != Some(100.0) {
+            return Err("the chosen width was not saved".into());
+        }
+        let again = CentralShell::new().map_err(|e| e.to_string())?;
+        wire_schema_ui(&again, vault.clone());
+        let loaded = again
+            .global::<central_shell::CentralUiBridge>()
+            .get_editor_layout_width();
+        if (loaded - 100.0).abs() > 0.01 {
+            return Err(format!("a new window loaded width {loaded}, not 100"));
         }
         Ok(())
     });

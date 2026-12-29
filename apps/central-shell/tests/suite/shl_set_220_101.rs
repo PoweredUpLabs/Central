@@ -19,6 +19,10 @@ pub fn shl_set_220_101_ed25519_vault_key_inspector() {
         window
             .global::<central_shell::CentralUiBridge>()
             .set_settings_modal_open(true);
+        // The key shows on Identity; Settings opens on General.
+        window
+            .global::<central_shell::SettingsUiBridge>()
+            .set_settings_tab("identity".into());
         slint::platform::update_timers_and_animations();
 
         let identity: Vec<_> =

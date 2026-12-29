@@ -1,112 +1,179 @@
 // Side rail containers (#939, CNTRL-F-449).
 // Source: Team Library `NBPi6LZ9HKe2En69WBqo7N`:
 //   Space header  `SHL.RAL.110.001.DSK` (354:9061)
-//   Rail frame    `SHL.RAL.001.001.DSK` (1621:38) — bottom corners rounded 12px, 12px bottom space
-//   Resize handle `SHL.RAL.001.301.DSK` (1621:38)
-//   Space rail    `SHL.RAL.020.001.DSK` (1760:9323)
-import { CentralTokens } from "../design-tokens.slint";
+//   Rail frame    `SHL.RAL.001.001.DSK` (1621:38)
+//   Resize handle `SHL.RAL.001.301.DSK` (1621:27)
+// The Space rail itself (`SHL.RAL.020.001.DSK`, 1760:9323) is `space-sidebar.slint`
+// inside the left frame.
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { UiSpace } from "../models.slint";
+import { RowIcon, SplitButton } from "rail-parts.slint";
 
+// Avatar, then the space's name with its dropdown and the New split button.
 export component SpaceHeader inherits Rectangle {
-    in property <string> space-name: "Central";
-    in property <string> icon-text: "◈";
-    callback switcher-clicked();
+    in property <[UiSpace]> spaces;
+    in property <string> space-name;
+    callback name-clicked();
+    callback new-clicked();
+    callback more-clicked();
 
-    height: 44px;
-    background: ta.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
-    accessible-role: button;
+    height: 86px;
+    accessible-role: groupbox;
     accessible-label: "SHL.RAL.110.001.DSK";
 
-    HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-xs;
-        alignment: start;
-
+    for sp in root.spaces : Rectangle {
+        x: 8px;
+        y: 12px;
+        width: sp.is_active ? 40px : 0px;
+        height: 40px;
+        visible: sp.is_active;
+        border-radius: 20px;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        background: CentralTokens.color-surface-highlight;
         Text {
-            text: root.icon-text;
-            color: CentralTokens.color-accent-primary;
+            text: sp.icon;
+            color: CentralTokens.color-on-surface;
             font-size: CentralTokens.font-body-md;
+            font-weight: 500;
+            horizontal-alignment: center;
             vertical-alignment: center;
         }
+    }
 
-        Text {
-            horizontal-stretch: 1;
+    // The name takes what the split button leaves, so a long one ends in "…".
+    name-box := Rectangle {
+        x: 8px;
+        y: 52px;
+        width: max(0px, split.x - self.x - 8px);
+        height: 26px;
+        border-radius: CentralTokens.radius-xs;
+        border-width: name-keys.has-focus ? 2px : 0px;
+        border-color: CentralTokens.color-border-focus;
+
+        name := Text {
+            x: 0;
+            width: min(self.preferred-width, name-box.width - 22px);
+            height: 100%;
             text: root.space-name;
-            color: CentralTokens.color-text-primary;
+            color: CentralTokens.color-on-surface;
             font-size: CentralTokens.font-body-md;
-            font-weight: 600;
+            font-weight: 500;
             vertical-alignment: center;
             overflow: elide;
         }
-
-        Text {
-            text: "▾";
-            color: CentralTokens.color-text-muted;
-            font-size: CentralTokens.font-caption;
-            vertical-alignment: center;
+        RowIcon {
+            x: name.width + 2px;
+            width: 20px;
+            height: 100%;
+            source: CentralIcons.rail-chevron-down;
+            tint: CentralTokens.color-on-surface;
+            size: 20px;
         }
-    }
-
-    ta := TouchArea {
-        mouse-cursor: pointer;
-        clicked => { root.switcher-clicked(); }
-    }
-}
-
-export component ResizeHandle inherits Rectangle {
-    callback dragged(/* delta */ length);
-
-    width: 4px;
-    background: ta.has-hover ? CentralTokens.color-accent-primary : transparent;
-    accessible-role: button;
-    accessible-label: "SHL.RAL.001.301.DSK";
-
-    ta := TouchArea {
-        mouse-cursor: col-resize;
-        moved => {
-            if self.pressed {
-                root.dragged(self.mouse-x - self.pressed-x);
+        name-keys := FocusScope {
+            key-pressed(event) => {
+                if event.text == " " || event.text == Key.Return {
+                    root.name-clicked();
+                    return accept;
+                }
+                reject
             }
         }
+        TouchArea {
+            mouse-cursor: pointer;
+            accessible-role: button;
+            accessible-label: "SHL.RAL.020.001.DSK";
+            accessible-value: "switch";
+            accessible-description: root.space-name;
+            accessible-action-default => { root.name-clicked(); }
+            clicked => { root.name-clicked(); }
+        }
+    }
+
+    split := SplitButton {
+        x: parent.width - self.width - 8px;
+        y: name-box.y + (name-box.height - self.height) / 2;
+        new-code: "SHL.RAL.120.202.DSK";
+        more-code: "SHL.RAL.210.206.DSK";
+        new-clicked => { root.new-clicked(); }
+        more-clicked => { root.more-clicked(); }
     }
 }
 
-export component RailFrame inherits VerticalLayout {
-    in property <length> rail-width: 256px;
-    padding-bottom: 12px;
-    width: root.rail-width;
+// The grip on a rail's inner edge. Hidden until the pointer is near or it has
+// the keyboard. A drag asks for a width; the frame decides where it snaps.
+export component ResizeHandle inherits Rectangle {
+    // +1 when dragging right widens the rail (the left rail), -1 on the right.
+    in property <float> grows: 1;
+    in property <length> rail-width;
+    in property <string> side;
+    callback wanted(/* width */ length);
+
+    width: 8px;
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.RightArrow { root.wanted(root.rail-width + root.grows * 64px); return accept; }
+            if event.text == Key.LeftArrow { root.wanted(root.rail-width - root.grows * 64px); return accept; }
+            reject
+        }
+    }
+    Rectangle {
+        x: 2px;
+        y: (parent.height - self.height) / 2;
+        width: 4px;
+        height: 48px;
+        border-radius: 2px;
+        background: CentralTokens.color-accent-bg-default;
+        visible: drag.has-hover || drag.pressed || keys.has-focus;
+    }
+    drag := TouchArea {
+        mouse-cursor: col-resize;
+        accessible-role: slider;
+        accessible-label: "SHL.RAL.001.301.DSK";
+        accessible-value: "\{root.rail-width / 1px}";
+        accessible-description: root.side;
+        accessible-action-increment => { root.wanted(root.rail-width + 64px); }
+        accessible-action-decrement => { root.wanted(root.rail-width - 64px); }
+        moved => {
+            if self.pressed {
+                root.wanted(root.rail-width + root.grows * (self.mouse-x - self.pressed-x));
+            }
+        }
+        clicked => { keys.focus(); }
+    }
+}
+
+// The left rail's card: surface fill, the two bottom corners rounded, 12px of
+// canvas under it. Only the four-column width is drawn, so dragging it narrower
+// than that hides the rail; the top bar's button brings it back.
+export component RailFrame inherits Rectangle {
+    callback hide();
+
     accessible-role: groupbox;
     accessible-label: "SHL.RAL.001.001.DSK";
 
     Rectangle {
-        vertical-stretch: 1;
-        background: CentralTokens.color-bg-rail-outer;
-        border-bottom-left-radius: 12px;
-        border-bottom-right-radius: 12px;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
+        y: 0px;
+        height: parent.height - 12px;
+        background: CentralTokens.color-surface;
+        border-bottom-left-radius: CentralTokens.radius-lg;
+        border-bottom-right-radius: CentralTokens.radius-lg;
         clip: true;
 
-        VerticalLayout {
-            @children
-        }
-    }
-}
-
-export component SpaceRail inherits RailFrame {
-    in property <string> space-name: "Central";
-    callback switcher-clicked();
-    accessible-label: "SHL.RAL.020.001.DSK";
-
-    SpaceHeader {
-        space-name: root.space-name;
-        switcher-clicked => { root.switcher-clicked(); }
-    }
-
-    VerticalLayout {
-        vertical-stretch: 1;
-        padding: CentralTokens.spacing-xs;
-        spacing: CentralTokens.spacing-xs;
         @children
+    }
+
+    ResizeHandle {
+        x: root.width - self.width;
+        y: 0px;
+        height: root.height - 12px;
+        side: "left";
+        rail-width: root.width;
+        wanted(width) => {
+            if width < 224px {
+                root.hide();
+            }
+        }
     }
 }

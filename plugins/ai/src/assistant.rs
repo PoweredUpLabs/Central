@@ -69,12 +69,10 @@ pub struct AssistantWriteResult {
 
 /// `AGT.RUN.010.201` — read legacy `sprint33_ai.json` once when plugin settings have no AI flag.
 pub fn legacy_pref(vault: &VaultManager) -> Result<LegacyAiPreference, VaultError> {
-    let path = vault.data_dir().join(LEGACY_AI_PREF_FILE);
-    if !path.exists() {
+    let Some(raw) = vault.read_state_file(LEGACY_AI_PREF_FILE)? else {
         return Ok(LegacyAiPreference::default());
-    }
-    let raw = fs::read_to_string(path)?;
-    Ok(serde_json::from_str(&raw).unwrap_or_default())
+    };
+    Ok(serde_json::from_slice(&raw).unwrap_or_default())
 }
 
 /// Marks a Space as one the owner invited the assistant into.

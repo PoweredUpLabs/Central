@@ -4,7 +4,7 @@
 //
 // Codes (proposed, flagged to the owner):
 //   SHL.RAL.120.201.DSK  settings button beside the space name
-//   SHL.SET.080.001.DSK  space settings window
+//   SHL.SET.070.016.DSK  Types & Properties page, this window (was SHL.SET.080.001)
 //   SHL.SET.080.101.DSK  nav row (value = page)
 //   CVS.SCM.210.110.DSK  Object types page: User types first, then System (locked)
 //   CVS.SCM.230.110.DSK  Properties page: User properties first, then System (locked)
@@ -114,7 +114,7 @@ component Placeholder inherits VerticalLayout {
     }
 }
 
-component ModelList inherits VerticalLayout {
+export component ModelList inherits VerticalLayout {
     in property <string> title;
     in property <[UiContentModelRow]> rows;
     in property <bool> is-type;
@@ -176,7 +176,7 @@ export component SpaceSettingsWindow inherits Rectangle {
     height: 100%;
     background: #000000A8;
     accessible-role: groupbox;
-    accessible-label: "SHL.SET.080.001.DSK";
+    accessible-label: "SHL.SET.070.016.DSK";
     accessible-value: SchemaUiBridge.space_settings_page;
 
     TouchArea {

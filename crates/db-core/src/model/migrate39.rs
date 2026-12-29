@@ -403,7 +403,7 @@ fn migrate_3902_file_blobs_to_cas(vault: &VaultManager) -> Result<(), VaultError
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
     for (object_id, blob_key, bytes) in blobs {
-        let cid = file_object::put_cas_bytes(vault.data_dir(), &bytes)?;
+        let cid = vault.put_file_for_object(&object_id, &bytes)?;
         if vault.get_object(&object_id)?.is_some() {
             let _ = vault.set_typed_property(
                 &object_id,

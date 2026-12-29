@@ -1,0 +1,124 @@
+// The agent pages' data and actions (CNTRL-F-020, #948). The shell fills this from the
+// vault through `central_plugin_ai::agent::pages`; nothing in here is sample data.
+
+// Chip colour by meaning; the pages map it to the Team Library chip.
+export enum AgentTone {
+    ready,
+    running,
+    waiting,
+    done,
+    idle,
+    failed,
+}
+
+// An agent, a background task or a running session.
+export struct AgentPageRow {
+    id: string,
+    name: string,
+    detail: string,
+    initials: string,
+    status: string,
+    tone: AgentTone,
+}
+
+// A call that waits on the owner (AGT.CMD.310.104, AGT.PRF.310.201).
+export struct AgentWaitingRow {
+    id: string,
+    agent: string,
+    initials: string,
+    when: string,
+    // "Create an issue on GitHub", and the whole sentence with who asks.
+    action: string,
+    ask: string,
+    tool: string,
+    target: string,
+    effect: string,
+    outside: bool,
+}
+
+export struct AgentStepRow {
+    title: string,
+    detail: string,
+    // edit, language or description
+    icon: string,
+    can-undo: bool,
+}
+
+export struct AgentModelRow {
+    id: string,
+    name: string,
+    detail: string,
+    active: bool,
+    can-use: bool,
+}
+
+export struct AgentGrantRow {
+    tool: string,
+    title: string,
+    detail: string,
+    // allow, ask or never
+    grant: string,
+    choices: [string],
+}
+
+export struct AgentGrantGroup {
+    title: string,
+    rows: [AgentGrantRow],
+}
+
+export struct AgentMessageRow {
+    author: string,
+    body: string,
+    mine: bool,
+}
+
+export global AgentPagesBridge {
+    // The page on the canvas: "" (closed), home, waiting, running, run, models, grants or chat.
+    in-out property <string> page: "";
+    in-out property <string> page-title: "Agent CC";
+    // The chat beside an open object (AGT.CMD.010.001).
+    in-out property <bool> rail-open: false;
+    in-out property <bool> loading: false;
+    // What went wrong with the last action, in plain words.
+    in-out property <string> notice: "";
+
+    in-out property <[AgentPageRow]> agents;
+    in-out property <[AgentPageRow]> tasks;
+    in-out property <[AgentPageRow]> running;
+    in-out property <[AgentWaitingRow]> waiting;
+    in-out property <[AgentPageRow]> memory;
+
+    in-out property <string> run-id;
+    in-out property <string> run-title;
+    in-out property <string> run-detail;
+    in-out property <string> run-status;
+    in-out property <AgentTone> run-tone;
+    in-out property <bool> run-can-undo;
+    in-out property <[AgentStepRow]> run-steps;
+
+    in-out property <[AgentModelRow]> models;
+    in-out property <[AgentGrantGroup]> grants;
+
+    in-out property <string> agent-id;
+    in-out property <string> agent-name;
+    in-out property <string> agent-initials;
+    in-out property <string> agent-detail;
+    in-out property <string> agent-status;
+    in-out property <AgentTone> agent-tone;
+    in-out property <[AgentMessageRow]> messages;
+    // The approval the open agent waits on, at most one.
+    in-out property <[AgentWaitingRow]> chat-waiting;
+    // True while the agent is working on a reply.
+    in-out property <bool> replying: false;
+
+    callback open(/* page */ string, /* id */ string);
+    callback tick();
+    callback stop-all();
+    callback answer(/* id */ string, /* allow */ bool);
+    callback undo-run(/* id */ string);
+    callback use-model(/* id */ string);
+    callback set-grant(/* tool */ string, /* grant */ string);
+    callback send(/* text */ string);
+    callback open-memory(/* id */ string);
+    callback close-rail();
+}

@@ -250,7 +250,7 @@ async fn sidebar_dashboard_and_search() -> Result<(), String> {
         expect_struck(&window, "sidebar Favorites")?;
         bridge.set_space_favorites(ModelRc::default());
 
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         bridge.set_recent_objects(tasks());
         dash.set_open(true);
         expect_struck(&window, "dashboard Pinned")?;

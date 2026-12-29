@@ -217,8 +217,8 @@ pub fn cntrl_f_292_vault_key_warning_and_no_keychain_copy() {
     assert!(has(claim));
     save.set_keychain(false);
     assert!(!has(claim), "no promise without a keychain");
-    assert!(has("Keep my vault key in a file on this computer"));
+    assert!(has("Protect my vault key with a password or PIN"));
     assert!(has(
-        "This computer has no keychain, so the saved key isn’t well protected."
+        "No secure key store on this computer, so Central will protect your key with a password or PIN instead. That is less secure and not how Central normally works. Update this computer’s system or hardware to use a secure key store."
     ));
 }

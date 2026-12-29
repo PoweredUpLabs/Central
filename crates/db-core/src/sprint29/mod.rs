@@ -72,6 +72,8 @@ pub(crate) enum RecentScope {
     MemberEdited,
 }
 
+use crate::store::side_file::{read_side_file, write_side_file};
+
 impl RecentScope {
     pub(crate) fn as_str(self) -> &'static str {
         match self {
@@ -304,7 +306,12 @@ impl Sprint29Session {
         };
         let raw = serde_json::to_string_pretty(&file)
             .map_err(|err| VaultError::InvalidInput(err.to_string()))?;
-        fs::write(self.session_path(), raw)?;
+        write_side_file(
+            self.vault.side_key().as_ref(),
+            "state-json",
+            &self.session_path(),
+            raw.as_bytes(),
+        )?;
         Ok(())
     }
 
@@ -313,9 +320,10 @@ impl Sprint29Session {
         if !path.exists() {
             return Ok(());
         }
-        let raw = fs::read_to_string(&path)?;
-        let file: DeviceSessionFile =
-            serde_json::from_str(&raw).map_err(|err| VaultError::InvalidInput(err.to_string()))?;
+        let raw = read_side_file(self.vault.side_key().as_ref(), "state-json", &path)?
+            .unwrap_or_default();
+        let file: DeviceSessionFile = serde_json::from_slice(&raw)
+            .map_err(|err| VaultError::InvalidInput(err.to_string()))?;
         self.last_space = file.last_space;
         self.scroll_y = file.scroll_y;
         self.restore_home_last = file.home_opens_last;
@@ -335,10 +343,13 @@ impl Sprint29Session {
         if let Some(first) = self.tabs.first() {
             self.active_object = first.id.clone();
         }
-        fs::write(
-            self.recently_opened_path(),
+        write_side_file(
+            self.vault.side_key().as_ref(),
+            "state-json",
+            &self.recently_opened_path(),
             serde_json::to_string_pretty(&file.recently_opened)
-                .map_err(|err| VaultError::InvalidInput(err.to_string()))?,
+                .map_err(|err| VaultError::InvalidInput(err.to_string()))?
+                .as_bytes(),
         )?;
         Ok(())
     }
@@ -348,9 +359,10 @@ impl Sprint29Session {
         if !path.exists() {
             return Vec::new();
         }
-        fs::read_to_string(&path)
+        read_side_file(self.vault.side_key().as_ref(), "state-json", &path)
             .ok()
-            .and_then(|raw| serde_json::from_str(&raw).ok())
+            .flatten()
+            .and_then(|raw| serde_json::from_slice(&raw).ok())
             .unwrap_or_default()
     }
 
@@ -360,10 +372,13 @@ impl Sprint29Session {
         list.retain(|id| id != object_id);
         list.insert(0, object_id.to_string());
         list.truncate(20);
-        fs::write(
-            self.recently_opened_path(),
+        write_side_file(
+            self.vault.side_key().as_ref(),
+            "state-json",
+            &self.recently_opened_path(),
             serde_json::to_string_pretty(&list)
-                .map_err(|err| VaultError::InvalidInput(err.to_string()))?,
+                .map_err(|err| VaultError::InvalidInput(err.to_string()))?
+                .as_bytes(),
         )?;
         Ok(())
     }
