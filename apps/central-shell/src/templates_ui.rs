@@ -1,7 +1,11 @@
 //! Sprint 57 — wire `TemplatesUiBridge` ↔ `UiIntent::Template`.
 
-use crate::{CentralShell, TemplatesUiBridge, UiTemplatePickerRow};
-use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use crate::{
+    sync_rows, CentralShell, CentralUiBridge, TemplatesUiBridge, UiTemplateCard,
+    UiTemplatePickerRow,
+};
+use db_core::BLANK_TEMPLATE_START;
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use ui_bridge::{
     refresh_picker, Cover as TemplateCover, Prefill, TemplateIntent, TemplatePickerRow,
     TemplatesSession, UiIntent, UiViewportSnapshot,
@@ -9,6 +13,52 @@ use ui_bridge::{
 
 pub fn publish_templates_session(window: &CentralShell, snapshot: &UiViewportSnapshot) {
     publish_session(window, &snapshot.templates_session);
+    let bridge = window.global::<TemplatesUiBridge>();
+    bridge.set_type_templates(sync_rows(
+        bridge.get_type_templates(),
+        snapshot
+            .ui_type_templates
+            .iter()
+            .map(to_slint_template)
+            .collect(),
+        |left, right| left.id == right.id,
+    ));
+    let open = snapshot
+        .active_object_card
+        .as_ref()
+        .filter(|card| card.id == snapshot.template_picker_object_id);
+    bridge.set_inline_type_key(open.map_or("", |card| card.type_key.as_str()).into());
+    bridge.set_inline_object_id(open.map_or("", |card| card.id.as_str()).into());
+}
+
+pub(crate) fn to_slint_template(card: &ui_bridge::UiTemplateCard) -> UiTemplateCard {
+    UiTemplateCard {
+        id: card.id.as_str().into(),
+        name: card.name.as_str().into(),
+        target_type: card.target_type.as_str().into(),
+        block_preview: card.block_preview.as_str().into(),
+    }
+}
+
+/// The inline picker's cards (`CVS.SCM.400.101`): the type's templates, then Blank
+/// (`CVS.SCM.400.102`), each kept while its name holds `query`.
+pub fn picker_cards(
+    templates: impl Iterator<Item = UiTemplateCard>,
+    type_key: &str,
+    query: &str,
+) -> Vec<UiTemplateCard> {
+    let query = query.trim().to_lowercase();
+    let blank = UiTemplateCard {
+        id: BLANK_TEMPLATE_START.into(),
+        name: "Blank".into(),
+        target_type: type_key.into(),
+        block_preview: SharedString::new(),
+    };
+    templates
+        .filter(|card| card.target_type == type_key)
+        .chain([blank])
+        .filter(|card| card.name.to_lowercase().contains(&query))
+        .collect()
 }
 
 pub fn publish_picker_rows(window: &CentralShell, rows: &[TemplatePickerRow]) {
@@ -29,6 +79,34 @@ pub fn publish_picker_rows(window: &CentralShell, rows: &[TemplatePickerRow]) {
 
 pub fn wire_templates_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender<UiIntent>) {
     let bridge = window.global::<TemplatesUiBridge>();
+
+    bridge.on_cards_for(|templates, type_key, query| {
+        ModelRc::new(VecModel::from(picker_cards(
+            templates.iter(),
+            &type_key,
+            &query,
+        )))
+    });
+    {
+        let tx = intent_tx.clone();
+        bridge.on_start_from(move |object_id, template_id| {
+            let _ = tx.try_send(UiIntent::Template(TemplateIntent::StartFrom {
+                object_id: object_id.to_string(),
+                template_id: template_id.to_string(),
+            }));
+        });
+    }
+    {
+        let tx = intent_tx.clone();
+        let weak = window.as_weak();
+        bridge.on_new_for_type(move |type_key| {
+            let Some(win) = weak.upgrade() else { return };
+            let _ = tx.try_send(UiIntent::Template(TemplateIntent::NewForType {
+                space_id: win.global::<CentralUiBridge>().get_active_space_id().into(),
+                type_key: type_key.to_string(),
+            }));
+        });
+    }
 
     {
         let weak = window.as_weak();

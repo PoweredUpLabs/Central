@@ -18,8 +18,8 @@ use crate::agent::rules::{build_system_prompt, collect_rules};
 use crate::agent::run::{AgentSafety, RunContext, RunRecorder, RunStatus, SessionRegistry};
 
 const AGENT_TEMPLATE_KEY: &str = "oneshot_template";
-const AGENT_PROVIDER_KEY: &str = "provider";
-const AGENT_MODEL_KEY: &str = "cloud_model_id";
+pub(crate) const AGENT_PROVIDER_KEY: &str = "provider";
+pub(crate) const AGENT_MODEL_KEY: &str = "cloud_model_id";
 const AGENT_PROMPT_KEY: &str = "system_prompt";
 
 /// What a stopped run says.
@@ -61,7 +61,7 @@ pub(super) fn plan_for(agent: &ObjectSnapshot) -> Result<RunPlan, String> {
         return Ok(RunPlan::Template(template));
     }
     let entry = text_prop(agent, AGENT_PROVIDER_KEY)
-        .and_then(|id| ProviderRegistry::entry_for_preset(&id))
+        .and_then(|id| ProviderRegistry::entry_for_agent(&id))
         // Custom and Azure presets need an address the agent has no property for yet.
         .filter(|e| !e.base_url.is_empty() && !e.base_url.contains('{'))
         .ok_or_else(|| format!("{} has no provider set up yet.", agent.title))?;
@@ -77,6 +77,8 @@ pub(super) struct Job<'a> {
     pub space_id: &'a str,
     pub conversation_id: &'a str,
     pub prompt: &'a str,
+    /// Earlier messages of the same chat, oldest first, as `user` and `assistant`.
+    pub history: &'a [ChatMessage],
 }
 
 /// How a run ended. `recorder` is set once the agent was actually called.
@@ -331,6 +333,21 @@ fn messages(
     let mut out = Vec::new();
     let mut prompt = job.prompt.to_string();
     match plan {
+        // A command takes one prompt, so the chat so far goes in front of it.
+        RunPlan::Template(_) if !job.history.is_empty() => {
+            let earlier: Vec<String> = job
+                .history
+                .iter()
+                .map(|m| {
+                    let who = if m.role == "user" { "Owner" } else { "You" };
+                    format!("{who}: {}", m.content)
+                })
+                .collect();
+            prompt = format!(
+                "The chat so far:\n{}\n\nReply to this:\n{prompt}",
+                earlier.join("\n")
+            );
+        }
         // The prompt is one argument of the command; it must never read as an option.
         RunPlan::Template(_) if prompt.starts_with('-') => prompt.insert(0, ' '),
         RunPlan::Template(_) => {}
@@ -342,13 +359,14 @@ fn messages(
             if !system.is_empty() {
                 out.push(message("system", system));
             }
+            out.extend_from_slice(job.history);
         }
     }
     out.push(message("user", prompt));
     out
 }
 
-fn message(role: &str, content: String) -> ChatMessage {
+pub(super) fn message(role: &str, content: String) -> ChatMessage {
     ChatMessage {
         role: role.into(),
         content,
@@ -388,7 +406,7 @@ fn remove_key(text: &str, key: Option<&str>) -> String {
     }
 }
 
-fn text_prop(snap: &ObjectSnapshot, key: &str) -> Option<String> {
+pub(crate) fn text_prop(snap: &ObjectSnapshot, key: &str) -> Option<String> {
     snap.properties
         .get(key)
         .and_then(Value::as_str)

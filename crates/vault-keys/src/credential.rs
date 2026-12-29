@@ -118,8 +118,31 @@ fn open_host_file(
     };
     match SealedFileStore::open(&path, &key) {
         Ok(store) => Ok(store),
-        Err(first) => SealedFileStore::open_rekeyed(&path, legacy, &key).map_err(|_| first),
+        Err(first) => match SealedFileStore::open_rekeyed(&path, legacy, &key) {
+            Ok(store) => Ok(store),
+            // Neither opens it: the key that sealed it is gone (the key store was reset,
+            // or the file came from another computer). Keeping it in place would shut the
+            // owner out even with the recovery words, so it is moved aside, never deleted.
+            Err(KeyError::AuthFailed) => {
+                set_aside_unreadable(&path)?;
+                SealedFileStore::open(&path, &key)
+            }
+            Err(_) => Err(first),
+        },
     }
+}
+
+/// Renames a secrets file that can no longer be opened to the first free `<name>.old-N`.
+fn set_aside_unreadable(path: &Path) -> Result<(), KeyError> {
+    let aside = (1u32..)
+        .map(|n| {
+            let mut name = path.as_os_str().to_os_string();
+            name.push(format!(".old-{n}"));
+            PathBuf::from(name)
+        })
+        .find(|aside| !aside.exists())
+        .ok_or_else(|| KeyError::Store("no free name for the old secrets file".into()))?;
+    fs::rename(path, aside).map_err(|e| KeyError::Store(e.to_string()))
 }
 
 /// The OS credential store that holds the file keys, when this computer has a usable one.
@@ -481,9 +504,7 @@ impl PartitionedSecretStore {
     /// Keeps the saved vault key only under `password`: it is wrapped, read back and
     /// compared, and only then is the plain entry deleted. No saved key is an error.
     pub fn protect_vault_key(&self, password: &str) -> Result<(), KeyError> {
-        let entry = self
-            .protected_entry()?
-            .ok_or_else(|| KeyError::Store("no saved vault key to protect".into()))?;
+        let entry = self.protected_entry()?.ok_or(KeyError::NotFound)?;
         let plain = find_vault_key(self.vault_key.as_ref(), self.account()?.as_deref())?
             .map(|(_, secret)| zeroize::Zeroizing::new(secret))
             .ok_or(KeyError::NotFound)?;
@@ -527,6 +548,10 @@ impl PartitionedSecretStore {
                 .lock()
                 .map_err(|_| KeyError::Store("vault key account poisoned".into()))? =
                 Some(hex::encode(public));
+        }
+        // A key saved plain again (the owner entered it) replaces any protected copy.
+        if let Some(entry) = self.protected_entry()? {
+            self.local.delete(&entry)?;
         }
         Ok(())
     }
@@ -916,6 +941,30 @@ mod tests {
         );
         let again = open_host_file(path, LOCAL_DEVICE_PASSPHRASE, Some(&os)).unwrap();
         assert_eq!(again.get("a").unwrap().as_deref(), Some(&b"one"[..]));
+    }
+
+    #[test]
+    fn cntrl_b_027_a_lost_file_key_sets_the_file_aside_instead_of_locking_out() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("device.secrets");
+        let before = MemoryStore::new();
+        let store = open_host_file(path.clone(), LOCAL_DEVICE_PASSPHRASE, Some(&before)).unwrap();
+        store.put("a", b"one").unwrap();
+        drop(store);
+        let sealed = fs::read(&path).unwrap();
+        // The key store no longer holds the key that sealed the file.
+        let after = MemoryStore::new();
+        let fresh = open_host_file(path.clone(), LOCAL_DEVICE_PASSPHRASE, Some(&after)).unwrap();
+        assert_eq!(fresh.get("a").unwrap(), None);
+        assert_eq!(
+            fs::read(dir.path().join("device.secrets.old-1")).unwrap(),
+            sealed
+        );
+        // With no key store to ask, a file is left where it is.
+        drop(fresh);
+        let kept = fs::read(&path).unwrap();
+        assert!(open_host_file(path.clone(), LOCAL_DEVICE_PASSPHRASE, None).is_err());
+        assert_eq!(fs::read(&path).unwrap(), kept);
     }
 
     #[test]

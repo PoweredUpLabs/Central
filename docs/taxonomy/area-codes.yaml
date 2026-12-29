@@ -13,7 +13,7 @@ areas:
   - code: AU
     name: Auth / device identity / Ed25519
   - code: MK
-    name: Marketplace / Packs / Extension Library
+    name: Extensions / Marketplace / Packs
   - code: DV
     name: DevOps / CI / release
   - code: AG

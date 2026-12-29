@@ -483,9 +483,61 @@ fn load_devices(vault: &VaultManager, state: &mut SettingsState) -> Result<(), S
     Ok(())
 }
 
+/// Keeps the vault key saved on this device only under the new PIN or password. A key
+/// that is not saved on this device has nothing to protect. While the key is already
+/// protected, it is in the open vault's memory and is wrapped again under the new secret.
+fn protect_saved_key(
+    store: &PartitionedSecretStore,
+    vault: Option<&VaultManager>,
+    secret: &str,
+) -> Result<(), SettingsError> {
+    let fail = |why: String| {
+        SettingsError::Message(format!(
+            "Your lock is on, but Central couldn't protect the vault key with it: {why}"
+        ))
+    };
+    // The open vault keeps the key in memory from here on: the saved copy goes under the lock.
+    if let Some(vault) = vault {
+        vault.hold_key_in_memory(&vault.recovery_phrase_words()?)?;
+    }
+    if store.vault_key_is_protected().unwrap_or(false) {
+        let vault = vault.ok_or_else(|| fail("the vault is not open".into()))?;
+        let words = vault.recovery_phrase_words()?;
+        store
+            .put(vault_keys::ACCOUNT_PHRASE_SECRET_NAME, words.as_bytes())
+            .map_err(|e| fail(e.to_string()))?;
+    }
+    match store.protect_vault_key(secret) {
+        Ok(()) | Err(vault_keys::KeyError::NotFound) => Ok(()),
+        Err(err) => Err(fail(err.to_string())),
+    }
+}
+
+/// Saves the vault key plain again when the lock is turned off. A key that is not
+/// protected is left as it is.
+fn release_key_protection(
+    state: &SettingsState,
+    vault: Option<&VaultManager>,
+) -> Result<(), SettingsError> {
+    let store = open_store(&state.data_dir)?;
+    if !store.vault_key_is_protected().unwrap_or(false) {
+        return Ok(());
+    }
+    let vault = vault.ok_or_else(|| {
+        SettingsError::Message(
+            "Open the vault to turn the lock off: its key is under the lock.".into(),
+        )
+    })?;
+    let words = vault.recovery_phrase_words()?;
+    store
+        .put(vault_keys::ACCOUNT_PHRASE_SECRET_NAME, words.as_bytes())
+        .map_err(|e| SettingsError::Message(e.to_string()))
+}
+
 /// Store the app-lock verifier (Argon2id, never the secret itself) and its kind.
 fn store_lock_secret(
     state: &mut SettingsState,
+    vault: Option<&VaultManager>,
     secret: &str,
     kind: &str,
 ) -> Result<(), SettingsError> {
@@ -506,7 +558,7 @@ fn store_lock_secret(
     state.pin_locked = false;
     state.lock_kind = kind.into();
     state.idle_ms = 0;
-    Ok(())
+    protect_saved_key(&store, vault, secret)
 }
 
 fn read_lock_kind(store: &PartitionedSecretStore) -> Result<String, SettingsError> {
@@ -544,6 +596,18 @@ pub fn lock_for_startup(state: &mut SettingsState) {
         state.last_error = err.to_string();
     }
     state.pin_locked = state.pin_set;
+    // The owner already typed the PIN or password to open the vault: not twice.
+    if UNLOCKED_AT_LAUNCH.swap(false, std::sync::atomic::Ordering::SeqCst) {
+        state.pin_locked = false;
+    }
+}
+
+static UNLOCKED_AT_LAUNCH: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// Call once the vault was opened with the owner's PIN or password at launch.
+pub fn mark_unlocked_at_launch() {
+    UNLOCKED_AT_LAUNCH.store(true, std::sync::atomic::Ordering::SeqCst);
 }
 
 /// Whether `words` are the open vault's key. Spacing between the words does not matter.
@@ -976,7 +1040,7 @@ pub fn apply_settings_intent(
                     "PIN must be at least 4 digits".into(),
                 ));
             }
-            store_lock_secret(state, pin, "pin")?;
+            store_lock_secret(state, vault, pin, "pin")?;
             Ok(None)
         }
         SettingsIntent::SetPassword { password } => {
@@ -985,10 +1049,11 @@ pub fn apply_settings_intent(
                     "Password must be at least {MIN_LOCK_PASSWORD_CHARS} characters"
                 )));
             }
-            store_lock_secret(state, password, "password")?;
+            store_lock_secret(state, vault, password, "password")?;
             Ok(None)
         }
         SettingsIntent::ClearPin => {
+            release_key_protection(state, vault)?;
             let store = open_store(&state.data_dir)?;
             let _ = store.delete(PIN_SALT_SECRET);
             let _ = store.delete(PIN_VERIFIER_SECRET);
@@ -1003,6 +1068,7 @@ pub fn apply_settings_intent(
             if !is_vault_key(vault, words)? {
                 return Err(SettingsError::Message("incorrect vault key".into()));
             }
+            release_key_protection(state, Some(vault))?;
             let store = open_store(&state.data_dir)?;
             let _ = store.delete(PIN_SALT_SECRET);
             let _ = store.delete(PIN_VERIFIER_SECRET);

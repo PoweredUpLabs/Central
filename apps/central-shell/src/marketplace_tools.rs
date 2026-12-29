@@ -1,5 +1,5 @@
-//! Dewey: `MKT.TOL.210.101.DSK`, `MKT.TOL.210.201.DSK`, `MKT.TOL.310.101.DSK`,
-//! `MKT.TOL.910.101.DSK` — Marketplace Tools tab (`category = tools` registry rows only).
+//! Dewey: `EXT.MKT.214.101.DSK`, `EXT.MKT.214.201.DSK`, `EXT.MKT.314.101.DSK`,
+//! `EXT.MKT.914.101.DSK` — Marketplace Tools tab (`category = tools` registry rows only).
 
 use slint::{ComponentHandle, ModelRc, VecModel};
 

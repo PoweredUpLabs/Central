@@ -19,6 +19,7 @@ pub use shell_window::{
 };
 
 mod editor_ui;
+mod find_ui;
 mod marketplace_packs;
 mod object_chrome_ui;
 mod sidebar_ui;
@@ -68,6 +69,7 @@ pub mod shell_fonts;
 mod sprint16;
 pub use sprint16::wire_sprint16;
 
+mod schema_catalog;
 mod schema_ui;
 pub use schema_ui::{harness_probes_enabled, wire_schema_ui, HARNESS_PROBES_ENV};
 
@@ -75,6 +77,8 @@ mod onboarding;
 pub mod vault_key_blur;
 pub use onboarding::{needs_onboarding, phrase_words, wire_onboarding, VAULT_KEY_WORDS};
 
+mod catalog_synonyms;
+pub mod launch_unlock;
 mod settings_ui;
 pub use settings_ui::wire_settings_ui;
 
@@ -94,6 +98,8 @@ pub(crate) fn refresh_marketplace_installables(
     marketplace_plugins::fill_marketplace_plugins(window, catalog);
     marketplace_tools::fill_marketplace_tools(window, catalog);
 }
+#[cfg(feature = "plugin-ai")]
+pub mod agent_pages;
 pub mod plugin_setup;
 pub mod plugin_ui;
 pub mod plugins;
@@ -512,6 +518,11 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_space_favorites_summary(SharedString::from(
         snapshot.space_favorites_summary.as_str(),
     ));
+    bridge.set_space_pinned(sync_rows(
+        bridge.get_space_pinned(),
+        snapshot.ui_space_pinned.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
+    ));
     bridge.set_space_saved_views(sync_rows(
         bridge.get_space_saved_views(),
         snapshot
@@ -646,15 +657,10 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_schema_property_summary(SharedString::from(
         snapshot.schema_property_summary.as_str(),
     ));
-    let slint_templates: Vec<UiTemplateCard> = snapshot
+    let slint_templates = snapshot
         .ui_templates
         .iter()
-        .map(|card| UiTemplateCard {
-            id: SharedString::from(card.id.as_str()),
-            name: SharedString::from(card.name.as_str()),
-            target_type: SharedString::from(card.target_type.as_str()),
-            block_preview: SharedString::from(card.block_preview.as_str()),
-        })
+        .map(templates_ui::to_slint_template)
         .collect();
     bridge.set_templates(sync_rows(
         bridge.get_templates(),
@@ -665,6 +671,10 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
 
     // 6. Active Object Editor state (`active_object`, `active_object_properties`, `active_object_blocks`)
     if let Some(card) = &snapshot.active_object_card {
+        // Who can see this stays open while its own switches change, not across objects.
+        if bridge.get_active_object().id != card.id.as_str() {
+            bridge.set_active_shared_with_popover_open(false);
+        }
         bridge.set_active_object(to_slint_card(card));
     }
     let slint_props = to_slint_properties(&snapshot.active_object_properties);
@@ -734,7 +744,6 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         })
         .collect();
     bridge.set_active_shared_with_rows(ModelRc::new(VecModel::from(shared_with_rows)));
-    bridge.set_active_shared_with_popover_open(snapshot.active_shared_with_popover_open);
     bridge.set_links_panel_digest(SharedString::from(snapshot.links_panel_digest.as_str()));
     // CVS.BLK.160.101 — Version history rows, newest first.
     let revisions: Vec<UiRevision> = snapshot
@@ -941,9 +950,9 @@ pub fn wire_live_vault(
     wire_settings_privacy_shell(window, vault.clone());
     // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
     wire_marketplace_packs(window, vault.clone());
-    // ENG.EXT.010.201.COR: plugins read and write this vault through `ShellHost`.
+    // ENG.EXH.010.201.COR: plugins read and write this vault through `ShellHost`.
     plugins::runtime().connect_vault(vault.clone());
-    // MKT.PLG / MKT.TOL: Plugins and Tools tabs list the registry (split by category).
+    // EXT.MKT.213 / EXT.MKT.214: Plugins and Tools tabs list the registry (split by category).
     marketplace_plugins::wire_marketplace_plugins(window, plugins::runtime());
     marketplace_tools::wire_marketplace_tools(window, plugins::runtime());
     plugin_ui::wire_plugin_ui(window, plugins::runtime());

@@ -19,6 +19,8 @@ mod cvs_scm_210_201;
 mod cvs_scm_210_202;
 #[path = "suite/cvs_scm_210_203.rs"]
 mod cvs_scm_210_203;
+#[path = "suite/cvs_scm_210_203_catalog.rs"]
+mod cvs_scm_210_203_catalog;
 #[path = "suite/cvs_scm_220_201.rs"]
 mod cvs_scm_220_201;
 #[path = "suite/cvs_scm_220_202.rs"]
@@ -67,6 +69,8 @@ mod cvs_scm_260_202;
 mod cvs_scm_260_203;
 #[path = "suite/cvs_scm_400_101.rs"]
 mod cvs_scm_400_101;
+#[path = "suite/cvs_scm_400_101_inline.rs"]
+mod cvs_scm_400_101_inline;
 #[path = "suite/cvs_scm_400_102.rs"]
 mod cvs_scm_400_102;
 #[path = "suite/cvs_scm_410_203.rs"]
@@ -174,6 +178,18 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_scm_210_203", "cvs_scm_210_203_type_library_restore_hidden") => {
             cvs_scm_210_203::cvs_scm_210_203_type_library_restore_hidden()
         }
+        ("cvs_scm_210_203_catalog", "cvs_scm_210_203_catalog_adds_and_opens_with_the_mouse") => {
+            cvs_scm_210_203_catalog::cvs_scm_210_203_catalog_adds_and_opens_with_the_mouse()
+        }
+        ("cvs_scm_210_203_catalog", "cvs_scm_210_203_catalog_works_from_the_keyboard") => {
+            cvs_scm_210_203_catalog::cvs_scm_210_203_catalog_works_from_the_keyboard()
+        }
+        ("cvs_scm_210_203_catalog", "cvs_scm_230_101_property_catalog_adds_and_opens") => {
+            cvs_scm_210_203_catalog::cvs_scm_230_101_property_catalog_adds_and_opens()
+        }
+        ("cvs_scm_210_203_catalog", "shl_ent_011_144_strip_jumps_to_a_letter") => {
+            cvs_scm_210_203_catalog::shl_ent_011_144_strip_jumps_to_a_letter()
+        }
         ("cvs_scm_220_201", "cvs_scm_220_201_template_block_tree_editor") => {
             cvs_scm_220_201::cvs_scm_220_201_template_block_tree_editor()
         }
@@ -249,6 +265,9 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_scm_400_101", "cvs_scm_400_101_template_picker_lists_titles_and_default") => {
             cvs_scm_400_101::cvs_scm_400_101_template_picker_lists_titles_and_default()
         }
+        ("cvs_scm_400_101_inline", "cvs_scm_400_101_new_note_offers_its_templates") => {
+            cvs_scm_400_101_inline::cvs_scm_400_101_new_note_offers_its_templates()
+        }
         ("cvs_scm_400_102", "cvs_scm_400_102_blank_start_in_template_picker") => {
             cvs_scm_400_102::cvs_scm_400_102_blank_start_in_template_picker()
         }
@@ -277,6 +296,22 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_scm_210_203",
         "cvs_scm_210_203_type_library_restore_hidden",
+    ),
+    (
+        "cvs_scm_210_203_catalog",
+        "cvs_scm_210_203_catalog_adds_and_opens_with_the_mouse",
+    ),
+    (
+        "cvs_scm_210_203_catalog",
+        "cvs_scm_210_203_catalog_works_from_the_keyboard",
+    ),
+    (
+        "cvs_scm_210_203_catalog",
+        "cvs_scm_230_101_property_catalog_adds_and_opens",
+    ),
+    (
+        "cvs_scm_210_203_catalog",
+        "shl_ent_011_144_strip_jumps_to_a_letter",
     ),
     (
         "cvs_scm_220_201",
@@ -353,6 +388,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_scm_400_101",
         "cvs_scm_400_101_template_picker_lists_titles_and_default",
+    ),
+    (
+        "cvs_scm_400_101_inline",
+        "cvs_scm_400_101_new_note_offers_its_templates",
     ),
     (
         "cvs_scm_400_102",

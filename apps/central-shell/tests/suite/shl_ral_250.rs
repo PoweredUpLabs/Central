@@ -185,9 +185,11 @@ pub fn shl_ral_250_001_editing_type_sidebar() {
             return Err(format!("frame {mode:?} after Cancel"));
         }
 
-        // The Types panel (content model) Edit opens the same sidebar.
+        // The Types panel in the space's settings opens the same sidebar.
         let schema = window.global::<central_shell::SchemaUiBridge>();
-        schema.invoke_open_content_model();
+        schema.invoke_refresh_content_model();
+        schema.set_space_settings_page("object_types".into());
+        schema.set_space_settings_open(true);
         wait(40).await;
         click(&window, &format!("SHL.RAL.250.001.DSK@edit:{}", fx.type_id)).await?;
         if !schema.get_type_editor_open() {
@@ -304,6 +306,210 @@ pub fn shl_ral_310_201_type_names() {
         click(&window, "SHL.RAL.250.207.DSK@save").await?;
         if names(&vault, &fx.type_id) != ("Dish".into(), "Dishs".into()) {
             return Err(format!("Dish names {:?}", names(&vault, &fx.type_id)));
+        }
+        Ok(())
+    });
+}
+
+fn press(window: &CentralShell, key: impl Into<SharedString>) {
+    let text: SharedString = key.into();
+    for event in [
+        slint::platform::WindowEvent::KeyPressed { text: text.clone() },
+        slint::platform::WindowEvent::KeyReleased { text },
+    ] {
+        window.window().dispatch_event(event);
+    }
+    slint::platform::update_timers_and_animations();
+}
+
+/// Dewey: `SHL.RAL.250.001.DSK` — the panel works from the keyboard alone: type a
+/// name, Tab to Header position, pick Center, then go back to Save (#731).
+pub fn shl_ral_250_001_keyboard_only() {
+    use slint::platform::Key;
+    run(|window, vault, fx| async move {
+        open(&window, &vault, &fx.soup);
+        wait(40).await;
+        edit_type_beside(&window).await?;
+        // Start in the name field with its text selected, as Tab leaves it.
+        field(&window, "name")?
+            .single_click(PointerEventButton::Left)
+            .await;
+        press(&window, Key::Backtab);
+        press(&window, Key::Tab);
+        for letter in ["D", "i", "s", "h"] {
+            press(&window, letter);
+        }
+        // Icon, plural, Layout type, Header position.
+        for _ in 0..4 {
+            press(&window, Key::Tab);
+        }
+        press(&window, Key::Return);
+        wait(20).await;
+        if visible(&window, "SHL.RAL.320.202.DSK@center").len() != 1 {
+            return Err("Enter did not open Header position".into());
+        }
+        press(&window, Key::Escape);
+        wait(20).await;
+        if !visible(&window, "SHL.RAL.320.202.DSK@center").is_empty() {
+            return Err("Escape did not close the menu".into());
+        }
+        press(&window, " ");
+        wait(20).await;
+        press(&window, Key::Tab);
+        press(&window, Key::Tab);
+        press(&window, Key::Return);
+        wait(20).await;
+        let widget = value_of(&window, "SHL.RAL.320.001.DSK")?;
+        if !widget.contains("header:center") {
+            return Err(format!("layout after the keyboard pick: {widget}"));
+        }
+        // Layout type, plural, icon, name, Save.
+        for _ in 0..5 {
+            press(&window, Key::Backtab);
+        }
+        press(&window, Key::Return);
+        wait(40).await;
+        if names(&vault, &fx.type_id).0 != "Dish" {
+            return Err(format!("saved names {:?}", names(&vault, &fx.type_id)));
+        }
+        if value_of(&window, "SHL.RAL.040.001.DSK")? != "mode:properties" {
+            return Err("Save did not bring the properties sidebar back".into());
+        }
+        Ok(())
+    });
+}
+
+/// Dewey: `SHL.RAL.250.001.DSK` — in the smallest window the panel keeps its title
+/// row, fits the width, and scrolls down to Delete type by wheel or Tab (#731).
+pub fn shl_ral_250_001_smallest_window() {
+    use slint::platform::{Key, WindowEvent};
+    run(|window, _vault, fx| async move {
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(360.0, 480.0));
+        let schema = window.global::<central_shell::SchemaUiBridge>();
+        schema.set_space_settings_open(true);
+        schema.invoke_edit_type(fx.type_id.as_str().into());
+        schema.set_space_settings_open(false);
+        wait(40).await;
+
+        for key in [
+            "SHL.RAL.250.207.DSK@cancel",
+            "SHL.RAL.250.207.DSK@save",
+            "SHL.RAL.320.206.DSK@menu:basic",
+        ] {
+            let hits = visible(&window, key);
+            let [one] = hits.as_slice() else {
+                return Err(format!("expected 1 {key}, found {}", hits.len()));
+            };
+            let left = one.absolute_position().x;
+            let right = left + one.size().width;
+            if left < 0.0 || right > 360.0 {
+                return Err(format!("{key} runs off the window: {left}..{right}"));
+            }
+        }
+
+        // A control scrolled out of view isn't found at all.
+        let delete_in_view = |window: &CentralShell| {
+            visible(window, "SHL.RAL.250.208.DSK").iter().any(|one| {
+                let bottom = one.absolute_position().y + one.size().height;
+                bottom <= 480.0
+            })
+        };
+        if delete_in_view(&window) {
+            return Err("this window should be too short for the whole panel".into());
+        }
+        let position = slint::LogicalPosition::new(200.0, 300.0);
+        let wheel = |delta_y: f32| {
+            window
+                .window()
+                .dispatch_event(WindowEvent::PointerScrolled {
+                    position,
+                    delta_x: 0.0,
+                    delta_y,
+                });
+        };
+        wheel(-4000.0);
+        wait(300).await;
+        if !delete_in_view(&window) {
+            return Err("the wheel did not reach Delete type".into());
+        }
+        let save = visible(&window, "SHL.RAL.250.207.DSK@save")[0].absolute_position();
+        if save.y > 48.0 {
+            return Err("the title row scrolled away".into());
+        }
+        wheel(4000.0);
+        wait(300).await;
+
+        // Tab brings each control it lands on into view, down to the last one.
+        field(&window, "name")?
+            .single_click(PointerEventButton::Left)
+            .await;
+        for _ in 0..60 {
+            press(&window, Key::Tab);
+            if delete_in_view(&window) {
+                return Ok(());
+            }
+        }
+        Err("Tab never reached Delete type".into())
+    });
+}
+
+/// Dewey: `CVS.SCM.210.120.DSK` — a type's page (Figma `1264:1216`): the layout preview
+/// fills 80% of the canvas and follows the panel, Editing type takes the right rail, and
+/// the left rail stays. Space settings waits behind it and is back after Cancel. In the
+/// smallest window only the panel shows.
+pub fn cvs_scm_210_120_type_page() {
+    run(|window, _vault, fx| async move {
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(1600.0, 900.0));
+        let schema = window.global::<central_shell::SchemaUiBridge>();
+        schema.set_space_settings_open(true);
+        schema.set_space_settings_page("object_types".into());
+        schema.invoke_edit_type(fx.type_id.as_str().into());
+        wait(60).await;
+
+        let card = |window: &CentralShell| -> Result<(f32, f32, String), String> {
+            let hits = visible(window, "CVS.SCM.210.120.DSK");
+            let [one] = hits.as_slice() else {
+                return Err(format!("expected 1 layout preview, found {}", hits.len()));
+            };
+            Ok((
+                one.absolute_position().x,
+                one.size().width,
+                one.accessible_value().unwrap_or_default().to_string(),
+            ))
+        };
+        // Canvas: 1600 less the dock (64), left rail (256) and right rail (320).
+        let (x, width, value) = card(&window)?;
+        if (width - 768.0).abs() > 1.0 || (x - 416.0).abs() > 1.0 || value != "basic|left|line" {
+            return Err(format!("preview at {x}, {width} wide, {value}"));
+        }
+        if !visible(&window, "SHL.SET.070.016.DSK").is_empty() {
+            return Err("Space settings shows over the type's page".into());
+        }
+        schema.invoke_type_edit_set_layout("action".into(), "center".into(), "list".into(), true);
+        wait(40).await;
+        let (x, width, value) = card(&window)?;
+        if width < 920.0 || x > 340.0 || value != "action|center|list|full" {
+            return Err(format!("full width preview at {x}, {width} wide, {value}"));
+        }
+
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(360.0, 480.0));
+        wait(40).await;
+        if !visible(&window, "CVS.SCM.210.120.DSK").is_empty() {
+            return Err("the preview shows in the smallest window".into());
+        }
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(1600.0, 900.0));
+        wait(40).await;
+        click(&window, "SHL.RAL.250.207.DSK@cancel").await?;
+        if visible(&window, "SHL.SET.070.016.DSK").len() != 1 {
+            return Err("Cancel did not bring Space settings back".into());
         }
         Ok(())
     });

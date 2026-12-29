@@ -22,15 +22,15 @@ When this file and a linked doc disagrees, the linked doc wins, and this file sh
 - Rust and Slint only. No WebView, no second UI kit. AI stays in the optional plugin. Core stays light.
 - Shell UI icons use **Material Symbols Outlined** (not Material 3 / Material You as a kit); Lucide lives in `ui/icons/archived-lucide/`. See [`docs/rules/design-system.md`](docs/rules/design-system.md).
 - Colours, sizes and type come from `CentralTokens`. Input fields have placeholders, not labels, and 20px kept free for errors (§7).
-- New Dewey codes need no approval: check for a clash, then add them to `docs/taxonomy/dewey.md`. Stop for Powerline only on a conflict you can't easily decide. Renaming, moving or retiring a code still needs Powerline (§6).
+- Write each code's plain name beside it. New Dewey codes need no approval: check for a clash, then add them to `docs/taxonomy/dewey.md`. Stop for Powerline only on a conflict you can't easily decide. Renaming, moving or retiring a code still needs Powerline (§6).
 - If a rebase conflicts in `docs/taxonomy/`, `docs/catalog/` or `docs/types-and-properties/`, stop and tell Powerline.
 - Figma is the source of truth for the UI right now. Batch changes to the Central Figma files; only Powerline publishes the Team Library (§7).
 - New screens and wireframes: **`--- Screens`** (`154:45763`) in Screens & Workflows; **`References`** (`154:27755`) is archive-only (see [`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md)).
 - Building a screen: get its Slint from the Figma frame, then adapt it. Never write it from a picture or from memory, or copy Figma's React code. Read [`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md) first.
-- Say "property", never "relation". People see "Marketplace" or the item's own kind, never "extension" (§7).
+- Say "property", never "relation". People see "Extensions" for the area, "Marketplace" for getting new things, or the item's own kind (§7).
 - Shortcuts and manual tests go in issue #159. Finished work gets a line in `CHANGELOG.md`.
 
 ## Where to look
 - Repo map, commands and repo gate tests: guide §3 and §4. Find code by Dewey code with `git grep`.
 - In flight: [`docs/status/current-focus.md`](docs/status/current-focus.md). Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-- Codes: [`docs/taxonomy/dewey.md`](docs/taxonomy/dewey.md) (**5.1.0**). QA gates, releases, board and swarm lanes: guide §5; swarm pacing and model tiers: [`docs/rules/swarm-playbook.md`](docs/rules/swarm-playbook.md).
+- Codes: [`docs/taxonomy/dewey.md`](docs/taxonomy/dewey.md) (**8.0.0**). QA gates, releases, board and swarm lanes: guide §5; swarm pacing and model tiers: [`docs/rules/swarm-playbook.md`](docs/rules/swarm-playbook.md).

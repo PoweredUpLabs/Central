@@ -32,9 +32,10 @@ pub use search::{
 };
 pub use settings::{
     advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, is_vault_key,
-    lock_for_startup, refresh_from_vault, refuses_non_local_dials, valid_local_api_port,
-    vault_exists, DeviceRow, NetworkMode, SettingsError, SettingsIntent, SettingsState,
-    LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS, MIN_LOCK_PASSWORD_CHARS, NEUTRAL_VAULT_NAME,
+    lock_for_startup, mark_unlocked_at_launch, refresh_from_vault, refuses_non_local_dials,
+    valid_local_api_port, vault_exists, DeviceRow, NetworkMode, SettingsError, SettingsIntent,
+    SettingsState, LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS, MIN_LOCK_PASSWORD_CHARS,
+    NEUTRAL_VAULT_NAME,
 };
 pub use shared_with::{
     append_shared_with_sidebar_row, project_shared_with_popover, refresh_active_shared_with,
@@ -600,6 +601,13 @@ pub struct UiViewportSnapshot {
     pub ui_schema_properties: Vec<UiSchemaProperty>,
     pub schema_property_summary: String,
     pub ui_templates: Vec<UiTemplateCard>,
+    /// Every type's templates, the ones a new object can start from (`CVS.BLK.400.201`).
+    #[serde(default)]
+    pub ui_type_templates: Vec<UiTemplateCard>,
+    /// The open object's id while it is new and empty and its type has templates: the
+    /// template picker shows under its body (`CVS.SCM.400.101`). Empty otherwise.
+    #[serde(default)]
+    pub template_picker_object_id: String,
     pub selected_template_id: String,
     pub active_object_card: Option<UiObjectCard>,
     pub active_object_properties: Vec<UiProperty>,
@@ -638,8 +646,6 @@ pub struct UiViewportSnapshot {
     /// "Who can see this" popover rows (`SHL.RAL.440.401.DSK`).
     #[serde(default)]
     pub active_shared_with_rows: Vec<UiSharedWithPopoverRow>,
-    #[serde(default)]
-    pub active_shared_with_popover_open: bool,
     /// Saved versions of the open object, newest first (`CVS.BLK.160.101.DSK`).
     pub active_object_revisions: Vec<UiRevision>,
     pub active_object_blocks: Vec<UiBlock>,
@@ -700,6 +706,9 @@ pub struct UiViewportSnapshot {
     pub gallery_thumb_bytes: i32,
     pub clock_minute_24h: i32,
     pub ui_space_favorites: Vec<UiNavLink>,
+    /// SHL.RAL.210.011 — objects pinned at the root of the left rail (the `pinned` checkbox), by title.
+    #[serde(default)]
+    pub ui_space_pinned: Vec<UiNavLink>,
     pub ui_space_saved_views: Vec<UiNavLink>,
     pub ui_space_tools: Vec<UiNavLink>,
     pub ui_space_bin: Vec<UiNavLink>,
@@ -862,6 +871,8 @@ impl UiViewportSnapshot {
             ui_schema_properties: Vec::new(),
             schema_property_summary: "none".to_string(),
             ui_templates: Vec::new(),
+            ui_type_templates: Vec::new(),
+            template_picker_object_id: String::new(),
             selected_template_id: String::new(),
             active_object_card: None,
             active_object_properties: Vec::new(),
@@ -876,7 +887,6 @@ impl UiViewportSnapshot {
             active_object_links: Vec::new(),
             active_object_backlinks: Vec::new(),
             active_shared_with_rows: Vec::new(),
-            active_shared_with_popover_open: false,
             active_object_revisions: Vec::new(),
             active_object_blocks: Vec::new(),
             editor_undo: BTreeMap::new(),
@@ -908,6 +918,7 @@ impl UiViewportSnapshot {
             gallery_thumb_bytes: 0,
             clock_minute_24h: 540,
             ui_space_favorites: Vec::new(),
+            ui_space_pinned: Vec::new(),
             ui_space_saved_views: Vec::new(),
             ui_space_tools: Vec::new(),
             ui_space_bin: Vec::new(),
@@ -1255,6 +1266,8 @@ impl UiViewportSnapshot {
         self.ui_schema_properties = schema_rows;
         self.schema_property_summary = schema_summary;
         self.ui_templates = project_templates(vault, &active_space_id);
+        self.ui_type_templates = project_type_templates(vault, &active_space_id);
+        self.template_picker_object_id.clear();
         if !self.selected_template_id.is_empty()
             && !self
                 .ui_templates
@@ -1305,6 +1318,9 @@ impl UiViewportSnapshot {
                 self.active_object_revisions = build_ui_revisions(vault, &obj_id);
                 self.fill_object_links(vault, &obj_id, &all_space_objs);
                 self.set_active_blocks_from_sm(&mut block_sm);
+                if self.offers_templates(&doc) {
+                    self.template_picker_object_id = doc.id.clone();
+                }
             } else {
                 self.active_object_card = None;
                 self.active_object_properties.clear();
@@ -1312,7 +1328,6 @@ impl UiViewportSnapshot {
                 self.active_object_property_rows.clear();
                 self.active_object_local_rows.clear();
                 self.active_shared_with_rows.clear();
-                self.active_shared_with_popover_open = false;
                 self.active_object_type_id.clear();
                 self.reset_active_header_layout();
                 self.active_object_links.clear();
@@ -2346,6 +2361,15 @@ impl UiViewportSnapshot {
                     self.templates_session.last_error = err.to_string();
                 } else {
                     self.templates_session.last_error.clear();
+                    // A new template opens in the editor (`CVS.SCM.220.201`).
+                    if matches!(template_intent, TemplateIntent::NewForType { .. }) {
+                        if let Ok(Some(doc)) =
+                            vault.get_object(&self.templates_session.selected_template_id)
+                        {
+                            self.active_object_card = Some(editor_card(&doc));
+                            self.active_view_mode_str = "object_editor".to_string();
+                        }
+                    }
                 }
                 // Keep object chrome view aligned after ApplyChrome.
                 self.object_chrome = vault.object_chrome_view(&self.sidebar.active_space_id);
@@ -2472,6 +2496,29 @@ impl UiViewportSnapshot {
             })
             .collect();
         self.sidebar.pinned_objects = favorites.iter().map(|link| link.id.clone()).collect();
+
+        let mut pinned: Vec<UiNavLink> = all_space_objs
+            .iter()
+            .filter(|doc| {
+                matches!(
+                    doc.public_properties.get("pinned"),
+                    Some(PropertyValue::Boolean(true))
+                )
+            })
+            .map(|doc| UiNavLink {
+                done: object_is_done(doc),
+                id: doc.id.clone(),
+                title: doc.title().to_string(),
+                detail: doc.object_type.display_name().to_string(),
+            })
+            .collect();
+        pinned.sort_by(|a, b| {
+            a.title
+                .to_lowercase()
+                .cmp(&b.title.to_lowercase())
+                .then(a.id.cmp(&b.id))
+        });
+        self.ui_space_pinned = pinned;
 
         let saved_views: Vec<UiNavLink> = all_space_objs
             .iter()
@@ -3065,6 +3112,20 @@ fn project_templates(vault: &VaultManager, space_id: &str) -> Vec<UiTemplateCard
         .collect::<Vec<_>>();
     cards.sort_by(|left, right| left.name.cmp(&right.name).then(left.id.cmp(&right.id)));
     cards
+}
+
+fn project_type_templates(vault: &VaultManager, space_id: &str) -> Vec<UiTemplateCard> {
+    vault
+        .list_space_templates(space_id)
+        .unwrap_or_default()
+        .iter()
+        .map(|doc| UiTemplateCard {
+            id: doc.id.clone(),
+            name: templates::template_name(doc),
+            target_type: doc.object_type.canonical_name().to_string(),
+            block_preview: template_card_preview(doc),
+        })
+        .collect()
 }
 
 fn template_lines(raw: &str) -> Vec<&str> {
@@ -4020,6 +4081,18 @@ impl UiViewportSnapshot {
         self.sprint18_links.clear();
         self.sprint18_structure.clear();
         self.sprint18_mentions.clear();
+    }
+
+    /// A new object offers its type's templates until something is written in it or a
+    /// start is picked. A template never offers itself.
+    fn offers_templates(&self, doc: &db_core::ObjectDoc) -> bool {
+        let type_key = doc.object_type.canonical_name();
+        self.ui_type_templates
+            .iter()
+            .any(|card| card.target_type == type_key)
+            && !self.ui_type_templates.iter().any(|card| card.id == doc.id)
+            && self.active_object_blocks.len() <= 1
+            && templates::starts_blank(doc)
     }
 
     fn set_active_blocks_from_sm(&mut self, editor: &mut BlockTreeStateMachine) {

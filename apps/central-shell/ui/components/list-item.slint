@@ -16,13 +16,17 @@ export component ListItem inherits Rectangle {
     in property <string> hotkey: "";
     in property <string> code: "SHL.ENT.011.074.DSK";
     in property <bool> enabled: true;
+    // Off where a row around the item draws the hover fill for all of its parts.
+    in property <bool> hover-fill: true;
+    // Off where a list around the item is one Tab stop and moves with the arrow keys.
+    in property <bool> tab-stop: true;
     callback clicked();
     out property <bool> outline-shown;
 
     width: 264px;
     height: 36px;
     border-radius: CentralTokens.radius-md;
-    background: touch.has-hover && root.enabled ? CentralTokens.color-bg-surface-active : transparent;
+    background: touch.has-hover && root.enabled && root.hover-fill ? CentralTokens.color-bg-surface-active : transparent;
     border-width: root.outline-shown && root.enabled ? 2px : 0px;
     border-color: CentralTokens.color-border-focus;
     forward-focus: keys;
@@ -37,6 +41,7 @@ export component ListItem inherits Rectangle {
 
     keys := FocusScope {
         enabled: root.enabled;
+        focus-on-tab-navigation: root.tab-stop;
         focus-gained(reason) => {
             root.outline-shown = reason == FocusReason.tab-navigation;
         }
@@ -57,7 +62,6 @@ export component ListItem inherits Rectangle {
         padding-left: CentralTokens.spacing-md;
         padding-right: CentralTokens.spacing-md;
         spacing: CentralTokens.spacing-md;
-        alignment: start;
 
         if root.has-icon && root.kind == ListItemKind.default : Image {
             y: (parent.height - self.height) / 2;
@@ -112,6 +116,7 @@ export component ListItem inherits Rectangle {
             letter-spacing: 0.25px;
             vertical-alignment: center;
             overflow: elide;
+            min-width: 0px;
         }
 
         if root.hotkey != "" : Text {

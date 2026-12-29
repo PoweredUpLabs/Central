@@ -72,10 +72,10 @@ Decide per row: wire it, put it on a frame, park it for later, or archive it. Va
 | CVS.SCM.400.103 | template-card | template-card | - | 0 | no | unattached |
 | CVS.SCM.410.105 | Property format warning (.property-format-warning) | .property-format-warning | - | 0 | no | unattached |
 | ENG.MBR.220.009 | Members toolbar (members-toolbar) | members-toolbar | - | 0 | no | unattached |
-| MKT.HUB.210.201 | Tab 1 | hub-card | - | 0 | yes | unattached |
-| MKT.INS.910.101 | Empty marketplace (marketplace-empty-state) | marketplace-empty-state | - | 0 | no | unattached |
-| MKT.PCK.210.001 | Pack preview (pack-preview) | pack-preview | - | 0 | no | unattached |
-| MKT.PCK.210.201 | Tab 2 | marketplace-card | - | 0 | yes | unattached |
+| EXT.MKT.211.201 | Tab 1 | hub-card | - | 0 | yes | unattached |
+| EXT.MGR.910.101 | Empty marketplace (marketplace-empty-state) | marketplace-empty-state | - | 0 | no | unattached |
+| EXT.MKT.212.001 | Pack preview (pack-preview) | pack-preview | - | 0 | no | unattached |
+| EXT.MKT.212.201 | Tab 2 | marketplace-card | - | 0 | yes | unattached |
 | PLG.BNK.410.001 | Connect a bank picker, one card per option with cost and data path | bank-setup-choose-body | - | 0 | yes | unattached |
 | PLG.BNK.410.002 | bank-option-card | bank-option-card | - | 0 | no | unattached |
 | PLG.BNK.410.301 | Bank login handoff | bank-login-handoff-body | - | 0 | yes | unattached |

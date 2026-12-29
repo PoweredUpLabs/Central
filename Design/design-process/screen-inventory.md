@@ -80,7 +80,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
-| `MKT.STR.010.001.DSK` | Marketplace overlay | MKT.STR.110.101; type tabs HUB · PCK · TMP (deferred) · PLG · TOL (TTL→TOL reinstated 2026-12-12) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-6924) |
+| `EXT.MKT.010.001.DSK` | Marketplace overlay | EXT.MKT.110.101; type tabs HUB · PCK · TMP (deferred) · PLG · TOL (TTL→TOL reinstated 2026-12-12) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-6924) |
 | `UNCODED` | Settings · Appearance | SHL.SET.210.201, 210.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-7140) |
 | `UNCODED` | Settings · Identity and vault | SHL.SET.220.101, 220.201, 220.202, 230.201, 240.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-7307) |
 
@@ -113,7 +113,7 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 | Share, then revoke | SHL.TOP.140.401 → CVS.SHR.220.201 → 210.101 → 210.102 / 210.103 → 210.401 |
 | Ask Central Agent three ways | SHL.TOP.150.201 + AGT.CMD.010.001 · SHL.RAL.210.203 + AGT.PRF.210.501 · SHL.DOK.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
 | Dashboards and widgets | SHL.BNT.240.101 → 240.102 → APP.LDG.310.101 / PLG.INV.310.101 |
-| Install from the marketplace | MKT.STR.010.001 → MKT.PLG.110.101 → MKT.PLG.210.201 → SHL.RAL.210.005 → APP.LDG.210.201 |
+| Install from the marketplace | EXT.MKT.010.001 → EXT.MKT.113.101 → EXT.MKT.213.201 → SHL.RAL.210.005 → APP.LDG.210.201 |
 | Conflict resolution | SHL.TOP.140.101 → SHL.CFL.410.501 → CVS.BLK.010.001 |
 | Delete, restore or purge | CVS.BLK.410.001 → SHL.RAL.240.001 → 240.202 / 240.203 |
 | Settings and the vault | Settings (UNCODED) → SHL.SET.210.201 / 210.202 → 220.101 / 220.202 → 230.201 / 240.101 → 220.201 |
