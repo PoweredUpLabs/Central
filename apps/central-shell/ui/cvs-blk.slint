@@ -893,6 +893,18 @@ export component ObjectPageEditor inherits Flickable {
                     changed block-id => {
                         text-draft = block.text;
                     }
+                    // CVS.BLK.440.101 — scroll the find match into view.
+                    property <bool> find-active: root.find-active-block-id != "" && block.id == root.find-active-block-id;
+                    changed find-active => {
+                        if (self.find-active) {
+                            let top = self.absolute-position.y - root.absolute-position.y - root.viewport-y;
+                            if (top < -root.viewport-y) {
+                                root.viewport-y = -(top - 24px);
+                            } else if (top + self.height > -root.viewport-y + root.height) {
+                                root.viewport-y = -(top + self.height - root.height + 24px);
+                            }
+                        }
+                    }
                     property <int> slash-taken: root.slash-taken-seq;
                     changed slash-taken => {
                         if block.id == root.slash-from-id {
@@ -911,7 +923,7 @@ export component ObjectPageEditor inherits Flickable {
                         : block.block-type == "inline_view" ? 160px
                         : 30px;
 
-                    if root.find-active-block-id != "" && block.id == root.find-active-block-id : Rectangle {
+                    if find-active : Rectangle {
                         background: CentralTokens.color-accent-primary-soft;
                         border-radius: CentralTokens.radius-md;
                         accessible-role: text;
