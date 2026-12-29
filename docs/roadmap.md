@@ -895,7 +895,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [x] `CVS.SCM.230.110.DSK` Space settings > Types & Properties > Properties lists User properties first, then System properties with a lock (epic #122)
 - [x] `CVS.SCM.210.204.DSK` Edit-type sidebar saves layout (Basic, Profile, Action), header position (left, center, right), properties view (line, list) and width; System types refuse changes (epic #122)
 - [x] `CVS.SCM.210.120.DSK` Layout preview canvas beside the edit-type sidebar follows layout, header position and properties view (epic #122)
-- [x] `SHL.SET.080.001.DSK` Space settings window opened from the button beside the space name (`SHL.RAL.120.201.DSK`), with nav rows `SHL.SET.080.101.DSK` (epic #122)
+- [x] `SHL.SET.070.016.DSK` Space settings window opened from the button beside the space name (`SHL.RAL.120.201.DSK`), with nav rows `SHL.SET.080.101.DSK` (epic #122)
 - [ ] `CVS.BLK.150.201.DSK` Link two objects from the menu or the graph without inserting a block
 - [ ] `SHL.TOP.120.201.DSK` Save the current search as a new or existing collection
 

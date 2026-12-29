@@ -31,6 +31,7 @@ SHL.BNT.010.002.DSK  # 2 matches: shl_bnt_010_002_bento_canvas_routes_widget_slo
 SHL.BNT.310.104.DSK  # 2 matches: shl_bnt_310_104_storage_health_card, shl_bnt_310_104_storage_health_thresholds
 SHL.BNT.310.105.DSK  # 2 matches: shl_bnt_310_105_counts_stored_sending_and_storage_limited, shl_bnt_310_105_file_backup_widget_counts
 SHL.ENT.010.003.DSK  # 2 matches: shl_ent_010_003_font_catalog_embeds_icon_svgs, shl_ent_010_003_typography_and_icon_loader
+SHL.SET.070.016.DSK  # covered by cvs_scm_210_110 and cvs_scm_230_110 UI tests
 SHL.SET.250.202.DSK  # 2 matches: shl_set_250_202_numeric_pin_in_os_key_store, shl_set_250_202_pin_lives_in_os_key_store
 SHL.TOP.120.101.DSK  # 2 matches: shl_top_120_101_command_and_i8_search, shl_top_120_101_i8_ranks_closer_title
 
@@ -39,6 +40,5 @@ ENG.VLT.310.232.COR  # zero matching tests (planned, alpha roadmap)
 MKT.PCK.210.202.DSK  # zero matching tests (planned, alpha roadmap)
 MKT.PCK.210.203.DSK  # several matches: mkt_pck_210_203_* cases in crates/installed-surfaces and apps/central-shell suite (issue #217)
 CVS.SCM.210.120.DSK  # covered by cvs_scm_210_110 UI test (preview follows settings)
-SHL.SET.080.001.DSK  # covered by cvs_scm_210_110 and cvs_scm_230_110 UI tests
 SHL.SET.080.101.DSK  # covered by cvs_scm_210_110 and cvs_scm_230_110 UI tests
 SHL.RAL.120.201.DSK  # settings button; manual test in #159

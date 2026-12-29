@@ -395,7 +395,8 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RAL` (was `SHL.CR
 - `SHL.SET.070.009.DSK` Settings window · Shortcuts & help (📋) — features: `SHL.SET.800.301`, `260.101`
 - `SHL.SET.070.010.DSK` Settings window · Updates (📋) — feature: `SHL.SET.270.201`
 - `SHL.SET.070.012.DSK` Settings window · Privacy & sharing, the only sharing page (Simple, Table, Shared with you, Activity) (📋) — #218, features: `SHL.SHR.*`
-- `SHL.SET.080.001.DSK` Space settings window (component `space-settings-window`, Figma `98:958`) (📋)
+- `SHL.SET.070.016.DSK` Types & Properties page: the Space's Object types and Properties (was `SHL.SET.080.001`) (📋)
+- ~~`SHL.SET.080.001.DSK`~~ Space settings window — **retired** 2026-12-28: the old Space settings is archived in Figma and the Types & Properties page is `SHL.SET.070.016.DSK`; not reused
 - `SHL.SET.080.002.DSK` Space settings page · Notifications (📋)
 - `SHL.SET.080.003.DSK` Space settings page · Remote storage (📋)
 - `SHL.SET.080.004.DSK` Space settings page · Bin (📋)
@@ -1073,7 +1074,7 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 | editor/to-do | `CVS.BLK.210.201.DSK` | `269:130` |
 | editor/code | `CVS.BLK.210.202.DSK` | `269:143` |
 | property-editor (**retired** 2026-12-27, now Property options `SHL.RAL.260.001`) | `CVS.SCM.110.201.DSK` | `40:416` |
-| space-settings-window | `SHL.SET.080.001.DSK` | `98:958` |
+| space-settings-window (**retired** 2026-12-28; Types & Properties page is `SHL.SET.070.016`) | `SHL.SET.080.001.DSK` | `98:958` |
 | list-view | `CVS.QRY.250.101.DSK` | `32:216` |
 | calendar-view | `CVS.QRY.260.201.DSK` | `35:473` |
 | calendar-week-view | `CVS.QRY.260.204.DSK` | `101:616` |
@@ -1702,6 +1703,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.ENT.011.072` / `.075.DSK` (snackbar, app-pin) | none, archived | Figma component archive, 2026-12-26 |
 | `SHL.ENT.011.073.DSK` (hover helper) | `SHL.ENT.011.059.DSK` (Tooltip) | Merged in Figma, 2026-12-26 |
 | `CVS.DSH.210.101.DSK` (Global Command Center) | `CVS.DSH.210.003.DSK` (Home) for the drawn frame; `210.101` stays a planned feature | Archived in Figma, 2026-12-26 |
+| `SHL.SET.080.001.DSK` (Space settings window) | `SHL.SET.070.016.DSK` (Types & Properties page) | It shared its code with the old Space settings, Powerline, 2026-12-28 |
 | `TOL.TMP.*` on the Tempo page | `PLG.TPO.*` (same numbers) | Tempo is a plugin (§9.2) |
 
 ### 9.4 Side rail codes (4.0.0)
@@ -1876,7 +1878,7 @@ Figma "Central — Team Library" **Dewey index** page changelog (its own page si
 
 ### 7.0.0 (2026-12-28)
 
-**MAJOR.** On Powerline's decision, `CVS.DSH` is retired and every dashboard code moves to `SHL.BNT` (§9.5). `CVS.DSH.210.003` (Home) folds into `SHL.BNT.240.101` (Command Center). Pins and favorites are different: `SHL.RAL.210.003` is the Favorites list and `SHL.RAL.210.011` holds the pins rule. 5.2.0 (#1036), 5.3.0 (#1042) and 6.0.0 (#1045) are taken.
+**MAJOR.** On Powerline's decision, `CVS.DSH` is retired and every dashboard code moves to `SHL.BNT` (§9.5). `CVS.DSH.210.003` (Home) folds into `SHL.BNT.240.101` (Command Center). Pins and favorites are different: `SHL.RAL.210.003` is the Favorites list and `SHL.RAL.210.011` holds the pins rule. `SHL.SET.080.001` is retired: the Types & Properties page is now `SHL.SET.070.016`. 5.2.0 (#1036), 5.3.0 (#1042) and 6.0.0 (#1045) are taken.
 
 ### 5.1.0 (2026-12-27)
 
