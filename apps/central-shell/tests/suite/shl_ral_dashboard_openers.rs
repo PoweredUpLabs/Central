@@ -45,6 +45,13 @@ pub fn shl_ral_dashboard_openers() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
+        // Give the rail its sections: a shell with no snapshot draws none of them.
+        let _vault_dir = tempfile::tempdir().expect("vault dir");
+        let _vault = db_core::VaultManager::init_or_load(_vault_dir.path()).expect("vault");
+        central_shell::bind_snapshot_to_slint(
+            &window,
+            &ui_bridge::UiViewportSnapshot::from_vault(&_vault, "space-personal-vault"),
+        );
         window.show().unwrap();
         window
             .window()

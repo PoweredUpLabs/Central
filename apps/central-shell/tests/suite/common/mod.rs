@@ -65,6 +65,9 @@ where
     slint::spawn_local(async move {
         let _quit = QuitGuard;
         let window = CentralShell::new().expect("shell window");
+        // Give the rail its sections: a shell with no snapshot draws none of them.
+        let (_dir, vault) = personal_vault();
+        central_shell::bind_snapshot_to_slint(&window, &reload(&vault));
         window
             .window()
             .set_size(slint::LogicalSize::new(1680.0, 2200.0));

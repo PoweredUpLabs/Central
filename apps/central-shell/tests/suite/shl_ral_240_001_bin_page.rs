@@ -66,6 +66,13 @@ pub fn shl_ral_240_001_bin_page() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
+        // Give the rail its sections: a shell with no snapshot draws none of them.
+        let _vault_dir = tempfile::tempdir().expect("vault dir");
+        let _vault = db_core::VaultManager::init_or_load(_vault_dir.path()).expect("vault");
+        central_shell::bind_snapshot_to_slint(
+            &window,
+            &ui_bridge::UiViewportSnapshot::from_vault(&_vault, "space-personal-vault"),
+        );
         window.show().unwrap();
         window
             .window()
@@ -114,7 +121,8 @@ pub fn shl_ral_240_001_bin_page() {
 
         // The page fills the canvas: title, Empty bin on the right, the note.
         let page = one(&window, "SHL.RAL.240.001.DSK#groupbox");
-        assert!(page.absolute_position().x >= 400.0, "page is on the canvas");
+        // The canvas starts right of the icon rail and the 256px space rail (Figma Home frame).
+        assert!(page.absolute_position().x >= 300.0, "page is on the canvas");
         assert!(page.size().width > 900.0);
         assert_eq!(texts(&window, "Bin").len(), 2, "sidebar row and page title");
         assert_eq!(
