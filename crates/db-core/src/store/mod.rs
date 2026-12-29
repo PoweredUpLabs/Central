@@ -11,6 +11,7 @@ pub mod lock;
 pub mod migrate;
 pub mod projection;
 pub mod seal;
+pub mod side_file;
 pub mod vault_api;
 pub mod vault_crypto_api;
 
