@@ -5,6 +5,7 @@ pub mod at_rest;
 pub mod backup;
 pub mod changes;
 pub mod crash;
+pub mod encrypt_existing;
 pub mod integrity;
 pub mod lock;
 pub mod migrate;
