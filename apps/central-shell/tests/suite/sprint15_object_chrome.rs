@@ -26,7 +26,7 @@ pub fn cvs_blk_140_001() {
             (ObjectType::Document, "Doc"),
             (ObjectType::Note, "Note"),
             (ObjectType::Task, "Task"),
-            (ObjectType::Person, "Person"),
+            (ObjectType::Profile, "Profile"),
             (ObjectType::Bookmark, "Bookmark"),
             (ObjectType::Query, "Query"),
             (ObjectType::Collection, "Collection"),

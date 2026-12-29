@@ -81,7 +81,7 @@ impl Sprint29Session {
         self.put(
             "contact-ada",
             PERSONAL,
-            ObjectType::Person,
+            ObjectType::Profile,
             "Ada",
             &[
                 ("member", text(MEMBER_SELF)),
@@ -92,7 +92,7 @@ impl Sprint29Session {
         self.put(
             "contact-ben",
             &self.user_space.clone(),
-            ObjectType::Person,
+            ObjectType::Profile,
             "Ben",
             &[
                 ("member", text(MEMBER_OTHER)),
@@ -193,7 +193,7 @@ impl Sprint29Session {
     pub(crate) fn contact_book_label(&self) -> Result<String, VaultError> {
         let mut contacts = self.docs_any(PERSONAL)?;
         contacts.extend(self.docs_any(&self.user_space)?);
-        contacts.retain(|doc| matches!(doc.object_type, ObjectType::Person));
+        contacts.retain(|doc| matches!(doc.object_type, ObjectType::Profile));
         contacts.sort_by(|a, b| a.title().cmp(b.title()));
         let names: Vec<String> = contacts.iter().map(|doc| doc.title().to_string()).collect();
         let spaces: Vec<String> = contacts.iter().map(|doc| ptext(doc, "spaces")).collect();

@@ -743,6 +743,7 @@ fn is_video_name(name: &str) -> bool {
 fn parse_type_key(token: &str) -> ObjectType {
     match token.trim().to_ascii_lowercase().as_str() {
         "note" => ObjectType::Note,
+        "profile" | "person" | "human" | "contact" => ObjectType::Profile,
         "page" => ObjectType::Page,
         "task" => ObjectType::Task,
         "bookmark" => ObjectType::Bookmark,
