@@ -14,6 +14,18 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Settings now follows the approved Figma changes: the vault key shows only under Security, Remove vault sits under Vault & storage, "API keys" is now "APIs & MCPs", and Shortcuts & help is Key bindings, listed A to Z with Ctrl+P search, Ctrl+F find and Ctrl+E new object (claude/project-thread-8h54iv).
+
+
+- Dewey: Book, Item, Movie and Recipe are `ENG.VLT.310.246.COR` to `.249.COR`; their old codes are retired (claude/project-thread-dotzbo).
+
+- Catalog: Book, Item (was Grocery item), Movie and Recipe are default types, and "clip" is a synonym for Video. A new vault does not create the four yet; that needs a seed change in `db-core` (claude/project-thread-dotzbo).
+
+- Dewey: Profile is `ENG.VLT.310.109.COR` everywhere; `ENG.VLT.310.223.COR` is retired and not reused (claude/project-thread-dotzbo).
+
+- Editing type follows its approved design: Cancel and Save on one line, menus for each Layout setting, template cards, and one `⋯` menu per property. It works from the keyboard alone and scrolls in small windows (CNTRL-F-400, claude/project-thread-smuqjk).
+- Editing a type from the Object types list now opens the type's page: the canvas previews its layout as you change it, Editing type takes the right rail, and the left rail stays in view (CNTRL-F-404, claude/project-thread-smuqjk).
+- Find in the open object: Ctrl+F opens a find bar (search field, "n of N" count, previous and next arrows, Esc or X to close). Ctrl+P and Ctrl+K open the search palette; Ctrl+F no longer does. The block holding the current match is highlighted as you step; matches are not marked word by word (CVS.BLK.440.101, claude/find-bar).
 
 - The object page now follows its type's Normal / Full width setting, and **Set layout width** in the object menu opens the 60% to 100% layout width slider (`CVS.BLK.430.104.DSK`, built from `standard-slider` `SHL.ENT.011.033.DSK`, as in the Team Library). The slider width lasts for the session; storing it needs a percentage property (claude/layout-width-slider).
 - A computer with no secure key store now sees a plain warning on the save-your-key step: Central protects the key with a password or PIN instead, and says to update the system or hardware. Added `SHL.ENT.410.104.DSK` (CNTRL-B-027).

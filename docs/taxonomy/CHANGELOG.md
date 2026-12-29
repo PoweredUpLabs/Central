@@ -26,6 +26,18 @@ Source: Powerline, 2026-12-28: everything `CVS.DSH` moves to `SHL.BNT`.
 | Reworded | `SHL.RAL.210.003` (Pinned Favorites list) | **`SHL.RAL.210.003`** (Favorites list) | Same code; a favorite is not a pin |
 | Reworded | `SHL.RAL.210.011` (Pinned section) | **`SHL.RAL.210.011`** | Same code; pins sit at the root folder level at the top of the rail, not fed from saved views |
 
+## Unreleased (2026-12-29)
+
+Source: Powerline, 2026-12-29: Profile has one code everywhere; Book, Item, Movie and Recipe are default types.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Renamed | `ENG.VLT.310.223.COR` | **`ENG.VLT.310.109.COR`** | Profile type: `docs/types-and-properties` and the SDK guide now use the code the catalog, the app and Figma already had; 223 is not reused |
+| Renamed | Book `ENG.VLT.310.603.MED` (`310.203.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.246.COR`** | Pack type becomes a default type |
+| Renamed | Grocery item `ENG.VLT.310.403.LIF` | **Item `ENG.VLT.310.247.COR`** | Default type for shopping lists; "grocery item" stays a synonym |
+| Renamed | Movie `ENG.VLT.310.607.MED` (`310.218.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.248.COR`** | Pack type becomes a default type |
+| Renamed | Recipe `ENG.VLT.310.411.LIF` (`310.229.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.249.COR`** | Pack type becomes a default type |
+
 ## Unreleased (2026-12-28)
 
 Source for all rows: Powerline, 2026-12-28. The app still carries `SHL.TTL.410.102` until the Window menu change lands.

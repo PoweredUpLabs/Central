@@ -62,7 +62,7 @@ Sorted by name.
 | Agent | `ENG.VLT.310.201.COR` | pack | Profile | An AI helper scoped to one Space, with its own instructions, model choice and tool grants. Registered by the AI plugin when it is on; hidden when the plugin is off. | — | AI plugin (`plugins/ai`) | With pack | `ObjectType::Agent` |
 | Agent run | `ENG.VLT.310.242.COR` | pack | Page | One agent turn that wrote, tried an outside call or asked for approval: which agent and provider, the tool calls (private), what changed, the approvals and the tokens used. Undo reverts its writes while the provider is still allowed. Registered by the AI plugin (#141). | — | AI plugin (`plugins/ai`) | With pack | `system/agent_run` (`plugins/ai/src/agent/run.rs`) |
 | Audio | `ENG.VLT.310.202.COR` | pack | File | A sound file with a player and track details. Until the pack is installed, audio is kept as a File. | `audio` | Media files (proposed) | With pack | `ObjectType::Audio` |
-| Book | `ENG.VLT.310.203.COR` | pack | Page | A book to read or already read, with author and status. | `book` | `pack-media-library` | With pack | `ObjectType::Book` |
+| Book | `ENG.VLT.310.246.COR` | user (default) | Page | A book to read or already read, with author and status. | `book` | — | Alpha | `ObjectType::Book` |
 | Bookmark | `ENG.VLT.310.204.COR` | user (default) | Bookmark | A saved web address that fetches a title, description and preview picture. Locked in Anytype; Central adds it after alpha. | `bookmark` | — | Later | `ObjectType::Bookmark` |
 | Collection | `ENG.VLT.310.205.COR` | system | Collection | A hand-picked, ordered list of objects of any type. | `collection` | — | Alpha | `ObjectType::Collection` |
 | Organization | `ENG.VLT.310.206.COR` | pack | Page | An organization, client or vendor. Was Company; short form Org. The code enum is `ObjectType::Organization`. | — (Anytype has only a Company property) | Sovereign CRM (`PCK.CRM`) | With pack | `ObjectType::Organization` |
@@ -76,17 +76,18 @@ Sorted by name.
 | Goal | `ENG.VLT.310.214.COR` | pack | Task | Something to reach, with a due date and progress. | `goal` | Goals & planning (proposed) | With pack | `ObjectType::Goal` |
 | Image | `ENG.VLT.310.215.COR` | system | File | A picture, used for icons, covers and attachments. | `image` | — | Alpha | `ObjectType::Image` |
 | Invoice | `ENG.VLT.310.216.COR` | pack | Page | A bill sent to a client. | — | [`pack-freelance-ops`](../../packs/pack-freelance-ops/type-pack.json) (Packs tab, or with a plugin that needs it) | With pack | `ObjectType::Invoice` |
+| Item | `ENG.VLT.310.247.COR` | user (default) | Page | Something to buy or stock, for shopping lists. Also called grocery item, shopping item, pantry item, wishlist item or want. | — | — | Alpha | `ObjectType::Items` |
 | Journal entry | `ENG.VLT.310.217.COR` | pack | Page | A dated personal entry with an optional mood. | `diaryEntry` | Second-Brain Journal (`PCK.JRN`) | With pack | — |
-| Movie | `ENG.VLT.310.218.COR` | pack | Page | A film to watch or already watched. | `movie` | `pack-media-library` | With pack | `ObjectType::Movie` |
+| Movie | `ENG.VLT.310.248.COR` | user (default) | Page | A film to watch or already watched. | `movie` | — | Alpha | `ObjectType::Movie` |
 | Note | `ENG.VLT.310.219.COR` | user (default) | Page | The plain base text type and the fallback when no type is picked. Uses the Basic layout (title, description and properties above the body). There is no Page type (#196); stored `page` slugs resolve to Note. | `note` | — | Alpha | `ObjectType::Note` |
 | Pack | `ENG.VLT.310.220.COR` | system | System | A record of an installed marketplace bundle and what it added, so it can be updated or removed. | — | — | Later | `ObjectType::Pack` |
-| Profile | `ENG.VLT.310.223.COR` | system | Profile | Any actor, Human or Bot (`kind`): the owner's own card, members and everyone you know. Contacts is a saved view of the Human ones with an email or phone. Folds in the old Person type (`ENG.VLT.310.222.COR`, not reused). | `profile`, `contact` | — | Later | `ObjectType::Profile` |
+| Profile | `ENG.VLT.310.109.COR` | system | Profile | Any actor, Human or Bot (`kind`): the owner's own card, members and everyone you know. Contacts is a saved view of the Human ones with an email or phone. Folds in the old Person type (`ENG.VLT.310.222.COR`, not reused). | `profile`, `contact` | — | Later | `ObjectType::Profile` |
 | Project | `ENG.VLT.310.224.COR` | user (default) | Page | A body of work that groups related tasks and notes. | `project` | — | Alpha | `ObjectType::Project` |
 | Property | `ENG.VLT.310.225.COR` | system | System | The definition of one property: its name, format and, for links, the types it may point to. | `relation` | — | Alpha | `RegisteredProperty` |
 | Property option | `ENG.VLT.310.226.COR` | system | System | One choice in a Select or Multi-select property, with its color. | `relationOption` | — | Alpha | `SelectOptionPill` |
 | Query | `ENG.VLT.310.227.COR` | system | Query | A live list of every object that matches chosen types and property rules. | `set` | — | Alpha | `ObjectType::Query` |
 | Receipt | `ENG.VLT.310.228.COR` | pack | Page | Proof of a purchase. | — | [`pack-freelance-ops`](../../packs/pack-freelance-ops/type-pack.json) (Packs tab, or with a plugin that needs it) | With pack | `ObjectType::Receipt` |
-| Recipe | `ENG.VLT.310.229.COR` | pack | Page | Ingredients and steps for a dish. | `recipe` | Kitchen (proposed) | With pack | `ObjectType::Recipe` |
+| Recipe | `ENG.VLT.310.249.COR` | user (default) | Page | Ingredients and steps for a dish. | `recipe` | — | Alpha | `ObjectType::Recipe` |
 | Rule | `ENG.VLT.310.243.COR` | pack | Note | A plain-text instruction for the agents in a Space, or for one agent; added to every session after the agent's prompt, oldest first. Registered by the AI plugin (#141). | — | AI plugin (`plugins/ai`) | With pack | `system/rule` (`plugins/ai/src/agent/rules.rs`) |
 | Schedule | `ENG.VLT.310.244.COR` | pack | Page | Runs an agent on a cadence on a chosen device (#145). | — | AI plugin (`plugins/ai`) | With pack | `system/agent_schedule` (`plugins/ai/src/agent/schedule.rs`) |
 | Trigger | `ENG.VLT.310.245.COR` | pack | Page | Runs an agent when objects change in a Space (#145). | — | AI plugin (`plugins/ai`) | With pack | `system/agent_trigger` (`plugins/ai/src/agent/schedule.rs`) |
@@ -108,9 +109,9 @@ Sorted by name.
 | Class | Alpha | Later | With pack | Total |
 |---|---|---|---|---|
 | system | 11 | 8 | — | 19 |
-| user (default) | 3 | 1 | — | 4 |
-| pack | — | — | 19 | 19 |
-| **Total** | **14** | **9** | **19** | **42** |
+| user (default) | 7 | 1 | — | 8 |
+| pack | — | — | 16 | 16 |
+| **Total** | **18** | **9** | **16** | **43** |
 
 ## Notes
 
@@ -118,7 +119,8 @@ Sorted by name.
 - **Differences from Anytype.** Anytype locks Bookmark, Date, Chat and Discussion and treats audio and video as built-in file kinds. Central keeps alpha smaller: Bookmark and Date come later, audio and video stay plain Files until the media pack is installed. Anytype has no View, Agent, Connector, Pack or Share grant type; Central needs them for saved views, Central agent, the marketplace and UCAN sharing.
 - **Layouts.** User types pick Basic, Profile or Task (`ObjectLayout`; stored as `basic`, `profile` or `action`). System-only Set, Collection and Bookmark show read-only in the Layout widget (`SHL.CRL.320`). The widget also sets header position (left, center, right), properties view (line, or list), full width, and whether Description shows; see `CVS.SCM.210.204.DSK`. Description is shown or hidden by a flag on the type (#198); each object keeps its text.
 - **Seed library.** `ENG.VLT.250.203.COR` (`install_central_seed_library`, driven by `crates/db-core/src/catalog.rs`) seeds every Space — including the first-run Personal Vault — with the 13 Alpha type objects listed here (all Alpha rows except `Space`, which is a `SpaceConfig` record). `eng_vlt_250_203` checks this table against `catalog.rs`.
-- **Owner's custom types.** `Efforts`, `Errand`, `Items`, `Document`, `Expense`, `User` and `MediaFile` in `ObjectType` are the owner's own types or older aliases (`User` maps to Profile or Space member, `MediaFile` to File). Stored `person`, `human` and `contact` slugs resolve to Profile. They are not built-ins and are left out on purpose.
+- **Retired codes.** Book (`203`), Movie (`218`) and Recipe (`229`) moved to `246`, `248` and `249` on 2026-12-29, and Item left `403.LIF` for `247`. Those numbers are not reused in this list.
+- **Owner's custom types.** `Efforts`, `Errand`, `Document`, `Expense`, `User` and `MediaFile` in `ObjectType` are the owner's own types or older aliases (`User` maps to Profile or Space member, `MediaFile` to File). Stored `person`, `human` and `contact` slugs resolve to Profile. They are not built-ins and are left out on purpose.
 
 ## Sources
 

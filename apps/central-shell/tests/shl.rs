@@ -738,6 +738,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_top_120_301", "shl_top_120_301_ctrl_k_no_super") => {
             shl_top_120_301::shl_top_120_301_ctrl_k_no_super()
         }
+        ("shl_top_120_301", "shl_top_120_301_ctrl_p_opens_palette_ctrl_f_does_not") => {
+            shl_top_120_301::shl_top_120_301_ctrl_p_opens_palette_ctrl_f_does_not()
+        }
         ("shl_top_120_302", "shl_top_120_302_body_hit_opens_block") => {
             shl_top_120_302::shl_top_120_302_body_hit_opens_block()
         }
@@ -816,6 +819,13 @@ fn dispatch(module: &str, test: &str) {
         ("shl_ral_250", "shl_ral_250_001_editing_type_sidebar") => {
             shl_ral_250::shl_ral_250_001_editing_type_sidebar()
         }
+        ("shl_ral_250", "shl_ral_250_001_keyboard_only") => {
+            shl_ral_250::shl_ral_250_001_keyboard_only()
+        }
+        ("shl_ral_250", "shl_ral_250_001_smallest_window") => {
+            shl_ral_250::shl_ral_250_001_smallest_window()
+        }
+        ("shl_ral_250", "cvs_scm_210_120_type_page") => shl_ral_250::cvs_scm_210_120_type_page(),
         ("shl_ral_250", "shl_ral_250_207_save_and_cancel") => {
             shl_ral_250::shl_ral_250_207_save_and_cancel()
         }
@@ -1234,6 +1244,10 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("shl_ttl_115_101", "shl_ttl_115_101_object_tab_strip"),
     ("shl_top_120_301", "shl_top_120_301_ctrl_k_no_super"),
+    (
+        "shl_top_120_301",
+        "shl_top_120_301_ctrl_p_opens_palette_ctrl_f_does_not",
+    ),
     ("shl_top_120_302", "shl_top_120_302_body_hit_opens_block"),
     (
         "shl_top_120_401",
@@ -1289,6 +1303,9 @@ const TESTS: &[(&str, &str)] = &[
     ("shl_ral_440_401", "shl_ral_440_401_shared_with_popover"),
     ("shl_set_070_012", "shl_set_070_012_privacy_sharing_page"),
     ("shl_ral_250", "shl_ral_250_001_editing_type_sidebar"),
+    ("shl_ral_250", "shl_ral_250_001_keyboard_only"),
+    ("shl_ral_250", "shl_ral_250_001_smallest_window"),
+    ("shl_ral_250", "cvs_scm_210_120_type_page"),
     ("shl_ral_250", "shl_ral_250_207_save_and_cancel"),
     ("shl_ral_250", "shl_ral_310_201_type_names"),
     ("shl_ral_320", "shl_ral_320_001_layout_widget"),

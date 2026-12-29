@@ -36,6 +36,7 @@ import {
 import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen, BoundTypeEditSidebar } from "cvs-scm.slint";
 import { SpaceSettingsWindow } from "space-settings.slint";
 import { ZoneTopbar } from "topbar.slint";
+import { FindBar } from "components/find-bar.slint";
 import { TitleMenuBridge, WindowMenu, RecentMenu } from "title-menus.slint";
 export { TitleMenuBridge }
 import { PluginUiBridge } from "plugin-slots.slint";
@@ -204,14 +205,17 @@ export component CentralShell inherits Window {
                             cycle-dock => { CentralUiBridge.cycle-dock(); }
                             toggle-rail => { CentralUiBridge.toggle-widgets-sidebar(); }
                             property <bool> on-object: CentralUiBridge.active_view_mode == "object_editor" && CentralUiBridge.active_object.id != "";
-                            page-is-home: !self.on-object && CentralUiBridge.breadcrumb_current == "";
-                            page-title: self.on-object
+                            // A type's page is titled with the type.
+                            property <bool> on-type: SchemaUiBridge.type_editor_open;
+                            page-is-home: !self.on-type && !self.on-object && CentralUiBridge.breadcrumb_current == "";
+                            page-title: self.on-type ? SchemaUiBridge.type_edit_name : self.on-object
                                 ? (CentralUiBridge.active_object.title == "" ? "Untitled" : CentralUiBridge.active_object.title)
                                 : (self.page-is-home ? "Home" : CentralUiBridge.breadcrumb_current);
-                            page-icon: self.on-object ? CentralUiBridge.active_object_icon : "";
+                            page-icon: self.on-type ? "" : self.on-object ? CentralUiBridge.active_object_icon : "";
                             page-icon-color: self.on-object ? CentralUiBridge.active_object_icon_color : "";
                             view-mode <=> CentralUiBridge.active_view_mode;
                             toggle-right-sidebar => { CentralUiBridge.toggle-right-sidebar(); }
+                            find-requested => { if self.on-object { CentralUiBridge.find_open = true; } }
                             right-side-rail-open: CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open;
                             toggle-favorite(id) => { CentralUiBridge.toggle_favorite(id); }
                             palette-hits: CentralUiBridge.search_hits;
@@ -367,6 +371,7 @@ export component CentralShell inherits Window {
                             object-types: root.object_types;
                             properties <=> CentralUiBridge.active_object_properties;
                             blocks <=> CentralUiBridge.active_object_blocks;
+                            find-active-block-id: CentralUiBridge.find_open ? CentralUiBridge.find_active_block_id : "";
                             type-picker-open <=> CentralUiBridge.type_picker_open;
                             confirm-delete-open <=> CentralUiBridge.confirm_delete_open;
                             add-property-open <=> CentralUiBridge.add_property_popover_open;
@@ -632,6 +637,13 @@ export component CentralShell inherits Window {
             }
         }
 
+        // A type's page draws Editing type in this place (`TypeEditorScreen`), so the
+        // top bar ends beside it as it does for the right side rail.
+        if root.width >= 760px && SchemaUiBridge.type_editor_open : Rectangle {
+            width: CentralUiBridge.right_rail_width;
+            horizontal-stretch: 0;
+        }
+
         // SHL.RAL.040.001 — Zone 5, the right side rail: full height under the title
         // bar, beside the top bar. It shows one panel, chosen by its mode: version
         // history (CVS.BLK.160.101.DSK) takes the properties panel's place while open.
@@ -639,7 +651,8 @@ export component CentralShell inherits Window {
         // and narrow windows drop it, like the left rails.
         if root.width >= 760px && root.active_view_mode == "object_editor"
             && (CentralUiBridge.object_properties_open || CentralUiBridge.version_history_open)
-            && !CentralUiBridge.settings_modal_open && !ShlBnt.open && !SidebarUiBridge.bin_open : RightSidebar {
+            && !CentralUiBridge.settings_modal_open && !ShlBnt.open && !SidebarUiBridge.bin_open
+            && !SchemaUiBridge.type_editor_open : RightSidebar {
             mode: CentralUiBridge.version_history_open ? "history" : CentralUiBridge.right_sidebar_mode;
             if CentralUiBridge.version_history_open : VersionHistoryPanel {
                 object-id: CentralUiBridge.active_object.id;
@@ -1224,8 +1237,16 @@ export component CentralShell inherits Window {
     if CentralUiBridge.start_menu_open : StartMenu { }
 
     // SHL.SET.080 — space settings; the type and property editors open over it.
-    if SchemaUiBridge.space_settings_open : SpaceSettingsWindow { }
-    if SchemaUiBridge.type_editor_open : TypeEditorScreen { }
+    // A type's page takes the canvas and the right rail, so the window waits under it.
+    if SchemaUiBridge.space_settings_open : SpaceSettingsWindow {
+        visible: !SchemaUiBridge.type_editor_open || root.width < 760px;
+    }
+    if SchemaUiBridge.type_editor_open : TypeEditorScreen {
+        width: 100%;
+        height: 100%;
+        canvas-x: zone-dock.width + zone-space.width;
+        canvas-y: CentralTokens.layout-topbar-height;
+    }
     if SchemaUiBridge.property_editor_open : PropertyEditorScreen { }
 
     if Sprint15Chrome.open : Sprint15ObjectChrome {
@@ -1254,6 +1275,20 @@ export component CentralShell inherits Window {
         previous-tab => { TitleMenuBridge.step(-1); }
         next-tab => { TitleMenuBridge.step(1); }
         toggle-full-screen => { root.full-screen = !root.full-screen; }
+    }
+
+    // CVS.BLK.440.101 — Ctrl+F find in the open object, top right of the page.
+    if CentralUiBridge.find_open && CentralUiBridge.active_view_mode == "object_editor" : FindBar {
+        z: 64;
+        x: zone-topbar.absolute-position.x + zone-topbar.width - self.width - 24px;
+        y: CentralTokens.layout-topbar-height + 8px;
+        query <=> CentralUiBridge.find_query;
+        count: CentralUiBridge.find_count;
+        index: CentralUiBridge.find_index;
+        init => { self.focus-field(); CentralUiBridge.find_edited(CentralUiBridge.find_query); }
+        edited(q) => { CentralUiBridge.find_edited(q); }
+        step(d) => { CentralUiBridge.find_step(d); }
+        closed => { CentralUiBridge.find_open = false; }
     }
 
     // SHL.TTL.410.103 — recently opened, under its top bar button.
