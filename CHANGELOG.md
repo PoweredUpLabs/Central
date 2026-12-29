@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Opening a vault made before encryption at rest now seals what was left readable: old change documents, state files, attached file bytes, thumbnails and the upgrade copies beside the vault. The vault details file, which holds the vault name, is sealed too (CNTRL-B-027, #1022, claude/project-thread-g7pe6c).
 - Settings · Security has a Sign out row. It opens the Sign out dialog with "Forget key on this device" (not ticked by default); signing out closes the vault, and Central restarts on Enter your key (CNTRL-F-304, #616, claude/signout-dialog).
 - Docs: `docs/status/current-focus.md` brought up to 2026-12-28 (claude/current-focus-refresh).
 

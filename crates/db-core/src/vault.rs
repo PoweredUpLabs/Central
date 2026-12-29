@@ -254,6 +254,8 @@ impl VaultManager {
         }
         manager.ensure_search_index()?;
         manager.reconcile_access_ledger()?;
+        // Last, so that what the steps above copied or converted is sealed too.
+        crate::store::seal_leftovers::seal_leftover_files(&manager);
 
         Ok(manager)
     }

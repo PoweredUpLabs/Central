@@ -233,8 +233,9 @@ pub fn load_or_create_crypto(
             .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         (signing, cert)
     } else if identity_path.exists() {
-        let raw = fs::read_to_string(&identity_path)?;
-        let stored: StoredMasterIdentity = serde_json::from_str(&raw)?;
+        let key = crate::store::side_file::SideFileKey::derive(&account.wrap_key);
+        let raw = key.open("identity", &fs::read(&identity_path)?)?;
+        let stored: StoredMasterIdentity = serde_json::from_slice(&raw)?;
         let secret_bytes = hex::decode(&stored.secret_key_hex)?;
         let secret_arr: [u8; 32] = secret_bytes.try_into().map_err(|_| {
             VaultError::InvalidInput(
