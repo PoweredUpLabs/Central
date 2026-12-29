@@ -15,6 +15,9 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Editing type follows its approved design: Cancel and Save on one line, menus for each Layout setting, template cards, and one `⋯` menu per property. It works from the keyboard alone and scrolls in small windows (CNTRL-F-400, claude/project-thread-smuqjk).
+- Editing a type from the Object types list now opens the type's page: the canvas previews its layout as you change it, Editing type takes the right rail, and the left rail stays in view (CNTRL-F-404, claude/project-thread-smuqjk).
+
 - Dewey: added `SHL.SET.080.007` (Space settings page · Properties) and retired `SHL.SET.080.005` (Removal history, now the History tab of the Bin page) (CNTRL-F-459, claude/project-thread-awas7w).
 
 - Dewey 7.0.0: `CVS.DSH` is retired; dashboards are `SHL.BNT` in the taxonomy, docs, app, tests and wiring map (`cvs-dsh.slint` is now `shl-bnt.slint`) (claude/project-thread-kgnuag).

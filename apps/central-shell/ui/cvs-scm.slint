@@ -1,6 +1,7 @@
 // CVS.SCM — type creation, property schema, content model (sprint 44).
 
 import { CentralTokens } from "design-tokens.slint";
+import { CentralUiBridge } from "shell-bridge.slint";
 import { UiSchemaProperty, UiTemplateCard, UiTypePropertyRow } from "models.slint";
 import { PropertyDialog } from "schema/property-dialog.slint";
 import { OptionEditor, UiSchemaOption } from "schema/option-editor.slint";
@@ -1090,20 +1091,44 @@ export component BoundTypeEditSidebar inherits TypeEditSidebar {
     set-description-visible(visible) => { SchemaUiBridge.type-edit-set-description-visible(visible); }
 }
 
-/// Edit-type screen: the layout preview on the canvas, the editing sidebar on the right.
+/// Editing a type from the Object types list (Figma `1264:1216`): the canvas
+/// previews the type's layout and Editing type (SHL.RAL.250.001) takes the right rail.
+/// The title bar, dock and left rail stay in view; a click on them cancels the draft.
+/// In a narrow window only the panel shows, over the dimmed page.
 export component TypeEditorScreen inherits Rectangle {
-    width: 100%;
-    height: 100%;
-    background: #00000060;
+    // The shell's canvas: right of the left rail and under the top bar.
+    in property <length> canvas-x;
+    in property <length> canvas-y;
+
+    property <bool> wide: root.width >= 760px;
+    property <length> rail-width: root.wide
+        ? CentralUiBridge.right_rail_width : Math.min(320px, root.width);
+    // The left rail gives way when the canvas would be too small to show the preview.
+    property <length> canvas-left: root.width - root.rail-width - root.canvas-x >= 360px ? root.canvas-x : 0px;
+
+    background: root.wide ? transparent : CentralTokens.color-bg-canvas.with-alpha(0.5);
 
     // dewey-exempt: backdrop, a click outside cancels the draft and closes
     TouchArea {
         clicked => { SchemaUiBridge.type-edit-cancel(); }
     }
 
-    HorizontalLayout {
+    if root.wide : canvas := Rectangle {
+        x: root.canvas-left;
+        y: root.canvas-y;
+        width: root.width - root.rail-width - self.x;
+        height: root.height - self.y;
+        background: CentralTokens.color-surface-background;
+        clip: true;
+
+        // Clicks on the preview do nothing.
+        TouchArea { }
+
         TypeLayoutPreview {
-            horizontal-stretch: 1;
+            // Layout width: Normal is 80% of the canvas, Full reaches its edges.
+            width: SchemaUiBridge.type_edit_full_width ? parent.width - 2 * CentralTokens.spacing-md : parent.width * 0.8;
+            x: (parent.width - self.width) / 2;
+            y: 36px;
             type_name: SchemaUiBridge.type_edit_name;
             layout: SchemaUiBridge.type_edit_layout;
             header_position: SchemaUiBridge.type_edit_header_position;
@@ -1111,9 +1136,26 @@ export component TypeEditorScreen inherits Rectangle {
             full_width: SchemaUiBridge.type_edit_full_width;
             header_properties: SchemaUiBridge.type_edit_header_properties;
             show_description: SchemaUiBridge.type_edit_description_visible;
-            TouchArea { }
         }
-        BoundTypeEditSidebar { }
+    }
+
+    // The right rail, as the shell's own: full height beside the top bar.
+    Rectangle {
+        x: root.width - root.rail-width;
+        width: root.rail-width;
+        height: root.height;
+        background: root.wide ? CentralTokens.color-surface-background : transparent;
+        TouchArea { }
+        Rectangle {
+            y: 0px;
+            height: parent.height - (root.wide ? 10px : 0px);
+            background: CentralTokens.color-surface;
+            border-radius: root.wide ? CentralTokens.radius-lg : 0px;
+            clip: true;
+            HorizontalLayout {
+                BoundTypeEditSidebar { }
+            }
+        }
     }
 }
 

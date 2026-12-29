@@ -82,20 +82,20 @@ fn close_type_editor(window: &CentralShell) {
         .set_type_editor_open(false);
 }
 
-/// Click the one visible control with this label and value prefix.
+/// Open a setting's menu and pick the choice with this value.
 async fn pick(window: &CentralShell, code: &str, value: &str) -> Result<(), String> {
-    let hits: Vec<_> = by_label(window, &format!("{code}@{value}*"))
-        .into_iter()
-        .filter(|h| h.size().height > 0.5)
-        .collect();
-    if hits.len() != 1 {
+    // The row opens its menu, then the choice is clicked.
+    for key in [format!("{code}@menu:*"), format!("{code}@{value}*")] {
+        visible(window, &key)?
+            .single_click(PointerEventButton::Left)
+            .await;
+        wait(40).await;
+    }
+    if !by_label(window, &format!("{code}@{value}*")).is_empty() {
         return Err(format!(
-            "expected 1 {code} control {value:?}, found {}",
-            hits.len()
+            "{code}: the menu stayed open after picking {value}"
         ));
     }
-    hits[0].single_click(PointerEventButton::Left).await;
-    wait(40).await;
     Ok(())
 }
 
