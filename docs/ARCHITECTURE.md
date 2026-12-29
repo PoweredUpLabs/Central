@@ -84,7 +84,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 
 `rusqlite` is the Rust crate that talks to SQLite (SQLCipher and OpenSSL are compiled in with `bundled-sqlcipher-vendored-openssl`, so building needs `perl` and `make`). Application logic, schemas, and migrations stay in Rust. Do not introduce Node/TS database layers or a second CRDT hub (Yjs).
 
-**At rest (CNTRL-B-027):** all vault data is stored encrypted, and only the vault key opens it. A new vault's `vault.sqlite` (tables, search index, WAL) is a SQLCipher database whose key is derived from the vault key. `vault.header` holds the account's public key and nothing else. A vault made earlier is encrypted when it next opens (`store/encrypt_existing.rs`): copy, check, keep an encrypted backup beside the vault, then rename over the plaintext. Side files are being sealed in the same work.
+**At rest (CNTRL-B-027):** all vault data is stored encrypted, and only the vault key opens it. A new vault's `vault.sqlite` (tables, search index, WAL) is a SQLCipher database whose key is derived from the vault key. `vault.header` holds the account's public key and nothing else. A vault made earlier is encrypted when it next opens (`store/encrypt_existing.rs`): copy, check, keep an encrypted backup beside the vault, then rename over the plaintext. Side files are being sealed in the same work. Everything sealed outside the database (files, change payloads, key files) uses `vault-keys`' `seal`: XAES-256-GCM, a per-message AES-256-GCM key, so devices sharing a key can't repeat a nonce. Data sealed earlier with XChaCha20-Poly1305 still opens.
 
 ---
 
