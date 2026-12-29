@@ -443,13 +443,14 @@ export component SettingsWindow inherits Rectangle {
 
                     SettingsSection { text: "App lock"; }
                     SettingsCard {
-                        SettingsRow {
+                        lock-row := SettingsRow {
+                            property <bool> password: SettingsUiBridge.lock_kind == "password";
                             title: "PIN or password";
                             description: SettingsUiBridge.pin_set
-                                ? (SettingsUiBridge.lock_kind == "password" ? "A password is on. Central asks for it when it reopens or restarts." : "A PIN is on. Central asks for it when it reopens or restarts.")
+                                ? (self.password ? "A password is on. Central asks for it when it reopens or restarts." : "A PIN is on. Central asks for it when it reopens or restarts.")
                                 : "Optional. Central asks for it when it reopens or restarts.";
                             accessible-role: text;
-                            accessible-label: SettingsUiBridge.lock_kind == "password" ? "SHL.SET.250.305.DSK" : "SHL.SET.250.303.DSK";
+                            accessible-label: self.password ? "SHL.SET.250.305.DSK" : "SHL.SET.250.303.DSK";
                             accessible-value: (SettingsUiBridge.pin_set ? "pin-set:1" : "pin-set:0") + "|store:secret|" + (SettingsUiBridge.pin_locked ? "locked:1" : "locked:0");
                             if !SettingsUiBridge.pin_set : SettingsAction {
                                 label: "Add";
