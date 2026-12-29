@@ -14,8 +14,10 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Extension hub design (Figma): list and details layout with a screen for each kind of extension, turned off, remove and nothing installed; five new `EXT.MGR` (Extensions: manager) codes (claude/project-thread-pz6uad).
 - Search window: the arrow keys now scroll the list to the highlighted row (`SHL.TOP.120.301`, claude/project-thread-kl84oy).
 
+- The host secrets files (`device.secrets`, `vault-key.secrets`) are no longer sealed under a passphrase built into the app. On a computer with a secure key store each is sealed under a random key kept there, and old files are moved over the first time they open. Without a key store they keep the old passphrase and the vault key must be protected by a password (CNTRL-B-027).
 - Marketplace is now part of **Extensions**: codes move from `MKT` to `EXT.MKT` (Extensions: marketplace) and `EXT.MGR` (Extensions: installed hub), the Extension Host is `ENG.EXH`, and the app calls the area Extensions (claude/project-thread-f4ueea).
 - Templates (#734): a new, empty note shows its type's templates under the first line: pick one by mouse or keyboard, search them, start blank, or make a new template. The "Choose a type" window lists the type's real templates too (`CVS.SCM.400.101`, `CVS.BLK.400.201`, claude/project-thread-smuqjk).
 - An object made from a template now gets the template's text, not only its properties (`CVS.SCM.400.103`, claude/project-thread-smuqjk).
@@ -35,9 +37,11 @@ Every entry names its pull request or branch. "Open" means not merged into
 - Settings now follows the approved Figma changes: the vault key shows only under Security, Remove vault sits under Vault & storage, "API keys" is now "APIs & MCPs", and Shortcuts & help is Key bindings, listed A to Z with Ctrl+P search, Ctrl+F find and Ctrl+E new object (claude/project-thread-8h54iv).
 
 
+- A new vault now creates every System and Default type and property in the Figma catalog (Audio, Bookmark, Book, Dashboard, Date, Item, Movie, Organization, Participant, Profile, Recipe and Video types; 40 more properties), so the left rail lists all eleven default types with no extra setup (claude/left-rail-default-types).
+
 - Dewey: Book, Item, Movie and Recipe are `ENG.VLT.310.246.COR` to `.249.COR`; their old codes are retired (claude/project-thread-dotzbo).
 
-- Catalog: Book, Item (was Grocery item), Movie and Recipe are default types, and "clip" is a synonym for Video. A new vault does not create the four yet; that needs a seed change in `db-core` (claude/project-thread-dotzbo).
+- Catalog: Book, Item (was Grocery item), Movie and Recipe are default types, and "clip" is a synonym for Video. New vaults now create all four (claude/left-rail-default-types).
 
 - The right rail's Properties panel works from the keyboard: Edit, Shared with, Hidden, Local and the add card take Tab, Enter and Escape, and the panel scrolls to what has the focus. **Who can see this** now opens beside the rail instead of on top of its rows, and stays open while you change a switch (CNTRL-F-319, claude/project-thread-gcypol).
 - Setting up a vault: a red name or folder error now goes away as soon as you type again, on Name your vault, Name your group, Basic setup and Choose location (CNTRL-T-079, claude/project-thread-gcypol).
@@ -71,6 +75,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - People are one Profile type: the old Person and Human types fold into it and stored objects carry over. Profiles gain Kind (Human or Bot) and a read-only Account that marks a real signed-in user (Owner or Member); merging duplicates keeps the one with the Account, and Contacts is a saved view (ENG.VLT.310.109.COR, claude/project-thread-x3qi10).
 - Files, change payloads and key files are now sealed with AES-256-GCM (XAES-256-GCM) instead of XChaCha20-Poly1305. Data sealed before still opens; an older build can't read the new format (CNTRL-B-027, claude/vault-at-rest-aes).
+- Left side rail: the default types (Bookmarks, Books, Collections, Files, Images, Items, Movies, Notes, People, Queries, Tasks) are always listed, A to Z, each with its icon, as in Figma; a new vault does not create Bookmarks, Books, Items, Movies or People yet (#377).
 - Left side rail: a Pinned block at the top lists objects pinned at the rail root, apart from favorites; the Saved views section is hidden (#377).
 - Left side rail tests now follow the Figma rail: sections Favorites, Types and Recent, a 256 px rail, and the Bin row code. A window with no vault bound now draws the default sections instead of none (#377).
 - Left side rail: the Bin stays at the foot, level with the apps button; rows line up on new indents; types no longer show a count; the default space is called "Personal Space" (#377).
@@ -841,3 +846,5 @@ details are in [`docs/status/current-focus.md`](docs/status/current-focus.md).
 - The new `SHL.SET` codes still need rows in `docs/taxonomy/` after the
   `staging` merge.
 - Settings pages: the Security page has the Figma header (lock icon, 28px bold title) and every Settings page now fills the canvas 24px in from its edges instead of stopping at 680px (CNTRL-F-304, claude/settings-page-frame).
+- On a computer with no secure key store, the vault entry flow no longer lets the owner skip login security while saving the key: a password or PIN is required (CNTRL-B-027).
+- The dock's Command Center button is the dashboard icon from the Team Library (`dock-command-center`), with "Command Center" shown on hover instead of the letter C (`SHL.DOK.110.201.DSK`, claude/dock-command-center).

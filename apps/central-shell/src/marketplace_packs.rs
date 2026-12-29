@@ -101,12 +101,15 @@ mod tests {
         let vault = VaultManager::init_or_load(dir.path()).expect("vault");
         let installed = install_marketplace_pack(&vault, PERSONAL_SPACE, "pack-media-library");
         assert!(
-            installed.starts_with("pack-media-library: added 2 types"),
+            installed.starts_with("pack-media-library: added 0 types, 3 properties"),
+            "Book and Movie are default types now, so the pack reuses them: {installed}"
+        );
+        assert!(
+            installed.contains("reused book, movie, status"),
             "{installed}"
         );
-        assert!(installed.contains("reused status"), "{installed}");
         let removed = remove_marketplace_pack(&vault, PERSONAL_SPACE, "pack-media-library");
-        assert!(removed.contains("removed 2 types"), "{removed}");
+        assert!(removed.contains("removed 0 types"), "{removed}");
         assert!(
             install_marketplace_pack(&vault, PERSONAL_SPACE, "pack-nope").contains("not found")
         );

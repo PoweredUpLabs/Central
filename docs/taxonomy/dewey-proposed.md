@@ -1,6 +1,6 @@
 # Dewey proposed codes inbox
 
-**Version: 8.0.0** (paired with `dewey.md` **8.0.0**).
+**Version: 8.1.0** (paired with `dewey.md` **8.1.0**).
 
 ### Workflow
 

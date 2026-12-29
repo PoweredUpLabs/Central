@@ -4,6 +4,18 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 8.1.0 (2026-12-29)
+
+Source: Powerline, 2026-12-29, on a voice call: take layout 2 (list and details) of the extension hub mockups, keep 1 and 3 as drafts.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Added | | `EXT.MGR.010.001` | Extension hub (Extensions: manager): screen for one installed item |
+| Added | | `EXT.MGR.110.101` | Search installed |
+| Added | | `EXT.MGR.120.201` | Item header: Remove, on or off |
+| Added | | `EXT.MGR.220.101` | Installed list in the left side rail |
+| Added | | `EXT.MGR.410.101` | Remove extension dialog |
+
 ## 8.0.0 (2026-12-29)
 
 Source: Powerline, 2026-12-29, on a voice call: Extensions is the area, with the extension hub for what is installed and the marketplace for getting new things; the Extension Host becomes `EXH`. Supersedes the 2026-12-12 decision "unified Marketplace, no separate Extensions view" (`MKT.EXT` withdrawn). `TOL`, `PCK`, `PLG`, `APP` and `HUB` are unchanged.
@@ -82,6 +94,7 @@ Source: Powerline, 2026-12-29: Profile has one code everywhere; Book, Item, Movi
 | Renamed | Grocery item `ENG.VLT.310.403.LIF` | **Item `ENG.VLT.310.247.COR`** | Default type for shopping lists; "grocery item" stays a synonym |
 | Renamed | Movie `ENG.VLT.310.607.MED` (`310.218.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.248.COR`** | Pack type becomes a default type |
 | Renamed | Recipe `ENG.VLT.310.411.LIF` (`310.229.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.249.COR`** | Pack type becomes a default type |
+| Added | — | **`ENG.VLT.310.103/.104/.108/.116.COR`, `ENG.VLT.320.103 … .224.COR`** (21 properties) | Catalog types and properties the app now seeds into every new vault; codes come from the Figma catalog 3.0.0 |
 
 ## Unreleased (2026-12-28)
 
