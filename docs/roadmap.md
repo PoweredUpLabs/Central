@@ -529,25 +529,25 @@ An entry is done when a Space created by the alpha build has it, with the right 
 
 #### Required types
 
-- [x] `ENG.VLT.310.205.COR` Collection type
-- [x] `ENG.VLT.310.213.COR` File type
-- [x] `ENG.VLT.310.215.COR` Image type
+- [x] `ENG.VLT.310.102.COR` Collection type
+- [x] `ENG.VLT.310.105.COR` File type
+- [x] `ENG.VLT.310.106.COR` Image type
 - [x] `ENG.VLT.310.221.COR` Page type 🗄 (retired in #196; Note is the sole base text type)
-- [x] `ENG.VLT.310.225.COR` Property type
+- [x] `ENG.VLT.310.110.COR` Property type
 - [x] `ENG.VLT.310.226.COR` Property option type
-- [x] `ENG.VLT.310.227.COR` Query type
+- [x] `ENG.VLT.310.111.COR` Query type
 - [ ] `ENG.VLT.310.109.COR` Profile type: one type for any actor, folding in Person and Human, with Account, merge and the Contacts view (catalog code in `docs/catalog/types.md`) <!-- tests: eng_vlt_310_109 in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.VLT.310.232.COR` Space type
+- [ ] `ENG.VLT.310.112.COR` Space type
 - [x] `ENG.VLT.310.233.COR` Space member type
-- [x] `ENG.VLT.310.235.COR` Template type
-- [x] `ENG.VLT.310.238.COR` Type type (the definition every type is made from)
-- [x] `ENG.VLT.310.240.COR` View type
+- [x] `ENG.VLT.310.114.COR` Template type
+- [x] `ENG.VLT.310.115.COR` Type type (the definition every type is made from)
+- [x] `ENG.VLT.310.117.COR` View type
 
 #### Default types
 
-- [x] `ENG.VLT.310.219.COR` Note type
-- [x] `ENG.VLT.310.224.COR` Project type
-- [x] `ENG.VLT.310.234.COR` Task type
+- [x] `ENG.VLT.310.107.COR` Note type
+- [x] `ENG.VLT.310.203.COR` Project type
+- [x] `ENG.VLT.310.113.COR` Task type
 - [ ] `ENG.VLT.310.246.COR` Book type
 - [ ] `ENG.VLT.310.247.COR` Item type
 - [ ] `ENG.VLT.310.248.COR` Movie type

@@ -61,6 +61,23 @@ where
     slint::run_event_loop().unwrap();
 }
 
+/// Sign out lives in the start menu's account menu (SHL.STM.410.005), not on Security.
+async fn open_sign_out(window: &CentralShell) {
+    window
+        .global::<central_shell::CentralUiBridge>()
+        .set_start_menu_open(true);
+    slint::platform::update_timers_and_animations();
+    one(window, "SHL.STM.410.005.DSK")
+        .single_click(PointerEventButton::Left)
+        .await;
+    found(window, "SHL.ENT.011.074.DSK")
+        .into_iter()
+        .find(|row| row.accessible_value().as_deref() == Some("sign-out"))
+        .expect("Sign out row in the account menu")
+        .single_click(PointerEventButton::Left)
+        .await;
+}
+
 async fn open_settings(window: &CentralShell) {
     window
         .global::<central_shell::CentralUiBridge>()
@@ -481,7 +498,7 @@ pub fn shl_set_410_003_sign_out_dialog() {
         assert!(found(&window, "SHL.SET.410.003.DSK").is_empty());
         shot("slint-security-page.png");
 
-        // Figma rows: PIN or password · Add, Auto-lock, Lock Central now, Sign out, Vault key.
+        // Figma rows: PIN or password · Add, Auto-lock, Lock Central now, Vault key (Sign out is in the account menu).
         one(&window, "SHL.SET.250.202.DSK");
         one(&window, "SHL.SET.250.304.DSK-set");
         one(&window, "SHL.SET.250.301.DSK");
@@ -496,9 +513,7 @@ pub fn shl_set_410_003_sign_out_dialog() {
         assert_eq!(*locked_now.borrow(), 1, "Lock now locks Central");
 
         // Mouse: the row opens the dialog, box off.
-        one(&window, "SHL.SET.250.203.DSK")
-            .single_click(PointerEventButton::Left)
-            .await;
+        open_sign_out(&window).await;
         let dialog = one(&window, "SHL.SET.410.003.DSK");
         assert_eq!(dialog.accessible_value().as_deref(), Some("forget-key:0"));
         assert_eq!(dialog.size().width, 360.0, "Figma: 360px wide");
@@ -535,9 +550,7 @@ pub fn shl_set_410_003_sign_out_dialog() {
         assert!(signed_out.borrow().is_empty());
 
         // Keyboard: Esc closes it too.
-        one(&window, "SHL.SET.250.203.DSK")
-            .single_click(PointerEventButton::Left)
-            .await;
+        open_sign_out(&window).await;
         window
             .window()
             .dispatch_event(slint::platform::WindowEvent::KeyPressed {
@@ -546,9 +559,7 @@ pub fn shl_set_410_003_sign_out_dialog() {
         assert!(found(&window, "SHL.SET.410.003.DSK").is_empty());
 
         // Keyboard: Tab to the box, Space ticks it, Tab to Cancel and Sign out, Enter signs out.
-        one(&window, "SHL.SET.250.203.DSK")
-            .single_click(PointerEventButton::Left)
-            .await;
+        open_sign_out(&window).await;
         let press = |key: Key| {
             window
                 .window()

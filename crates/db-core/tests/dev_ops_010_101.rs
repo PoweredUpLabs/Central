@@ -587,7 +587,7 @@ fn dev_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
         "`ENG.VLT.310.201.COR`",
         "docs/types-and-properties/types.md",
     );
-    assert_contains(&types, "Agent", "docs/types-and-properties/types.md");
+    assert_contains(&types, "Bookmark", "docs/types-and-properties/types.md");
     assert_contains(
         &properties,
         "`ENG.VLT.320.201.COR`",
@@ -602,7 +602,7 @@ fn dev_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
         let trimmed = line.trim_start();
         if trimmed.starts_with("- [") && trimmed.contains("`ENG.VLT.310.201.COR`") {
             panic!(
-                "roadmap feature row still uses ENG.VLT.310.201.COR; that code is the Agent type"
+                "roadmap feature row still uses ENG.VLT.310.201.COR; that code is the Bookmark type"
             );
         }
         if trimmed.starts_with("- [") && trimmed.contains("`ENG.VLT.320.201.COR`") {
