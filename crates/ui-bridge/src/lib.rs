@@ -1084,10 +1084,10 @@ impl UiViewportSnapshot {
             }
             type_count_parts.push(format!("{key}:{count}"));
             // Keep the selected type visible even when empty so "New Type" can
-            // land on a zero-count row; otherwise honour show-empty. Note and Task
-            // are always offered, as in Anytype, so a fresh vault can create both
-            // (SHL.RAL.210.102 / SHL.TOP.130.201).
-            let always_offered = key == "note" || key == "task";
+            // land on a zero-count row; otherwise honour show-empty. The default
+            // types are always listed, as in Figma `space-rail/default`, so a fresh
+            // vault can create each of them (SHL.RAL.210.102 / SHL.TOP.130.201).
+            let always_offered = DEFAULT_RAIL_TYPES.contains(&key.as_str());
             if *count == 0 && !show_empty && !is_selected && !always_offered {
                 continue;
             }
@@ -1116,6 +1116,8 @@ impl UiViewportSnapshot {
         self.space_type_counts = type_count_parts.join(",");
 
         self.ui_spaces = ui_spaces;
+        // Figma lists the types by their plural name, A to Z.
+        ui_object_types.sort_by_key(|t| (t.plural_name.to_lowercase(), t.key.clone()));
         self.ui_object_types = ui_object_types;
         self.ui_create_types = ui_create_types;
         self.sidebar.spaces = sidebar_spaces;
@@ -2780,6 +2782,21 @@ impl UiViewportSnapshot {
     }
 }
 
+/// Types the left rail always lists, even with no objects (Figma `space-rail/default`).
+const DEFAULT_RAIL_TYPES: [&str; 11] = [
+    "bookmark",
+    "book",
+    "collection",
+    "file",
+    "image",
+    "items",
+    "movie",
+    "note",
+    "profile",
+    "query",
+    "task",
+];
+
 fn nav_summary(links: &[UiNavLink]) -> String {
     if links.is_empty() {
         "0".to_string()
@@ -4340,24 +4357,50 @@ mod tests {
             !snapshot.sidebar_session.show_empty_types,
             "show_empty defaults off"
         );
-        // Note and Task are always offered for creation, even when empty.
+        // The default rail types are always offered for creation, even when empty
+        // (Figma `space-rail/default`). A new vault seeds all of them.
         let mut visible: Vec<&str> = snapshot
             .ui_object_types
             .iter()
             .map(|t| t.key.as_str())
             .collect();
         visible.sort();
-        let mut expected = vec!["note", "task", snapshot.selected_type_key.as_str()];
+        let seeded_defaults = [
+            "book",
+            "bookmark",
+            "collection",
+            "file",
+            "image",
+            "items",
+            "movie",
+            "note",
+            "profile",
+            "query",
+            "task",
+        ];
+        let mut expected = seeded_defaults.to_vec();
+        expected.push(snapshot.selected_type_key.as_str());
         expected.sort();
         expected.dedup();
-        assert_eq!(visible, expected, "selected type plus Note and Task");
+        assert_eq!(
+            visible, expected,
+            "selected type plus the seeded default types"
+        );
+        let plurals: Vec<String> = snapshot
+            .ui_object_types
+            .iter()
+            .map(|t| t.plural_name.to_lowercase())
+            .collect();
+        let mut sorted = plurals.clone();
+        sorted.sort();
+        assert_eq!(plurals, sorted, "types are listed A to Z by plural name");
         assert!(snapshot.ui_object_types.iter().all(|t| t.object_count == 0));
         let count_keys = snapshot
             .space_type_counts
             .split(',')
             .filter(|s| !s.is_empty())
             .count();
-        assert_eq!(count_keys, 7, "{}", snapshot.space_type_counts);
+        assert_eq!(count_keys, 18, "{}", snapshot.space_type_counts);
         assert!(snapshot.ui_query_objects.is_empty());
     }
 

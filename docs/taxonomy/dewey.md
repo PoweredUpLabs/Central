@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 8.0.0**
+**Version: 8.1.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **8.0.0** (paired with `dewey-proposed.md` **8.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **8.1.0** (paired with `dewey-proposed.md` **8.1.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -607,7 +607,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **EXT.MGR — Extension hub (manager)**
 
-- The installed tab, installed cards and the empty state are listed with their Figma parts in §9: `EXT.MGR.210.201` (installed tab), `.310.101` (installed card), `.910.101` (empty state). Settings for installed extensions belong to this module too. The screen is still being designed.
+- The installed tab, installed cards and the empty state are listed with their Figma parts in §9: `EXT.MGR.210.201` (installed tab), `.310.101` (installed card), `.910.101` (empty state). Settings for installed extensions belong to this module too. The screen is list and details (Powerline picked layout 2 of three mockups, 2026-12-29): installed items by kind in the left side rail, the picked item's settings in the canvas. Codes in §8.17. The installed card (`.310.101`) is not used by this layout and keeps its code.
 
 ### Layer 5: TOL — Installed Tools
 
@@ -739,6 +739,31 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.390.205.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict (📋) — recoded from `ENG.VLT.310.204.COR`, which was then the Bookmark type in `docs/types-and-properties/types.md`
 - `ENG.VLT.390.206.COR` Saving keeps history, so a replica holding older history still merges (📋) — recoded from `ENG.VLT.310.205.COR`, which was then the Collection type in `docs/types-and-properties/types.md`
 - `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key (📋) — recoded from `ENG.VLT.310.206.COR`, which was then the Organization type (was Company) in `docs/types-and-properties/types.md`
+- `ENG.VLT.310.103.COR` Dashboard: catalog type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.310.104.COR` Date: catalog type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.310.108.COR` Participant: catalog type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.310.116.COR` Video: catalog type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.103.COR` added date: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.105.COR` cover: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.107.COR` created in context: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.114.COR` is me: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.116.COR` last message date: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.122.COR` notification subscribers: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.124.COR` origin: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.127.COR` source: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.128.COR` source object: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.129.COR` unread mentions: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.130.COR` unread messages: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.205.COR` blockers: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.207.COR` collection of: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.209.COR` duration: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.211.COR` end date: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.212.COR` estimated hours: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.213.COR` list: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.218.COR` project: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.219.COR` role: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.223.COR` task: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.320.224.COR` URL: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
 - `ENG.VLT.390.208.COR` Schema migrations are numbered, run once in order, and a vault from a newer build refuses to open with a clear message (📋) — recoded from `ENG.VLT.320.202.COR`, which is the Album property in `docs/types-and-properties/properties.md`
 - `ENG.VLT.390.209.COR` The vault is copied to a dated backup before the first migration of a launch (📋) — recoded from `ENG.VLT.320.203.COR`, which is the Allowed types property in `docs/types-and-properties/properties.md`
 - `ENG.VLT.390.210.COR` Only one process can open a vault directory at a time (📋) — recoded from `ENG.VLT.320.204.COR`, which is the Aperture property in `docs/types-and-properties/properties.md`
@@ -793,7 +818,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **834** live codes in 8.0.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **839** live codes in 8.1.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -1507,6 +1532,20 @@ Library parts that had no code of their own. "Draft" parts wait for Powerline's 
 | `PLG.TPO.210.202.DSK` | Title and total time of unscheduled tasks (`tempo/unscheduled-header`, draft) | `1883:33058` |
 | `PLG.TPO.210.203.DSK` | Unscheduled tasks card (`tempo/unscheduled`, draft) | `1883:33067` |
 
+### 8.17 Codes added 8.1.0
+
+The extension hub screen (Extensions: extension hub), layout 2, picked by Powerline 2026-12-29. Figma screens are on the `--- Screens` page of Central — Screens & Workflows.
+
+| Code | What it is | Figma node |
+|---|---|---|
+| `EXT.MGR.010.001.DSK` | Extension hub: screen for one installed item | screen, no library part |
+| `EXT.MGR.110.101.DSK` | Extension hub: search installed | `2702:2966` |
+| `EXT.MGR.120.201.DSK` | Extension hub: item header with Remove and on/off (`extension-header`) | `2702:2967` |
+| `EXT.MGR.220.101.DSK` | Extension hub: installed list in the left side rail (`side-rail/extension-hub`) | `2702:2966` |
+| `EXT.MGR.410.101.DSK` | Extension hub: remove extension dialog (`remove-extension-dialog`) | `2702:2987` |
+
+---
+
 ## 9. Core vs extensions and the full legend (promoted in 2.0.0)
 
 Promoted from `dewey-proposed.md` on 2026-12-13 (CNTRL-T-042, #375, PR #376) on Powerline's instruction. Decision detail (the per-layer batches, multiplayer, hub and peer-to-peer decisions) stays in `dewey-proposed.md` as the decision record.
@@ -1901,6 +1940,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 8.1.0 (2026-12-29)
+
+**MINOR.** Five codes for the extension hub (Extensions: manager), layout 2: `EXT.MGR.010.001` (screen), `.110.101` (search installed), `.120.201` (item header), `.220.101` (installed list in the side rail), `.410.101` (remove dialog). §8.17.
 
 ### 8.0.0 (2026-12-29)
 

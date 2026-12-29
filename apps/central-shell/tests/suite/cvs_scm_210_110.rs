@@ -158,11 +158,11 @@ pub fn cvs_scm_210_110_object_types_user_first_system_locked() {
 
         // New type opens the edit-type sidebar directly with no featured Status/Priority.
         bridge.set_type_editor_open(false);
-        bridge.set_property_dialog_name("Recipe".into());
+        bridge.set_property_dialog_name("Cookbook".into());
         bridge.invoke_new_type();
         wait_ms(Duration::from_millis(80)).await;
-        if !bridge.get_type_editor_open() || bridge.get_type_edit_name() != "Recipe" {
-            return Err("New type should open the edit-type sidebar for Recipe".into());
+        if !bridge.get_type_editor_open() || bridge.get_type_edit_name() != "Cookbook" {
+            return Err("New type should open the edit-type sidebar for Cookbook".into());
         }
         let recipe_id = bridge.get_type_edit_id().to_string();
         {
