@@ -225,6 +225,7 @@ impl VaultManager {
         };
 
         let _ = manager.import_all_legacy_am_files();
+        let _ = manager.reseal_legacy_payloads();
         manager.open_integrity = manager.check_integrity()?;
         if !manager.open_integrity.affected_object_ids.is_empty()
             || !manager.open_integrity.sqlite_ok
