@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Dewey: added `SHL.SET.080.007` (Space settings page · Properties) and retired `SHL.SET.080.005` (Removal history, now the History tab of the Bin page) (CNTRL-F-459, claude/project-thread-awas7w).
+
 - Dewey 7.0.0: `CVS.DSH` is retired; dashboards are `SHL.BNT` in the taxonomy, docs, app, tests and wiring map (`cvs-dsh.slint` is now `shl-bnt.slint`) (claude/project-thread-kgnuag).
 - Object types moves to its own code: `SHL.SET.080.001` is retired and the Types & Properties page is `SHL.SET.070.016` (claude/project-thread-kgnuag).
 - The unused Home page (`home-page.slint`) is removed; the overhaul demo shows All Objects only (claude/project-thread-kgnuag).

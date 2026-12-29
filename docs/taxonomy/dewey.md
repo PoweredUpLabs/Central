@@ -400,8 +400,9 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RAL` (was `SHL.CR
 - `SHL.SET.080.002.DSK` Space settings page · Notifications (📋)
 - `SHL.SET.080.003.DSK` Space settings page · Remote storage (📋)
 - `SHL.SET.080.004.DSK` Space settings page · Bin (📋)
-- `SHL.SET.080.005.DSK` Space settings page · Removal history (📋)
+- ~~`SHL.SET.080.005.DSK`~~ Space settings page · Removal history (retired 2026-12-28; the Bin page has a History tab, `SHL.SET.080.004.DSK`)
 - `SHL.SET.080.006.DSK` Space settings page · General (📋)
+- `SHL.SET.080.007.DSK` Space settings page · Properties (📋)
 - `SHL.SET.080.201.DSK` Space settings · Name (📋) — #498
 - `SHL.SET.080.202.DSK` Space settings · Icon (📋) — #498
 - `SHL.SET.080.203.DSK` Space settings · Description (📋) — #498
