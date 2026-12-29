@@ -203,11 +203,8 @@ impl VaultManager {
         phrase: &vault_keys::Phrase,
         store: &dyn vault_keys::SecretStore,
     ) -> Result<Self, VaultError> {
-        let mut vault = Self::init_with_crypto(data_dir, Some(phrase), &KeepKeyProtected(store))?;
-        if let Some(crypto) = vault.crypto.as_mut() {
-            crypto.session_phrase = Some(phrase.clone());
-            crypto.key_protected = true;
-        }
+        let vault = Self::init_with_crypto(data_dir, Some(phrase), &KeepKeyProtected(store))?;
+        vault.hold_key_in_memory(&phrase.words())?;
         Ok(vault)
     }
 

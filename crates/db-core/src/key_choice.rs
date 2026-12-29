@@ -145,12 +145,23 @@ pub fn forget_saved_key(vault_dir: &Path) -> Result<(), VaultError> {
 impl VaultManager {
     /// False when the owner chose not to keep the key on this device.
     pub fn vault_key_saved(&self) -> bool {
-        self.session_phrase().is_none() || self.crypto().is_some_and(|c| c.key_protected)
+        self.crypto().is_none_or(|c| c.session_phrase.is_none())
     }
 
-    /// The key held in memory because it isn't saved.
+    /// The key held in memory: because it isn't saved, or because it is kept only under a
+    /// PIN or password.
     pub(crate) fn session_phrase(&self) -> Option<&Phrase> {
-        self.crypto().and_then(|c| c.session_phrase.as_ref())
+        self.crypto()
+            .and_then(|c| c.session_phrase.as_ref().or_else(|| c.held_phrase.get()))
+    }
+
+    /// Keeps the key in memory for this run, once it is kept only under a PIN or password.
+    pub fn hold_key_in_memory(&self, words: &str) -> Result<(), VaultError> {
+        let phrase = Phrase::parse(words).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        if let Some(crypto) = self.crypto() {
+            let _ = crypto.held_phrase.set(phrase);
+        }
+        Ok(())
     }
 
     /// Opens `vault_dir` as the same account as an open vault, whose key may be only in

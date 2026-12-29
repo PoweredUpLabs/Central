@@ -52,9 +52,8 @@ pub struct VaultCryptoState {
     pub generated_phrase_notice: Option<String>,
     /// The key, when the owner chose not to save it on this device. Memory only.
     pub(crate) session_phrase: Option<Phrase>,
-    /// The saved key is kept only under a PIN or password, so `session_phrase` holds it for
-    /// this run.
-    pub(crate) key_protected: bool,
+    /// The key, held for this run because it is kept only under a PIN or password.
+    pub(crate) held_phrase: std::sync::OnceLock<Phrase>,
 }
 
 impl VaultCryptoState {
@@ -293,7 +292,7 @@ pub fn load_or_create_crypto(
         space_keys: Mutex::new(HashMap::new()),
         generated_phrase_notice,
         session_phrase: phrase.filter(|_| !save_key).cloned(),
-        key_protected: false,
+        held_phrase: std::sync::OnceLock::new(),
     })
 }
 
