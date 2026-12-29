@@ -7,12 +7,51 @@ import { IconButton, NavRow, RowIcon, WidgetSection, EmptyNote } from "rows.slin
 import { SchemaUiBridge } from "../cvs-scm.slint";
 import { StrikeTitle } from "../strike-title.slint";
 import { WidgetBoard } from "widget-board.slint";
+import { CvsDsh } from "../cvs-dsh.slint";
 
 export component WidgetsRailSections inherits VerticalLayout {
     // Each section keeps its own foot, so an empty slot adds no gap. The foot is
     // the library rail's section gap (spacing-md) plus the bento's 4px top and bottom.
     spacing: 0px;
     padding-top: CentralTokens.spacing-xs;
+
+    // SHL.RAL.210.009 / 210.004 — Pinned: the space overview and the saved views, as plain
+    // rows above the sections (Figma space-bento/pinned). The Saved views section itself
+    // stays hidden; these rows replace it.
+    VerticalLayout {
+        spacing: 1px;
+        padding-bottom: CentralTokens.spacing-md;
+
+        for saved in CentralUiBridge.space_saved_views : NavRow {
+            icon: CentralIcons.widgets;
+            label: saved.title;
+            dewey: "SHL.RAL.210.004.DSK";
+            value: saved.id;
+            lead: 4px;
+            selected: CentralUiBridge.active_saved_view_id == saved.id;
+            clicked => {
+                CentralUiBridge.active_saved_view_id = saved.id;
+                CentralUiBridge.active_view_mode = "query_view";
+                CentralUiBridge.active_view_tab = saved.detail;
+                CentralUiBridge.open_saved_view(saved.id);
+            }
+        }
+
+        NavRow {
+            icon: CentralIcons.rail-type-library;
+            label: "Command Center";
+            dewey: "SHL.RAL.210.009.DSK";
+            value: "open";
+            lead: 4px;
+            selected: CvsDsh.open;
+            clicked => {
+                CvsDsh.open = true;
+                CvsDsh.scope = "space_overview";
+                CentralUiBridge.active_view_mode = "space_overview";
+                CentralUiBridge.open_space_overview();
+            }
+        }
+    }
 
     for slot in SidebarUiBridge.section_slots : VerticalLayout {
         visible: slot.visible;
@@ -227,7 +266,7 @@ export component WidgetsRailSections inherits VerticalLayout {
                 }
             }
         }
-        if slot.id == "saved_views" : VerticalLayout {
+        if slot.id == "saved_views" && SidebarUiBridge.show_saved_views_section : VerticalLayout {
             spacing: 0px;
                         WidgetSection {
                             padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
