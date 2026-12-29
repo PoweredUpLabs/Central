@@ -1,11 +1,12 @@
-// CVS.SCM.210.203 — Object type catalog, a page on the canvas.
-// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1254:2011`:
-// a title, a one-line note and New type, then every type A to Z with its pack and Add or
-// Added, and a jump strip on the right. The row (CVS.SCM.310.102) and the strip
+// CVS.SCM.210.203 — Object type catalog, and CVS.SCM.230.101 — Property catalog: pages on the
+// canvas. Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, nodes
+// `1254:2011` and `1254:2579`: a title, a one-line note and New type or New property, then
+// every type or property A to Z with its pack or property type and Add or Added, and a jump
+// strip on the right. The row (CVS.SCM.310.102) and the strip
 // (SHL.ENT.011.144) are Team Library parts.
 //
 // The list is one Tab stop. Up, Down, Page Up, Page Down, Home and End move through it, a
-// letter jumps to that letter, Enter adds the row or opens the type, Escape closes.
+// letter jumps to that letter, Enter adds the row or opens it, Escape closes.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { Button, ButtonStyle } from "../components/button.slint";
@@ -67,6 +68,7 @@ component CatalogRow inherits Rectangle {
 }
 
 export component CatalogPage inherits Rectangle {
+    property <bool> properties: SchemaUiBridge.catalog_open == "properties";
     property <[UiSchemaCatalogRow]> rows: SchemaUiBridge.catalog_rows;
     property <length> pitch: 36px;
     // The row the keyboard is on.
@@ -85,7 +87,7 @@ export component CatalogPage inherits Rectangle {
 
     background: CentralTokens.color-surface-background;
     accessible-role: groupbox;
-    accessible-label: "CVS.SCM.210.203.DSK";
+    accessible-label: root.properties ? "CVS.SCM.230.101.DSK" : "CVS.SCM.210.203.DSK";
     accessible-value: SchemaUiBridge.catalog_open + "|" + root.rows.length;
 
     function scroll-to(y: length) {
@@ -107,7 +109,12 @@ export component CatalogPage inherits Rectangle {
     }
 
     function open-row(index: int) {
-        if root.rows[index].id != "" {
+        if root.rows[index].id == "" {
+            return;
+        }
+        if root.properties {
+            SchemaUiBridge.property-options(root.rows[index].id);
+        } else {
             SchemaUiBridge.edit-type(root.rows[index].id);
         }
     }
@@ -135,6 +142,13 @@ export component CatalogPage inherits Rectangle {
         }
     }
 
+    // Going from one catalog to the other starts at the top.
+    changed properties => {
+        root.current = 0;
+        page.content-y = 0px;
+        list.focus();
+    }
+
     init => { list.focus(); }
 
     // Clicks on the page stay on the page.
@@ -150,7 +164,7 @@ export component CatalogPage inherits Rectangle {
                 horizontal-stretch: 1;
                 spacing: CentralTokens.spacing-xs;
                 Text {
-                    text: "Object type catalog";
+                    text: root.properties ? "Property catalog" : "Object type catalog";
                     color: CentralTokens.color-on-surface;
                     font-size: CentralTokens.font-headline-sm;
                     height: 32px;
@@ -159,7 +173,8 @@ export component CatalogPage inherits Rectangle {
                     accessible-role: none;
                 }
                 Text {
-                    text: "Every object type, A to Z. Click Add to use one in this space.";
+                    text: root.properties ? "Every property, A to Z. Click Add to use one in this space."
+                        : "Every object type, A to Z. Click Add to use one in this space.";
                     color: CentralTokens.color-on-surface-muted;
                     font-size: CentralTokens.font-label;
                     letter-spacing: 0.4px;
@@ -170,10 +185,16 @@ export component CatalogPage inherits Rectangle {
             VerticalLayout {
                 alignment: center;
                 Button {
-                    label: "New type";
+                    label: root.properties ? "New property" : "New type";
                     has-icon: true;
                     icon: CentralIcons.add;
-                    clicked => { SchemaUiBridge.new-type(); }
+                    clicked => {
+                        if root.properties {
+                            SchemaUiBridge.new-property();
+                        } else {
+                            SchemaUiBridge.new-type();
+                        }
+                    }
                 }
             }
         }

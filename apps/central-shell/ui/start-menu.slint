@@ -213,11 +213,7 @@ export component StartMenu inherits FocusScope {
         else if id == "files" { root.show-type("file", "File", "Files"); }
         else if id == "calendar" || id == "kanban" || id == "graph" { root.show-layout(id); }
         else if id == "types" { SchemaUiBridge.open-content-model(); }
-        else if id == "properties" {
-            SchemaUiBridge.refresh-content-model();
-            SchemaUiBridge.space_settings_page = "properties";
-            SchemaUiBridge.space_settings_open = true;
-        }
+        else if id == "properties" { SchemaUiBridge.open-property-catalog(); }
         else if id == "bin" {
             SchemaUiBridge.space_settings_page = "bin";
             SchemaUiBridge.space_settings_open = true;

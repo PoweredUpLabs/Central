@@ -88,6 +88,12 @@ Symbols while keeping Lucide restorable in [`archived-lucide/`](archived-lucide/
 | `account_balance.svg` | `account_balance` |
 | `account_tree.svg` | `account_tree` |
 | `adjust.svg` | `adjust` |
+| `list.svg` | `list` |
+| `shapes.svg` | `shapes` |
+| `text_fields.svg` | `text_fields` |
+| `attach_file.svg` | `attach_file` |
+| `alternate_email.svg` | `alternate_email` |
+| `call.svg` | `call` |
 | `archive.svg` | `archive` |
 | `book.svg` | `book` |
 | `bookmark.svg` | `bookmark` |

@@ -182,6 +182,9 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_scm_210_203_catalog", "cvs_scm_210_203_catalog_works_from_the_keyboard") => {
             cvs_scm_210_203_catalog::cvs_scm_210_203_catalog_works_from_the_keyboard()
         }
+        ("cvs_scm_210_203_catalog", "cvs_scm_230_101_property_catalog_adds_and_opens") => {
+            cvs_scm_210_203_catalog::cvs_scm_230_101_property_catalog_adds_and_opens()
+        }
         ("cvs_scm_210_203_catalog", "shl_ent_011_144_strip_jumps_to_a_letter") => {
             cvs_scm_210_203_catalog::shl_ent_011_144_strip_jumps_to_a_letter()
         }
@@ -296,6 +299,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_scm_210_203_catalog",
         "cvs_scm_210_203_catalog_works_from_the_keyboard",
+    ),
+    (
+        "cvs_scm_210_203_catalog",
+        "cvs_scm_230_101_property_catalog_adds_and_opens",
     ),
     (
         "cvs_scm_210_203_catalog",

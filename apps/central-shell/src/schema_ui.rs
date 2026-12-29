@@ -119,7 +119,13 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
     on_unit!(window, vault, on_open_content_model, |window, vault| {
         let bridge = window.global::<SchemaUiBridge>();
         bridge.set_space_settings_open(false);
-        bridge.set_catalog_open(SharedString::from("types"));
+        bridge.set_catalog_open(SharedString::from(crate::schema_catalog::TYPES));
+        project(window, vault)
+    });
+    on_unit!(window, vault, on_open_property_catalog, |window, vault| {
+        let bridge = window.global::<SchemaUiBridge>();
+        bridge.set_space_settings_open(false);
+        bridge.set_catalog_open(SharedString::from(crate::schema_catalog::PROPERTIES));
         project(window, vault)
     });
     on_unit!(window, vault, on_refresh_content_model, project);
@@ -1278,7 +1284,7 @@ pub(crate) fn project(window: &CentralShell, vault: &VaultManager) -> Result<(),
     bridge.set_space_id(SharedString::from(space_id.as_str()));
     let type_rows = content_model_type_rows(vault, &space_id)?;
     let prop_rows = content_model_property_rows(vault, &space_id)?;
-    crate::schema_catalog::project_catalog(window, &type_rows);
+    crate::schema_catalog::project_catalog(window, &type_rows, &prop_rows);
 
     let installed: Vec<String> = type_rows
         .iter()
