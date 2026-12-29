@@ -131,8 +131,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `CVS.DSH.010.001.DSK` Responsive bento-grid dashboard canvas & widget slot router <!-- tests: cvs_dsh_010_001_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `CVS.DSH.110.201.DSK` + Add Widget toolbar <!-- tests: cvs_dsh_110_201_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `CVS.DSH.110.202.DSK` Customize Dashboard Layout <!-- tests: cvs_dsh_110_202_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.210.101.DSK` Global Master Command Center view <!-- tests: cvs_dsh_210_101_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.220.101.DSK` Space Overview Dashboard view <!-- tests: cvs_dsh_220_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.210.101.DSK` Command Center: home, the bento dashboard across every Space <!-- tests: cvs_dsh_210_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `CVS.DSH.220.101.DSK` Space Overview: the one-Space view of the Command Center layout <!-- tests: cvs_dsh_220_101_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `CVS.DSH.310.101.DSK` Built-in Bento: QuickCaptureCard <!-- tests: cvs_dsh_310_101_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `CVS.DSH.310.102.DSK` Built-in Bento: TodayScheduleCard <!-- tests: cvs_dsh_310_102_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `CVS.DSH.310.103.DSK` Built-in Bento: PinnedObjectsCard <!-- tests: cvs_dsh_310_103_* in apps/central-shell; not promoted pending Joshua review -->

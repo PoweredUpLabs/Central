@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 5.1.0**
+**Version: 6.0.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **5.1.0** (paired with `dewey-proposed.md` **5.1.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **6.0.0** (paired with `dewey-proposed.md` **6.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -65,8 +65,8 @@ Central separates global identity from isolated UCAN-scoped Spaces, so both the 
 
 ### A. Dashboards: both rails (macro vs scoped)
 
-- **Global Master Command Center Dashboard → top of Dock (SHL.DOK).** Pinned permanently at the top of Zone 1 above the Spaces list. Renders a cross-workspace morning briefing in Zone 4: aggregated high-priority tasks, pending CRDT property collisions, local vs cloud AI status, and a global timeline across personal and work spaces.
-- **Scoped Space Overview Dashboard → top of left side rail (SHL.RAL).** First item in Zone 2 for the selected Space. Renders a customizable Bento-grid dashboard in Zone 4 scoped strictly to that Space's objects and installed tools (e.g. a finance Space shows unpaid-invoice and timer widgets from installed Tools).
+- **Global Master Command Center Dashboard → top of Dock (SHL.DOK).** It is also home: there is no separate Home screen (Powerline, 2026-12-28). Pinned permanently at the top of Zone 1 above the Spaces list. Renders a cross-workspace morning briefing in Zone 4: aggregated high-priority tasks, pending CRDT property collisions, local vs cloud AI status, and a global timeline across personal and work spaces.
+- **Scoped Space Overview Dashboard → top of left side rail (SHL.RAL).** First item in Zone 2 for the selected Space. The one-Space view of the Command Center’s bento layout, scoped strictly to that Space's objects and installed tools (e.g. a finance Space shows unpaid-invoice and timer widgets from installed Tools).
 
 ### B. AI agent: three access points
 
@@ -422,9 +422,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.DSH.010.001.DSK` Responsive bento-grid dashboard canvas & widget slot router (📋)
 - `CVS.DSH.110.201.DSK` + Add Widget toolbar (📋)
 - `CVS.DSH.110.202.DSK` Customize Dashboard Layout (📋)
-- `CVS.DSH.210.003.DSK` Home Command Center: the Space home dashboard frame (📋) — approved 2026-12-26
-- `CVS.DSH.210.101.DSK` Global Master Command Center view (📋)
-- `CVS.DSH.220.101.DSK` Space Overview Dashboard view (📋)
+- ~~`CVS.DSH.210.003.DSK`~~ Home Command Center — **retired** 2026-12-28, folded into `CVS.DSH.210.101.DSK`; not reused. `home-page.slint` still carries it until the app change
+- `CVS.DSH.210.101.DSK` Command Center: the home screen and the bento dashboard across every Space (📋)
+- `CVS.DSH.220.101.DSK` Space Overview: the one-Space view of the Command Center’s bento layout (📋)
 - `CVS.DSH.310.101.DSK` Built-in Bento: QuickCaptureCard (component `bento-slot-card`) (📋)
 - `CVS.DSH.310.102.DSK` Built-in Bento: TodayScheduleCard (component `bento-slot-card`) (📋)
 - `CVS.DSH.310.103.DSK` Built-in Bento: PinnedObjectsCard (component `bento-slot-card`) (📋)
@@ -782,7 +782,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **834** live codes in 5.1.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **833** live codes in 6.0.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -1702,7 +1702,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.ENT.011.012.DSK` (nav row) | none, archived | Figma component archive, 2026-12-26 |
 | `SHL.ENT.011.072` / `.075.DSK` (snackbar, app-pin) | none, archived | Figma component archive, 2026-12-26 |
 | `SHL.ENT.011.073.DSK` (hover helper) | `SHL.ENT.011.059.DSK` (Tooltip) | Merged in Figma, 2026-12-26 |
-| `CVS.DSH.210.101.DSK` (Global Command Center) | `CVS.DSH.210.003.DSK` (Home) for the drawn frame; `210.101` stays a planned feature | Archived in Figma, 2026-12-26 |
+| `CVS.DSH.210.003.DSK` (Home Command Center) | `CVS.DSH.210.101.DSK` (Command Center) | Home and Command Center are one screen, Powerline, 2026-12-28 |
 | `TOL.TMP.*` on the Tempo page | `PLG.TPO.*` (same numbers) | Tempo is a plugin (§9.2) |
 
 ### 9.4 Side rail codes (4.0.0)
@@ -1855,6 +1855,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 6.0.0 (2026-12-28)
+
+**MAJOR.** On Powerline’s decision, Home folds into Command Center: `CVS.DSH.210.003` is retired into `CVS.DSH.210.101`, and `CVS.DSH.220.101` is its one-Space view. 5.2.0 (#1036) and 5.3.0 (#1042) are taken.
 
 ### 5.1.0 (2026-12-27)
 

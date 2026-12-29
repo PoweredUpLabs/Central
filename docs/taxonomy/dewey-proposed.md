@@ -1,6 +1,6 @@
 # Dewey proposed codes inbox
 
-**Version: 5.1.0** (paired with `dewey.md` **5.1.0**).
+**Version: 6.0.0** (paired with `dewey.md` **6.0.0**).
 
 ### Workflow
 
@@ -13,7 +13,7 @@
 
 | Code | Source | What it would change |
 |---|---|---|
-| *(empty in 5.1.0, 2026-12-27)* | | |
+| *(empty in 6.0.0, 2026-12-28)* | | |
 
 ---
 

@@ -18,6 +18,7 @@ Source for all rows: Powerline, 2026-12-28. The app still carries `SHL.TTL.410.1
 | Retired | `SHL.RAL.040.301` (canvas Properties button) | **`SHL.ENT.011.203`** (top bar right side rail toggle) | Right side rail review |
 | Added | — | **`SHL.RAL.270.003`** (Hidden caret row); `SHL.RAL.270.002` becomes the Local caret row | Right side rail review |
 | Added | — | **`SHL.RAL.210.011`** (Pinned section, draft) | Left side rail review |
+| Retired | `CVS.DSH.210.003` (Home Command Center) | **`CVS.DSH.210.101`** (Command Center, now also home) | Powerline: one screen |
 | Added | — | **`SHL.RAL.410.103`** (Types section menu, draft) | Left side rail review |
 | Added | — | **`CVS.BLK.430.105`**, **`.106`** (item context menu, Add to collection; drafts) | Left side rail review |
 | Added | — | **`SHL.RAL.210.211`**, **`SHL.RAL.350.208`**, **`SHL.STM.410.004`**, **`SHL.TTL.410.109`** (New type button, Edit types, start menu Recent, Show tab bar) | Gap check after the Home review |
