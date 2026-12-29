@@ -35,6 +35,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - People are one Profile type: the old Person and Human types fold into it and stored objects carry over. Profiles gain Kind (Human or Bot) and a read-only Account that marks a real signed-in user (Owner or Member); merging duplicates keeps the one with the Account, and Contacts is a saved view (ENG.VLT.310.109.COR, claude/project-thread-x3qi10).
 - Files, change payloads and key files are now sealed with AES-256-GCM (XAES-256-GCM) instead of XChaCha20-Poly1305. Data sealed before still opens; an older build can't read the new format (CNTRL-B-027, claude/vault-at-rest-aes).
+- Left side rail: the default types (Bookmarks, Books, Collections, Files, Images, Items, Movies, Notes, People, Queries, Tasks) are always listed, A to Z, each with its icon, as in Figma; a new vault does not create Bookmarks, Books, Items, Movies or People yet (#377).
 - Left side rail: a Pinned block at the top lists objects pinned at the rail root, apart from favorites; the Saved views section is hidden (#377).
 - Left side rail tests now follow the Figma rail: sections Favorites, Types and Recent, a 256 px rail, and the Bin row code. A window with no vault bound now draws the default sections instead of none (#377).
 - Left side rail: the Bin stays at the foot, level with the apps button; rows line up on new indents; types no longer show a count; the default space is called "Personal Space" (#377).
