@@ -620,7 +620,12 @@ impl VaultManager {
         if let Some(parent) = store.parent() {
             fs::create_dir_all(parent)?;
         }
-        fs::write(&store, bytes)?;
+        crate::store::side_file::write_side_file(
+            self.side_key().as_ref(),
+            "android-picker",
+            &store,
+            bytes,
+        )?;
         Ok(AndroidPickerAttach {
             exposed: true,
             media_kind: media_kind.to_string(),

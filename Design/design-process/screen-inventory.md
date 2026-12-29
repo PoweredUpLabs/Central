@@ -20,8 +20,8 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
-| `CVS.DSH.210.101.DSK` | Global Command Center | CVS.DSH.110.201, 310.101–104 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=5-2) |
-| `CVS.DSH.220.101.DSK` | Space Overview dashboard | CVS.DSH.010.001, 110.201–202, 310.101, 310.103; tool widgets APP.LDG/BIL/TIM/VOT .310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-220) |
+| `SHL.BNT.240.101.DSK` | Global Command Center | SHL.BNT.110.203, 310.101–104 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=5-2) |
+| `SHL.BNT.240.102.DSK` | Space Overview dashboard | SHL.BNT.010.002, 110.202–203, 310.101, 310.103; tool widgets APP.LDG/BIL/TIM/VOT .310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-220) |
 | `CVS.QRY.210.101.DSK` | All Objects (`all-objects-page`) | — | [open](https://www.figma.com/design/NBPi6LZ9HKe2En69WBqo7N?node-id=993-20861) (was `SHL.SPC.260.101`; S&W `1234:8733`) |
 | `SHL.DOK.240.101.DSK` | Notification inbox | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-888) |
 
@@ -105,14 +105,14 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 
 | Flow | IDs in order |
 |---|---|
-| First launch | CVS.DSH.210.101 → SHL.DOK.410.201 → SHL.DOK.410.203 → CVS.DSH.220.101 |
+| First launch | SHL.BNT.240.101 → SHL.DOK.410.201 → SHL.DOK.410.203 → SHL.BNT.240.102 |
 | New Space | SHL.DOK.410.201 → SHL.DOK.210.201 → CVS.SHR.220.201 |
 | Create a type, then objects, then views | CVS.SCM.210.203 → 210.201 → SHL.RAL.250.001 / CVS.SCM.410.201 / 210.202 → 230.101 → CVS.QRY.210.201 → 220.201 |
 | Create an object: type, then template | SHL.TOP.130.201 → CVS.BLK.400.201 → CVS.SCM.220.201 / 220.202 → CVS.BLK.010.001 |
 | Edit an object | CVS.BLK.010.001 → 210.303 → SHL.RAL.270.001 → CVS.BLK.410.001 → 160.101 |
 | Share, then revoke | SHL.TOP.140.401 → CVS.SHR.220.201 → 210.101 → 210.102 / 210.103 → 210.401 |
 | Ask Central Agent three ways | SHL.TOP.150.201 + AGT.CMD.010.001 · SHL.RAL.210.203 + AGT.PRF.210.501 · SHL.DOK.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
-| Dashboards and widgets | CVS.DSH.210.101 → 220.101 → APP.LDG.310.101 / PLG.INV.310.101 |
+| Dashboards and widgets | SHL.BNT.240.101 → 240.102 → APP.LDG.310.101 / PLG.INV.310.101 |
 | Install from the marketplace | MKT.STR.010.001 → MKT.PLG.110.101 → MKT.PLG.210.201 → SHL.RAL.210.005 → APP.LDG.210.201 |
 | Conflict resolution | SHL.TOP.140.101 → SHL.CFL.410.501 → CVS.BLK.010.001 |
 | Delete, restore or purge | CVS.BLK.410.001 → SHL.RAL.240.001 → 240.202 / 240.203 |

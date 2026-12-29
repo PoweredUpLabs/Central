@@ -1,4 +1,4 @@
-//! Dewey: `CVS.DSH.210.101.DSK` — Global Master Command Center view.
+//! Dewey: `SHL.BNT.240.101.DSK` — Global Master Command Center view.
 
 use std::rc::Rc;
 
@@ -17,13 +17,13 @@ fn space(id: &str, name: &str) -> central_shell::UiSpace {
     }
 }
 
-pub fn cvs_dsh_210_101_global_command_center_view() {
+pub fn shl_bnt_240_101_global_command_center_view() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         bridge.set_spaces(ModelRc::from(Rc::new(VecModel::from(vec![
             space("space-personal-vault", "Personal Vault"),
             space("space-field", "Field Studio"),
@@ -39,7 +39,7 @@ pub fn cvs_dsh_210_101_global_command_center_view() {
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
         window.show().unwrap();
 
-        let command: Vec<_> = dewey_select(&window, "CVS.DSH.210.101.DSK@!open");
+        let command: Vec<_> = dewey_select(&window, "SHL.BNT.240.101.DSK@!open");
         assert_eq!(command.len(), 1);
         assert_eq!(
             command[0].accessible_value().as_deref(),

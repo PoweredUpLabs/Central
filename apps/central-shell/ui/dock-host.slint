@@ -1,14 +1,14 @@
 // Zone 1 (`SHL.DOK.010.001`): the host of the slim 64px Dock, shown or hidden by the
 // top bar's dock toggle. The Dock itself is shell-dock.slint.
-// Host geometry stays on `zone-channels` in shell.slint.
+// Host geometry stays on `zone-dock` in shell.slint.
 
 import { CentralTokens } from "design-tokens.slint";
 import { UiSpace } from "models.slint";
-import { CvsDsh } from "cvs-dsh.slint";
+import { ShlBnt } from "shl-bnt.slint";
 import { PluginUiBridge, UiPluginChannelPin } from "plugin-slots.slint";
 import { ShellDock } from "shell-dock.slint";
 
-export component ChannelSidebar inherits Rectangle {
+export component DockHost inherits Rectangle {
     in property <length> shell-width;
     in-out property <bool> hidden: false;
     in-out property <string> active-pin: "";
@@ -18,7 +18,7 @@ export component ChannelSidebar inherits Rectangle {
     callback select-space(string);
     callback open-start-menu();
 
-    width: root.shell-width < 760px || root.hidden ? 0px : CentralTokens.layout-channels-rail-slim-width;
+    width: root.shell-width < 760px || root.hidden ? 0px : CentralTokens.layout-dock-width;
     vertical-stretch: 1;
     clip: true;
     accessible-role: navigation;
@@ -36,8 +36,8 @@ export component ChannelSidebar inherits Rectangle {
         command-center-current: root.active-pin == "command_center";
         open-command-center => {
             root.active-pin = "command_center";
-            CvsDsh.scope = "command_center";
-            CvsDsh.open = true;
+            ShlBnt.scope = "command_center";
+            ShlBnt.open = true;
         }
         select-space(space-id) => {
             root.active-pin = "";

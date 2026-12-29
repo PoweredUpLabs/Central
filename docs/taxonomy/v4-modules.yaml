@@ -21,7 +21,6 @@ modules:
     - { code: STM, name: Start Menu }
     - { code: TUT, name: "Tutorial" }
   CVS:
-    - { code: DSH, name: Dashboard Canvas }
     - { code: BLK, name: Block Editor Canvas }
     - { code: QRY, name: Query Views Engine }
     - { code: SCM, name: Schema, Types & Templates }

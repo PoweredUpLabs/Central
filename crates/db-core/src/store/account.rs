@@ -59,6 +59,10 @@ impl VaultCryptoState {
         DbKey::derive(&self.wrap_key)
     }
 
+    pub fn side_file_key(&self) -> crate::store::side_file::SideFileKey {
+        crate::store::side_file::SideFileKey::derive(&self.wrap_key)
+    }
+
     pub fn account_public_hex(&self) -> String {
         hex::encode(self.account_signing.verifying_key().to_bytes())
     }

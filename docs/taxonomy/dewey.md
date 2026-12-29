@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 5.1.0**
+**Version: 7.0.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **5.1.0** (paired with `dewey-proposed.md` **5.1.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **7.0.0** (paired with `dewey-proposed.md` **7.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -34,7 +34,7 @@ From here on, version bumps on this document follow the rules above. (`v4-*.yaml
 **Core upgrades in v4:**
 
 1. **3-letter mnemonic codes (`PPP.LLL.MMM`):** human-readable namespace for Tools, Packs, Plugins, Community Hubs.
-2. **Dual-tier dashboards (`CVS.DSH`):** Global Master Command Center (Zone 1) and Space Overview Dashboards (Zone 2), plus bento widget injection from installed Tools/Packs.
+2. **Dual-tier dashboards (`SHL.BNT`):** Global Master Command Center (Zone 1) and Space Overview Dashboards (Zone 2), plus bento widget injection from installed Tools/Packs.
 3. **Tri-surface AI agents (`AGT`):** Global Agent CC (Zone 1), Space-scoped Agent objects (Zone 2), slide-over Co-Pilot Drawer (Zone 3 toggle).
 
 Statuses in §4 were **audited against the live repo** (2026-10-24). Evidence paths are one-liners. Legend: ✅ implemented · 🧪 partial/scaffold · 📋 planned.
@@ -50,7 +50,7 @@ Central separates global identity from isolated UCAN-scoped Spaces, so both the 
 │ ZONE 1: CHANNELS  │ ZONE 2: WIDGETS      │ ZONE 3: TOPBAR               [🤖 Co-Pilot]│
 │ (Global Macro)    │ (Active Space Scope) ├───────────────────────────────────────────┤
 │                   │                      │ ZONE 4: MAIN WORKSPACE CANVAS             │
-│ [🏠 Command Dsh]  │ [📊 Space Dashboard] │                                           │
+│ [🏠 Command]      │ [📊 Space Dashboard] │                                           │
 │ [🤖 Agent CC]    │                      │  Renders whichever mode is selected:      │
 │ ───────────────── │ ▾ SPACE AGENTS       │  • Global Command Center Dashboard        │
 │ ▾ MY SPACES       │   🤖 Space Agent A   │  • Space Overview Dashboard (Bento Grid)  │
@@ -144,7 +144,7 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 | Layer | Name | Module / region codes |
 |---|---|---|
 | SHL | Shell Frame (rails, bars and windows) | ENT Vault Entry · TUT Tutorial · DOK Dock · RAL Side rails · TTL Title Bar · TOP Top Bar · BNT Bento · SET Settings & Vault Admin · STM Start Menu · CFL Conflict Card · SHR Share · NTF Notifications |
-| CVS | Core Canvas | BLK Block Editor · COE Co-editing · DSH Dashboard Canvas · QRY Query Views Engine · SCM Schema, Types & Templates · TBL Table View · KAN Kanban View · CAL Calendar View · GRD Grid View · GPH Graph View |
+| CVS | Core Canvas | BLK Block Editor · COE Co-editing · QRY Query Views Engine · SCM Schema, Types & Templates · TBL Table View · KAN Kanban View · CAL Calendar View · GRD Grid View · GPH Graph View |
 | AGT | Agent & Agent Spaces | CMD Agent CC Command Center · PRF Agent Profile · RTR Model Router & Memory · BYK Bring-Your-Own Keys · VCE Voice Providers · VEC Vector Store · RUN Agent Run · SKL Skills |
 | MKT | Marketplace: discover and install extensions | STR Storefront Frame & Search · HUB Hubs Tab · PCK Packs Tab · PLG Plugins Tab · TOL Tools Tab · TMP Templates Tab · APP Apps Tab · CON Connectors Tab · INS Installed Tab |
 | TOL | Installed Tools (in-shell) | CLK Clock · TMR Timer · CLC Finance & Tax Calculators · POL Polls |
@@ -179,7 +179,7 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 | 000–099 | Manifest & lifecycle |
 | 100–199 | Schema & object injections (CVS.SCM mount) |
 | 200–299 | Zone 4 full canvas views (CVS.QRY mount) |
-| 300–349 | Dashboard bento widgets (CVS.DSH mount) |
+| 300–349 | Dashboard bento widgets (SHL.BNT mount) |
 | 350–399 | Rail, topbar & editor slash widgets (SHL / CVS.BLK mount) |
 | 400–499 | Modals, setup wizards & hardware flows |
 | 500–599 | Central agent & scoped agent hooks (AGT mount) |
@@ -266,7 +266,7 @@ Full list with names and old codes: §9.4.
 - `SHL.RAL.210.205.DSK` Click Object Type → route Zone 4 to Query View (component `widgets-sidebar`, row) (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.RAL.430.002.DSK` + New Type popover / custom type creation (component `new-type-dialog`) (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateCustomType`
 - `SHL.RAL.210.206.DSK` New object of the type selected in Object Types (`+ New ‹type›`) (📋) — `space-sidebar.slint`; approved 2026-12-03
-- `SHL.RAL.210.003.DSK` Pinned Favorites list (📋)
+- `SHL.RAL.210.003.DSK` Favorites list (📋)
 - `SHL.RAL.210.004.DSK` Saved Views nav links (📋)
 - `SHL.RAL.210.005.DSK` Installed Tool shortcut links (📋)
 - `SHL.RAL.210.207.DSK` Shared data sidebar link: opens Settings › Privacy & sharing filtered to the Space (`SHL.SHR`) (📋) — `space-sidebar.slint`; approved 2026-12-03. (`230.104` is per-member favorites on the later roadmap.)
@@ -395,12 +395,14 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RAL` (was `SHL.CR
 - `SHL.SET.070.009.DSK` Settings window · Shortcuts & help (📋) — features: `SHL.SET.800.301`, `260.101`
 - `SHL.SET.070.010.DSK` Settings window · Updates (📋) — feature: `SHL.SET.270.201`
 - `SHL.SET.070.012.DSK` Settings window · Privacy & sharing, the only sharing page (Simple, Table, Shared with you, Activity) (📋) — #218, features: `SHL.SHR.*`
-- `SHL.SET.080.001.DSK` Space settings window (component `space-settings-window`, Figma `98:958`) (📋)
+- `SHL.SET.070.016.DSK` Types & Properties page: the Space's Object types and Properties (was `SHL.SET.080.001`) (📋)
+- ~~`SHL.SET.080.001.DSK`~~ Space settings window — **retired** 2026-12-28: the old Space settings is archived in Figma and the Types & Properties page is `SHL.SET.070.016.DSK`; not reused
 - `SHL.SET.080.002.DSK` Space settings page · Notifications (📋)
 - `SHL.SET.080.003.DSK` Space settings page · Remote storage (📋)
 - `SHL.SET.080.004.DSK` Space settings page · Bin (📋)
-- `SHL.SET.080.005.DSK` Space settings page · Removal history (📋)
+- ~~`SHL.SET.080.005.DSK`~~ Space settings page · Removal history (retired 2026-12-28; the Bin page has a History tab, `SHL.SET.080.004.DSK`)
 - `SHL.SET.080.006.DSK` Space settings page · General (📋)
+- `SHL.SET.080.007.DSK` Space settings page · Properties (📋)
 - `SHL.SET.080.201.DSK` Space settings · Name (📋) — #498
 - `SHL.SET.080.202.DSK` Space settings · Icon (📋) — #498
 - `SHL.SET.080.203.DSK` Space settings · Description (📋) — #498
@@ -415,21 +417,20 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RAL` (was `SHL.CR
 
 Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on a new device, a new build or a full reinstall, never after an update. It is kept offline (notes, a text file or a password manager) and can't be recovered if lost. An optional PIN or password lock, off by default, guards day-to-day opening. The key is 12 words (Powerline, 2026-12-03), the BIP-39 length the backend already uses.
 
+**SHL.BNT — Bento and dashboards** (was `CVS.DSH`, §9.5)
+
+- `SHL.BNT.010.002.DSK` Responsive bento-grid dashboard canvas & widget slot router (📋)
+- `SHL.BNT.110.203.DSK` + Add Widget toolbar (📋)
+- `SHL.BNT.110.202.DSK` Customize Dashboard Layout (📋)
+- `SHL.BNT.240.101.DSK` Global Master Command Center view (📋)
+- `SHL.BNT.240.102.DSK` Space Overview Dashboard view (📋)
+- `SHL.BNT.310.101.DSK` Built-in Bento: QuickCaptureCard (component `bento-slot-card`) (📋)
+- `SHL.BNT.310.102.DSK` Built-in Bento: TodayScheduleCard (component `bento-slot-card`) (📋)
+- `SHL.BNT.310.103.DSK` Built-in Bento: PinnedObjectsCard (component `bento-slot-card`) (📋)
+- `SHL.BNT.310.104.DSK` Built-in Bento: StorageHealthCard (component `bento-slot-card`) (📋)
+- `SHL.BNT.310.105.DSK` Built-in Bento: file backup, counting files that are stored, sending or storage-limited (component `bento-slot-card`) (📋) — `shl-bnt.slint`; approved 2026-12-11 (CNTRL-T-025)
+
 ### Layer 2: CVS — Core Workspace Canvas (Zone 4 modes)
-
-**CVS.DSH — Dashboard Canvas Engine**
-
-- `CVS.DSH.010.001.DSK` Responsive bento-grid dashboard canvas & widget slot router (📋)
-- `CVS.DSH.110.201.DSK` + Add Widget toolbar (📋)
-- `CVS.DSH.110.202.DSK` Customize Dashboard Layout (📋)
-- `CVS.DSH.210.003.DSK` Home Command Center: the Space home dashboard frame (📋) — approved 2026-12-26
-- `CVS.DSH.210.101.DSK` Global Master Command Center view (📋)
-- `CVS.DSH.220.101.DSK` Space Overview Dashboard view (📋)
-- `CVS.DSH.310.101.DSK` Built-in Bento: QuickCaptureCard (component `bento-slot-card`) (📋)
-- `CVS.DSH.310.102.DSK` Built-in Bento: TodayScheduleCard (component `bento-slot-card`) (📋)
-- `CVS.DSH.310.103.DSK` Built-in Bento: PinnedObjectsCard (component `bento-slot-card`) (📋)
-- `CVS.DSH.310.104.DSK` Built-in Bento: StorageHealthCard (component `bento-slot-card`) (📋)
-- `CVS.DSH.310.105.DSK` Built-in Bento: file backup, counting files that are stored, sending or storage-limited (component `bento-slot-card`) (📋) — `cvs-dsh.slint`; approved 2026-12-11 (CNTRL-T-025)
 
 **CVS.BLK — Block Editor Canvas**
 
@@ -782,7 +783,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **834** live codes in 5.1.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **833** live codes in 7.0.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -1074,7 +1075,7 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 | editor/to-do | `CVS.BLK.210.201.DSK` | `269:130` |
 | editor/code | `CVS.BLK.210.202.DSK` | `269:143` |
 | property-editor (**retired** 2026-12-27, now Property options `SHL.RAL.260.001`) | `CVS.SCM.110.201.DSK` | `40:416` |
-| space-settings-window | `SHL.SET.080.001.DSK` | `98:958` |
+| space-settings-window (**retired** 2026-12-28; Types & Properties page is `SHL.SET.070.016`) | `SHL.SET.080.001.DSK` | `98:958` |
 | list-view | `CVS.QRY.250.101.DSK` | `32:216` |
 | calendar-view | `CVS.QRY.260.201.DSK` | `35:473` |
 | calendar-week-view | `CVS.QRY.260.204.DSK` | `101:616` |
@@ -1502,7 +1503,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | Part | Layer / module | Today | Notes |
 |---|---|---|---|
 | Shell (dock, app rail, title bar, top bar, right side rail, vault entry, settings, Bentos, start menu, tutorial, panels, share button) | `SHL.*` | Adopted, with the module changes in **SHL module decisions** below | `apps/central-shell`. |
-| Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK` (Block Editor), `CVS.DSH` (Dashboard Canvas), `CVS.QRY` (Query Views Engine), `CVS.SCM` (Schema, Types & Templates), plus the views below. Panels moved to `SHL.BNT` (Bento) and `SHL.SET.420`, and sharing split into `ENG.PRM` (Permissions & Sharing Data) and `SHL.SHR` (Share); see **CVS module decisions**. |
+| Canvas (blocks, dashboards, query views, schema, views) | `CVS.*` | Adopted | `CVS.BLK` (Block Editor), `CVS.QRY` (Query Views Engine), `CVS.SCM` (Schema, Types & Templates), plus the views below. Panels moved to `SHL.BNT` (Bento) and `SHL.SET.420`, and sharing split into `ENG.PRM` (Permissions & Sharing Data) and `SHL.SHR` (Share); see **CVS module decisions**. |
 | **Views**: table, Kanban, calendar, grid, graph | `CVS.TBL` (Table View), `CVS.KAN` (Kanban View), `CVS.CAL` (Calendar View), `CVS.GRD` (Grid View), `CVS.GPH` (Graph View) | Not built as modules | See the view stubs below. |
 | Engines: vault, objects, types, properties | `ENG.VLT` (Vault Core) | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
 | Engines: sync | `ENG.SYN` (P2P Sync & UCAN) | Adopted | `crates/db-sync`. |
@@ -1553,7 +1554,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL` | `SHL.NTF` | Notifications | Notification center in the shell: mentions, invites, replies. |
 | `CVS` | `CVS.BLK` | Block Editor | Block editor canvas: notes, blocks, object header and properties. |
 | `CVS` | `CVS.COE` | Co-editing | Live cursors, selections and "who is editing" markers on the canvas, on top of the CRDT sync. |
-| `CVS` | `CVS.DSH` | Dashboard Canvas | Dashboards and bento layouts on the canvas. |
+| `CVS` | `CVS.DSH` | Dashboard Canvas *(retired)* | Now `SHL.BNT` (7.0.0, §9.5). |
 | `CVS` | `CVS.QRY` | Query Views Engine | Query views over objects. |
 | `CVS` | `CVS.SCM` | Schema, Types & Templates | Object types, properties, templates and the type library. |
 | `CVS` | `CVS.TBL` | Table View | Table view. |
@@ -1703,6 +1704,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.ENT.011.072` / `.075.DSK` (snackbar, app-pin) | none, archived | Figma component archive, 2026-12-26 |
 | `SHL.ENT.011.073.DSK` (hover helper) | `SHL.ENT.011.059.DSK` (Tooltip) | Merged in Figma, 2026-12-26 |
 | `CVS.DSH.210.101.DSK` (Global Command Center) | `CVS.DSH.210.003.DSK` (Home) for the drawn frame; `210.101` stays a planned feature | Archived in Figma, 2026-12-26 |
+| `SHL.SET.080.001.DSK` (Space settings window) | `SHL.SET.070.016.DSK` (Types & Properties page) | It shared its code with the old Space settings, Powerline, 2026-12-28 |
 | `TOL.TMP.*` on the Tempo page | `PLG.TPO.*` (same numbers) | Tempo is a plugin (§9.2) |
 
 ### 9.4 Side rail codes (4.0.0)
@@ -1743,7 +1745,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.210.008.DSK` | Favorites only the member sees | `SHL.ARL.230.104` |
 | `SHL.RAL.210.009.DSK` | Space overview pin | `SHL.ARL.110.201` |
 | `SHL.RAL.210.010.DSK` | Space links | `SHL.ARL.110.203` |
-| `SHL.RAL.210.011.DSK` | Pinned section on the left side rail (`space-bento/pinned`, draft) | `2403:17356` |
+| `SHL.RAL.210.011.DSK` | Pinned section: pins sit at the root folder level at the top of the left side rail, separate from Favorites and not fed from saved views (Powerline, 2026-12-28) (`space-bento/pinned`, draft) | `2403:17356` |
 | `SHL.RAL.210.102.DSK` | Show or hide empty types | `SHL.ARL.220.203`, `SHL.ARL.110.302` |
 | `SHL.RAL.210.203.DSK` | Open an agent's chat | `SHL.ARL.210.201` |
 | `SHL.RAL.210.204.DSK` | New agent | `SHL.ARL.210.202` |
@@ -1851,10 +1853,33 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.SET.420.001.DSK` | Plugin setup window | `SHL.PNL.030.001` |
 | `SHL.SET.420.201.DSK` | Its footer: Back, Next, Cancel, Done | `SHL.PNL.030.201` |
 
+### 9.5 Dashboard codes (7.0.0)
+
+`CVS.DSH` is retired: dashboards are bento layouts under `SHL.BNT` (Powerline, 2026-12-28). Old codes are never reused.
+
+| Code | Name | Was |
+|---|---|---|
+| `SHL.BNT.240.101.DSK` | Command Center | `CVS.DSH.210.101.DSK` |
+| `SHL.BNT.240.102.DSK` | Space Overview | `CVS.DSH.220.101.DSK` |
+| `SHL.BNT.010.002.DSK` | Bento grid canvas and slot router | `CVS.DSH.010.001.DSK` |
+| `SHL.BNT.110.203.DSK` | Add bento toolbar | `CVS.DSH.110.201.DSK` |
+| `SHL.BNT.110.202.DSK` | Customize layout | `CVS.DSH.110.202.DSK` |
+| `SHL.BNT.310.101.DSK` | Quick capture bento | `CVS.DSH.310.101.DSK` |
+| `SHL.BNT.310.102.DSK` | Today schedule bento | `CVS.DSH.310.102.DSK` |
+| `SHL.BNT.310.103.DSK` | Pinned objects bento | `CVS.DSH.310.103.DSK` |
+| `SHL.BNT.310.104.DSK` | Storage health bento | `CVS.DSH.310.104.DSK` |
+| `SHL.BNT.310.105.DSK` | File backup bento | `CVS.DSH.310.105.DSK` |
+| *(none; folded into `SHL.BNT.240.101.DSK`)* | Home Command Center | `CVS.DSH.210.003.DSK` |
+
+
 ## Changelog
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 7.0.0 (2026-12-28)
+
+**MAJOR.** On Powerline's decision, `CVS.DSH` is retired and every dashboard code moves to `SHL.BNT` (§9.5). `CVS.DSH.210.003` (Home) folds into `SHL.BNT.240.101` (Command Center). Pins and favorites are different: `SHL.RAL.210.003` is the Favorites list and `SHL.RAL.210.011` holds the pins rule. `SHL.SET.080.001` is retired: the Types & Properties page is now `SHL.SET.070.016`. 5.2.0 (#1036), 5.3.0 (#1042) and 6.0.0 (#1045) are taken.
 
 ### 5.1.0 (2026-12-27)
 

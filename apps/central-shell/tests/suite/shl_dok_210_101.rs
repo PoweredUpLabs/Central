@@ -24,7 +24,7 @@ fn descriptions(window: &CentralShell) -> Vec<String> {
         .collect()
 }
 
-pub fn shl_chn_210_101_spaces_list_bound_to_vec_model() {
+pub fn shl_dok_210_101_spaces_list_bound_to_vec_model() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     let dir = tempfile::tempdir().expect("temp vault");

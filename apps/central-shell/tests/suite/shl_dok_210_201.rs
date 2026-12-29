@@ -10,7 +10,7 @@ use slint::platform::PointerEventButton;
 use slint::{ComponentHandle, Model};
 use ui_bridge::{UiIntent, UiViewportSnapshot};
 
-pub fn shl_chn_210_201_select_space_switches_vault_partition() {
+pub fn shl_dok_210_201_select_space_switches_vault_partition() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     let dir = tempfile::tempdir().expect("temp vault");
@@ -37,7 +37,7 @@ pub fn shl_chn_210_201_select_space_switches_vault_partition() {
         bind_snapshot_to_slint(&window, &snapshot.borrow());
         let weak = window.as_weak();
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        bridge.set_channels_active_pin("command_center".into());
+        bridge.set_dock_active_pin("command_center".into());
         bridge.on_select_space({
             let vault = vault.clone();
             let snapshot = snapshot.clone();
@@ -74,7 +74,7 @@ pub fn shl_chn_210_201_select_space_switches_vault_partition() {
         work_row.single_click(PointerEventButton::Left).await;
 
         assert_eq!(bridge.get_active_space_id().as_str(), work_id);
-        assert_eq!(bridge.get_channels_active_pin().as_str(), "");
+        assert_eq!(bridge.get_dock_active_pin().as_str(), "");
         let titles: Vec<String> = (0..bridge.get_query_objects().row_count())
             .filter_map(|index| bridge.get_query_objects().row_data(index))
             .map(|card| card.title.to_string())
