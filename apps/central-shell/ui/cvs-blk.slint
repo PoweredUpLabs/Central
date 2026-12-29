@@ -14,6 +14,7 @@ import { TableBlock, TableCellRow } from "editor/table-block.slint";
 import { ColumnsBlock } from "editor/columns-block.slint";
 import { TocRail, TocEntry } from "editor/toc-rail.slint";
 import { LinkPicker, LinkPickerRow } from "editor/link-picker.slint";
+import { LayoutWidthSlider } from "editor/layout-width-slider.slint";
 import { LinksPanel, LinksPanelRow } from "editor/links-panel.slint";
 // LinksPanelRow stays exported for older previews; the panel binds UiObjectCard.
 import { MediaBlock } from "editor/media-block.slint";
@@ -70,8 +71,10 @@ export component ObjectPageEditor inherits Flickable {
     // Anytype page chrome: the properties panel beside the page and the object menu.
     in-out property <bool> properties-open: true;
     in-out property <bool> object-menu-open: false;
+    in-out property <bool> layout-width-open: false;
     // CVS.BLK.010.001.DSK — layout width slider: 60% default up to 100% (Figma 1100:15276 / 1660:24152).
-    in-out property <float> layout-width-percent: 80.0;
+    // The type's width setting: Normal is 80% of the canvas, Full width is 100% (Figma 1100:15509, 1660:24152).
+    in-out property <float> layout-width-percent: CentralUiBridge.editor_full_width ? 100.0 : 80.0;
 
     // Sprint 45 editor chrome
     in-out property <string> description-text: "";
@@ -1379,7 +1382,7 @@ export component ObjectPageEditor inherits Flickable {
 
     // Clicking anywhere outside an open menu closes it.
     // dewey-exempt: backdrop, a click outside closes what is in front
-    if root.object-menu-open || root.type-picker-open || root.icon-picker-open || root.block-menu-open : TouchArea {
+    if root.object-menu-open || root.type-picker-open || root.icon-picker-open || root.block-menu-open || root.layout-width-open : TouchArea {
         x: 0;
         y: 0;
         width: root.width;
@@ -1389,6 +1392,7 @@ export component ObjectPageEditor inherits Flickable {
             root.type-picker-open = false;
             root.icon-picker-open = false;
             root.block-menu-open = false;
+            root.layout-width-open = false;
             root.confirm-delete-open = false;
         }
     }
@@ -1420,6 +1424,17 @@ export component ObjectPageEditor inherits Flickable {
                 CentralUiBridge.selected_revision_index = 0;
                 CentralUiBridge.version_history_open = true;
                 root.object-menu-open = false;
+            }
+        }
+        MenuItem {
+            label: "Set layout width";
+            icon: CentralIcons.rail-description;
+            has-icon: true;
+            dewey: "CVS.BLK.430.101.DSK";
+            value: "layout-width";
+            clicked => {
+                root.object-menu-open = false;
+                root.layout-width-open = true;
             }
         }
 
@@ -1514,6 +1529,14 @@ export component ObjectPageEditor inherits Flickable {
             value: "object:cancel";
             clicked => { root.confirm-delete-open = false; }
         }
+    }
+
+    // CVS.BLK.430.104.DSK — layout width slider, centred on the canvas; clicking off closes it.
+    if root.layout-width-open : LayoutWidthSlider {
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        percent: root.layout-width-percent;
+        changed(v) => { root.layout-width-percent = v; }
     }
 
     // Type picker, opened from the type in the featured row.

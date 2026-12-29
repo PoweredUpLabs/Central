@@ -32,9 +32,10 @@ pub use search::{
 };
 pub use settings::{
     advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, is_vault_key,
-    lock_for_startup, refresh_from_vault, refuses_non_local_dials, valid_local_api_port,
-    vault_exists, DeviceRow, NetworkMode, SettingsError, SettingsIntent, SettingsState,
-    LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS, MIN_LOCK_PASSWORD_CHARS, NEUTRAL_VAULT_NAME,
+    lock_for_startup, mark_unlocked_at_launch, refresh_from_vault, refuses_non_local_dials,
+    valid_local_api_port, vault_exists, DeviceRow, NetworkMode, SettingsError, SettingsIntent,
+    SettingsState, LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS, MIN_LOCK_PASSWORD_CHARS,
+    NEUTRAL_VAULT_NAME,
 };
 pub use shared_with::{
     append_shared_with_sidebar_row, project_shared_with_popover, refresh_active_shared_with,
