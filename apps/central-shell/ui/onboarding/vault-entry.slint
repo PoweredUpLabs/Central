@@ -19,6 +19,7 @@ import { NameYourVaultScreen } from "name-your-vault.slint";
 import { ChooseLocationScreen } from "choose-location.slint";
 import { YourKeyScreen } from "your-key.slint";
 import { SaveYourKeyScreen } from "save-your-key.slint";
+import { NoKeyStoreDialog } from "no-key-store-dialog.slint";
 import { OnboardingSetup } from "setting-up.slint";
 import { VaultIsReadyScreen } from "vault-is-ready.slint";
 import { AddLoginSecurity } from "login-security.slint";
@@ -139,6 +140,10 @@ export component VaultEntryScreens inherits Rectangle {
         keychain: OnboardingUiBridge.keychain;
         back => { OnboardingUiBridge.step-back(); }
         next => { OnboardingUiBridge.step-next(); }
+    }
+    if OnboardingUiBridge.step == "save-key" && !OnboardingUiBridge.keychain && !OnboardingUiBridge.no_store_ack : NoKeyStoreDialog {
+        back => { OnboardingUiBridge.step-back(); }
+        accept => { OnboardingUiBridge.no_store_ack = true; }
     }
     if OnboardingUiBridge.step == "setup" : OnboardingSetup {
         vault-name: OnboardingUiBridge.vault_name;
