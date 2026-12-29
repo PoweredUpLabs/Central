@@ -948,9 +948,9 @@ pub fn wire_live_vault(
     wire_settings_privacy_shell(window, vault.clone());
     // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
     wire_marketplace_packs(window, vault.clone());
-    // ENG.EXT.010.201.COR: plugins read and write this vault through `ShellHost`.
+    // ENG.EXH.010.201.COR: plugins read and write this vault through `ShellHost`.
     plugins::runtime().connect_vault(vault.clone());
-    // MKT.PLG / MKT.TOL: Plugins and Tools tabs list the registry (split by category).
+    // EXT.MKT.213 / EXT.MKT.214: Plugins and Tools tabs list the registry (split by category).
     marketplace_plugins::wire_marketplace_plugins(window, plugins::runtime());
     marketplace_tools::wire_marketplace_tools(window, plugins::runtime());
     plugin_ui::wire_plugin_ui(window, plugins::runtime());

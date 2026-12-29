@@ -1,4 +1,4 @@
-// MKT.TOL — Tools tab: `category = tools` registry rows, search-filtered.
+// EXT.MKT.214 — Tools tab: `category = tools` registry rows, search-filtered.
 // Rows come from `src/marketplace_tools.rs`.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
@@ -34,7 +34,7 @@ component ToolCard inherits Rectangle {
     border-color: CentralTokens.color-border-subtle;
 
     accessible-role: text;
-    accessible-label: "MKT.TOL.310.101.DSK";
+    accessible-label: "EXT.MKT.314.101.DSK";
     accessible-value: root.tool.listing-id + ";tier:" + root.tool.tier + ";category:" + root.tool.category + ";connects:" + root.tool.connects-to;
 
     HorizontalLayout {
@@ -87,7 +87,7 @@ component ToolCard inherits Rectangle {
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 accessible-role: text;
-                accessible-label: "MKT.TOL.910.101.DSK";
+                accessible-label: "EXT.MKT.914.101.DSK";
                 accessible-value: "incompatible:" + root.tool.listing-id + ":" + root.tool.reason;
             }
         }
@@ -117,7 +117,7 @@ component ToolCard inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "MKT.TOL.210.201.DSK";
+                    accessible-label: "EXT.MKT.214.201.DSK";
                     accessible-value: "install:" + root.tool.listing-id;
                     clicked => {
                         MarketplaceState.install-tool(root.tool.listing-id);
@@ -140,7 +140,7 @@ component ToolCard inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "MKT.TOL.210.201.DSK";
+                    accessible-label: "EXT.MKT.214.201.DSK";
                     accessible-value: "uninstall:" + root.tool.listing-id;
                     clicked => {
                         MarketplaceState.uninstall-tool(root.tool.listing-id);
@@ -159,7 +159,7 @@ component ToolPackOffer inherits Rectangle {
     drop-shadow-blur: 24px;
     drop-shadow-color: #00000066;
     accessible-role: text;
-    accessible-label: "MKT.PCK.210.203.DSK";
+    accessible-label: "EXT.MKT.212.203.DSK";
     accessible-value: "offer:" + MarketplaceState.tool-offer-id;
     accessible-description: MarketplaceState.tool-offer-packs;
 
@@ -219,7 +219,7 @@ component ToolPackOffer inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "MKT.PCK.210.203.DSK";
+                    accessible-label: "EXT.MKT.212.203.DSK";
                     accessible-value: "cancel:" + MarketplaceState.tool-offer-id;
                     clicked => {
                         MarketplaceState.cancel-tool-install();
@@ -241,7 +241,7 @@ component ToolPackOffer inherits Rectangle {
                 }
                 TouchArea {
                     accessible-role: button;
-                    accessible-label: "MKT.PCK.210.203.DSK";
+                    accessible-label: "EXT.MKT.212.203.DSK";
                     accessible-value: "confirm:" + MarketplaceState.tool-offer-id;
                     clicked => {
                         MarketplaceState.confirm-tool-install(MarketplaceState.tool-offer-id);
@@ -275,13 +275,13 @@ export component ToolTab inherits Rectangle {
             font-size: CentralTokens.font-body-sm;
             horizontal-alignment: center;
             accessible-role: text;
-            accessible-label: "MKT.TOL.910.101.DSK";
+            accessible-label: "EXT.MKT.914.101.DSK";
             accessible-value: "empty";
         }
 
         Rectangle {
             accessible-role: list;
-            accessible-label: "MKT.TOL.210.101.DSK";
+            accessible-label: "EXT.MKT.214.101.DSK";
             accessible-value: "order:" + MarketplaceState.tool-order;
             VerticalLayout {
                 for tool in MarketplaceState.tools : VerticalLayout {

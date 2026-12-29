@@ -1,4 +1,4 @@
-//! Dewey: `MKT.PCK.210.203.DSK` — installing a plugin offers the type packs it needs first.
+//! Dewey: `EXT.MKT.212.203.DSK` — installing a plugin offers the type packs it needs first.
 
 mod common;
 
@@ -23,7 +23,7 @@ fn packs(vault: &std::sync::Mutex<db_core::VaultManager>) -> Vec<String> {
     installed_surfaces::installed_type_packs(&v, SPACE).expect("packs")
 }
 
-pub fn mkt_pck_210_203_plugin_install_offers_packs() {
+pub fn ext_mkt_212_203_plugin_install_offers_packs() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     let dir = tempfile::tempdir().expect("temp vault");
@@ -41,24 +41,24 @@ pub fn mkt_pck_210_203_plugin_install_offers_packs() {
             ]),
         );
         runtime.connect_vault(vault.clone());
-        common::click_label(&window, "MKT.TOL.210.201.DSK@tab").await;
+        common::click_label(&window, "EXT.MKT.214.201.DSK@tab").await;
 
         // Hello needs no packs: it installs with no offer.
-        common::click_label(&window, "MKT.PLG.210.201.DSK@tab").await;
-        common::click_label(&window, &format!("MKT.PLG.210.201.DSK@install:{HELLO}")).await;
+        common::click_label(&window, "EXT.MKT.213.201.DSK@tab").await;
+        common::click_label(&window, &format!("EXT.MKT.213.201.DSK@install:{HELLO}")).await;
         assert_eq!(
-            common::label_count(&window, "MKT.PCK.210.203.DSK@offer:*"),
+            common::label_count(&window, "EXT.MKT.212.203.DSK@offer:*"),
             0
         );
         assert!(wait_until(|| runtime.prefs().is_installed(HELLO)).await);
-        let listed_tool = |id: &str| format!("MKT.TOL.210.201.DSK@uninstall:{id}");
-        let listed_hello = format!("MKT.PLG.210.201.DSK@uninstall:{HELLO}");
+        let listed_tool = |id: &str| format!("EXT.MKT.214.201.DSK@uninstall:{id}");
+        let listed_hello = format!("EXT.MKT.213.201.DSK@uninstall:{HELLO}");
         assert!(wait_until(|| common::label_count(&window, &listed_hello) == 1).await);
 
         // Billbot needs Freelance & 1099 Financial Ops: the offer lists it and its types.
-        common::click_label(&window, "MKT.TOL.210.201.DSK@tab").await;
-        common::click_label(&window, &format!("MKT.TOL.210.201.DSK@install:{BILLBOT}")).await;
-        let offer = common::label(&window, &format!("MKT.PCK.210.203.DSK@offer:{BILLBOT}"));
+        common::click_label(&window, "EXT.MKT.214.201.DSK@tab").await;
+        common::click_label(&window, &format!("EXT.MKT.214.201.DSK@install:{BILLBOT}")).await;
+        let offer = common::label(&window, &format!("EXT.MKT.212.203.DSK@offer:{BILLBOT}"));
         assert_eq!(offer.len(), 1);
         assert_eq!(
             offer[0]
@@ -70,18 +70,18 @@ pub fn mkt_pck_210_203_plugin_install_offers_packs() {
         assert!(!runtime.prefs().is_installed(BILLBOT));
 
         // Cancel installs nothing.
-        common::click_label(&window, &format!("MKT.PCK.210.203.DSK@cancel:{BILLBOT}")).await;
+        common::click_label(&window, &format!("EXT.MKT.212.203.DSK@cancel:{BILLBOT}")).await;
         assert_eq!(
-            common::label_count(&window, "MKT.PCK.210.203.DSK@offer:*"),
+            common::label_count(&window, "EXT.MKT.212.203.DSK@offer:*"),
             0
         );
         assert!(packs(&vault).is_empty());
         assert!(!runtime.prefs().is_installed(BILLBOT));
 
         // Confirm installs the pack, then the plugin.
-        common::click_label(&window, "MKT.TOL.210.201.DSK@tab").await;
-        common::click_label(&window, &format!("MKT.TOL.210.201.DSK@install:{BILLBOT}")).await;
-        common::click_label(&window, &format!("MKT.PCK.210.203.DSK@confirm:{BILLBOT}")).await;
+        common::click_label(&window, "EXT.MKT.214.201.DSK@tab").await;
+        common::click_label(&window, &format!("EXT.MKT.214.201.DSK@install:{BILLBOT}")).await;
+        common::click_label(&window, &format!("EXT.MKT.212.203.DSK@confirm:{BILLBOT}")).await;
         assert!(wait_until(|| runtime.prefs().is_installed(BILLBOT)).await);
         assert!(wait_until(|| common::label_count(&window, &listed_tool(BILLBOT)) == 1).await);
         assert_eq!(packs(&vault), vec!["pack-freelance-ops".to_string()]);
@@ -96,9 +96,9 @@ pub fn mkt_pck_210_203_plugin_install_offers_packs() {
         );
 
         // Ledger shares the pack: it installs with no offer.
-        common::click_label(&window, &format!("MKT.TOL.210.201.DSK@install:{LEDGER}")).await;
+        common::click_label(&window, &format!("EXT.MKT.214.201.DSK@install:{LEDGER}")).await;
         assert_eq!(
-            common::label_count(&window, "MKT.PCK.210.203.DSK@offer:*"),
+            common::label_count(&window, "EXT.MKT.212.203.DSK@offer:*"),
             0
         );
         assert!(wait_until(|| runtime.prefs().is_installed(LEDGER)).await);
@@ -111,9 +111,9 @@ pub fn mkt_pck_210_203_plugin_install_offers_packs() {
                 .expect("time block")
                 .id
         };
-        common::click_label(&window, &format!("MKT.TOL.210.201.DSK@uninstall:{BILLBOT}")).await;
+        common::click_label(&window, &format!("EXT.MKT.214.201.DSK@uninstall:{BILLBOT}")).await;
         assert!(wait_until(|| !runtime.prefs().is_installed(BILLBOT)).await);
-        let install_billbot = format!("MKT.TOL.210.201.DSK@install:{BILLBOT}");
+        let install_billbot = format!("EXT.MKT.214.201.DSK@install:{BILLBOT}");
         assert!(wait_until(|| common::label_count(&window, &install_billbot) == 1).await);
         assert_eq!(packs(&vault), vec!["pack-freelance-ops".to_string()]);
         assert!(vault
@@ -123,8 +123,8 @@ pub fn mkt_pck_210_203_plugin_install_offers_packs() {
             .expect("object")
             .is_some());
 
-        common::click_label(&window, "MKT.PCK.210.201.DSK@tab").await;
-        let packs_tab = common::label_value(&window, "MKT.PCK.210.201.DSK#text");
+        common::click_label(&window, "EXT.MKT.212.201.DSK@tab").await;
+        let packs_tab = common::label_value(&window, "EXT.MKT.212.201.DSK#text");
         assert!(
             packs_tab.contains("injected:pack-freelance-ops|"),
             "{packs_tab}"

@@ -167,7 +167,7 @@ export component StartMenu inherits FocusScope {
         { id: "views", label: "Views", icon: @image-url("icons/start/views.svg") },
     ];
     private property <[StartEntry]> store: [
-        { id: "marketplace", label: "Marketplace", icon: @image-url("icons/start/marketplace.svg") },
+        { id: "extensions", label: "Extensions", icon: @image-url("icons/start/extensions.svg") },
         { id: "plugins", label: "Plugins", icon: @image-url("icons/start/spaces.svg") },
         { id: "connectors", label: "Connectors", icon: @image-url("icons/start/connectors.svg") },
     ];
@@ -176,7 +176,7 @@ export component StartMenu inherits FocusScope {
         return id == "notes" || id == "tasks" || id == "projects" || id == "files"
             || id == "calendar" || id == "kanban" || id == "graph" || id == "types"
             || id == "properties" || id == "bin" || id == "import" || id == "vault"
-            || id == "marketplace" || id == "plugins";
+            || id == "extensions" || id == "plugins";
     }
 
     function close() { CentralUiBridge.start_menu_open = false; }
@@ -223,7 +223,7 @@ export component StartMenu inherits FocusScope {
             SidebarUiBridge.open-bin();
         }
         else if id == "import" || id == "vault" { root.show-settings("vault"); }
-        else if id == "marketplace" || id == "plugins" {
+        else if id == "extensions" || id == "plugins" {
             MarketplaceState.active-tab = id == "plugins" ? 2 : 0;
             CentralUiBridge.extension_library_open = true;
         }
