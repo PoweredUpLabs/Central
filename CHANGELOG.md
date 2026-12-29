@@ -14,6 +14,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Dewey: the types list and the app's seed data use the catalog's type codes (23 renumbered; Agent moved to `ENG.VLT.310.250.COR`) (claude/project-thread-dotzbo).
+
 - Settings now follows the approved Figma changes: the vault key shows only under Security, Remove vault sits under Vault & storage, "API keys" is now "APIs & MCPs", and Shortcuts & help is Key bindings, listed A to Z with Ctrl+P search, Ctrl+F find and Ctrl+E new object (claude/project-thread-8h54iv).
 
 
