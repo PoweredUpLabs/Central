@@ -15,7 +15,6 @@ blocks.slint::TodoBlock
 components/avatar.slint::Avatar
 components/checkbox.slint::Checkbox
 components/chip.slint::Chip
-components/icon-button.slint::IconButton
 components/icon-tile.slint::IconTile
 components/list-item.slint::ListItem
 components/menu-check-row.slint::MenuCheckRow
@@ -23,8 +22,6 @@ components/menu-divider.slint::MenuDivider
 components/menu-section-label.slint::MenuSectionLabel
 components/menu-toggle-row.slint::MenuToggleRow
 components/radio-button.slint::RadioButton
-components/scrollbar.slint::Scrollbar
-components/search-bar.slint::SearchBar
 components/section-header.slint::SectionHeader
 components/tabs.slint::Tab
 components/tabs.slint::TabBar
