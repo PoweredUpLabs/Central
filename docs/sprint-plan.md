@@ -23,7 +23,7 @@ Figma stays three pages: Production, Dev/Staging, Components. Sprint agents do n
 
 Every feature sprint is done when all of these are true:
 
-1. Each in-scope ID has one Rust test. UI tests look up `accessible-label`. Crate tests cover IDs with no widget. The test name contains the ID in snake case, such as `shl_chn_010_001` or `eng_vlt_220_201`.
+1. Each in-scope ID has one Rust test. UI tests look up `accessible-label`. Crate tests cover IDs with no widget. The test name contains the ID in snake case, such as `shl_dok_010_001` or `eng_vlt_220_201`.
 2. `cargo test` is green for every package the sprint touches.
 3. The branch contains the latest `origin/staging`.
 4. `cargo test --workspace` and the integrated shell tests pass on that combined tree.
@@ -63,7 +63,7 @@ If an ID stays blocked, merge the IDs that pass, name the stuck IDs and the bloc
 | 8 | CVS block editor | 13 |
 | 9 | CVS query views | 14 |
 | 10 | AGT agents | 14 |
-| 11 | MKT marketplace shell | 6 |
+| 11 | Extensions: marketplace shell | 6 |
 | 12 | TOL ledger and billbot | 11 |
 | 13 | TOL time, voting, and calendar | 8 |
 | 14 | Packs, plugins, and hubs | 9 |
@@ -128,7 +128,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `ENG.SYN.210.401.COR` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P <!-- tests: eng_syn_210_401_* in crates/db-sync; not promoted pending Joshua review -->
 - `ENG.CAS.210.201.COR` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch <!-- tests: eng_cas_210_201_* in crates/storage-cas; not promoted pending Joshua review -->
 - `AGT.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search <!-- tests: agt_vec_210_101_* in central-plugin-ai; not promoted pending Joshua review -->
-- `ENG.EXT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_ext_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
+- `ENG.EXH.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_exh_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
 - `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify <!-- tests: eng_srv_010_201_* in apps/server-node; not promoted pending Joshua review -->
 - `DEV.TST.010.101.BLD` Slint UI smoke harness & `@N-####` runner <!-- tests: dev_tst_010_101_* in apps/central-shell/tests/shell_ui_smoke.rs; not promoted pending Joshua review -->
 - `DEV.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: dev_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
@@ -207,7 +207,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.RAL.210.002.DSK` Object Types / Sets tree with live SQLite counts <!-- prior evidence unverified (✅): n/a -->
 - `SHL.RAL.210.205.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
 - `SHL.RAL.430.002.DSK` + New Type popover / custom type creation <!-- prior evidence unverified (✅): `UiIntent::CreateCustomType` -->
-- `SHL.RAL.210.003.DSK` Pinned Favorites list
+- `SHL.RAL.210.003.DSK` Favorites list
 - `SHL.RAL.210.004.DSK` Saved Views nav links
 - `SHL.RAL.210.005.DSK` Installed Tool shortcut links
 - `SHL.RAL.240.001.DSK` Trash / Bin soft-delete list
@@ -249,21 +249,21 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Goal.** Global Command Center and Space Overview bento, plus the four built-in cards.
 
-**Out of scope.** Only these nine IDs. The file-backup widget `CVS.DSH.310.105.DSK` is sprint 24.
+**Out of scope.** Only these nine IDs. The file-backup widget `SHL.BNT.310.105.DSK` is sprint 24.
 
 **Sprint gate.** Dashboard Slint file. Widget data comes from the vault query API.
 
 **In scope.**
 
-- `CVS.DSH.010.001.DSK` Responsive bento-grid dashboard canvas & widget slot router
-- `CVS.DSH.110.201.DSK` + Add Widget toolbar
-- `CVS.DSH.110.202.DSK` Customize Dashboard Layout
-- `CVS.DSH.210.101.DSK` Global Master Command Center view
-- `CVS.DSH.220.101.DSK` Space Overview Dashboard view
-- `CVS.DSH.310.101.DSK` Built-in Bento: QuickCaptureCard
-- `CVS.DSH.310.102.DSK` Built-in Bento: TodayScheduleCard
-- `CVS.DSH.310.103.DSK` Built-in Bento: PinnedObjectsCard
-- `CVS.DSH.310.104.DSK` Built-in Bento: StorageHealthCard
+- `SHL.BNT.010.002.DSK` Responsive bento-grid dashboard canvas & widget slot router
+- `SHL.BNT.110.203.DSK` + Add Widget toolbar
+- `SHL.BNT.110.202.DSK` Customize Dashboard Layout
+- `SHL.BNT.240.101.DSK` Global Master Command Center view
+- `SHL.BNT.240.102.DSK` Space Overview Dashboard view
+- `SHL.BNT.310.101.DSK` Built-in Bento: QuickCaptureCard
+- `SHL.BNT.310.102.DSK` Built-in Bento: TodayScheduleCard
+- `SHL.BNT.310.103.DSK` Built-in Bento: PinnedObjectsCard
+- `SHL.BNT.310.104.DSK` Built-in Bento: StorageHealthCard
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -384,7 +384,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
-## Sprint 11 — MKT marketplace shell
+## Sprint 11 — Extensions: marketplace shell
 
 **IDs:** 6
 
@@ -398,13 +398,13 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `MKT.STR.010.001.DSK` Marketplace overlay frame <!-- prior evidence unverified (🧪): `extension_library_open` toggle only -->
-- `MKT.STR.110.101.DSK` Marketplace search field
-- `MKT.HUB.210.201.DSK` Tab 1: browse & join Community Hubs
-- `MKT.PCK.210.201.DSK` Tab 2: preview & inject `.pack` templates
+- `EXT.MKT.010.001.DSK` Marketplace overlay frame <!-- prior evidence unverified (🧪): `extension_library_open` toggle only -->
+- `EXT.MKT.110.101.DSK` Marketplace search field
+- `EXT.MKT.211.201.DSK` Tab 1: browse & join Community Hubs
+- `EXT.MKT.212.201.DSK` Tab 2: preview & inject `.pack` templates
 - `MKT.TTL.210.201.DSK` Tab 3: install / uninstall in-shell Tools
-- `MKT.PLG.210.201.DSK` Plugins tab: install / uninstall
-- `MKT.TOL.210.201.DSK` Tools tab: install / uninstall (`MKT.TTL` retired #213; reinstated Joshua 2026-12-12)
+- `EXT.MKT.213.201.DSK` Plugins tab: install / uninstall
+- `EXT.MKT.214.201.DSK` Tools tab: install / uninstall (`MKT.TTL` retired #213; reinstated Joshua 2026-12-12)
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -785,7 +785,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `ENG.CAS.220.201.COR` Pin a file so its bytes stay on the device, or drop the local bytes once a backup exists, and reclaim cache that is safe to drop
 - `ENG.CAS.220.101.COR` Serve a thumbnail or the full bytes, and honor a playback range so a scrub fetches the requested span
 - `ENG.CAS.220.202.COR` A backup receipt marks a large file stored; until that receipt exists, another device can still fetch the bytes from a peer that holds them
-- `CVS.DSH.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited
+- `SHL.BNT.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited
 - `ENG.VLT.230.205.COR` A property’s scope is fixed when it is created: everyone in the Space, the owner’s devices, or this device only
 - `ENG.VLT.230.206.COR` Values remain stored after a type change or after a collection is removed, and they show again when that schema returns
 - `ENG.VLT.230.208.COR` A property can be left out of search

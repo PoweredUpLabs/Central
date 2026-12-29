@@ -690,6 +690,8 @@ pub fn install_topbar_with_vault(
     intents: Option<mpsc::Sender<UiIntent>>,
     vault: Option<Rc<VaultManager>>,
 ) {
+    crate::find_ui::install_find(window);
+
     // SHL.TTL.410.102 — previous / next object tab, wrapping round.
     let weak = window.as_weak();
     window.global::<TitleMenuBridge>().on_step(move |delta| {

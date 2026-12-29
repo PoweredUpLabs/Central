@@ -1538,9 +1538,13 @@ fn create_row(vault: &mut VaultManager, session: &ViewsSession) -> Result<String
         vault
             .create_object_from_type_template(&space_id, template_id, Some("Untitled"))
             .ok()
+            .map(|made| (made, template_id))
     });
     let created = match from_template {
-        Some(created) => created,
+        Some((made, template_id)) => {
+            crate::templates::copy_template_blocks(vault, template_id, &made.id)?;
+            made
+        }
         None => vault.create_object(&space_id, object_type, "Untitled", None)?,
     };
     apply_filter_defaults(vault, &created.id, &view.filter)?;

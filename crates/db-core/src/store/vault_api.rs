@@ -9,6 +9,7 @@ use crate::store::changes::{
 };
 use crate::store::integrity::{self, IntegrityReport};
 use crate::store::projection::{self, ObjectQuery, QueryPage};
+use crate::store::side_file::read_side_file;
 use crate::types::{
     Blake3Hash, FilterPredicate, ObjectDoc, ObjectType, PropertyValue, QueryCapability,
 };
@@ -382,7 +383,8 @@ impl VaultManager {
             .join("automerge")
             .join(format!("{object_id}.am"));
         if am_path.exists() {
-            let bytes = std::fs::read(&am_path)?;
+            let key = self.side_key();
+            let bytes = read_side_file(key.as_ref(), "automerge", &am_path)?.unwrap_or_default();
             projection::import_legacy_am_file(conn, object_id, &bytes)?;
             if let Some(managed) = projection::load_managed_from_store(conn, object_id)? {
                 // Overlay metadata from projection row when present.
@@ -483,7 +485,9 @@ impl VaultManager {
             let name = name.to_string_lossy();
             if let Some(id) = name.strip_suffix(".am") {
                 if changes::load_snapshot(self.indexer.connection(), id)?.is_none() {
-                    let bytes = std::fs::read(entry.path())?;
+                    let key = self.side_key();
+                    let bytes = read_side_file(key.as_ref(), "automerge", &entry.path())?
+                        .unwrap_or_default();
                     projection::import_legacy_am_file(self.indexer.connection(), id, &bytes)?;
                 }
             }

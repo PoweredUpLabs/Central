@@ -6,7 +6,7 @@ import { EntryField } from "../components/entry-field.slint";
 export component NameYourVaultScreen inherits EntryPage {
     screen-code: "SHL.SET.030.001.DSK";
     in-out property <string> vault-name;
-    in property <string> name-error;
+    in-out property <string> name-error;
     callback next();
 
     title: "Name your vault";
@@ -21,6 +21,7 @@ export component NameYourVaultScreen inherits EntryPage {
             text <=> root.vault-name;
             error: root.name-error;
             init => { self.focus(); }
+            edited => { root.name-error = ""; }
             accepted => { root.next(); }
         }
         HorizontalLayout {

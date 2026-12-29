@@ -39,7 +39,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `SHL.DOK`
 
-- [ ] `SHL.DOK.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
+- [ ] `SHL.DOK.010.001.DSK` Dock surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
 - [ ] `SHL.DOK.110.201.DSK` Global Pin 1: Master Command Center Dashboard button
 - [ ] `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button
 - [ ] `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
@@ -61,7 +61,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.RAL.210.205.DSK` Click Object Type → route Zone 4 to Query View <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.RAL.430.002.DSK` + New Type popover / custom type creation <!-- prior evidence unverified (✅): `UiIntent::CreateCustomType` -->
 - [ ] `SHL.RAL.210.206.DSK` Sidebar New object offers Task and opens the new task <!-- tests: shl_ral_210_206_*; not promoted pending Joshua review -->
-- [ ] `SHL.RAL.210.003.DSK` Pinned Favorites list
+- [ ] `SHL.RAL.210.003.DSK` Favorites list
 - [ ] `SHL.RAL.210.004.DSK` Saved Views nav links
 - [ ] `SHL.RAL.210.005.DSK` Installed Tool shortcut links
 - [ ] `SHL.RAL.240.001.DSK` Trash / Bin soft-delete list
@@ -126,17 +126,17 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 ### CVS — Core Workspace Canvas (Zone 4 modes)
 
-#### `CVS.DSH`
+#### `SHL.BNT`
 
-- [ ] `CVS.DSH.010.001.DSK` Responsive bento-grid dashboard canvas & widget slot router <!-- tests: cvs_dsh_010_001_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.110.201.DSK` + Add Widget toolbar <!-- tests: cvs_dsh_110_201_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.110.202.DSK` Customize Dashboard Layout <!-- tests: cvs_dsh_110_202_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.210.101.DSK` Global Master Command Center view <!-- tests: cvs_dsh_210_101_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.220.101.DSK` Space Overview Dashboard view <!-- tests: cvs_dsh_220_101_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.101.DSK` Built-in Bento: QuickCaptureCard <!-- tests: cvs_dsh_310_101_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.102.DSK` Built-in Bento: TodayScheduleCard <!-- tests: cvs_dsh_310_102_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.103.DSK` Built-in Bento: PinnedObjectsCard <!-- tests: cvs_dsh_310_103_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `CVS.DSH.310.104.DSK` Built-in Bento: StorageHealthCard <!-- tests: cvs_dsh_310_104_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.010.002.DSK` Responsive bento-grid dashboard canvas & widget slot router <!-- tests: shl_bnt_010_002_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.110.203.DSK` + Add Widget toolbar <!-- tests: shl_bnt_110_203_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.110.202.DSK` Customize Dashboard Layout <!-- tests: shl_bnt_110_202_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.240.101.DSK` Global Master Command Center view <!-- tests: shl_bnt_240_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.240.102.DSK` Space Overview Dashboard view <!-- tests: shl_bnt_240_102_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.101.DSK` Built-in Bento: QuickCaptureCard <!-- tests: shl_bnt_310_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.102.DSK` Built-in Bento: TodayScheduleCard <!-- tests: shl_bnt_310_102_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.103.DSK` Built-in Bento: PinnedObjectsCard <!-- tests: shl_bnt_310_103_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.104.DSK` Built-in Bento: StorageHealthCard <!-- tests: shl_bnt_310_104_* in apps/central-shell; not promoted pending Joshua review -->
 
 #### `CVS.BLK`
 
@@ -249,43 +249,43 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `SHL.CFL.410.501.DSK` Interactive merge / pick-winner card for `MultiValueConflict`
 
-### MKT — Marketplace Storefront UI
+### EXT — Extensions: marketplace UI
 
-#### `MKT.STR`
+#### `EXT.MKT` (Extensions: marketplace frame and search)
 
-- [ ] `MKT.STR.010.001.DSK` Marketplace overlay frame <!-- prior evidence unverified (🧪): `extension_library_open` toggle only -->
-- [ ] `MKT.STR.110.101.DSK` Marketplace search field
+- [ ] `EXT.MKT.010.001.DSK` Marketplace overlay frame <!-- prior evidence unverified (🧪): `extension_library_open` toggle only -->
+- [ ] `EXT.MKT.110.101.DSK` Marketplace search field
 
-#### `MKT.HUB`
+#### `EXT.MKT.211` (Extensions: marketplace, Hubs tab)
 
-- [ ] `MKT.HUB.210.201.DSK` Tab 1: browse & join Community Hubs
+- [ ] `EXT.MKT.211.201.DSK` Tab 1: browse & join Community Hubs
 
-#### `MKT.PCK`
+#### `EXT.MKT.212` (Extensions: marketplace, Packs tab)
 
-- [ ] `MKT.PCK.210.201.DSK` Tab 2: preview & inject `.pack` templates
+- [ ] `EXT.MKT.212.201.DSK` Tab 2: preview & inject `.pack` templates
 
-#### `MKT.TTL`
+#### `MKT.TTL` (old Marketplace Tools tab, retired)
 
-- Retired in #213; **`MKT.TOL` reinstated as dedicated tab (Joshua 2026-12-12)** — was folded into Plugins Tools chip
+- Retired in #213; **`EXT.MKT.214` reinstated as dedicated tab (Joshua 2026-12-12)** — was folded into Plugins Tools chip
 
-#### `MKT.TMP`
+#### `EXT.MKT.217` (Extensions: marketplace, Templates tab, deferred)
 
 - Templates tab **deferred** (Joshua 2026-12-12)
 
-#### `MKT.PLG`
+#### `EXT.MKT.213` (Extensions: marketplace, Plugins tab)
 
-- [x] `MKT.PLG.110.101.DSK` Category chips (plugins only; no Tools chip)
-- [x] `MKT.PLG.210.101.DSK` Plugin list order
-- [x] `MKT.PLG.210.201.DSK` Install / uninstall plugins
-- [x] `MKT.PLG.310.101.DSK` Plugin card
-- [x] `MKT.PLG.910.101.DSK` Empty state
+- [x] `EXT.MKT.113.101.DSK` Category chips (plugins only; no Tools chip)
+- [x] `EXT.MKT.213.101.DSK` Plugin list order
+- [x] `EXT.MKT.213.201.DSK` Install / uninstall plugins
+- [x] `EXT.MKT.313.101.DSK` Plugin card
+- [x] `EXT.MKT.913.101.DSK` Empty state
 
-#### `MKT.TOL`
+#### `EXT.MKT.214` (Extensions: marketplace, Tools tab)
 
-- [x] `MKT.TOL.210.101.DSK` Tool list order
-- [x] `MKT.TOL.210.201.DSK` Tools tab + install / uninstall tools
-- [x] `MKT.TOL.310.101.DSK` Tool card
-- [x] `MKT.TOL.910.101.DSK` Empty and incompatible
+- [x] `EXT.MKT.214.101.DSK` Tool list order
+- [x] `EXT.MKT.214.201.DSK` Tools tab + install / uninstall tools
+- [x] `EXT.MKT.314.101.DSK` Tool card
+- [x] `EXT.MKT.914.101.DSK` Empty and incompatible
 
 ### TOL — Installed Tools
 
@@ -397,7 +397,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection (only query path for UI / HTTP / MCP; `QueryCapability` owner vs UCAN scope; `None` → empty; no caller SQL) <!-- tests: eng_vlt_220_101_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.390.201.COR` Every write to an object is recorded as a change on that object's document; no write edits the SQLite row alone <!-- tests: eng_vlt_390_201_* in crates/db-core; recoded from ENG.VLT.310.201.COR (Agent type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
 - [ ] `ENG.VLT.390.203.COR` An append-only log keeps each change with its hash, parents, author and signature, and an object's heads can be read without loading it <!-- tests: eng_vlt_390_203_* in crates/db-core; recoded from ENG.VLT.310.202.COR (Audio type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
-- [ ] `ENG.VLT.390.204.COR` Property values are stored in the document with their own type, not as JSON text <!-- tests: eng_vlt_390_204_* in crates/db-core; recoded from ENG.VLT.310.203.COR (Book type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.204.COR` Property values are stored in the document with their own type, not as JSON text <!-- tests: eng_vlt_390_204_* in crates/db-core; recoded from ENG.VLT.310.203.COR (then the Book type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
 - [ ] `ENG.VLT.390.205.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict <!-- tests: eng_vlt_390_205_* in crates/db-core; recoded from ENG.VLT.310.204.COR (Bookmark type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
 - [ ] `ENG.VLT.390.206.COR` Saving keeps history, so a replica holding older history still merges <!-- tests: eng_vlt_390_206_* in crates/db-core; recoded from ENG.VLT.310.205.COR (Collection type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
 - [ ] `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key <!-- tests: eng_vlt_390_207_* in crates/db-core; recoded from ENG.VLT.310.206.COR (Company type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
@@ -459,10 +459,10 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `AGT.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search <!-- tests: agt_vec_210_101_* in central-plugin-ai; not promoted pending Joshua review -->
 
-#### `ENG.EXT`
+#### `ENG.EXH`
 
-- [ ] `ENG.EXT.010.402.COR` Plugin host object reads through plugin grantee capability <!-- tests: eng_ext_010_402_* in crates/plugin-sdk; issue #218 -->
-- [ ] `ENG.EXT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_ext_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
+- [ ] `ENG.EXH.010.402.COR` Plugin host object reads through plugin grantee capability <!-- tests: eng_exh_010_402_* in crates/plugin-sdk; issue #218 -->
+- [ ] `ENG.EXH.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor <!-- tests: eng_exh_210_201_* in crates/ext-runtime; not promoted pending Joshua review -->
 
 #### `ENG.SRV`
 
@@ -529,25 +529,29 @@ An entry is done when a Space created by the alpha build has it, with the right 
 
 #### Required types
 
-- [x] `ENG.VLT.310.205.COR` Collection type
-- [x] `ENG.VLT.310.213.COR` File type
-- [x] `ENG.VLT.310.215.COR` Image type
+- [x] `ENG.VLT.310.102.COR` Collection type
+- [x] `ENG.VLT.310.105.COR` File type
+- [x] `ENG.VLT.310.106.COR` Image type
 - [x] `ENG.VLT.310.221.COR` Page type 🗄 (retired in #196; Note is the sole base text type)
-- [x] `ENG.VLT.310.225.COR` Property type
+- [x] `ENG.VLT.310.110.COR` Property type
 - [x] `ENG.VLT.310.226.COR` Property option type
-- [x] `ENG.VLT.310.227.COR` Query type
+- [x] `ENG.VLT.310.111.COR` Query type
 - [ ] `ENG.VLT.310.109.COR` Profile type: one type for any actor, folding in Person and Human, with Account, merge and the Contacts view (catalog code in `docs/catalog/types.md`) <!-- tests: eng_vlt_310_109 in crates/db-core; not promoted pending Joshua review -->
-- [ ] `ENG.VLT.310.232.COR` Space type
+- [ ] `ENG.VLT.310.112.COR` Space type
 - [x] `ENG.VLT.310.233.COR` Space member type
-- [x] `ENG.VLT.310.235.COR` Template type
-- [x] `ENG.VLT.310.238.COR` Type type (the definition every type is made from)
-- [x] `ENG.VLT.310.240.COR` View type
+- [x] `ENG.VLT.310.114.COR` Template type
+- [x] `ENG.VLT.310.115.COR` Type type (the definition every type is made from)
+- [x] `ENG.VLT.310.117.COR` View type
 
 #### Default types
 
-- [x] `ENG.VLT.310.219.COR` Note type
-- [x] `ENG.VLT.310.224.COR` Project type
-- [x] `ENG.VLT.310.234.COR` Task type
+- [x] `ENG.VLT.310.107.COR` Note type
+- [x] `ENG.VLT.310.203.COR` Project type
+- [x] `ENG.VLT.310.113.COR` Task type
+- [ ] `ENG.VLT.310.246.COR` Book type
+- [ ] `ENG.VLT.310.247.COR` Item type
+- [ ] `ENG.VLT.310.248.COR` Movie type
+- [ ] `ENG.VLT.310.249.COR` Recipe type
 
 #### Required properties
 
@@ -779,7 +783,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `ENG.CAS.220.201.COR` Pin a file so its bytes stay on the device, or drop the local bytes once a backup exists, and reclaim cache that is safe to drop
 - [ ] `ENG.CAS.220.101.COR` Serve a thumbnail or the full bytes, and honor a playback range so a scrub fetches the requested span
 - [ ] `ENG.CAS.220.202.COR` A backup receipt marks a large file stored; until that receipt exists, another device can still fetch the bytes from a peer that holds them
-- [ ] `CVS.DSH.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited <!-- tests: cvs_dsh_310_105_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited <!-- tests: shl_bnt_310_105_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.230.205.COR` A property’s scope is fixed when it is created: everyone in the Space, the owner’s devices, or this device only
 - [ ] `ENG.VLT.230.206.COR` Values remain stored after a type change or after a collection is removed, and they show again when that schema returns
 - [ ] `ENG.VLT.230.208.COR` A property can be left out of search
@@ -895,7 +899,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [x] `CVS.SCM.230.110.DSK` Space settings > Types & Properties > Properties lists User properties first, then System properties with a lock (epic #122)
 - [x] `CVS.SCM.210.204.DSK` Edit-type sidebar saves layout (Basic, Profile, Action), header position (left, center, right), properties view (line, list) and width; System types refuse changes (epic #122)
 - [x] `CVS.SCM.210.120.DSK` Layout preview canvas beside the edit-type sidebar follows layout, header position and properties view (epic #122)
-- [x] `SHL.SET.080.001.DSK` Space settings window opened from the button beside the space name (`SHL.RAL.120.201.DSK`), with nav rows `SHL.SET.080.101.DSK` (epic #122)
+- [x] `SHL.SET.070.016.DSK` Space settings window opened from the button beside the space name (`SHL.RAL.120.201.DSK`), with nav rows `SHL.SET.080.101.DSK` (epic #122)
 - [ ] `CVS.BLK.150.201.DSK` Link two objects from the menu or the graph without inserting a block
 - [ ] `SHL.TOP.120.201.DSK` Save the current search as a new or existing collection
 
@@ -906,7 +910,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `SHL.ENT.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
 - [ ] `SHL.ENT.040.203.DSK` Show two objects side by side
 - [ ] `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar widgets
-- [ ] `SHL.DOK.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
+- [ ] `SHL.DOK.210.202.DSK` Pin spaces to the top of the Dock and switch the first nine with a shortcut
 - [ ] `SHL.DOK.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
 - [ ] `SHL.DOK.250.101.DSK` Vault contact book of profiles reachable across spaces
 - [ ] `SHL.DOK.410.203.DSK` First launch opens a sandbox space that stays separate from spaces the user creates
@@ -971,5 +975,5 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 
 Status: **planned, after alpha.** The core release stays as light as possible. Anything a person might not need is classed `pack` in [`docs/types-and-properties/types.md`](types-and-properties/types.md) and [`docs/types-and-properties/properties.md`](types-and-properties/properties.md), with a suggested pack, and arrives through the marketplace instead of the default install. This section adds only the install behavior; the marketplace itself stays in the `MKT` rows above.
 
-- [ ] `MKT.PCK.210.202.DSK` Quick-add pack: install a bundle of types and properties for a use case in one step, reusing any the Space already has instead of adding duplicates <!-- issue #138; tests: mkt_pck_210_202_* in crates/installed-surfaces and apps/central-shell; first pack: packs/pack-media-library; not promoted pending Powerline review -->
-- [ ] `MKT.PCK.210.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first <!-- issue #217; tests: mkt_pck_210_203_* in crates/installed-surfaces and apps/central-shell; plugins name packs in plugin.toml [requires] packs; first pack: packs/pack-freelance-ops; first plugin dependency waits on plugins/tempo (CNTRL-F-049); not promoted pending Powerline review -->
+- [ ] `EXT.MKT.212.202.DSK` Quick-add pack: install a bundle of types and properties for a use case in one step, reusing any the Space already has instead of adding duplicates <!-- issue #138; tests: ext_mkt_212_202_* in crates/installed-surfaces and apps/central-shell; first pack: packs/pack-media-library; not promoted pending Powerline review -->
+- [ ] `EXT.MKT.212.203.DSK` A tool lists the type and property packs it depends on, and installing the tool offers to install them first <!-- issue #217; tests: ext_mkt_212_203_* in crates/installed-surfaces and apps/central-shell; plugins name packs in plugin.toml [requires] packs; first pack: packs/pack-freelance-ops; first plugin dependency waits on plugins/tempo (CNTRL-F-049); not promoted pending Powerline review -->

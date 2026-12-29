@@ -1,0 +1,62 @@
+// Central — Team Library `find-in-object` (`CVS.BLK.440.101.DSK`, draft).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `2506:42`.
+// Built from search-bar (Query), icon-button x3 and the match count.
+import { CentralIcons, CentralTokens } from "../design-tokens.slint";
+import { SearchBar, SearchBarStyle } from "search-bar.slint";
+import { IconButton } from "icon-button.slint";
+
+export component FindBar inherits FocusScope {
+    in-out property <string> query;
+    in property <int> count: 0;
+    in property <int> index: 0;
+    callback edited(string);
+    callback step(int);
+    callback closed();
+
+    height: 58px;
+    width: 542px;
+    accessible-role: groupbox;
+    accessible-label: "CVS.BLK.440.101.DSK";
+
+    public function focus-field() {
+        field.focus();
+    }
+
+    Rectangle {
+        background: CentralTokens.color-surface-elevated;
+        border-radius: CentralTokens.radius-md;
+        border-width: 1px;
+        border-color: CentralTokens.color-outline-subtle;
+    }
+
+    HorizontalLayout {
+        padding: 9px;
+        spacing: CentralTokens.spacing-sm;
+        alignment: start;
+
+        field := SearchBar {
+            style: SearchBarStyle.query;
+            placeholder: "Find in this object";
+            text <=> root.query;
+            edited(t) => { root.edited(t); }
+            accepted(t) => { root.step(1); }
+        }
+        Text {
+            width: 64px;
+            vertical-alignment: center;
+            color: CentralTokens.color-on-surface-muted;
+            font-size: CentralTokens.font-body-md;
+            text: root.query == "" ? "" : (root.count == 0 ? "none" : root.index + " of " + root.count);
+            accessible-role: text;
+            accessible-label: "CVS.BLK.440.101.DSK-count";
+        }
+        IconButton { icon: CentralIcons.find-up; enabled: root.count > 0; clicked => { root.step(-1); } }
+        IconButton { icon: CentralIcons.find-down; enabled: root.count > 0; clicked => { root.step(1); } }
+        IconButton { icon: CentralIcons.find-close; clicked => { root.closed(); } }
+    }
+
+    key-pressed(event) => {
+        if event.text == Key.Escape { root.closed(); return accept; }
+        reject
+    }
+}

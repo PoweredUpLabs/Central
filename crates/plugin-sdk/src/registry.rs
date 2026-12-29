@@ -1,4 +1,4 @@
-//! Host-side plugin registry (`ENG.EXT.010.201.COR`, MCP routing `ENG.EXT.510.501.COR`).
+//! Host-side plugin registry (`ENG.EXH.010.201.COR`, MCP routing `ENG.EXH.510.501.COR`).
 //!
 //! Central's shell builds one [`PluginHost`], registers its compiled-in plugins and asks it
 //! for the Marketplace catalog and for each seam's contributions. Every call into a plugin
@@ -74,7 +74,7 @@ pub struct CatalogEntry {
     /// Why it can't be installed, for example "Needs plugin SDK 0.2".
     pub reason: Option<String>,
     pub installed: bool,
-    /// Type pack ids from `[requires] packs`, offered before install (`MKT.PCK.210.203.DSK`).
+    /// Type pack ids from `[requires] packs`, offered before install (`EXT.MKT.212.203.DSK`).
     pub required_packs: Vec<String>,
 }
 

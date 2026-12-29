@@ -427,7 +427,12 @@ pub fn import_bundle(vault: &VaultManager, path: &Path) -> Result<ImportReport, 
             }
             let safe_am_id = doc.id.replace(['/', '\\'], "_");
             let am_path = automerge_dir.join(format!("{safe_am_id}.am"));
-            fs::write(am_path, &doc.automerge_bytes)?;
+            crate::store::side_file::write_side_file(
+                vault.side_key().as_ref(),
+                "automerge",
+                &am_path,
+                &doc.automerge_bytes,
+            )?;
             vault.indexer.upsert_object(&doc)?;
             created_ids.push(doc.id);
         }

@@ -44,7 +44,7 @@ fn agent_spaces(host: &dyn Host, agent_id: &str) -> Vec<String> {
 }
 
 /// Space ids in the agent's Scoped Spaces.
-pub(super) fn scoped_spaces(agent: &ObjectSnapshot) -> Vec<String> {
+pub(crate) fn scoped_spaces(agent: &ObjectSnapshot) -> Vec<String> {
     agent
         .properties
         .get("scoped_spaces")
