@@ -39,6 +39,28 @@ where
     slint::run_event_loop().unwrap();
 }
 
+fn run_software<Fut>(f: impl FnOnce(CentralShell) -> Fut + 'static)
+where
+    Fut: std::future::Future<Output = ()> + 'static,
+{
+    slint::platform::set_platform(Box::new(::i_slint_backend_testing::TestingBackend::new(
+        ::i_slint_backend_testing::TestingBackendOptions {
+            mock_time: false,
+            threading: true,
+            renderer_name: Some("software".into()),
+        },
+    )))
+    .expect("testing backend already initialized");
+    slint::spawn_local(async move {
+        let window = CentralShell::new().expect("shell window");
+        window.show().unwrap();
+        f(window).await;
+        let _ = slint::quit_event_loop();
+    })
+    .unwrap();
+    slint::run_event_loop().unwrap();
+}
+
 async fn open_settings(window: &CentralShell) {
     window
         .global::<central_shell::CentralUiBridge>()
@@ -421,4 +443,113 @@ async fn wait(ms: u64) {
         })
         .await;
     }
+}
+
+/// Sign out dialog (`SHL.SET.410.003.DSK`, Figma 783:70844 and 792:18392): opens from the
+/// Sign out row on Security, Cancel and Esc close it, the box is off by default and the
+/// choice reaches `sign-out`. Set `SIGNOUT_SHOT_DIR` to also write screenshots.
+pub fn shl_set_410_003_sign_out_dialog() {
+    // Screenshots need the software renderer.
+    run_software(|window| async move {
+        window
+            .window()
+            .set_size(slint::LogicalSize::new(2560.0, 1440.0));
+        let settings = window.global::<SettingsUiBridge>();
+        let signed_out = Rc::new(RefCell::new(Vec::<bool>::new()));
+        {
+            let signed_out = signed_out.clone();
+            settings.on_sign_out(move |forget| signed_out.borrow_mut().push(forget));
+        }
+        let shot = |name: &'static str| {
+            if let Ok(dir) = std::env::var("SIGNOUT_SHOT_DIR") {
+                slint::platform::update_timers_and_animations();
+                let pixels = window.window().take_snapshot().expect("snapshot");
+                image::save_buffer(
+                    std::path::Path::new(&dir).join(name),
+                    pixels.as_bytes(),
+                    pixels.width(),
+                    pixels.height(),
+                    image::ColorType::Rgba8,
+                )
+                .expect("write screenshot");
+            }
+        };
+
+        open_settings(&window).await;
+        one(&window, "SHL.SET.070.001.DSK-nav")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(found(&window, "SHL.SET.410.003.DSK").is_empty());
+
+        // Mouse: the row opens the dialog, box off.
+        one(&window, "SHL.SET.250.203.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+        let dialog = one(&window, "SHL.SET.410.003.DSK");
+        assert_eq!(dialog.accessible_value().as_deref(), Some("forget-key:0"));
+        assert_eq!(dialog.size().width, 360.0, "Figma: 360px wide");
+        shot("slint-signout-unticked.png");
+
+        // Mouse: the box is one click target and shows its warning when ticked.
+        let boxes = found(&window, "SHL.ENT.011.141.DSK");
+        assert_eq!(boxes.len(), 1);
+        boxes[0].single_click(PointerEventButton::Left).await;
+        assert!(settings.get_sign_out_forget_key());
+        assert_eq!(
+            one(&window, "SHL.SET.410.003.DSK")
+                .accessible_value()
+                .as_deref(),
+            Some("forget-key:1")
+        );
+        shot("slint-signout-ticked.png");
+
+        // Mouse: Cancel closes and resets the box.
+        let mut buttons = found(&window, "SHL.ENT.011.005.DSK");
+        buttons.sort_by(|a, b| a.absolute_position().x.total_cmp(&b.absolute_position().x));
+        let dialog_pos = dialog.absolute_position();
+        let in_dialog: Vec<_> = buttons
+            .into_iter()
+            .filter(|b| {
+                let p = b.absolute_position();
+                p.x >= dialog_pos.x && p.y >= dialog_pos.y
+            })
+            .collect();
+        assert_eq!(in_dialog.len(), 2, "Cancel and Sign out");
+        in_dialog[0].single_click(PointerEventButton::Left).await;
+        assert!(found(&window, "SHL.SET.410.003.DSK").is_empty());
+        assert!(!settings.get_sign_out_forget_key());
+        assert!(signed_out.borrow().is_empty());
+
+        // Keyboard: Esc closes it too.
+        one(&window, "SHL.SET.250.203.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+        window
+            .window()
+            .dispatch_event(slint::platform::WindowEvent::KeyPressed {
+                text: Key::Escape.into(),
+            });
+        assert!(found(&window, "SHL.SET.410.003.DSK").is_empty());
+
+        // Keyboard: Tab to the box, Space ticks it, Tab to Cancel and Sign out, Enter signs out.
+        one(&window, "SHL.SET.250.203.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+        let press = |key: Key| {
+            window
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyPressed { text: key.into() });
+            window
+                .window()
+                .dispatch_event(slint::platform::WindowEvent::KeyReleased { text: key.into() });
+        };
+        press(Key::Tab);
+        press(Key::Space);
+        assert!(settings.get_sign_out_forget_key(), "Space ticks the box");
+        press(Key::Tab);
+        press(Key::Tab);
+        press(Key::Return);
+        assert_eq!(*signed_out.borrow(), vec![true]);
+        let _ = Key::Escape;
+    });
 }

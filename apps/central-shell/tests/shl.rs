@@ -504,6 +504,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_set_070_settings_window", "shl_set_070_001_settings_window_pages") => {
             shl_set_070_settings_window::shl_set_070_001_settings_window_pages()
         }
+        ("shl_set_070_settings_window", "shl_set_410_003_sign_out_dialog") => {
+            shl_set_070_settings_window::shl_set_410_003_sign_out_dialog()
+        }
         ("shl_set_070_settings_window", "shl_set_410_001_pin_dialog") => {
             shl_set_070_settings_window::shl_set_410_001_pin_dialog()
         }
@@ -974,6 +977,10 @@ const TESTS: &[(&str, &str)] = &[
         "shl_set_070_001_settings_window_pages",
     ),
     ("shl_set_070_settings_window", "shl_set_410_001_pin_dialog"),
+    (
+        "shl_set_070_settings_window",
+        "shl_set_410_003_sign_out_dialog",
+    ),
     (
         "shl_set_230_201",
         "shl_set_230_201_local_api_keys_scoped_to_spaces_and_access",

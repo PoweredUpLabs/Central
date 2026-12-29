@@ -1,9 +1,10 @@
 // Sign out dialog (SHL.SET.410.003.DSK, #577). Opens from Settings · Security (SHL.SET.250.203).
+// Figma: Screens & Workflows 783:70844 (box off) and 792:18392 (box ticked). 360px wide.
 // Signing out closes the vault and goes back to vault entry. The saved vault key stays on this
 // device unless "Forget key on this device" (SHL.ENT.011.141) is ticked. Not ticked by default.
 import { CentralTokens } from "../design-tokens.slint";
 import { SettingsUiBridge } from "vault.slint";
-import { SettingsButton } from "kit.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
 import { CheckboxLabel } from "../components/checkbox-label.slint";
 
 export component SignOutDialog inherits Rectangle {
@@ -18,7 +19,8 @@ export component SignOutDialog inherits Rectangle {
         SettingsUiBridge.sign_out_forget_key = false;
     }
 
-    FocusScope {
+    // Escape closes the dialog, Enter signs out.
+    scope := FocusScope {
         key-pressed(event) => {
             if event.text == Key.Escape {
                 root.close();
@@ -29,39 +31,48 @@ export component SignOutDialog inherits Rectangle {
     }
 
     Rectangle {
-        width: 440px;
+        width: 360px;
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
         height: body.preferred-height;
-        background: CentralTokens.color-bg-surface-elevated;
-        border-radius: CentralTokens.radius-lg;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-strong;
-        drop-shadow-blur: 24px;
-        drop-shadow-color: #00000080;
+        background: CentralTokens.color-surface;
+        border-radius: CentralTokens.radius-xl;
+        drop-shadow-blur: 10px;
+        drop-shadow-offset-y: 6px;
+        drop-shadow-color: #00000040;
         accessible-role: groupbox;
         accessible-label: "SHL.SET.410.003.DSK";
+        accessible-value: SettingsUiBridge.sign_out_forget_key ? "forget-key:1" : "forget-key:0";
 
         body := VerticalLayout {
-            padding: CentralTokens.spacing-lg + 4px;
-            spacing: CentralTokens.spacing-md;
+            padding: CentralTokens.spacing-xl;
+            spacing: CentralTokens.spacing-lg;
 
             Text {
-                text: "Sign out of this vault?";
+                text: "Sign out?";
                 color: CentralTokens.color-text-primary;
-                font-size: 17px;
-                font-weight: 700;
+                font-size: 24px;
+                font-weight: 400;
+                accessible-role: text;
             }
             Text {
-                text: "Your data stays in the vault. To get back in, you enter your vault key again.";
+                text: SettingsUiBridge.sign_out_forget_key
+                    ? "You go back to vault entry, where you can change vaults. Your key is removed from this device."
+                    : "You go back to vault entry, where you can change vaults. Your key stays saved on this device, but you'll have to enter it again to open this vault.";
                 color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-body-sm;
+                font-size: CentralTokens.font-body-md;
                 wrap: word-wrap;
             }
-            forget := CheckboxLabel {
+            CheckboxLabel {
                 label: "Forget key on this device";
                 checked: SettingsUiBridge.sign_out_forget_key;
                 toggled(on) => { SettingsUiBridge.sign_out_forget_key = on; }
+            }
+            if SettingsUiBridge.sign_out_forget_key : Text {
+                text: "You'll need your vault key to get back in.";
+                color: CentralTokens.color-accent-warning;
+                font-size: CentralTokens.font-body-sm;
+                wrap: word-wrap;
             }
             if SettingsUiBridge.sign_out_error != "" : Text {
                 text: SettingsUiBridge.sign_out_error;
@@ -72,21 +83,18 @@ export component SignOutDialog inherits Rectangle {
             HorizontalLayout {
                 alignment: end;
                 spacing: CentralTokens.spacing-sm;
-                padding-top: CentralTokens.spacing-xs;
-                SettingsButton {
+                Button {
                     label: "Cancel";
-                    code: "SHL.SET.410.003.DSK-cancel";
-                    background: transparent;
+                    style: ButtonStyle.outline;
                     clicked => { root.close(); }
                 }
-                SettingsButton {
+                Button {
                     label: "Sign out";
-                    primary: true;
-                    code: "SHL.SET.410.003.DSK-confirm";
-                    value: SettingsUiBridge.sign_out_forget_key ? "forget-key:1" : "forget-key:0";
                     clicked => { SettingsUiBridge.sign-out(SettingsUiBridge.sign_out_forget_key); }
                 }
             }
         }
     }
+
+    init => { scope.focus(); }
 }
