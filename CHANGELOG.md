@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- The object page now follows its type's Normal / Full width setting, and **Set layout width** in the object menu opens the 60% to 100% layout width slider (`CVS.BLK.430.104.DSK`, built from `standard-slider` `SHL.ENT.011.033.DSK`, as in the Team Library). The slider width lasts for the session; storing it needs a percentage property (claude/layout-width-slider).
 - Dewey 7.0.0: `CVS.DSH` is retired; dashboards are `SHL.BNT` in the taxonomy, docs, app, tests and wiring map (`cvs-dsh.slint` is now `shl-bnt.slint`) (claude/project-thread-kgnuag).
 - Object types moves to its own code: `SHL.SET.080.001` is retired and the Types & Properties page is `SHL.SET.070.016` (claude/project-thread-kgnuag).
 - The unused Home page (`home-page.slint`) is removed; the overhaul demo shows All Objects only (claude/project-thread-kgnuag).
