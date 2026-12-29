@@ -21,6 +21,7 @@ pub mod host_state;
 pub mod indexer;
 pub mod io;
 pub mod key_choice;
+pub mod layout_width;
 pub mod library;
 pub mod model;
 pub mod note_header;

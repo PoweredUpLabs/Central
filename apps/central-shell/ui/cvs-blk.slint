@@ -76,7 +76,9 @@ export component ObjectPageEditor inherits Flickable {
     in-out property <bool> layout-width-open: false;
     // CVS.BLK.010.001.DSK — layout width slider: 60% default up to 100% (Figma 1100:15276 / 1660:24152).
     // The type's width setting: Normal is 80% of the canvas, Full width is 100% (Figma 1100:15509, 1660:24152).
-    in-out property <float> layout-width-percent: CentralUiBridge.editor_full_width ? 100.0 : 80.0;
+    in property <float> layout-width-percent: CentralUiBridge.editor_layout_width > 0
+        ? CentralUiBridge.editor_layout_width
+        : (CentralUiBridge.editor_full_width ? 100.0 : 80.0);
 
     // Sprint 45 editor chrome
     in-out property <string> description-text: "";
@@ -1413,6 +1415,10 @@ export component ObjectPageEditor inherits Flickable {
             root.type-picker-open = false;
             root.icon-picker-open = false;
             root.block-menu-open = false;
+            if root.layout-width-open {
+                // Clicking off the slider saves the new width.
+                CentralUiBridge.save_layout_width(root.layout-width-percent);
+            }
             root.layout-width-open = false;
             root.confirm-delete-open = false;
         }
@@ -1557,7 +1563,7 @@ export component ObjectPageEditor inherits Flickable {
         x: (root.width - self.width) / 2;
         y: (root.height - self.height) / 2;
         percent: root.layout-width-percent;
-        changed(v) => { root.layout-width-percent = v; }
+        changed(v) => { CentralUiBridge.editor_layout_width = v; }
     }
 
     // Type picker, opened from the type in the featured row.
