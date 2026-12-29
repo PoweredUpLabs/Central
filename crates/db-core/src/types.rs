@@ -132,7 +132,10 @@ pub enum ObjectTypeCategory {
 #[serde(rename_all = "snake_case")]
 pub enum ObjectType {
     // Core PKM & Productivity
-    Person,
+    /// Any actor, a person or a bot (`ENG.VLT.310.109.COR`); the `kind` property
+    /// says which. Older data and code called it `person`, `human` or `contact`.
+    #[serde(alias = "person", alias = "human", alias = "contact")]
+    Profile,
     Task,
     Note,
     Project,
@@ -146,7 +149,6 @@ pub enum ObjectType {
     Errand,
     Expense,
     Goal,
-    Human,
     Items,
     Movie,
     Recipe,
@@ -188,9 +190,31 @@ pub enum ObjectType {
 }
 
 impl ObjectType {
+    /// Type keys that mean Profile: its own and the older names for it.
+    pub fn is_profile_key(key: &str) -> bool {
+        matches!(key, "profile" | "person" | "human" | "contact")
+    }
+
+    /// A type key as it is written today.
+    pub fn current_key(key: &str) -> &str {
+        if Self::is_profile_key(key) {
+            "profile"
+        } else {
+            key
+        }
+    }
+
+    /// A custom type that only spells Profile another way is Profile.
+    pub fn folded(self) -> Self {
+        match self {
+            Self::Custom(name) if Self::is_profile_key(&name) => Self::Profile,
+            other => other,
+        }
+    }
+
     pub fn canonical_name(&self) -> &str {
         match self {
-            Self::Person => "person",
+            Self::Profile => "profile",
             Self::Task => "task",
             Self::Note => "note",
             Self::Project => "project",
@@ -203,7 +227,6 @@ impl ObjectType {
             Self::Errand => "errand",
             Self::Expense => "expense",
             Self::Goal => "goal",
-            Self::Human => "human",
             Self::Items => "items",
             Self::Movie => "movie",
             Self::Recipe => "recipe",
@@ -238,7 +261,7 @@ impl ObjectType {
 
     pub fn display_name(&self) -> &str {
         match self {
-            Self::Person => "Person",
+            Self::Profile => "Profile",
             Self::Task => "Task",
             Self::Note => "Note",
             Self::Project => "Project",
@@ -251,7 +274,6 @@ impl ObjectType {
             Self::Errand => "Errand",
             Self::Expense => "Expense",
             Self::Goal => "Goal",
-            Self::Human => "Human",
             Self::Items => "Items",
             Self::Movie => "Movie",
             Self::Recipe => "Recipe",
@@ -290,7 +312,6 @@ impl ObjectType {
             Self::Efforts => "Efforts".to_string(),
             Self::Items => "Items".to_string(),
             Self::Query => "Queries".to_string(),
-            Self::Person => "People".to_string(),
             other => format!("{}s", other.display_name()),
         }
     }
@@ -303,7 +324,7 @@ impl ObjectType {
             "done" | "due_date" | "assignee" => matches!(self, Self::Task),
             "tag" => matches!(self, Self::Note | Self::Task | Self::Project),
             "linked_projects" => matches!(self, Self::Task | Self::Note),
-            "email" | "phone" => matches!(self, Self::Person),
+            "email" | "phone" => matches!(self, Self::Profile),
             "source" => matches!(self, Self::Bookmark),
             "routing_preference" | "temperature" | "system_prompt" => {
                 matches!(self, Self::Agent)
@@ -315,7 +336,7 @@ impl ObjectType {
     /// Inverse of [`Self::canonical_name`] for built-in kinds (not `custom/…` wire keys).
     pub fn from_canonical_name(key: &str) -> Option<Self> {
         Some(match key {
-            "person" => Self::Person,
+            "profile" | "person" | "human" | "contact" => Self::Profile,
             "task" => Self::Task,
             "note" => Self::Note,
             "project" => Self::Project,
@@ -328,7 +349,6 @@ impl ObjectType {
             "errand" => Self::Errand,
             "expense" => Self::Expense,
             "goal" => Self::Goal,
-            "human" => Self::Human,
             "items" => Self::Items,
             "movie" => Self::Movie,
             "recipe" => Self::Recipe,
@@ -949,10 +969,9 @@ impl ObjectTypeLayoutConfig {
         let category = object_type.category();
         let layout = match object_type {
             ObjectType::Task | ObjectType::Errand => ObjectLayout::Task,
-            ObjectType::Person
-            | ObjectType::Human
-            | ObjectType::Organization
-            | ObjectType::User => ObjectLayout::Profile,
+            ObjectType::Profile | ObjectType::Organization | ObjectType::User => {
+                ObjectLayout::Profile
+            }
             ObjectType::Bookmark => ObjectLayout::Bookmark,
             ObjectType::Query | ObjectType::View => ObjectLayout::Set,
             ObjectType::Collection => ObjectLayout::Collection,

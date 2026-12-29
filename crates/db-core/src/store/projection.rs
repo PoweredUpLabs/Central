@@ -199,7 +199,8 @@ pub fn query_page_sql(
     if !query.object_types.is_empty() {
         let mut placeholders = Vec::with_capacity(query.object_types.len());
         for object_type in &query.object_types {
-            let type_json = serde_json::to_string(object_type).map_err(VaultError::Json)?;
+            let type_json =
+                serde_json::to_string(&object_type.clone().folded()).map_err(VaultError::Json)?;
             placeholders.push(format!("?{}", params_vec.len() + 1));
             params_vec.push(Box::new(type_json));
         }

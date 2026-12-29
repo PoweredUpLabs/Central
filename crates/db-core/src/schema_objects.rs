@@ -515,7 +515,7 @@ impl VaultManager {
         space_id: &str,
         key: &str,
     ) -> Result<Option<ObjectDoc>, VaultError> {
-        let key = key.trim();
+        let key = ObjectType::current_key(key.trim());
         if key.is_empty() {
             return Ok(None);
         }
@@ -528,7 +528,7 @@ impl VaultManager {
         Ok(self
             .type_objects(space_id)?
             .into_iter()
-            .find(|doc| type_key_of(doc).as_deref() == Some(key)))
+            .find(|doc| type_key_of(doc).is_some_and(|k| ObjectType::current_key(&k) == key)))
     }
 
     /// Change a User type's icon token. System types refuse icon changes.
@@ -1790,7 +1790,7 @@ impl VaultManager {
                 "settings",
                 ObjectLayout::Basic,
             ),
-            ObjectType::Person => ("Person", "People", "person", ObjectLayout::Profile),
+            ObjectType::Profile => ("Profile", "Profiles", "person", ObjectLayout::Profile),
             other => {
                 let name = other.display_name();
                 let created = self.create_type_object(
@@ -1809,7 +1809,22 @@ impl VaultManager {
         };
         let created = self.create_type_object(space_id, key, singular, plural, layout)?;
         let is_sys = crate::schema_tier::is_system_type_key(key);
+        let mut panel = Vec::new();
+        if *object_type == ObjectType::Profile {
+            for prop_key in ["kind", crate::profile::ACCOUNT_KEY] {
+                if let Some(prop) = self.property_object_by_key(space_id, prop_key)? {
+                    panel.push(prop.id);
+                }
+            }
+        }
         self.apply_local(&created.id, |managed| {
+            if !panel.is_empty() {
+                managed.set_property(
+                    false,
+                    "panel_properties",
+                    PropertyValue::Objects(panel.clone()),
+                )?;
+            }
             managed.set_property(false, "icon", PropertyValue::Text(icon.to_string()))?;
             managed.set_property(false, "is_system", PropertyValue::Boolean(is_sys))?;
             Ok(())

@@ -949,12 +949,8 @@ impl VaultManager {
         }
         let type_name = target.object_type.canonical_name();
         let allowed = record.allowed_type_keys.iter().any(|allowed| {
-            allowed == type_name
-                || allowed == &format!("{space_id}-type-{type_name}")
-                || allowed
-                    .rsplit("-type-")
-                    .next()
-                    .is_some_and(|key| key == type_name)
+            let key = allowed.rsplit("-type-").next().unwrap_or(allowed);
+            crate::types::ObjectType::current_key(key) == type_name
         });
         if allowed {
             Ok(())

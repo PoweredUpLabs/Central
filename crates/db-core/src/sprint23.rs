@@ -648,7 +648,7 @@ impl VaultManager {
                 self.resolve_object_link(kind, &id, None, capability, Some(ObjectType::File))
             }
             DeepLinkKind::Member => {
-                self.resolve_object_link(kind, &id, None, capability, Some(ObjectType::Person))
+                self.resolve_object_link(kind, &id, None, capability, Some(ObjectType::Profile))
             }
             DeepLinkKind::Block => {
                 let block_id = extra.unwrap_or_default();

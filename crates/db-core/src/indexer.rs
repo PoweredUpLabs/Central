@@ -310,7 +310,7 @@ impl SqliteIndexer {
         space_id: &str,
         object_type: &ObjectType,
     ) -> Result<u32, IndexerError> {
-        let type_json = serde_json::to_string(object_type)?;
+        let type_json = serde_json::to_string(&object_type.clone().folded())?;
         let count: i64 = self.conn.query_row(
             "SELECT COUNT(*) FROM objects o
              WHERE o.space_id = ?1 AND o.object_type = ?2 AND COALESCE(json_extract(o.public_props_json, '$.archived.value'), 0) != 1",
@@ -326,7 +326,7 @@ impl SqliteIndexer {
         filter_type: Option<&ObjectType>,
     ) -> Result<Vec<ObjectDoc>, IndexerError> {
         if let Some(target_type) = filter_type {
-            let type_json = serde_json::to_string(target_type)?;
+            let type_json = serde_json::to_string(&target_type.clone().folded())?;
             let mut stmt = self.conn.prepare_cached(
                 "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
                         o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
@@ -853,7 +853,7 @@ impl SqliteIndexer {
                 .get("is_system")
                 .and_then(PropertyValue::as_bool)
                 .unwrap_or(false);
-            let object_type = if is_system {
+            let object_type = if is_system || ObjectType::is_profile_key(&key) {
                 ObjectType::from_canonical_name(&key).unwrap_or(ObjectType::Custom(key))
             } else {
                 ObjectType::Custom(key)
@@ -1203,7 +1203,7 @@ impl SqliteIndexer {
         let started = Instant::now();
 
         let mut docs = if let Some(target_type) = &view.target_type {
-            let type_json = serde_json::to_string(target_type)?;
+            let type_json = serde_json::to_string(&target_type.clone().folded())?;
             let mut stmt = self.conn.prepare_cached(
                 "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
                         o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
@@ -1546,7 +1546,9 @@ impl SqliteIndexer {
         let public_str: String = row.get(4)?;
         let private_str: String = row.get(5)?;
 
-        let object_type: ObjectType = serde_json::from_str(&type_str).unwrap_or(ObjectType::Note);
+        let object_type = serde_json::from_str::<ObjectType>(&type_str)
+            .map(ObjectType::folded)
+            .unwrap_or(ObjectType::Note);
         let visibility: Visibility = serde_json::from_str(&vis_str).unwrap_or(Visibility::Private);
         let public_properties: BTreeMap<String, PropertyValue> =
             serde_json::from_str(&public_str).unwrap_or_default();
