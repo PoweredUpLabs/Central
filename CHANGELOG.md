@@ -17,6 +17,15 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 - Gallery thumbnails and per-space backups are now sealed under a key derived from the vault key, and imported text runs from memory instead of a temp file. Older plain files still load (CNTRL-B-027, claude/vault-seal-thumbs-backups).
 
+- JSON state files in the vault folder (device display, Space homes, property library and scopes, open Spaces, device session, recent items, device property values, file index, picker files) are now sealed under a key derived from the vault key. Older plain files still load and are sealed on the next write (CNTRL-B-027, claude/vault-seal-json-files).
+
+- Agent rule: whoever takes a ticket says so on it, and a ticket nobody is actively working on goes back to To Do (claude/take-and-release-rule).
+
+- Docs: `docs/status/current-focus.md` brought up to 2026-12-28 (claude/current-focus-refresh).
+
+- Tests: the window baseline knows the overhaul demo, and the screen reachability test runs inside the `smoke` binary, so both repo checks pass again (the rest of #260 still needed; claude/shell-test-leftovers).
+
+- People are one Profile type: the old Person and Human types fold into it and stored objects carry over. Profiles gain Kind (Human or Bot) and a read-only Account that marks a real signed-in user (Owner or Member); merging duplicates keeps the one with the Account, and Contacts is a saved view (ENG.VLT.310.109.COR, claude/project-thread-x3qi10).
 - Files, change payloads and key files are now sealed with AES-256-GCM (XAES-256-GCM) instead of XChaCha20-Poly1305. Data sealed before still opens; an older build can't read the new format (CNTRL-B-027, claude/vault-at-rest-aes).
 - Left side rail: the Bin stays at the foot, level with the apps button; rows line up on new indents; types no longer show a count; the default space is called "Personal Space" (#377).
 - A vault made before database encryption is now encrypted the first time it opens. The encrypted copy is checked against the original and a second encrypted backup is kept beside the vault before the plaintext database is replaced (CNTRL-B-027, claude/vault-at-rest-migration).

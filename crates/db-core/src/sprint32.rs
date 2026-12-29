@@ -1148,6 +1148,7 @@ fn resolve_type_key(type_key: &str) -> ObjectType {
         "task" => ObjectType::Task,
         "page" => ObjectType::Page,
         "project" => ObjectType::Project,
+        "profile" | "person" | "human" | "contact" => ObjectType::Profile,
         other => ObjectType::Custom(other.to_string()),
     }
 }

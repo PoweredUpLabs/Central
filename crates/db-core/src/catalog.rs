@@ -264,7 +264,26 @@ pub fn property_seeds() -> Vec<PropertySeed> {
     };
 
     vec![
-        // --- System (37 Alpha rows: 17 hidden plumbing, 20 visible) ---
+        // --- System (39 Alpha rows: 17 hidden plumbing, 22 visible) ---
+        sys(
+            "account",
+            "ENG.VLT.320.133.COR",
+            "Account",
+            PF::Text,
+            false,
+            &[],
+        ),
+        PropertySeed {
+            key: "kind",
+            code: "ENG.VLT.320.115.COR",
+            name: "Kind",
+            format: PF::Select,
+            class: SeedClass::System,
+            hidden: false,
+            allowed_types: &[],
+            options: &[("opt-human", "Human", "blue"), ("opt-bot", "Bot", "purple")],
+            max_values: Some(1),
+        },
         sys(
             "allowed_types",
             "ENG.VLT.320.203.COR",
@@ -602,7 +621,7 @@ pub fn property_seeds() -> Vec<PropertySeed> {
             format: PF::Objects,
             class: SeedClass::UserDefault,
             hidden: false,
-            allowed_types: &["system/member", "person"],
+            allowed_types: &["system/member", "profile"],
             options: &[],
             max_values: None,
         },

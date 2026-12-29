@@ -1,6 +1,6 @@
 //! Seal Automerge change payloads at rest with the space read key (sprint 42).
 
-use vault_keys::{open, seal, SpaceKeys};
+use vault_keys::{is_aes_sealed, open, seal, SpaceKeys};
 
 use crate::vault::VaultError;
 
@@ -76,6 +76,30 @@ pub fn open_change_payload(
     open(read_key, &aad, sealed).map_err(|e| VaultError::InvalidInput(e.to_string()))
 }
 
+/// True for a sealed payload written before AES-256-GCM (XChaCha20-Poly1305).
+pub fn is_legacy_cipher_payload(disk: &[u8]) -> bool {
+    is_sealed_disk_payload(disk) && !is_aes_sealed(&disk[12..])
+}
+
+/// Opens an old-cipher payload and seals it again with AES-256-GCM, keeping its key id.
+/// Returns `None` for a payload that is already AES or not sealed.
+pub fn reseal_legacy_payload(
+    read_key: &[u8; 32],
+    space_id: &str,
+    object_id: &str,
+    disk: &[u8],
+) -> Result<Option<Vec<u8>>, VaultError> {
+    if !is_legacy_cipher_payload(disk) {
+        return Ok(None);
+    }
+    let plain = open_change_payload(read_key, space_id, object_id, disk)?;
+    let mut key_id = [0u8; 8];
+    key_id.copy_from_slice(&disk[4..12]);
+    Ok(Some(seal_change_payload(
+        read_key, &key_id, space_id, object_id, &plain,
+    )))
+}
+
 /// Extract key_id from a sealed disk payload.
 pub fn key_id_from_sealed(disk: &[u8]) -> Option<[u8; 8]> {
     if !is_sealed_disk_payload(disk) {
@@ -113,4 +137,29 @@ pub fn maybe_open_with_read_key(
         VaultError::InvalidInput("sealed change payload but no space read key".into())
     })?;
     open_change_payload(key, space_id, object_id, disk)
+}
+
+#[cfg(test)]
+mod reseal_tests {
+    use super::*;
+
+    #[test]
+    fn legacy_payload_is_resealed_with_aes() {
+        let key = [3u8; 32];
+        let key_id = [1u8; 8];
+        let aad = change_aad("s", "o", &key_id);
+        let legacy_inner = vault_keys::seal_legacy_for_test(&key, &aad, b"hello");
+        let mut disk = SEAL_MAGIC.to_vec();
+        disk.extend_from_slice(&key_id);
+        disk.extend_from_slice(&legacy_inner);
+        assert!(is_legacy_cipher_payload(&disk));
+        let new = reseal_legacy_payload(&key, "s", "o", &disk)
+            .unwrap()
+            .unwrap();
+        assert!(!is_legacy_cipher_payload(&new));
+        assert_eq!(open_change_payload(&key, "s", "o", &new).unwrap(), b"hello");
+        assert!(reseal_legacy_payload(&key, "s", "o", &new)
+            .unwrap()
+            .is_none());
+    }
 }

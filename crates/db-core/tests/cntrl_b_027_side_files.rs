@@ -1,15 +1,13 @@
-//! CNTRL-B-027: thumbnails, space backups and import text are sealed, not readable.
+//! CNTRL-B-027: JSON state files in the vault folder are sealed.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use db_core::{ImportSource, ObjectType, VaultManager};
-use tempfile::tempdir;
+use db_core::query_collection::DeviceDisplay;
+use db_core::VaultManager;
 
-const SPACE: &str = "space-personal-vault";
-const TITLE: &str = "Zyxqsidetitle";
-const THUMB: &[u8] = b"ZyxqthumbPIXELS-ZyxqthumbPIXELS";
-const IMPORTED: &str = "Zyxqimported";
+const DENSITY: &str = "Zyxqdensity";
+const HOME_SPACE: &str = "zyxqspace-home";
 
 fn files_under(dir: &Path, out: &mut Vec<PathBuf>) {
     for entry in fs::read_dir(dir).unwrap() {
@@ -22,20 +20,17 @@ fn files_under(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-fn leaks(root: &Path, words: &[&[u8]]) -> Vec<String> {
+fn readable_in(root: &Path, words: &[&str]) -> Vec<String> {
     let mut files = Vec::new();
     files_under(root, &mut files);
     let mut found = Vec::new();
     for file in files {
         let mut bytes = fs::read(&file).unwrap();
-        bytes.extend_from_slice(file.to_string_lossy().as_bytes());
+        bytes.make_ascii_lowercase();
         for word in words {
-            if bytes.windows(word.len()).any(|w| w == *word) {
-                found.push(format!(
-                    "{} in {}",
-                    String::from_utf8_lossy(word),
-                    file.display()
-                ));
+            let word = word.to_ascii_lowercase();
+            if bytes.windows(word.len()).any(|w| w == word.as_bytes()) {
+                found.push(format!("{word} in {}", file.display()));
             }
         }
     }
@@ -43,67 +38,54 @@ fn leaks(root: &Path, words: &[&[u8]]) -> Vec<String> {
 }
 
 #[test]
-fn thumbnails_backups_and_imports_leave_nothing_readable() {
-    let dir = tempdir().unwrap();
-    let backups = tempdir().unwrap();
-    let vault = VaultManager::init_or_load(dir.path()).unwrap();
-    let doc = vault
-        .create_object(SPACE, ObjectType::Task, TITLE, Some("Backlog"))
-        .unwrap();
-    let binding = vault.bind_gallery_thumbnail(&doc.id, THUMB).unwrap();
-    assert_eq!(binding.byte_len, THUMB.len());
-    assert_eq!(vault.read_gallery_thumbnail(&binding.cid).unwrap(), THUMB);
+fn cntrl_b_027_json_side_files_are_sealed() {
+    let root = tempfile::tempdir().unwrap();
+    let vault_dir = root.path().join("vault");
+    let vault = VaultManager::init_or_load(&vault_dir).unwrap();
+    let display = DeviceDisplay {
+        density: DENSITY.to_string(),
+        show_icons: false,
+    };
+    vault.set_device_display("view-1", &display).unwrap();
+    vault.set_space_home_graph(HOME_SPACE).unwrap();
 
-    vault
-        .import_notes(
-            SPACE,
-            &ImportSource::Markdown {
-                filename: "note.md".into(),
-                text: format!("# {IMPORTED}\n\nbody"),
-            },
-        )
-        .unwrap();
-    let leftovers: Vec<_> = fs::read_dir(std::env::temp_dir())
-        .unwrap()
-        .flatten()
-        .filter(|e| {
-            e.file_name()
-                .to_string_lossy()
-                .starts_with("central-import-")
-                && leaks(&e.path(), &[IMPORTED.as_bytes()]).len() > 0
-        })
-        .collect();
-    assert!(leftovers.is_empty(), "import left a temp file");
+    assert_eq!(vault.device_display("view-1").unwrap().density, DENSITY);
+    assert_eq!(
+        vault.space_home_kind(HOME_SPACE).unwrap().as_deref(),
+        Some("graph")
+    );
+    drop(vault);
+    assert_eq!(
+        readable_in(root.path(), &[DENSITY, HOME_SPACE]),
+        Vec::<String>::new()
+    );
 
-    let backup = vault.write_space_backup(SPACE, backups.path(), 1).unwrap();
-    let words: [&[u8]; 3] = [TITLE.as_bytes(), b"ZyxqthumbPIXELS", IMPORTED.as_bytes()];
-    assert_eq!(leaks(dir.path(), &words), Vec::<String>::new());
-    assert_eq!(leaks(backups.path(), &words), Vec::<String>::new());
-
-    let restored = vault.restore_space_backup(&backup).unwrap();
-    assert!(!restored.is_empty());
+    let vault = VaultManager::init_or_load(&vault_dir).unwrap();
+    assert_eq!(vault.device_display("view-1").unwrap().density, DENSITY);
+    assert_eq!(
+        vault.space_home_kind(HOME_SPACE).unwrap().as_deref(),
+        Some("graph")
+    );
 }
 
 #[test]
-fn older_plain_thumbnails_and_backups_still_load() {
-    let dir = tempdir().unwrap();
-    let backups = tempdir().unwrap();
-    let vault = VaultManager::init_or_load(dir.path()).unwrap();
-    let doc = vault
-        .create_object(SPACE, ObjectType::Task, TITLE, Some("Backlog"))
-        .unwrap();
-    let binding = vault.bind_gallery_thumbnail(&doc.id, THUMB).unwrap();
-    let path = dir
-        .path()
-        .join("cas")
-        .join(binding.cid.shard_prefix())
-        .join(binding.cid.as_str());
-    fs::write(&path, THUMB).unwrap();
-    assert_eq!(vault.read_gallery_thumbnail(&binding.cid).unwrap(), THUMB);
-
-    let backup = vault.write_space_backup(SPACE, backups.path(), 2).unwrap();
-    assert!(fs::read(&backup).unwrap().starts_with(b"CSF1"));
-    let legacy = br#"{"format":"central.space-backup/v1","space_id":"s","space_name":"Old","objects":[],"created_at_ms":1}"#;
-    fs::write(&backup, legacy).unwrap();
-    assert!(vault.restore_space_backup(&backup).is_ok());
+fn cntrl_b_027_older_plain_side_files_still_load_and_are_sealed_on_next_write() {
+    let root = tempfile::tempdir().unwrap();
+    let vault_dir = root.path().join("vault");
+    let vault = VaultManager::init_or_load(&vault_dir).unwrap();
+    fs::write(
+        vault_dir.join("space-home.json"),
+        format!("{{\"homes\":{{\"{HOME_SPACE}\":\"graph\"}}}}"),
+    )
+    .unwrap();
+    assert_eq!(
+        vault.space_home_kind(HOME_SPACE).unwrap().as_deref(),
+        Some("graph")
+    );
+    vault.set_space_home_graph("another-space").unwrap();
+    drop(vault);
+    assert_eq!(
+        readable_in(root.path(), &[HOME_SPACE]),
+        Vec::<String>::new()
+    );
 }

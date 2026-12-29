@@ -481,6 +481,7 @@ impl VaultManager {
         };
         let _ = self.indexer.upsert_space_member(&member);
         self.persist_space_member(&member)?;
+        self.ensure_member_profile(space_id, display_name, audience_pubkey)?;
         self.reconcile_access_ledger()?;
         Ok(member)
     }

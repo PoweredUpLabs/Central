@@ -1043,13 +1043,13 @@ Without a shared catalogue, **near-duplicate** types and properties appear when 
 - Types: `lib:type:<key>` where `<key>` is `snake_case` (same normalization as `type_pack::slug`: lowercase, non-alphanumerics → `_`).
 - Properties: `lib:prop:<key>` with the same rules.
 
-**Dewey relationship:** Registered definition codes stay on the Types & Properties catalog rows only — e.g. `ENG.VLT.310.222.COR` (**Person**), `ENG.VLT.320.222.COR` (**Due date**). A library entry **references** at most one such code when the row exists; do **not** invent new `ENG.VLT.*` codes in this guide. UI/feature Dewey (`CVS.SCM.*`, `PCK.*`) is unrelated to `lib:*` ids.
+**Dewey relationship:** Registered definition codes stay on the Types & Properties catalog rows only — e.g. `ENG.VLT.310.223.COR` (**Profile**), `ENG.VLT.320.222.COR` (**Due date**). A library entry **references** at most one such code when the row exists; do **not** invent new `ENG.VLT.*` codes in this guide. UI/feature Dewey (`CVS.SCM.*`, `PCK.*`) is unrelated to `lib:*` ids.
 
 | Mechanism | Definition |
 |-----------|------------|
-| **Aliases / synonyms** | Extra strings on a library entry (`contacts`, `contact`, `human` → `lib:type:person`). |
+| **Aliases / synonyms** | Extra strings on a library entry (`contacts`, `contact`, `human`, `person` → `lib:type:profile`). |
 | **Normalisation** | Compare after trim, lower-case, plural stripping **(proposed)**, separator fold (`due-date` → `due_date`). |
-| **Near-match detection** | At **user create-type** and at **pack/template install** **(proposed)** UI: Levenshtein / token overlap against aliases; show **“Did you mean `lib:type:person`?”** |
+| **Near-match detection** | At **user create-type** and at **pack/template install** **(proposed)** UI: Levenshtein / token overlap against aliases; show **“Did you mean `lib:type:profile`?”** |
 | **On clash** | **(proposed)** resolver picks one of: **map** (install uses canonical id), **merge** (user confirms combining), **namespace** (keep separate only when publisher sets explicit `namespace:` prefix and library has no match — last resort). |
 | **Format compatibility** | Same canonical property, different `PropertyFormat` → **block** install (today: `skipped_properties` in `TypePackInstall`); user must rename or fix the pack. |
 | **New entries** | Propose row in `types.md` / `properties.md` + **(proposed)** `registry.json` PR; Powerline / Types & Properties catalog review (existing AGENTS rules). |
@@ -1063,7 +1063,7 @@ Real types/properties from this repo — **not** the full library.
 |--------------|--------------|-------------------|--------------------|-------------------------|
 | `lib:type:note` | Note | `page`, `document` (informal) | `ENG.VLT.310.219.COR` | `ObjectType::Note`; seed library |
 | `lib:type:task` | Task | `todo`, `action item` **(proposed)** | `ENG.VLT.310.234.COR` | `ObjectType::Task`; seed library |
-| `lib:type:person` | Person | `contact`, `contacts`, `human` | `ENG.VLT.310.222.COR` | `ObjectType::Person`; CRM pack (`types.md` Anytype equiv. `contact`) |
+| `lib:type:profile` | Profile | `person`, `contact`, `contacts`, `human` | `ENG.VLT.310.223.COR` | `ObjectType::Profile` (`types.md` Anytype equiv. `contact`) |
 | `lib:type:transaction` | Transaction | `txn`, `ledger entry` **(proposed)** | `ENG.VLT.310.237.COR` | `ObjectType::Transaction`; `pack-freelance-ops/type-pack.json` |
 | `lib:prop:due_date` | Due date | `dueDate`, `deadline`, `due` **(proposed)** | `ENG.VLT.320.222.COR` | Task property; `PropertyFormat::Date` |
 | `lib:prop:status` | Status | `stage`, `state` **(proposed)** | `ENG.VLT.320.270.COR` | Task **Select**; board columns |
