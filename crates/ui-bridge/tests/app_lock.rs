@@ -137,3 +137,38 @@ fn cntrl_f_279_startup_lock_and_the_vault_key_check() {
     assert!(!is_vault_key(&vault, "").expect("check"));
     assert!(!is_vault_key(&vault, "not the key").expect("check"));
 }
+
+#[test]
+fn cntrl_b_027_the_lock_keeps_the_vault_key_under_it() {
+    let (dir, vault, mut state) = open_temp_vault();
+    let words = vault.recovery_phrase_words().expect("words");
+    let set = SettingsIntent::SetPassword {
+        password: "correct-horse-battery".into(),
+    };
+    apply_settings_intent(Some(&vault), &mut state, &set).expect("set password");
+    // The open vault still shows its key; a fresh start needs the password.
+    assert_eq!(vault.recovery_phrase_words().expect("held"), words);
+    drop(vault);
+    assert!(matches!(
+        VaultManager::init_or_load(dir.path()),
+        Err(db_core::vault::VaultError::KeyLocked)
+    ));
+
+    // Changing the password re-wraps the key; the old one stops working.
+    let vault =
+        VaultManager::unlock_with_password(dir.path(), "correct-horse-battery").expect("unlock");
+    let again = SettingsIntent::SetPassword {
+        password: "another-long-password".into(),
+    };
+    apply_settings_intent(Some(&vault), &mut state, &again).expect("change password");
+    drop(vault);
+    assert!(VaultManager::unlock_with_password(dir.path(), "correct-horse-battery").is_err());
+    let vault = VaultManager::unlock_with_password(dir.path(), "another-long-password")
+        .expect("unlock with the new password");
+
+    // Turning the lock off saves the key plain again.
+    apply_settings_intent(Some(&vault), &mut state, &SettingsIntent::ClearPin).expect("clear");
+    drop(vault);
+    let vault = VaultManager::init_or_load(dir.path()).expect("opens without a password");
+    assert_eq!(vault.recovery_phrase_words().expect("words"), words);
+}

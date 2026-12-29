@@ -426,9 +426,7 @@ impl PartitionedSecretStore {
     /// Keeps the saved vault key only under `password`: it is wrapped, read back and
     /// compared, and only then is the plain entry deleted. No saved key is an error.
     pub fn protect_vault_key(&self, password: &str) -> Result<(), KeyError> {
-        let entry = self
-            .protected_entry()?
-            .ok_or_else(|| KeyError::Store("no saved vault key to protect".into()))?;
+        let entry = self.protected_entry()?.ok_or(KeyError::NotFound)?;
         let plain = find_vault_key(self.vault_key.as_ref(), self.account()?.as_deref())?
             .map(|(_, secret)| zeroize::Zeroizing::new(secret))
             .ok_or(KeyError::NotFound)?;
@@ -472,6 +470,10 @@ impl PartitionedSecretStore {
                 .lock()
                 .map_err(|_| KeyError::Store("vault key account poisoned".into()))? =
                 Some(hex::encode(public));
+        }
+        // A key saved plain again (the owner entered it) replaces any protected copy.
+        if let Some(entry) = self.protected_entry()? {
+            self.local.delete(&entry)?;
         }
         Ok(())
     }
