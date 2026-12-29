@@ -232,6 +232,7 @@ export component SearchPalette inherits Rectangle {
                                 }
                             }
                             edited => {
+                                list.content-y = 0;
                                 root.selected-index = 0;
                                 root.query-changed(self.text);
                             }
@@ -275,6 +276,7 @@ export component SearchPalette inherits Rectangle {
                         chosen: root.filter-type == tab.key;
                         clicked => {
                             root.filter-type = root.filter-type == tab.key ? "" : tab.key;
+                            list.content-y = 0;
                             root.selected-index = 0;
                             root.type-filter-changed(root.filter-type);
                         }
@@ -308,16 +310,32 @@ export component SearchPalette inherits Rectangle {
                 vertical-stretch: 1;
                 min-height: 0px;
 
-                Flickable {
+                list := Flickable {
                     width: 100%;
                     height: 100%;
-                    viewport-height: rows.preferred-height;
+                    content-height: rows.preferred-height;
+
+                    // Scrolls just far enough to show a row the arrow keys moved to.
+                    function reveal(top: length, bottom: length) {
+                        if top + self.content-y < 0px {
+                            self.content-y = -top;
+                        } else if bottom + self.content-y > self.height {
+                            self.content-y = self.height - bottom;
+                        }
+                    }
 
                     rows := VerticalLayout {
                         padding: CentralTokens.spacing-xs;
                         spacing: 2px;
 
                         for hit[index] in root.hits : VerticalLayout {
+                            property <bool> highlighted: index == root.selected-index;
+                            changed highlighted => {
+                                if self.highlighted {
+                                    list.reveal(self.y - rows.padding, self.y + self.height + rows.padding);
+                                }
+                            }
+
                             if hit.group != "" : Text {
                                 height: 28px;
                                 x: CentralTokens.spacing-sm;
@@ -391,6 +409,12 @@ export component SearchPalette inherits Rectangle {
                         }
 
                         if root.can-create : Rectangle {
+                            property <bool> highlighted: root.selected-index == root.hits.length;
+                            changed highlighted => {
+                                if self.highlighted {
+                                    list.reveal(self.y - rows.padding, self.y + self.height + rows.padding);
+                                }
+                            }
                             height: 40px;
                             border-radius: CentralTokens.radius-md;
                             background: root.selected-index == root.hits.length ? CentralTokens.color-bg-surface-active : (create-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
