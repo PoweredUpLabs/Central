@@ -397,7 +397,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `ENG.VLT.220.101.COR` Query objects by Space, type, and property filter from the SQLite projection (only query path for UI / HTTP / MCP; `QueryCapability` owner vs UCAN scope; `None` → empty; no caller SQL) <!-- tests: eng_vlt_220_101_* in crates/db-core; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.390.201.COR` Every write to an object is recorded as a change on that object's document; no write edits the SQLite row alone <!-- tests: eng_vlt_390_201_* in crates/db-core; recoded from ENG.VLT.310.201.COR (Agent type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
 - [ ] `ENG.VLT.390.203.COR` An append-only log keeps each change with its hash, parents, author and signature, and an object's heads can be read without loading it <!-- tests: eng_vlt_390_203_* in crates/db-core; recoded from ENG.VLT.310.202.COR (Audio type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
-- [ ] `ENG.VLT.390.204.COR` Property values are stored in the document with their own type, not as JSON text <!-- tests: eng_vlt_390_204_* in crates/db-core; recoded from ENG.VLT.310.203.COR (Book type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
+- [ ] `ENG.VLT.390.204.COR` Property values are stored in the document with their own type, not as JSON text <!-- tests: eng_vlt_390_204_* in crates/db-core; recoded from ENG.VLT.310.203.COR (then the Book type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
 - [ ] `ENG.VLT.390.205.COR` Two replicas that edit one object converge after exchanging changes; a clash on one property shows as a multi-value conflict <!-- tests: eng_vlt_390_205_* in crates/db-core; recoded from ENG.VLT.310.204.COR (Bookmark type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
 - [ ] `ENG.VLT.390.206.COR` Saving keeps history, so a replica holding older history still merges <!-- tests: eng_vlt_390_206_* in crates/db-core; recoded from ENG.VLT.310.205.COR (Collection type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
 - [ ] `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key <!-- tests: eng_vlt_390_207_* in crates/db-core; recoded from ENG.VLT.310.206.COR (Company type in docs/types-and-properties/types.md); not promoted pending Joshua review -->
@@ -545,13 +545,13 @@ An entry is done when a Space created by the alpha build has it, with the right 
 
 #### Default types
 
-- [ ] `ENG.VLT.310.203.COR` Book type
-- [ ] `ENG.VLT.310.403.LIF` Item type
-- [ ] `ENG.VLT.310.218.COR` Movie type
 - [x] `ENG.VLT.310.219.COR` Note type
 - [x] `ENG.VLT.310.224.COR` Project type
-- [ ] `ENG.VLT.310.229.COR` Recipe type
 - [x] `ENG.VLT.310.234.COR` Task type
+- [ ] `ENG.VLT.310.246.COR` Book type
+- [ ] `ENG.VLT.310.247.COR` Item type
+- [ ] `ENG.VLT.310.248.COR` Movie type
+- [ ] `ENG.VLT.310.249.COR` Recipe type
 
 #### Required properties
 

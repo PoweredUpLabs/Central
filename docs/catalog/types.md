@@ -30,15 +30,15 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 
 | Code | Type | Synonyms | Definition |
 |---|---|---|---|
-| `ENG.VLT.310.603.MED` | Book | novel, ebook, audiobook, title | a book. |
+| `ENG.VLT.310.246.COR` | Book | novel, ebook, audiobook, title | a book. |
 | `ENG.VLT.310.201.COR` | Bookmark | link, web clip, URL, favorite, saved page | saved web address with preview. |
-| `ENG.VLT.310.403.LIF` | Item | grocery item, shopping item, pantry item, wishlist item, want | thing to buy or stock, for shopping lists (your Anytype "Item"). |
-| `ENG.VLT.310.607.MED` | Movie | film, feature, flick | a film. |
+| `ENG.VLT.310.247.COR` | Item | grocery item, shopping item, pantry item, wishlist item, want | thing to buy or stock, for shopping lists (your Anytype "Item"). |
+| `ENG.VLT.310.248.COR` | Movie | film, feature, flick | a film. |
 | `ENG.VLT.310.206.COR` | Organization | company, business, org, client, customer, brand, nonprofit, agency, employer | a group of people acting as one. |
 | `ENG.VLT.310.203.COR` | Project | efforts, initiative, program, workstream | group of tasks toward one outcome. |
-| `ENG.VLT.310.411.LIF` | Recipe | dish, meal, cooking instructions | how to cook something. |
+| `ENG.VLT.310.249.COR` | Recipe | dish, meal, cooking instructions | how to cook something. |
 
-Book, Item, Movie and Recipe became default types on 2026-12-29. They keep the codes they had as pack types; other default types are numbered 2xx.
+Book, Item, Movie and Recipe became default types on 2026-12-29 and are numbered 246 to 249. Their old codes (`603.MED`, `403.LIF`, `607.MED`, `411.LIF`) are retired and not reused.
 
 ## Work, product and engineering (DEV)
 
