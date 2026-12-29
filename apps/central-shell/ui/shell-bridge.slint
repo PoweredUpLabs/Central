@@ -176,6 +176,7 @@ export global CentralUiBridge {
     in-out property <string> find_query: "";
     in-out property <int> find_count: 0;
     in-out property <int> find_index: 0;
+    in-out property <string> find_active_block_id: "";
     callback find_edited(/* query */ string);
     callback find_step(/* delta */ int);
     // SHL.STM.410.001 — opened from the Dock's apps grid.

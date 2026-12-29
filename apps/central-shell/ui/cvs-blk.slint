@@ -46,6 +46,8 @@ export component ObjectPageEditor inherits Flickable {
     in property <[UiObjectType]> object-types: [];
     in-out property <[UiProperty]> properties: [];
     in-out property <[UiBlock]> blocks: [];
+    // CVS.BLK.440.101 — id of the block holding the current find match.
+    in property <string> find-active-block-id: "";
     // CVS.BLK.140.002 — a task's Done checkbox; when ticked the title is struck through.
     in property <bool> task-done: false;
     // CVS.BLK.140.003 — a note is title-first like Anytype's Page: title,
@@ -908,6 +910,13 @@ export component ObjectPageEditor inherits Flickable {
                         : block.block-type == "bookmark" ? 108px
                         : block.block-type == "inline_view" ? 160px
                         : 30px;
+
+                    if root.find-active-block-id != "" && block.id == root.find-active-block-id : Rectangle {
+                        background: CentralTokens.color-accent-primary-soft;
+                        border-radius: CentralTokens.radius-md;
+                        accessible-role: text;
+                        accessible-label: "CVS.BLK.440.101.DSK-match";
+                    }
 
                     row-hover := TouchArea {
                         HorizontalLayout {

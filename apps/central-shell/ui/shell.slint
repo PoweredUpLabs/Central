@@ -368,6 +368,7 @@ export component CentralShell inherits Window {
                             object-types: root.object_types;
                             properties <=> CentralUiBridge.active_object_properties;
                             blocks <=> CentralUiBridge.active_object_blocks;
+                            find-active-block-id: CentralUiBridge.find_open ? CentralUiBridge.find_active_block_id : "";
                             type-picker-open <=> CentralUiBridge.type_picker_open;
                             confirm-delete-open <=> CentralUiBridge.confirm_delete_open;
                             add-property-open <=> CentralUiBridge.add_property_popover_open;
