@@ -2,17 +2,18 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 7.0.0**
+**Version: 8.0.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **7.0.0** (paired with `dewey-proposed.md` **7.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **8.0.0** (paired with `dewey-proposed.md` **8.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
 3. **Promotion:** **new codes** need no approval (Powerline, 2026-12-27): check for a clash, then add them here. Stop for Powerline only on a conflict you can't easily decide. Every **other** change (rename, move, retirement) still needs **Powerline’s explicit approval**. On any change here, bump `dewey.md` per semver, add a changelog entry in **both** files, remove or mark the entry promoted in the proposed file, and mirror the change in the Figma Team Library Dewey index ([`AGENTS.md`](../../AGENTS.md) §6 parity).
-4. **Code-reuse rule (Joshua, 2026-12-12):** A product concept uses the **same three-letter `MMM` mnemonic** whether it appears as a **layer**, a **module** on another layer, or a **Marketplace tab** — always with the full qualified prefix (`PCK.*` vs `HUB.PCK` vs `MKT.PCK`). Canonical examples: **`TMP`** = templates, **`PCK`** = packs, **`PLG`** = plugins (layer **`PLG`** incl. connector subtype; tab **`MKT.PLG`**), **`TOL`** = tools (layer **`TOL`**; hub **`HUB.TOL`**), **`LYT`** = layouts. **`TPL`** and **`TUL`** retired. New **(proposed)** codes MUST follow this; renames to **established** codes require semver **MAJOR** and Powerline approval.
-5. **Strict Marketplace tab scoping (Joshua, 2026-12-12):** Each adopted **`MKT.<MMM>`** tab lists **one extension kind only** — no mixed-type chips, filters, or install rows. **`MKT.HUB`** = hubs only · **`MKT.PCK`** = packs only · **`MKT.TMP`** = templates only *(deferred)* · **`MKT.PLG`** = plugins only (connector-subtype **`PLG.*`** stays) · **`MKT.TOL`** = tools only. **`MKT.STR`** = storefront chrome/search *(frame, not a type tab)*. Remaining cross-type UI → `dewey-proposed.md` § Strict tab scoping audit.
+4. **Code-reuse rule (Joshua, 2026-12-12):** A product concept uses the **same three-letter `MMM` mnemonic** whether it appears as a **layer** or a **module** on another layer, always with the full qualified prefix (`PCK.*` vs `HUB.PCK`). Canonical examples: **`TMP`** = templates, **`PCK`** = packs, **`PLG`** = plugins (layer **`PLG`** incl. connector subtype), **`TOL`** = tools (layer **`TOL`**; hub **`HUB.TOL`**), **`LYT`** = layouts. **`TPL`** and **`TUL`** retired. New **(proposed)** codes MUST follow this; renames to **established** codes require semver **MAJOR** and Powerline approval. Marketplace tabs are not modules: they are `CCC` values under **`EXT.MKT`** (8.0.0).
+4b. **Plain names (Powerline, 2026-12-29):** write the plain name beside every layer, module and code, in this file, the other taxonomy files and the Figma Dewey index and tags, for example `EXT.MGR` (Extensions: manager). Code identifiers never change to carry names.
+5. **Strict Marketplace tab scoping (Joshua, 2026-12-12):** Each adopted **`EXT.MKT`** tab lists **one extension kind only** — no mixed-type chips, filters, or install rows. **Hubs** (`EXT.MKT.211`) = hubs only · **Packs** (`.212`) = packs only · **Templates** (`.217`) = templates only *(deferred)* · **Plugins** (`.213`) = plugins only (connector-subtype **`PLG.*`** stays) · **Tools** (`.214`) = tools only. **`EXT.MKT.010` / `.110`** = storefront chrome/search *(frame, not a type tab)*. Remaining cross-type UI → `dewey-proposed.md` § Strict tab scoping audit.
 
 ### Semantic versioning (this document)
 
@@ -22,7 +23,7 @@
 
 From here on, version bumps on this document follow the rules above. (`v4-*.yaml` `schemaVersion: 4` names the Dewey **grammar** generation, not this file’s semver.)
 
-# Central Dewey index — Collaborative Spec (v4: 3-Letter Marketplace, Dashboard & Agent Edition)
+# Central Dewey index — Collaborative Spec (v4: 3-Letter Extensions, Dashboard & Agent Edition)
 
 > **Status: v4 — LOCKED codes; statuses reset**  
 > Grammar: `<LLL>.<MMM>.<CCC>.<III>.<PPP>[-NNN]` is **locked** (platform trailing; `COR` for shared core). Segment labels **CCC** (component) and **III** (implementation); numeric codes in IDs are unchanged.  
@@ -80,8 +81,8 @@ Agents are both a global orchestrator ("Jarvis" / Central agent) and first-class
 
 ## 2. Why 3-letter codes (`<LLL>.<MMM>.<CCC>.<III>.<PPP>`)
 
-- **Code-reuse (Joshua, 2026-12-12):** **`MMM`** is stable per concept across layer / module / tab — e.g. **`PCK`** on layer **`PCK`**, hub module **`HUB.PCK`**, tab **`MKT.PCK`**; **`PLG`** plugins on layer **`PLG`**, tab **`MKT.PLG`**; **`TMP`** templates on **`HUB.TMP`**, tab **`MKT.TMP`** *(deferred)*. Marketplace tabs always use the full **`MKT.<MMM>`** prefix. Retired **`MKT.THB`** / **`MKT.TPK`** / **`MKT.TPL`** → `v4-remap-from-v2.yaml`. **`MKT.TTL`** retired (#213).
-- **Marketplace growth:** 26³ = 17,576 three-letter combos; every Tool, Pack, Plugin, Hub gets a clean mnemonic when published (e.g. BIL Billbot, LDG Ledger, TIM Time-Engine).
+- **Code-reuse (Joshua, 2026-12-12):** **`MMM`** is stable per concept across layer and module, e.g. **`PCK`** on layer **`PCK`** and hub module **`HUB.PCK`**; **`PLG`** plugins on layer **`PLG`**; **`TMP`** templates on **`HUB.TMP`**. Marketplace tabs are `CCC` values under **`EXT.MKT`** (8.0.0). Retired **`MKT.THB`** / **`MKT.TPK`** / **`MKT.TPL`** → `v4-remap-from-v2.yaml`. **`MKT.TTL`** retired (#213).
+- **Extensions growth:** 26³ = 17,576 three-letter combos; every Tool, Pack, Plugin, Hub gets a clean mnemonic when published (e.g. BIL Billbot, LDG Ledger, TIM Time-Engine).
 - **Strict grep (with optional incident):**  
   `\b[A-Z]{3}\.(?:[A-Z]{3}|X\d{4})\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b`
 
@@ -99,7 +100,7 @@ Agents are both a global orchestrator ("Jarvis" / Central agent) and first-class
 
 | Pos | Segment | Format | Role & rule |
 |---|---|---|---|
-| 1 | LLL | 3 letters | System layer: one of 11 layers (SHL, CVS, AGT, MKT, TOL, PCK, PLG, HUB, APP, ENG, DEV). |
+| 1 | LLL | 3 letters | System layer: one of 11 layers: SHL (Shell), CVS (Canvas), AGT (Agent), EXT (Extensions), TOL (Tools), PCK (Packs), PLG (Plugins), HUB (Community Hub), APP (Applications), ENG (Engines), DEV (Dev Tooling). |
 | 2 | MMM | 3 letters (first-party) or `X` + 4 digits (third-party, registry-assigned) | Region or module ID: UI zone, canvas mode, installed Tool/Pack/Plugin/Hub, or Rust crate. |
 | 3 | CCC | 3 digits | Component / shell mount point: faceted hundreds digit for component role (core UI) or shell mount point (installed modules). |
 | 4 | III | 3 digits | Implementation layer: 0xx wireframe, 1xx read/query, 2xx write/CRUD, 3xx micro-UX/keys, 4xx privacy/UCAN, 5xx agent/MCP hook. |
@@ -112,7 +113,7 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 | Code | Target platform | When to use |
 |---|---|---|
-| COR | Shared Rust core | Headless crates used by Desktop, Mobile, Web, and Docker (`ENG.VLT` / `SYN` / `CAS` / `EXT`, plus `AGT.RTR` and `AGT.VEC`). Not shell screens. |
+| COR | Shared Rust core | Headless crates used by Desktop, Mobile, Web, and Docker (`ENG.VLT` / `SYN` / `CAS` / `EXH`, plus `AGT.RTR` and `AGT.VEC`). Not shell screens. |
 | DSK | Desktop shell & screens | Desktop Slint shell, zones, canvas screens, and desktop-only UI chrome. **Not** shared backend crates. |
 | WIN | Windows 11 native | Only Windows-specific `.exe` packaging, Win32 DPI scaling, OS file-association hooks. |
 | MAC | macOS native | Only macOS Metal window chrome, `.dmg`/notarization, Apple Keychain hooks. |
@@ -129,10 +130,10 @@ Platform is the **last** segment of a feature ID. It is not the product namespac
 
 | Layer + module | Platform |
 |---|---|
-| `ENG` + `VLT` / `SYN` / `CAS` / `EXT` | `COR` |
-| `AGT` + `RTR` / `VEC` | `COR` |
-| `ENG` + `SRV` | `SVR` |
-| `DEV` + `TST` / `OPS` | `BLD` |
+| `ENG` (Engines) + `VLT` (Vault Core) / `SYN` (P2P Sync) / `CAS` (Media) / `EXH` (Extension Host) | `COR` |
+| `AGT` (Agent) + `RTR` (Model Router) / `VEC` (Vector Store) | `COR` |
+| `ENG` (Engines) + `SRV` (Headless Server) | `SVR` |
+| `DEV` (Dev Tooling) + `TST` (Smoke Tests) / `OPS` (DevOps & Docs) | `BLD` |
 | All other modules | Keep the surface platform (`DSK`, `MOB`, `WIN`, …) as the trailing `PPP` |
 
 **Former "95% DSK" rule:** retired for shared crates. `DSK` means desktop shell and screens only; shared engines and the inference router use `COR`.
@@ -146,18 +147,18 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 | SHL | Shell Frame (rails, bars and windows) | ENT Vault Entry · TUT Tutorial · DOK Dock · RAL Side rails · TTL Title Bar · TOP Top Bar · BNT Bento · SET Settings & Vault Admin · STM Start Menu · CFL Conflict Card · SHR Share · NTF Notifications |
 | CVS | Core Canvas | BLK Block Editor · COE Co-editing · QRY Query Views Engine · SCM Schema, Types & Templates · TBL Table View · KAN Kanban View · CAL Calendar View · GRD Grid View · GPH Graph View |
 | AGT | Agent & Agent Spaces | CMD Agent CC Command Center · PRF Agent Profile · RTR Model Router & Memory · BYK Bring-Your-Own Keys · VCE Voice Providers · VEC Vector Store · RUN Agent Run · SKL Skills |
-| MKT | Marketplace: discover and install extensions | STR Storefront Frame & Search · HUB Hubs Tab · PCK Packs Tab · PLG Plugins Tab · TOL Tools Tab · TMP Templates Tab · APP Apps Tab · CON Connectors Tab · INS Installed Tab |
+| EXT | Extensions: the extension hub (what is installed) and the marketplace (getting new things) | MKT Marketplace · MGR Extension hub (manager) |
 | TOL | Installed Tools (in-shell) | CLK Clock · TMR Timer · CLC Finance & Tax Calculators · POL Polls |
 | PCK | Installed Packs | CRM Sovereign CRM Pack · JRN Second-Brain Journal Pack |
 | PLG | Installed Plugins & Connectors *(connectors are a plugin subtype)* | BNK Bank Connect · INV Invoicing · PAY Payroll · TAX Tax · GML Gmail · GCL Google Calendar · NFC Solana-NFC Hardware · MED Media-Automation · ATP Anytype MCP · GIT GitHub · CHT Chat · BRD Boards · TPO Tempo |
 | HUB | Community Hub: hosted hubs and community contributions | CUS Custom User-Hosted Hub · HST Hub Host · TMP Community Templates · COM Community Types & Properties · SWS Shared Workspaces · PCK Community Packs · LYT Layouts & Dashboards · TOL Community Tools |
 | APP | Applications | LDG Ledger |
-| ENG | Headless Rust Engines | VLT Vault Core · SYN P2P Sync & UCAN · PRS Presence · MBR Members & Roles · SWM Swarm · RDV Rendezvous · RET Retention & Expiry · CAS CAS Media · EXT Extension Host · SRH Vault Search · SRV Headless Server Node · PRM Permissions & Sharing Data |
+| ENG | Headless Rust Engines | VLT Vault Core · SYN P2P Sync & UCAN · PRS Presence · MBR Members & Roles · SWM Swarm · RDV Rendezvous · RET Retention & Expiry · CAS CAS Media · EXH Extension Host · SRH Vault Search · SRV Headless Server Node · PRM Permissions & Sharing Data |
 | DEV | Dev Tooling (not shipped) | OPS DevOps & Docs · TST Smoke Tests |
 
 ### 3.4 Faceted `CCC` and `III` matrices
 
-#### Core UI `CCC` matrix (formerly SSS) (layers SHL, CVS, AGT, MKT)
+#### Core UI `CCC` matrix (formerly SSS) (layers SHL Shell, CVS Canvas, AGT Agent, EXT Extensions)
 
 | CCC | Universal component role |
 |---|---|
@@ -172,7 +173,7 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 | 800–899 | Preferences & layout memory |
 | 900–999 | Empty, loading & error states |
 
-#### Installed module `CCC` shell-mount matrix (formerly SSS) (layers TOL, PCK, PLG, HUB, APP)
+#### Installed module `CCC` shell-mount matrix (formerly SSS) (layers TOL Tools, PCK Packs, PLG Plugins, HUB Community Hub, APP Applications)
 
 | CCC | Where it mounts in the Central shell |
 |---|---|
@@ -558,51 +559,59 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.RTR.210.503.COR` MCP client for outside servers, tools offered under per-agent grants (📋) — `plugins/ai/src/agent/mcp_client.rs` (#142)
 - `AGT.RTR.210.504.COR` One-shot CLI fallback for CLIs with no ACP mode: template like `claude -p {prompt}`, stdout as one reply, 120 s timeout, no tools (🧪) — `plugins/ai/src/agent/oneshot.rs`; tests: `agt_rtr_210_504_*` (#142)
 
-### Layer 4: MKT — Marketplace (universal discovery & install)
+### Layer 4: EXT — Extensions (extension hub and marketplace)
 
-**MKT** is the **universal discovery and install surface** for Central **extensions** (umbrella term). **Adopted type tabs (Joshua 2026-12-12):** **`MKT.STR`** frame/search · **`MKT.HUB`** · **`MKT.PCK`** · **`MKT.TMP`** templates *(deferred — no UI yet)* · **`MKT.PLG`** plugins (incl. connector-subtype **`PLG.*`**) · **`MKT.TOL`** tools (`category = tools` registry rows). **Strict tab scoping:** each type tab is **single-kind**; see workflow rule §5 and audit in [`dewey-proposed.md`](dewey-proposed.md). **Skills** are **not** on **`MKT.*`** — **`AGT.SKL`** lives in Agent CC only. Runtime stays on source layers (`PLG`, `TOL`, `PCK`, `HUB`, …). Marketplace decisions → `dewey-proposed.md`.
+**EXT** is the **Extensions** area (8.0.0, Powerline, 2026-12-29). It has two modules: **`EXT.MKT`**, the **marketplace** for getting new things, and **`EXT.MGR`**, the **extension hub** for what is installed on this device and its settings. The `TOL`, `PCK`, `PLG`, `APP` and `HUB` layers stay outside `EXT`, so their developers keep the whole code space of their own layer. `MGR` (manager) rather than `HUB`, because Hubs are a package type (`HUB` layer and the Hubs tab).
 
-**MKT.STR**
+**`EXT.MKT` tabs.** A code has one module segment, so each marketplace tab is a `CCC` value: the kind band from §3.4 (`110` chips, `210` lists, `310` cards, `910` empty states) with the tab number as its last digit: **1** Hubs · **2** Packs · **3** Plugins · **4** Tools · **5** Apps · **6** Connectors · **7** Templates *(deferred)*. Example: Plugins list `EXT.MKT.213.201`, Plugins card `EXT.MKT.313.101`. The frame and search, which belong to no tab, keep `010.001` and `110.101`.
 
-- `MKT.STR.010.001.DSK` Marketplace overlay frame (📋) — prior evidence (unverified, was 🧪): `extension_library_open` toggle only
-- `MKT.STR.110.101.DSK` Marketplace search field (📋)
+**Strict tab scoping:** each type tab is **single-kind**; see workflow rule §5 and audit in [`dewey-proposed.md`](dewey-proposed.md). **Skills** are **not** in the marketplace: **`AGT.SKL`** lives in Agent CC only. Runtime stays on source layers (`PLG`, `TOL`, `PCK`, `HUB`, …). Marketplace decisions → `dewey-proposed.md`.
 
-**MKT.HUB**
+**EXT.MKT — Marketplace: frame and search**
 
-- `MKT.HUB.210.201.DSK` Tab 1: browse & join community hubs (**hubs only** per tab-scoping rule; non-hub publish rows are violations until removed) (📋)
+- `EXT.MKT.010.001.DSK` Marketplace overlay frame (📋) — prior evidence (unverified, was 🧪): `extension_library_open` toggle only
+- `EXT.MKT.110.101.DSK` Marketplace search field (📋)
 
-**MKT.PCK**
+**EXT.MKT.211 — Marketplace: Hubs tab**
 
-- `MKT.PCK.210.201.DSK` Tab 2: preview & inject signed packs (📋)
-- `MKT.PCK.210.202.DSK` Quick-add type pack install/remove (🧪) — `apps/central-shell` Packs tab
-- `MKT.PCK.210.203.DSK` Plugin install offers dependent type packs first (🧪) — `plugin.toml` `[requires] packs`; tests `mkt_pck_210_203_*`
+- `EXT.MKT.211.201.DSK` Tab 1: browse & join community hubs (**hubs only** per tab-scoping rule; non-hub publish rows are violations until removed) (📋)
 
-**MKT.TOL**
+**EXT.MKT.212 — Marketplace: Packs tab**
 
-- `MKT.TOL.210.201.DSK` Tools tab selector + install / uninstall (`category = tools` listings) (🧪) — *`MKT.TTL` retired #213; **`MKT.TOL` reinstated as dedicated tab (Joshua 2026-12-12)***
-- `MKT.TOL.210.101.DSK` Tool list in catalog order: tier, then name (🧪)
-- `MKT.TOL.310.101.DSK` Tool card: tier badge, category (🧪)
-- `MKT.TOL.910.101.DSK` Tools empty state and "Needs plugin SDK x" (🧪)
+- `EXT.MKT.212.201.DSK` Tab 2: preview & inject signed packs (📋)
+- `EXT.MKT.212.202.DSK` Quick-add type pack install/remove (🧪) — `apps/central-shell` Packs tab
+- `EXT.MKT.212.203.DSK` Plugin install offers dependent type packs first (🧪) — `plugin.toml` `[requires] packs`; tests `ext_mkt_212_203_*`
 
-**MKT.TTL** *(retired tab module — #213)*
+**EXT.MKT.214 — Marketplace: Tools tab**
 
-- ~~`MKT.TTL.210.201.DSK`~~ Retired (#213): was folded into Plugins Tools chip; superseded by **`MKT.TOL`** (Joshua 2026-12-12). Remap: `mktTtlToTolReinstated20261212` in `v4-remap-from-v2.yaml`.
+- `EXT.MKT.214.201.DSK` Tools tab selector + install / uninstall (`category = tools` listings) (🧪) — *`MKT.TTL` retired #213; the dedicated Tools tab was reinstated (Joshua 2026-12-12)*
+- `EXT.MKT.214.101.DSK` Tool list in catalog order: tier, then name (🧪)
+- `EXT.MKT.314.101.DSK` Tool card: tier badge, category (🧪)
+- `EXT.MKT.914.101.DSK` Tools empty state and "Needs plugin SDK x" (🧪)
 
-**MKT.PLG**
+**MKT.TTL — Marketplace: old Tools tab** *(retired tab module — #213)*
 
-- `MKT.PLG.110.101.DSK` Plugins tab category chips (🧪) — **plugins only**; **Tools** chip removed (Joshua 2026-12-12 → **`MKT.TOL`**); **Community hubs** chip → audit
-- `MKT.PLG.210.101.DSK` Plugin list in catalog order: tier, then name (🧪)
-- `MKT.PLG.210.201.DSK` Install / uninstall a compiled-in plugin (🧪) — connector-subtype **`PLG.*`** cards on same tab (allowed)
-- `MKT.PLG.310.101.DSK` Plugin card: tier badge, category, "Connects to" domains (🧪)
-- `MKT.PLG.910.101.DSK` Plugins empty state and "Needs plugin SDK x" (🧪)
+- ~~`MKT.TTL.210.201.DSK`~~ Retired (#213): was folded into Plugins Tools chip; superseded by the Tools tab (now `EXT.MKT.214`, Joshua 2026-12-12). Remap: `mktTtlToTolReinstated20261212` in `v4-remap-from-v2.yaml`.
 
-**MKT.TMP** *(deferred — templates tab only; no adopted slot IDs yet)*
+**EXT.MKT.213 — Marketplace: Plugins tab**
 
-- Dedicated **templates** storefront tab when crowded (*formerly `MKT.HCT`*). Until then, discovery via **`MKT.HUB`** / **`MKT.PCK`** is **documentation convenience only** — strict scoping prefers **`MKT.TMP`** when shipped.
+- `EXT.MKT.113.101.DSK` Plugins tab category chips (🧪) — **plugins only**; **Tools** chip removed (Joshua 2026-12-12 → Tools tab); **Community hubs** chip → audit
+- `EXT.MKT.213.101.DSK` Plugin list in catalog order: tier, then name (🧪)
+- `EXT.MKT.213.201.DSK` Install / uninstall a compiled-in plugin (🧪) — connector-subtype **`PLG.*`** cards on same tab (allowed)
+- `EXT.MKT.313.101.DSK` Plugin card: tier badge, category, "Connects to" domains (🧪)
+- `EXT.MKT.913.101.DSK` Plugins empty state and "Needs plugin SDK x" (🧪)
+
+**EXT.MKT.217 — Marketplace: Templates tab** *(deferred — no adopted slot IDs yet)*
+
+- Dedicated **templates** storefront tab when crowded (*formerly `MKT.HCT`, then `MKT.TMP`*). Until then, discovery via the Hubs and Packs tabs is **documentation convenience only**.
+
+**EXT.MGR — Extension hub (manager)**
+
+- The installed tab, installed cards and the empty state are listed with their Figma parts in §9: `EXT.MGR.210.201` (installed tab), `.310.101` (installed card), `.910.101` (empty state). Settings for installed extensions belong to this module too. The screen is still being designed.
 
 ### Layer 5: TOL — Installed Tools
 
-**APP.LDG**
+**APP.LDG — Ledger**
 
 - `APP.LDG.010.201.DSK` Ledger-Finance manifest & Space activation (📋)
 - `APP.LDG.110.201.DSK` Inject Transaction / BudgetAccount / Receipt schemas (📋)
@@ -611,7 +620,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `APP.LDG.310.101.DSK` NetWorth / Budget bento card (📋)
 - `APP.LDG.510.501.DSK` Register `categorize_transactions` MCP tool (📋)
 
-**PLG.INV**
+**PLG.INV — Invoicing**
 
 - `PLG.INV.110.201.DSK` Inject Invoice schemas (📋)
 - `PLG.INV.210.201.DSK` Mount InvoicePreview / billing board (📋)
@@ -619,42 +628,42 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `PLG.INV.350.201.DSK` `/invoice` slash-embed (📋)
 - `PLG.INV.510.501.DSK` Register `generate_invoice` MCP tool (📋)
 
-**PLG.TPO**
+**PLG.TPO — Tempo**
 
 - `PLG.TPO.110.201.DSK` Inject TimeBlock schema (📋)
 - `PLG.TPO.210.201.DSK` Mount auto-scheduler into TimelineView (📋)
 - `PLG.TPO.310.101.DSK` Active Billable Timer bento widget (📋)
 - `PLG.TPO.350.201.DSK` Compact timer pill in Topbar (component `shell-topbar`, timer pill) (📋); removed from the top bar 2026-12-28 (Powerline)
 
-**TOL.POL**
+**TOL.POL — Polls**
 
 - `TOL.POL.110.201.DSK` Inject VotingTopic schemas (📋)
 - `TOL.POL.210.201.DSK` Mount TopicVoting / Roadmap Board (📋)
 - `TOL.POL.310.101.DSK` Top Active Polls bento card (📋)
 
-**TOL.CLC**
+**TOL.CLC — Finance & Tax Calculators**
 
 - `TOL.CLC.310.201.DSK` Compound-interest / 1099 tax estimator widget (📋)
 
 ### Layer 6: PCK — Installed Packs
 
-**PCK.CRM**
+**PCK.CRM — Sovereign CRM Pack**
 
 - `PCK.CRM.110.201.DSK` Sovereign CRM Pack schema + pipeline injection (📋)
 
-**PCK.JRN**
+**PCK.JRN — Second-Brain Journal Pack**
 
 - `PCK.JRN.110.201.DSK` Second-Brain Journal Pack templates (📋)
 
 ### Layer 7: PLG — Installed Plugins & Connectors
 
-**Unified concept:** **`PLG`** is one layer for **plugins**; **connectors are a plugin subtype**, not a separate extension type or `MMM` family. Storefront: connector-subtype plugins **appear on adopted `MKT.PLG`** alongside other plugin listings (**no Connectors storefront filter** — decision §1 withdrawn Joshua 2026-12-12).
+**Unified concept:** **`PLG`** is one layer for **plugins**; **connectors are a plugin subtype**, not a separate extension type or `MMM` family. Storefront: connector-subtype plugins **appear on the Plugins tab (`EXT.MKT.213`)** alongside other plugin listings (**no Connectors storefront filter** — decision §1 withdrawn Joshua 2026-12-12).
 
 **Connector-subtype modules:** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`** and **`PLG.GIT`** (GitHub). **`PLG.CHT`** (Chat, which carries Central Talk voice) is a full plugin of its own, not a connector. Bring-your-own keys and voice providers are `AGT.BYK` and `AGT.VCE`. Other general plugins: e.g. **`plugins/hello`**.
 
 **`AGT.RUN`** (Central AI) is **not** a connector-subtype plugin. It is **approved to migrate to `APP.AGT`** (Agent CC / Central agent app) — **Approved by Joshua (Powerline), 2026-12-12**. **Do not renumber** `AGT.RUN.*` codes in this PR; promotion to **`APP.AGT.*`** is a follow-up **MAJOR** migration (next major semver, e.g. **1.0.0**).
 
-**PLG.BNK** *(connector subtype)*
+**PLG.BNK — Bank Connect** *(connector subtype)*
 
 - `PLG.BNK.010.101.DSK` Bank sync provider registry and plugin.toml entries (📋)
 - `PLG.BNK.410.001.DSK` Connect a bank picker, one card per option with cost and data path (📋)
@@ -668,23 +677,23 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `PLG.BNK.610.201.DSK` Banking-Sync encrypted setup & ingestion (📋)
 - `PLG.BNK.610.401.DSK` Bank secrets live in the OS secret store, never in objects or sync (📋)
 
-**PLG.GML** *(connector subtype)*
+**PLG.GML — Gmail** *(connector subtype)*
 
 - `PLG.GML.610.201.DSK` Gmail Wasm OAuth/IMAP ingestion (📋)
 
-**PLG.GCL** *(connector subtype)*
+**PLG.GCL — Google Calendar** *(connector subtype)*
 
 - `PLG.GCL.610.201.DSK` Google Calendar ↔ TimeBlock sync (📋)
 
-**PLG.NFC** *(connector subtype)*
+**PLG.NFC — Solana-NFC Hardware** *(connector subtype)*
 
 - `PLG.NFC.410.401.AND` NTAG424 tag tap verification (📋) — prior evidence (unverified, was 🧪): `hw-solana-nfc` + server verify; no mobile shell
 
-**PLG.MED** *(connector subtype)*
+**PLG.MED — Media Automation** *(connector subtype)*
 
 - `PLG.MED.610.201.DSK` Media-Automation IPC (DaVinci/OBS) (📋)
 
-**PLG.ATP** *(connector subtype)*
+**PLG.ATP — Anytype MCP** *(connector subtype)*
 
 - `PLG.ATP.610.201.DSK` Anytype MCP connector client (📋) — prior evidence (unverified, was 🧪): `conn-anytype-mcp`; not Extension Library UX
 
@@ -708,15 +717,15 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Layer 8: HUB — Community hub & contributions
 
-**HUB** covers all **community-contributed** artifacts and **hosted hub** products (not first-party `PCK` / `TOL` install rows). Scope: **(1)** hosted hubs **`HUB.CUS`**; **(2)** community surface templates **`HUB.TMP`**; **(3)** community-uploaded object types and properties **`HUB.COM`** *(formerly proposed as `HUB.CTM`, renamed by Joshua, 2026-12-12; `HUB.COM` is a HUB module, not the withdrawn COM layer)*; **(4)** shared community workspaces **`HUB.SWS`** *(formerly proposed as `HUB.WSP`, renamed by Joshua, 2026-12-12)*; **(5)** community-uploaded packs and bundled contents **`HUB.PCK`** *(formerly proposed as `HUB.UPK`, renamed per code-reuse rule, Joshua 2026-12-12)*; **(6)** community layout/dashboard **product** contributions (e.g. CRM or budgeting layout packs bundling templates, schema, and layout definition) **`HUB.LYT`**; **(7)** community-contributed tools (upload alongside other hub artifacts) **`HUB.TOL`** *(formerly proposed as `HUB.UTL`, renamed per code-reuse rule, Joshua 2026-12-12)*. **All contributions normalize into the Unified Object Type and Property Library** (`lib:*` ids — `docs/developers/sdk/extension-types.md` §9). **`PCK.*` / `MKT.PCK`** remain the **installed pack runtime** after publish; **`HUB.*`** owns **upload, publish, and library intake**. **`TOL.*`** remains **installed tool runtime**; **`HUB.TOL`** owns **community tool publish**. There is still **no `COM` layer** — community content lives under **`HUB`**. Every `HUB` module is adopted in §9.2.
+**HUB** covers all **community-contributed** artifacts and **hosted hub** products (not first-party `PCK` / `TOL` install rows). Scope: **(1)** hosted hubs **`HUB.CUS`**; **(2)** community surface templates **`HUB.TMP`**; **(3)** community-uploaded object types and properties **`HUB.COM`** *(formerly proposed as `HUB.CTM`, renamed by Joshua, 2026-12-12; `HUB.COM` is a HUB module, not the withdrawn COM layer)*; **(4)** shared community workspaces **`HUB.SWS`** *(formerly proposed as `HUB.WSP`, renamed by Joshua, 2026-12-12)*; **(5)** community-uploaded packs and bundled contents **`HUB.PCK`** *(formerly proposed as `HUB.UPK`, renamed per code-reuse rule, Joshua 2026-12-12)*; **(6)** community layout/dashboard **product** contributions (e.g. CRM or budgeting layout packs bundling templates, schema, and layout definition) **`HUB.LYT`**; **(7)** community-contributed tools (upload alongside other hub artifacts) **`HUB.TOL`** *(formerly proposed as `HUB.UTL`, renamed per code-reuse rule, Joshua 2026-12-12)*. **All contributions normalize into the Unified Object Type and Property Library** (`lib:*` ids — `docs/developers/sdk/extension-types.md` §9). **`PCK.*` / `EXT.MKT.212`** remain the **installed pack runtime** after publish; **`HUB.*`** owns **upload, publish, and library intake**. **`TOL.*`** remains **installed tool runtime**; **`HUB.TOL`** owns **community tool publish**. There is still **no `COM` layer** — community content lives under **`HUB`**. Every `HUB` module is adopted in §9.2.
 
-**HUB.CUS** *(the only `HUB` module with item codes today)*
+**HUB.CUS — Custom User-Hosted Hub** *(the only `HUB` module with item codes today)*
 
 - `HUB.CUS.010.401.DSK` Custom User-Hosted Hub join/host flow (📋)
 
 ### Layer 9: ENG — Headless Rust Engines, QA & Ops
 
-**ENG.VLT**
+**ENG.VLT — Vault Core**
 
 - `ENG.VLT.210.201.COR` Vault bootstrap — `VaultManager`, Automerge, compaction, SQLite WAL (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `ENG.VLT.220.201.COR` Create and update an ObjectType in a Space (typed object DB write) (📋)
@@ -740,40 +749,40 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.420.403.COR` Append-only access audit trail (📋) — #218, tests: `eng_vlt_420_403_*`
 - `ENG.VLT.320.289.COR` Shared with: computed System property read from the ledger, never stored (📋) — #218, tests: `eng_vlt_320_289_*`
 
-**ENG.SYN**
+**ENG.SYN — P2P Sync & UCAN**
 
 - `ENG.SYN.210.401.COR` `crates/db-sync` Ed25519, UCAN, Iroh QUIC P2P (📋) — prior evidence (unverified, was ✅): (no path noted)
 
-**ENG.CAS**
+**ENG.CAS — CAS Media**
 
 - `ENG.CAS.210.201.COR` `crates/storage-cas` BLAKE3, thumbnailer, lazy fetch (📋) — prior evidence (unverified, was ✅): (no path noted)
 
-**AGT.VEC**
+**AGT.VEC — Vector Store**
 
 - `AGT.VEC.210.101.COR` `plugins/ai/src/memory` i8 quantized SIMD search (📋) — prior evidence (unverified, was ✅): (no path noted)
 
-**ENG.EXT**
+**ENG.EXH — Extension Host**
 
-- `ENG.EXT.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor (📋) — prior evidence (unverified, was ✅): (no path noted)
-- `ENG.EXT.010.101.COR` `crates/plugin-sdk` plugin manifest (`plugin.toml`) parse and validation (📋) — #213, tests: `eng_ext_010_101_*`
-- `ENG.EXT.010.102.COR` `crates/plugin-sdk` trust tier and category, effective tier (📋) — #213, tests: `eng_ext_010_102_*`
-- `ENG.EXT.010.201.COR` `crates/plugin-sdk` seams, `Host` trait and host registry with permission checks (📋) — #213, tests: `eng_ext_010_201_*`
-- `ENG.EXT.010.401.COR` `crates/plugin-sdk` SDK version compatibility (📋) — #213, tests: `eng_ext_010_401_*`
-- `ENG.EXT.010.402.COR` Plugin host reads through the plugin grantee in the access ledger (`query_for_plugin`) (📋) — #218, tests: `eng_ext_010_402_*`
-- `ENG.EXT.510.501.COR` `crates/plugin-sdk` MCP tool registry and routing for plugins; each tool carries an `EffectClass` for the MCP policy gate (🧪) — #213/#298, tests: `eng_ext_510_501_*`
+- `ENG.EXH.210.201.COR` `crates/ext-runtime` Wasmtime + IPC supervisor (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `ENG.EXH.010.101.COR` `crates/plugin-sdk` plugin manifest (`plugin.toml`) parse and validation (📋) — #213, tests: `eng_exh_010_101_*`
+- `ENG.EXH.010.102.COR` `crates/plugin-sdk` trust tier and category, effective tier (📋) — #213, tests: `eng_exh_010_102_*`
+- `ENG.EXH.010.201.COR` `crates/plugin-sdk` seams, `Host` trait and host registry with permission checks (📋) — #213, tests: `eng_exh_010_201_*`
+- `ENG.EXH.010.401.COR` `crates/plugin-sdk` SDK version compatibility (📋) — #213, tests: `eng_exh_010_401_*`
+- `ENG.EXH.010.402.COR` Plugin host reads through the plugin grantee in the access ledger (`query_for_plugin`) (📋) — #218, tests: `eng_exh_010_402_*`
+- `ENG.EXH.510.501.COR` `crates/plugin-sdk` MCP tool registry and routing for plugins; each tool carries an `EffectClass` for the MCP policy gate (🧪) — #213/#298, tests: `eng_exh_510_501_*`
 
-**ENG.SRV**
+**ENG.SRV — Headless Server Node**
 
 - `ENG.SRV.010.201.SVR` Headless Docker / NAS Server Node — Axum relay, CAS, intake, NTAG424 verify (📋) — prior evidence (unverified, was 🧪): APIs + tests ✅; `Dockerfile` + `docker-compose.nas.yml` + cloudflared present
 - `ENG.SRV.040.206.SVR` `POST /v1/agent/ask` — phone/remote agent-ask relay (`apps/server-node/src/agent_ask.rs`; Iroh to desktop AI plugin, `AGENT_ASK_ALPN`) (📋) — CNTRL-F-019, #145, tests: `eng_srv_040_206_*`
 
-**DEV.TST**
+**DEV.TST — Smoke Tests**
 
 - `DEV.TST.010.101.BLD` Slint UI smoke harness & `@N-####` runner (📋)
 - `DEV.TST.040.101.BLD` Voice STAGING manual checklist / QA doc (CNTRL-T-016) (📋)
 - `DEV.TST.050.101.BLD` Release smoke test per OS: `docs/testing/release-smoke.md` plus automated `scripts/release.sh verify` (📋)
 
-**DEV.OPS**
+**DEV.OPS — DevOps & Docs**
 
 - `DEV.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate (📋)
 - `DEV.OPS.090.101.BLD` Gate: non-owner surfaces read objects only through the access check; nothing edits the access audit trail (📋) — #218, tests: `dev_ops_090_101_*`
@@ -784,7 +793,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **833** live codes in 7.0.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **833** live codes in 8.0.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -811,7 +820,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | Repo `docs/taxonomy/dewey.md` | Mirror (LOCKED) |
 | `docs/taxonomy/v4-platforms.yaml` | Trailing PPP (includes `COR`, `SVR`, `BLD`) |
 | `docs/taxonomy/v4-layers.yaml` | LLL |
-| `docs/taxonomy/v4-modules.yaml` | MMM per layer (`MKT.HUB/PCK/TMP`; THB/TPK/TPL retired 1.0.0) |
+| `docs/taxonomy/v4-modules.yaml` | MMM per layer (`EXT.MKT`, `EXT.MGR`; the `MKT` layer retired 8.0.0) |
 | `docs/taxonomy/v4-sss-core.yaml` | Core UI **CCC** matrix (`segment: SSS` in YAML; reserved 500–799) |
 | `docs/taxonomy/v4-sss-mount.yaml` | Installed-module **CCC** mount matrix (`segment: SSS`) |
 | `docs/taxonomy/v4-fff.yaml` | **III** implementation matrix (`segment: FFF` in YAML; reserved 600–999) |
@@ -826,7 +835,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 |---|---|---|
 | B | Branding | Non-existent hubs/packs removed; `HUB`/`PCK` generic; `HUB.CUS`, `PCK.CRM`/`JRN` stay; third-party `MMM` on publish |
 | 1 | Platform `NOD` | Renamed to **`SVR`** everywhere |
-| 2 | MKT tab codes | **`MKT.HUB` / `MKT.PCK` / `MKT.PLG`** reuse layer mnemonics; **`MKT.TMP`** templates *(deferred)*; THB/TPK/TPL retired; strict single-type tabs (Joshua 2026-12-12) |
+| 2 | Marketplace tab codes | Tabs reuse the layer order: Hubs, Packs, Plugins (`EXT.MKT.211`–`.213`); Templates (`.217`) *(deferred)*; THB/TPK/TPL retired; strict single-type tabs (Joshua 2026-12-12) |
 | 3 | Reserved ranges | CCC (component) **500–799** and III (implementation) **600–999** accepted as written |
 | 4 | Bundled rows | Split now — one ID per feature with audited status |
 | 5 | Gallery | Stays **🧪**; prerequisite `CVS.QRY.240.201.DSK` (`ViewLayout::Gallery` + migration) is **📋**; no code yet |
@@ -836,7 +845,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | 9 | Features / Roadmap | Generated; promote only on **passing Rust test + review** |
 | 10 | Grammar order | **`<LLL>.<MMM>.<CCC>.<III>.<PPP>[-NNN]`** — platform trailing. *2026-12-12: renamed SSS→CCC, FFF→III (CNTRL-T-037); codes unchanged.* |
 | 11 | Platform `COR` | Shared Rust core for Desktop/Mobile/Web/Docker |
-| 12 | Platform overrides | `ENG.{VLT,SYN,CAS,VEC,EXT}` + `AGT.RTR` → `COR`; `ENG.SRV` → `SVR`; `DEV.{TST,OPS}` → `BLD` |
+| 12 | Platform overrides | `ENG.{VLT,SYN,CAS,VEC,EXH}` + `AGT.RTR` → `COR`; `ENG.SRV` → `SVR`; `DEV.{TST,OPS}` → `BLD` |
 | 13 | Former 95% `DSK` | `DSK` = desktop shell/screens only; not shared crates |
 
 **Locked:** codes + promotion rule + trailing-platform grammar. Statuses reset to 📋. Sprint plan owns test-driven promotion.
@@ -861,7 +870,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
   | --- | --- |
   | Title | `• PREFIX LEGEND (reference) · sync 2026-12-12 · CNTRL-T-037 (#360)` |
   | Grammar | `Grammar:    LLL.MMM.CCC.III.PPP    layer · module · component · implementation · platform  —  LLL, MMM, PPP = three letters · CCC, III = three-digit numbers` |
-  | LLL | `LLL  layer — SHL Shell · CVS Canvas · AGT Agent · MKT Marketplace · TOL Tools · APP Applications · ENG Engineering (PCK · PLG · HUB in full grammar)` |
+  | LLL | `LLL  layer — SHL Shell · CVS Canvas · AGT Agent · EXT Extensions · TOL Tools · APP Applications · ENG Engineering (PCK · PLG · HUB in full grammar)` |
   | MMM | `MMM  module — 3-letter zone or canvas mode — ▪ group headers here · v4-modules.yaml` |
   | CCC | `CCC  component — 3 digits · 0xx frame/router · 1xx headers/toolbars · 2xx canvas/lists · 3xx cards/rows · 4xx modals/pickers` |
   | III | `III  implementation — 3 digits · 0xx wireframe · 1xx read/query · 2xx write/CRUD · 3xx micro-UX · 4xx privacy/UCAN · 5xx agent/MCP` |
@@ -1334,12 +1343,12 @@ Every code in the Figma library or the app code that no Dewey document listed, c
 | `AGT.PRF.210.504.DSK` | Composer (`agent/composer`) | `1584:1457` |
 | `AGT.PRF.210.505.DSK` | Message (`agent/message`). `210.503` stays "assistant creates objects" (roadmap) | `1584:1456` |
 | `AGT.PRF.310.202.DSK` | Tool permission row (`agent/tool-grant-row`) | `1584:1628` |
-| `MKT.APP.210.201.DSK` | Marketplace tab: Apps | `936:21079` |
-| `MKT.CON.210.201.DSK` | Marketplace tab: Connectors | `936:21079` |
-| `MKT.INS.210.201.DSK` | Marketplace tab: Installed | `936:21079` |
-| `MKT.INS.310.101.DSK` | Installed extension card | `42:52` |
-| `MKT.INS.910.101.DSK` | Empty marketplace (`marketplace-empty-state`) | `932:221` |
-| `MKT.PCK.210.001.DSK` | Pack preview (`pack-preview`) | `940:1655` |
+| `EXT.MKT.215.201.DSK` | Marketplace tab: Apps | `936:21079` |
+| `EXT.MKT.216.201.DSK` | Marketplace tab: Connectors | `936:21079` |
+| `EXT.MGR.210.201.DSK` | Extension hub: installed tab | `936:21079` |
+| `EXT.MGR.310.101.DSK` | Installed extension card | `42:52` |
+| `EXT.MGR.910.101.DSK` | Empty marketplace (`marketplace-empty-state`) | `932:221` |
+| `EXT.MKT.212.001.DSK` | Pack preview (`pack-preview`) | `940:1655` |
 | `PLG.TPO.150.301.DSK` | Tempo: pin as header bar | `103:25` |
 | `PLG.TPO.150.302.DSK` | Tempo: turn Tempo off | `103:28` |
 | `PLG.TPO.310.301.DSK` | Tempo: pause | `103:37` |
@@ -1520,11 +1529,11 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | Engines: vault, objects, types, properties | `ENG.VLT` (Vault Core) | Adopted | Objects, types and properties are already `ENG.VLT.3xx` codes (`crates/db-core`). No new module proposed. |
 | Engines: sync | `ENG.SYN` (P2P Sync & UCAN) | Adopted | `crates/db-sync`. |
 | Engines: sharing and permissions data | `ENG.PRM` (Permissions & Sharing Data) | Not built as a module | Data half of the retired `CVS.SHR` (Privacy & Sharing, retired); works headless. See **CVS module decisions**. |
-| Engines: media and file storage, extension host, local search | `ENG.CAS` (CAS Media), `ENG.EXT` (Extension Host), `ENG.SRH` (Vault Search) | `CAS` adopted; `EXT` renamed from `ENG.XRT`; `SRH` not built | Supporting engines, stay core. The vector store moved out to `AGT.VEC` (AI memory). |
+| Engines: media and file storage, extension host, local search | `ENG.CAS` (CAS Media), `ENG.EXH` (Extension Host), `ENG.SRH` (Vault Search) | `CAS` adopted; `EXH` (was `EXT`, before that `XRT`); `SRH` not built | Supporting engines, stay core. The vector store moved out to `AGT.VEC` (AI memory). |
 | Shell binary | `apps/central-shell` hosts every `SHL.*` module | Adopted | Its old window-host code `SHL.HST` (Window Host & Design Tokens, retired) is now `SHL.ENT` (vault entry); the binary itself has no module code in this proposal. |
 | Server | `ENG.SRV` (Headless Server Node) | Adopted | `apps/server-node`. |
 
-**Extensions umbrella:** `TOL`, `PCK`, `PLG`, `AGT`, `APP`, `MKT`, `HUB`. Each extension is its own root-level crate. `DEV` (`DEV.OPS`, `DEV.TST`) is dev tooling, not shipped.
+**Extensions umbrella:** `TOL` (Tools), `PCK` (Packs), `PLG` (Plugins), `AGT` (Agent), `APP` (Applications), `EXT` (Extensions area), `HUB` (Community Hub). Each extension is its own root-level crate. `DEV` (`DEV.OPS`, `DEV.TST`) is dev tooling, not shipped.
 
 **Third-party codes (X-ID grammar, resolved 2026-12-13).** First-party modules use three letters in the `MMM` slot. Third-party hubs, packs and plugins get a registry-assigned ID: the letter `X` plus four digits (for example `X0042`), assigned when the item first registers; its packs are numbered under it. Three-letter codes stay reserved for first-party. The grep regex becomes `\b[A-Z]{3}\.(?:[A-Z]{3}|X\d{4})\.\d{3}\.\d{3}\.[A-Z]{3}(?:-\d{3})?\b`, which still matches every existing code. The registry service itself is not designed yet.
 
@@ -1543,7 +1552,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `PLG` | Installed Plugins & Connectors |
 | `AGT` | Agent & Agent Spaces |
 | `APP` | Applications |
-| `MKT` | Marketplace |
+| `EXT` | Extensions |
 | `HUB` | Community Hub |
 
 | Layer | Module | Name | Short description |
@@ -1582,7 +1591,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `ENG` | `ENG.RDV` | Rendezvous | Introduces peers and relays when they cannot connect directly. |
 | `ENG` | `ENG.RET` | Retention & Expiry | Per-type retention property and optional per-object expiry date; peers drop copies when something expires or is deleted. |
 | `ENG` | `ENG.CAS` | CAS Media | Content-addressed media and file storage: BLAKE3, thumbnails, lazy fetch (`crates/storage-cas`). |
-| `ENG` | `ENG.EXT` | Extension Host | Extension host: Wasm and IPC plugin runtime plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). |
+| `ENG` | `ENG.EXH` | Extension Host | Extension host: Wasm and IPC plugin runtime plus the plugin SDK (`crates/ext-runtime`, `crates/plugin-sdk`). |
 | `ENG` | `ENG.SRH` | Vault Search | Local full-text search of the vault database, built into the binary (Tantivy, not Elasticsearch). |
 | `ENG` | `ENG.SRV` | Headless Server Node | Headless Docker / NAS server node: relay, CAS, intake, agent-ask (`apps/server-node`). |
 | `ENG` | `ENG.PRM` | Permissions & Sharing Data | Permission rules (security logic): a "where it's shared" property on every object plus a permissions table; works headless. The share dialog (UI) is `SHL.SHR`. |
@@ -1616,15 +1625,8 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `AGT` | `AGT.RUN` | Agent Run | Agent run core: crate manifest and registration, policy gate, rules, delegation, child-process supervisor. |
 | `AGT` | `AGT.SKL` | Skills | Agent skills; agent-only, not listed in the Marketplace. |
 | `APP` | `APP.LDG` | Ledger | Finance core: accounts, transactions, budgets, reports. |
-| `MKT` | `MKT.STR` | Storefront Frame & Search | Storefront frame and search; no listings of its own. |
-| `MKT` | `MKT.HUB` | Hubs Tab | Hubs tab, a portal: each hub page opens with a short profile of what the hub is about, then links to its packs, plugins and tools on the other tabs. |
-| `MKT` | `MKT.PCK` | Packs Tab | Packs tab: installed packs. |
-| `MKT` | `MKT.PLG` | Plugins Tab | Plugins tab: plugins including connectors. |
-| `MKT` | `MKT.TOL` | Tools Tab | Tools tab: tools only. |
-| `MKT` | `MKT.TMP` | Templates Tab | Templates tab, templates only. |
-| `MKT` | `MKT.APP` | Apps Tab | Apps tab: hosts the apps and the `AGT` crate (beside Ledger, `APP.LDG`); not deferred. |
-| `MKT` | `MKT.CON` | Connectors Tab | Connectors tab of the marketplace in the Figma library (5.0.0). Connectors keep their `PLG.*` codes; only the tab has its own module. |
-| `MKT` | `MKT.INS` | Installed Tab | What is already installed on this device, and the empty state (5.0.0). |
+| `EXT` | `EXT.MKT` | Marketplace | Getting new things. Frame and search (`010`, `110`); one tab per kind, the tab as the last `CCC` digit: Hubs `211`, Packs `212`, Plugins `213`, Tools `214`, Apps `215`, Connectors `216`, Templates `217` (deferred). Connectors keep their `PLG.*` codes. |
+| `EXT` | `EXT.MGR` | Extension hub (manager) | What is already installed on this device, its settings, and the empty state (5.0.0, renamed 8.0.0). |
 | `HUB` | `HUB.CUS` | Custom User-Hosted Hub | User-hosted community hub. |
 | `HUB` | `HUB.HST` | Hub Host | The hub server role: holds the full chat history for its Spaces, is the source of truth, and acts as the rendezvous point (via `ENG.RDV`). |
 | `HUB` | `HUB.TMP` | Community Templates | Community surface templates (dashboards, canvas presets). |
@@ -1641,8 +1643,8 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.APP` (module) | **`APP`** layer + per-app `APP.<MMM>` modules | #366, PR #367 |
 | `MKT.SKL` (module) | **`AGT.SKL`** | #366, PR #367; Joshua 2026-12-12 |
 | `APP.SKL` (module) | **`AGT.SKL`** | #366, PR #367; **Approved by Joshua (Powerline), 2026-12-12** |
-| `MKT.CNP` (module) | **(withdrawn)** — connectors are plugins and keep `PLG.*` codes. The marketplace window has a Connectors tab in the Figma library, coded `MKT.CON` (5.0.0) | #366, PR #367; decision §1 withdrawn Joshua 2026-12-12 |
-| `MKT.EXT` (module) | **(withdrawn)** — unified Marketplace; no separate Extensions tab/view | #366, PR #367; decision §2 revised Joshua 2026-12-12 |
+| `MKT.CNP` (module) | **(withdrawn)** — connectors are plugins and keep `PLG.*` codes. The marketplace window has a Connectors tab in the Figma library, coded `MKT.CON` (5.0.0), now `EXT.MKT.216` (8.0.0) | #366, PR #367; decision §1 withdrawn Joshua 2026-12-12 |
+| `MKT.EXT` (module) | **(withdrawn)**, then superseded 8.0.0: the 2026-12-12 "unified Marketplace, no separate Extensions view" decision is replaced by the `EXT` layer (Powerline, 2026-12-29) | #366, PR #367; decision §2 revised Joshua 2026-12-12; Powerline 2026-12-29 |
 | `COM` layer | **`HUB` layer** | #366, PR #367 |
 | `SHL.HST` (Window Host & Design Tokens, retired) | **`SHL.ENT`** (Vault Entry) | CNTRL-T-042, #375, 2026-12-13 |
 | `SHL.CHN` (Zone 1 Channels Rail, retired) | **`SHL.DOK`** (Dock) | CNTRL-T-042, #375, 2026-12-13 |
@@ -1685,7 +1687,14 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `APP.HST` (Shell App, candidate) | dropped; the shell stays core (`SHL`) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.SRV` (Server App, candidate) | dropped; the server stays core (`ENG.SRV`) | CNTRL-T-042, #375, 2026-12-13 |
 | `APP.GIT` (GitHub Kanban App, candidate) | **`PLG.GIT`** (GitHub, full plugin) | CNTRL-T-042, #375, 2026-12-13 |
-| `MKT.THB`, `MKT.TPK`, `MKT.TTL`, `MKT.TPL` (the four old tab codes) | `MKT.HUB`, `MKT.PCK`, `MKT.TOL`, `MKT.PLG` (plugins) or `MKT.TMP` (templates) | PR #367, folded into one row 2026-12-13 |
+| `MKT.THB`, `MKT.TPK`, `MKT.TTL`, `MKT.TPL` (the four old tab codes) | Hubs, Packs, Tools, Plugins or Templates tab: `EXT.MKT.211`, `.212`, `.214`, `.213`, `.217` | PR #367, folded into one row 2026-12-13; 8.0.0 |
+| `MKT` (layer) | **`EXT`** (layer, Extensions) | 8.0.0, Powerline 2026-12-29 |
+| `MKT.STR.CCC.III` | `EXT.MKT.CCC.III` (same numbers) | 8.0.0 |
+| `MKT.HUB.210`, `MKT.PCK.210`, `MKT.PLG.210`, `MKT.TOL.210`, `MKT.APP.210`, `MKT.CON.210` | `EXT.MKT.211`, `.212`, `.213`, `.214`, `.215`, `.216` (`III` unchanged) | 8.0.0 |
+| `MKT.PLG.110`, `.310`, `.910` | `EXT.MKT.113`, `.313`, `.913` (`III` unchanged) | 8.0.0 |
+| `MKT.TOL.310`, `.910` | `EXT.MKT.314`, `.914` (`III` unchanged) | 8.0.0 |
+| `MKT.INS.CCC.III` | `EXT.MGR.CCC.III` (same numbers) | 8.0.0 |
+| `ENG.EXT` (Extension Host) | **`ENG.EXH`** (same numbers), so `EXT` means only Extensions | 8.0.0, Powerline 2026-12-29 |
 | Company (type, `ENG.VLT.310.206`) | **Organization** (short form Org), same slot | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.SHR.220.201.DSK` (Members list, #137) | **`ENG.MBR.220.201`** (members, data) with a Members page in Space settings (`SHL.SET`) | CNTRL-T-042, #375, 2026-12-13 (approved 2026-12-14) |
 | `SHL.TOP.140.101.DSK` (sync pill, old title bar code) | `SHL.ARL.140.101.DSK`, then its `SHL.RAL` code in §9.4 | CNTRL-T-042, #375, 2026-12-13 |
@@ -1891,6 +1900,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 8.0.0 (2026-12-29)
+
+**MAJOR.** Powerline, 2026-12-29: Marketplace is now part of **Extensions**. Layer `MKT` is replaced by layer **`EXT`** with modules `EXT.MKT` (marketplace, tabs as `CCC` `x11`–`x17`) and `EXT.MGR` (extension hub: what is installed and its settings). Extension Host `ENG.EXT` is renamed **`ENG.EXH`** so `EXT` means only Extensions. Old to new in §9.3. Supersedes the 2026-12-12 "unified Marketplace, no separate Extensions view" decision.
 
 ### 7.0.0 (2026-12-28)
 

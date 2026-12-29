@@ -224,7 +224,7 @@ pub fn shl_dok_010_001_dock_tiles() {
 
         let apps: Vec<_> = dewey_select(&window, "SHL.DOK.140.201.DSK");
         apps[0].single_click(PointerEventButton::Left).await;
-        dewey_select(&window, "SHL.ENT.011.074.DSK@marketplace")[0]
+        dewey_select(&window, "SHL.ENT.011.074.DSK@extensions")[0]
             .single_click(PointerEventButton::Left)
             .await;
         assert!(bridge.get_extension_library_open());

@@ -499,7 +499,7 @@ fn dev_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
     }
     assert_contains(
         &platforms,
-        "modules: [VLT, SYN, CAS, VEC, EXT]",
+        "modules: [VLT, SYN, CAS, VEC, EXH]",
         "docs/taxonomy/v4-platforms.yaml",
     );
     assert_contains(
@@ -510,7 +510,7 @@ fn dev_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
 
     let layers = read_doc(&root, "docs/taxonomy/v4-layers.yaml");
     for code in [
-        "SHL", "CVS", "AGT", "MKT", "TOL", "PCK", "PLG", "HUB", "APP", "ENG", "DEV",
+        "SHL", "CVS", "AGT", "EXT", "TOL", "PCK", "PLG", "HUB", "APP", "ENG", "DEV",
     ] {
         assert_contains(
             &layers,
@@ -520,7 +520,7 @@ fn dev_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
     }
 
     let modules = read_doc(&root, "docs/taxonomy/v4-modules.yaml");
-    for code in ["VLT", "SYN", "CAS", "VEC", "EXT", "SRV", "TST", "OPS"] {
+    for code in ["VLT", "SYN", "CAS", "VEC", "EXH", "SRV", "TST", "OPS"] {
         assert_contains(
             &modules,
             &format!("code: {code}"),
@@ -560,7 +560,7 @@ fn dev_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
         "ENG.SYN.210.401.COR",
         "ENG.CAS.210.201.COR",
         "AGT.VEC.210.101.COR",
-        "ENG.EXT.210.201.COR",
+        "ENG.EXH.210.201.COR",
         "ENG.SRV.010.201.SVR",
         "DEV.TST.010.101.BLD",
         "DEV.OPS.010.101.BLD",

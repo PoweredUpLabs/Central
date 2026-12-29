@@ -1,4 +1,4 @@
-//! Grouped central-shell integration harness (`agt_mkt_tol`).
+//! Grouped central-shell integration harness (`agt_ext_tol`).
 //! Each suite case runs in its own process so Slint's testing backend (one init
 //! per process) works under the sprint-34 binary grouping.
 
@@ -17,38 +17,38 @@ mod app_ldg_220_201;
 mod app_ldg_310_101;
 #[path = "suite/app_ldg_510_501.rs"]
 mod app_ldg_510_501;
+#[path = "suite/ext_mkt_010_001.rs"]
+mod ext_mkt_010_001;
+#[path = "suite/ext_mkt_110_101.rs"]
+mod ext_mkt_110_101;
+#[path = "suite/ext_mkt_113_101.rs"]
+mod ext_mkt_113_101;
+#[path = "suite/ext_mkt_211_201.rs"]
+mod ext_mkt_211_201;
+#[path = "suite/ext_mkt_212_201.rs"]
+mod ext_mkt_212_201;
+#[path = "suite/ext_mkt_212_202.rs"]
+mod ext_mkt_212_202;
+#[path = "suite/ext_mkt_212_203.rs"]
+mod ext_mkt_212_203;
+#[path = "suite/ext_mkt_213_101.rs"]
+mod ext_mkt_213_101;
+#[path = "suite/ext_mkt_213_201.rs"]
+mod ext_mkt_213_201;
+#[path = "suite/ext_mkt_214_101.rs"]
+mod ext_mkt_214_101;
+#[path = "suite/ext_mkt_214_201.rs"]
+mod ext_mkt_214_201;
+#[path = "suite/ext_mkt_313_101.rs"]
+mod ext_mkt_313_101;
+#[path = "suite/ext_mkt_314_101.rs"]
+mod ext_mkt_314_101;
+#[path = "suite/ext_mkt_913_101.rs"]
+mod ext_mkt_913_101;
+#[path = "suite/ext_mkt_914_101.rs"]
+mod ext_mkt_914_101;
 #[path = "suite/hub_cus_010_401.rs"]
 mod hub_cus_010_401;
-#[path = "suite/mkt_hub_210_201.rs"]
-mod mkt_hub_210_201;
-#[path = "suite/mkt_pck_210_201.rs"]
-mod mkt_pck_210_201;
-#[path = "suite/mkt_pck_210_202.rs"]
-mod mkt_pck_210_202;
-#[path = "suite/mkt_pck_210_203.rs"]
-mod mkt_pck_210_203;
-#[path = "suite/mkt_plg_110_101.rs"]
-mod mkt_plg_110_101;
-#[path = "suite/mkt_plg_210_101.rs"]
-mod mkt_plg_210_101;
-#[path = "suite/mkt_plg_210_201.rs"]
-mod mkt_plg_210_201;
-#[path = "suite/mkt_plg_310_101.rs"]
-mod mkt_plg_310_101;
-#[path = "suite/mkt_plg_910_101.rs"]
-mod mkt_plg_910_101;
-#[path = "suite/mkt_str_010_001.rs"]
-mod mkt_str_010_001;
-#[path = "suite/mkt_str_110_101.rs"]
-mod mkt_str_110_101;
-#[path = "suite/mkt_tol_210_101.rs"]
-mod mkt_tol_210_101;
-#[path = "suite/mkt_tol_210_201.rs"]
-mod mkt_tol_210_201;
-#[path = "suite/mkt_tol_310_101.rs"]
-mod mkt_tol_310_101;
-#[path = "suite/mkt_tol_910_101.rs"]
-mod mkt_tol_910_101;
 #[path = "suite/pck_crm_110_201.rs"]
 mod pck_crm_110_201;
 #[path = "suite/pck_jrn_110_201.rs"]
@@ -221,50 +221,50 @@ fn dispatch(module: &str, test: &str) {
         ("hub_cus_010_401", "hub_cus_010_401_custom_hub_join_host") => {
             hub_cus_010_401::hub_cus_010_401_custom_hub_join_host()
         }
-        ("mkt_str_010_001", "mkt_str_010_001_marketplace_overlay_frame") => {
-            mkt_str_010_001::mkt_str_010_001_marketplace_overlay_frame()
+        ("ext_mkt_010_001", "ext_mkt_010_001_marketplace_overlay_frame") => {
+            ext_mkt_010_001::ext_mkt_010_001_marketplace_overlay_frame()
         }
-        ("mkt_str_110_101", "mkt_str_110_101_marketplace_search_field") => {
-            mkt_str_110_101::mkt_str_110_101_marketplace_search_field()
+        ("ext_mkt_110_101", "ext_mkt_110_101_marketplace_search_field") => {
+            ext_mkt_110_101::ext_mkt_110_101_marketplace_search_field()
         }
-        ("mkt_hub_210_201", "mkt_hub_210_201_browse_join_community_hubs") => {
-            mkt_hub_210_201::mkt_hub_210_201_browse_join_community_hubs()
+        ("ext_mkt_211_201", "ext_mkt_211_201_browse_join_community_hubs") => {
+            ext_mkt_211_201::ext_mkt_211_201_browse_join_community_hubs()
         }
-        ("mkt_pck_210_201", "mkt_pck_210_201_preview_inject_pack_templates") => {
-            mkt_pck_210_201::mkt_pck_210_201_preview_inject_pack_templates()
+        ("ext_mkt_212_201", "ext_mkt_212_201_preview_inject_pack_templates") => {
+            ext_mkt_212_201::ext_mkt_212_201_preview_inject_pack_templates()
         }
-        ("mkt_pck_210_202", "mkt_pck_210_202_install_and_remove_type_pack") => {
-            mkt_pck_210_202::mkt_pck_210_202_install_and_remove_type_pack()
+        ("ext_mkt_212_202", "ext_mkt_212_202_install_and_remove_type_pack") => {
+            ext_mkt_212_202::ext_mkt_212_202_install_and_remove_type_pack()
         }
-        ("mkt_pck_210_203", "mkt_pck_210_203_plugin_install_offers_packs") => {
-            mkt_pck_210_203::mkt_pck_210_203_plugin_install_offers_packs()
+        ("ext_mkt_212_203", "ext_mkt_212_203_plugin_install_offers_packs") => {
+            ext_mkt_212_203::ext_mkt_212_203_plugin_install_offers_packs()
         }
-        ("mkt_plg_210_201", "mkt_plg_210_201_install_plugins") => {
-            mkt_plg_210_201::mkt_plg_210_201_install_plugins()
+        ("ext_mkt_213_201", "ext_mkt_213_201_install_plugins") => {
+            ext_mkt_213_201::ext_mkt_213_201_install_plugins()
         }
-        ("mkt_plg_110_101", "mkt_plg_110_101_category_chips") => {
-            mkt_plg_110_101::mkt_plg_110_101_category_chips()
+        ("ext_mkt_113_101", "ext_mkt_113_101_category_chips") => {
+            ext_mkt_113_101::ext_mkt_113_101_category_chips()
         }
-        ("mkt_plg_210_101", "mkt_plg_210_101_plugin_order") => {
-            mkt_plg_210_101::mkt_plg_210_101_plugin_order()
+        ("ext_mkt_213_101", "ext_mkt_213_101_plugin_order") => {
+            ext_mkt_213_101::ext_mkt_213_101_plugin_order()
         }
-        ("mkt_plg_310_101", "mkt_plg_310_101_plugin_card") => {
-            mkt_plg_310_101::mkt_plg_310_101_plugin_card()
+        ("ext_mkt_313_101", "ext_mkt_313_101_plugin_card") => {
+            ext_mkt_313_101::ext_mkt_313_101_plugin_card()
         }
-        ("mkt_plg_910_101", "mkt_plg_910_101_empty_and_incompatible") => {
-            mkt_plg_910_101::mkt_plg_910_101_empty_and_incompatible()
+        ("ext_mkt_913_101", "ext_mkt_913_101_empty_and_incompatible") => {
+            ext_mkt_913_101::ext_mkt_913_101_empty_and_incompatible()
         }
-        ("mkt_tol_210_101", "mkt_tol_210_101_tool_order") => {
-            mkt_tol_210_101::mkt_tol_210_101_tool_order()
+        ("ext_mkt_214_101", "ext_mkt_214_101_tool_order") => {
+            ext_mkt_214_101::ext_mkt_214_101_tool_order()
         }
-        ("mkt_tol_210_201", "mkt_tol_210_201_install_tools") => {
-            mkt_tol_210_201::mkt_tol_210_201_install_tools()
+        ("ext_mkt_214_201", "ext_mkt_214_201_install_tools") => {
+            ext_mkt_214_201::ext_mkt_214_201_install_tools()
         }
-        ("mkt_tol_310_101", "mkt_tol_310_101_tool_card") => {
-            mkt_tol_310_101::mkt_tol_310_101_tool_card()
+        ("ext_mkt_314_101", "ext_mkt_314_101_tool_card") => {
+            ext_mkt_314_101::ext_mkt_314_101_tool_card()
         }
-        ("mkt_tol_910_101", "mkt_tol_910_101_empty_and_incompatible") => {
-            mkt_tol_910_101::mkt_tol_910_101_empty_and_incompatible()
+        ("ext_mkt_914_101", "ext_mkt_914_101_empty_and_incompatible") => {
+            ext_mkt_914_101::ext_mkt_914_101_empty_and_incompatible()
         }
         ("pck_crm_110_201", "pck_crm_110_201_sovereign_crm_pack_injection") => {
             pck_crm_110_201::pck_crm_110_201_sovereign_crm_pack_injection()
@@ -447,38 +447,38 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("hub_cus_010_401", "hub_cus_010_401_custom_hub_join_host"),
     (
-        "mkt_str_010_001",
-        "mkt_str_010_001_marketplace_overlay_frame",
+        "ext_mkt_010_001",
+        "ext_mkt_010_001_marketplace_overlay_frame",
     ),
     (
-        "mkt_str_110_101",
-        "mkt_str_110_101_marketplace_search_field",
+        "ext_mkt_110_101",
+        "ext_mkt_110_101_marketplace_search_field",
     ),
     (
-        "mkt_hub_210_201",
-        "mkt_hub_210_201_browse_join_community_hubs",
+        "ext_mkt_211_201",
+        "ext_mkt_211_201_browse_join_community_hubs",
     ),
     (
-        "mkt_pck_210_201",
-        "mkt_pck_210_201_preview_inject_pack_templates",
+        "ext_mkt_212_201",
+        "ext_mkt_212_201_preview_inject_pack_templates",
     ),
     (
-        "mkt_pck_210_202",
-        "mkt_pck_210_202_install_and_remove_type_pack",
+        "ext_mkt_212_202",
+        "ext_mkt_212_202_install_and_remove_type_pack",
     ),
     (
-        "mkt_pck_210_203",
-        "mkt_pck_210_203_plugin_install_offers_packs",
+        "ext_mkt_212_203",
+        "ext_mkt_212_203_plugin_install_offers_packs",
     ),
-    ("mkt_plg_210_201", "mkt_plg_210_201_install_plugins"),
-    ("mkt_plg_110_101", "mkt_plg_110_101_category_chips"),
-    ("mkt_plg_210_101", "mkt_plg_210_101_plugin_order"),
-    ("mkt_plg_310_101", "mkt_plg_310_101_plugin_card"),
-    ("mkt_plg_910_101", "mkt_plg_910_101_empty_and_incompatible"),
-    ("mkt_tol_210_101", "mkt_tol_210_101_tool_order"),
-    ("mkt_tol_210_201", "mkt_tol_210_201_install_tools"),
-    ("mkt_tol_310_101", "mkt_tol_310_101_tool_card"),
-    ("mkt_tol_910_101", "mkt_tol_910_101_empty_and_incompatible"),
+    ("ext_mkt_213_201", "ext_mkt_213_201_install_plugins"),
+    ("ext_mkt_113_101", "ext_mkt_113_101_category_chips"),
+    ("ext_mkt_213_101", "ext_mkt_213_101_plugin_order"),
+    ("ext_mkt_313_101", "ext_mkt_313_101_plugin_card"),
+    ("ext_mkt_913_101", "ext_mkt_913_101_empty_and_incompatible"),
+    ("ext_mkt_214_101", "ext_mkt_214_101_tool_order"),
+    ("ext_mkt_214_201", "ext_mkt_214_201_install_tools"),
+    ("ext_mkt_314_101", "ext_mkt_314_101_tool_card"),
+    ("ext_mkt_914_101", "ext_mkt_914_101_empty_and_incompatible"),
     (
         "pck_crm_110_201",
         "pck_crm_110_201_sovereign_crm_pack_injection",

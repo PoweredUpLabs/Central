@@ -1,8 +1,8 @@
-//! Dewey: `MKT.TOL.210.101.DSK` — Tools tab list order: tier, then name.
+//! Dewey: `EXT.MKT.214.101.DSK` — Tools tab list order: tier, then name.
 
 mod common;
 
-pub fn mkt_tol_210_101_tool_order() {
+pub fn ext_mkt_214_101_tool_order() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
@@ -14,9 +14,9 @@ pub fn mkt_tol_210_101_tool_order() {
                 central_plugin_hello::central_plugin(),
             ],
         );
-        common::click_label(&window, "MKT.TOL.210.201.DSK@tab").await;
+        common::click_label(&window, "EXT.MKT.214.201.DSK@tab").await;
         assert_eq!(
-            common::label_value(&window, "MKT.TOL.210.101.DSK"),
+            common::label_value(&window, "EXT.MKT.214.101.DSK"),
             "order:central-plugin-later"
         );
 

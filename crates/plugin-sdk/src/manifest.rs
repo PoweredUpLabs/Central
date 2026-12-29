@@ -1,5 +1,5 @@
 //! `plugin.toml`: the plugin manifest, trust tier, category and SDK compatibility
-//! (`ENG.EXT.010.101.COR`, `ENG.EXT.010.102.COR`, `ENG.EXT.010.401.COR`).
+//! (`ENG.EXH.010.101.COR`, `ENG.EXH.010.102.COR`, `ENG.EXH.010.401.COR`).
 
 use std::collections::BTreeSet;
 
@@ -176,7 +176,7 @@ pub struct Contributes {
 pub struct Requires {
     /// Type pack ids the plugin needs in the Space, lowercase kebab case
     /// (`pack-freelance-ops`). Installing the plugin offers to install any that are
-    /// missing first (`MKT.PCK.210.203.DSK`).
+    /// missing first (`EXT.MKT.212.203.DSK`).
     pub packs: Vec<String>,
 }
 
