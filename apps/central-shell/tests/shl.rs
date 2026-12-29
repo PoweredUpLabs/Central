@@ -744,6 +744,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_top_120_302", "shl_top_120_302_body_hit_opens_block") => {
             shl_top_120_302::shl_top_120_302_body_hit_opens_block()
         }
+        ("shl_top_120_301", "shl_top_120_301_arrow_keys_scroll_to_the_highlighted_row") => {
+            shl_top_120_301::shl_top_120_301_arrow_keys_scroll_to_the_highlighted_row()
+        }
         ("shl_top_120_301", "shl_top_120_301_footer_stays_at_the_bottom") => {
             shl_top_120_301::shl_top_120_301_footer_stays_at_the_bottom()
         }
@@ -1257,6 +1260,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_top_120_301",
         "shl_top_120_301_footer_stays_at_the_bottom",
+    ),
+    (
+        "shl_top_120_301",
+        "shl_top_120_301_arrow_keys_scroll_to_the_highlighted_row",
     ),
     ("shl_top_120_302", "shl_top_120_302_body_hit_opens_block"),
     (
