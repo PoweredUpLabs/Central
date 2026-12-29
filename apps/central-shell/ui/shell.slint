@@ -78,6 +78,7 @@ export { PreferencesUiBridge } from "components/entry-chrome.slint";
 import { SettingsUiBridge, UiDeviceRow } from "settings/vault.slint";
 import { SettingsWindow } from "settings/window.slint";
 import { LockDialog } from "settings/lock-dialog.slint";
+import { SignOutDialog } from "settings/sign-out-dialog.slint";
 export { SettingsUiBridge, UiDeviceRow } from "settings/vault.slint";
 import { SearchPalette, UiSearchHit } from "topbar/search-palette.slint";
 import { NewObjectDialog } from "templates/new-object.slint";
@@ -1186,6 +1187,8 @@ export component CentralShell inherits Window {
     // Lock Central dialog (SHL.SET.410.*), over everything while it is open.
     // ========================================================================
     if SettingsUiBridge.lock_dialog != "" : LockDialog { }
+    // Sign out dialog (SHL.SET.410.003).
+    if SettingsUiBridge.sign_out_open : SignOutDialog { }
 
     if CentralUiBridge.extension_library_open : MarketplaceOverlay {
         request-close => {

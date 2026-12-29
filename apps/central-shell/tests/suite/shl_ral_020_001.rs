@@ -95,18 +95,17 @@ pub fn shl_ral_020_001_widgets_sidebar_anytype_layout() {
             );
         }
 
-        // Widget sections in order: Favorites, Types, Agents, Widgets.
+        // Sections as Figma `space-rail/default` draws them: Favorites, Types, Recent.
+        // (Agents, Tools and Widgets are not in that frame; Saved views is hidden.)
         let favorites = one(&window, "SHL.RAL.210.003.DSK#text");
         let types = one(&window, "SHL.RAL.210.002.DSK@!toggle");
-        let agents = one(&window, "SHL.RAL.210.001.DSK@!toggle");
-        let widgets = one(&window, "SHL.RAL.350.201.DSK@!toggle");
+        let recent = one(&window, "SHL.RAL.210.006.DSK@!toggle");
         assert!(
             top(&favorites) >= bottom(&header),
             "Favorites comes after the header"
         );
         assert!(top(&types) > top(&favorites), "Types after Favorites");
-        assert!(top(&agents) > top(&types), "Agents after Types");
-        assert!(top(&widgets) > top(&agents), "Widgets after Agents");
+        assert!(top(&recent) > top(&types), "Recent after Types");
 
         // The rail rows were removed on Powerline's instruction (new ways in are
         // pending); Bin is the last thing on the rail.
@@ -121,8 +120,8 @@ pub fn shl_ral_020_001_widgets_sidebar_anytype_layout() {
                 "{gone} is off the rail"
             );
         }
-        let bin = one(&window, "SHL.RAL.240.001.DSK");
-        assert!(top(&bin) > top(&widgets), "Bin is last");
+        let bin = one(&window, "SHL.RAL.210.007.DSK@open");
+        assert!(top(&bin) > top(&recent), "Bin is last");
 
         // Former overlay controls now live in their sections.
         let account_tree = one(&window, "SHL.DOK.230.201.DSK");
@@ -132,16 +131,13 @@ pub fn shl_ral_020_001_widgets_sidebar_anytype_layout() {
         );
         let bundle = one(&window, "CVS.SCM.250.201.DSK");
         assert!(
-            top(&bundle) > top(&types) && top(&bundle) < top(&agents),
+            top(&bundle) > top(&types) && top(&bundle) < top(&recent),
             "type bundle sits in Types"
         );
 
         // Section actions sit in the heading row as small icon buttons.
         let new_type = one(&window, "SHL.RAL.430.002.DSK");
         let show_empty = one(&window, "SHL.RAL.210.102.DSK");
-        let new_agent = one(&window, "SHL.RAL.210.204.DSK@closed");
-        let add_widget = one(&window, "SHL.RAL.350.204.DSK");
-        let widget_mode = one(&window, "SHL.RAL.350.101.DSK");
         assert!(
             same_row(&new_type, &types),
             "+ New type sits in the Types heading"
@@ -151,24 +147,10 @@ pub fn shl_ral_020_001_widgets_sidebar_anytype_layout() {
             "Show empty sits in the Types heading"
         );
         assert!(
-            same_row(&new_agent, &agents),
-            "+ New agent sits in the Agents heading"
+            (new_type.size().width - 22.0).abs() < 1.0
+                && (new_type.size().height - 22.0).abs() < 1.0,
+            "header + button is 22x22"
         );
-        assert!(
-            same_row(&add_widget, &widgets),
-            "+ widget sits in the Widgets heading"
-        );
-        assert!(
-            same_row(&widget_mode, &widgets),
-            "Board/List sits in the Widgets heading"
-        );
-        for button in [&new_type, &new_agent, &add_widget] {
-            assert!(
-                (button.size().width - 22.0).abs() < 1.0
-                    && (button.size().height - 22.0).abs() < 1.0,
-                "header + buttons are 22x22"
-            );
-        }
         active_space_title(&window);
     });
 }
