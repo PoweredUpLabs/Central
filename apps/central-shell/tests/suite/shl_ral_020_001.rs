@@ -110,6 +110,7 @@ pub fn shl_ral_020_001_widgets_sidebar_anytype_layout() {
         // The rail rows were removed on Powerline's instruction (new ways in are
         // pending); Bin is the last thing on the rail.
         for gone in [
+            "SHL.RAL.210.009.DSK",
             "SHL.RAL.210.209.DSK",
             "SHL.RAL.210.207.DSK",
             "SHL.RAL.120.201.DSK",
