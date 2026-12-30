@@ -173,7 +173,6 @@ fn format_icon(format: &PropertyFormat) -> &'static str {
 fn type_key(name: &str) -> String {
     match name {
         "Item" => "items".into(),
-        "Participant" => "system/member".into(),
         "Property" => "system/property".into(),
         "Template" => "system/template".into(),
         "Type" => "system/type".into(),
@@ -230,7 +229,7 @@ fn type_icon(name: &str) -> &'static str {
         "Project" | "Area" => "folder",
         "Highlight" | "Source" => "format_quote",
         "Audio" | "Music album" | "Song" => "graphic_eq",
-        "Participant" | "Audience segment" | "Group" | "Team" => "group",
+        "Audience segment" | "Group" | "Team" => "group",
         "FAQ" | "Support ticket" | "Flashcard" | "Question" => "help",
         "Maintenance log" | "Review" => "history",
         "Space" | "Place" | "Venue" | "Room" => "home",
@@ -557,7 +556,7 @@ mod tests {
         assert!(row("Project").added);
         assert!(!row("Bug").added, "a type in the Bin can be added again");
         assert!(!row("Invoice").added);
-        assert!(row("Audio").added, "System types are always there");
+        assert!(row("File").added, "System types are always there");
         assert_eq!(row("Invoice").detail, "Finance");
         assert_eq!(
             (row("zine").letter, row("zine").detail.as_str()),

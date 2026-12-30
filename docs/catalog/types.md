@@ -8,14 +8,12 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 
 | Code | Type | Synonyms | Definition |
 |---|---|---|---|
-| `ENG.VLT.310.101.COR` | Audio | sound, recording, voice memo, track file | audio file. |
 | `ENG.VLT.310.102.COR` | Collection | set, folder, board, playlist | hand-picked group of objects. |
 | `ENG.VLT.310.103.COR` | Dashboard | home, overview, map, Bento board | an object you arrange with Bentos, views and links to see many things at once. |
 | `ENG.VLT.310.104.COR` | Date | day, calendar day, daily note, daily hub | automatic object for one calendar date that shows everything linked to it. |
 | `ENG.VLT.310.105.COR` | File | attachment, upload, document file | any stored file. |
 | `ENG.VLT.310.106.COR` | Image | photo, picture, pic, screenshot, graphic | image file. |
 | `ENG.VLT.310.107.COR` | Note | memo, page, doc, document, write-up, jot, scratch | free-form text object. |
-| `ENG.VLT.310.108.COR` | Participant | member, collaborator, guest, seat | a Profile's membership and role in a shared space. |
 | `ENG.VLT.310.109.COR` | Profile | person, human, contact, user, account, bot, agent, AI | any actor, Kind = Human or Bot. |
 | `ENG.VLT.310.110.COR` | Property | field, attribute, column | a named, typed value on objects. |
 | `ENG.VLT.310.111.COR` | Query | saved search, smart list, filter | live list of objects matching rules. |
@@ -23,13 +21,13 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 | `ENG.VLT.310.113.COR` | Task | to-do, todo, action item, chore, errand, housework, ticket, issue, work item, story | something to get done, with status and dates. |
 | `ENG.VLT.310.114.COR` | Template | preset, blueprint, starter, boilerplate | reusable starting object for a type. |
 | `ENG.VLT.310.115.COR` | Type | object type, kind, class | the kind of an object; sets its layout, properties and templates. |
-| `ENG.VLT.310.116.COR` | Video | footage, movie file, clip | video file. |
 | `ENG.VLT.310.117.COR` | View | layout view, saved view, perspective, lens | a saved way to show a set of objects, with its own sorts, filters and layout (list, table, kanban, calendar, timeline). |
 
 ## Default (COR)
 
 | Code | Type | Synonyms | Definition |
 |---|---|---|---|
+| `ENG.VLT.310.251.COR` | Audio | sound, recording, voice memo, track file | audio file. |
 | `ENG.VLT.310.246.COR` | Book | novel, ebook, audiobook, title | a book. |
 | `ENG.VLT.310.201.COR` | Bookmark | link, web clip, URL, favorite, saved page | saved web address with preview. |
 | `ENG.VLT.310.247.COR` | Item | grocery item, shopping item, pantry item, wishlist item, want | thing to buy or stock, for shopping lists (your Anytype "Item"). |
@@ -37,8 +35,11 @@ Tiers: **System** (locked, app needs it), **Default** (User tier, ships pre-inst
 | `ENG.VLT.310.206.COR` | Organization | company, business, org, client, customer, brand, nonprofit, agency, employer | a group of people acting as one. |
 | `ENG.VLT.310.203.COR` | Project | efforts, initiative, program, workstream | group of tasks toward one outcome. |
 | `ENG.VLT.310.249.COR` | Recipe | dish, meal, cooking instructions | how to cook something. |
+| `ENG.VLT.310.252.COR` | Video | footage, movie file, clip | video file. |
 
 Book, Item, Movie and Recipe became default types on 2026-12-29 and are numbered 246 to 249. Their old codes (`603.MED`, `403.LIF`, `607.MED`, `411.LIF`) are retired and not reused.
+
+Audio (251, was 101) and Video (252, was 116) became default types on 2026-12-30. Participant stopped being a type the same day: it is the `participant` property (`ENG.VLT.320.134.COR`).
 
 ## Work, product and engineering (DEV)
 

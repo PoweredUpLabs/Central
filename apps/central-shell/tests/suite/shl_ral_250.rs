@@ -259,6 +259,45 @@ pub fn shl_ral_250_207_save_and_cancel() {
             return Err("Types panel does not show Dish".into());
         }
 
+        // Leaving the Object types preview by Escape or a click outside asks before it
+        // drops a change, and closes straight away when there is none.
+        let schema = window.global::<central_shell::SchemaUiBridge>();
+        let open_preview = || {
+            schema.set_space_settings_open(true);
+            schema.invoke_edit_type(fx.type_id.as_str().into());
+            schema.set_space_settings_open(false);
+        };
+        open_preview();
+        wait(40).await;
+        // Looking a field up builds the preview, as drawing it does in the app.
+        field(&window, "name")?;
+        wait(20).await;
+        schema.set_type_leave_requests(schema.get_type_leave_requests() + 1);
+        wait(40).await;
+        if schema.get_type_editor_open() || schema.get_type_leave_open() {
+            return Err("leaving an unchanged type should close without asking".into());
+        }
+
+        open_preview();
+        wait(40).await;
+        field(&window, "name")?.set_accessible_value("Plate");
+        wait(20).await;
+        schema.set_type_leave_requests(schema.get_type_leave_requests() + 1);
+        wait(40).await;
+        if !schema.get_type_editor_open() || !schema.get_type_leave_open() {
+            return Err("leaving with a new name should ask first".into());
+        }
+        click(&window, "SHL.RAL.250.207.DSK@keep-editing").await?;
+        if !schema.get_type_editor_open() || schema.get_type_leave_open() {
+            return Err("Keep editing should stay on the draft".into());
+        }
+        schema.set_type_leave_requests(schema.get_type_leave_requests() + 1);
+        wait(40).await;
+        click(&window, "SHL.RAL.250.207.DSK@discard").await?;
+        if schema.get_type_editor_open() || names(&vault, &fx.type_id).0 != "Dish" {
+            return Err("Discard should close and keep the saved name".into());
+        }
+
         // A System type refuses a rename: the message shows, nothing changes and
         // the sidebar stays open.
         let collection = system_type_id(&vault.lock().unwrap())?;
