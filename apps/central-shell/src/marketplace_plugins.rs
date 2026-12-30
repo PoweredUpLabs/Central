@@ -220,6 +220,10 @@ pub(crate) fn run_and_refresh(
         move |(status, catalog, plugin_status)| {
             if let Some(window) = weak.upgrade() {
                 crate::refresh_marketplace_installables(&window, &catalog);
+                // EXT.MGR: a hub already open under the Marketplace shows the change.
+                if window.global::<crate::ExtensionHubBridge>().get_open() {
+                    crate::extension_hub::refresh(&window, runtime);
+                }
                 let state = window.global::<MarketplaceState>();
                 if plugin_status {
                     state.set_plugin_status(status.into());

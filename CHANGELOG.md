@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 - Design: the marketplace window no longer has an Installed tab; the extension hub lists what is installed and the Tools tile opens it. `EXT.MGR.210.201` is retired (claude/project-thread-pz6uad).
+- Extension hub in the app (`EXT.MGR.010.001`, Extensions: manager): Start menu · Extensions now lists what is installed by kind in the side rail, with search, each item's own settings, Remove with a confirm, and an empty state (claude/project-thread-um66pu).
 - Extension hub design (Figma): list and details layout with a screen for each kind of extension, turned off, remove and nothing installed; five new `EXT.MGR` (Extensions: manager) codes (claude/project-thread-pz6uad).
 - Search window: the arrow keys now scroll the list to the highlighted row (`SHL.TOP.120.301`, claude/project-thread-kl84oy).
 

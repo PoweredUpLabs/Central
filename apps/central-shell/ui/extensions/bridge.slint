@@ -1,0 +1,80 @@
+// EXT.MGR — Extension hub: what Rust fills and what the screen calls (`src/extension_hub.rs`).
+
+export struct ExtRow {
+    // Empty for a kind header.
+    id: string,
+    name: string,
+    // Header text ("Tools", "Plugins", …) on header rows.
+    header: string,
+    // "tool", "plugin", "pack" or "hub"; a plugin id can pick its own icon.
+    icon: string,
+}
+
+export struct ExtField {
+    page: string,
+    key: string,
+    label: string,
+    help: string,
+    // "toggle", "select", "text", "number" or "secret".
+    kind: string,
+    on: bool,
+    text: string,
+    options: [string],
+    selected: int,
+}
+
+export struct ExtLine {
+    title: string,
+    detail: string,
+    // Button label; empty for a line that only says something.
+    action: string,
+    // "command", "open-type" or "updates".
+    action-kind: string,
+    action-id: string,
+    action-name: string,
+    action-plural: string,
+}
+
+export struct ExtSection {
+    title: string,
+    lines: [ExtLine],
+    fields: [ExtField],
+}
+
+export struct ExtDetail {
+    id: string,
+    // The plugin, pack or hub id behind `id`.
+    target: string,
+    name: string,
+    icon: string,
+    // "Plugin · by Central · summary".
+    byline: string,
+    removable: bool,
+    remove-title: string,
+    remove-body: string,
+    // "Version 0.1.0" and the line under it.
+    sections: [ExtSection],
+}
+
+export global ExtensionHubBridge {
+    in-out property <bool> open: false;
+    in-out property <string> query: "";
+    in-out property <[ExtRow]> rows;
+    // False until the first load, so "Nothing installed" never flashes.
+    in-out property <bool> loaded: false;
+    in-out property <int> total: 0;
+    in-out property <ExtDetail> detail;
+    in-out property <bool> confirm-remove: false;
+    // Narrow windows show the list or one item's settings, not both.
+    in-out property <bool> picked: false;
+    // Why the last change failed, if it did.
+    in-out property <string> status: "";
+
+    callback refresh();
+    callback search(string);
+    callback select(string);
+    callback remove(string);
+    callback set-toggle(string, string, string, bool);
+    callback set-choice(string, string, string, string);
+    callback set-text(string, string, string, string);
+}

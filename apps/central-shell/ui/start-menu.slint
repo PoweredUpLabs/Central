@@ -7,6 +7,7 @@ import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 import { SettingsUiBridge } from "settings/vault.slint";
 import { SchemaUiBridge } from "cvs-scm.slint";
 import { MarketplaceState } from "marketplace/catalog.slint";
+import { ExtensionHubBridge } from "extensions/bridge.slint";
 import { ShlBnt } from "shl-bnt.slint";
 
 struct StartEntry { id: string, label: string, icon: image }
@@ -220,8 +221,9 @@ export component StartMenu inherits FocusScope {
             SidebarUiBridge.open-bin();
         }
         else if id == "import" || id == "vault" { root.show-settings("vault"); }
-        else if id == "extensions" || id == "plugins" {
-            MarketplaceState.active-tab = id == "plugins" ? 2 : 0;
+        else if id == "extensions" { ExtensionHubBridge.open = true; }
+        else if id == "plugins" {
+            MarketplaceState.active-tab = 2;
             CentralUiBridge.extension_library_open = true;
         }
     }
