@@ -54,6 +54,9 @@ export component SpaceSidebar inherits Rectangle {
                     }
                     new-clicked => { SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank"); }
                     more-clicked => { SidebarUiBridge.open-create-menu(); }
+                    menu-space-settings => { CentralUiBridge.settings_modal_open = true; }
+                    menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
+                    menu-delete => { SidebarUiBridge.request-delete-space(); }
                 }
 
                 if CentralUiBridge.space_switcher_open : Rectangle {
