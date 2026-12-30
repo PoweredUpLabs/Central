@@ -18,6 +18,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 - Extension hub design (Figma): list and details layout with a screen for each kind of extension, turned off, remove and nothing installed; five new `EXT.MGR` (Extensions: manager) codes (claude/project-thread-pz6uad).
 - Search window: the arrow keys now scroll the list to the highlighted row (`SHL.TOP.120.301`, claude/project-thread-kl84oy).
 
+- "I've lost my vault key" now leads to **Recover your vault key**: where this system keeps a saved key and how to get it, with a copyable script on Windows. It says so when there is no saved key or no steps for this system (`SHL.SET.050.004.DSK`, CNTRL-F-300, claude/cleaner-343-552-627).
 - **CNTRL-F-437 Gallery view** (`CVS.QRY.240`, #882): cards show tag chips, a tint per card and a readable date, shrink in narrow windows, and scroll to the focused card.
 - The host secrets files (`device.secrets`, `vault-key.secrets`) are no longer sealed under a passphrase built into the app. On a computer with a secure key store each is sealed under a random key kept there, and old files are moved over the first time they open. Without a key store they keep the old passphrase and the vault key must be protected by a password (CNTRL-B-027).
 - Marketplace is now part of **Extensions**: codes move from `MKT` to `EXT.MKT` (Extensions: marketplace) and `EXT.MGR` (Extensions: installed hub), the Extension Host is `ENG.EXH`, and the app calls the area Extensions (claude/project-thread-f4ueea).
