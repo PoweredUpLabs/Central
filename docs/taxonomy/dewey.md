@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 9.0.0**
+**Version: 9.0.1**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **9.0.0** (paired with `dewey-proposed.md` **9.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **9.0.1** (paired with `dewey-proposed.md` **9.0.1**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -252,7 +252,7 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 - `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` (📋) — prior evidence (unverified, was ✅): `main.rs` bind spaces
 - `SHL.DOK.210.201.DSK` `select_space(space_id)` switching active vault partition (📋) — prior evidence (unverified, was ✅): `UiIntent::SwitchSpace`
 - `SHL.DOK.220.101.DSK` Joined Public Community Hubs list (generic third-party) (📋); removed from the app 2026-12-28 with the wide channel list (the Dock is slim only)
-- `SHL.DOK.410.201.DSK` + New Space creation modal & UCAN root initialization (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateSpace`
+- `SHL.DOK.410.201.DSK` New space window (`new-space-dialog`): name, Private to this vault, Cancel, Create space; opens from New space in the account menu (`SHL.STM.410.005`) and the space switcher, and initializes the UCAN root (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateSpace`
 
 **SHL.RAL — Side rails (left and right)**
 
@@ -818,7 +818,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **838** live codes in 9.0.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **838** live codes in 9.0.1 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -1049,7 +1049,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | ~~`SHL.STM.410.002.DSK`~~ | submenu start-menu › Recent (retired 2026-12-28; now a section of the start menu) | removed |
 | ~~`SHL.STM.410.003.DSK`~~ | submenu start-menu › Help (retired 2026-12-28; Help is in the central menu) | removed |
 | `SHL.STM.410.004.DSK` | Recent section in the start menu | `864:23619` |
-| `SHL.STM.410.005.DSK` | Account menu: switch vault and sign out (`menu/account`) | — |
+| `SHL.STM.410.005.DSK` | Account menu: switch vault, new space and sign out (`menu/account`) | — |
 | `SHL.STM.410.006.DSK` | Switch vault dialog, with PIN or password (`switch-vault-dialog`) | — |
 | `SHL.TTL.010.001.DSK` | title-bar | `256:697` |
 | window button: minimize | `SHL.TTL.140.201.DSK` | `2355:99302` |
@@ -1940,6 +1940,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 9.0.1 (2026-12-30)
+
+**PATCH.** Powerline approved the New space mock-up: the account menu (`SHL.STM.410.005`) gains a New space row that opens the New space window, which keeps its code `SHL.DOK.410.201`. No code added or moved. The Team Library has the `new-space-dialog` component again.
 
 ### 9.0.0 (2026-12-29)
 
