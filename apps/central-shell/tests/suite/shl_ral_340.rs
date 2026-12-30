@@ -306,6 +306,9 @@ pub fn shl_ral_340_201_add_and_remove() {
         open_type_editor(&window, &fx.type_id).await?;
         let bridge = window.global::<central_shell::SchemaUiBridge>();
         bridge.invoke_type_edit_found_property_add("mood".into());
+        if !by_label(&window, "SHL.RAL.340.104.DSK").is_empty() {
+            return Err("Mood is still listed under Found in objects".into());
+        }
         let url_row = section_value(&window, "SHL.RAL.340.102.DSK")?;
         if !url_row.contains("url") {
             return Err(format!("panel before remove {url_row}"));
@@ -333,8 +336,80 @@ pub fn shl_ral_340_201_add_and_remove() {
         if !panel.contains(&"mood".to_string()) {
             return Err(format!("mood not on panel {:?}", panel));
         }
+
+        // Beside an open object, a property picked with + waits for Save too.
+        let rating = vault
+            .lock()
+            .expect("vault")
+            .create_property_object(SPACE, "rating", "Rating", PropertyFormat::Number)
+            .expect("rating")
+            .id;
+        let bridge = window.global::<central_shell::SchemaUiBridge>();
+        bridge.invoke_edit_type_beside(fx.type_id.clone().into());
+        wait(60).await;
+        bridge.invoke_attach_property(rating.clone().into(), "panel".into());
+        wait(60).await;
+        let draft = section_value(&window, "SHL.RAL.340.102.DSK")?;
+        if !draft.contains("rating") {
+            return Err(format!("picked property not shown: {draft}"));
+        }
+        click_label(&window, "SHL.RAL.250.207.DSK@cancel").await?;
+        wait(80).await;
+        let ty = vault
+            .lock()
+            .expect("vault")
+            .get_object(&fx.type_id)
+            .expect("type")
+            .expect("type doc");
+        let saved = db_core::model::read_id_list_prop(&ty, "panel_properties");
+        if saved.contains(&rating) {
+            return Err("Cancel kept the picked property".into());
+        }
         Ok(())
     });
+}
+
+fn handle_centre(
+    window: &CentralShell,
+    property_id: &str,
+) -> Result<slint::LogicalPosition, String> {
+    let wanted = format!("drag:{property_id}");
+    let handle = by_label(window, "SHL.RAL.340.301.DSK")
+        .into_iter()
+        .find(|hit| hit.accessible_value().unwrap_or_default() == wanted.as_str())
+        .ok_or_else(|| format!("no handle {wanted}"))?;
+    let at = handle.absolute_position();
+    let size = handle.size();
+    Ok(slint::LogicalPosition::new(
+        at.x + size.width / 2.0,
+        at.y + size.height / 2.0,
+    ))
+}
+
+async fn drag(window: &CentralShell, from: slint::LogicalPosition, to: slint::LogicalPosition) {
+    use slint::platform::{PointerEventButton, WindowEvent};
+    let send = |event| window.window().dispatch_event(event);
+    send(WindowEvent::PointerMoved { position: from });
+    send(WindowEvent::PointerPressed {
+        position: from,
+        button: PointerEventButton::Left,
+    });
+    wait(20).await;
+    for step in 1..=5 {
+        let part = step as f32 / 5.0;
+        send(WindowEvent::PointerMoved {
+            position: slint::LogicalPosition::new(
+                from.x + (to.x - from.x) * part,
+                from.y + (to.y - from.y) * part,
+            ),
+        });
+        wait(20).await;
+    }
+    send(WindowEvent::PointerReleased {
+        position: to,
+        button: PointerEventButton::Left,
+    });
+    wait(60).await;
 }
 
 pub fn shl_ral_340_301_drag_between_sections() {
@@ -356,8 +431,26 @@ pub fn shl_ral_340_301_drag_between_sections() {
         open_note(&window, &vault, &fx.note_a);
         open_type_editor(&window, &fx.type_id).await?;
         let bridge = window.global::<central_shell::SchemaUiBridge>();
-        bridge.invoke_type_edit_property_arm_drag(status_id.clone().into(), "header".into());
-        bridge.invoke_type_edit_property_drop(status_id.clone().into(), "hidden".into(), 0);
+        // Press Status's handle, move under Done and let go: a real drag.
+        let done_id = vault
+            .lock()
+            .expect("vault")
+            .property_object_by_key(SPACE, "done")
+            .expect("done")
+            .expect("done prop")
+            .id;
+        let from = handle_centre(&window, &status_id)?;
+        let to = handle_centre(&window, &done_id)?;
+        drag(
+            &window,
+            from,
+            slint::LogicalPosition::new(to.x, to.y + 20.0),
+        )
+        .await;
+        let hidden_draft = section_value(&window, "SHL.RAL.340.103.DSK")?;
+        if hidden_draft != "hidden:done,status" {
+            return Err(format!("after the drag: {hidden_draft}"));
+        }
         bridge.invoke_type_edit_property_menu(tag_id.into(), "down".into());
         click_label(&window, "SHL.RAL.250.207.DSK@save").await?;
         wait(80).await;
