@@ -133,6 +133,8 @@ mod cvs_qry_280_301;
 mod cvs_qry_290_101;
 #[path = "suite/cvs_qry_290_102.rs"]
 mod cvs_qry_290_102;
+#[path = "suite/cvs_qry_290_202.rs"]
+mod cvs_qry_290_202;
 #[path = "suite/cvs_qry_290_301.rs"]
 mod cvs_qry_290_301;
 #[path = "suite/cvs_qry_290_302.rs"]
@@ -269,6 +271,7 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_qry_280_203", "cvs_qry_280_203_timeline_shows_the_range") => cvs_qry_280_203::cvs_qry_280_203_timeline_shows_the_range(),
         ("cvs_qry_280_204", "cvs_qry_280_204_bar_spans_the_dates") => cvs_qry_280_204::cvs_qry_280_204_bar_spans_the_dates(),
         ("cvs_qry_290_102", "cvs_qry_290_102_undated_rows_sit_below") => cvs_qry_290_102::cvs_qry_290_102_undated_rows_sit_below(),
+        ("cvs_qry_290_202", "cvs_qry_290_202_date_an_undated_row") => cvs_qry_290_202::cvs_qry_290_202_date_an_undated_row(),
         ("cvs_qry_290_302", "cvs_qry_290_302_scale_is_saved_and_today_returns") => cvs_qry_290_302::cvs_qry_290_302_scale_is_saved_and_today_returns(),
         ("cvs_qry_290_901", "cvs_qry_290_901_empty_range_says_so") => cvs_qry_290_901::cvs_qry_290_901_empty_range_says_so(),
         ("cvs_qry_230_101", "cvs_qry_230_101_start_and_end_are_saved_on_the_view") => cvs_qry_230_101::cvs_qry_230_101_start_and_end_are_saved_on_the_view(),
@@ -391,6 +394,7 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("cvs_qry_280_204", "cvs_qry_280_204_bar_spans_the_dates"),
     ("cvs_qry_290_102", "cvs_qry_290_102_undated_rows_sit_below"),
+    ("cvs_qry_290_202", "cvs_qry_290_202_date_an_undated_row"),
     (
         "cvs_qry_290_302",
         "cvs_qry_290_302_scale_is_saved_and_today_returns",
