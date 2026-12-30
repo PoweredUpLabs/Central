@@ -91,6 +91,12 @@ export component CalendarView inherits VerticalLayout {
         }
     }
 
+    if ViewsUiBridge.window_truncated : Text {
+        text: "Showing the first 1,000";
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-body-sm;
+    }
+
     if ViewsUiBridge.calendar_span == "week" : Rectangle {
         height: 0px;
         accessible-role: list;

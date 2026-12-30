@@ -252,7 +252,7 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 - `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` (📋) — prior evidence (unverified, was ✅): `main.rs` bind spaces
 - `SHL.DOK.210.201.DSK` `select_space(space_id)` switching active vault partition (📋) — prior evidence (unverified, was ✅): `UiIntent::SwitchSpace`
 - `SHL.DOK.220.101.DSK` Joined Public Community Hubs list (generic third-party) (📋); removed from the app 2026-12-28 with the wide channel list (the Dock is slim only)
-- `SHL.DOK.410.201.DSK` + New Space creation modal & UCAN root initialization (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateSpace`
+- `SHL.DOK.410.201.DSK` New space window (`new-space-dialog`): name, Private to this vault, Cancel, Create space; opens from New space in the account menu (`SHL.STM.410.005`), and initializes the UCAN root (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateSpace`
 
 **SHL.RAL — Side rails (left and right)**
 
@@ -555,8 +555,8 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `AGT.RTR.210.201.COR` Route between local GGUF and cloud API (📋) — prior evidence (unverified, was 🧪): `DualInferenceRouter` + trait + Gemini URL validator + MockDualBackend; **no `llama-cpp-rs` / `rig-core` deps**
 - `AGT.RTR.210.202.COR` Agent provider layer — trait, presets, OpenAI-compatible / Anthropic / Gemini adapters (`extensions/ai-hub/src/agent/`) (🧪)
 - `AGT.RTR.210.203.COR` Local model runtime plugins — `LocalRuntime`, `RuntimeRegistry`, llama.cpp reference (`extensions/ai-hub/src/agent/runtime/`) (🧪)
-- `AGT.RTR.210.502.COR` ACP adapter: spawn a CLI agent, run a session, route its permission requests (📋) — `plugins/ai/src/agent/acp.rs` (#142)
-- `AGT.RTR.210.503.COR` MCP client for outside servers, tools offered under per-agent grants (📋) — `plugins/ai/src/agent/mcp_client.rs` (#142)
+- `AGT.RTR.210.502.COR` ACP adapter: spawn a CLI agent, run a session, route its permission requests through the policy gate; unknown agent requests get method-not-found (🧪) — `plugins/ai/src/agent/acp.rs` (#142), tests: `agt_rtr_210_502_*`
+- `AGT.RTR.210.503.COR` MCP client for outside servers (rmcp, stdio), tools named `<slug>_<tool>`, gated as Outside so they ask by default; per-agent grants filter the offer (🧪) — `plugins/ai/src/agent/mcp_client.rs` (#142), tests: `agt_rtr_210_503_*`; tool loop `agent/tool_loop.rs` (run_turn, OutsideExecutor) with gate and run record
 - `AGT.RTR.210.504.COR` One-shot CLI fallback for CLIs with no ACP mode: template like `claude -p {prompt}`, stdout as one reply, 120 s timeout, no tools (🧪) — `plugins/ai/src/agent/oneshot.rs`; tests: `agt_rtr_210_504_*` (#142)
 
 ### Layer 4: EXT — Extensions (extension hub and marketplace)
@@ -819,7 +819,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **838** live codes in 9.0.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **839** live codes in 9.1.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -935,6 +935,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | Timeline scale and Today (CNTRL-F-048, #230) | `CVS.QRY.290.302.DSK` |
 | Timeline empty state (CNTRL-F-048, #230) | `CVS.QRY.290.901.DSK` |
 | Timeline drag to move and resize (CNTRL-F-048, #230) | `CVS.QRY.290.301.DSK` |
+| Timeline: give an undated row dates (CNTRL-F-048, #230) | `CVS.QRY.290.202.DSK` |
 | header-property-tip | `CVS.BLK.120.301.DSK` |
 | object-description | `CVS.BLK.110.205.DSK` |
 | object-page Title-first | `CVS.BLK.140.003.DSK` |
@@ -1050,7 +1051,7 @@ Powerline approved assigning codes to every Team Library component that had none
 | ~~`SHL.STM.410.002.DSK`~~ | submenu start-menu › Recent (retired 2026-12-28; now a section of the start menu) | removed |
 | ~~`SHL.STM.410.003.DSK`~~ | submenu start-menu › Help (retired 2026-12-28; Help is in the central menu) | removed |
 | `SHL.STM.410.004.DSK` | Recent section in the start menu | `864:23619` |
-| `SHL.STM.410.005.DSK` | Account menu: switch vault and sign out (`menu/account`) | — |
+| `SHL.STM.410.005.DSK` | Account menu: switch vault, new space and sign out (`menu/account`) | — |
 | `SHL.STM.410.006.DSK` | Switch vault dialog, with PIN or password (`switch-vault-dialog`) | — |
 | `SHL.TTL.010.001.DSK` | title-bar | `256:697` |
 | window button: minimize | `SHL.TTL.140.201.DSK` | `2355:99302` |
@@ -1942,6 +1943,14 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
 
+### 9.1.0 (2026-12-30)
+
+**MINOR.** Added `CVS.QRY.290.202` (Timeline: give an undated row dates), approved in #230.
+
+### 9.0.1 (2026-12-30)
+
+**PATCH.** Powerline approved the New space mock-up: the account menu (`SHL.STM.410.005`) gains a New space row that opens the New space window, which keeps its code `SHL.DOK.410.201`. No code added or moved. The Team Library has the `new-space-dialog` component again.
+
 ### 9.0.0 (2026-12-29)
 
 **MAJOR.** Powerline: the marketplace window no longer has an Installed tab, because the extension hub (`EXT.MGR`, Extensions: manager) lists what is installed. `EXT.MGR.210.201` (installed tab) is retired; see §9.3.
@@ -2092,4 +2101,5 @@ Baseline after the refactor; adds the **APP** layer (#370), semver rules, and th
 | 2026-12-12 | Added `PLG.AIX.510.401`, `510.501`, `AGT.CMD.110.201`, `AGT.CMD.210.205`, `AGT.CMD.210.208`, `AGT.PRF.310.201`; reworded `AGT.PRF.110.404` (Tool grants allow, ask or never); Agent run `ENG.VLT.310.242` and Rule `ENG.VLT.310.243` types in `types.md`; their 12 properties proposed in `dewey-proposed.md` (CNTRL-F-015, #141) | Claude |
 | 2026-12-12 | Added `AGT.CMD.210.204.DSK`, `AGT.CMD.220.201.DSK`; Schedule `ENG.VLT.310.244` and Trigger `ENG.VLT.310.245` types; schedule properties `ENG.VLT.320.300`–`309` (CNTRL-F-019, #145 Part A) | Grokbot |
 | 2026-12-12 | Added `ENG.SRV.040.206.SVR` (`POST /v1/agent/ask` phone agent-ask relay, CNTRL-F-019, #145 Part B). Moved from `dewey-proposed.md` | Grokbot |
+| 2026-12-12 | `AGT.RTR.210.502.COR` (ACP adapter) and `AGT.RTR.210.503.COR` (outside MCP client, rmcp) built and tested, planned → 🧪; tool-grant screens and run-record wiring still to do, CNTRL-F-016, #142 | Claude |
 | 2026-12-30 | 10.0.0: Audio `ENG.VLT.310.101` → `310.251` and Video `310.116` → `310.252` (now default types); Participant type `310.108` retired for the property `ENG.VLT.320.134.COR` | Claude |

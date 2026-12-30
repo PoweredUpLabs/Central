@@ -349,6 +349,13 @@ pub enum ViewsIntent {
         /// Days to move the end.
         end_days: i32,
     },
+    /// Give an undated Timeline row dates, starting `day_offset` days into the range.
+    DateSpan {
+        /// Object id.
+        object_id: String,
+        /// Days after the Timeline's first day.
+        day_offset: i32,
+    },
     /// Create an object over a span of the Schedule's day, in minutes after midnight.
     CreateBlock {
         /// Start minute.
@@ -529,6 +536,9 @@ pub struct ViewsSession {
     /// Rows with no start.
     #[serde(default)]
     pub timeline_undated: Vec<TimelineRow>,
+    /// The date layout on screen has more rows than it reads.
+    #[serde(default)]
+    pub window_truncated: bool,
     /// `HH:MM` local by object id, for rows whose date carries a time.
     #[serde(default)]
     pub calendar_times: BTreeMap<String, String>,
@@ -1160,6 +1170,13 @@ pub fn apply_views_intent(
             move_span(vault, session, object_id, *start_days, *end_days)?;
             refresh_session(vault, session)?;
         }
+        ViewsIntent::DateSpan {
+            object_id,
+            day_offset,
+        } => {
+            date_span(vault, session, object_id, *day_offset)?;
+            refresh_session(vault, session)?;
+        }
         ViewsIntent::CloseCalendarDay => {
             session.calendar_open_day.clear();
             refresh_session(vault, session)?;
@@ -1400,6 +1417,7 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
         .join(",");
     session.empty = filtered.total == 0;
     session.groups_json = publish_groups(&filtered, active, &opts);
+    session.window_truncated = false;
     if active.layout == ViewLayout::Calendar {
         publish_calendar(vault, session, active, &ctx)?;
     }
@@ -1716,6 +1734,7 @@ fn publish_schedule(
         &Local,
         Some(&QueryCapability::owner()),
     )?;
+    session.window_truncated = window.truncated;
     let timed = timed_keys(vault, &session.owner_id)?;
     let needle = session.search_text.trim().to_lowercase();
     let start_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
@@ -1870,19 +1889,26 @@ fn move_span(
         let text = day.format("%Y-%m-%d").to_string();
         moved_time(&doc, key, &text, &timed).or_else(|| day_to_millis(&text))
     };
-    let new_start = shift(start, start_days);
+    let end_key = view.end_property.as_deref().filter(|k| *k != start_key);
+    let end = end_key.and_then(|key| day_of(&doc, key, &timed));
+    let mut new_start = shift(start, start_days);
+    // Resizing from the left stops at the end.
+    if end_days == 0 {
+        if let Some(end) = end.filter(|end| *end >= start) {
+            new_start = new_start.min(end);
+        }
+    }
     if start_days != 0 {
         if let Some(ms) = value(start_key, new_start) {
             vault.set_typed_property(object_id, start_key, PropertyValue::DateTime(ms), true)?;
         }
     }
-    let Some(end_key) = view.end_property.as_deref().filter(|k| *k != start_key) else {
+    let Some(end_key) = end_key else {
         return Ok(());
     };
     if end_days == 0 {
         return Ok(());
     }
-    let end = day_of(&doc, end_key, &timed);
     // Resizing a bar with no end yet counts from its start; moving one leaves the end empty.
     if end.is_none() && start_days != 0 {
         return Ok(());
@@ -1894,6 +1920,43 @@ fn move_span(
     };
     if let Some(ms) = ms {
         vault.set_typed_property(object_id, end_key, PropertyValue::DateTime(ms), true)?;
+    }
+    Ok(())
+}
+
+/// Start an undated row on a Timeline day, ending a day later when an End property is bound.
+fn date_span(
+    vault: &mut VaultManager,
+    session: &ViewsSession,
+    object_id: &str,
+    day_offset: i32,
+) -> Result<(), VaultError> {
+    let view = vault
+        .views_of(&session.owner_id)?
+        .into_iter()
+        .find(|v| v.id == session.active_view_id)
+        .ok_or_else(|| VaultError::ObjectNotFound(session.active_view_id.clone()))?;
+    let start_key = match view.date_property.as_deref() {
+        None | Some("due" | "due_at") => DUE_DATE_KEY,
+        Some(key) => key,
+    };
+    let Ok(from) = chrono::NaiveDate::parse_from_str(&session.timeline_from, "%Y-%m-%d") else {
+        return Ok(());
+    };
+    let last = session.timeline_days.max(1) - 1;
+    let offset = i64::from(day_offset).clamp(0, last);
+    let Some(start) = from.checked_add_signed(chrono::TimeDelta::days(offset)) else {
+        return Ok(());
+    };
+    let mut write = |key: &str, day: chrono::NaiveDate| -> Result<(), VaultError> {
+        if let Some(ms) = day_to_millis(&day.format("%Y-%m-%d").to_string()) {
+            vault.set_typed_property(object_id, key, PropertyValue::DateTime(ms), true)?;
+        }
+        Ok(())
+    };
+    write(start_key, start)?;
+    if let Some(end_key) = view.end_property.as_deref().filter(|k| *k != start_key) {
+        write(end_key, start.succ_opt().unwrap_or(start))?;
     }
     Ok(())
 }
@@ -1960,6 +2023,7 @@ fn publish_calendar(
         &Local,
         Some(&QueryCapability::owner()),
     )?;
+    session.window_truncated = window.truncated;
     let timed = timed_keys(vault, &session.owner_id)?;
     let needle = session.search_text.trim().to_lowercase();
     let start_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
@@ -2067,6 +2131,7 @@ fn publish_timeline(
         &Local,
         Some(&QueryCapability::owner()),
     )?;
+    session.window_truncated = window.truncated;
     let timed = timed_keys(vault, &session.owner_id)?;
     let needle = session.search_text.trim().to_lowercase();
     let start_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
@@ -2097,8 +2162,25 @@ fn publish_timeline(
     };
     let wanted = |doc: &&ObjectDoc| doc.title().to_lowercase().contains(&needle);
     session.timeline_rows = window.rows.iter().filter(wanted).map(row).collect();
-    // Lanes in Status order, else by name, with "(empty)" last; rows keep the view's order.
+    // Lanes in the property's option order, else Status order, else by name, with "(empty)"
+    // last; rows keep the view's order.
+    let options: Vec<String> = match view.group_by.as_deref() {
+        Some(key) => {
+            let space_id = vault
+                .get_object(&session.owner_id)?
+                .map(|owner| owner.space_id);
+            match space_id {
+                Some(space_id) => vault
+                    .library_property(&space_id, key)?
+                    .map(|record| record.options.into_iter().map(|o| o.name).collect())
+                    .unwrap_or_default(),
+                None => Vec::new(),
+            }
+        }
+        None => Vec::new(),
+    };
     session.timeline_rows.sort_by_key(|row| {
+        let option = options.iter().position(|label| *label == row.lane);
         let rank = [
             TASK_STATUS_BACKLOG,
             TASK_STATUS_DESIGN,
@@ -2110,6 +2192,7 @@ fn publish_timeline(
         .position(|status| *status == row.lane);
         (
             row.lane == "(empty)",
+            option.unwrap_or(usize::MAX),
             rank.unwrap_or(usize::MAX),
             row.lane.clone(),
         )

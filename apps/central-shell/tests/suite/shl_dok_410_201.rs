@@ -58,7 +58,7 @@ pub fn shl_dok_410_201_new_space_modal_initializes_ucan_root() {
         });
         window.show().unwrap();
 
-        // New space opens from the left rail's space switcher.
+        // New space opens from the account menu in the start menu.
         let pick = |key: &str| {
             dewey_select(&window, key)
                 .into_iter()
@@ -66,16 +66,11 @@ pub fn shl_dok_410_201_new_space_modal_initializes_ucan_root() {
                 .unwrap_or_else(|| panic!("{key}"))
         };
         assert!(!bridge.get_new_space_modal_open());
-        // The dock's "+" tile (no value) opens it too.
-        pick("SHL.DOK.410.201.DSK@#button")
+        bridge.set_start_menu_open(true);
+        pick("SHL.STM.410.005.DSK")
             .single_click(PointerEventButton::Left)
             .await;
-        assert!(bridge.get_new_space_modal_open(), "dock + opens the dialog");
-        bridge.set_new_space_modal_open(false);
-        pick("SHL.RAL.020.001.DSK@switch")
-            .single_click(PointerEventButton::Left)
-            .await;
-        pick("SHL.DOK.410.201.DSK@switcher:new")
+        pick("SHL.ENT.011.074.DSK@new-space")
             .single_click(PointerEventButton::Left)
             .await;
         assert!(bridge.get_new_space_modal_open());
@@ -112,10 +107,11 @@ pub fn shl_dok_410_201_new_space_modal_initializes_ucan_root() {
         assert!(bridge.get_new_space_modal_open());
         cancel.single_click(PointerEventButton::Left).await;
         assert!(!bridge.get_new_space_modal_open());
-        pick("SHL.RAL.020.001.DSK@switch")
+        bridge.set_start_menu_open(true);
+        pick("SHL.STM.410.005.DSK")
             .single_click(PointerEventButton::Left)
             .await;
-        pick("SHL.DOK.410.201.DSK@switcher:new")
+        pick("SHL.ENT.011.074.DSK@new-space")
             .single_click(PointerEventButton::Left)
             .await;
         assert!(bridge.get_new_space_modal_open());

@@ -14,6 +14,23 @@ Source: Powerline, 2026-12-30: Audio, Video and Organization stay in every new v
 | Renamed | Video `ENG.VLT.310.116.COR` | **`ENG.VLT.310.252.COR`** | Default types use the 2xx range |
 | Retired | Participant type `ENG.VLT.310.108.COR` | `ENG.VLT.320.134.COR` | Now the `participant` property |
 
+## 9.1.0 (2026-12-30)
+
+Source: CNTRL-F-048 (#230), PR #1042; Powerline, 2026-12-30: merge the Timeline fixes, keeping staging's codes.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Added | | `CVS.QRY.290.202` | Timeline: give an undated row dates |
+
+## 9.0.1 (2026-12-30)
+
+Source: Powerline, 2026-12-30: approved the New space mock-up and asked for a Dewey code and a library component. The window already had its code, so none is added.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Clarified | `SHL.DOK.410.201` | | New space window (`new-space-dialog`), now also opened from the account menu |
+| Clarified | `SHL.STM.410.005` | | Account menu gains a New space row |
+
 ## 9.0.0 (2026-12-29)
 
 Source: Powerline, 2026-12-29: drop the marketplace's Installed tab, since the extension hub covers it.
