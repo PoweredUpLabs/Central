@@ -198,6 +198,7 @@ pub fn wire_settings_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) 
     }
     wire_lock_screen(window, &slot);
     wire_sign_out(window, &slot);
+    wire_preferences(window, &slot.borrow().vault);
     {
         let weak = window.as_weak();
         window
@@ -717,4 +718,42 @@ fn wire_switch_vault(window: &CentralShell, slot: &Rc<RefCell<SettingsSlot>>) {
                 }
             }
         });
+}
+
+/// Spell check, Date format and Notifications: loaded at start, saved on each change.
+/// The date format applies at once to every date Central shows.
+fn wire_preferences(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
+    let bridge = window.global::<SettingsUiBridge>();
+    match vault.lock().expect("vault").ui_preferences() {
+        Ok(prefs) => {
+            db_core::ui_preferences::set_date_format(prefs.date_format);
+            bridge.set_spell_check(prefs.spell_check);
+            bridge.set_date_format(i32::from(prefs.date_format));
+            bridge.set_notify_mentions(prefs.notify_mentions);
+            bridge.set_notify_replies(prefs.notify_replies);
+            bridge.set_notify_invites(prefs.notify_invites);
+            bridge.set_mute_space(prefs.mute_space);
+        }
+        Err(err) => tracing::warn!("settings choices not loaded: {err}"),
+    }
+    let vault = vault.clone();
+    let weak = window.as_weak();
+    bridge.on_preferences_changed(move || {
+        let Some(window) = weak.upgrade() else {
+            return;
+        };
+        let bridge = window.global::<SettingsUiBridge>();
+        let prefs = db_core::ui_preferences::UiPreferences {
+            spell_check: bridge.get_spell_check(),
+            date_format: u8::try_from(bridge.get_date_format()).unwrap_or(0),
+            notify_mentions: bridge.get_notify_mentions(),
+            notify_replies: bridge.get_notify_replies(),
+            notify_invites: bridge.get_notify_invites(),
+            mute_space: bridge.get_mute_space(),
+        };
+        db_core::ui_preferences::set_date_format(prefs.date_format);
+        if let Err(err) = vault.lock().expect("vault").set_ui_preferences(&prefs) {
+            tracing::warn!("settings choices not saved: {err}");
+        }
+    });
 }

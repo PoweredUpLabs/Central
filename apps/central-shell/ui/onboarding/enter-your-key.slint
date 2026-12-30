@@ -1,9 +1,11 @@
-// Vault entry · Enter your vault key, with "Key not recognized" and "Lost your vault key".
-// Made from Figma: Central — Screens & Workflows, frames 206:17292, 206:17522 and 775:16566.
+// Vault entry · Enter your vault key, with "Key not recognized" and the way to
+// "Recover your vault key". Made from Figma: Central — Screens & Workflows, frames 206:17292,
+// 206:17522 and 206:17393.
 import { CentralTokens } from "../design-tokens.slint";
 import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
 import { Scrim } from "../components/scrim.slint";
 import { VaultKeyField } from "../components/vault-key-field.slint";
+import { KeyRecoveryUiBridge, RecoverKeyScreen } from "recover-key.slint";
 
 export component EnterYourKeyScreen inherits Rectangle {
     in-out property <string> words;
@@ -18,11 +20,19 @@ export component EnterYourKeyScreen inherits Rectangle {
     callback submit();
     callback back();
     property <bool> lost-open;
+    property <bool> recover-open;
+
+    function see-steps() {
+        KeyRecoveryUiBridge.load();
+        root.lost-open = false;
+        root.recover-open = true;
+    }
 
     accessible-role: groupbox;
     accessible-label: "SHL.SET.050.001.DSK";
 
-    EntryPage {
+    // Not kept under the recovery screen, so Tab can't reach it from there.
+    if !root.recover-open : EntryPage {
         width: 100%;
         height: 100%;
         title: "Enter your 12-word vault key";
@@ -88,8 +98,12 @@ export component EnterYourKeyScreen inherits Rectangle {
             width: 0;
             init => { self.focus(); }
             key-pressed(event) => {
-                if (event.text == Key.Escape || event.text == Key.Return) {
+                if (event.text == Key.Escape) {
                     root.lost-open = false;
+                    return accept;
+                }
+                if (event.text == Key.Return) {
+                    root.see-steps();
                     return accept;
                 }
                 return reject;
@@ -113,14 +127,14 @@ export component EnterYourKeyScreen inherits Rectangle {
                 padding: 24px;
                 spacing: 16px;
                 Text {
-                    text: "Lost your vault key";
+                    text: "Recover your vault key";
                     color: CentralTokens.color-text-primary;
                     font-family: "Roboto";
                     font-size: 24px;
                     wrap: word-wrap;
                 }
                 Text {
-                    text: "We're unable to recover your vault key.";
+                    text: "If you set up key saving on this device, your vault key should be in the place the next screen shows.\n\nIf it isn't there, we can't recover it.";
                     color: CentralTokens.color-text-secondary;
                     font-family: "Roboto";
                     font-size: CentralTokens.font-body-md;
@@ -129,12 +143,19 @@ export component EnterYourKeyScreen inherits Rectangle {
                 HorizontalLayout {
                     alignment: end;
                     EntryButton {
-                        label: "Okay";
-                        code: "SHL.SET.410.005.DSK-okay";
-                        clicked => { root.lost-open = false; }
+                        label: "See the steps";
+                        code: "SHL.SET.410.005.DSK-steps";
+                        clicked => { root.see-steps(); }
                     }
                 }
             }
         }
+    }
+
+    if root.recover-open : RecoverKeyScreen {
+        width: 100%;
+        height: 100%;
+        show-settings: root.show-settings;
+        close => { root.recover-open = false; }
     }
 }

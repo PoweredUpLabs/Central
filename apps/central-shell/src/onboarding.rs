@@ -8,6 +8,9 @@ use std::sync::{Arc, Mutex};
 use db_core::profile::check_name;
 use db_core::VaultManager;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use ui_bridge::key_recovery::{
+    key_recovery, KeyRecovery, KEY_RECOVERY_TEXT, KEY_RECOVERY_TITLE, KEY_RECOVERY_WARNING,
+};
 use ui_bridge::vault_entry::{
     ChannelKind, CommunityType, LoginSecurity, Step, TeamSize, Template, VaultEntry,
 };
@@ -17,7 +20,9 @@ use ui_bridge::{
 };
 
 use crate::vault_key_blur;
-use crate::{CentralShell, OnboardingUiBridge, PreferencesUiBridge, SettingsUiBridge};
+use crate::{
+    CentralShell, KeyRecoveryUiBridge, OnboardingUiBridge, PreferencesUiBridge, SettingsUiBridge,
+};
 
 struct OnboardingSlot {
     state: SettingsState,
@@ -577,6 +582,24 @@ pub fn wire_onboarding(
     {
         let slot = slot.clone();
         let weak = window.as_weak();
+        window.global::<KeyRecoveryUiBridge>().on_load(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let slot = slot.borrow();
+            // The open vault behind the lock; otherwise the folder a restore would use.
+            let data_dir = if slot.state.vault_ready {
+                &slot.state.data_dir
+            } else {
+                slot.preferred_dir.as_ref().unwrap_or(&slot.home_dir)
+            };
+            show_key_recovery(&window, key_recovery(data_dir).ok());
+        });
+    }
+
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
         bridge.on_restore_vault(move || {
             let Some(window) = weak.upgrade() else {
                 return;
@@ -677,6 +700,38 @@ pub fn wire_onboarding(
 
     let _keep_alive = slot;
     std::mem::forget(_keep_alive);
+}
+
+/// Fills the recovery screen. `None` is a key store that couldn't be asked.
+fn show_key_recovery(window: &CentralShell, found: Option<KeyRecovery>) {
+    let (guide, note) = match found {
+        Some(KeyRecovery::Steps(guide)) => (Some(guide), ""),
+        Some(other) => {
+            let note = other.message();
+            match other {
+                KeyRecovery::CouldNotCheck(guide) => (Some(guide), note),
+                _ => (None, note),
+            }
+        }
+        None => (
+            None,
+            "Central couldn't check this system's key store. Your vault key may still be there.",
+        ),
+    };
+    let bridge = window.global::<KeyRecoveryUiBridge>();
+    bridge.set_title(KEY_RECOVERY_TITLE.into());
+    let text = |line: &str| SharedString::from(if guide.is_some() { line } else { "" });
+    bridge.set_intro(text(KEY_RECOVERY_TEXT));
+    bridge.set_warning(text(KEY_RECOVERY_WARNING));
+    bridge.set_note(note.into());
+    let guide = guide.as_ref();
+    bridge.set_place(guide.map(|g| g.place.as_str()).unwrap_or_default().into());
+    let steps: Vec<SharedString> = guide
+        .map(|g| g.steps.iter().map(SharedString::from).collect())
+        .unwrap_or_default();
+    bridge.set_steps(ModelRc::new(VecModel::from(steps)));
+    let script = guide.and_then(|g| g.script.as_deref());
+    bridge.set_script(script.unwrap_or_default().into());
 }
 
 /// Keeps what the current step's screen shows as its answer. False keeps the step open,

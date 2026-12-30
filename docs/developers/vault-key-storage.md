@@ -43,13 +43,18 @@ own key store, Central shows the steps to find it there. If it isn't there, it c
 recovered. If the OS credential entry is missing, the app shows the vault key entry screen
 (restore flow).
 
-The recovery title and text are constants in `crates/ui-bridge/src/key_recovery.rs` (draft
-text; the meaning is settled):
+The recovery title and text are constants in `crates/ui-bridge/src/key_recovery.rs`, as in the
+Figma frames:
 
-> **Recover your key**
+> **Recover your vault key**
 >
-> If you set up key saving on this device, your key should be in the place below. If it
-> isn't there, we can't recover it.
+> If you set up key saving on this device, your vault key should be in the place below.
+>
+> If it isn't there, we can't recover it.
+
+"I've lost my vault key" on the vault key screen (also reached from the lock screen) opens a
+dialog, and "See the steps" opens the recovery screen (`apps/central-shell/ui/onboarding/recover-key.slint`,
+`SHL.SET.050.004`). When there are no steps, the screen shows only the reason.
 
 A vault wipe or `--reset-vault` does **not** delete the credential-manager entry unless
 the user removes it separately in system settings.
@@ -57,8 +62,7 @@ the user removes it separately in system settings.
 ## Finding a saved key (CNTRL-F-240)
 
 `key_recovery` in `crates/ui-bridge/src/key_recovery.rs` returns the steps for the system
-the build runs on. Each build shows only its own system's steps, with no picker. No screen
-shows them yet. Entry names come from the constants the stores save with, and the result
+the build runs on. Each build shows only its own system's steps, with no picker. Entry names come from the constants the stores save with, and the result
 never holds the key.
 
 | System | Where | Entry |
