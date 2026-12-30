@@ -1,0 +1,72 @@
+//! Dewey: `SHL.RAL.410.102.DSK` — the space menu that opens from the chevron beside the
+//! space name in the left rail header (Figma `space-rail/space-menu`). Mute is left off
+//! until there is a mute setting.
+
+mod common;
+
+use std::cell::Cell;
+use std::rc::Rc;
+
+use slint::platform::PointerEventButton;
+use slint::ComponentHandle;
+
+pub fn shl_ral_410_102_space_menu_opens_from_the_header() {
+    common::run_shell(|window| async move {
+        let (_dir, vault) = common::personal_vault();
+        let snapshot = common::reload(&vault);
+        common::bind(&window, &snapshot);
+
+        let sidebar = window.global::<central_shell::SidebarUiBridge>();
+        let bridge = window.global::<central_shell::CentralUiBridge>();
+        let managed: Rc<Cell<u32>> = Rc::default();
+        let deleted: Rc<Cell<u32>> = Rc::default();
+        {
+            let managed = managed.clone();
+            sidebar.on_toggle_widgets_edit(move || managed.set(managed.get() + 1));
+            let deleted = deleted.clone();
+            sidebar.on_request_delete_space(move || deleted.set(deleted.get() + 1));
+        }
+
+        // Closed until the chevron is pressed.
+        assert_eq!(
+            common::label_count(&window, "SHL.RAL.410.102.DSK@manage"),
+            0
+        );
+        common::labeled(&window, "SHL.RAL.410.102.DSK@button")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        for item in ["settings", "manage", "delete"] {
+            assert_eq!(
+                common::label_count(&window, &format!("SHL.RAL.410.102.DSK@{item}")),
+                1,
+                "space menu row {item}"
+            );
+        }
+        assert_eq!(common::label_count(&window, "SHL.RAL.410.102.DSK@mute"), 0);
+
+        common::labeled(&window, "SHL.RAL.410.102.DSK@manage")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(managed.get(), 1, "Manage sections opens the section list");
+
+        common::labeled(&window, "SHL.RAL.410.102.DSK@button")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        common::labeled(&window, "SHL.RAL.410.102.DSK@delete")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(deleted.get(), 1, "Delete space asks to delete");
+
+        assert!(!bridge.get_settings_modal_open());
+        common::labeled(&window, "SHL.RAL.410.102.DSK@button")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        common::labeled(&window, "SHL.RAL.410.102.DSK@settings")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(
+            bridge.get_settings_modal_open(),
+            "Space settings opens settings"
+        );
+    });
+}

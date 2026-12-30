@@ -42,7 +42,7 @@ pub use marketplace_packs::wire_marketplace_packs;
 pub use object_chrome_ui::{
     bind_chrome_and_templates, bind_object_chrome_view, wire_object_chrome_ui,
 };
-pub use sidebar_ui::{publish_sidebar_session, wire_sidebar_ui};
+pub use sidebar_ui::{publish_sidebar_session, step_focus, wire_sidebar_ui};
 pub use sprint15::{bind_chrome_view, chrome_payload};
 pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,

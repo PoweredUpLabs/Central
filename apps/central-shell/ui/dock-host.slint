@@ -16,6 +16,7 @@ export component DockHost inherits Rectangle {
     in property <[UiPluginChannelPin]> channel-pins: [];
     in property <[UiSpace]> spaces: [];
     callback select-space(string);
+    callback new-space();
     callback open-start-menu();
 
     width: root.shell-width < 760px || root.hidden ? 0px : CentralTokens.layout-dock-width;
@@ -43,6 +44,7 @@ export component DockHost inherits Rectangle {
             root.active-pin = "";
             root.select-space(space-id);
         }
+        new-space => { root.new-space(); }
         activate-pin(plugin-id, pin-key) => {
             root.active-pin = pin-key;
             PluginUiBridge.activate-channel-pin(plugin-id, pin-key);

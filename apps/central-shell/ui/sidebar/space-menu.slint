@@ -1,0 +1,68 @@
+// Left rail space menu, from the Team Library `space-rail/space-menu` (354:9089, `SHL.RAL.410.102.DSK`):
+// Space settings, a divider, Manage sections, a divider, Delete space.
+// The Figma part also has Mute; it is left off until there is a mute setting (decision 2026-12-30).
+// The card is 240px wide with 8px padding; each row is the library `list-item` (224 x 36).
+import { CentralIcons, CentralTokens } from "../design-tokens.slint";
+import { ListItem } from "../components/list-item.slint";
+
+component MenuDivider inherits Rectangle {
+    height: 9px;
+    width: 224px;
+    Rectangle {
+        y: 4px;
+        height: 1px;
+        background: CentralTokens.color-outline-subtle;
+    }
+}
+
+export component SpaceMenuBody inherits Rectangle {
+    callback space-settings();
+    callback manage-sections();
+    callback delete-space();
+
+    width: 240px;
+    height: body.preferred-height;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-width: 1px;
+    border-color: CentralTokens.color-outline-subtle;
+    accessible-role: list;
+    accessible-label: "SHL.RAL.410.102.DSK";
+    accessible-value: "menu";
+
+    body := VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: 4px;
+
+        ListItem {
+            width: 224px;
+            has-icon: true;
+            icon: CentralIcons.settings;
+            label: "Space settings";
+            code: "SHL.RAL.410.102.DSK";
+            value: "settings";
+            clicked => { root.space-settings(); }
+        }
+        MenuDivider {}
+        ListItem {
+            width: 224px;
+            has-icon: true;
+            icon: CentralIcons.widgets;
+            label: "Manage sections";
+            code: "SHL.RAL.410.102.DSK";
+            value: "manage";
+            clicked => { root.manage-sections(); }
+        }
+        MenuDivider {}
+        ListItem {
+            width: 224px;
+            has-icon: true;
+            icon: CentralIcons.delete;
+            label: "Delete space";
+            code: "SHL.RAL.410.102.DSK";
+            value: "delete";
+            danger: true;
+            clicked => { root.delete-space(); }
+        }
+    }
+}
