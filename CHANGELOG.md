@@ -860,3 +860,4 @@ details are in [`docs/status/current-focus.md`](docs/status/current-focus.md).
 - Left rail edit mode (`SHL.RAL.020.002`): "Edit widgets" now turns the rail into the Space bentos list, where sections are reordered, taken out or switched off, each type has its own show/hide eye kept per space, and "+ Add bento" brings a section back (#940, claude/space-bentos-940).
 
 - Left rail: the space name has a menu on its chevron (Space settings, Manage sections, Delete space; Mute left off until there is a mute setting), and the dock has a "+" tile that opens New space (`SHL.RAL.410.102.DSK`, `SHL.DOK.410.201.DSK`).
+- Left rail: Up and Down on a rail row move the focus to the previous or next stop (`SHL.RAL.360.001.DSK`); the left rail keeps its 256 width and hides when dragged narrower (`SHL.RAL.001.301.DSK`, now tested).

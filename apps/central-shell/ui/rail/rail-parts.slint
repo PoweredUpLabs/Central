@@ -8,6 +8,7 @@
 //   Menu header   `SHL.RAL.110.003.DSK` (1778:17055)
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { StrikeTitle } from "../strike-title.slint";
+import { SidebarUiBridge } from "../sidebar/sidebar-bridge.slint";
 import { SectionMenuBody } from "../sidebar/section-menu.slint";
 
 // A row icon, centred vertically in its row.
@@ -128,6 +129,14 @@ export component RailRow inherits Rectangle {
         key-pressed(event) => {
             if event.text == " " || event.text == Key.Return {
                 root.clicked();
+                return accept;
+            }
+            if event.text == Key.UpArrow {
+                SidebarUiBridge.focus-step(-1);
+                return accept;
+            }
+            if event.text == Key.DownArrow {
+                SidebarUiBridge.focus-step(1);
                 return accept;
             }
             reject

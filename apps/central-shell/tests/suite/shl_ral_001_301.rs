@@ -76,3 +76,46 @@ pub fn shl_ral_001_301_right_rail_resize_handle() {
     let failure = failure.borrow();
     assert!(failure.is_empty(), "{failure}");
 }
+
+/// The left rail's grip stays at 256: it does not widen, and narrower than that hides the rail.
+pub fn shl_ral_001_301_left_rail_resize_handle() {
+    let _guard = lock_slint();
+    let failure = Rc::new(RefCell::new(String::new()));
+    let slot = failure.clone();
+    slint::spawn_local(async move {
+        let result: Result<(), String> = async {
+            let window = open_editor(
+                vec![text_prop("alpha", true)],
+                vec![block("b0", 0, "First")],
+            );
+            let bridge = window.global::<central_shell::CentralUiBridge>();
+            let handle = || -> Result<ElementHandle, String> {
+                by_label(&window, "SHL.RAL.001.301.DSK")
+                    .into_iter()
+                    .find(|el| el.accessible_description().as_deref() == Some("left"))
+                    .ok_or_else(|| "no left resize handle".to_string())
+            };
+            if bridge.get_space_sidebar_collapsed() {
+                return Err("left rail starts hidden".into());
+            }
+            handle()?.invoke_accessible_increment_action();
+            if bridge.get_space_sidebar_collapsed() {
+                return Err("wider hid the rail".into());
+            }
+            handle()?.invoke_accessible_decrement_action();
+            if !bridge.get_space_sidebar_collapsed() {
+                return Err("narrower than 256 should hide the rail".into());
+            }
+            Ok(())
+        }
+        .await;
+        if let Err(e) = result {
+            *slot.borrow_mut() = e;
+        }
+        slint::quit_event_loop().unwrap();
+    })
+    .unwrap();
+    slint::run_event_loop().unwrap();
+    let failure = failure.borrow();
+    assert!(failure.is_empty(), "{failure}");
+}
