@@ -85,7 +85,19 @@ export component MenuItem inherits Rectangle {
 
     height: 28px;
     border-radius: CentralTokens.radius-sm;
-    background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+    background: touch.has-hover || keys.has-focus ? CentralTokens.color-bg-surface-active : transparent;
+    forward-focus: keys;
+
+    keys := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
 
     HorizontalLayout {
         padding-left: 8px + root.indent;

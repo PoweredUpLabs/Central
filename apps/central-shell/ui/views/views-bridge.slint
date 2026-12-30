@@ -23,8 +23,47 @@ export struct UiGridColumn {
     width: int,
     summary: string,
     summary_text: string,
-    wrap: bool,
-    date_format: string,
+}
+
+// CVS.QRY.210.201 — the Grid's property columns, cells and switchable properties.
+export struct UiGridChip {
+    name: string,
+    color: string,
+}
+
+export struct UiGridCell {
+    key: string,
+    // `text`, `chips`, `people` or `check`.
+    kind: string,
+    text: string,
+    chips: [UiGridChip],
+    checked: bool,
+}
+
+export struct UiGridRow {
+    id: string,
+    title: string,
+    selected: bool,
+    done: bool,
+    cells: [UiGridCell],
+}
+
+export struct UiGridHeader {
+    key: string,
+    name: string,
+    format: string,
+    width: int,
+    // `left`, `center` or `right`.
+    align: string,
+    summary: string,
+    summary_text: string,
+}
+
+export struct UiGridProperty {
+    key: string,
+    name: string,
+    format: string,
+    visible: bool,
 }
 
 export struct UiViewRow {
@@ -275,6 +314,12 @@ export global ViewsUiBridge {
     in-out property <[UiFilterChip]> chips: [];
     in-out property <[UiSortRow]> sorts: [];
     in-out property <[UiGridColumn]> columns: [];
+    in-out property <[UiGridRow]> grid_rows: [];
+    in-out property <[UiGridHeader]> grid_columns: [];
+    in-out property <[UiGridProperty]> grid_properties: [];
+    in-out property <int> grid_name_width: 288;
+    in-out property <bool> grid_has_summary: false;
+    in-out property <int> selected_count: 0;
     in-out property <[UiViewRow]> rows: [];
     in-out property <[UiViewsKanbanColumn]> kanban_columns: [];
     in-out property <[UiViewCard]> cards: [];
@@ -318,8 +363,7 @@ export global ViewsUiBridge {
     callback set_summary(/* property_key */ string, /* summary */ string);
     callback toggle_column_visible(/* property_key */ string);
     callback resize_column(/* property_key */ string, /* width */ int);
-    callback toggle_column_wrap(/* property_key */ string);
-    callback set_column_date_format(/* property_key */ string, /* format */ string);
+    callback set_column_align(/* property_key */ string, /* align */ string);
 
     // Grid selection / rows
     callback search_in_view(/* text */ string);

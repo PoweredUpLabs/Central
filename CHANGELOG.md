@@ -14,6 +14,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- **Grid view** (`CVS.QRY.210.201`, #643 to #645, #648, #649): a saved view's grid now shows its property columns, with a menu on each column header (align, summaries, hide; `CVS.TBL.410.101`), drag or Shift+arrow width, and a row that selects, opens and works by keyboard. The layout button and view settings open **Layout** and **Properties** menus (`CVS.QRY.410.202`, `CVS.QRY.410.203`), and the temporary column, wrap and summary buttons are gone (claude/project-thread-lacre5).
 - GitHub's app test runs reach the tests again: they build one at a time, so the runner is no longer cut off, and the Arch run has a font to draw with (`DEV.OPS.020.202` workspace tests, claude/project-thread-e757h9).
 - **App lock** (`SHL.SET.250.304`, #553): an open dropdown, space menu or left rail section menu now closes when Central locks, instead of staying over the lock screen. Two out-of-date vault tests now unlock with the PIN or password, as launch does (claude/project-thread-e757h9).
 - Choosing a vault folder under a file on Linux now says Central can't write there (`SHL.SET.240.202` vault location). Stale tests for the seeded Book, Movie and Recipe types and the catalog Dewey codes are up to date (claude/project-thread-d21p90).
