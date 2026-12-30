@@ -1,0 +1,79 @@
+// SHL.RAL.250.207 — asked when the user leaves Editing type with unsaved changes (a
+// click outside the panel, or Escape). Cancel and × still discard straight away.
+import { CentralTokens } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+
+export component UnsavedTypeDialog inherits Rectangle {
+    in property <string> type_name;
+    callback keep();
+    callback discard();
+
+    background: #000000A0;
+    // Swallow clicks behind the dialog.
+    TouchArea { }
+
+    // Escape keeps editing.
+    scope := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.keep();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    Rectangle {
+        width: min(360px, parent.width - 2 * CentralTokens.spacing-md);
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        height: body.preferred-height;
+        background: CentralTokens.color-surface;
+        border-radius: CentralTokens.radius-xl;
+        drop-shadow-blur: 10px;
+        drop-shadow-offset-y: 6px;
+        drop-shadow-color: #00000040;
+        accessible-role: groupbox;
+        accessible-label: "SHL.RAL.250.207.DSK";
+        accessible-value: "unsaved";
+
+        body := VerticalLayout {
+            padding: CentralTokens.spacing-xl;
+            spacing: CentralTokens.spacing-lg;
+
+            Text {
+                text: "Discard your changes?";
+                color: CentralTokens.color-text-primary;
+                font-size: 24px;
+                font-weight: 400;
+                wrap: word-wrap;
+                accessible-role: text;
+            }
+            Text {
+                text: "Your changes to " + root.type_name + " aren't saved.";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-md;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: CentralTokens.spacing-sm;
+                Button {
+                    label: "Keep editing";
+                    style: ButtonStyle.outline;
+                    code: "SHL.RAL.250.207.DSK";
+                    value: "keep-editing";
+                    clicked => { root.keep(); }
+                }
+                Button {
+                    label: "Discard";
+                    code: "SHL.RAL.250.207.DSK";
+                    value: "discard";
+                    clicked => { root.discard(); }
+                }
+            }
+        }
+    }
+
+    init => { scope.focus(); }
+}

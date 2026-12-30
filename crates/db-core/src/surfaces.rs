@@ -13,7 +13,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub const ACCOUNT_FAVORITES_SPACE: &str = "space-owner-account";
 pub const MEETINGS_BUNDLE_ID: &str = "bundle-meetings";
-const OWNER_DEVICE_DIR: &str = "owner-device-2";
 const SIDEBAR_WIDGET_TYPE: &str = "sidebar_widget";
 const ACCOUNT_FAVORITE_TYPE: &str = "account_favorite";
 const SPACE_CONVERSATION_TYPE: &str = "space_conversation";
@@ -1079,6 +1078,8 @@ impl VaultManager {
         Ok(parts.join("|"))
     }
 
+    /// Installs this vault's bundles for `space_id` into another vault, so both hold the
+    /// same type definitions.
     pub fn adopt_installed_type_bundles(
         &self,
         dest: &VaultManager,
@@ -1089,21 +1090,6 @@ impl VaultManager {
             dest.install_type_bundle(space_id, bundle_id)?;
         }
         dest.stored_bundle_definition_summary(space_id)
-    }
-
-    pub fn adopt_bundles_onto_owner_peer(&self, space_id: &str) -> Result<String, VaultError> {
-        let peer_dir = self.data_dir().join(OWNER_DEVICE_DIR);
-        let peer = VaultManager::init_or_load(&peer_dir)?;
-        self.adopt_installed_type_bundles(&peer, space_id)
-    }
-
-    pub fn peer_bundle_summary(&self, space_id: &str) -> Result<String, VaultError> {
-        let peer_dir = self.data_dir().join(OWNER_DEVICE_DIR);
-        if !peer_dir.join("vault.sqlite").exists() {
-            return Ok(String::new());
-        }
-        let peer = VaultManager::init_or_load(&peer_dir)?;
-        peer.stored_bundle_definition_summary(space_id)
     }
 
     fn object_in_space(

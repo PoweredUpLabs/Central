@@ -2140,9 +2140,7 @@ impl UiViewportSnapshot {
             }
             UiIntent::InstallTypeBundle { bundle_id } => {
                 let space_id = self.sidebar.active_space_id.clone();
-                if vault.install_type_bundle(&space_id, bundle_id).is_ok() {
-                    let _ = vault.adopt_bundles_onto_owner_peer(&space_id);
-                }
+                let _ = vault.install_type_bundle(&space_id, bundle_id);
             }
             UiIntent::AttachOfflinePaste => {
                 let _ = vault.take_staged_attach(db_core::ObjectFileSource::Paste);
@@ -2802,12 +2800,6 @@ impl UiViewportSnapshot {
 
         self.sprint19_bundle_value = vault.bundle_status_label(&space_id).unwrap_or_default();
         self.sprint19_bundle_installed = self.sprint19_bundle_value.contains("installed:");
-        if let Ok(adopted) = vault.peer_bundle_summary(&space_id) {
-            if !adopted.is_empty() {
-                self.sprint19_bundle_value =
-                    format!("{}|adopted:{adopted}", self.sprint19_bundle_value);
-            }
-        }
 
         self.sprint19_widget_cursor = cursor;
         self.sprint19_conversation_open = conversation_open;
