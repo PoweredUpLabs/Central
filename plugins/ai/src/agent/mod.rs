@@ -12,6 +12,7 @@ pub mod hub;
 pub mod mcp_client;
 pub mod oneshot;
 pub mod openai_compat;
+pub mod pages;
 pub mod policy;
 pub mod presets;
 pub mod provider;

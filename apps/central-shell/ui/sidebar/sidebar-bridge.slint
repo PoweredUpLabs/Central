@@ -29,6 +29,13 @@ export struct UiSidebarSectionSlot {
     visible: bool,
 }
 
+// SHL.RAL.020.002 — a type in the rail's edit mode.
+export struct UiRailType {
+    key: string,
+    name: string,
+    shown: bool,
+}
+
 export global SidebarUiBridge {
     in-out property <string> space_id: "";
     in-out property <string> home_label: "home:last_opened";
@@ -43,8 +50,12 @@ export global SidebarUiBridge {
     in-out property <string> create_row_menu_key: "";
     in-out property <bool> bin_open: false;
     in-out property <string> bin_selected_csv: "";
+    // How many of bin_rows are ticked.
+    in-out property <int> bin_selected_count: 0;
     in-out property <string> bin_digest: "count:0|titles:|selected:";
     in-out property <string> types_digest: "show-empty:0|shown:|empty:";
+    // Figma space-rail/default keeps Saved views hidden for now; set true to bring the section back.
+    in-out property <bool> show_saved_views_section: false;
     in-out property <string> pins_csv: "";
     in-out property <string> favorites_csv: "";
     in-out property <string> recent_csv: "";
@@ -63,6 +74,7 @@ export global SidebarUiBridge {
     in-out property <bool> widgets_edit_open: false;
     in-out property <string> sections_digest: "";
     in-out property <int> section_drag_armed: -1;
+    in-out property <[UiRailType]> rail_types: [];
     in-out property <int> widget_drag_armed: -1;
 
     in-out property <[UiSidebarTypeRow]> create_types: [];
@@ -72,7 +84,17 @@ export global SidebarUiBridge {
     in-out property <[UiSidebarLinkRow]> bin_rows: [];
     in-out property <[UiSidebarWidgetRow]> widgets: [];
     in-out property <[UiSidebarTypeRow]> visible_types: [];
-    in-out property <[UiSidebarSectionSlot]> section_slots: [];
+    // Default order and titles, so a window that has no vault bound yet still draws the sections.
+    // `SidebarSession` replaces these with the space's own order and hidden sections.
+    in-out property <[UiSidebarSectionSlot]> section_slots: [
+        { id: "favorites", title: "Favorites", visible: true },
+        { id: "types", title: "Types", visible: true },
+        { id: "agents", title: "Agents", visible: true },
+        { id: "saved_views", title: "Saved views", visible: true },
+        { id: "tools", title: "Tools", visible: true },
+        { id: "recent", title: "Recent", visible: true },
+        { id: "widgets", title: "Widgets", visible: true },
+    ];
     in-out property <[UiSidebarSectionSlot]> hidden_sections: [];
 
     callback open-create-menu();
@@ -104,6 +126,7 @@ export global SidebarUiBridge {
     callback toggle-widgets-edit();
     callback close-widgets-edit();
     callback move-sidebar-section(/* source_id */ string, /* target_id */ string);
+    callback set-rail-type-shown(/* type_key */ string, /* shown */ bool);
     callback set-section-hidden(/* section_id */ string, /* hidden */ bool);
     callback move-sidebar-widget(/* source_id */ string, /* target_id */ string);
     callback request-delete-space();

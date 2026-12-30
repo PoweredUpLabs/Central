@@ -29,6 +29,10 @@ pub enum VaultError {
     Hex(#[from] hex::FromHexError),
     #[error("vault key not found in the OS credential store; enter your vault key to unlock")]
     MissingVaultKey,
+    #[error("The vault key is protected by your PIN or password. Enter it to open the vault.")]
+    KeyLocked,
+    #[error("Incorrect PIN or password.")]
+    WrongPassword,
     #[error("That key doesn't open this vault. Check the words and try again.")]
     WrongVaultKey,
     #[error("object not found in vault: {0}")]
@@ -137,6 +141,27 @@ pub struct VaultManager {
     pub(crate) crypto: Option<crate::store::account::VaultCryptoState>,
 }
 
+/// A key store that never saves the vault key, so a key kept under a PIN or password stays
+/// that way while the vault opens with it.
+struct KeepKeyProtected<'a>(&'a dyn vault_keys::SecretStore);
+
+impl vault_keys::SecretStore for KeepKeyProtected<'_> {
+    fn put(&self, name: &str, secret: &[u8]) -> Result<(), vault_keys::KeyError> {
+        if name == vault_keys::ACCOUNT_PHRASE_SECRET_NAME {
+            return Ok(());
+        }
+        self.0.put(name, secret)
+    }
+
+    fn get(&self, name: &str) -> Result<Option<Vec<u8>>, vault_keys::KeyError> {
+        self.0.get(name)
+    }
+
+    fn delete(&self, name: &str) -> Result<(), vault_keys::KeyError> {
+        self.0.delete(name)
+    }
+}
+
 impl VaultManager {
     /// Initializes a clean local vault at `data_dir` or loads an existing one.
     ///
@@ -149,6 +174,38 @@ impl VaultManager {
         crate::host_state::make_room_for_new_vault(&data_dir, None)?;
         let store = crate::key_choice::open_secret_store(&data_dir, None)?;
         Self::init_with_crypto(&data_dir, None, &store)
+    }
+
+    /// Opens a vault whose saved key is kept only under a PIN or password. Nothing is
+    /// saved: the key is read with `password`, used, and dropped.
+    pub fn unlock_with_password(
+        data_dir: impl AsRef<Path>,
+        password: &str,
+    ) -> Result<Self, VaultError> {
+        let data_dir = data_dir.as_ref();
+        crate::host_state::make_room_for_new_vault(data_dir, None)?;
+        let store = crate::key_choice::open_secret_store(data_dir, None)?;
+        let words = store.unlock_vault_key(password).map_err(|err| match err {
+            vault_keys::KeyError::AuthFailed => VaultError::WrongPassword,
+            other => VaultError::InvalidInput(other.to_string()),
+        })?;
+        let words = std::str::from_utf8(&words)
+            .map_err(|_| VaultError::InvalidInput("stored phrase is not utf-8".into()))?;
+        let phrase = vault_keys::Phrase::parse(words)
+            .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        Self::open_protected(data_dir, &phrase, &store)
+    }
+
+    /// Opens a vault whose key is kept under a PIN or password, with the key in hand. The
+    /// key stays under the password: opening writes nothing back.
+    pub(crate) fn open_protected(
+        data_dir: &Path,
+        phrase: &vault_keys::Phrase,
+        store: &dyn vault_keys::SecretStore,
+    ) -> Result<Self, VaultError> {
+        let vault = Self::init_with_crypto(data_dir, Some(phrase), &KeepKeyProtected(store))?;
+        vault.hold_key_in_memory(&phrase.words())?;
+        Ok(vault)
     }
 
     /// Open or create a vault whose account identity comes from `phrase`.
@@ -225,6 +282,7 @@ impl VaultManager {
         };
 
         let _ = manager.import_all_legacy_am_files();
+        let _ = manager.reseal_legacy_payloads();
         manager.open_integrity = manager.check_integrity()?;
         if !manager.open_integrity.affected_object_ids.is_empty()
             || !manager.open_integrity.sqlite_ok
@@ -253,6 +311,8 @@ impl VaultManager {
         }
         manager.ensure_search_index()?;
         manager.reconcile_access_ledger()?;
+        // Last, so that what the steps above copied or converted is sealed too.
+        crate::store::seal_leftovers::seal_leftover_files(&manager);
 
         Ok(manager)
     }
@@ -302,9 +362,17 @@ impl VaultManager {
             let _ = fs::remove_dir_all(&cas_dir);
         }
 
+        // Sealed state files belong to the old keys: a fresh vault can't open them.
+        crate::store::side_file::remove_sealed_side_files(&data_dir);
+
         let fresh = Self::open_as(&data_dir, self.session_phrase())?;
         *self = fresh;
         Ok(())
+    }
+
+    /// Key that seals this vault's side files; `None` for a vault without keys.
+    pub fn side_key(&self) -> Option<crate::store::side_file::SideFileKey> {
+        self.crypto.as_ref().map(|c| c.side_file_key())
     }
 
     pub fn data_dir(&self) -> &Path {
@@ -668,7 +736,7 @@ impl VaultManager {
         match type_key {
             "note" | "page" | "page / note" => ObjectType::Note,
             "task" => ObjectType::Task,
-            "person" | "contact" | "person / contact" => ObjectType::Person,
+            "profile" | "person" | "human" | "contact" | "person / contact" => ObjectType::Profile,
             "project" => ObjectType::Project,
             "invoice" => ObjectType::Invoice,
             "transaction" | "financial_transaction" | "financial transaction" => {
@@ -758,6 +826,7 @@ impl VaultManager {
             )));
         }
         let obj_id = object_id.to_string();
+        let object_type = object_type.folded();
         let visibility =
             if space_id == "space-personal-vault" || space_id.starts_with("space-owner-") {
                 Visibility::Private
@@ -804,7 +873,8 @@ impl VaultManager {
             ObjectType::Invoice | ObjectType::Transaction => {
                 managed.set_property(false, "amount", PropertyValue::Number(0.0))?;
             }
-            ObjectType::Person => {
+            ObjectType::Profile => {
+                managed.set_property(false, "kind", PropertyValue::Select("Human".into()))?;
                 managed.set_property(false, "email", PropertyValue::Text(String::new()))?;
                 // Phone defaults to private vault property!
                 managed.set_property(true, "phone", PropertyValue::Text(String::new()))?;
@@ -944,7 +1014,19 @@ impl VaultManager {
         object_id: &str,
         new_type: ObjectType,
     ) -> Result<ObjectDoc, VaultError> {
+        let new_type = new_type.folded();
         self.apply_local(object_id, |managed| {
+            // An `account` property typed by hand must not become a real Account.
+            if new_type == ObjectType::Profile
+                && managed.doc.object_type != ObjectType::Profile
+                && managed
+                    .doc
+                    .public_properties
+                    .contains_key(crate::profile::ACCOUNT_KEY)
+            {
+                let empty = PropertyValue::Text(String::new());
+                managed.set_property(false, crate::profile::ACCOUNT_KEY, empty)?;
+            }
             managed.set_object_type(new_type.clone())?;
             Ok(())
         })
@@ -1392,13 +1474,30 @@ impl VaultManager {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
-        fs::write(&path, bytes)?;
+        let sealed = self.sealed_thumbnail_bytes(bytes);
+        crate::vault_location::write_atomic(&path, &sealed)?;
         self.set_object_property(object_id, "thumbnail_cid", "cid", cid.as_str(), true)?;
         Ok(GalleryThumbnailBinding {
             object_id: object_id.to_string(),
             cid,
             byte_len: bytes.len(),
         })
+    }
+
+    fn sealed_thumbnail_bytes(&self, bytes: &[u8]) -> Vec<u8> {
+        match self.crypto.as_ref() {
+            Some(crypto) => crypto.side_file_key().seal("thumbnail", bytes),
+            None => bytes.to_vec(),
+        }
+    }
+
+    /// Reads a gallery thumbnail, opening it with the vault key (older plain files load as they are).
+    pub fn read_gallery_thumbnail(&self, cid: &Blake3Hash) -> Option<Vec<u8>> {
+        let disk = fs::read(self.thumbnail_path(cid)).ok()?;
+        match self.crypto.as_ref() {
+            Some(crypto) => crypto.side_file_key().open("thumbnail", &disk).ok(),
+            None => Some(disk),
+        }
     }
 
     /// Resolves the thumbnail linked on a document returned by [`Self::query_objects`].
@@ -1412,7 +1511,7 @@ impl VaultManager {
             PropertyValue::Text(text) if !text.is_empty() => Blake3Hash::from_hex(text),
             _ => return None,
         };
-        let len = fs::metadata(self.thumbnail_path(&cid)).ok()?.len() as usize;
+        let len = self.read_gallery_thumbnail(&cid)?.len();
         if len == 0 || len >= GALLERY_THUMBNAIL_MAX_BYTES {
             return None;
         }

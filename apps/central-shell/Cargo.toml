@@ -106,7 +106,7 @@ name = "cvs_other"
 harness = false
 
 [[test]]
-name = "agt_mkt_tol"
+name = "agt_ext_tol"
 harness = false
 
 [[test]]

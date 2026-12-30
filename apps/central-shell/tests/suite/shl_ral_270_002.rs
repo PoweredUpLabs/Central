@@ -184,3 +184,117 @@ pub fn shl_ral_270_002_local_properties() {
         panic!("{message}");
     }
 }
+
+fn press(window: &CentralShell, key: impl Into<SharedString>) {
+    let text: SharedString = key.into();
+    for event in [
+        slint::platform::WindowEvent::KeyPressed { text: text.clone() },
+        slint::platform::WindowEvent::KeyReleased { text },
+    ] {
+        window.window().dispatch_event(event);
+    }
+    slint::platform::update_timers_and_animations();
+}
+
+/// Dewey: `SHL.RAL.040.001.DSK` — the Properties panel's own controls work from the
+/// keyboard alone: open Hidden and Local, add a Number property, press Edit (#640).
+pub fn shl_ral_270_002_keyboard_only() {
+    use slint::platform::Key;
+    let _guard = lock_slint();
+    let dir = tempfile::tempdir().expect("temp vault");
+    let vault = VaultManager::init_or_load(dir.path()).expect("vault");
+    let note = vault
+        .create_object(SPACE, ObjectType::Note, "Note A", None)
+        .expect("note")
+        .id;
+    let vault = Arc::new(Mutex::new(vault));
+    let failure = Rc::new(RefCell::new(String::new()));
+    let slot = failure.clone();
+
+    slint::spawn_local(async move {
+        let result: Result<(), String> = async {
+            let window = CentralShell::new().map_err(|e| e.to_string())?;
+            let bridge = window.global::<central_shell::CentralUiBridge>();
+            let added = Rc::new(RefCell::new(Vec::new()));
+            let log = added.clone();
+            bridge.on_add_property_to_object(move |_, name, ty, _, _, _| {
+                log.borrow_mut().push(format!("{name}:{ty}"));
+            });
+            window.show().map_err(|e| e.to_string())?;
+            window
+                .window()
+                .set_size(slint::LogicalSize::new(1500.0, 900.0));
+            open(&window, &vault, &note);
+            let one = |key: &str| match by_label(&window, key).len() {
+                1 => Ok(()),
+                n => Err(format!("expected 1 {key}, found {n}")),
+            };
+
+            // Start on Hidden, as Tab would reach it.
+            click(&window, "SHL.RAL.270.003.DSK@collapsed").await?;
+            press(&window, " ");
+            one("SHL.RAL.270.003.DSK@collapsed")?;
+            press(&window, Key::Tab);
+            press(&window, Key::Return);
+            one("SHL.RAL.270.002.DSK@expanded")?;
+            press(&window, Key::Tab);
+            press(&window, Key::Return);
+
+            // Escape leaves the add card; Tab reaches its plus again.
+            one("CVS.BLK.120.202.DSK@type:text")?;
+            press(&window, Key::Escape);
+            if !by_label(&window, "CVS.BLK.120.202.DSK@type:text").is_empty() {
+                return Err("Escape left the add card open".into());
+            }
+            click(&window, "SHL.RAL.270.002.DSK@expanded").await?;
+            press(&window, Key::Return);
+            press(&window, Key::Tab);
+            press(&window, Key::Return);
+
+            for letter in ["M", "o", "o", "d"] {
+                press(&window, letter);
+            }
+            press(&window, Key::Tab);
+            press(&window, Key::Return);
+            // Text, then Number.
+            press(&window, Key::Tab);
+            press(&window, Key::Tab);
+            press(&window, Key::Return);
+            one("CVS.BLK.120.202.DSK@type:number")?;
+            // Cancel, then Add.
+            press(&window, Key::Tab);
+            press(&window, Key::Tab);
+            press(&window, Key::Return);
+            if *added.borrow() != ["Mood:number"] {
+                return Err(format!("added {:?}", added.borrow()));
+            }
+
+            // Edit is a Tab stop too.
+            let edited = Rc::new(RefCell::new(0));
+            let count = edited.clone();
+            window
+                .global::<central_shell::SchemaUiBridge>()
+                .on_edit_type_beside(move |_| *count.borrow_mut() += 1);
+            click(&window, "SHL.RAL.270.003.DSK@collapsed").await?;
+            for _ in 0..40 {
+                press(&window, Key::Backtab);
+                press(&window, Key::Return);
+                if *edited.borrow() > 0 {
+                    return Ok(());
+                }
+            }
+            Err("Backtab and Enter never reached Edit".into())
+        }
+        .await;
+        if let Err(err) = result {
+            *slot.borrow_mut() = err;
+        }
+        let _ = slint::quit_event_loop();
+    })
+    .expect("spawn");
+    slint::run_event_loop().expect("event loop");
+    let message = failure.borrow().clone();
+    if !message.is_empty() {
+        panic!("{message}");
+    }
+}

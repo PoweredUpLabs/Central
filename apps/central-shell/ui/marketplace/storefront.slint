@@ -1,4 +1,4 @@
-// MKT.STR — Marketplace overlay frame and search.
+// EXT.MKT — Marketplace overlay frame and search.
 // Central's own storefront. Not an external gallery or connector store.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
@@ -28,8 +28,8 @@ export component MarketplaceOverlay inherits Rectangle {
         drop-shadow-offset-y: 8px;
         clip: true;
         accessible-role: text;
-        accessible-label: "MKT.STR.010.001.DSK";
-        accessible-value: "Central Marketplace|" + MarketplaceState.tab-name(MarketplaceState.active-tab);
+        accessible-label: "EXT.MKT.010.001.DSK";
+        accessible-value: "Central Extensions|" + MarketplaceState.tab-name(MarketplaceState.active-tab);
 
         VerticalLayout {
             width: parent.width;
@@ -50,7 +50,7 @@ export component MarketplaceOverlay inherits Rectangle {
                         height: 24px;
                     }
                     Text {
-                        text: "Marketplace";
+                        text: "Extensions";
                         color: CentralTokens.color-text-primary;
                         font-size: CentralTokens.font-h3;
                         font-weight: 700;
@@ -73,7 +73,7 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: button;
-                        accessible-label: "MKT.STR.010.001.DSK";
+                        accessible-label: "EXT.MKT.010.001.DSK";
                         accessible-value: "close";
                         clicked => {
                             root.request-close();
@@ -121,7 +121,7 @@ export component MarketplaceOverlay inherits Rectangle {
                         color: CentralTokens.color-text-primary;
                         font-size: CentralTokens.font-body-sm;
                         text <=> MarketplaceState.search-query;
-                        accessible-label: "MKT.STR.110.101.DSK";
+                        accessible-label: "EXT.MKT.110.101.DSK";
                         accessible-value: MarketplaceState.search-query;
                     }
                 }
@@ -156,7 +156,7 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: tab;
-                        accessible-label: "MKT.HUB.210.201.DSK";
+                        accessible-label: "EXT.MKT.211.201.DSK";
                         accessible-value: "tab";
                         clicked => {
                             MarketplaceState.active-tab = 0;
@@ -182,7 +182,7 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: tab;
-                        accessible-label: "MKT.PCK.210.201.DSK";
+                        accessible-label: "EXT.MKT.212.201.DSK";
                         accessible-value: "tab";
                         clicked => {
                             MarketplaceState.active-tab = 1;
@@ -208,7 +208,7 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: tab;
-                        accessible-label: "MKT.PLG.210.201.DSK";
+                        accessible-label: "EXT.MKT.213.201.DSK";
                         accessible-value: "tab";
                         clicked => {
                             MarketplaceState.active-tab = 2;
@@ -234,7 +234,7 @@ export component MarketplaceOverlay inherits Rectangle {
                     }
                     TouchArea {
                         accessible-role: tab;
-                        accessible-label: "MKT.TOL.210.201.DSK";
+                        accessible-label: "EXT.MKT.214.201.DSK";
                         accessible-value: "tab";
                         clicked => {
                             MarketplaceState.active-tab = 3;

@@ -6,10 +6,11 @@
 // Callbacks mirror ObjectPageEditor so the shell can wire both to the same handlers.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
-import { UiObjectCard, UiProperty, UiSharedWithPopoverRow } from "../models.slint";
+import { UiObjectCard, UiProperty } from "../models.slint";
 import { PropertyLabel, PropertyRow, CentralGlyphs } from "../primitives.slint";
-import { SharedWithSidebarRow, SharedWithPopover } from "../rsb/shared-with.slint";
+import { SharedWithSidebarRow } from "../rsb/shared-with.slint";
 import { RightSideRailHeader, CaretRow, AddLocalButton, AddPropertyCard } from "right-side-rail-parts.slint";
+import { TypePanelFocus } from "../rsb/type-panel-parts.slint";
 
 // The property rows of one group, with their edits forwarded.
 component Rows inherits VerticalLayout {
@@ -71,7 +72,6 @@ export component RightSideRailProperties inherits Rectangle {
     in-out property <string> new-prop-type: "text";
     in-out property <bool> type-picking: false;
     in-out property <bool> shared-with-open: false;
-    in property <[UiSharedWithPopoverRow]> shared-with-rows: [];
 
     callback update-property(/* obj-id */ string, /* key */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool);
     callback add-property(/* obj-id */ string, /* name */ string, /* prop-type */ string, /* value */ string, /* is-public */ bool, /* save-schema */ bool);
@@ -83,9 +83,6 @@ export component RightSideRailProperties inherits Rectangle {
     callback edit-type();
     callback move-to-type(/* obj-id */ string, /* key */ string);
     callback toggle-visibility(/* obj-id */ string, /* key */ string);
-    callback toggle-shared-with-row(/* grant-id */ string);
-    callback open-privacy-for-object();
-    callback move-shared-person(/* grantee-key */ string);
 
     horizontal-stretch: 1;
     min-width: 0px;
@@ -97,14 +94,17 @@ export component RightSideRailProperties inherits Rectangle {
     accessible-label: "SHL.RAL.270.001.DSK";
     accessible-value: "rows:" + root.rows-key;
 
-    SharedWithPopover {
-        object-id: root.active-object.id;
-        open <=> root.shared-with-open;
-        rows: root.shared-with-rows;
-        close => { root.shared-with-open = false; }
-        toggle-row(grant-id) => { root.toggle-shared-with-row(grant-id); }
-        open-privacy => { root.open-privacy-for-object(); }
-        move-private-space(key) => { root.move-shared-person(key); }
+    // Tab brings the control it lands on into view.
+    property <int> focus-moves: TypePanelFocus.moves;
+    changed focus-moves => {
+        root.reveal(TypePanelFocus.y - body.absolute-position.y, TypePanelFocus.height);
+    }
+    function reveal(top: length, height: length) {
+        if top < 0px {
+            body.content-y = min(0px, body.content-y - top + 8px);
+        } else if top + height > body.height {
+            body.content-y -= top + height + 8px - body.height;
+        }
     }
 
     VerticalLayout {
@@ -118,7 +118,7 @@ export component RightSideRailProperties inherits Rectangle {
             edit => { root.edit-type(); }
         }
 
-        Flickable {
+        body := Flickable {
             vertical-stretch: 1;
 
             VerticalLayout {

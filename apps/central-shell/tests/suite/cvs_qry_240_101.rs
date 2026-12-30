@@ -3,14 +3,30 @@
 #[path = "support/views47.rs"]
 mod support;
 
-use db_core::ViewLayout;
-use support::{accessible_value, boot_views, drive_views, seed_tasks_47, settle};
+use db_core::{ObjectType, PropertyValue, QueryCapability, ViewLayout};
+use slint::{ComponentHandle, Model};
+use support::{accessible_value, boot_views, drive_views, seed_tasks_47, settle, SPACE};
 use ui_bridge::views::{apply_views_intent, ViewsIntent};
 
 pub fn cvs_qry_240_101_gallery_grid() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     let boot = boot_views(|vault| {
         let _ = seed_tasks_47(vault);
+        // New tasks hold an empty `tag`; a filled `tags` must still reach the card.
+        let tasks = vault
+            .query_objects(
+                SPACE,
+                Some(&ObjectType::Task),
+                &[],
+                Some(&QueryCapability::owner()),
+            )
+            .expect("tasks");
+        for task in tasks {
+            let tags = PropertyValue::MultiSelect(vec!["design".into()]);
+            vault
+                .set_typed_property(&task.id, "tags", tags, true)
+                .expect("tags");
+        }
     });
     drive_views(
         boot,
@@ -37,6 +53,13 @@ pub fn cvs_qry_240_101_gallery_grid() {
             }
             if session.borrow().total == 0 {
                 return Err("gallery empty".into());
+            }
+            let cards = window.global::<central_shell::ViewsUiBridge>().get_cards();
+            let tagged = cards.iter().any(|card| {
+                card.tags.iter().any(|tag| tag.name == "design") && !card.cover_color.is_empty()
+            });
+            if !tagged {
+                return Err("no gallery card shows its tag and cover tint".into());
             }
             Ok(())
         },

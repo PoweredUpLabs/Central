@@ -10,13 +10,66 @@ use crate::vault::{VaultError, VaultManager};
 
 const FLAG_3901: &str = "data_3901";
 const FLAG_3902: &str = "data_3902";
+const FLAG_PROFILES: &str = "data_profile_type";
 
 /// Run after SQL migrations 3901..=3903 while VaultManager is available.
 pub fn run_data_migrations(vault: &VaultManager) -> Result<(), VaultError> {
     migrate_3901_side_tables_into_objects(vault)?;
     migrate_3902_file_blobs_to_cas(vault)?;
     drop_emptied_side_tables(vault)?;
+    migrate_to_profile_type(vault)?;
     Ok(())
+}
+
+/// Folds stored `person`, `human` and custom `profile` rows into Profile, and
+/// gives the owner's card and current members their Account.
+fn migrate_to_profile_type(vault: &VaultManager) -> Result<(), VaultError> {
+    if flag_applied(vault, FLAG_PROFILES)? {
+        return Ok(());
+    }
+    let conn = vault.indexer().connection();
+    let failed = |e: rusqlite::Error| VaultError::InvalidInput(e.to_string());
+    // A grant on the old Person or Human types must not start showing the
+    // owner's own card, which neither type covered.
+    conn.execute(
+        r#"INSERT OR IGNORE INTO access_exclusions (grant_id, object_id, at, by)
+           SELECT grant_id, ?1, ?2, 'owner' FROM access_grants
+           WHERE scope_kind = 'type' AND scope_id IN ('"person"', '"human"')"#,
+        params![
+            crate::profile::PROFILE_OBJECT_ID,
+            chrono::Utc::now().timestamp_millis()
+        ],
+    )
+    .map_err(failed)?;
+    for (table, column, extra) in [
+        ("objects", "object_type", ""),
+        ("removal_history", "object_type", ""),
+        ("access_grants", "scope_id", " AND scope_kind = 'type'"),
+    ] {
+        conn.execute(
+            &format!(
+                r#"UPDATE {table} SET {column} = '"profile"'
+                   WHERE {column} IN ('"person"', '"human"', '{{"custom":"person"}}',
+                       '{{"custom":"human"}}', '{{"custom":"contact"}}',
+                       '{{"custom":"profile"}}'){extra}"#
+            ),
+            [],
+        )
+        .map_err(failed)?;
+    }
+    vault.link_owner_account()?;
+    for space in vault.indexer().list_spaces()? {
+        for member in vault.list_space_members(&space.space_id)? {
+            if member.is_active() {
+                vault.ensure_member_profile(
+                    &space.space_id,
+                    &member.display_name,
+                    &member.audience_pubkey,
+                )?;
+            }
+        }
+    }
+    mark_flag(vault, FLAG_PROFILES)
 }
 
 /// Migration 3903: drop emptied side tables once object data owns them.
@@ -350,7 +403,7 @@ fn migrate_3902_file_blobs_to_cas(vault: &VaultManager) -> Result<(), VaultError
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
     for (object_id, blob_key, bytes) in blobs {
-        let cid = file_object::put_cas_bytes(vault.data_dir(), &bytes)?;
+        let cid = vault.put_file_for_object(&object_id, &bytes)?;
         if vault.get_object(&object_id)?.is_some() {
             let _ = vault.set_typed_property(
                 &object_id,

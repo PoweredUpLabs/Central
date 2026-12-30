@@ -1,9 +1,10 @@
 # Segment label: CCC (component); key stays SSS (locked)
-# Dewey v4 — Core UI SSS matrix (SHL, CVS, AGT, MKT)
+# Dewey v4 — Core UI SSS matrix (SHL, CVS, AGT, EXT)
 # LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey.md.
 schemaVersion: 4
 segment: SSS
-appliesToLayers: [SHL, CVS, AGT, MKT]
+# SHL Shell, CVS Canvas, AGT Agent, EXT Extensions
+appliesToLayers: [SHL, CVS, AGT, EXT]
 ranges:
   - { from: 0, to: 99, role: "Region frame & router" }
   - { from: 100, to: 199, role: "Headers, pins & toolbars" }

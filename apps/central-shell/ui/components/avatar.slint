@@ -30,12 +30,14 @@ export component Avatar inherits Rectangle {
         ? CentralTokens.color-border-focus
         : CentralTokens.color-outline-subtle;
     forward-focus: keys;
-    accessible-role: root.interactive ? button : image;
+    accessible-role: image;
     accessible-label: "SHL.ENT.011.001.DSK";
-    accessible-action-default => {
-        if root.interactive {
-            root.clicked();
-        }
+
+    // A role can't change while the app runs, so the button is its own element.
+    if root.interactive : Rectangle {
+        accessible-role: button;
+        accessible-label: "SHL.ENT.011.001.DSK";
+        accessible-action-default => { root.clicked(); }
     }
 
     keys := FocusScope {

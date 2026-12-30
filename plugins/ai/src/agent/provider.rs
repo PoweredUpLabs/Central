@@ -206,21 +206,14 @@ impl ProviderRegistry {
             if !rt.detect() {
                 continue;
             }
-            let ep = rt.endpoint();
             out.push(ProviderEntry {
-                id: format!("runtime:{}", rt.id()),
-                display_name: format!("{} (local)", rt.display_name()),
-                wire: ep.provider_api,
-                base_url: ep.base_url,
-                tier: ProviderTier::Local,
-                kind: ProviderKind::LocalRuntime,
-                requires_api_key: false,
                 default_models: rt
                     .list_models()
                     .unwrap_or_default()
                     .into_iter()
                     .map(|m| m.id)
                     .collect(),
+                ..runtime_to_entry(rt.as_ref())
             });
         }
         out.sort_by(|a, b| a.display_name.cmp(&b.display_name));
@@ -229,6 +222,36 @@ impl ProviderRegistry {
 
     pub fn entry_for_preset(id: &str) -> Option<ProviderEntry> {
         cloud_preset_by_id(id).map(preset_to_entry)
+    }
+
+    /// The entry an agent's `provider` names: a cloud preset, or a built-in local runtime
+    /// as `runtime:<id>`. Doesn't check that the runtime is up; the call says so itself.
+    pub fn entry_for_agent(id: &str) -> Option<ProviderEntry> {
+        let Some(runtime) = id.strip_prefix(RUNTIME_PREFIX) else {
+            return Self::entry_for_preset(id);
+        };
+        RuntimeRegistry::with_builtins()
+            .all()
+            .iter()
+            .find(|rt| rt.id() == runtime)
+            .map(|rt| runtime_to_entry(rt.as_ref()))
+    }
+}
+
+/// Provider ids of local runtimes start with this.
+pub const RUNTIME_PREFIX: &str = "runtime:";
+
+fn runtime_to_entry(rt: &dyn LocalRuntime) -> ProviderEntry {
+    let ep = rt.endpoint();
+    ProviderEntry {
+        id: format!("{RUNTIME_PREFIX}{}", rt.id()),
+        display_name: format!("{} (local)", rt.display_name()),
+        wire: ep.provider_api,
+        base_url: ep.base_url,
+        tier: ProviderTier::Local,
+        kind: ProviderKind::LocalRuntime,
+        requires_api_key: false,
+        default_models: Vec::new(),
     }
 }
 
@@ -241,7 +264,7 @@ pub fn build_provider(
     use crate::agent::openai_compat::OpenAiCompatAdapter;
     use crate::agent::presets::{cloud_preset_by_id, AuthHeaderStyle};
 
-    let preset_auth = if connection.entry.id.starts_with("runtime:") {
+    let preset_auth = if connection.entry.id.starts_with(RUNTIME_PREFIX) {
         AuthHeaderStyle::Bearer
     } else if let Some(p) = cloud_preset_by_id(&connection.entry.id) {
         p.auth

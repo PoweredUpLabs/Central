@@ -129,6 +129,7 @@ pub fn publish_sidebar_session(window: &CentralShell, snapshot: &UiViewportSnaps
             selected: selected.iter().any(|id| id == &row.id),
         })
         .collect::<Vec<_>>();
+    bridge.set_bin_selected_count(bin_rows.iter().filter(|r| r.selected).count() as i32);
     bridge.set_bin_rows(ModelRc::new(VecModel::from(bin_rows)));
 
     let pins = pin_rows(snapshot);
@@ -554,6 +555,15 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
             let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetSidebarSectionHidden {
                 section_id: section_id.to_string(),
                 hidden,
+            }));
+        });
+    }
+    {
+        let tx = intent_tx.clone();
+        bridge.on_set_rail_type_shown(move |type_key, shown| {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetRailTypeShown {
+                type_key: type_key.to_string(),
+                shown,
             }));
         });
     }

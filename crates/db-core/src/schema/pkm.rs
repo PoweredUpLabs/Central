@@ -1,12 +1,18 @@
 use crate::types::{ObjectType, PropertyDefinition, PropertyKind, TypeSchema};
 
-pub fn person_schema() -> TypeSchema {
+pub fn profile_schema() -> TypeSchema {
     TypeSchema {
-        object_type: ObjectType::Person,
-        display_name: "Person".to_string(),
-        description: "Contact and collaborator record with private and public attributes"
-            .to_string(),
+        object_type: ObjectType::Profile,
+        display_name: "Profile".to_string(),
+        description: "A person or a bot, with private and public attributes".to_string(),
         properties: vec![
+            PropertyDefinition {
+                key: "kind".to_string(),
+                kind: PropertyKind::Select(vec!["Human".to_string(), "Bot".to_string()]),
+                required: false,
+                default_private: false,
+                description: "Human or Bot".to_string(),
+            },
             PropertyDefinition {
                 key: "full_name".to_string(),
                 kind: PropertyKind::Text,
@@ -157,7 +163,7 @@ pub fn project_schema() -> TypeSchema {
             },
             PropertyDefinition {
                 key: "lead_person_id".to_string(),
-                kind: PropertyKind::Object(ObjectType::Person),
+                kind: PropertyKind::Object(ObjectType::Profile),
                 required: false,
                 default_private: false,
                 description: "Lead person".to_string(),

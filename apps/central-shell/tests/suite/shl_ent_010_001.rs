@@ -25,7 +25,7 @@ pub fn shl_ent_010_001_four_zone_window_frame() {
         );
 
         let channels: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralShell::zone-channels").collect();
+            ElementHandle::find_by_element_id(&window, "CentralShell::zone-dock").collect();
         let space: Vec<_> =
             ElementHandle::find_by_element_id(&window, "CentralShell::zone-space").collect();
         let topbar: Vec<_> =

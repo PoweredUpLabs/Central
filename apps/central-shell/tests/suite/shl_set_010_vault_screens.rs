@@ -10,7 +10,7 @@ use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-use central_shell::{CentralShell, OnboardingUiBridge, SettingsUiBridge};
+use central_shell::{CentralShell, KeyRecoveryUiBridge, OnboardingUiBridge, SettingsUiBridge};
 use ui_bridge::{apply_settings_intent, lock_for_startup, SettingsIntent, SettingsState};
 
 fn found(window: &CentralShell, code: &str) -> Vec<ElementHandle> {
@@ -21,6 +21,20 @@ fn one(window: &CentralShell, code: &str) -> ElementHandle {
     let all = found(window, code);
     assert_eq!(all.len(), 1, "expected one element labelled {code}");
     all.into_iter().next().unwrap()
+}
+
+/// Click a field and type one letter.
+async fn type_in(window: &CentralShell, code: &str) {
+    one(window, code)
+        .single_click(PointerEventButton::Left)
+        .await;
+    let text = slint::SharedString::from("a");
+    for event in [
+        slint::platform::WindowEvent::KeyPressed { text: text.clone() },
+        slint::platform::WindowEvent::KeyReleased { text },
+    ] {
+        window.window().dispatch_event(event);
+    }
 }
 
 fn run<Fut>(f: impl FnOnce(CentralShell) -> Fut + 'static)
@@ -136,6 +150,14 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
             .await;
         assert_eq!(bridge.get_step(), "name-vault");
         assert_ne!(bridge.get_name_error(), "");
+        // Typing takes the error away.
+        type_in(&window, "Vault name").await;
+        assert_eq!(bridge.get_name_error(), "");
+        bridge.set_vault_name("".into());
+        one(&window, "Continue")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_ne!(bridge.get_name_error(), "");
         one(&window, "SHL.ENT.011.105.DSK")
             .single_click(PointerEventButton::Left)
             .await;
@@ -161,6 +183,8 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
             assert_eq!(bridge.get_step(), "choose-location");
             assert_ne!(bridge.get_location_error(), "");
         }
+        type_in(&window, "Vault location").await;
+        assert_eq!(bridge.get_location_error(), "");
         bridge.set_folder_path(folder.display().to_string().into());
         one(&window, "Continue")
             .single_click(PointerEventButton::Left)
@@ -400,11 +424,33 @@ pub fn shl_set_050_001_open_with_key_screen() {
         bridge.invoke_restore_key_edited("river".into());
         assert_eq!(bridge.get_last_error(), "");
 
-        // "I've lost my vault key" says it cannot be recovered.
+        // "I've lost my vault key" leads to this system's recovery screen. No vault was saved
+        // on this device, so it says so and gives no steps.
         click(&window, "SHL.SET.050.001.DSK-lost").await;
         one(&window, "SHL.SET.410.005.DSK");
-        click(&window, "SHL.SET.410.005.DSK-okay").await;
+        click(&window, "SHL.SET.410.005.DSK-steps").await;
         assert!(found(&window, "SHL.SET.410.005.DSK").is_empty());
+        one(&window, "SHL.SET.050.004.DSK");
+        assert!(found(&window, "SHL.ONB.010.202.DSK-input").is_empty());
+        let note = one(&window, "SHL.SET.050.004.DSK-note").accessible_description();
+        assert!(note.unwrap().contains("No saved key was found"));
+        assert!(found(&window, "SHL.SET.050.004.DSK-step").is_empty());
+        assert!(found(&window, "SHL.SET.050.004.DSK-copy").is_empty());
+
+        // With steps and a script, as on Windows.
+        let recovery = window.global::<KeyRecoveryUiBridge>();
+        recovery.set_note("".into());
+        recovery.set_steps(slint::ModelRc::new(slint::VecModel::from(vec![
+            "Open Windows PowerShell.".into(),
+            "Copy the script below.".into(),
+        ])));
+        recovery.set_script("# sample script".into());
+        wait(30).await;
+        assert_eq!(found(&window, "SHL.SET.050.004.DSK-step").len(), 2);
+        one(&window, "SHL.SET.050.004.DSK-script");
+        click(&window, "SHL.SET.050.004.DSK-copy").await;
+        click(&window, "SHL.SET.050.004.DSK-continue").await;
+        assert!(found(&window, "SHL.SET.050.004.DSK").is_empty());
         assert_eq!(bridge.get_step(), "restore");
 
         one(&window, "SHL.ENT.011.105.DSK")

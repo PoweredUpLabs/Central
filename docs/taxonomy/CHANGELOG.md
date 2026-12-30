@@ -4,6 +4,106 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 9.0.0 (2026-12-29)
+
+Source: Powerline, 2026-12-29: drop the marketplace's Installed tab, since the extension hub covers it.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Retired | `EXT.MGR.210.201` | `EXT.MGR.220.101` | Installed tab in the marketplace window; the hub's installed list replaces it |
+
+## 8.1.0 (2026-12-29)
+
+Source: Powerline, 2026-12-29, on a voice call: take layout 2 (list and details) of the extension hub mockups, keep 1 and 3 as drafts.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Added | | `EXT.MGR.010.001` | Extension hub (Extensions: manager): screen for one installed item |
+| Added | | `EXT.MGR.110.101` | Search installed |
+| Added | | `EXT.MGR.120.201` | Item header: Remove, on or off |
+| Added | | `EXT.MGR.220.101` | Installed list in the left side rail |
+| Added | | `EXT.MGR.410.101` | Remove extension dialog |
+
+## 8.0.0 (2026-12-29)
+
+Source: Powerline, 2026-12-29, on a voice call: Extensions is the area, with the extension hub for what is installed and the marketplace for getting new things; the Extension Host becomes `EXH`. Supersedes the 2026-12-12 decision "unified Marketplace, no separate Extensions view" (`MKT.EXT` withdrawn). `TOL`, `PCK`, `PLG`, `APP` and `HUB` are unchanged.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Renamed | `MKT` (layer, Marketplace) | **`EXT`** (layer, Extensions) | |
+| Moved | `MKT.STR.010.001`, `.110.101` | **`EXT.MKT.010.001`**, **`.110.101`** | Marketplace frame and search |
+| Moved | `MKT.HUB.210.201` | **`EXT.MKT.211.201`** | Marketplace: Hubs tab |
+| Moved | `MKT.PCK.210.001`, `.201`–`.203` | **`EXT.MKT.212.001`**, **`.201`–`.203`** | Marketplace: Packs tab |
+| Moved | `MKT.PLG.110.101`, `.210.101`, `.210.201`, `.310.101`, `.910.101` | **`EXT.MKT.113.101`**, **`.213.101`**, **`.213.201`**, **`.313.101`**, **`.913.101`** | Marketplace: Plugins tab |
+| Moved | `MKT.TOL.210.101`, `.210.201`, `.310.101`, `.910.101` | **`EXT.MKT.214.101`**, **`.214.201`**, **`.314.101`**, **`.914.101`** | Marketplace: Tools tab |
+| Moved | `MKT.APP.210.201` | **`EXT.MKT.215.201`** | Marketplace: Apps tab |
+| Moved | `MKT.CON.210.201` | **`EXT.MKT.216.201`** | Marketplace: Connectors tab |
+| Retired | `MKT.TMP` (module, deferred, no codes) | **`EXT.MKT.217`** reserved | Marketplace: Templates tab |
+| Renamed | `MKT.INS.210.201`, `.310.101`, `.910.101` | **`EXT.MGR.210.201`**, **`.310.101`**, **`.910.101`** | Extension hub (manager): installed tab, card, empty state |
+| Renamed | `ENG.EXT.*` | **`ENG.EXH.*`** (same numbers) | Extension Host |
+
+## 7.0.0 (2026-12-28)
+
+Source: Powerline, 2026-12-28: everything `CVS.DSH` moves to `SHL.BNT`.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Renamed | `CVS.DSH.210.101` | **`SHL.BNT.240.101`** | Command Center |
+| Renamed | `CVS.DSH.220.101` | **`SHL.BNT.240.102`** | Space Overview |
+| Renamed | `CVS.DSH.010.001` | **`SHL.BNT.010.002`** | Bento grid canvas and slot router |
+| Renamed | `CVS.DSH.110.201` | **`SHL.BNT.110.203`** | Add bento toolbar |
+| Renamed | `CVS.DSH.110.202` | **`SHL.BNT.110.202`** | Customize layout |
+| Renamed | `CVS.DSH.310.101` | **`SHL.BNT.310.101`** | Quick capture bento |
+| Renamed | `CVS.DSH.310.102` | **`SHL.BNT.310.102`** | Today schedule bento |
+| Renamed | `CVS.DSH.310.103` | **`SHL.BNT.310.103`** | Pinned objects bento |
+| Renamed | `CVS.DSH.310.104` | **`SHL.BNT.310.104`** | Storage health bento |
+| Renamed | `CVS.DSH.310.105` | **`SHL.BNT.310.105`** | File backup bento |
+| Retired | `CVS.DSH.210.003` (Home Command Center) | **`SHL.BNT.240.101`** | Folded into Command Center |
+| Retired | `CVS.DSH` (module) | **`SHL.BNT`** | |
+| Renamed | `SHL.SET.080.001` | **`SHL.SET.070.016`** | Types & Properties page (Object types); the old Space settings that shared the code is archived |
+| Reworded | `SHL.RAL.210.003` (Pinned Favorites list) | **`SHL.RAL.210.003`** (Favorites list) | Same code; a favorite is not a pin |
+| Reworded | `SHL.RAL.210.011` (Pinned section) | **`SHL.RAL.210.011`** | Same code; pins sit at the root folder level at the top of the rail, not fed from saved views |
+
+## Unreleased (2026-12-29)
+
+Source: Powerline, 2026-12-29: Profile has one code everywhere; Book, Item, Movie and Recipe are default types.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Added | — | **`SHL.RAL.210.012.DSK`** (Favorites section heading; the section keeps `SHL.RAL.210.003.DSK`) | Powerline, 2026-12-29, so the heading can be wired |
+| Added | — | **`SHL.SET.070.015`**, **`SHL.SET.210.208`**, **`SHL.SET.230.302`**, **`SHL.SET.230.303`**, **`SHL.STM.410.005`**, **`SHL.STM.410.006`**, **`SHL.ENT.011.146`**, **`SHL.ENT.011.147`** (drawn in the library, now listed) | Powerline, settings and Contacts pass, 2026-12-29 |
+| Added | — | **`CVS.BLK.420.102.DSK`** to **`420.105.DSK`** (multi-select, text, number and link field, and object pickers) | Powerline, property pickers, 2026-12-29 |
+| Renamed | Agent `ENG.VLT.310.201.COR` | **`ENG.VLT.310.250.COR`** | Moved because `201` is Bookmark in the catalog |
+| Renamed | Audio `ENG.VLT.310.202.COR` | **`ENG.VLT.310.101.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Bookmark `ENG.VLT.310.204.COR` | **`ENG.VLT.310.201.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Collection `ENG.VLT.310.205.COR` | **`ENG.VLT.310.102.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Dashboard `ENG.VLT.310.209.COR` | **`ENG.VLT.310.103.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Date `ENG.VLT.310.210.COR` | **`ENG.VLT.310.104.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | File `ENG.VLT.310.213.COR` | **`ENG.VLT.310.105.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Goal `ENG.VLT.310.214.COR` | **`ENG.VLT.310.309.DEV`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Image `ENG.VLT.310.215.COR` | **`ENG.VLT.310.106.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Invoice `ENG.VLT.310.216.COR` | **`ENG.VLT.310.555.FIN`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Journal entry `ENG.VLT.310.217.COR` | **`ENG.VLT.310.406.LIF`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Note `ENG.VLT.310.219.COR` | **`ENG.VLT.310.107.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Project `ENG.VLT.310.224.COR` | **`ENG.VLT.310.203.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Property `ENG.VLT.310.225.COR` | **`ENG.VLT.310.110.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Query `ENG.VLT.310.227.COR` | **`ENG.VLT.310.111.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Receipt `ENG.VLT.310.228.COR` | **`ENG.VLT.310.558.FIN`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Space `ENG.VLT.310.232.COR` | **`ENG.VLT.310.112.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Task `ENG.VLT.310.234.COR` | **`ENG.VLT.310.113.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Template `ENG.VLT.310.235.COR` | **`ENG.VLT.310.114.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Time block `ENG.VLT.310.236.COR` | **`ENG.VLT.310.320.DEV`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Transaction `ENG.VLT.310.237.COR` | **`ENG.VLT.310.561.FIN`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Type `ENG.VLT.310.238.COR` | **`ENG.VLT.310.115.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | Video `ENG.VLT.310.239.COR` | **`ENG.VLT.310.116.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | View `ENG.VLT.310.240.COR` | **`ENG.VLT.310.117.COR`** | Type code now matches `docs/catalog/types.md` |
+| Renamed | `ENG.VLT.310.223.COR` | **`ENG.VLT.310.109.COR`** | Profile type: `docs/types-and-properties` and the SDK guide now use the code the catalog, the app and Figma already had; 223 is not reused |
+| Renamed | Book `ENG.VLT.310.603.MED` (`310.203.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.246.COR`** | Pack type becomes a default type |
+| Renamed | Grocery item `ENG.VLT.310.403.LIF` | **Item `ENG.VLT.310.247.COR`** | Default type for shopping lists; "grocery item" stays a synonym |
+| Renamed | Movie `ENG.VLT.310.607.MED` (`310.218.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.248.COR`** | Pack type becomes a default type |
+| Renamed | Recipe `ENG.VLT.310.411.LIF` (`310.229.COR` in `docs/types-and-properties`) | **`ENG.VLT.310.249.COR`** | Pack type becomes a default type |
+| Added | — | **`ENG.VLT.310.103/.104/.108/.116.COR`, `ENG.VLT.320.103 … .224.COR`** (21 properties) | Catalog types and properties the app now seeds into every new vault; codes come from the Figma catalog 3.0.0 |
+
 ## Unreleased (2026-12-28)
 
 Source for all rows: Powerline, 2026-12-28. The app still carries `SHL.TTL.410.102` until the Window menu change lands.
@@ -24,6 +124,9 @@ Source for all rows: Powerline, 2026-12-28. The app still carries `SHL.TTL.410.1
 | Added | — | **`SHL.RAL.410.104`**, **`.105`** (rail section menus, drafts) | Left side rail review |
 | Added | — | **`SHL.SHR.410.101`** (share modal, draft) | Top bar review |
 | Added | — | **`SHL.TTL.420.101`** (About Central modal, draft) | Title bar review |
+| Added | — | **`CVS.BLK.440.101.DSK`** (find-in-object, Ctrl+F find in page; draft) | Powerline, key bindings, 2026-12-28 |
+| Added | — | **`SHL.SET.080.007.DSK`** (Space settings page · Properties) | Settings pass handoff, #1028 |
+| Retired | `SHL.SET.080.005.DSK` (Removal history) | History tab of **`SHL.SET.080.004.DSK`** (Bin) | Settings pass handoff, #1028 |
 
 ## 5.1.0 (2026-12-27)
 

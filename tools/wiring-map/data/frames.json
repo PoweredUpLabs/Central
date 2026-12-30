@@ -252,7 +252,7 @@
 },
 {
 "page": "2 ∙ Home Page",
-"name": "MKT.STR.010.001.DSK — Marketplace Overlay",
+"name": "EXT.MKT.010.001.DSK — Marketplace Overlay",
 "id": "1322:7488"
 },
 {
@@ -282,7 +282,7 @@
 },
 {
 "page": "2 ∙ Home Page",
-"name": "CVS.DSH.210.003.DSK — Home · Command Center",
+"name": "SHL.BNT.240.101.DSK — Home · Command Center",
 "id": "1502:6687"
 },
 {
@@ -292,12 +292,12 @@
 },
 {
 "page": "2 ∙ Home Page",
-"name": "CVS.DSH.210.101.DSK — Global Command Center",
+"name": "SHL.BNT.240.101.DSK — Global Command Center",
 "id": "1762:4"
 },
 {
 "page": "2 ∙ Home Page",
-"name": "CVS.DSH.220.101.DSK — Space Overview",
+"name": "SHL.BNT.240.102.DSK — Space Overview",
 "id": "1762:1431"
 },
 {

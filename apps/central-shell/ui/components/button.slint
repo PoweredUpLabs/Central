@@ -17,6 +17,12 @@ export component Button inherits Rectangle {
     in property <bool> has-icon: false;
     in property <bool> toggled: false;
     in property <bool> enabled: true;
+    // A panel button names its own code and action.
+    in property <string> code: "SHL.ENT.011.005.DSK";
+    in property <string> value;
+    in property <length> padding-x: CentralTokens.spacing-md;
+    // Off where a list around the button is one Tab stop and presses it for the row.
+    in property <bool> tab-stop: true;
     callback clicked();
     out property <bool> outline-shown;
 
@@ -50,7 +56,8 @@ export component Button inherits Rectangle {
         : (root.enabled ? CentralTokens.color-text-white : CentralTokens.color-outline-subtle);
     forward-focus: keys;
     accessible-role: button;
-    accessible-label: "SHL.ENT.011.005.DSK";
+    accessible-label: root.code;
+    accessible-value: root.value;
     accessible-enabled: root.enabled;
     accessible-action-default => {
         if root.enabled {
@@ -72,6 +79,7 @@ export component Button inherits Rectangle {
 
     keys := FocusScope {
         enabled: root.enabled;
+        focus-on-tab-navigation: root.tab-stop;
         focus-gained(reason) => {
             root.outline-shown = reason == FocusReason.tab-navigation;
         }
@@ -91,8 +99,8 @@ export component Button inherits Rectangle {
     row := HorizontalLayout {
         padding-top: CentralTokens.spacing-sm;
         padding-bottom: CentralTokens.spacing-sm;
-        padding-left: CentralTokens.spacing-md;
-        padding-right: CentralTokens.spacing-md;
+        padding-left: root.padding-x;
+        padding-right: root.padding-x;
         spacing: CentralTokens.spacing-xs;
         alignment: center;
 
