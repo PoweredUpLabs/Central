@@ -1,0 +1,21 @@
+// How a type looks in the rail (Figma `space-rail/default` and `space-rail/space-bentos`).
+import { CentralIcons } from "../design-tokens.slint";
+
+export global TypeLook {
+    public pure function icon(key: string) -> image {
+        return key == "task" ? CentralIcons.rail-task
+            : key == "items" || key == "item" ? CentralIcons.rail-item
+            : key == "bookmark" ? CentralIcons.rail-bookmark
+            : key == "book" ? CentralIcons.rail-book
+            : key == "collection" ? CentralIcons.layers
+            : key == "file" ? CentralIcons.rail-file
+            : key == "image" ? CentralIcons.rail-image
+            : key == "movie" ? CentralIcons.rail-movie
+            : key == "profile" ? CentralIcons.person
+            : key == "query" ? CentralIcons.filter
+            : CentralIcons.rail-description;
+    }
+    public pure function label(key: string, plural: string) -> string {
+        return key == "profile" ? "People" : plural;
+    }
+}

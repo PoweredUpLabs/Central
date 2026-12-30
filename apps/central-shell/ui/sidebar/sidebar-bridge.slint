@@ -29,6 +29,13 @@ export struct UiSidebarSectionSlot {
     visible: bool,
 }
 
+// SHL.RAL.020.002 — a type in the rail's edit mode.
+export struct UiRailType {
+    key: string,
+    name: string,
+    shown: bool,
+}
+
 export global SidebarUiBridge {
     in-out property <string> space_id: "";
     in-out property <string> home_label: "home:last_opened";
@@ -67,6 +74,7 @@ export global SidebarUiBridge {
     in-out property <bool> widgets_edit_open: false;
     in-out property <string> sections_digest: "";
     in-out property <int> section_drag_armed: -1;
+    in-out property <[UiRailType]> rail_types: [];
     in-out property <int> widget_drag_armed: -1;
 
     in-out property <[UiSidebarTypeRow]> create_types: [];
@@ -118,6 +126,7 @@ export global SidebarUiBridge {
     callback toggle-widgets-edit();
     callback close-widgets-edit();
     callback move-sidebar-section(/* source_id */ string, /* target_id */ string);
+    callback set-rail-type-shown(/* type_key */ string, /* shown */ bool);
     callback set-section-hidden(/* section_id */ string, /* hidden */ bool);
     callback move-sidebar-widget(/* source_id */ string, /* target_id */ string);
     callback request-delete-space();
