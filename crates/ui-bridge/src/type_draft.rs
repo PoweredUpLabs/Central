@@ -119,11 +119,18 @@ mod tests {
 
     const SPACE: &str = "space-personal-vault";
 
+    // New vaults already hold a `recipe` type, so these tests use a key of their own.
     fn vault() -> (tempfile::TempDir, VaultManager, String) {
         let dir = tempfile::tempdir().expect("dir");
         let vault = VaultManager::init_or_load(dir.path()).expect("vault");
         let id = vault
-            .create_type_object(SPACE, "recipe", "Recipe", "Recipes", ObjectLayout::Basic)
+            .create_type_object(
+                SPACE,
+                "home_recipe",
+                "Recipe",
+                "Recipes",
+                ObjectLayout::Basic,
+            )
             .expect("type")
             .id;
         (dir, vault, id)
@@ -139,10 +146,10 @@ mod tests {
         let (_d, vault, id) = vault();
         let none = std::collections::BTreeMap::new();
         let alpha = vault
-            .create_type_template(SPACE, "recipe", "Alpha", none.clone(), true)
+            .create_type_template(SPACE, "home_recipe", "Alpha", none.clone(), true)
             .unwrap();
         let beta = vault
-            .create_type_template(SPACE, "recipe", "Beta", none, false)
+            .create_type_template(SPACE, "home_recipe", "Beta", none, false)
             .unwrap();
         let draft = TypeDraft::load(&vault, &id).unwrap();
         assert_eq!(
@@ -154,7 +161,7 @@ mod tests {
         let intent = draft.default_template_intent(&beta.id).unwrap();
         apply_in_order(&vault, &[intent]).unwrap();
         assert_eq!(
-            vault.default_template_id(SPACE, "recipe").unwrap(),
+            vault.default_template_id(SPACE, "home_recipe").unwrap(),
             Some(beta.id)
         );
     }
@@ -177,7 +184,10 @@ mod tests {
         apply_in_order(&vault, &intents).unwrap();
         assert_eq!(names(&vault, &id), ("Dish".into(), "Dishs".into()));
         let doc = vault.get_object(&id).unwrap().unwrap();
-        assert_eq!(db_core::model::type_key_of(&doc).as_deref(), Some("recipe"));
+        assert_eq!(
+            db_core::model::type_key_of(&doc).as_deref(),
+            Some("home_recipe")
+        );
 
         let draft = TypeDraft::load(&vault, &id).unwrap();
         apply_in_order(&vault, &draft.save_intents("Dish", "Dishes").unwrap()).unwrap();
