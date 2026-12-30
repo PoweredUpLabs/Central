@@ -7,6 +7,17 @@ export struct UiSidebarTypeRow {
     empty: bool,
 }
 
+// One line of the Bin's History tab: an object that was removed from the space.
+export struct UiBinHistoryRow {
+    id: string,
+    title: string,
+    kind: string,
+    when: string,
+    by: string,
+    // Deleted forever, rather than moved to the Bin.
+    permanent: bool,
+}
+
 export struct UiSidebarLinkRow {
     id: string,
     title: string,
@@ -82,6 +93,18 @@ export global SidebarUiBridge {
     in-out property <[UiSidebarLinkRow]> favorites: [];
     in-out property <[UiSidebarLinkRow]> recent: [];
     in-out property <[UiSidebarLinkRow]> bin_rows: [];
+    // SHL.RAL.240.001 — the Bin page's view bar: tab, search, type filter and sort. Rust
+    // arranges `bin_rows` and `bin_history` from these; the page calls `bin-view-changed()`.
+    in-out property <string> bin_tab: "bin";
+    in-out property <string> bin_query: "";
+    in-out property <string> bin_type_filter: "";
+    // "deleted_desc" | "deleted_asc" | "name_asc" | "name_desc" | "type"
+    in-out property <string> bin_sort: "deleted_desc";
+    // The kinds present in the current tab, for the filter menu.
+    in-out property <[string]> bin_types: [];
+    // How many rows the current tab has before search and filter.
+    in-out property <int> bin_tab_count: 0;
+    in-out property <[UiBinHistoryRow]> bin_history: [];
     in-out property <[UiSidebarWidgetRow]> widgets: [];
     in-out property <[UiSidebarTypeRow]> visible_types: [];
     // Default order and titles, so a window that has no vault bound yet still draws the sections.
@@ -108,6 +131,7 @@ export global SidebarUiBridge {
     callback toggle-pin(/* object_id */ string);
     callback toggle-favorite(/* object_id */ string);
     callback open-bin();
+    callback bin-view-changed();
     callback close-bin();
     callback purge-bin-all();
     callback select-all-bin();
@@ -129,6 +153,8 @@ export global SidebarUiBridge {
     callback set-rail-type-shown(/* type_key */ string, /* shown */ bool);
     callback set-section-hidden(/* section_id */ string, /* hidden */ bool);
     callback move-sidebar-widget(/* source_id */ string, /* target_id */ string);
+    // Up (-1) and Down (1) on a rail row: the shell moves the focus to the previous or next Tab stop.
+    callback focus-step(/* direction */ int);
     callback request-delete-space();
     callback confirm-delete-space(/* typed_name */ string);
     callback drop-blocks(/* target_object_id */ string, /* block_ids_csv */ string);

@@ -259,6 +259,21 @@ pub struct UiRevision {
     pub current: bool,
 }
 
+/// One line of the Bin's History tab: an object that was removed from the space.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiRemovalRow {
+    pub id: String,
+    pub title: String,
+    /// The object's kind as people see it ("Note").
+    pub kind: String,
+    /// "Dec 1" this year, "Dec 1, 2025" before it.
+    pub removed_label: String,
+    pub removed_at: i64,
+    pub removed_by: String,
+    /// Deleted forever, rather than moved to the Bin.
+    pub permanent: bool,
+}
+
 /// One space-rail row: agent, favorite, saved view, tool shortcut, or bin item.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UiNavLink {
@@ -724,6 +739,12 @@ pub struct UiViewportSnapshot {
     pub ui_space_bin: Vec<UiNavLink>,
     /// When each `ui_space_bin` row was deleted, in the same order ("Dec 1").
     pub ui_space_bin_deleted: Vec<String>,
+    /// When each `ui_space_bin` row was deleted, in milliseconds, for sorting.
+    #[serde(default)]
+    pub ui_space_bin_deleted_at: Vec<i64>,
+    /// The Bin's History tab, newest first.
+    #[serde(default)]
+    pub ui_space_removals: Vec<UiRemovalRow>,
     pub space_favorites_summary: String,
     pub space_saved_views_summary: String,
     pub space_tools_summary: String,
@@ -934,6 +955,8 @@ impl UiViewportSnapshot {
             ui_space_tools: Vec::new(),
             ui_space_bin: Vec::new(),
             ui_space_bin_deleted: Vec::new(),
+            ui_space_bin_deleted_at: Vec::new(),
+            ui_space_removals: Vec::new(),
             space_favorites_summary: "0".to_string(),
             space_saved_views_summary: "0".to_string(),
             space_tools_summary: "0".to_string(),
@@ -2605,6 +2628,21 @@ impl UiViewportSnapshot {
             .unwrap_or_default();
 
         let bin_items = vault.list_bin_items(active_space_id).unwrap_or_default();
+        let bin_deleted_at: Vec<i64> = bin_items.iter().map(|entry| entry.deleted_at).collect();
+        let removals: Vec<UiRemovalRow> = vault
+            .list_removal_history(active_space_id)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|entry| UiRemovalRow {
+                id: entry.removal_id,
+                title: entry.object_title,
+                kind: entry.object_type.display_name().to_string(),
+                removed_label: bin_deleted_label(entry.removed_at),
+                removed_at: entry.removed_at,
+                removed_by: entry.removed_by,
+                permanent: entry.permanent,
+            })
+            .collect();
         let bin_deleted: Vec<String> = bin_items
             .iter()
             .map(|entry| bin_deleted_label(entry.deleted_at))
@@ -2629,6 +2667,8 @@ impl UiViewportSnapshot {
         self.ui_space_tools = tools;
         self.ui_space_bin = bin;
         self.ui_space_bin_deleted = bin_deleted;
+        self.ui_space_bin_deleted_at = bin_deleted_at;
+        self.ui_space_removals = removals;
     }
 }
 

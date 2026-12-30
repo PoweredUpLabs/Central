@@ -218,7 +218,8 @@ fn eng_srv_040_205_client_config_round_trip() {
             data_dir: dir.path().to_path_buf(),
             listen,
             public_addrs: vec![format!("127.0.0.1:{}", listen.port())],
-            default_quota_bytes: 1024 * 1024,
+            // A new vault alone is a little over 1 MiB of changes.
+            default_quota_bytes: 16 * 1024 * 1024,
         })
         .await
         .unwrap();

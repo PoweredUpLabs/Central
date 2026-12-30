@@ -135,8 +135,8 @@ pub fn shl_ral_240_001_bin_page() {
         assert!(page.size().width > 900.0);
         assert_eq!(
             texts(&window, "Bin").len(),
-            3,
-            "rail row, title and toolbar"
+            4,
+            "rail row, title, the Bin tab and toolbar"
         );
         let empty = one(&window, "SHL.RAL.240.203.DSK@all");
         assert!(
@@ -288,3 +288,81 @@ pub fn shl_ral_240_001_bin_page() {
 }
 
 include!("support/dewey_select.rs");
+
+/// `SHL.RAL.240.001.DSK` — the Bin's view bar: tabs, search, a type filter and a sort over the
+/// vault's rows, and the History tab (removals, newest first).
+pub fn shl_ral_240_001_bin_view_bar() {
+    crate::i_slint_backend_testing::init_integration_test_with_system_time();
+    let dir = tempfile::tempdir().unwrap();
+    let vault = db_core::VaultManager::init_or_load(dir.path()).unwrap();
+    slint::spawn_local(async move {
+        let window = central_shell::CentralShell::new().expect("shell window");
+        let mut snap = ui_bridge::UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+        let nav = |id: &str, title: &str, kind: &str| ui_bridge::UiNavLink {
+            id: id.into(),
+            title: title.into(),
+            detail: kind.into(),
+            done: false,
+        };
+        snap.ui_space_bin = vec![
+            nav("a", "Old sprint notes", "Note"),
+            nav("b", "Test task", "Task"),
+            nav("c", "Draft logo ideas", "Note"),
+        ];
+        snap.ui_space_bin_deleted = vec!["Dec 18".into(), "Dec 20".into(), "Dec 22".into()];
+        snap.ui_space_bin_deleted_at = vec![18, 20, 22];
+        snap.ui_space_removals = vec![ui_bridge::UiRemovalRow {
+            id: "r1".into(),
+            title: "Gone for good".into(),
+            kind: "Task".into(),
+            removed_label: "Dec 12".into(),
+            removed_at: 12,
+            removed_by: "local-user".into(),
+            permanent: true,
+        }];
+        central_shell::publish_sidebar_session(&window, &snap);
+        let (tx, _rx) = tokio::sync::mpsc::channel(8);
+        central_shell::wire_sidebar_ui(&window, tx);
+        let bridge = window.global::<central_shell::SidebarUiBridge>();
+        let ids = || -> Vec<String> {
+            use slint::Model;
+            bridge
+                .get_bin_rows()
+                .iter()
+                .map(|r| r.id.to_string())
+                .collect()
+        };
+
+        // Newest first to start with.
+        assert_eq!(ids(), ["c", "b", "a"]);
+        assert_eq!(bridge.get_bin_tab_count(), 3);
+
+        bridge.set_bin_sort("name_asc".into());
+        bridge.invoke_bin_view_changed();
+        assert_eq!(ids(), ["c", "a", "b"]);
+
+        bridge.set_bin_query("NOTES".into());
+        bridge.invoke_bin_view_changed();
+        assert_eq!(ids(), ["a"], "search matches any case");
+        bridge.set_bin_query("".into());
+
+        bridge.set_bin_type_filter("Note".into());
+        bridge.invoke_bin_view_changed();
+        assert_eq!(ids(), ["c", "a"], "the type filter keeps one kind");
+
+        // History has its own rows, and the filter does not carry over to its kinds.
+        bridge.set_bin_tab("history".into());
+        bridge.set_bin_type_filter("".into());
+        bridge.invoke_bin_view_changed();
+        {
+            use slint::Model;
+            let history: Vec<_> = bridge.get_bin_history().iter().collect();
+            assert_eq!(history.len(), 1);
+            assert!(history[0].permanent);
+        }
+        assert_eq!(bridge.get_bin_tab_count(), 1);
+        slint::quit_event_loop().unwrap();
+    })
+    .unwrap();
+    slint::run_event_loop().unwrap();
+}

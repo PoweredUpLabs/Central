@@ -3,6 +3,7 @@
 // quiet buttons. Used by `window.slint` (SHL.SET.070.*) and the lock dialogs (SHL.SET.410.*).
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { Button, ButtonStyle } from "../components/button.slint";
+import { SettingsUiBridge } from "vault.slint";
 
 export component SettingsPageTitle inherits Text {
     color: CentralTokens.color-text-primary;
@@ -268,6 +269,10 @@ export component SettingsSelect inherits Rectangle {
     accessible-label: root.code;
     accessible-value: root.options[root.selected];
     accessible-action-default => { menu.show(); }
+
+    // A pop-up draws over the whole window, the lock screen included, so locking closes it.
+    property <bool> locked: SettingsUiBridge.pin_locked;
+    changed locked => { menu.close(); }
 
     HorizontalLayout {
         padding-left: CentralTokens.spacing-md;
