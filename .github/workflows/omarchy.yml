@@ -123,10 +123,12 @@ jobs:
           - part: engines
             args: --workspace --exclude central-shell --all-targets
             jobs: 4
+            debug: line-tables-only
           - part: central-shell
             args: -p central-shell --all-targets
             # The app's test builds are large: four at once exhaust the runner's memory.
-            jobs: 2
+            jobs: 1
+            debug: 0
     steps:
       - name: Install Arch build dependencies (pacman)
         run: |
@@ -151,6 +153,7 @@ jobs:
         env:
           SLINT_EMIT_DEBUG_INFO: "1"
           CARGO_BUILD_JOBS: ${{ matrix.jobs }}
+          CARGO_PROFILE_TEST_DEBUG: ${{ matrix.debug }}
         run: scripts/ci/cargo-test-known-failures.sh .github/omarchy-known-failures.txt -- ${{ matrix.args }}
 
   package:
