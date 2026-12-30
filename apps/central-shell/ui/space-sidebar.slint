@@ -54,6 +54,9 @@ export component SpaceSidebar inherits Rectangle {
                     }
                     new-clicked => { SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank"); }
                     more-clicked => { SidebarUiBridge.open-create-menu(); }
+                    menu-space-settings => { CentralUiBridge.settings_modal_open = true; }
+                    menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
+                    menu-delete => { SidebarUiBridge.request-delete-space(); }
                 }
 
                 if CentralUiBridge.space_switcher_open : Rectangle {
@@ -154,6 +157,14 @@ export component SpaceSidebar inherits Rectangle {
             if !SidebarUiBridge.widgets_edit_open : VerticalLayout {
                 spacing: CentralTokens.spacing-sm;
 
+                // Delete space from the header menu: the confirmation lives in the Space section, so open it.
+                property <bool> delete-asked: SidebarUiBridge.delete_confirm_open;
+                changed delete-asked => {
+                    if self.delete-asked {
+                        space-section.open = true;
+                    }
+                }
+
                 WidgetsRailSections {}
 
                 NavRow {
@@ -166,7 +177,7 @@ export component SpaceSidebar inherits Rectangle {
                 }
 
                 // ---- This space's settings: home page and delete.
-                WidgetSection {
+                space-section := WidgetSection {
                     title: "Space";
                     dewey: "SHL.RAL.210.210.DSK";
                     value: "section";
