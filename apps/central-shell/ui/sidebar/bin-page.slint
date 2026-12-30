@@ -4,8 +4,8 @@
 // (SHL.RAL.240.202) and Delete (SHL.RAL.240.203). With nothing ticked the toolbar offers Empty bin.
 // Deleting several asks first, since it can't be undone.
 //
-// Under the title sit the page's tabs, Bin and History (what was ever removed), and the shared view
-// bar buttons (search, filter, sort) with the same menu pieces as the query views
+// Under the title sit the page's tabs, Bin and History (what was ever removed), as a library Button
+// Group (`components/button-group.slint`), and the shared view bar buttons (search, filter, sort) with the same menu pieces as the query views
 // (`views/view-menu.slint`). Rust arranges the rows from the bar (`bin_view.rs`).
 //
 // Not drawn yet, because the app has nothing behind it: the "Deleted by" column.
@@ -14,7 +14,8 @@ import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { Checkbox, CheckboxSize } from "../components/checkbox.slint";
 import { Chip, ChipColor } from "../components/chip.slint";
 import { SidebarUiBridge } from "sidebar-bridge.slint";
-import { BarIconButton, ViewTabText, MenuCard, MenuHeading, MenuItem } from "../views/view-menu.slint";
+import { ButtonGroup } from "../components/button-group.slint";
+import { BarIconButton, MenuCard, MenuHeading, MenuItem } from "../views/view-menu.slint";
 
 // A 32px pill from the toolbar: filled (Restore) or outlined in the danger colour (Delete).
 component BinPill inherits Rectangle {
@@ -246,24 +247,13 @@ export component BinPage inherits Rectangle {
                 color: CentralTokens.color-text-primary;
             }
 
-            HorizontalLayout {
-                height: 28px;
-                spacing: 2px;
-                alignment: start;
-                ViewTabText {
-                    label: "Bin";
-                    active: !root.history;
-                    dewey: "SHL.RAL.240.002.DSK";
-                    value: "tab:bin";
-                    clicked => { root.choose-tab("bin"); }
-                }
-                ViewTabText {
-                    label: "History";
-                    active: root.history;
-                    dewey: "SHL.RAL.240.002.DSK";
-                    value: "tab:history";
-                    clicked => { root.choose-tab("history"); }
-                }
+            // The library Button Group: the open tab is accent-filled, the other outlined.
+            ButtonGroup {
+                labels: ["Bin", "History"];
+                keys: ["bin", "history"];
+                selected: root.history ? "history" : "bin";
+                code: "SHL.RAL.240.002.DSK";
+                chosen(key) => { root.choose-tab(key); }
             }
 
             bar := Rectangle {
