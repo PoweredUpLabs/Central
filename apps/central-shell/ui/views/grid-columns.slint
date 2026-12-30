@@ -162,7 +162,7 @@ export component GridColumns inherits Rectangle {
     property <length> name-width: ViewsUiBridge.grid_name_width * 1px;
     property <length> table-width: max(root.width, columns-row.preferred-width);
     property <bool> all-selected: ViewsUiBridge.selected_count > 0
-        && ViewsUiBridge.selected_count == ViewsUiBridge.grid_rows.length;
+        && ViewsUiBridge.selected_count == ViewsUiBridge.rows.length;
 
     min-height: 160px;
 
@@ -396,7 +396,7 @@ export component GridColumns inherits Rectangle {
                 }
 
                 if !ViewsUiBridge.empty : VerticalLayout {
-                    for row[index] in ViewsUiBridge.grid_rows : line := Rectangle {
+                    for row[index] in ViewsUiBridge.rows : line := Rectangle {
                         property <bool> hovered: row-touch.has-hover || check.has-hover || open-touch.has-hover;
                         height: root.row-height;
                         background: row.selected ? CentralTokens.color-bg-surface-active
@@ -487,7 +487,7 @@ export component GridColumns inherits Rectangle {
                                     }
                                 }
                             }
-                            for cell[column] in row.cells : GridCellView {
+                            for cell[column] in ViewsUiBridge.grid_rows[index].cells : GridCellView {
                                 width: ViewsUiBridge.grid_columns[column].width * 1px;
                                 align: ViewsUiBridge.grid_columns[column].align;
                                 cell: cell;
@@ -510,7 +510,7 @@ export component GridColumns inherits Rectangle {
                         value: "new-row";
                         clicked => { ViewsUiBridge.create_row(); }
                     }
-                    if ViewsUiBridge.total > ViewsUiBridge.grid_rows.length : GridButton {
+                    if ViewsUiBridge.total > ViewsUiBridge.rows.length : GridButton {
                         text: "Load more";
                         dewey: "CVS.QRY.210.201.DSK";
                         value: "load-more";

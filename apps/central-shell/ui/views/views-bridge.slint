@@ -40,11 +40,8 @@ export struct UiGridCell {
     checked: bool,
 }
 
+// The property cells of the row at the same place in `rows`.
 export struct UiGridRow {
-    id: string,
-    title: string,
-    selected: bool,
-    done: bool,
     cells: [UiGridCell],
 }
 

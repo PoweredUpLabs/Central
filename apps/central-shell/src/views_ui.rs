@@ -1213,10 +1213,6 @@ fn publish_grid(bridge: &ViewsUiBridge, session: &ViewsSession, rows: &[UiViewRo
     let grid_rows: Vec<UiGridRow> = rows
         .iter()
         .map(|row| UiGridRow {
-            id: row.id.clone(),
-            title: row.title.clone(),
-            selected: row.selected,
-            done: row.done,
             cells: ModelRc::new(VecModel::from(
                 cells
                     .get(row.id.as_str())
