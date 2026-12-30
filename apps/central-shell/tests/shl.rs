@@ -592,6 +592,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_ral_240_001_bin_page", "shl_ral_240_001_bin_page") => {
             shl_ral_240_001_bin_page::shl_ral_240_001_bin_page()
         }
+        ("shl_ral_240_001_bin_page", "shl_ral_240_001_bin_view_bar") => {
+            shl_ral_240_001_bin_page::shl_ral_240_001_bin_view_bar()
+        }
         ("shl_ral_410_103", "shl_ral_410_103_section_menus_open_from_the_heading") => {
             shl_ral_410_103::shl_ral_410_103_section_menus_open_from_the_heading()
         }
@@ -1119,6 +1122,7 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("shl_ral_dashboard_openers", "shl_ral_dashboard_openers"),
     ("shl_ral_240_001_bin_page", "shl_ral_240_001_bin_page"),
+    ("shl_ral_240_001_bin_page", "shl_ral_240_001_bin_view_bar"),
     ("shl_top_020_001_status_bar", "shl_top_020_001_status_bar"),
     (
         "shl_ral_210_210",
