@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use db_core::{LibraryPropertyDraft, ObjectType, PropertyFormat, SelectOptionPill, VaultManager};
-use schema_ui::{accessible_value, click_label, drive_schema_ui, wait_ms, SPACE};
+use schema_ui::{accessible_value, drive_schema_ui, wait_ms, SPACE};
 use slint::ComponentHandle;
 
 pub fn cvs_scm_230_101_property_library_screen() {
@@ -77,19 +77,42 @@ pub fn cvs_scm_230_101_property_library_screen() {
 
     let vault = Arc::new(Mutex::new(vault));
     drive_schema_ui(vault, |window| async move {
+        // The property library is the property catalog now (CVS.SCM.230.101.DSK): every
+        // property of the space is a row, "name|format|added".
         let bridge = window.global::<central_shell::SchemaUiBridge>();
-        bridge.set_space_settings_open(true);
-        bridge.set_space_settings_page("properties".into());
-        bridge.invoke_refresh_content_model();
+        bridge.set_harness_probes(false);
+        bridge.invoke_open_content_model();
         wait_ms(Duration::from_millis(60)).await;
-        let _ = click_label(&window, "CVS.SCM.230.101.DSK@format:*").await;
-        let value = accessible_value(&window, "CVS.SCM.230.101.DSK@format:*")?;
-        let expected_prefix = "format:select|options:Done#blue,Open#green|types:note,task|objects:Alpha,Beta|refreshed:true";
-        if !value.starts_with(expected_prefix) {
-            return Err(format!("library value was {value}"));
+        bridge.invoke_open_property_catalog();
+        wait_ms(Duration::from_millis(60)).await;
+        let page = accessible_value(&window, "CVS.SCM.230.101.DSK")?;
+        if !page.starts_with("properties|") {
+            return Err(format!("page says {page:?}"));
         }
-        if !value.contains("object-props:") || !value.contains("Across#any") {
-            return Err(format!("library missing Across object property: {value}"));
+        let row = |value: &str| {
+            schema_ui::dewey_select(&window, &format!("CVS.SCM.310.102.DSK@{value}"))
+                .into_iter()
+                .next()
+                .ok_or_else(|| {
+                    let shown: Vec<_> = schema_ui::dewey_select(&window, "CVS.SCM.310.102.DSK")
+                        .iter()
+                        .map(|row| row.accessible_value().unwrap_or_default().to_string())
+                        .collect();
+                    format!("no row {value:?} in {shown:?}")
+                })
+        };
+        row("Across|Object|added")?;
+
+        // A click on a row opens the property with its name.
+        row("Across|Object|added")?
+            .single_click(slint::platform::PointerEventButton::Left)
+            .await;
+        wait_ms(Duration::from_millis(60)).await;
+        if !bridge.get_property_editor_open() || bridge.get_property_edit_name() != "Across" {
+            return Err(format!(
+                "editor shows {:?}",
+                bridge.get_property_edit_name()
+            ));
         }
         Ok(())
     });
