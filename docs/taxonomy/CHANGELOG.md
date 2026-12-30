@@ -4,6 +4,15 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 9.0.1 (2026-12-30)
+
+Source: Powerline, 2026-12-30: approved the New space mock-up and asked for a Dewey code and a library component. The window already had its code, so none is added.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Clarified | `SHL.DOK.410.201` | | New space window (`new-space-dialog`), now also opened from the account menu |
+| Clarified | `SHL.STM.410.005` | | Account menu gains a New space row |
+
 ## 9.0.0 (2026-12-29)
 
 Source: Powerline, 2026-12-29: drop the marketplace's Installed tab, since the extension hub covers it.
