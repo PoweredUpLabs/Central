@@ -27,7 +27,6 @@ overhaul-demo.slint::OverhaulDemoWindow
 primitives.slint::Avatar
 primitives.slint::NavItem
 rail/rail-parts.slint::MenuHeader
-rail/space-bentos.slint::SpaceBentos
 settings-api.slint::SettingsApiHost
 settings-privacy.slint::SettingsPrivacyHost
 sprint-19.slint::BundleInstall

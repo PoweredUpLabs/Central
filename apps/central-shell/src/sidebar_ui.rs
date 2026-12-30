@@ -560,6 +560,15 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
     }
     {
         let tx = intent_tx.clone();
+        bridge.on_set_rail_type_shown(move |type_key, shown| {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetRailTypeShown {
+                type_key: type_key.to_string(),
+                shown,
+            }));
+        });
+    }
+    {
+        let tx = intent_tx.clone();
         bridge.on_move_sidebar_widget(move |source_id, target_id| {
             let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::MoveSidebarWidget {
                 source_id: source_id.to_string(),

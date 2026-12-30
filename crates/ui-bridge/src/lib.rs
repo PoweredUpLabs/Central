@@ -116,6 +116,14 @@ pub struct UiObjectType {
     pub default_template_id: String,
 }
 
+/// One type in the rail's edit mode (`SHL.RAL.020.002`), and whether the rail lists it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiRailType {
+    pub key: String,
+    pub plural_name: String,
+    pub shown: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UiProperty {
     pub key: String,
@@ -587,6 +595,8 @@ pub struct UiViewportSnapshot {
     // Reactive live-vault slices
     pub ui_spaces: Vec<UiSpace>,
     pub ui_object_types: Vec<UiObjectType>,
+    /// Every type of the space, for the rail's edit mode.
+    pub ui_rail_types: Vec<UiRailType>,
     /// Every type the New object dialog offers (CVS.BLK.400.201), with its default template.
     pub ui_create_types: Vec<UiObjectType>,
     pub ui_query_objects: Vec<UiObjectCard>,
@@ -858,6 +868,7 @@ impl UiViewportSnapshot {
             }),
             ui_spaces: Vec::new(),
             ui_object_types: Vec::new(),
+            ui_rail_types: Vec::new(),
             ui_create_types: Vec::new(),
             ui_query_objects: Vec::new(),
             ui_share_grants: Vec::new(),
@@ -1054,6 +1065,8 @@ impl UiViewportSnapshot {
 
         let show_empty = self.sidebar_session.show_empty_types;
         let mut ui_object_types = Vec::with_capacity(types_with_counts.len());
+        let mut ui_rail_types = Vec::with_capacity(types_with_counts.len());
+        let (rail_on, rail_off) = sidebar::rail_type_choices(vault, &active_space_id);
         let mut ui_create_types = Vec::with_capacity(types_with_counts.len());
         let mut types_tree = Vec::with_capacity(types_with_counts.len());
         let mut type_count_parts = Vec::with_capacity(types_with_counts.len());
@@ -1088,7 +1101,18 @@ impl UiViewportSnapshot {
             // types are always listed, as in Figma `space-rail/default`, so a fresh
             // vault can create each of them (SHL.RAL.210.102 / SHL.TOP.130.201).
             let always_offered = DEFAULT_RAIL_TYPES.contains(&key.as_str());
-            if *count == 0 && !show_empty && !is_selected && !always_offered {
+            let listed = !rail_off.contains(&key)
+                && (rail_on.contains(&key)
+                    || *count > 0
+                    || show_empty
+                    || is_selected
+                    || always_offered);
+            ui_rail_types.push(UiRailType {
+                key: key.clone(),
+                plural_name: layout.plural_name.clone(),
+                shown: listed,
+            });
+            if !listed {
                 continue;
             }
             if is_selected {
@@ -1119,6 +1143,8 @@ impl UiViewportSnapshot {
         // Figma lists the types by their plural name, A to Z.
         ui_object_types.sort_by_key(|t| (t.plural_name.to_lowercase(), t.key.clone()));
         self.ui_object_types = ui_object_types;
+        ui_rail_types.sort_by_key(|t| (t.plural_name.to_lowercase(), t.key.clone()));
+        self.ui_rail_types = ui_rail_types;
         self.ui_create_types = ui_create_types;
         self.sidebar.spaces = sidebar_spaces;
         self.sidebar.types_tree = types_tree;
