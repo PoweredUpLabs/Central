@@ -119,7 +119,7 @@ component MenuRow inherits Rectangle {
 
 // Covers the window under the menu, so a click outside closes it. Escape too.
 export component StartMenu inherits FocusScope {
-    // Account menu (SHL.STM.410.005): Switch vault and Sign out.
+    // Account menu (SHL.STM.410.005): Switch vault, New space and Sign out.
     private property <bool> account-open: false;
     private property <[[StartEntry]]> pinned: [
         [
@@ -355,6 +355,16 @@ export component StartMenu inherits FocusScope {
                         root.close();
                         SettingsUiBridge.switch_vault_error = "";
                         SettingsUiBridge.switch_vault_open = true;
+                    }
+                }
+                MenuRow {
+                    entry: { id: "new-space", label: "New space", icon: CentralIcons.add };
+                    available: true;
+                    clicked => {
+                        root.account-open = false;
+                        root.close();
+                        CentralUiBridge.new_space_name = "";
+                        CentralUiBridge.new_space_modal_open = true;
                     }
                 }
                 MenuRow {

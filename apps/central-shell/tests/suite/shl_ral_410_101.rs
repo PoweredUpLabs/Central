@@ -1,7 +1,7 @@
 //! Dewey: `SHL.RAL.410.101.DSK` — the space switcher popover that opens from the
 //! widgets sidebar header (`SHL.RAL.020.001.DSK@switch`). Its rows reuse the codes of
 //! the actions they perform: `SHL.DOK.210.201.DSK@switcher:<space-id>` selects a
-//! space and `SHL.DOK.410.201.DSK@switcher:new` opens the New space dialog.
+//! space. New space is not here: it lives in the account menu (`SHL.STM.410.005.DSK`).
 
 mod common;
 
@@ -70,7 +70,8 @@ pub fn shl_ral_410_101_space_switcher_popover() {
         assert_eq!(studio_row[0].accessible_item_selected(), Some(true));
         assert_eq!(
             common::label_count(&window, "SHL.DOK.410.201.DSK@switcher:new"),
-            1
+            0,
+            "New space is in the account menu, not the switcher"
         );
 
         // Pick the personal space: it becomes active and the popover closes.
@@ -91,14 +92,5 @@ pub fn shl_ral_410_101_space_switcher_popover() {
                 .expect("active space");
             assert_eq!(active.id, common::SPACE, "active space changed");
         }
-
-        // Reopen and use New space.
-        common::click_label(&window, "SHL.RAL.020.001.DSK@switch").await;
-        assert!(!bridge.get_new_space_modal_open());
-        common::labeled(&window, "SHL.DOK.410.201.DSK@switcher:new")[0]
-            .single_click(PointerEventButton::Left)
-            .await;
-        assert!(bridge.get_new_space_modal_open(), "New space dialog opens");
-        assert!(!bridge.get_space_switcher_open(), "popover closed");
     });
 }

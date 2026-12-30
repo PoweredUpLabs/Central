@@ -252,7 +252,7 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 - `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` (📋) — prior evidence (unverified, was ✅): `main.rs` bind spaces
 - `SHL.DOK.210.201.DSK` `select_space(space_id)` switching active vault partition (📋) — prior evidence (unverified, was ✅): `UiIntent::SwitchSpace`
 - `SHL.DOK.220.101.DSK` Joined Public Community Hubs list (generic third-party) (📋); removed from the app 2026-12-28 with the wide channel list (the Dock is slim only)
-- `SHL.DOK.410.201.DSK` New space window (`new-space-dialog`): name, Private to this vault, Cancel, Create space; opens from New space in the account menu (`SHL.STM.410.005`) and the space switcher, and initializes the UCAN root (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateSpace`
+- `SHL.DOK.410.201.DSK` New space window (`new-space-dialog`): name, Private to this vault, Cancel, Create space; opens from New space in the account menu (`SHL.STM.410.005`), and initializes the UCAN root (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateSpace`
 
 **SHL.RAL — Side rails (left and right)**
 

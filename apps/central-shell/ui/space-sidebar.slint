@@ -132,19 +132,6 @@ export component SpaceSidebar inherits Rectangle {
                                 }
                             }
                         }
-
-                        NavRow {
-                            lead: 12px;
-                            icon: CentralIcons.add;
-                            label: "New space";
-                            dewey: "SHL.DOK.410.201.DSK";
-                            value: "switcher:new";
-                            clicked => {
-                                CentralUiBridge.space_switcher_open = false;
-                                CentralUiBridge.new_space_name = "";
-                                CentralUiBridge.new_space_modal_open = true;
-                            }
-                        }
                     }
                 }
             }
