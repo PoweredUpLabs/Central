@@ -56,6 +56,19 @@ where
 }
 
 /// Create a vault through the screens: welcome → new space → template → basic setup → done → name → location → key → key saved → ready → vault open.
+/// A computer with no secure key store gets the pop-up on the Save your vault key step
+/// (`SHL.ENT.410.104.DSK`); a test machine has none, so say "Use a password or PIN" to it.
+async fn accept_no_key_store(window: &CentralShell) {
+    if window.global::<OnboardingUiBridge>().get_keychain() {
+        return;
+    }
+    one(window, "SHL.ENT.410.104.DSK");
+    one(window, "Use a password or PIN")
+        .single_click(PointerEventButton::Left)
+        .await;
+    assert!(window.global::<OnboardingUiBridge>().get_no_store_ack());
+}
+
 pub fn shl_set_010_001_create_vault_through_the_screens() {
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path().join("vault");
@@ -209,6 +222,12 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(bridge.get_step(), "save-key");
+        accept_no_key_store(&window).await;
+        // Without a secure key store a saved key needs a password or PIN, and "Not now" is
+        // refused (`skip_needs_a_password`); this test skips it, so it keeps no saved key.
+        if !bridge.get_keychain() {
+            bridge.set_save_key(false);
+        }
         one(&window, "SHL.SET.020.002.DSK");
         let phrase = bridge.get_pending_phrase().to_string();
         let words = phrase.split_whitespace().count();
@@ -769,6 +788,7 @@ pub fn shl_set_060_003_add_login_security() {
         walk(&window, &["Continue"], "choose-location").await;
         bridge.set_folder_path(data_dir.display().to_string().into());
         walk(&window, &["Continue", "Continue"], "save-key").await;
+        accept_no_key_store(&window).await;
         walk(&window, &["SHL.ENT.011.141.DSK", "Continue"], "setup").await;
         for _ in 0..100 {
             if bridge.get_step() == "vault-ready" {

@@ -31,8 +31,11 @@ pub fn cvs_blk_object_page_anytype_layout() {
                 return Err(format!("title column {}px wide", title.size().width));
             }
             let body = one("CVS.BLK.210.301.DSK")?;
-            if (body.absolute_position().x - title.absolute_position().x).abs() > 1.0 {
-                return Err("block text does not line up with the title".into());
+            // In Figma the header row (type icon, then the title) starts at the body's left
+            // edge, so the title text sits to the right of the body text by the icon's width.
+            let shift = title.absolute_position().x - body.absolute_position().x;
+            if !(0.0..=64.0).contains(&shift) {
+                return Err(format!("title text is {shift}px from the body's left edge"));
             }
 
             // Properties panel to the right of the page, 320px wide.

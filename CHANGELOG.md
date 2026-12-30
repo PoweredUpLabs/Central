@@ -18,6 +18,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 - Extension hub in the app (`EXT.MGR.010.001`, Extensions: manager): Start menu · Extensions now lists what is installed by kind in the side rail, with search, each item's own settings, Remove with a confirm, and an empty state (claude/project-thread-um66pu).
 - Extension hub design (Figma): list and details layout with a screen for each kind of extension, turned off, remove and nothing installed; five new `EXT.MGR` (Extensions: manager) codes (claude/project-thread-pz6uad).
 - Search window: the arrow keys now scroll the list to the highlighted row (`SHL.TOP.120.301`, claude/project-thread-kl84oy).
+- Tests: the plain `agt` run no longer panics with no case, the shared state folder test accepts a re-sealed device file, and the object page test follows Figma, where the type icon starts at the body edge and the title follows it (claude/staging-red-tests).
 
 - "I've lost my vault key" now leads to **Recover your vault key**: where this system keeps a saved key and how to get it, with a copyable script on Windows. It says so when there is no saved key or no steps for this system (`SHL.SET.050.004.DSK`, CNTRL-F-300, claude/cleaner-343-552-627).
 - **CNTRL-F-437 Gallery view** (`CVS.QRY.240`, #882): cards show tag chips, a tint per card and a readable date, shrink in narrow windows, and scroll to the focused card.

@@ -144,6 +144,9 @@ fn main() {
         (Some("agt_prf_210_502"), Some("agt_prf_210_502_agent_to_agent_query_hooks")) => {
             agt_prf_210_502_agent::agt_prf_210_502_agent_to_agent_query_hooks()
         }
+        // A plain `cargo test` passes no case: nothing to run, and that is not a failure.
+        // Cases are run one per process with `agt <target> <case>`.
+        (None, _) => {}
         (target, case) => panic!("unknown AGT test {target:?}::{case:?}"),
     }
 }

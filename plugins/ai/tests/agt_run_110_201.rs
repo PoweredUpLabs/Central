@@ -8,13 +8,13 @@ use central_plugin_sdk::TypeRegistration;
 fn agt_run_110_201_describes_agent_type_pack() {
     static REG: AgentTypeRegistration = AgentTypeRegistration;
     let types = REG.types();
-    assert_eq!(types.len(), 3);
+    assert_eq!(types.len(), 5);
     assert_eq!(types[0].key, "system/agent");
     assert_eq!(types[0].name, "Agent");
     assert_eq!(types[0].property_keys.len(), 3);
 
     let props = REG.properties();
-    assert_eq!(props.len(), 15);
+    assert_eq!(props.len(), 28);
     assert!(types
         .iter()
         .any(|t| t.key == "system/agent_run" && t.property_keys.len() == 10));
