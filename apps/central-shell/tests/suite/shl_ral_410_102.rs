@@ -68,5 +68,24 @@ pub fn shl_ral_410_102_space_menu_opens_from_the_header() {
             bridge.get_settings_modal_open(),
             "Space settings opens settings"
         );
+
+        // Locking with the menu still open closes it, so it can't stay over the lock screen.
+        bridge.set_settings_modal_open(false);
+        common::labeled(&window, "SHL.RAL.410.102.DSK@button")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(
+            common::label_count(&window, "SHL.RAL.410.102.DSK@manage"),
+            1
+        );
+        let settings = window.global::<central_shell::SettingsUiBridge>();
+        settings.set_pin_locked(true);
+        slint::platform::update_timers_and_animations();
+        settings.set_pin_locked(false);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(
+            common::label_count(&window, "SHL.RAL.410.102.DSK@manage"),
+            0
+        );
     });
 }

@@ -1,0 +1,36 @@
+// Central — Team Library `Button Group` (`SHL.ENT.011.030.DSK`), Style=Outline, Count 2 to 4.
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), component set `371:3523`.
+// Each section is a library Button: 38px high, 2px between sections, the outer ends fully round
+// and the inner corners 4px. The chosen section is filled with the accent, the others outlined.
+import { CentralTokens } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "button.slint";
+
+export component ButtonGroup inherits HorizontalLayout {
+    in property <[string]> labels;
+    // One key per label: the value a section reports to tests, and what `chosen` sends.
+    in property <[string]> keys;
+    in property <string> selected;
+    // The screen's own code for the group (each section carries it).
+    in property <string> code: "SHL.ENT.011.030.DSK";
+    callback chosen(/* key */ string);
+
+    spacing: 2px;
+    alignment: start;
+    height: 38px;
+
+    for label[index] in root.labels : Button {
+        property <bool> first: index == 0;
+        property <bool> last: index == root.labels.length - 1;
+        label: label;
+        style: root.selected == root.keys[index] ? ButtonStyle.filled : ButtonStyle.outline;
+        toggled: root.selected == root.keys[index];
+        code: root.code;
+        value: "tab:" + root.keys[index];
+        height: 38px;
+        border-top-left-radius: self.first ? 19px : 4px;
+        border-bottom-left-radius: self.first ? 19px : 4px;
+        border-top-right-radius: self.last ? 19px : 4px;
+        border-bottom-right-radius: self.last ? 19px : 4px;
+        clicked => { root.chosen(root.keys[index]); }
+    }
+}

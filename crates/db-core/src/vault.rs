@@ -4,7 +4,8 @@ use crate::types::{
     BinEntry, Blake3Hash, FilterPredicate, HeaderPosition, JoinedCommunityHub, LegacyViewMode,
     ObjectDoc, ObjectLayout, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
     PropertiesViewMode, PropertyFormat, PropertyValue, QueryCapability, RegisteredProperty,
-    SelectOptionPill, ShareGrant, SpaceConfig, SpaceId, ViewProperties, Visibility,
+    RemovalHistoryEntry, SelectOptionPill, ShareGrant, SpaceConfig, SpaceId, ViewProperties,
+    Visibility,
 };
 use ed25519_dalek::SigningKey;
 use rand::rngs::OsRng;
@@ -1259,6 +1260,14 @@ impl VaultManager {
 
     pub fn list_bin_items(&self, space_id: &str) -> Result<Vec<BinEntry>, VaultError> {
         Ok(self.indexer.list_bin_items(space_id)?)
+    }
+
+    /// The Bin's History tab: every removal in the space, newest first.
+    pub fn list_removal_history(
+        &self,
+        space_id: &str,
+    ) -> Result<Vec<RemovalHistoryEntry>, VaultError> {
+        Ok(self.indexer.list_removal_history(space_id)?)
     }
 
     pub fn restore_object_from_bin(&self, object_id: &str) -> Result<bool, VaultError> {

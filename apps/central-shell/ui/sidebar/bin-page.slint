@@ -4,13 +4,18 @@
 // (SHL.RAL.240.202) and Delete (SHL.RAL.240.203). With nothing ticked the toolbar offers Empty bin.
 // Deleting several asks first, since it can't be undone.
 //
-// Not drawn yet, because the app has nothing behind them: the search, filter, sort and removal
-// history buttons, and the "Deleted by" column.
+// Under the title sit the page's tabs, Bin and History (what was ever removed), as a library Button
+// Group (`components/button-group.slint`), and the shared view bar buttons (search, filter, sort) with the same menu pieces as the query views
+// (`views/view-menu.slint`). Rust arranges the rows from the bar (`bin_view.rs`).
+//
+// Not drawn yet, because the app has nothing behind it: the "Deleted by" column.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { Checkbox, CheckboxSize } from "../components/checkbox.slint";
 import { Chip, ChipColor } from "../components/chip.slint";
 import { SidebarUiBridge } from "sidebar-bridge.slint";
+import { ButtonGroup } from "../components/button-group.slint";
+import { BarIconButton, MenuCard, MenuHeading, MenuItem } from "../views/view-menu.slint";
 
 // A 32px pill from the toolbar: filled (Restore) or outlined in the danger colour (Delete).
 component BinPill inherits Rectangle {
@@ -188,7 +193,14 @@ export component BinPage inherits Rectangle {
     // "": nothing to confirm; "all": empty the bin; "selected": delete the ticked rows.
     property <string> confirm: "";
 
+    // "": no menu open; "filter" or "sort": the card under the bar button.
+    property <string> open-menu: "";
+    property <bool> search-open: false;
+    property <bool> history: SidebarUiBridge.bin_tab == "history";
+    // Search or a type filter is hiding rows.
+    property <bool> narrowed: SidebarUiBridge.bin_query != "" || SidebarUiBridge.bin_type_filter != "";
     property <int> total: SidebarUiBridge.bin_rows.length;
+    property <int> shown: root.history ? SidebarUiBridge.bin_history.length : root.total;
     property <int> ticked: SidebarUiBridge.bin_selected_count;
     property <int> doomed: root.confirm == "selected" ? root.ticked : root.total;
     // Narrow windows keep the tick, the name and the two actions.
@@ -205,6 +217,13 @@ export component BinPage inherits Rectangle {
     accessible-role: groupbox;
     accessible-label: "SHL.RAL.240.001.DSK";
     accessible-value: "page|" + root.total;
+
+    function choose-tab(tab: string) {
+        root.open-menu = "";
+        SidebarUiBridge.bin_tab = tab;
+        SidebarUiBridge.bin_type_filter = "";
+        SidebarUiBridge.bin-view-changed();
+    }
 
     // Clicks on the page stay on the page.
     TouchArea { }
@@ -228,7 +247,16 @@ export component BinPage inherits Rectangle {
                 color: CentralTokens.color-text-primary;
             }
 
-            Rectangle {
+            // The library Button Group: the open tab is accent-filled, the other outlined.
+            ButtonGroup {
+                labels: ["Bin", "History"];
+                keys: ["bin", "history"];
+                selected: root.history ? "history" : "bin";
+                code: "SHL.RAL.240.002.DSK";
+                chosen(key) => { root.choose-tab(key); }
+            }
+
+            bar := Rectangle {
                 height: 44px;
                 accessible-role: groupbox;
                 accessible-label: "SHL.RAL.240.002.DSK";
@@ -242,13 +270,13 @@ export component BinPage inherits Rectangle {
                     if root.wide : HorizontalLayout {
                         spacing: 10px;
                         Text {
-                            text: "Bin";
+                            text: root.history ? "History" : "Bin";
                             font-size: CentralTokens.font-body-md;
                             font-weight: 500;
                             vertical-alignment: center;
                             color: CentralTokens.color-text-primary;
                         }
-                        if root.ticked > 0 : Rectangle {
+                        if !root.history && root.ticked > 0 : Rectangle {
                             y: (parent.height - self.height) / 2;
                             height: 22px;
                             width: badge.preferred-width + 20px;
@@ -265,7 +293,88 @@ export component BinPage inherits Rectangle {
                         }
                     }
                     Rectangle { horizontal-stretch: 1; }
-                    if root.ticked > 0 : VerticalLayout {
+                    if SidebarUiBridge.bin_tab_count > 0 : VerticalLayout {
+                        alignment: center;
+                        HorizontalLayout {
+                            spacing: 2px;
+                            if !root.search-open : BarIconButton {
+                                icon: CentralIcons.search;
+                                active: SidebarUiBridge.bin_query != "";
+                                dewey: "SHL.RAL.240.002.DSK";
+                                value: "search";
+                                clicked => { root.open-menu = ""; root.search-open = true; }
+                            }
+                            if root.search-open : Rectangle {
+                                width: 200px;
+                                height: 28px;
+                                border-radius: CentralTokens.radius-sm;
+                                background: CentralTokens.color-bg-surface-elevated;
+                                border-width: 1px;
+                                border-color: search-input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
+                                accessible-role: text-input;
+                                accessible-label: "SHL.RAL.240.002.DSK";
+                                accessible-value: "search:" + SidebarUiBridge.bin_query;
+                                accessible-action-set-value(text) => {
+                                    search-input.text = text;
+                                    SidebarUiBridge.bin_query = text;
+                                    SidebarUiBridge.bin-view-changed();
+                                }
+                                HorizontalLayout {
+                                    padding-left: 6px;
+                                    padding-right: 8px;
+                                    spacing: 6px;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Image {
+                                            source: CentralIcons.search;
+                                            width: 16px;
+                                            height: 16px;
+                                            colorize: CentralTokens.color-text-secondary;
+                                        }
+                                    }
+                                    search-input := TextInput {
+                                        accessible-label: "SHL.RAL.240.002.DSK";
+                                        accessible-value: "query";
+                                        text: SidebarUiBridge.bin_query;
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-caption;
+                                        vertical-alignment: center;
+                                        single-line: true;
+                                        init => { self.focus(); }
+                                        edited => {
+                                            SidebarUiBridge.bin_query = self.text;
+                                            SidebarUiBridge.bin-view-changed();
+                                        }
+                                        key-pressed(event) => {
+                                            // Escape clears the search and puts the icon back.
+                                            if event.text == Key.Escape {
+                                                SidebarUiBridge.bin_query = "";
+                                                SidebarUiBridge.bin-view-changed();
+                                                root.search-open = false;
+                                                return accept;
+                                            }
+                                            reject
+                                        }
+                                    }
+                                }
+                            }
+                            BarIconButton {
+                                icon: CentralIcons.filter;
+                                active: root.open-menu == "filter" || SidebarUiBridge.bin_type_filter != "";
+                                dewey: "SHL.RAL.240.002.DSK";
+                                value: "menu:filter";
+                                clicked => { root.open-menu = root.open-menu == "filter" ? "" : "filter"; }
+                            }
+                            BarIconButton {
+                                icon: CentralIcons.sort;
+                                active: root.open-menu == "sort" || SidebarUiBridge.bin_sort != "deleted_desc";
+                                dewey: "SHL.RAL.240.002.DSK";
+                                value: "menu:sort";
+                                clicked => { root.open-menu = root.open-menu == "sort" ? "" : "sort"; }
+                            }
+                        }
+                    }
+                    if !root.history && root.ticked > 0 : VerticalLayout {
                         alignment: center;
                         BinPill {
                             label: "Restore (" + root.ticked + ")";
@@ -275,7 +384,7 @@ export component BinPage inherits Rectangle {
                             clicked => { SidebarUiBridge.restore-selected-bin(); }
                         }
                     }
-                    if root.ticked > 0 : VerticalLayout {
+                    if !root.history && root.ticked > 0 : VerticalLayout {
                         alignment: center;
                         BinPill {
                             label: "Delete forever";
@@ -286,10 +395,11 @@ export component BinPage inherits Rectangle {
                             clicked => { root.confirm = "selected"; }
                         }
                     }
-                    if root.ticked == 0 && root.total > 0 : VerticalLayout {
+                    if !root.history && root.ticked == 0 && root.total > 0 : VerticalLayout {
                         alignment: center;
                         BinPill {
-                            label: "Empty bin";
+                            // With a search or filter on, this only deletes what is shown.
+                            label: root.narrowed ? "Delete shown (" + root.total + ")" : "Empty bin";
                             icon: CentralIcons.line-trash;
                             danger: true;
                             dewey: "SHL.RAL.240.203.DSK";
@@ -300,15 +410,15 @@ export component BinPage inherits Rectangle {
                 }
             }
 
-            if root.total == 0 : Text {
-                text: "Bin is empty";
+            if root.shown == 0 : Text {
+                text: root.narrowed ? "Nothing matches" : root.history ? "Nothing has been removed yet" : "Bin is empty";
                 font-size: CentralTokens.font-body-md;
                 color: CentralTokens.color-text-muted;
                 height: 40px;
                 vertical-alignment: center;
             }
 
-            if root.total > 0 : VerticalLayout {
+            if !root.history && root.total > 0 : VerticalLayout {
                 spacing: 0px;
                 accessible-role: table;
                 accessible-label: "SHL.RAL.240.001.DSK";
@@ -411,6 +521,127 @@ export component BinPage inherits Rectangle {
                         background: CentralTokens.color-border-subtle;
                     }
                 }
+            }
+
+            if root.history && SidebarUiBridge.bin_history.length > 0 : VerticalLayout {
+                spacing: 0px;
+                accessible-role: table;
+                accessible-label: "SHL.RAL.240.001.DSK";
+                accessible-value: "history:" + SidebarUiBridge.bin_history.length;
+
+                Rectangle {
+                    height: 36px;
+                    HeadCell { x: 8px; width: root.name-width + 36px; text: "Name"; }
+                    if root.wide : HeadCell { x: root.type-x; width: 120px; text: "Type"; }
+                    if root.wide : HeadCell { x: root.deleted-x; width: 88px; text: "Removed"; }
+                    HeadCell { x: root.actions-x; width: 136px; text: "What happened"; }
+                    Rectangle {
+                        y: parent.height - self.height;
+                        height: 1px;
+                        background: CentralTokens.color-border-subtle;
+                    }
+                }
+
+                for entry in SidebarUiBridge.bin_history : Rectangle {
+                    height: 40px;
+                    accessible-role: list-item;
+                    accessible-label: "SHL.RAL.240.001.DSK";
+                    accessible-value: "history-row:" + entry.id;
+
+                    Text {
+                        x: 8px;
+                        width: root.name-width + 36px;
+                        text: entry.title == "" ? "Untitled" : entry.title;
+                        font-size: CentralTokens.font-body-md;
+                        color: CentralTokens.color-text-primary;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    if root.wide && entry.kind != "" : Chip {
+                        x: root.type-x;
+                        y: 6px;
+                        label: entry.kind;
+                        tone: ChipColor.purple;
+                    }
+                    if root.wide : Text {
+                        x: root.deleted-x;
+                        width: 88px;
+                        text: entry.when;
+                        font-size: CentralTokens.font-label;
+                        color: CentralTokens.color-text-muted;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        x: root.actions-x;
+                        width: 136px;
+                        text: entry.permanent ? "Deleted forever" : "Moved to Bin";
+                        font-size: CentralTokens.font-label;
+                        color: entry.permanent ? CentralTokens.color-status-danger-revoke : CentralTokens.color-text-secondary;
+                        vertical-alignment: center;
+                    }
+                    Rectangle {
+                        y: parent.height - self.height;
+                        height: 1px;
+                        background: CentralTokens.color-border-subtle;
+                    }
+                }
+            }
+        }
+    }
+
+    // The filter and sort cards, under the bar's buttons. A click anywhere else closes them.
+    if root.open-menu != "" : TouchArea {
+        // dewey-exempt: backdrop, a click outside closes the menu
+        clicked => { root.open-menu = ""; }
+    }
+    if root.open-menu == "filter" : MenuCard {
+        width: 200px;
+        x: root.width - self.width - 36px;
+        y: bar.absolute-position.y - root.absolute-position.y + bar.height - 4px;
+        MenuHeading { text: "Type"; dewey: "SHL.RAL.240.002.DSK"; value: "heading:filter"; }
+        MenuItem {
+            label: "All types";
+            selected: SidebarUiBridge.bin_type_filter == "";
+            dewey: "SHL.RAL.240.002.DSK";
+            value: "filter:all";
+            clicked => {
+                SidebarUiBridge.bin_type_filter = "";
+                SidebarUiBridge.bin-view-changed();
+                root.open-menu = "";
+            }
+        }
+        for kind in SidebarUiBridge.bin_types : MenuItem {
+            label: kind;
+            selected: SidebarUiBridge.bin_type_filter == kind;
+            dewey: "SHL.RAL.240.002.DSK";
+            value: "filter:" + kind;
+            clicked => {
+                SidebarUiBridge.bin_type_filter = kind;
+                SidebarUiBridge.bin-view-changed();
+                root.open-menu = "";
+            }
+        }
+    }
+    if root.open-menu == "sort" : MenuCard {
+        width: 200px;
+        x: root.width - self.width - 36px;
+        y: bar.absolute-position.y - root.absolute-position.y + bar.height - 4px;
+        MenuHeading { text: "Sort by"; dewey: "SHL.RAL.240.002.DSK"; value: "heading:sort"; }
+        for option in [
+            { key: "deleted_desc", label: root.history ? "Removed, newest first" : "Deleted, newest first" },
+            { key: "deleted_asc", label: root.history ? "Removed, oldest first" : "Deleted, oldest first" },
+            { key: "name_asc", label: "Name A to Z" },
+            { key: "name_desc", label: "Name Z to A" },
+            { key: "type", label: "Type" },
+        ] : MenuItem {
+            label: option.label;
+            selected: SidebarUiBridge.bin_sort == option.key;
+            dewey: "SHL.RAL.240.002.DSK";
+            value: "sort:" + option.key;
+            clicked => {
+                SidebarUiBridge.bin_sort = option.key;
+                SidebarUiBridge.bin-view-changed();
+                root.open-menu = "";
             }
         }
     }
