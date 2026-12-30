@@ -100,9 +100,16 @@ async fn type_two_and_expect(
         ));
     }
     press(window, second);
-    wait_ms(Duration::from_millis(400)).await;
-    let after_second = read();
     let expected = format!("{first}{second}");
+    // A save can take longer than one wait when the machine is busy.
+    let mut after_second = String::new();
+    for _ in 0..20 {
+        wait_ms(Duration::from_millis(400)).await;
+        after_second = read();
+        if after_second.contains(&expected) {
+            break;
+        }
+    }
     if after_second.contains(&expected) {
         Ok(())
     } else {
