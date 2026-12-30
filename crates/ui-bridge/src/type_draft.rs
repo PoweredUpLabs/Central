@@ -123,7 +123,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("dir");
         let vault = VaultManager::init_or_load(dir.path()).expect("vault");
         let id = vault
-            .create_type_object(SPACE, "recipe", "Recipe", "Recipes", ObjectLayout::Basic)
+            .create_type_object(SPACE, "gadget", "Gadget", "Gadgets", ObjectLayout::Basic)
             .expect("type")
             .id;
         (dir, vault, id)
@@ -139,10 +139,10 @@ mod tests {
         let (_d, vault, id) = vault();
         let none = std::collections::BTreeMap::new();
         let alpha = vault
-            .create_type_template(SPACE, "recipe", "Alpha", none.clone(), true)
+            .create_type_template(SPACE, "gadget", "Alpha", none.clone(), true)
             .unwrap();
         let beta = vault
-            .create_type_template(SPACE, "recipe", "Beta", none, false)
+            .create_type_template(SPACE, "gadget", "Beta", none, false)
             .unwrap();
         let draft = TypeDraft::load(&vault, &id).unwrap();
         assert_eq!(
@@ -154,7 +154,7 @@ mod tests {
         let intent = draft.default_template_intent(&beta.id).unwrap();
         apply_in_order(&vault, &[intent]).unwrap();
         assert_eq!(
-            vault.default_template_id(SPACE, "recipe").unwrap(),
+            vault.default_template_id(SPACE, "gadget").unwrap(),
             Some(beta.id)
         );
     }
@@ -163,10 +163,10 @@ mod tests {
     fn unchanged_names_send_nothing() {
         let (_d, vault, id) = vault();
         let draft = TypeDraft::load(&vault, &id).unwrap();
-        assert_eq!(draft.name, "Recipe");
-        assert_eq!(draft.plural, "Recipes");
-        assert!(draft.save_intents("Recipe", "Recipes").unwrap().is_empty());
-        assert!(draft.save_intents("", "Recipes").is_err());
+        assert_eq!(draft.name, "Gadget");
+        assert_eq!(draft.plural, "Gadgets");
+        assert!(draft.save_intents("Gadget", "Gadgets").unwrap().is_empty());
+        assert!(draft.save_intents("", "Gadgets").is_err());
     }
 
     #[test]
@@ -177,7 +177,7 @@ mod tests {
         apply_in_order(&vault, &intents).unwrap();
         assert_eq!(names(&vault, &id), ("Dish".into(), "Dishs".into()));
         let doc = vault.get_object(&id).unwrap().unwrap();
-        assert_eq!(db_core::model::type_key_of(&doc).as_deref(), Some("recipe"));
+        assert_eq!(db_core::model::type_key_of(&doc).as_deref(), Some("gadget"));
 
         let draft = TypeDraft::load(&vault, &id).unwrap();
         apply_in_order(&vault, &draft.save_intents("Dish", "Dishes").unwrap()).unwrap();
