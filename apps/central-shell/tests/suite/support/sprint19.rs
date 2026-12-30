@@ -81,7 +81,10 @@ pub async fn wait_ms(duration: Duration) {
 }
 
 pub async fn wait_until(mut check: impl FnMut() -> bool) -> bool {
-    for _ in 0..160 {
+    // Up to 60 seconds: after a click the app refreshes everything, and in a debug build
+    // that took 14s (a bundle install: 0.1s, adopt 2.9s, refresh 13.9s, 2026-12-30). The
+    // slow refresh is a separate problem; this wait only covers it.
+    for _ in 0..1200 {
         if check() {
             return true;
         }
