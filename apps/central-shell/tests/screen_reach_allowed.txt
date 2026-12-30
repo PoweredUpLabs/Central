@@ -28,15 +28,8 @@ import-export.slint::ImportExportHost
 overhaul-demo.slint::OverhaulDemoWindow
 primitives.slint::Avatar
 primitives.slint::NavItem
-rail/rail-parts.slint::ListSection
 rail/rail-parts.slint::MenuHeader
-rail/rail-parts.slint::RailRow
-rail/rail-parts.slint::SectionArrow
 rail/space-bentos.slint::SpaceBentos
-rail/space-rail.slint::RailFrame
-rail/space-rail.slint::ResizeHandle
-rail/space-rail.slint::SpaceHeader
-rail/space-rail.slint::SpaceRail
 settings-api.slint::SettingsApiHost
 settings-privacy.slint::SettingsPrivacyHost
 sprint-19.slint::BundleInstall

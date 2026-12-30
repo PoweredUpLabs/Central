@@ -20,7 +20,7 @@ pub fn shl_ral_001_301_right_rail_resize_handle() {
             let handle = || -> Result<ElementHandle, String> {
                 by_label(&window, "SHL.RAL.001.301.DSK")
                     .into_iter()
-                    .next()
+                    .find(|el| el.accessible_description().as_deref() != Some("left"))
                     .ok_or_else(|| "no resize handle".to_string())
             };
             let width = || -> f32 {

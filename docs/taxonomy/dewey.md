@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 8.1.0**
+**Version: 9.0.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **8.1.0** (paired with `dewey-proposed.md` **8.1.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **9.0.0** (paired with `dewey-proposed.md` **9.0.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -607,7 +607,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **EXT.MGR — Extension hub (manager)**
 
-- The installed tab, installed cards and the empty state are listed with their Figma parts in §9: `EXT.MGR.210.201` (installed tab), `.310.101` (installed card), `.910.101` (empty state). Settings for installed extensions belong to this module too. The screen is list and details (Powerline picked layout 2 of three mockups, 2026-12-29): installed items by kind in the left side rail, the picked item's settings in the canvas. Codes in §8.17. The installed card (`.310.101`) is not used by this layout and keeps its code.
+- The installed card and the empty state are listed with their Figma parts in §9: `.310.101` (installed card), `.910.101` (empty state). The marketplace's installed tab (`EXT.MGR.210.201`) is retired (9.0.0): the hub lists what is installed. Settings for installed extensions belong to this module too. The screen is list and details (Powerline picked layout 2 of three mockups, 2026-12-29): installed items by kind in the left side rail, the picked item's settings in the canvas. Codes in §8.17. The installed card (`.310.101`) is not used by this layout and keeps its code.
 
 ### Layer 5: TOL — Installed Tools
 
@@ -818,7 +818,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **839** live codes in 8.1.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **838** live codes in 9.0.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -1370,7 +1370,6 @@ Every code in the Figma library or the app code that no Dewey document listed, c
 | `AGT.PRF.310.202.DSK` | Tool permission row (`agent/tool-grant-row`) | `1584:1628` |
 | `EXT.MKT.215.201.DSK` | Marketplace tab: Apps | `936:21079` |
 | `EXT.MKT.216.201.DSK` | Marketplace tab: Connectors | `936:21079` |
-| `EXT.MGR.210.201.DSK` | Extension hub: installed tab | `936:21079` |
 | `EXT.MGR.310.101.DSK` | Installed extension card | `42:52` |
 | `EXT.MGR.910.101.DSK` | Empty marketplace (`marketplace-empty-state`) | `932:221` |
 | `EXT.MKT.212.001.DSK` | Pack preview (`pack-preview`) | `940:1655` |
@@ -1733,6 +1732,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `MKT.PLG.110`, `.310`, `.910` | `EXT.MKT.113`, `.313`, `.913` (`III` unchanged) | 8.0.0 |
 | `MKT.TOL.310`, `.910` | `EXT.MKT.314`, `.914` (`III` unchanged) | 8.0.0 |
 | `MKT.INS.CCC.III` | `EXT.MGR.CCC.III` (same numbers) | 8.0.0 |
+| `EXT.MGR.210.201` (installed tab in the marketplace window) | `EXT.MGR.220.101` (installed list in the extension hub's side rail) | 9.0.0 |
 | `ENG.EXT` (Extension Host) | **`ENG.EXH`** (same numbers), so `EXT` means only Extensions | 8.0.0, Powerline 2026-12-29 |
 | Company (type, `ENG.VLT.310.206`) | **Organization** (short form Org), same slot | CNTRL-T-042, #375, 2026-12-13 |
 | `CVS.SHR.220.201.DSK` (Members list, #137) | **`ENG.MBR.220.201`** (members, data) with a Members page in Space settings (`SHL.SET`) | CNTRL-T-042, #375, 2026-12-13 (approved 2026-12-14) |
@@ -1940,6 +1940,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 9.0.0 (2026-12-29)
+
+**MAJOR.** Powerline: the marketplace window no longer has an Installed tab, because the extension hub (`EXT.MGR`, Extensions: manager) lists what is installed. `EXT.MGR.210.201` (installed tab) is retired; see §9.3.
 
 ### 8.1.0 (2026-12-29)
 
