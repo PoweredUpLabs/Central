@@ -9,6 +9,7 @@ import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { UiSpace } from "../models.slint";
 import { RowIcon, SplitButton } from "rail-parts.slint";
 import { SpaceMenuBody } from "../sidebar/space-menu.slint";
+import { SettingsUiBridge } from "../settings/vault.slint";
 
 // Avatar, then the space's name with its dropdown and the New split button.
 export component SpaceHeader inherits Rectangle {
@@ -103,6 +104,10 @@ export component SpaceHeader inherits Rectangle {
             accessible-value: "button";
             accessible-action-default => { space-menu.show(); }
             clicked => { space-menu.show(); }
+
+            // A pop-up draws over the lock screen, so locking closes it.
+            property <bool> locked: SettingsUiBridge.pin_locked;
+            changed locked => { space-menu.close(); }
 
             space-menu := PopupWindow {
                 x: 0px;

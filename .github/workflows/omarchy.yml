@@ -122,13 +122,20 @@ jobs:
         include:
           - part: engines
             args: --workspace --exclude central-shell --all-targets
+            jobs: 4
+            debug: line-tables-only
           - part: central-shell
             args: -p central-shell --all-targets
+            # The app's test builds are large: four at once exhaust the runner's memory.
+            jobs: 1
+            debug: 0
     steps:
       - name: Install Arch build dependencies (pacman)
         run: |
           # shellcheck disable=SC2086 # ARCH_PACKAGES is a space-separated list on purpose
-          pacman -Syu --noconfirm --needed $ARCH_PACKAGES
+          # ttf-dejavu: the bare container has no font, and the app's tests need one
+          # to draw text. A desktop always has some, so the package does not list it.
+          pacman -Syu --noconfirm --needed $ARCH_PACKAGES ttf-dejavu
 
       - uses: actions/checkout@v4
 
@@ -147,6 +154,8 @@ jobs:
       - name: cargo test (${{ matrix.part }}), known failures allowed
         env:
           SLINT_EMIT_DEBUG_INFO: "1"
+          CARGO_BUILD_JOBS: ${{ matrix.jobs }}
+          CARGO_PROFILE_TEST_DEBUG: ${{ matrix.debug }}
         run: scripts/ci/cargo-test-known-failures.sh .github/omarchy-known-failures.txt -- ${{ matrix.args }}
 
   package:
