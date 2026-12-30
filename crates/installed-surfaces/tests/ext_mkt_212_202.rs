@@ -31,6 +31,22 @@ fn visible_properties(vault: &VaultManager) -> Vec<String> {
         .collect()
 }
 
+/// A pack with types no new vault starts with: book and movie are seeded already.
+fn shelf_pack() -> TypePack {
+    TypePack::from_json(
+        r#"{"pack_id":"pack-shelf","name":"Shelf","version":"0.1.0",
+            "properties":[
+              {"name":"author","format":"text"},
+              {"name":"genre","format":"multi_select","options":[{"name":"Jazz"}]},
+              {"name":"starred","format":"checkbox"},
+              {"name":"status","format":"select","options":[{"name":"Done"}]}],
+            "types":[
+              {"name":"Vinyl","properties":["author","genre","starred","status"]},
+              {"name":"Zine","properties":["author","status"]}]}"#,
+    )
+    .expect("pack")
+}
+
 fn count(list: &[String], key: &str) -> usize {
     list.iter().filter(|k| *k == key).count()
 }
@@ -38,15 +54,15 @@ fn count(list: &[String], key: &str) -> usize {
 #[test]
 fn ext_mkt_212_202_install_adds_types_and_properties_in_one_step() {
     let (_dir, vault) = vault();
-    let report = install_type_pack(&vault, PERSONAL_SPACE, &media_library_pack()).expect("install");
+    let report = install_type_pack(&vault, PERSONAL_SPACE, &shelf_pack()).expect("install");
 
-    assert_eq!(report.pack_id, MEDIA_LIBRARY_PACK_ID);
+    assert_eq!(report.pack_id, "pack-shelf");
     assert!(
-        report.added_types.contains(&"book".to_string()),
+        report.added_types.contains(&"vinyl".to_string()),
         "{report:?}"
     );
     assert!(
-        report.added_types.contains(&"movie".to_string()),
+        report.added_types.contains(&"zine".to_string()),
         "{report:?}"
     );
     for key in ["author", "genre", "starred"] {
@@ -61,8 +77,8 @@ fn ext_mkt_212_202_install_adds_types_and_properties_in_one_step() {
     );
 
     let types = visible_types(&vault);
-    assert_eq!(count(&types, "book"), 1, "{types:?}");
-    assert_eq!(count(&types, "movie"), 1, "{types:?}");
+    assert_eq!(count(&types, "vinyl"), 1, "{types:?}");
+    assert_eq!(count(&types, "zine"), 1, "{types:?}");
     let props = visible_properties(&vault);
     for key in ["author", "genre", "starred", "status"] {
         assert_eq!(count(&props, key), 1, "{key} in {props:?}");
@@ -74,41 +90,51 @@ fn ext_mkt_212_202_install_adds_types_and_properties_in_one_step() {
     assert_eq!(genre.format, PropertyFormat::MultiSelect);
     assert_eq!(
         installed_type_packs(&vault, PERSONAL_SPACE).expect("installed"),
-        vec![MEDIA_LIBRARY_PACK_ID.to_string()]
+        vec!["pack-shelf".to_string()]
     );
+
+    // A new vault already has Book and Movie, so the Media library pack reuses them.
+    let media = install_type_pack(&vault, PERSONAL_SPACE, &media_library_pack()).expect("media");
+    assert_eq!(media.pack_id, MEDIA_LIBRARY_PACK_ID);
+    assert!(media.added_types.is_empty(), "{media:?}");
+    let types = visible_types(&vault);
+    for key in ["book", "movie"] {
+        assert!(media.reused_types.contains(&key.to_string()), "{media:?}");
+        assert_eq!(count(&types, key), 1, "{types:?}");
+    }
 }
 
 #[test]
 fn ext_mkt_212_202_install_twice_and_existing_entries_add_no_duplicates() {
     let (_dir, vault) = vault();
     vault
-        .create_custom_type(PERSONAL_SPACE, "Book", Vec::new())
-        .expect("own book type");
+        .create_custom_type(PERSONAL_SPACE, "Vinyl", Vec::new())
+        .expect("own vinyl type");
 
-    let first = install_type_pack(&vault, PERSONAL_SPACE, &media_library_pack()).expect("install");
+    let first = install_type_pack(&vault, PERSONAL_SPACE, &shelf_pack()).expect("install");
     assert!(
-        first.reused_types.contains(&"book".to_string()),
+        first.reused_types.contains(&"vinyl".to_string()),
         "{first:?}"
     );
     assert!(
-        !first.added_types.contains(&"book".to_string()),
+        !first.added_types.contains(&"vinyl".to_string()),
         "{first:?}"
     );
 
-    let second = install_type_pack(&vault, PERSONAL_SPACE, &media_library_pack()).expect("again");
+    let second = install_type_pack(&vault, PERSONAL_SPACE, &shelf_pack()).expect("again");
     assert_eq!(second.added_types, first.added_types);
     assert_eq!(second.added_properties, first.added_properties);
 
     let types = visible_types(&vault);
-    assert_eq!(count(&types, "book"), 1, "{types:?}");
-    assert_eq!(count(&types, "movie"), 1, "{types:?}");
+    assert_eq!(count(&types, "vinyl"), 1, "{types:?}");
+    assert_eq!(count(&types, "zine"), 1, "{types:?}");
     let props = visible_properties(&vault);
     for key in ["author", "genre", "starred", "status"] {
         assert_eq!(count(&props, key), 1, "{key} in {props:?}");
     }
     assert_eq!(
         installed_type_packs(&vault, PERSONAL_SPACE).expect("installed"),
-        vec![MEDIA_LIBRARY_PACK_ID.to_string()]
+        vec!["pack-shelf".to_string()]
     );
 }
 
@@ -162,26 +188,25 @@ fn ext_mkt_212_202_bad_manifest_is_refused() {
 #[test]
 fn ext_mkt_212_202_remove_hides_only_what_the_pack_added_and_keeps_values() {
     let (_dir, vault) = vault();
-    install_type_pack(&vault, PERSONAL_SPACE, &media_library_pack()).expect("install");
-    let book = vault
+    install_type_pack(&vault, PERSONAL_SPACE, &shelf_pack()).expect("install");
+    let record = vault
         .create_object(
             PERSONAL_SPACE,
-            ObjectType::Custom("book".to_string()),
-            "Dune",
+            ObjectType::Custom("vinyl".to_string()),
+            "Blue Train",
             None,
         )
-        .expect("book");
+        .expect("vinyl");
     vault
-        .set_object_property(&book.id, "starred", "checkbox", "true", true)
+        .set_object_property(&record.id, "starred", "checkbox", "true", true)
         .expect("star");
 
-    let removal =
-        uninstall_type_pack(&vault, PERSONAL_SPACE, MEDIA_LIBRARY_PACK_ID).expect("remove");
-    assert!(removal.hidden_types.contains(&"book".to_string()));
+    let removal = uninstall_type_pack(&vault, PERSONAL_SPACE, "pack-shelf").expect("remove");
+    assert!(removal.hidden_types.contains(&"vinyl".to_string()));
     assert!(!removal.hidden_properties.contains(&"status".to_string()));
 
     let types = visible_types(&vault);
-    assert!(!types.contains(&"book".to_string()), "{types:?}");
+    assert!(!types.contains(&"vinyl".to_string()), "{types:?}");
     let props = visible_properties(&vault);
     assert!(!props.contains(&"starred".to_string()), "{props:?}");
     assert!(
@@ -193,14 +218,14 @@ fn ext_mkt_212_202_remove_hides_only_what_the_pack_added_and_keeps_values() {
         .is_empty());
 
     let kept = vault
-        .get_object(&book.id)
+        .get_object(&record.id)
         .expect("read")
-        .expect("book kept");
+        .expect("vinyl kept");
     assert!(kept.public_properties.contains_key("starred"), "{kept:?}");
     let rows = vault
         .query_objects(
             PERSONAL_SPACE,
-            Some(&ObjectType::Custom("book".to_string())),
+            Some(&ObjectType::Custom("vinyl".to_string())),
             &[],
             Some(&QueryCapability::owner()),
         )
@@ -208,10 +233,12 @@ fn ext_mkt_212_202_remove_hides_only_what_the_pack_added_and_keeps_values() {
     assert_eq!(rows.len(), 1);
 
     // Installing again brings the same types and properties back, with no duplicates.
-    let again =
-        install_type_pack(&vault, PERSONAL_SPACE, &media_library_pack()).expect("reinstall");
-    assert!(again.added_types.contains(&"book".to_string()), "{again:?}");
+    let again = install_type_pack(&vault, PERSONAL_SPACE, &shelf_pack()).expect("reinstall");
+    assert!(
+        again.added_types.contains(&"vinyl".to_string()),
+        "{again:?}"
+    );
     let types = visible_types(&vault);
-    assert_eq!(count(&types, "book"), 1, "{types:?}");
+    assert_eq!(count(&types, "vinyl"), 1, "{types:?}");
     assert!(uninstall_type_pack(&vault, PERSONAL_SPACE, "pack-not-there").is_err());
 }

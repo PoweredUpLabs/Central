@@ -219,7 +219,16 @@ fn cant_open(err: std::io::Error) -> VaultError {
 
 fn check_empty(folder: &Path) -> Result<(), VaultError> {
     match fs::metadata(folder) {
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        // Nothing there yet. Linux says "not a directory" for a path under a file;
+        // `prepare_folder` then reports that it can't write there.
+        Err(err)
+            if matches!(
+                err.kind(),
+                std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory
+            ) =>
+        {
+            return Ok(())
+        }
         Err(err) => return Err(cant_open(err)),
         Ok(meta) if !meta.is_dir() => {
             return Err(unsafe_folder("That is a file. Choose a folder."));
