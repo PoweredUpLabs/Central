@@ -1,0 +1,66 @@
+// Left rail section menus, from the Team Library:
+//   `space-rail/types-menu` (2404:28801, `SHL.RAL.410.103.DSK`): New type, Edit types, Hide section, Manage sections.
+//   `space-rail/section-menu` (2409:122516, `SHL.RAL.410.104.DSK`): Hide section, Manage sections.
+// Each row is the library `list-item`; the menu card is 240px wide with 8px padding and 4px between rows.
+import { CentralIcons, CentralTokens } from "../design-tokens.slint";
+import { ListItem } from "../components/list-item.slint";
+
+export component SectionMenuBody inherits Rectangle {
+    in property <bool> types: false;
+    callback new-type();
+    callback edit-types();
+    callback hide-section();
+    callback manage-sections();
+
+    width: 240px;
+    height: body.preferred-height;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-width: 1px;
+    border-color: CentralTokens.color-outline-subtle;
+    accessible-role: list;
+    accessible-label: root.types ? "SHL.RAL.410.103.DSK" : "SHL.RAL.410.104.DSK";
+    accessible-value: "menu";
+
+    body := VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        if root.types : ListItem {
+            width: 224px;
+            has-icon: true;
+            icon: CentralIcons.rail-add;
+            label: "New type";
+            code: "SHL.RAL.410.103.DSK";
+            value: "new-type";
+            clicked => { root.new-type(); }
+        }
+        if root.types : ListItem {
+            width: 224px;
+            has-icon: true;
+            icon: CentralIcons.edit;
+            label: "Edit types";
+            code: "SHL.RAL.410.103.DSK";
+            value: "edit-types";
+            clicked => { root.edit-types(); }
+        }
+        ListItem {
+            width: 224px;
+            has-icon: true;
+            icon: CentralIcons.eye-off;
+            label: "Hide section";
+            code: root.types ? "SHL.RAL.410.103.DSK" : "SHL.RAL.410.104.DSK";
+            value: "hide";
+            clicked => { root.hide-section(); }
+        }
+        ListItem {
+            width: 224px;
+            has-icon: true;
+            icon: CentralIcons.widgets;
+            label: "Manage sections";
+            code: root.types ? "SHL.RAL.410.103.DSK" : "SHL.RAL.410.104.DSK";
+            value: "manage";
+            clicked => { root.manage-sections(); }
+        }
+    }
+}

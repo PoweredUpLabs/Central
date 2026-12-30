@@ -47,6 +47,9 @@ export component WidgetsRailSections inherits VerticalLayout {
                             padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Favorites";
                             dewey: "SHL.RAL.210.003.DSK";
+                            menu-dewey: "SHL.RAL.410.104.DSK";
+                            menu-hide => { SidebarUiBridge.set-section-hidden("favorites", true); }
+                            menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
                             value: CentralUiBridge.space_favorites_summary;
 
                             if CentralUiBridge.space_favorites.length == 0 && CentralUiBridge.s19_favorites.length == 0 : EmptyNote {
@@ -90,6 +93,16 @@ export component WidgetsRailSections inherits VerticalLayout {
                             padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Types";
                             dewey: "SHL.RAL.210.002.DSK";
+                            menu-dewey: "SHL.RAL.410.103.DSK";
+                            menu-types: true;
+                            menu-hide => { SidebarUiBridge.set-section-hidden("types", true); }
+                            menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
+                            menu-new-type => {
+                                CentralUiBridge.new_type_name = "";
+                                CentralUiBridge.new_type_props_csv = "Status, Priority, Notes";
+                                CentralUiBridge.new_type_modal_open = true;
+                            }
+                            menu-edit-types => { SchemaUiBridge.open-content-model(); }
                             value: CentralUiBridge.space_type_counts;
                             aside: SidebarUiBridge.show_empty_types ? "Hide empty" : "Show empty";
                             aside-dewey: "SHL.RAL.210.102.DSK";
@@ -256,6 +269,9 @@ export component WidgetsRailSections inherits VerticalLayout {
                             padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Saved views";
                             dewey: "SHL.RAL.210.004.DSK";
+                            menu-dewey: "SHL.RAL.410.104.DSK";
+                            menu-hide => { SidebarUiBridge.set-section-hidden("saved_views", true); }
+                            menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
                             value: "section";
 
                             if CentralUiBridge.space_saved_views.length == 0 : EmptyNote {
@@ -287,6 +303,9 @@ export component WidgetsRailSections inherits VerticalLayout {
                             padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Tools";
                             dewey: "SHL.RAL.210.005.DSK";
+                            menu-dewey: "SHL.RAL.410.104.DSK";
+                            menu-hide => { SidebarUiBridge.set-section-hidden("tools", true); }
+                            menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
                             value: "section";
 
                             if CentralUiBridge.space_tools.length == 0 : EmptyNote {
@@ -317,6 +336,9 @@ export component WidgetsRailSections inherits VerticalLayout {
                             padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Recent";
                             dewey: "SHL.RAL.210.006.DSK";
+                            menu-dewey: "SHL.RAL.410.104.DSK";
+                            menu-hide => { SidebarUiBridge.set-section-hidden("recent", true); }
+                            menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
                             value: "section";
 
                             if CentralUiBridge.recent_objects.length == 0 : EmptyNote {
