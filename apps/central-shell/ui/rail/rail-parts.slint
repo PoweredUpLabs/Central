@@ -8,6 +8,7 @@
 //   Menu header   `SHL.RAL.110.003.DSK` (1778:17055)
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { StrikeTitle } from "../strike-title.slint";
+import { SectionMenuBody } from "../sidebar/section-menu.slint";
 
 // A row icon, centred vertically in its row.
 export component RowIcon inherits VerticalLayout {
@@ -28,6 +29,8 @@ export component IconButton inherits Rectangle {
     in property <image> icon;
     in property <string> dewey;
     in property <string> value;
+    in property <length> icon-size: 19px;
+    out property <bool> hovered: touch.has-hover;
     callback clicked();
 
     width: 22px;
@@ -37,8 +40,8 @@ export component IconButton inherits Rectangle {
 
     Image {
         source: root.icon;
-        width: 19px;
-        height: 19px;
+        width: root.icon-size;
+        height: root.icon-size;
         colorize: CentralTokens.color-on-surface;
     }
 
@@ -158,8 +161,19 @@ export component ListSection inherits VerticalLayout {
     in property <bool> can-add: false;
     in property <string> add-dewey: "";
     in property <string> add-value: "";
+    // The ellipsis on the heading opens the section menu (Figma `space-rail/section-menu`,
+    // or `types-menu` when `menu-types`). Empty `menu-dewey` means this heading has no menu.
+    in property <string> menu-dewey: "";
+    in property <bool> menu-types: false;
     callback aside-clicked();
     callback add();
+    callback menu-new-type();
+    callback menu-edit-types();
+    callback menu-hide();
+    callback menu-manage();
+    // Buttons show while the pointer is on the heading or on one of them.
+    property <int> hovered-buttons: 0;
+    property <bool> hot: heading-touch.has-hover || root.hovered-buttons > 0;
 
     spacing: 0px;
 
@@ -225,11 +239,14 @@ export component ListSection inherits VerticalLayout {
             icon: CentralIcons.rail-add;
             dewey: root.add-dewey;
             value: root.add-value;
+            opacity: root.hot ? 1.0 : 0.0;
+            changed hovered => { root.hovered-buttons += self.hovered ? 1 : -1; }
             clicked => {
                 root.add();
             }
         }
         if root.aside != "" : Rectangle {
+            opacity: root.hot ? 1.0 : 0.0;
             width: aside-text.preferred-width + 8px;
             height: 22px;
             border-radius: CentralTokens.radius-xs;
@@ -247,8 +264,36 @@ export component ListSection inherits VerticalLayout {
                 accessible-role: button;
                 accessible-label: root.aside-dewey;
                 accessible-value: root.aside-value;
+                changed has-hover => { root.hovered-buttons += self.has-hover ? 1 : -1; }
                 clicked => {
                     root.aside-clicked();
+                }
+            }
+        }
+        if root.menu-dewey != "" : IconButton {
+            icon: CentralIcons.more-horiz;
+            icon-size: 16px;
+            dewey: root.menu-dewey;
+            value: "button";
+            opacity: root.hot ? 1.0 : 0.0;
+            changed hovered => { root.hovered-buttons += self.hovered ? 1 : -1; }
+            clicked => {
+                menu.show();
+            }
+
+            menu := PopupWindow {
+                x: self.width - 240px;
+                y: parent.height + 2px;
+                width: 240px;
+                height: menu-body.height;
+                close-policy: close-on-click-outside;
+
+                menu-body := SectionMenuBody {
+                    types: root.menu-types;
+                    new-type => { menu.close(); root.menu-new-type(); }
+                    edit-types => { menu.close(); root.menu-edit-types(); }
+                    hide-section => { menu.close(); root.menu-hide(); }
+                    manage-sections => { menu.close(); root.menu-manage(); }
                 }
             }
         }
