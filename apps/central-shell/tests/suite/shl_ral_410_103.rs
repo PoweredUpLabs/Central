@@ -27,7 +27,7 @@ pub fn shl_ral_410_103_section_menus_open_from_the_heading() {
                 hidden.set(id.as_str() == "types" && hide);
             });
             let managed = managed.clone();
-            sidebar.on_toggle_widgets_edit(move || managed.set(managed.get() + 1));
+            sidebar.on_toggle_bentos_edit(move || managed.set(managed.get() + 1));
             let edited = edited.clone();
             schema.on_open_content_model(move || edited.set(true));
         }

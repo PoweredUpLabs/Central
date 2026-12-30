@@ -13,7 +13,7 @@ pub use schemas::inject_invoice_schemas;
 pub use slash::{parse_invoice_slash, InvoiceSlashEmbed, INVOICE_SLASH};
 pub use views::{
     format_cents, invoice_object, invoice_total_cents, mount_invoice_preview, unpaid_invoices,
-    InvoiceBoardRow, MountedInvoiceBoard, UnpaidInvoicesWidget,
+    InvoiceBoardRow, MountedInvoiceBoard, UnpaidInvoicesBento,
 };
 
 pub fn generate_invoice_from_time_blocks(

@@ -1,10 +1,10 @@
-//! Empty sections, per-member favorites, cleanup, widgets, all-objects, recently, three-pane.
+//! Empty sections, per-member favorites, cleanup, bentos, all-objects, recently, three-pane.
 
 use super::{
     flag, join_ids, number, ptext, text, ty, RecentScope, Sprint29Session, MEMBER_OTHER,
     MEMBER_SELF, PERSONAL,
 };
-use crate::surfaces::{FavoriteNode, SidebarWidgetKind};
+use crate::surfaces::{FavoriteNode, SidebarBentoKind};
 use crate::types::ObjectType;
 use crate::types::QueryCapability;
 use crate::vault::VaultError;
@@ -92,19 +92,19 @@ impl Sprint29Session {
             ],
         )?;
 
-        // Seed one tree widget for icon-hide.
-        self.vault().upsert_sidebar_widget(
+        // Seed one tree bento for icon-hide.
+        self.vault().upsert_sidebar_bento(
             PERSONAL,
-            "widget-tree",
+            "bento-tree",
             "Tree",
-            SidebarWidgetKind::Tree,
+            SidebarBentoKind::Tree,
             "obj-alpha",
             1,
         )?;
         self.vault()
-            .set_property_value("widget-tree", "hide_icons", flag(false), true)?;
+            .set_property_value("bento-tree", "hide_icons", flag(false), true)?;
         self.vault()
-            .set_property_value("widget-tree", "widget_layout", text("tree"), true)?;
+            .set_property_value("bento-tree", "bento_layout", text("tree"), true)?;
 
         // Recently edited markers (space-wide vs member).
         self.put(
@@ -252,62 +252,62 @@ impl Sprint29Session {
         Ok(())
     }
 
-    pub(crate) fn widget_from_object_label(&self) -> Result<String, VaultError> {
-        let widgets = self.vault().list_sidebar_widgets(PERSONAL)?;
-        let from_object = widgets
+    pub(crate) fn bento_from_object_label(&self) -> Result<String, VaultError> {
+        let bentos = self.vault().list_sidebar_bentos(PERSONAL)?;
+        let from_object = bentos
             .iter()
-            .filter(|w| w.id.starts_with("widget-from-"))
+            .filter(|w| w.id.starts_with("bento-from-"))
             .map(|w| w.id.clone())
             .collect::<Vec<_>>();
-        let from_drop = widgets
+        let from_drop = bentos
             .iter()
-            .filter(|w| w.id.starts_with("widget-drop-"))
+            .filter(|w| w.id.starts_with("bento-drop-"))
             .map(|w| w.id.clone())
             .collect::<Vec<_>>();
         Ok(format!(
             "from-object:{}|from-drop:{}|count:{}",
             join_ids(&from_object),
             join_ids(&from_drop),
-            widgets.len()
+            bentos.len()
         ))
     }
 
-    pub(crate) fn act_widget_from_object(&mut self) -> Result<(), VaultError> {
-        match self.widget_step {
+    pub(crate) fn act_bento_from_object(&mut self) -> Result<(), VaultError> {
+        match self.bento_step {
             0 => {
-                // Turn the open object into a widget.
-                self.vault().upsert_sidebar_widget(
+                // Turn the open object into a bento.
+                self.vault().upsert_sidebar_bento(
                     PERSONAL,
-                    "widget-from-alpha",
+                    "bento-from-alpha",
                     "Alpha",
-                    SidebarWidgetKind::SingleLink,
+                    SidebarBentoKind::SingleLink,
                     "obj-alpha",
                     10,
                 )?;
             }
             _ => {
                 // Drop onto the sidebar.
-                self.vault().upsert_sidebar_widget(
+                self.vault().upsert_sidebar_bento(
                     PERSONAL,
-                    "widget-drop-beta",
+                    "bento-drop-beta",
                     "Beta",
-                    SidebarWidgetKind::SingleLink,
+                    SidebarBentoKind::SingleLink,
                     "obj-beta",
                     11,
                 )?;
             }
         }
-        self.widget_step = self.widget_step.saturating_add(1);
+        self.bento_step = self.bento_step.saturating_add(1);
         Ok(())
     }
 
-    pub(crate) fn widget_layout_label(&self) -> Result<String, VaultError> {
+    pub(crate) fn bento_layout_label(&self) -> Result<String, VaultError> {
         let layouts = ["calendar", "board", "gallery"];
         let current = layouts[self.layout_step.min(layouts.len() - 1)];
-        let doc = self.vault().get_object("widget-layout-demo")?;
+        let doc = self.vault().get_object("bento-layout-demo")?;
         let stored = doc
             .as_ref()
-            .map(|d| ptext(d, "widget_layout"))
+            .map(|d| ptext(d, "bento_layout"))
             .unwrap_or_default();
         Ok(format!(
             "layout:{}|stored:{}|choices:calendar,board,gallery",
@@ -315,24 +315,20 @@ impl Sprint29Session {
         ))
     }
 
-    pub(crate) fn act_widget_layout(&mut self) -> Result<(), VaultError> {
+    pub(crate) fn act_bento_layout(&mut self) -> Result<(), VaultError> {
         let layouts = ["calendar", "board", "gallery"];
         let layout = layouts[self.layout_step % layouts.len()];
-        // Layout is a property on the widget object; kind stays a sidebar widget.
-        self.vault().upsert_sidebar_widget(
+        // Layout is a property on the bento object; kind stays a sidebar bento.
+        self.vault().upsert_sidebar_bento(
             PERSONAL,
-            "widget-layout-demo",
+            "bento-layout-demo",
             "Layout demo",
-            SidebarWidgetKind::CompactList,
+            SidebarBentoKind::CompactList,
             "obj-alpha",
             20,
         )?;
-        self.vault().set_property_value(
-            "widget-layout-demo",
-            "widget_layout",
-            text(layout),
-            true,
-        )?;
+        self.vault()
+            .set_property_value("bento-layout-demo", "bento_layout", text(layout), true)?;
         self.layout_step = self.layout_step.saturating_add(1);
         Ok(())
     }
@@ -340,11 +336,11 @@ impl Sprint29Session {
     pub(crate) fn tree_icons_label(&self) -> Result<String, VaultError> {
         let hide = self
             .vault()
-            .get_object("widget-tree")?
+            .get_object("bento-tree")?
             .map(|doc| super::pbool(&doc, "hide_icons"))
             .unwrap_or(false);
         Ok(format!(
-            "tree:widget-tree|hide-icons:{}|kind:tree",
+            "tree:bento-tree|hide-icons:{}|kind:tree",
             if hide { 1 } else { 0 }
         ))
     }
@@ -352,7 +348,7 @@ impl Sprint29Session {
     pub(crate) fn act_tree_icons(&mut self) -> Result<(), VaultError> {
         self.tree_icons_hidden = !self.tree_icons_hidden;
         self.vault().set_property_value(
-            "widget-tree",
+            "bento-tree",
             "hide_icons",
             flag(self.tree_icons_hidden),
             true,

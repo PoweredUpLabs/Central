@@ -148,11 +148,11 @@ fn main() -> ExitCode {
 
 fn dispatch(module: &str, test: &str) {
     match (module, test) {
-        ("shl_bnt_010_002", "shl_bnt_010_002_bento_canvas_routes_widget_slots") => {
-            shl_bnt_010_002::shl_bnt_010_002_bento_canvas_routes_widget_slots()
+        ("shl_bnt_010_002", "shl_bnt_010_002_bento_canvas_routes_bento_slots") => {
+            shl_bnt_010_002::shl_bnt_010_002_bento_canvas_routes_bento_slots()
         }
-        ("shl_bnt_110_203", "shl_bnt_110_203_add_widget_toolbar") => {
-            shl_bnt_110_203::shl_bnt_110_203_add_widget_toolbar()
+        ("shl_bnt_110_203", "shl_bnt_110_203_add_bento_toolbar") => {
+            shl_bnt_110_203::shl_bnt_110_203_add_bento_toolbar()
         }
         ("shl_bnt_110_202", "shl_bnt_110_202_customize_dashboard_layout") => {
             shl_bnt_110_202::shl_bnt_110_202_customize_dashboard_layout()
@@ -175,8 +175,8 @@ fn dispatch(module: &str, test: &str) {
         ("shl_bnt_310_104", "shl_bnt_310_104_storage_health_card") => {
             shl_bnt_310_104::shl_bnt_310_104_storage_health_card()
         }
-        ("shl_bnt_310_105", "shl_bnt_310_105_file_backup_widget_counts") => {
-            shl_bnt_310_105::shl_bnt_310_105_file_backup_widget_counts()
+        ("shl_bnt_310_105", "shl_bnt_310_105_file_backup_bento_counts") => {
+            shl_bnt_310_105::shl_bnt_310_105_file_backup_bento_counts()
         }
         ("shl_set_420_001", "shl_set_420_001_setup_modal_opens_from_ctrl_k") => {
             shl_set_420_001::shl_set_420_001_setup_modal_opens_from_ctrl_k()
@@ -253,9 +253,9 @@ const TESTS: &[(&str, &str)] = &[
     ),
     (
         "shl_bnt_010_002",
-        "shl_bnt_010_002_bento_canvas_routes_widget_slots",
+        "shl_bnt_010_002_bento_canvas_routes_bento_slots",
     ),
-    ("shl_bnt_110_203", "shl_bnt_110_203_add_widget_toolbar"),
+    ("shl_bnt_110_203", "shl_bnt_110_203_add_bento_toolbar"),
     (
         "shl_bnt_110_202",
         "shl_bnt_110_202_customize_dashboard_layout",
@@ -274,7 +274,7 @@ const TESTS: &[(&str, &str)] = &[
     ("shl_bnt_310_104", "shl_bnt_310_104_storage_health_card"),
     (
         "shl_bnt_310_105",
-        "shl_bnt_310_105_file_backup_widget_counts",
+        "shl_bnt_310_105_file_backup_bento_counts",
     ),
     (
         "shl_shr_110_101",

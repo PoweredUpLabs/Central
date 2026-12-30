@@ -1,4 +1,4 @@
-//! Sprint 19 surfaces: sidebar widgets, account favorites, one Space conversation,
+//! Sprint 19 surfaces: sidebar bentos, account favorites, one Space conversation,
 //! journal days, wiki placement, and optional type bundles.
 //!
 //! List and filter reads go through [`VaultManager::query_objects`].
@@ -14,7 +14,9 @@ use std::collections::{BTreeMap, BTreeSet};
 pub const ACCOUNT_FAVORITES_SPACE: &str = "space-owner-account";
 pub const MEETINGS_BUNDLE_ID: &str = "bundle-meetings";
 const OWNER_DEVICE_DIR: &str = "owner-device-2";
-const SIDEBAR_WIDGET_TYPE: &str = "sidebar_widget";
+const SIDEBAR_BENTO_TYPE: &str = "sidebar_bento";
+// Names saved by builds from before bentos were renamed; still read, never written.
+const OLD_SIDEBAR_BENTO_TYPE: &str = "sidebar_widget";
 const ACCOUNT_FAVORITE_TYPE: &str = "account_favorite";
 const SPACE_CONVERSATION_TYPE: &str = "space_conversation";
 const CONVERSATION_MESSAGE_TYPE: &str = "conversation_message";
@@ -22,18 +24,18 @@ const INSTALLED_BUNDLE_TYPE: &str = "installed_type_bundle";
 const JOURNAL_COLLECTION_KIND: &str = "journal";
 const SHORT_LIST_CAP: usize = 3;
 
-/// Collapsible sections on the widgets rail (Zone 2), below the flat nav rows.
-pub const SIDEBAR_WIDGET_SECTION_IDS: &[&str] = &[
+/// Collapsible sections on the space rail (Zone 2), below the flat nav rows.
+pub const SIDEBAR_BENTO_SECTION_IDS: &[&str] = &[
     "favorites",
     "types",
     "agents",
     "saved_views",
     "tools",
     "recent",
-    "widgets",
+    "bentos",
 ];
 
-pub fn sidebar_widget_section_title(section_id: &str) -> &'static str {
+pub fn sidebar_bento_section_title(section_id: &str) -> &'static str {
     match section_id {
         "favorites" => "Favorites",
         "types" => "Types",
@@ -41,13 +43,13 @@ pub fn sidebar_widget_section_title(section_id: &str) -> &'static str {
         "saved_views" => "Saved views",
         "tools" => "Tools",
         "recent" => "Recent",
-        "widgets" => "Widgets",
+        "bentos" => "Bentos",
         _ => "Section",
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SidebarWidgetKind {
+pub enum SidebarBentoKind {
     SingleLink,
     Tree,
     ShortList,
@@ -55,7 +57,7 @@ pub enum SidebarWidgetKind {
     TypeDefault,
 }
 
-impl SidebarWidgetKind {
+impl SidebarBentoKind {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::SingleLink => "single_link",
@@ -79,10 +81,10 @@ impl SidebarWidgetKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SidebarWidget {
+pub struct SidebarBento {
     pub id: String,
     pub title: String,
-    pub kind: SidebarWidgetKind,
+    pub kind: SidebarBentoKind,
     pub target: String,
     pub order: i64,
 }
@@ -170,6 +172,15 @@ fn prop_text(doc: &ObjectDoc, key: &str) -> String {
         .to_string()
 }
 
+fn prop_text_or(doc: &ObjectDoc, key: &str, old_key: &str) -> String {
+    let value = prop_text(doc, key);
+    if value.is_empty() {
+        prop_text(doc, old_key)
+    } else {
+        value
+    }
+}
+
 fn prop_bool(doc: &ObjectDoc, key: &str) -> bool {
     doc.public_properties
         .get(key)
@@ -251,7 +262,7 @@ fn default_channel_preferences(space_id: &str) -> ChannelPreferences {
         banner_cid: None,
         homepage_object_id: String::new(),
         homepage_object_title: String::new(),
-        sidebar_view_mode: SidebarViewMode::Widgets,
+        sidebar_view_mode: SidebarViewMode::Bentos,
         sidebar_section_order: Vec::new(),
         sidebar_section_hidden: Vec::new(),
         default_object_type: ObjectType::Note,
@@ -266,7 +277,7 @@ impl VaultManager {
             .indexer()
             .get_channel_preferences(space_id)?
             .map(|prefs| prefs.sidebar_view_mode)
-            .unwrap_or(SidebarViewMode::Widgets))
+            .unwrap_or(SidebarViewMode::Bentos))
     }
 
     pub fn set_sidebar_view_mode(
@@ -283,46 +294,46 @@ impl VaultManager {
         Ok(())
     }
 
-    pub fn upsert_sidebar_widget(
+    pub fn upsert_sidebar_bento(
         &self,
         space_id: &str,
-        widget_id: &str,
+        bento_id: &str,
         title: &str,
-        kind: SidebarWidgetKind,
+        kind: SidebarBentoKind,
         target: &str,
         order: i64,
-    ) -> Result<SidebarWidget, VaultError> {
-        if self.get_object(widget_id)?.is_none() {
+    ) -> Result<SidebarBento, VaultError> {
+        if self.get_object(bento_id)?.is_none() {
             self.create_object_with_id(
-                widget_id,
+                bento_id,
                 space_id,
-                custom_type(SIDEBAR_WIDGET_TYPE),
+                custom_type(SIDEBAR_BENTO_TYPE),
                 title,
                 None,
             )?;
         } else {
-            self.update_object_title(widget_id, title)?;
+            self.update_object_title(bento_id, title)?;
         }
         self.set_property_value(
-            widget_id,
-            "widget_kind",
+            bento_id,
+            "bento_kind",
             PropertyValue::Text(kind.as_str().to_string()),
             true,
         )?;
         self.set_property_value(
-            widget_id,
-            "widget_target",
+            bento_id,
+            "bento_target",
             PropertyValue::Text(target.to_string()),
             true,
         )?;
         self.set_property_value(
-            widget_id,
+            bento_id,
             "sort_order",
             PropertyValue::Number(order as f64),
             true,
         )?;
-        Ok(SidebarWidget {
-            id: widget_id.to_string(),
+        Ok(SidebarBento {
+            id: bento_id.to_string(),
             title: title.to_string(),
             kind,
             target: target.to_string(),
@@ -330,32 +341,36 @@ impl VaultManager {
         })
     }
 
-    pub fn list_sidebar_widgets(&self, space_id: &str) -> Result<Vec<SidebarWidget>, VaultError> {
-        let docs = self.query_objects(
-            space_id,
-            Some(&custom_type(SIDEBAR_WIDGET_TYPE)),
-            &[],
-            Some(&owner_query()),
-        )?;
-        let mut widgets = Vec::new();
+    pub fn list_sidebar_bentos(&self, space_id: &str) -> Result<Vec<SidebarBento>, VaultError> {
+        let mut docs = Vec::new();
+        for type_key in [SIDEBAR_BENTO_TYPE, OLD_SIDEBAR_BENTO_TYPE] {
+            docs.extend(self.query_objects(
+                space_id,
+                Some(&custom_type(type_key)),
+                &[],
+                Some(&owner_query()),
+            )?);
+        }
+        let mut bentos = Vec::new();
         for doc in docs {
-            let Some(kind) = SidebarWidgetKind::parse(&prop_text(&doc, "widget_kind")) else {
+            let kind = prop_text_or(&doc, "bento_kind", "widget_kind");
+            let Some(kind) = SidebarBentoKind::parse(&kind) else {
                 continue;
             };
-            widgets.push(SidebarWidget {
+            bentos.push(SidebarBento {
                 id: doc.id.clone(),
                 title: doc.title().to_string(),
                 kind,
-                target: prop_text(&doc, "widget_target"),
+                target: prop_text_or(&doc, "bento_target", "widget_target"),
                 order: prop_i64(&doc, "sort_order"),
             });
         }
-        widgets.sort_by(|left, right| {
+        bentos.sort_by(|left, right| {
             left.order
                 .cmp(&right.order)
                 .then_with(|| left.id.cmp(&right.id))
         });
-        Ok(widgets)
+        Ok(bentos)
     }
 
     pub fn sidebar_section_slots(&self, space_id: &str) -> Result<Vec<(String, bool)>, VaultError> {
@@ -365,20 +380,20 @@ impl VaultManager {
             .unwrap_or_else(|| default_channel_preferences(space_id));
         let hidden: BTreeSet<String> = prefs.sidebar_section_hidden.into_iter().collect();
         let mut order = if prefs.sidebar_section_order.is_empty() {
-            SIDEBAR_WIDGET_SECTION_IDS
+            SIDEBAR_BENTO_SECTION_IDS
                 .iter()
                 .map(|id| (*id).to_string())
                 .collect::<Vec<_>>()
         } else {
             let mut merged = prefs.sidebar_section_order;
-            for id in SIDEBAR_WIDGET_SECTION_IDS {
+            for id in SIDEBAR_BENTO_SECTION_IDS {
                 if !merged.iter().any(|slot| slot == *id) {
                     merged.push((*id).to_string());
                 }
             }
             merged
         };
-        order.retain(|id| SIDEBAR_WIDGET_SECTION_IDS.contains(&id.as_str()));
+        order.retain(|id| SIDEBAR_BENTO_SECTION_IDS.contains(&id.as_str()));
         Ok(order
             .into_iter()
             .map(|id| (id.clone(), !hidden.contains(&id)))
@@ -396,10 +411,10 @@ impl VaultManager {
             .unwrap_or_else(|| default_channel_preferences(space_id));
         let mut next = ordered
             .iter()
-            .filter(|id| SIDEBAR_WIDGET_SECTION_IDS.contains(&id.as_str()))
+            .filter(|id| SIDEBAR_BENTO_SECTION_IDS.contains(&id.as_str()))
             .cloned()
             .collect::<Vec<_>>();
-        for id in SIDEBAR_WIDGET_SECTION_IDS {
+        for id in SIDEBAR_BENTO_SECTION_IDS {
             if !next.iter().any(|slot| slot == *id) {
                 next.push((*id).to_string());
             }
@@ -438,7 +453,7 @@ impl VaultManager {
         section_id: &str,
         hidden: bool,
     ) -> Result<(), VaultError> {
-        if !SIDEBAR_WIDGET_SECTION_IDS.contains(&section_id) {
+        if !SIDEBAR_BENTO_SECTION_IDS.contains(&section_id) {
             return Ok(());
         }
         let mut prefs = self
@@ -472,57 +487,53 @@ impl VaultManager {
             "order:{}|hidden:{}",
             visible
                 .into_iter()
-                .map(|id| sidebar_widget_section_title(&id).to_string())
+                .map(|id| sidebar_bento_section_title(&id).to_string())
                 .collect::<Vec<_>>()
                 .join(","),
             hidden
                 .into_iter()
-                .map(|id| sidebar_widget_section_title(&id).to_string())
+                .map(|id| sidebar_bento_section_title(&id).to_string())
                 .collect::<Vec<_>>()
                 .join(",")
         ))
     }
 
-    pub fn sidebar_widget_kinds_label(&self, space_id: &str) -> Result<String, VaultError> {
+    pub fn sidebar_bento_kinds_label(&self, space_id: &str) -> Result<String, VaultError> {
         let kinds = self
-            .list_sidebar_widgets(space_id)?
+            .list_sidebar_bentos(space_id)?
             .into_iter()
-            .map(|widget| widget.kind.as_str())
+            .map(|bento| bento.kind.as_str())
             .collect::<Vec<_>>()
             .join(",");
         Ok(format!("ready:{kinds}"))
     }
 
-    pub fn open_sidebar_widget(
-        &self,
-        space_id: &str,
-        widget_id: &str,
-    ) -> Result<String, VaultError> {
-        let widget = self
-            .list_sidebar_widgets(space_id)?
+    pub fn open_sidebar_bento(&self, space_id: &str, bento_id: &str) -> Result<String, VaultError> {
+        let bento = self
+            .list_sidebar_bentos(space_id)?
             .into_iter()
-            .find(|widget| widget.id == widget_id)
-            .ok_or_else(|| VaultError::ObjectNotFound(widget_id.to_string()))?;
-        let summary = match widget.kind {
-            SidebarWidgetKind::SingleLink => {
+            .find(|bento| bento.id == bento_id)
+            .ok_or_else(|| VaultError::ObjectNotFound(bento_id.to_string()))?;
+        let summary = match bento.kind {
+            SidebarBentoKind::SingleLink => {
                 let title = self
-                    .object_in_space(space_id, &widget.target)?
+                    .object_in_space(space_id, &bento.target)?
                     .map(|doc| doc.title().to_string())
                     .unwrap_or_default();
                 format!("single_link:{title}")
             }
-            SidebarWidgetKind::Tree => self.wiki_branch_label(space_id, &widget.target)?,
-            SidebarWidgetKind::ShortList => {
-                let titles = self.titles_for_type(space_id, &widget.target)?;
+            SidebarBentoKind::Tree => self.wiki_branch_label(space_id, &bento.target)?,
+            SidebarBentoKind::ShortList => {
+                let titles = self.titles_for_type(space_id, &bento.target)?;
                 let shown = titles.into_iter().take(SHORT_LIST_CAP).collect::<Vec<_>>();
                 format!("short_list:{}", shown.join("|"))
             }
-            SidebarWidgetKind::CompactList => {
-                let titles = self.titles_for_type(space_id, &widget.target)?;
+            SidebarBentoKind::CompactList => {
+                let titles = self.titles_for_type(space_id, &bento.target)?;
                 format!("compact_list:{}", titles.join(","))
             }
-            SidebarWidgetKind::TypeDefault => {
-                let object_type = self.resolve_type_from_key(space_id, &widget.target);
+            SidebarBentoKind::TypeDefault => {
+                let object_type = self.resolve_type_from_key(space_id, &bento.target);
                 let layout = self
                     .indexer()
                     .get_type_layout(space_id, &object_type)?

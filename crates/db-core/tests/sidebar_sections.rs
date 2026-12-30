@@ -1,6 +1,6 @@
-//! Dewey: `SHL.RAL.350.102.DSK` — widgets-rail section order and visibility persist per Space.
+//! Dewey: `SHL.RAL.350.102.DSK` — space-rail section order and visibility persist per Space.
 
-use db_core::{sidebar_widget_section_title, VaultManager, SIDEBAR_WIDGET_SECTION_IDS};
+use db_core::{sidebar_bento_section_title, VaultManager, SIDEBAR_BENTO_SECTION_IDS};
 
 const SPACE: &str = "space-personal-vault";
 
@@ -15,19 +15,19 @@ fn shl_ral_350_102_sidebar_section_order_hide_and_restore() {
         .into_iter()
         .map(|(id, _)| id)
         .collect();
-    assert_eq!(default_order.len(), SIDEBAR_WIDGET_SECTION_IDS.len());
+    assert_eq!(default_order.len(), SIDEBAR_BENTO_SECTION_IDS.len());
 
     vault
-        .move_sidebar_section_before(SPACE, "widgets", "favorites")
-        .expect("move widgets before favorites");
+        .move_sidebar_section_before(SPACE, "bentos", "favorites")
+        .expect("move bentos before favorites");
     let moved: Vec<_> = vault
         .sidebar_section_slots(SPACE)
         .expect("slots")
         .into_iter()
         .map(|(id, _)| id)
         .collect();
-    assert_eq!(moved.first().map(String::as_str), Some("widgets"));
-    assert_eq!(sidebar_widget_section_title("widgets"), "Widgets");
+    assert_eq!(moved.first().map(String::as_str), Some("bentos"));
+    assert_eq!(sidebar_bento_section_title("bentos"), "Bentos");
 
     vault
         .set_sidebar_section_hidden(SPACE, "tools", true)

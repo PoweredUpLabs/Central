@@ -751,25 +751,27 @@ pub struct PropertyDefinition {
 // Anytype 1:1 Content Model, Channel Preferences, & Property Registry Types
 // ============================================================================
 
-/// Anytype Sidebar View mode (`Widgets` vs `Compact Links` from Screenshot 01 & 02).
+/// Anytype Sidebar View mode (`Bentos` vs `Compact Links` from Screenshot 01 & 02).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SidebarViewMode {
-    Widgets,
+    #[serde(alias = "widgets")]
+    Bentos,
     CompactLinks,
 }
 
 impl SidebarViewMode {
     pub fn as_token(&self) -> &'static str {
         match self {
-            Self::Widgets => "widgets",
+            Self::Bentos => "bentos",
             Self::CompactLinks => "compact_links",
         }
     }
 
     pub fn from_token(token: &str) -> Option<Self> {
         match token {
-            "widgets" => Some(Self::Widgets),
+            // "widgets" is the name saved before bentos were renamed.
+            "bentos" | "widgets" => Some(Self::Bentos),
             "compact_links" => Some(Self::CompactLinks),
             _ => None,
         }
@@ -1024,10 +1026,10 @@ pub struct ChannelPreferences {
     pub homepage_object_id: ObjectId,
     pub homepage_object_title: String,
     pub sidebar_view_mode: SidebarViewMode,
-    /// Collapsible widget-rail sections (`favorites`, `types`, …), in display order.
+    /// Collapsible bento-rail sections (`favorites`, `types`, …), in display order.
     #[serde(default)]
     pub sidebar_section_order: Vec<String>,
-    /// Section ids hidden from the widgets rail until restored in Edit widgets.
+    /// Section ids hidden from the space rail until restored in Edit bentos.
     #[serde(default)]
     pub sidebar_section_hidden: Vec<String>,
     pub default_object_type: ObjectType,

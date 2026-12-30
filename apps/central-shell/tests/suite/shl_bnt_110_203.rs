@@ -1,10 +1,10 @@
-//! Dewey: `SHL.BNT.110.203.DSK` — Add Widget toolbar.
+//! Dewey: `SHL.BNT.110.203.DSK` — Add Bento toolbar.
 
-use central_shell::dashboard::{format_added_widgets, format_dashboard_route};
+use central_shell::dashboard::{format_added_bentos, format_dashboard_route};
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
-pub fn shl_bnt_110_203_add_widget_toolbar() {
+pub fn shl_bnt_110_203_add_bento_toolbar() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
@@ -19,13 +19,13 @@ pub fn shl_bnt_110_203_add_widget_toolbar() {
         assert_eq!(add.len(), 1);
         assert_eq!(
             add[0].accessible_value().as_deref(),
-            Some(format_added_widgets(0).as_str())
+            Some(format_added_bentos(0).as_str())
         );
 
         add[0].single_click(PointerEventButton::Left).await;
         assert_eq!(
             add[0].accessible_value().as_deref(),
-            Some(format_added_widgets(1).as_str())
+            Some(format_added_bentos(1).as_str())
         );
 
         let added: Vec<_> = dewey_select(&window, "SHL.BNT.110.203.DSK@added-slot-1");

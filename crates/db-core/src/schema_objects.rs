@@ -1380,7 +1380,7 @@ impl VaultManager {
     }
 
     /// Property keys that appear on some objects of this type but are not listed
-    /// on the type — the Properties widget's Found in objects section (#206).
+    /// on the type — the Properties panel's Found in objects section (#206).
     pub fn found_property_keys_for_type(
         &self,
         space_id: &str,
@@ -1667,7 +1667,7 @@ impl VaultManager {
                 banner_cid: None,
                 homepage_object_id: String::new(),
                 homepage_object_title: String::new(),
-                sidebar_view_mode: SidebarViewMode::Widgets,
+                sidebar_view_mode: SidebarViewMode::Bentos,
                 sidebar_section_order: Vec::new(),
                 sidebar_section_hidden: Vec::new(),
                 default_object_type: ObjectType::Note,

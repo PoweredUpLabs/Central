@@ -1,4 +1,4 @@
-//! Dewey: `SHL.BNT.010.002.DSK` — responsive bento canvas and widget slot router.
+//! Dewey: `SHL.BNT.010.002.DSK` — responsive bento canvas and bento slot router.
 
 use central_shell::dashboard::format_dashboard_route;
 use slint::platform::PointerEventButton;
@@ -10,7 +10,7 @@ fn value(window: &central_shell::CentralShell, label: &str) -> String {
     found[0].accessible_value().unwrap_or_default().to_string()
 }
 
-pub fn shl_bnt_010_002_bento_canvas_routes_widget_slots() {
+pub fn shl_bnt_010_002_bento_canvas_routes_bento_slots() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
@@ -28,15 +28,15 @@ pub fn shl_bnt_010_002_bento_canvas_routes_widget_slots() {
         assert!(wide_width >= 1000.0, "wide canvas {wide_width}");
         assert_eq!(wide, format_dashboard_route(wide_width, false, 0, 0, 0));
 
-        for widget in [
+        for bento in [
             "SHL.BNT.310.101.DSK",
             "SHL.BNT.310.102.DSK",
             "SHL.BNT.310.103.DSK",
             "SHL.BNT.310.104.DSK",
             "SHL.BNT.310.105.DSK",
         ] {
-            let found: Vec<_> = dewey_select(&window, &format!("{widget}#text"));
-            assert_eq!(found.len(), 1, "{widget} missing from the slot router");
+            let found: Vec<_> = dewey_select(&window, &format!("{bento}#text"));
+            assert_eq!(found.len(), 1, "{bento} missing from the slot router");
         }
 
         window

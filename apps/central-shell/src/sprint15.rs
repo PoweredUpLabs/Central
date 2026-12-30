@@ -1,4 +1,4 @@
-//! Sprint 15 object chrome bindings. The Slint file owns the widgets.
+//! Sprint 15 object chrome bindings. The Slint file owns the bentos.
 //! Vault reads stay on `VaultManager::query_objects`.
 
 use crate::{CentralShell, Sprint15Chrome};

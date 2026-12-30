@@ -1,5 +1,5 @@
 //! Dewey: `SHL.DOK.010.001.DSK` — the slim 64px Dock and the top bar toggle that shows
-//! and hides it. Also covers the widgets sidebar toggle
+//! and hides it. Also covers the space rail toggle
 //! (`SHL.RAL.020.001.DSK`) beside it, and that both toggles stay on the canvas.
 
 use i_slint_backend_testing::ElementHandle;
@@ -19,9 +19,9 @@ pub fn shl_dok_010_001_rail_surface_right_border_and_collapse() {
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let tokens = window.global::<central_shell::CentralTokens>();
         let slim = tokens.get_layout_dock_width();
-        let widgets_w = tokens.get_layout_space_sidebar_width();
+        let bentos_w = tokens.get_layout_space_sidebar_width();
         assert!(near(slim, 64.0), "token slim width {slim}");
-        assert!(near(widgets_w, 256.0), "token widgets width {widgets_w}");
+        assert!(near(bentos_w, 256.0), "token bentos width {bentos_w}");
 
         let rail: Vec<_> = dewey_select(&window, "SHL.DOK.010.001.DSK#navigation");
         assert_eq!(rail.len(), 1, "Dock surface");
@@ -38,21 +38,21 @@ pub fn shl_dok_010_001_rail_surface_right_border_and_collapse() {
 
         let space: Vec<_> =
             ElementHandle::find_by_element_id(&window, "CentralShell::zone-space").collect();
-        assert!(near(space[0].size().width, 256.0), "widgets sidebar width");
+        assert!(near(space[0].size().width, 256.0), "space rail width");
 
         // The dock toggle sits over the Dock, the rail toggle over the left rail.
         let toggle: Vec<_> = dewey_select(&window, "SHL.DOK.010.001.DSK#button");
         assert_eq!(toggle.len(), 1, "one Dock toggle");
-        let widgets: Vec<_> = dewey_select(&window, "SHL.RAL.020.001.DSK@hide");
-        assert_eq!(widgets.len(), 1, "one widgets sidebar toggle");
+        let bentos: Vec<_> = dewey_select(&window, "SHL.RAL.020.001.DSK@hide");
+        assert_eq!(bentos.len(), 1, "one space rail toggle");
         let dock_width = rail[0].size().width;
         assert!(
             toggle[0].absolute_position().x < dock_width,
             "over the Dock"
         );
         assert!(
-            widgets[0].absolute_position().x >= dock_width
-                && widgets[0].absolute_position().x < dock_width + 256.0,
+            bentos[0].absolute_position().x >= dock_width
+                && bentos[0].absolute_position().x < dock_width + 256.0,
             "over the left rail"
         );
         // In the top bar under the 44px title bar, at the left end of the bar.
@@ -65,8 +65,8 @@ pub fn shl_dok_010_001_rail_surface_right_border_and_collapse() {
             );
         };
         corner(&toggle[0]);
-        corner(&widgets[0]);
-        assert!(widgets[0].absolute_position().x > toggle[0].absolute_position().x);
+        corner(&bentos[0]);
+        assert!(bentos[0].absolute_position().x > toggle[0].absolute_position().x);
         assert_eq!(toggle[0].accessible_value().as_deref(), Some("hide"));
 
         // Click 1: the Dock hides.
@@ -74,7 +74,7 @@ pub fn shl_dok_010_001_rail_surface_right_border_and_collapse() {
         assert!(bridge.get_dock_hidden());
         assert!(
             !bridge.get_space_sidebar_collapsed(),
-            "dock toggle must not touch the widgets sidebar"
+            "dock toggle must not touch the space rail"
         );
         assert_eq!(rail[0].accessible_value().as_deref(), Some("hidden"));
         assert!(
@@ -86,29 +86,29 @@ pub fn shl_dok_010_001_rail_surface_right_border_and_collapse() {
         assert_eq!(toggle[0].accessible_value().as_deref(), Some("show"));
         corner(&toggle[0]);
 
-        // Widgets toggle: 200px -> 0px; the canvas then runs full width and the toggles
+        // Bentos toggle: 200px -> 0px; the canvas then runs full width and the toggles
         // stay on it, with the topbar moved clear of them.
-        widgets[0].single_click(PointerEventButton::Left).await;
+        bentos[0].single_click(PointerEventButton::Left).await;
         assert!(bridge.get_space_sidebar_collapsed());
         assert!(
             near(space[0].size().width, 0.0),
-            "hidden widgets width {}",
+            "hidden bentos width {}",
             space[0].size().width
         );
-        assert_eq!(widgets[0].accessible_value().as_deref(), Some("show"));
+        assert_eq!(bentos[0].accessible_value().as_deref(), Some("show"));
         corner(&toggle[0]);
-        corner(&widgets[0]);
+        corner(&bentos[0]);
         // The toggles are part of the top bar, so Back starts clear of them.
         let back: Vec<_> = dewey_select(&window, "SHL.TOP.110.102.DSK@back");
-        let widgets_right = widgets[0].absolute_position().x + widgets[0].size().width;
+        let bentos_right = bentos[0].absolute_position().x + bentos[0].size().width;
         assert!(
-            back[0].absolute_position().x >= widgets_right,
+            back[0].absolute_position().x >= bentos_right,
             "back {} should clear the toggles {}",
             back[0].absolute_position().x,
-            widgets_right
+            bentos_right
         );
 
-        widgets[0].single_click(PointerEventButton::Left).await;
+        bentos[0].single_click(PointerEventButton::Left).await;
         assert!(!bridge.get_space_sidebar_collapsed());
         assert!(near(space[0].size().width, 256.0));
 

@@ -961,7 +961,20 @@ impl SqliteIndexer {
             .prepare("SELECT preferences_json FROM channel_preferences WHERE space_id = ?1")?;
         let raw_opt: Option<String> = stmt.query_row(params![space_id], |r| r.get(0)).optional()?;
         match raw_opt {
-            Some(json) => Ok(Some(serde_json::from_str(&json)?)),
+            Some(json) => {
+                let mut prefs: ChannelPreferences = serde_json::from_str(&json)?;
+                // The rail section saved as "widgets" is now "bentos".
+                for id in prefs
+                    .sidebar_section_order
+                    .iter_mut()
+                    .chain(prefs.sidebar_section_hidden.iter_mut())
+                {
+                    if id == "widgets" {
+                        *id = "bentos".to_string();
+                    }
+                }
+                Ok(Some(prefs))
+            }
             None => Ok(None),
         }
     }

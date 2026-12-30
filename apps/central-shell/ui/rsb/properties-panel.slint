@@ -1,7 +1,7 @@
-// SHL.RAL.340 — Properties widget in the editing-type sidebar (#206, #731).
+// SHL.RAL.340 — Properties panel in the editing-type sidebar (#206, #731).
 // Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `2368:45983`.
 //
-//   SHL.RAL.340.001.DSK  widget frame
+//   SHL.RAL.340.001.DSK  panel frame
 //   SHL.RAL.340.101.DSK  Header section list
 //   SHL.RAL.340.102.DSK  Properties panel section list
 //   SHL.RAL.340.103.DSK  Hidden section list
@@ -199,9 +199,9 @@ component PropertySectionBlock inherits VerticalLayout {
     }
 }
 
-/// SHL.RAL.340.001 — Properties widget. Edits are draft until the sidebar saves.
-export component PropertiesWidget inherits VerticalLayout {
-    in property <string> widget-value: "";
+/// SHL.RAL.340.001 — Properties panel. Edits are draft until the sidebar saves.
+export component PropertiesPanel inherits VerticalLayout {
+    in property <string> frame-value: "";
     in property <[UiTypePropertyRow]> header_rows;
     in property <[UiTypePropertyRow]> panel_rows;
     in property <[UiTypePropertyRow]> hidden_rows;
@@ -224,7 +224,7 @@ export component PropertiesWidget inherits VerticalLayout {
 
     accessible-role: groupbox;
     accessible-label: "SHL.RAL.340.001.DSK";
-    accessible-value: root.widget-value;
+    accessible-value: root.frame-value;
 
     spacing: 12px;
 

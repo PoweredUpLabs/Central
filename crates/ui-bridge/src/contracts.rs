@@ -68,8 +68,8 @@ pub struct SidebarViewItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SidebarPinnedWidgetCard {
-    pub widget_id: String,
+pub struct SidebarPinnedBentoCard {
+    pub bento_id: String,
     pub target_object_id: ObjectId,
     pub title: String,
     pub icon_token: String,
@@ -99,7 +99,7 @@ pub struct SidebarContract {
     pub banner_cid: Option<Blake3Hash>,
     pub sidebar_view_mode: SidebarViewMode,
     pub spaces: Vec<SidebarSpaceItem>,
-    pub pinned_widgets: Vec<SidebarPinnedWidgetCard>,
+    pub pinned_bentos: Vec<SidebarPinnedBentoCard>,
     pub favorites: Vec<SidebarObjectLinkItem>,
     pub recently_edited: Vec<SidebarObjectLinkItem>,
     pub types_tree: Vec<SidebarTypeTreeNode>,
@@ -602,7 +602,7 @@ pub struct ChannelPreferencesContract {
 // ============================================================================
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct BentoWidgetCardContract {
+pub struct BentoBentoCardContract {
     pub card_id: String,
     pub target_object_id: ObjectId,
     pub title: String,
@@ -615,7 +615,7 @@ pub struct BentoRowContract {
     pub row_index: u32,
     /// Number of columns in this bento row (`1..=3`).
     pub columns: u8,
-    pub cards: Vec<BentoWidgetCardContract>,
+    pub cards: Vec<BentoBentoCardContract>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

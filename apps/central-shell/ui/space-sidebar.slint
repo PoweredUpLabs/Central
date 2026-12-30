@@ -1,18 +1,18 @@
-// Zone 2 widgets sidebar, laid out like Anytype's left sidebar: a space header,
-// a few flat navigation rows, then collapsible widget sections (favorites,
-// types, agents, saved views, tools, recent, widgets, bin) and the space's own
+// Zone 2 space rail, laid out like Anytype's left sidebar: a space header,
+// a few flat navigation rows, then collapsible bento sections (favorites,
+// types, agents, saved views, tools, recent, bentos, bin) and the space's own
 // settings at the bottom. Included by shell.slint. Every control keeps its
 // Dewey code as its accessible-label.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
-export { SidebarUiBridge, UiSidebarTypeRow, UiSidebarLinkRow, UiBinHistoryRow, UiSidebarWidgetRow, UiSidebarSectionSlot, UiRailType } from "sidebar/sidebar-bridge.slint";
+export { SidebarUiBridge, UiSidebarTypeRow, UiSidebarLinkRow, UiBinHistoryRow, UiSidebarBentoRow, UiSidebarSectionSlot, UiRailType } from "sidebar/sidebar-bridge.slint";
 import { CreateMenu } from "sidebar/create-menu.slint";
 import { SpaceHomePanel } from "sidebar/space-home.slint";
-import { WidgetsRailSections } from "sidebar/widgets-rail-sections.slint";
+import { RailBentoSections } from "sidebar/rail-bento-sections.slint";
 import { SpaceBentos, SpaceBentosFooter } from "rail/space-bentos.slint";
-import { NavRow, WidgetSection } from "sidebar/rows.slint";
+import { NavRow, RailSection } from "sidebar/rows.slint";
 import { SpaceHeader } from "rail/space-rail.slint";
 import { SchemaUiBridge } from "cvs-scm.slint";
 import { ShlBnt } from "shl-bnt.slint";
@@ -55,7 +55,7 @@ export component SpaceSidebar inherits Rectangle {
                     new-clicked => { SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank"); }
                     more-clicked => { SidebarUiBridge.open-create-menu(); }
                     menu-space-settings => { CentralUiBridge.settings_modal_open = true; }
-                    menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
+                    menu-manage => { SidebarUiBridge.toggle-bentos-edit(); }
                     menu-delete => { SidebarUiBridge.request-delete-space(); }
                 }
 
@@ -139,9 +139,9 @@ export component SpaceSidebar inherits Rectangle {
             if SidebarUiBridge.create_menu_open : CreateMenu {}
 
             // SHL.RAL.020.002 — Edit mode takes the place of the sections.
-            if SidebarUiBridge.widgets_edit_open : SpaceBentos {}
+            if SidebarUiBridge.bentos_edit_open : SpaceBentos {}
 
-            if !SidebarUiBridge.widgets_edit_open : VerticalLayout {
+            if !SidebarUiBridge.bentos_edit_open : VerticalLayout {
                 spacing: CentralTokens.spacing-sm;
 
                 // Delete space from the header menu: the confirmation lives in the Space section, so open it.
@@ -152,19 +152,19 @@ export component SpaceSidebar inherits Rectangle {
                     }
                 }
 
-                WidgetsRailSections {}
+                RailBentoSections {}
 
                 NavRow {
                     lead: 4px;
                     icon: CentralIcons.tune;
-                    label: "Edit widgets";
+                    label: "Edit bentos";
                     dewey: "SHL.RAL.350.207.DSK";
                     value: "open";
-                    clicked => { SidebarUiBridge.toggle-widgets-edit(); }
+                    clicked => { SidebarUiBridge.toggle-bentos-edit(); }
                 }
 
                 // ---- This space's settings: home page and delete.
-                space-section := WidgetSection {
+                space-section := RailSection {
                     title: "Space";
                     dewey: "SHL.RAL.210.210.DSK";
                     value: "section";
@@ -241,13 +241,13 @@ export component SpaceSidebar inherits Rectangle {
 
     // SHL.RAL.210.007 — the Bin, fixed below the list. Its centre is 20px above
     // the card's foot, level with the dock's apps button.
-    if SidebarUiBridge.widgets_edit_open : SpaceBentosFooter {
+    if SidebarUiBridge.bentos_edit_open : SpaceBentosFooter {
         x: CentralTokens.spacing-sm;
         y: parent.height - 34px;
         width: parent.width - 2 * self.x;
     }
 
-    if !SidebarUiBridge.widgets_edit_open : Rectangle {
+    if !SidebarUiBridge.bentos_edit_open : Rectangle {
         x: CentralTokens.spacing-sm;
         y: parent.height - 34px;
         width: parent.width - 2 * self.x;

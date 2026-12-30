@@ -42,7 +42,7 @@ pub use shared_with::{
     shared_with_summary, UiSharedWithPopoverRow,
 };
 pub use sidebar::{
-    apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,
+    apply_sidebar_intent, BentoKind, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome,
     BLANK_TEMPLATE_ID,
 };
 pub use sign_out::{sign_out, sign_out_in_place, SignedOut};
@@ -491,8 +491,8 @@ pub enum UiIntent {
     SetSidebarViewMode {
         mode: String,
     },
-    OpenSidebarWidget {
-        widget_id: String,
+    OpenSidebarBento {
+        bento_id: String,
     },
     OpenSpaceConversation,
     MarkConversationRead,
@@ -586,7 +586,7 @@ pub enum UiIntent {
     },
     /// Sprint 50 — onboarding and vault settings.
     Settings(settings::SettingsIntent),
-    /// Sprint 51 — space sidebar navigation, widgets, bin, and home.
+    /// Sprint 51 — space sidebar navigation, bentos, bin, and home.
     Sidebar(sidebar::SidebarIntent),
     /// Sprint 57 — templates and object header chrome.
     Template(templates::TemplateIntent),
@@ -648,7 +648,7 @@ pub struct UiViewportSnapshot {
     /// The active object's type object id, for the sidebar's Edit type button.
     #[serde(default)]
     pub active_object_type_id: String,
-    /// The open object's header, from its type's Layout widget (`SHL.RAL.320`):
+    /// The open object's header, from its type's Layout panel (`SHL.RAL.320`):
     /// `left`, `center` or `right`.
     #[serde(default = "default_header_position")]
     pub active_object_header_position: String,
@@ -753,9 +753,9 @@ pub struct UiViewportSnapshot {
     pub active_tool_id: String,
     pub active_saved_view_id: String,
     pub sprint19_mode: String,
-    pub sprint19_widgets: Vec<UiNavLink>,
+    pub sprint19_bentos: Vec<UiNavLink>,
     pub sprint19_opened: String,
-    pub sprint19_widget_cursor: i32,
+    pub sprint19_bento_cursor: i32,
     pub sprint19_favorites: Vec<UiNavLink>,
     pub sprint19_favorites_value: String,
     pub sprint19_conversation_id: String,
@@ -777,7 +777,7 @@ pub struct UiViewportSnapshot {
     #[serde(skip)]
     #[serde(default = "default_settings_state")]
     pub settings_state: settings::SettingsState,
-    /// Sprint 51 space sidebar session (home, create, pins, widgets, bin).
+    /// Sprint 51 space sidebar session (home, create, pins, bentos, bin).
     pub sidebar_session: sidebar::SidebarSession,
     /// Sprint 57 templates + object header session.
     pub templates_session: templates::TemplatesSession,
@@ -847,9 +847,9 @@ impl UiViewportSnapshot {
             sidebar: SidebarContract {
                 active_space_id: active_space_id.to_string(),
                 banner_cid: None,
-                sidebar_view_mode: SidebarViewMode::Widgets,
+                sidebar_view_mode: SidebarViewMode::Bentos,
                 spaces: Vec::new(),
-                pinned_widgets: Vec::new(),
+                pinned_bentos: Vec::new(),
                 favorites: Vec::new(),
                 recently_edited: Vec::new(),
                 types_tree: Vec::new(),
@@ -964,10 +964,10 @@ impl UiViewportSnapshot {
             space_type_counts: String::new(),
             active_tool_id: String::new(),
             active_saved_view_id: String::new(),
-            sprint19_mode: "widgets".to_string(),
-            sprint19_widgets: Vec::new(),
+            sprint19_mode: "bentos".to_string(),
+            sprint19_bentos: Vec::new(),
             sprint19_opened: "ready:".to_string(),
-            sprint19_widget_cursor: 0,
+            sprint19_bento_cursor: 0,
             sprint19_favorites: Vec::new(),
             sprint19_favorites_value: "space-pins:".to_string(),
             sprint19_conversation_id: "count:0".to_string(),
@@ -2119,13 +2119,13 @@ impl UiViewportSnapshot {
                     let _ = vault.set_sidebar_view_mode(&space_id, parsed);
                 }
             }
-            UiIntent::OpenSidebarWidget { widget_id } => {
+            UiIntent::OpenSidebarBento { bento_id } => {
                 let space_id = self.sidebar.active_space_id.clone();
-                if widget_id.is_empty() {
-                    self.sprint19_widget_cursor += 1;
-                } else if let Ok(widgets) = vault.list_sidebar_widgets(&space_id) {
-                    if let Some(index) = widgets.iter().position(|widget| widget.id == *widget_id) {
-                        self.sprint19_widget_cursor = index as i32 + 1;
+                if bento_id.is_empty() {
+                    self.sprint19_bento_cursor += 1;
+                } else if let Ok(bentos) = vault.list_sidebar_bentos(&space_id) {
+                    if let Some(index) = bentos.iter().position(|bento| bento.id == *bento_id) {
+                        self.sprint19_bento_cursor = index as i32 + 1;
                     }
                 }
             }
@@ -2459,13 +2459,13 @@ impl UiViewportSnapshot {
                 }
                 if matches!(
                     sidebar_intent,
-                    SidebarIntent::OpenWidget { .. }
-                        | SidebarIntent::WidgetFromOpenObject
-                        | SidebarIntent::WidgetFromDrop { .. }
-                        | SidebarIntent::CycleWidgetLayout { .. }
-                        | SidebarIntent::SetWidgetLayout { .. }
+                    SidebarIntent::OpenBento { .. }
+                        | SidebarIntent::BentoFromOpenObject
+                        | SidebarIntent::BentoFromDrop { .. }
+                        | SidebarIntent::CycleBentoLayout { .. }
+                        | SidebarIntent::SetBentoLayout { .. }
                 ) {
-                    self.sprint19_opened = self.sidebar_session.opened_widget.clone();
+                    self.sprint19_opened = self.sidebar_session.opened_bento.clone();
                 }
                 if let SidebarIntent::DropBlocks { .. } = sidebar_intent {
                     self.editor_drop_target = self.sidebar_session.drop_digest.clone();
@@ -2726,34 +2726,34 @@ fn bin_deleted_label(deleted_at_ms: i64) -> String {
 impl UiViewportSnapshot {
     fn sync_sprint19(&mut self, vault: &VaultManager) {
         let space_id = self.sidebar.active_space_id.clone();
-        let cursor = self.sprint19_widget_cursor;
+        let cursor = self.sprint19_bento_cursor;
         let conversation_open = self.sprint19_conversation_open;
 
         self.sprint19_mode = vault
             .sidebar_view_mode(&space_id)
             .map(|mode| mode.as_token().to_string())
-            .unwrap_or_else(|_| "widgets".to_string());
+            .unwrap_or_else(|_| "bentos".to_string());
         self.sidebar.sidebar_view_mode =
-            SidebarViewMode::from_token(&self.sprint19_mode).unwrap_or(SidebarViewMode::Widgets);
+            SidebarViewMode::from_token(&self.sprint19_mode).unwrap_or(SidebarViewMode::Bentos);
 
-        let widgets = vault.list_sidebar_widgets(&space_id).unwrap_or_default();
-        self.sprint19_widgets = widgets
+        let bentos = vault.list_sidebar_bentos(&space_id).unwrap_or_default();
+        self.sprint19_bentos = bentos
             .iter()
-            .map(|widget| UiNavLink {
+            .map(|bento| UiNavLink {
                 done: false,
-                id: widget.id.clone(),
-                title: widget.title.clone(),
-                detail: widget.kind.as_str().to_string(),
+                id: bento.id.clone(),
+                title: bento.title.clone(),
+                detail: bento.kind.as_str().to_string(),
             })
             .collect();
-        if cursor > 0 && !widgets.is_empty() {
-            let index = (cursor as usize - 1) % widgets.len();
+        if cursor > 0 && !bentos.is_empty() {
+            let index = (cursor as usize - 1) % bentos.len();
             self.sprint19_opened = vault
-                .open_sidebar_widget(&space_id, &widgets[index].id)
+                .open_sidebar_bento(&space_id, &bentos[index].id)
                 .unwrap_or_else(|err| format!("open-error:{err}"));
         } else {
             self.sprint19_opened = vault
-                .sidebar_widget_kinds_label(&space_id)
+                .sidebar_bento_kinds_label(&space_id)
                 .unwrap_or_else(|_| "ready:".to_string());
         }
 
@@ -2809,7 +2809,7 @@ impl UiViewportSnapshot {
             }
         }
 
-        self.sprint19_widget_cursor = cursor;
+        self.sprint19_bento_cursor = cursor;
         self.sprint19_conversation_open = conversation_open;
     }
 

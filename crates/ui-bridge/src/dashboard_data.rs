@@ -21,8 +21,8 @@ use db_core::{
 use editor_block::{BlockKind, BlockNode, BlockTreeStateMachine};
 use serde::{Deserialize, Serialize};
 
-/// Widgets a new dashboard starts with, in order.
-pub const BUILTIN_WIDGETS: [&str; 5] = [
+/// Bentos a new dashboard starts with, in order.
+pub const BUILTIN_BENTOS: [&str; 5] = [
     "quick-capture",
     "today-schedule",
     "pinned-objects",
@@ -436,22 +436,24 @@ fn file_is_on_device(data_dir: &Path, cid: &str) -> bool {
 const LAYOUT_FILE: &str = "dashboard_layouts.json";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct DashboardWidget {
+pub struct DashboardBento {
     pub id: String,
     pub visible: bool,
 }
 
-/// Which widgets a dashboard shows, in what order, on how many columns.
+/// Which bentos a dashboard shows, in what order, on how many columns.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DashboardLayout {
-    pub widgets: Vec<DashboardWidget>,
+    /// Saved as `widgets` before bentos were renamed.
+    #[serde(alias = "widgets")]
+    pub bentos: Vec<DashboardBento>,
     /// 1 to 3, or `None` to follow the window width.
     pub columns: Option<u8>,
 }
 
 impl Default for DashboardLayout {
     fn default() -> Self {
-        Self::showing(BUILTIN_WIDGETS, None)
+        Self::showing(BUILTIN_BENTOS, None)
     }
 }
 
@@ -463,9 +465,9 @@ impl DashboardLayout {
         I::Item: Into<String>,
     {
         Self {
-            widgets: ids
+            bentos: ids
                 .into_iter()
-                .map(|id| DashboardWidget {
+                .map(|id| DashboardBento {
                     id: id.into(),
                     visible: true,
                 })
@@ -476,34 +478,34 @@ impl DashboardLayout {
     }
 
     pub fn visible_ids(&self) -> impl Iterator<Item = &str> {
-        self.widgets
+        self.bentos
             .iter()
-            .filter(|widget| widget.visible)
-            .map(|widget| widget.id.as_str())
+            .filter(|bento| bento.visible)
+            .map(|bento| bento.id.as_str())
     }
 
-    /// Shows or hides a widget. One the layout doesn't have yet goes at the end.
+    /// Shows or hides a bento. One the layout doesn't have yet goes at the end.
     pub fn set_visible(&mut self, id: &str, visible: bool) {
-        match self.widgets.iter_mut().find(|widget| widget.id == id) {
-            Some(widget) => widget.visible = visible,
-            None => self.widgets.push(DashboardWidget {
+        match self.bentos.iter_mut().find(|bento| bento.id == id) {
+            Some(bento) => bento.visible = visible,
+            None => self.bentos.push(DashboardBento {
                 id: id.to_string(),
                 visible,
             }),
         }
     }
 
-    /// Moves a widget to `index`; past the end means last. Unknown ids do nothing.
+    /// Moves a bento to `index`; past the end means last. Unknown ids do nothing.
     pub fn move_to(&mut self, id: &str, index: usize) {
-        if let Some(from) = self.widgets.iter().position(|widget| widget.id == id) {
-            let widget = self.widgets.remove(from);
-            self.widgets.insert(index.min(self.widgets.len()), widget);
+        if let Some(from) = self.bentos.iter().position(|bento| bento.id == id) {
+            let bento = self.bentos.remove(from);
+            self.bentos.insert(index.min(self.bentos.len()), bento);
         }
     }
 
     fn cleaned(mut self) -> Self {
         let mut seen = BTreeSet::new();
-        self.widgets.retain(|widget| seen.insert(widget.id.clone()));
+        self.bentos.retain(|bento| seen.insert(bento.id.clone()));
         self.columns = self.columns.filter(|columns| (1..=3).contains(columns));
         self
     }
@@ -818,5 +820,13 @@ mod tests {
         assert_eq!(load_layout(dir.path(), &everywhere).unwrap(), None);
         save_layout(dir.path(), &everywhere, &layout).unwrap();
         assert_eq!(load_layout(dir.path(), &everywhere).unwrap(), Some(layout));
+    }
+
+    #[test]
+    fn a_layout_saved_before_the_rename_still_loads() {
+        let saved = r#"{"widgets":[{"id":"quick-capture","visible":false}],"columns":2}"#;
+        let layout: DashboardLayout = serde_json::from_str(saved).unwrap();
+        assert_eq!(layout.bentos.len(), 1);
+        assert!(!layout.bentos[0].visible);
     }
 }

@@ -1,7 +1,7 @@
-//! Sprint 51 acceptance — sidebar create menu, types, widgets, bin, delete space.
+//! Sprint 51 acceptance — sidebar create menu, types, bentos, bin, delete space.
 
 use db_core::{ObjectType, VaultManager, SOURCE_TEMPLATE_ID_KEY};
-use ui_bridge::{sidebar::WidgetKind, SidebarIntent, UiIntent, UiViewportSnapshot};
+use ui_bridge::{sidebar::BentoKind, SidebarIntent, UiIntent, UiViewportSnapshot};
 
 const SPACE: &str = "space-personal-vault";
 
@@ -114,7 +114,7 @@ pub fn shl_ral_210_102_empty_types_hidden_by_default() {
 }
 
 /// Dewey: `SHL.RAL.350.204.DSK`
-pub fn shl_ral_350_204_widget_from_drop() {
+pub fn shl_ral_350_204_bento_from_drop() {
     let dir = tempfile::tempdir().unwrap();
     let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
     let open = vault
@@ -133,37 +133,34 @@ pub fn shl_ral_350_204_widget_from_drop() {
     apply(
         &mut snapshot,
         &mut vault,
-        SidebarIntent::WidgetFromOpenObject,
+        SidebarIntent::BentoFromOpenObject,
     );
     assert!(
         snapshot
             .sidebar_session
-            .opened_widget
+            .opened_bento
             .contains("from-object:"),
         "{}",
-        snapshot.sidebar_session.opened_widget
+        snapshot.sidebar_session.opened_bento
     );
     apply(
         &mut snapshot,
         &mut vault,
-        SidebarIntent::WidgetFromDrop {
+        SidebarIntent::BentoFromDrop {
             object_id: dropped.id.clone(),
         },
     );
     assert!(
-        snapshot
-            .sidebar_session
-            .opened_widget
-            .contains("from-drop:"),
+        snapshot.sidebar_session.opened_bento.contains("from-drop:"),
         "{}",
-        snapshot.sidebar_session.opened_widget
+        snapshot.sidebar_session.opened_bento
     );
-    let widgets = vault.list_sidebar_widgets(SPACE).unwrap();
-    assert!(widgets.len() >= 2, "{widgets:?}");
+    let bentos = vault.list_sidebar_bentos(SPACE).unwrap();
+    assert!(bentos.len() >= 2, "{bentos:?}");
 }
 
 /// Dewey: `SHL.RAL.350.201.DSK`
-pub fn shl_ral_350_201_widget_kinds_open_targets() {
+pub fn shl_ral_350_201_bento_kinds_open_targets() {
     let dir = tempfile::tempdir().unwrap();
     let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
     let daily = vault
@@ -176,17 +173,17 @@ pub fn shl_ral_350_201_widget_kinds_open_targets() {
     }
     let mut snapshot = snap(&mut vault);
     let kinds = [
-        ("w-link", WidgetKind::Link, daily.id.as_str()),
-        ("w-tree", WidgetKind::Tree, daily.id.as_str()),
-        ("w-list", WidgetKind::List, "note"),
-        ("w-compact", WidgetKind::CompactList, "note"),
-        ("w-type", WidgetKind::TypeDefault, "task"),
+        ("w-link", BentoKind::Link, daily.id.as_str()),
+        ("w-tree", BentoKind::Tree, daily.id.as_str()),
+        ("w-list", BentoKind::List, "note"),
+        ("w-compact", BentoKind::CompactList, "note"),
+        ("w-type", BentoKind::TypeDefault, "task"),
     ];
     for (id, kind, target) in kinds {
         apply(
             &mut snapshot,
             &mut vault,
-            SidebarIntent::SetWidget {
+            SidebarIntent::SetBento {
                 id: id.into(),
                 kind,
                 target_id: target.into(),
@@ -194,44 +191,35 @@ pub fn shl_ral_350_201_widget_kinds_open_targets() {
         );
     }
     assert!(
-        snapshot
-            .sidebar_session
-            .widget_kinds_digest
-            .contains("link")
+        snapshot.sidebar_session.bento_kinds_digest.contains("link")
+            && snapshot.sidebar_session.bento_kinds_digest.contains("tree")
+            && snapshot.sidebar_session.bento_kinds_digest.contains("list")
             && snapshot
                 .sidebar_session
-                .widget_kinds_digest
-                .contains("tree")
-            && snapshot
-                .sidebar_session
-                .widget_kinds_digest
-                .contains("list")
-            && snapshot
-                .sidebar_session
-                .widget_kinds_digest
+                .bento_kinds_digest
                 .contains("compact_list")
             && snapshot
                 .sidebar_session
-                .widget_kinds_digest
+                .bento_kinds_digest
                 .contains("type_default"),
         "{}",
-        snapshot.sidebar_session.widget_kinds_digest
+        snapshot.sidebar_session.bento_kinds_digest
     );
     apply(
         &mut snapshot,
         &mut vault,
-        SidebarIntent::OpenWidget {
-            widget_id: "w-link".into(),
+        SidebarIntent::OpenBento {
+            bento_id: "w-link".into(),
         },
     );
     assert!(
-        snapshot.sidebar_session.opened_widget.contains("Daily")
+        snapshot.sidebar_session.opened_bento.contains("Daily")
             || snapshot
                 .sidebar_session
-                .opened_widget
+                .opened_bento
                 .contains("single_link"),
         "{}",
-        snapshot.sidebar_session.opened_widget
+        snapshot.sidebar_session.opened_bento
     );
 }
 

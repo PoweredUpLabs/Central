@@ -1,4 +1,4 @@
-// Shared shell bridge. The window and the widgets sidebar both import this global.
+// Shared shell bridge. The window and the space rail both import this global.
 import { CentralTokens } from "design-tokens.slint";
 import { CentralFonts } from "central-fonts.slint";
 import {
@@ -44,7 +44,7 @@ export global CentralUiBridge {
     in-out property <bool> dock_hidden: false;
     in-out property <string> dock_active_pin: "";
     in-out property <[UiCommunityHub]> community_hubs: [];
-    // Widgets sidebar (Zone 2): collapsed = hidden (0px).
+    // Space rail (Zone 2): collapsed = hidden (0px).
     in-out property <bool> space_sidebar_collapsed: false;
     in-out property <string> mobile_nav_tab: "home";
     in-out property <bool> fonts_loaded: false;
@@ -90,7 +90,7 @@ export global CentralUiBridge {
         self.dock_hidden = !self.dock_hidden;
     }
 
-    // Top-left widgets sidebar toggle: 200px <-> 0px.
+    // Top-left space rail toggle: 200px <-> 0px.
     // SHL.ENT.011.203 — the top bar toggle and Ctrl+Shift+R. Closes the
     // right sidebar from any mode; opens it in Properties mode.
     public function toggle-right-sidebar() {
@@ -103,7 +103,7 @@ export global CentralUiBridge {
         self.right_sidebar_mode = "properties";
     }
 
-    public function toggle-widgets-sidebar() {
+    public function toggle-space-rail() {
         self.space_sidebar_collapsed = !self.space_sidebar_collapsed;
     }
 
@@ -302,9 +302,9 @@ export global CentralUiBridge {
     in-out property <string> selected_template_id: "";
     in-out property <[UiTemplateCard]> templates: [];
 
-    // Sprint 19 — sidebar widgets, account favorites, conversation, type bundles.
-    in-out property <string> s19_sidebar_mode: "widgets";
-    in-out property <[UiNavLink]> s19_widgets: [];
+    // Sprint 19 — sidebar bentos, account favorites, conversation, type bundles.
+    in-out property <string> s19_sidebar_mode: "bentos";
+    in-out property <[UiNavLink]> s19_bentos: [];
     in-out property <string> s19_opened: "ready:";
     in-out property <[UiNavLink]> s19_favorites: [];
     in-out property <string> s19_favorites_value: "space-pins:";
@@ -369,7 +369,7 @@ export global CentralUiBridge {
     callback editor_intent(/* action */ string, /* arg1 */ string, /* arg2 */ string, /* arg3 */ string);
     in-out property <bool> marks_toolbar_open: false;
     in-out property <string> editor_description: "";
-    // SHL.RAL.320 — the open object's header, set by its type's Layout widget.
+    // SHL.RAL.320 — the open object's header, set by its type's Layout panel.
     in-out property <string> editor_header_position: "left";
     in-out property <string> editor_properties_view: "line";
     in-out property <bool> editor_full_width: false;
@@ -413,7 +413,7 @@ export global CentralUiBridge {
     callback apply_template(/* template_id */ string);
     callback select_template(/* template_id */ string);
     callback set_sidebar_mode(/* mode */ string);
-    callback open_sidebar_widget(/* widget_id */ string);
+    callback open_sidebar_bento(/* bento_id */ string);
     callback open_space_conversation();
     callback mark_conversation_read();
     callback install_type_bundle(/* bundle_id */ string);

@@ -879,13 +879,9 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     record_topbar_navigation(window);
 
     bridge.set_s19_sidebar_mode(SharedString::from(snapshot.sprint19_mode.as_str()));
-    bridge.set_s19_widgets(sync_rows(
-        bridge.get_s19_widgets(),
-        snapshot
-            .sprint19_widgets
-            .iter()
-            .map(to_slint_link)
-            .collect(),
+    bridge.set_s19_bentos(sync_rows(
+        bridge.get_s19_bentos(),
+        snapshot.sprint19_bentos.iter().map(to_slint_link).collect(),
         |left, right| left.id == right.id,
     ));
     bridge.set_s19_opened(SharedString::from(snapshot.sprint19_opened.as_str()));
@@ -1662,9 +1658,9 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     });
 
     let tx = ui_handle.intent_tx.clone();
-    bridge.on_open_sidebar_widget(move |widget_id| {
-        let _ = tx.try_send(UiIntent::OpenSidebarWidget {
-            widget_id: widget_id.to_string(),
+    bridge.on_open_sidebar_bento(move |bento_id| {
+        let _ = tx.try_send(UiIntent::OpenSidebarBento {
+            bento_id: bento_id.to_string(),
         });
     });
 

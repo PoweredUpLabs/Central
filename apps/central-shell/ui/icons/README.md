@@ -69,7 +69,7 @@ Symbols while keeping Lucide restorable in [`archived-lucide/`](archived-lucide/
 | `swap_vert.svg` | `swap_vert` |
 | `sync.svg` | `sync` |
 | `tune.svg` | `tune` |
-| `widgets.svg` | `widgets` |
+| `bentos.svg` | `bentos` |
 | `line_chevron_left.svg` | `chevron_left` |
 | `line_chevron_right.svg` | `chevron_right` |
 | `line_dashed_circle.svg` | `circle` (no dashed outline glyph; solid circle) |

@@ -441,11 +441,11 @@ export component SettingsWindow inherits Rectangle {
                         }
                         SettingsRow {
                             divider: true;
-                            title: "Show the widgets sidebar";
-                            description: "Types, sets and widgets next to the Dock.";
+                            title: "Show the side rail";
+                            description: "Types, sets and bentos next to the Dock.";
                             SettingsToggle {
                                 on: !CentralUiBridge.space_sidebar_collapsed;
-                                code: "SHL.SET.210.202.DSK-widgets";
+                                code: "SHL.SET.210.202.DSK-side-rail";
                                 toggled => { CentralUiBridge.space_sidebar_collapsed = self.on; }
                             }
                         }

@@ -919,7 +919,7 @@ thread_local! {
     /// The type as it was when the editing type sidebar opened (`SHL.RAL.250.207`):
     /// Cancel puts its layout and Description switch back.
     static TYPE_DRAFT: std::cell::RefCell<Option<TypeDraft>> = const { std::cell::RefCell::new(None) };
-    /// Properties widget section lists (`SHL.RAL.340`), draft until Save.
+    /// Properties panel section lists (`SHL.RAL.340`), draft until Save.
     static TYPE_PROPERTY_DRAFT: std::cell::RefCell<Option<TypePropertyDraft>> =
         const { std::cell::RefCell::new(None) };
 }
@@ -1010,11 +1010,11 @@ fn project_type_property_draft(
             }
         })
         .collect();
-    let widget_value = format!(
+    let panel_value = format!(
         "sections:header,panel,hidden{}",
         if found_rows.is_empty() { "" } else { ",found" }
     );
-    bridge.set_type_edit_properties_widget_value(SharedString::from(widget_value));
+    bridge.set_type_edit_properties_frame_value(SharedString::from(panel_value));
     bridge.set_type_edit_header_property_rows(model_rows(header_rows.clone()));
     bridge.set_type_edit_panel_property_rows(model_rows(panel_rows.clone()));
     bridge.set_type_edit_hidden_property_rows(model_rows(hidden_rows.clone()));
@@ -1177,7 +1177,7 @@ fn save_type_draft(
 }
 
 /// SHL.RAL.250.207 Cancel (also × and a click outside): put back what the Layout
-/// widget and Description switch changed, and close.
+/// panel and Description switch changed, and close.
 fn cancel_type_draft(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let draft = TYPE_DRAFT.with(|slot| slot.borrow().clone());
     close_type_editor(window);
@@ -1512,7 +1512,7 @@ fn tier_locked(doc: &db_core::ObjectDoc) -> bool {
     db_core::schema_tier::schema_tier(doc) == Some(db_core::schema_tier::SchemaTier::System)
 }
 
-/// Save the Layout widget's settings for the type in the editing-type sidebar
+/// Save the Layout panel's settings for the type in the editing-type sidebar
 /// (`SHL.RAL.320.206`-`204`) and redraw the sidebar, its preview and, when it is of
 /// this type, the open object's header.
 fn save_type_layout(
@@ -1582,7 +1582,7 @@ fn project_type_editor(
     project_type_property_draft(window, vault)
 }
 
-/// SHL.RAL.330.101 — the Templates widget's cards: the type's templates in title
+/// SHL.RAL.330.101 — the Templates panel's cards: the type's templates in title
 /// order, each with the start of its body.
 fn project_type_templates(
     window: &CentralShell,
@@ -1627,7 +1627,7 @@ fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<Stri
     let made =
         vault.create_type_template(&space_id, &type_key, &title, Default::default(), first)?;
     if first {
-        // Made default at once: the draft and the widget start from it.
+        // Made default at once: the draft and the panel start from it.
         TYPE_DRAFT.with(|slot| {
             if let Some(draft) = slot.borrow_mut().as_mut() {
                 if draft.type_id == type_id {

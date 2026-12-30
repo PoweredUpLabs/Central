@@ -231,17 +231,17 @@ impl Sprint29Session {
     }
 
     pub(crate) fn tablet_layout_label(&self) -> Result<String, VaultError> {
-        let widgets = self
+        let bentos = self
             .vault()
-            .list_sidebar_widgets(&self.work_space)
+            .list_sidebar_bentos(&self.work_space)
             .map(|list| list.len())
             .unwrap_or(0);
         // Sprint 2 owns the first mobile bottom bar — this surface never rebuilds it.
         Ok(format!(
-            "layout:{}|landscape:{}|widgets:{}|bottom-bar:sprint2",
+            "layout:{}|landscape:{}|bentos:{}|bottom-bar:sprint2",
             if self.tablet { "tablet" } else { "phone" },
             if self.landscape { 1 } else { 0 },
-            widgets
+            bentos
         ))
     }
 
@@ -252,17 +252,17 @@ impl Sprint29Session {
         } else {
             self.landscape = !self.landscape;
         }
-        // Ensure sidebar widgets remain available in tablet landscape.
+        // Ensure sidebar bentos remain available in tablet landscape.
         if self
             .vault()
-            .list_sidebar_widgets(&self.work_space)?
+            .list_sidebar_bentos(&self.work_space)?
             .is_empty()
         {
-            self.vault().upsert_sidebar_widget(
+            self.vault().upsert_sidebar_bento(
                 &self.work_space,
-                "widget-tablet-home",
+                "bento-tablet-home",
                 "Home",
-                crate::surfaces::SidebarWidgetKind::SingleLink,
+                crate::surfaces::SidebarBentoKind::SingleLink,
                 "obj-alpha",
                 0,
             )?;

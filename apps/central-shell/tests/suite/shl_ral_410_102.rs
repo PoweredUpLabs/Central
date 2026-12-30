@@ -22,7 +22,7 @@ pub fn shl_ral_410_102_space_menu_opens_from_the_header() {
         let deleted: Rc<Cell<u32>> = Rc::default();
         {
             let managed = managed.clone();
-            sidebar.on_toggle_widgets_edit(move || managed.set(managed.get() + 1));
+            sidebar.on_toggle_bentos_edit(move || managed.set(managed.get() + 1));
             let deleted = deleted.clone();
             sidebar.on_request_delete_space(move || deleted.set(deleted.get() + 1));
         }

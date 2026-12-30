@@ -1,10 +1,10 @@
-//! Dewey: `SHL.BNT.310.105.DSK` — file-backup widget counts.
+//! Dewey: `SHL.BNT.310.105.DSK` — file-backup bento counts.
 
 use central_shell::dashboard::{count_file_backups, format_file_backup_counts, FileBackupState};
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 
-pub fn shl_bnt_310_105_file_backup_widget_counts() {
+pub fn shl_bnt_310_105_file_backup_bento_counts() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
