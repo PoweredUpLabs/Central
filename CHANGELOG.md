@@ -508,6 +508,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 - CNTRL-F-046 (#218, branch `claude/cntrl-f-046-arch-doc-fix`): `docs/ARCHITECTURE.md` now gives Shared with its approved code `ENG.VLT.320.289` (was the stale `320.287`, which Full width owns).
 - CNTRL-F-056 (#299): Agent type and sidebar section move to the AI plugin (`TypeRegistration`, `SpaceSection` seams, `PLG.AIX.110.201.COR`).
 - Settings now has Object types and Properties pages with **View catalog** (all 154 types and 122 properties with their synonyms, from the Figma catalog), a Spell check switch, a Date format select, a laptop+phone Devices icon, and a shortcut look-up on Key bindings (SHL.SET.070.016, SHL.SET.080.007, SHL.SET.070.015, claude/project-thread-8h54iv).
+- Spell check, Date format and the Notifications switches in Settings are now saved on this device and kept after a restart. The date format applies at once to every date Central shows. Spell check and the Notifications switches are stored only: the editor has no underlines yet and there is no notification inbox yet (SHL.SET.070.004, SHL.SET.070.005, SHL.SET.080.002, claude/project-thread-8h54iv).
 
 ### Added
 

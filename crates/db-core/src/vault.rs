@@ -1986,7 +1986,12 @@ pub fn local_today_ymd() -> (i32, u32, u32) {
 /// Shows a stored date the way Anytype does, e.g. `Dec 10, 2026`.
 pub fn format_date_ms(ms: i64) -> String {
     match chrono::DateTime::from_timestamp_millis(ms) {
-        Some(dt) => dt.format("%b %-d, %Y").to_string(),
+        Some(dt) => match crate::ui_preferences::date_format() {
+            1 => dt.format("%-d %b %Y"),
+            2 => dt.format("%Y-%m-%d"),
+            _ => dt.format("%b %-d, %Y"),
+        }
+        .to_string(),
         None => ms.to_string(),
     }
 }
