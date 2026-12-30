@@ -86,6 +86,23 @@ impl TypeDraft {
         })
     }
 
+    /// Whether leaving now would lose something: a typed name or plural, a picked
+    /// default template, or a changed layout or Description switch.
+    pub fn is_dirty(
+        &self,
+        vault: &VaultManager,
+        name: &str,
+        plural: &str,
+        default_template: &str,
+    ) -> Result<bool, VaultError> {
+        Ok(self
+            .save_intents(name, plural)
+            .map_or(true, |intents| !intents.is_empty())
+            || self.default_template_intent(default_template).is_some()
+            || vault.type_layout_settings(&self.type_id)? != self.layout
+            || vault.type_description_visible(&self.type_id)? != self.description_visible)
+    }
+
     /// Intents that put the type's layout and Description switch back to the snapshot.
     pub fn revert_intents(&self) -> Vec<SchemaIntent> {
         vec![
@@ -207,6 +224,17 @@ mod tests {
         )
         .unwrap();
         assert_eq!(names(&vault, &collection.id).1, "Many collections");
+    }
+
+    #[test]
+    fn dirty_only_when_something_would_be_lost() {
+        let (_d, vault, id) = vault();
+        let draft = TypeDraft::load(&vault, &id).unwrap();
+        assert!(!draft.is_dirty(&vault, "Gadget", "Gadgets", "").unwrap());
+        assert!(draft.is_dirty(&vault, "Gizmo", "Gadgets", "").unwrap());
+        assert!(draft.is_dirty(&vault, "", "Gadgets", "").unwrap());
+        vault.set_type_description_visible(&id, false).unwrap();
+        assert!(draft.is_dirty(&vault, "Gadget", "Gadgets", "").unwrap());
     }
 
     #[test]

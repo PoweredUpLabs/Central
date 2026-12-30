@@ -1127,6 +1127,7 @@ fn open_type_editor_beside(
 fn close_type_editor(window: &CentralShell) {
     let bridge = window.global::<SchemaUiBridge>();
     bridge.set_type_editor_open(false);
+    bridge.set_type_leave_open(false);
     bridge.set_type_edit_error(SharedString::new());
     let shell = window.global::<crate::CentralUiBridge>();
     if shell.get_right_sidebar_mode().as_str() == "edit-type" {
@@ -1221,6 +1222,35 @@ fn cancel_type_draft(window: &CentralShell, vault: &VaultManager) -> Result<(), 
         }
     }
     Ok(())
+}
+
+/// SHL.RAL.250.207 — leaving without Save or Cancel. Asks first when Save would
+/// change something, and otherwise closes as Cancel does.
+fn leave_type_draft(
+    window: &CentralShell,
+    vault: &VaultManager,
+    name: &str,
+    plural: &str,
+) -> Result<(), VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let id = bridge.get_type_edit_id().to_string();
+    let default_pick = bridge.get_type_edit_default_template().to_string();
+    let properties_changed = TYPE_PROPERTY_DRAFT.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .is_some_and(|draft| !draft.save_intents(&id).is_empty())
+    });
+    let unsaved = match TYPE_DRAFT.with(|slot| slot.borrow().clone()) {
+        Some(draft) if draft.type_id == id => {
+            properties_changed || draft.is_dirty(vault, name, plural, &default_pick)?
+        }
+        _ => false,
+    };
+    if unsaved {
+        bridge.set_type_leave_open(true);
+        return Ok(());
+    }
+    cancel_type_draft(window, vault)
 }
 
 fn includes_time(vault: &VaultManager, doc: &db_core::ObjectDoc) -> Result<bool, VaultError> {
@@ -1770,6 +1800,14 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
         let (weak, vault) = (window.as_weak(), vault.clone());
         bridge.on_type_edit_cancel(move || {
             with(&weak, &vault, cancel_type_draft);
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_leave(move |name, plural| {
+            with(&weak, &vault, |window, vault| {
+                leave_type_draft(window, vault, name.as_str(), plural.as_str())
+            });
         });
     }
     {

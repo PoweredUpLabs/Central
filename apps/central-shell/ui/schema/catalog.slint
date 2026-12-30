@@ -138,7 +138,7 @@ export component CatalogPage inherits Rectangle {
         } else if SchemaUiBridge.property_editor_open {
             SchemaUiBridge.property_editor_open = false;
         } else {
-            SchemaUiBridge.type-edit-cancel();
+            SchemaUiBridge.type_leave_requests += 1;
         }
     }
 

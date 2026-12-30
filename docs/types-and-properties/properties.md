@@ -103,6 +103,7 @@ Sorted by name.
 | Name | `ENG.VLT.320.254.COR` | system | Short text | User | Every object | The object's title. | `name` | — | Alpha |
 | Option color | `ENG.VLT.320.255.COR` | system | Select | User | Property option | The color of the option's pill. | `relationOptionColor` | — | Alpha |
 | Origin | `ENG.VLT.320.256.COR` | system | Select | App | Every object | How the object came in: created, imported, pasted or clipped. | `origin` | — | Later |
+| Participant | `ENG.VLT.320.134.COR` | system | Objects (Profile) | User | Every object | Who takes part, pointing at Profiles. Replaces the Participant type. | — | — | Alpha |
 | Permissions | `ENG.VLT.320.257.COR` | system | Select | User | Space member | What the member may do in the Space; Central backs it with a UCAN grant. | `participantPermissions` | — | Later |
 | Phone | `ENG.VLT.320.258.COR` | pack | Phone | User | Profile | A phone number. | `phone` | Sovereign CRM (`PCK.CRM`) | With pack |
 | Plural name | `ENG.VLT.320.259.COR` | system | Short text | User | Type | The name used for lists, such as Tasks. | `pluralName` | — | Alpha |

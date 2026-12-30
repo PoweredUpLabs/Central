@@ -692,14 +692,47 @@ pub fn install_topbar_with_vault(
 ) {
     crate::find_ui::install_find(window);
 
-    // SHL.TTL.410.102 — previous / next object tab, wrapping round.
+    // SHL.TTL.115.101 — close an object tab. Closing the open object's tab opens the
+    // tab that took its place, or goes back to the list when none is left.
+    let weak = window.as_weak();
+    window.global::<CentralUiBridge>().on_close_tab(move |id| {
+        let Some(win) = weak.upgrade() else {
+            return;
+        };
+        let bridge = win.global::<CentralUiBridge>();
+        let tabs: Vec<_> = bridge.get_object_tabs().iter().collect();
+        let Some(at) = tabs.iter().position(|tab| tab.id == id) else {
+            return;
+        };
+        let mut closed: Vec<_> = bridge.get_closed_tab_ids().iter().collect();
+        closed.push(id.clone());
+        bridge.set_closed_tab_ids(ModelRc::new(VecModel::from(closed)));
+        let mut left = tabs;
+        left.remove(at);
+        let neighbour = left
+            .get(at)
+            .or_else(|| left.last())
+            .map(|tab| tab.id.clone());
+        bridge.set_object_tabs(ModelRc::new(VecModel::from(left)));
+        if bridge.get_active_object().id != id {
+            return;
+        }
+        match neighbour {
+            Some(next) if bridge.get_active_view_mode() == "object_editor" => {
+                bridge.invoke_open_object(next);
+            }
+            _ => bridge.set_active_view_mode("query_view".into()),
+        }
+    });
+
+    // Previous / next object tab, wrapping round.
     let weak = window.as_weak();
     window.global::<TitleMenuBridge>().on_step(move |delta| {
         let Some(win) = weak.upgrade() else {
             return;
         };
         let bridge = win.global::<CentralUiBridge>();
-        let tabs = bridge.get_recent_objects();
+        let tabs = bridge.get_object_tabs();
         let count = tabs.row_count() as i32;
         if count == 0 {
             return;

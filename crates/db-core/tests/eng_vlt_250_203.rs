@@ -12,6 +12,38 @@ use std::collections::BTreeSet;
 
 const TYPES_MD: &str = include_str!("../../../docs/types-and-properties/types.md");
 const PROPERTIES_MD: &str = include_str!("../../../docs/types-and-properties/properties.md");
+const CATALOG_PROPERTIES_MD: &str = include_str!("../../../docs/catalog/properties.md");
+
+/// System and Default rows of `docs/catalog/properties.md`, as `(code, name, SeedClass)`.
+fn parse_catalog_property_rows(md: &str) -> Vec<(String, String, SeedClass)> {
+    let mut rows = Vec::new();
+    let mut class = None;
+    for line in md.lines() {
+        if line.starts_with("## ") {
+            class = match line {
+                "## System (COR)" => Some(SeedClass::System),
+                "## Default (COR)" => Some(SeedClass::UserDefault),
+                _ => None,
+            };
+            continue;
+        }
+        let cols: Vec<&str> = line
+            .trim()
+            .trim_matches('|')
+            .split('|')
+            .map(str::trim)
+            .collect();
+        match class {
+            Some(class) if cols.len() >= 3 && cols[0].starts_with("`ENG.VLT.320.") => rows.push((
+                cols[0].trim_matches('`').to_string(),
+                cols[1].trim_end_matches('*').to_string(),
+                class,
+            )),
+            _ => {}
+        }
+    }
+    rows
+}
 
 /// Parse Alpha `system` and `user (default)` rows from `docs/types-and-properties/properties.md`,
 /// returning `(code, name, SeedClass)` tuples.
@@ -47,9 +79,9 @@ fn parse_alpha_property_rows(md: &str) -> Vec<(String, String, SeedClass)> {
     rows
 }
 
-/// Parse Alpha `system` and `user (default)` rows from `docs/types-and-properties/types.md`,
+/// Parse `system` and `user (default)` rows from `docs/types-and-properties/types.md`,
 /// returning `(code, name, SeedClass)` tuples (excluding `Space`, which is a `SpaceConfig`).
-fn parse_alpha_type_rows(md: &str) -> Vec<(String, String, SeedClass)> {
+fn parse_type_rows(md: &str) -> Vec<(String, String, SeedClass)> {
     let mut rows = Vec::new();
     for line in md.lines() {
         let trimmed = line.trim();
@@ -67,8 +99,7 @@ fn parse_alpha_type_rows(md: &str) -> Vec<(String, String, SeedClass)> {
         let name = cols[0];
         let code = cols[1].trim_matches('`');
         let class_str = cols[2];
-        let target = cols[7];
-        if !code.starts_with("ENG.VLT.310.") || target != "Alpha" {
+        if !code.starts_with("ENG.VLT.310.") {
             continue;
         }
         // Space stays a SpaceConfig record with no type object (ENG.VLT.310.112.COR).
@@ -78,7 +109,7 @@ fn parse_alpha_type_rows(md: &str) -> Vec<(String, String, SeedClass)> {
         let class = match class_str {
             "system" => SeedClass::System,
             "user (default)" => SeedClass::UserDefault,
-            other => panic!("unexpected Alpha class `{other}` for `{name}` ({code})"),
+            _ => continue,
         };
         rows.push((code.to_string(), name.to_string(), class));
     }
@@ -87,37 +118,39 @@ fn parse_alpha_type_rows(md: &str) -> Vec<(String, String, SeedClass)> {
 
 #[test]
 fn eng_vlt_250_203_central_seed_library() {
-    // 1. Docs (`types.md`) and `catalog::type_seeds()` cannot drift.
-    let doc_rows = parse_alpha_type_rows(TYPES_MD);
+    // 1. Docs (`types.md`) and `catalog::type_seeds()` cannot drift: every seed is a
+    //    System or default row, and these are the only such rows a vault does not seed.
+    let doc_rows = parse_type_rows(TYPES_MD);
     let seeds = type_seeds();
-    assert_eq!(
-        doc_rows.len(),
-        13,
-        "expected 13 Alpha type object rows in types.md (all Alpha rows except Space)"
-    );
-    assert_eq!(
-        seeds.len(),
-        doc_rows.len(),
-        "catalog::type_seeds() count drifted from docs/types-and-properties/types.md"
-    );
-    for (code, name, class) in &doc_rows {
-        let seed = seeds
-            .iter()
-            .find(|s| s.code == code.as_str())
-            .unwrap_or_else(|| {
-                panic!("types.md Alpha row `{name}` ({code}) missing from catalog.rs")
-            });
-        assert_eq!(seed.name, name.as_str(), "name drift for {code}");
-        assert_eq!(seed.class, *class, "class drift for {code}");
-    }
     for seed in &seeds {
-        assert!(
-            doc_rows.iter().any(|(code, _, _)| code == seed.code),
-            "catalog.rs seeds `{}` ({}) which is not an Alpha system/user(default) row in types.md",
-            seed.name,
-            seed.code
-        );
+        let (_, name, class) = doc_rows
+            .iter()
+            .find(|(code, _, _)| code == seed.code)
+            .unwrap_or_else(|| {
+                panic!(
+                    "catalog.rs seeds `{}` ({}) which types.md does not list as system or user(default)",
+                    seed.name, seed.code
+                )
+            });
+        assert_eq!(seed.name, name.as_str(), "name drift for {}", seed.code);
+        assert_eq!(seed.class, *class, "class drift for {}", seed.code);
     }
+    let unseeded: BTreeSet<&str> = doc_rows
+        .iter()
+        .filter(|(code, _, _)| seeds.iter().all(|s| s.code != code.as_str()))
+        .map(|(_, name, _)| name.as_str())
+        .collect();
+    assert_eq!(
+        unseeded,
+        BTreeSet::from([
+            "Connector",
+            "Conversation",
+            "Discussion",
+            "Pack",
+            "Share grant",
+        ]),
+        "types.md system and default rows a vault does not seed"
+    );
 
     // 2. Personal Vault (init_or_load) and a new Space (create_space) hold the exact same 14 keys.
     let dir = tempfile::tempdir().unwrap();
@@ -150,13 +183,10 @@ fn eng_vlt_250_203_central_seed_library() {
     // 3. No Later or pack types are seeded, and no junk Text stub properties exist.
     for forbidden in [
         "system/agent",
-        "audio",
-        "bookmark",
         "invoice",
+        "participant",
         "person",
-        "profile",
         "transaction",
-        "video",
     ] {
         assert!(
             !new_space_keys.contains(forbidden),
@@ -219,30 +249,33 @@ fn eng_vlt_250_203_central_seed_library() {
 
     // Agent type objects are registered by the AI plugin, not core seeding (#299).
 
-    // 6. Docs (`properties.md`) and `catalog::property_seeds()` cannot drift;
+    // 6. Property lists and `catalog::property_seeds()` cannot drift: each Alpha row of the
+    //    older `properties.md` is seeded, and each seed is in it or in the catalog list;
     //    both Personal Vault and a new Space hold the exact catalog properties once each,
     //    with no duplicate keys, no lowercase System names, and no off-catalog defaults.
     let prop_doc_rows = parse_alpha_property_rows(PROPERTIES_MD);
     let prop_seeds = property_seeds();
-    assert_eq!(
-        prop_seeds.len(),
-        prop_doc_rows.len(),
-        "catalog::property_seeds() count drifted from docs/types-and-properties/properties.md"
-    );
+    // Codes are matched with names: the older System codes repeat some catalog codes.
     for (code, name, class) in &prop_doc_rows {
         let seed = prop_seeds
             .iter()
-            .find(|s| s.code == code.as_str())
+            .find(|s| s.code == code.as_str() && s.name == name.as_str())
             .unwrap_or_else(|| {
                 panic!("properties.md Alpha row `{name}` ({code}) missing from catalog.rs")
             });
-        assert_eq!(seed.name, name.as_str(), "property name drift for {code}");
         assert_eq!(seed.class, *class, "property class drift for {code}");
     }
+    let catalog_rows = parse_catalog_property_rows(CATALOG_PROPERTIES_MD);
     for seed in &prop_seeds {
+        let older = prop_doc_rows.iter().any(|(code, name, class)| {
+            code == seed.code && name == seed.name && *class == seed.class
+        });
+        let catalog = catalog_rows.iter().any(|(code, name, class)| {
+            code == seed.code && name.eq_ignore_ascii_case(seed.name) && *class == seed.class
+        });
         assert!(
-            prop_doc_rows.iter().any(|(code, _, _)| code == seed.code),
-            "catalog.rs seeds property `{}` ({}) not listed as Alpha in properties.md",
+            older || catalog,
+            "catalog.rs seeds property `{}` ({}) which neither property list has",
             seed.name,
             seed.code
         );

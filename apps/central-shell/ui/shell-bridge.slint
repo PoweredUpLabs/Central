@@ -138,6 +138,10 @@ export global CentralUiBridge {
     in-out property <string> active_saved_view_id: "";
     // Pinned / Recent objects in current space
     in-out property <[UiObjectCard]> recent_objects: [];
+    // SHL.TTL.115.101 object tab strip: the recent objects minus the tabs the user closed.
+    in-out property <[UiObjectCard]> object_tabs: [];
+    in-out property <[string]> closed_tab_ids: [];
+    callback close_tab(string);
 
     // ------------------------------------------------------------------------
     // STEP 3: Modals ("+ New Space", "+ New Type", Quick Type Picker, Settings)
