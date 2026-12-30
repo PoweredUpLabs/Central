@@ -40,6 +40,8 @@ export global SettingsUiBridge {
     in-out property <bool> catalog_open: false;
     in-out property <[UiCatalogRow]> catalog_rows;
     callback load-catalog(bool);
+    // Saves Spell check, Date format and the Notifications switches.
+    callback preferences-changed();
     in-out property <string> switch_vault_error: "";
     in-out property <string> lock_new: "";
     in-out property <string> lock_repeat: "";
