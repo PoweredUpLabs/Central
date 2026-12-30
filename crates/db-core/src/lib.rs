@@ -52,6 +52,7 @@ pub mod surfaces;
 pub mod team_access;
 pub mod templates_ops;
 pub mod types;
+pub mod ui_preferences;
 pub mod vault;
 pub mod vault_creation;
 pub mod vault_location;

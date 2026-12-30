@@ -1,92 +1,221 @@
-// Space bentos edit mode (#940, CNTRL-F-450).
+// Space bentos: the left rail in Edit mode (#940, CNTRL-F-450).
 // Source: Team Library `NBPi6LZ9HKe2En69WBqo7N` `1760:9444`, frame `1472:9359`.
-import { CentralTokens } from "../design-tokens.slint";
+// Sections are dragged by their handle (press one, then the place it goes), taken
+// out with the bin, or switched off with the eye. Types have an eye each.
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { CentralUiBridge } from "../shell-bridge.slint";
+import { SidebarUiBridge } from "../sidebar/sidebar-bridge.slint";
+import { TypeLook } from "../sidebar/type-look.slint";
+import { RowIcon, RailRow } from "rail-parts.slint";
+import { EmptyNote } from "../sidebar/rows.slint";
 
-export component SpaceBentos inherits Rectangle {
-    in property <string> title: "Edit space rail";
-    callback add-section();
-    callback done();
+// The bin or eye at the end of a row. It takes the keyboard.
+component EditButton inherits Rectangle {
+    in property <image> icon;
+    in property <string> dewey;
+    in property <string> value;
+    callback clicked();
 
-    width: 256px;
-    background: CentralTokens.color-bg-rail-outer;
-    border-bottom-left-radius: 12px;
-    border-bottom-right-radius: 12px;
-    border-width: 1px;
-    border-color: CentralTokens.color-border-subtle;
-    accessible-role: groupbox;
-    accessible-label: "SHL.RAL.020.002.DSK";
+    width: 22px;
+    height: 22px;
+    border-radius: CentralTokens.radius-xs;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+    border-width: keys.has-focus ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    forward-focus: keys;
 
-    VerticalLayout {
-        padding: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-sm;
+    Image {
+        source: root.icon;
+        width: 16px;
+        height: 16px;
+        colorize: CentralTokens.color-on-surface;
+    }
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+// Every type with its eye.
+component TypeEyes inherits VerticalLayout {
+    spacing: 2px;
+
+    for kind in SidebarUiBridge.rail_types : RailRow {
+        icon: TypeLook.icon(kind.key);
+        label: TypeLook.label(kind.key, kind.name);
+        dewey: "SHL.RAL.020.002.DSK";
+        value: "type:" + kind.key + (kind.shown ? ":shown" : ":hidden");
+        clicked => { SidebarUiBridge.set-rail-type-shown(kind.key, !kind.shown); }
+
+        RowIcon {
+            x: parent.width - self.width - 8px;
+            width: 16px;
+            height: 100%;
+            source: kind.shown ? CentralIcons.eye : CentralIcons.eye-off;
+            tint: CentralTokens.color-on-surface;
+        }
+    }
+}
+
+component SectionEdit inherits VerticalLayout {
+    in property <int> row-index;
+    in property <string> section-id;
+    in property <string> title;
+    in property <bool> shown;
+    // Favorites and Tools are taken out of the rail; the others are switched off.
+    property <bool> removable: root.section-id == "favorites" || root.section-id == "tools";
+
+    spacing: 2px;
+
+    Rectangle {
+        height: 28px;
+        border-radius: CentralTokens.radius-sm;
+        background: SidebarUiBridge.section_drag_armed == root.row-index || press.has-hover
+            ? CentralTokens.color-surface-elevated : transparent;
+
+        press := TouchArea {
+            accessible-role: list-item;
+            accessible-label: "SHL.RAL.350.102.DSK";
+            accessible-value: (root.shown ? "row:" : "hidden:") + root.title;
+            clicked => {
+                if SidebarUiBridge.section_drag_armed >= 0
+                    && SidebarUiBridge.section_drag_armed != root.row-index {
+                    SidebarUiBridge.move-sidebar-section(
+                        SidebarUiBridge.section_slots[SidebarUiBridge.section_drag_armed].id,
+                        root.section-id,
+                    );
+                    SidebarUiBridge.section_drag_armed = -1;
+                } else {
+                    SidebarUiBridge.section_drag_armed = root.row-index;
+                }
+            }
+        }
 
         HorizontalLayout {
+            padding-left: CentralTokens.spacing-2xs;
+            padding-right: CentralTokens.spacing-2xs;
             spacing: CentralTokens.spacing-xs;
 
+            RowIcon { source: CentralIcons.drag; }
             Text {
-                horizontal-stretch: 1;
                 text: root.title;
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-body-sm;
-                font-weight: 600;
+                color: CentralTokens.color-on-surface-variant;
+                font-size: CentralTokens.font-label;
+                font-weight: 500;
                 vertical-alignment: center;
+                horizontal-stretch: 1;
                 overflow: elide;
             }
+            VerticalLayout {
+                alignment: center;
+                EditButton {
+                    icon: root.removable ? CentralIcons.delete
+                        : root.shown ? CentralIcons.eye : CentralIcons.eye-off;
+                    dewey: "SHL.RAL.350.102.DSK";
+                    value: (root.shown ? "hide:" : "add:") + root.section-id;
+                    clicked => { SidebarUiBridge.set-section-hidden(root.section-id, root.shown); }
+                }
+            }
+        }
+    }
 
-            Rectangle {
-                height: 24px;
-                border-radius: CentralTokens.radius-xs;
-                background: done-ta.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
+    if root.section-id == "favorites" && CentralUiBridge.space_favorites.length == 0 : EmptyNote {
+        text: "Star an object to keep it here";
+    }
+    if root.section-id == "types" && root.shown : TypeEyes {}
+}
 
-                HorizontalLayout {
-                    padding-left: CentralTokens.spacing-xs;
-                    padding-right: CentralTokens.spacing-xs;
-                    Text {
-                        text: "Done";
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-caption;
-                        vertical-alignment: center;
+export component SpaceBentos inherits VerticalLayout {
+    spacing: CentralTokens.spacing-sm;
+    accessible-role: list;
+    accessible-label: "SHL.RAL.350.102.DSK";
+    accessible-value: SidebarUiBridge.sections_digest;
+
+    Rectangle {
+        height: 0px;
+        accessible-role: groupbox;
+        accessible-label: "SHL.RAL.020.002.DSK";
+    }
+
+    for slot[index] in SidebarUiBridge.section_slots : VerticalLayout {
+        // A section taken out with the bin waits under "+ Add bento".
+        if slot.visible || (slot.id != "favorites" && slot.id != "tools") : SectionEdit {
+            row-index: index;
+            section-id: slot.id;
+            title: slot.title;
+            shown: slot.visible;
+        }
+    }
+}
+
+// "+ Add bento" and "Done", where the Bin row sits outside Edit mode.
+export component SpaceBentosFooter inherits Rectangle {
+    property <bool> adding: false;
+    height: 28px;
+
+    // The sections taken out, offered back.
+    if root.adding : Rectangle {
+        y: -self.height - 4px;
+        height: choices.preferred-height;
+        background: CentralTokens.color-surface-elevated;
+        border-radius: CentralTokens.radius-sm;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+
+        choices := VerticalLayout {
+            padding: CentralTokens.spacing-2xs;
+            spacing: 2px;
+
+            for slot in SidebarUiBridge.hidden_sections : VerticalLayout {
+                if slot.id == "favorites" || slot.id == "tools" : RailRow {
+                    icon: CentralIcons.rail-add;
+                    label: slot.title;
+                    lead: 8px;
+                    dewey: "SHL.RAL.350.102.DSK";
+                    value: "add:" + slot.id;
+                    clicked => {
+                        root.adding = false;
+                        SidebarUiBridge.set-section-hidden(slot.id, false);
                     }
                 }
-
-                done-ta := TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.RAL.020.002.DSK";
-                    accessible-value: "done";
-                    accessible-action-default => { root.done(); }
-                    mouse-cursor: pointer;
-                    clicked => { root.done(); }
-                }
             }
         }
+    }
 
-        VerticalLayout {
-            vertical-stretch: 1;
-            spacing: CentralTokens.spacing-xs;
-            @children
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-sm;
+
+        RailRow {
+            has-icon: false;
+            label: "+ Add bento";
+            lead: 8px;
+            dewey: "SHL.RAL.020.002.DSK";
+            value: root.adding ? "add-bento:open" : "add-bento:closed";
+            horizontal-stretch: 1;
+            clicked => { root.adding = !root.adding; }
         }
-
-        Rectangle {
-            height: 30px;
-            border-radius: CentralTokens.radius-sm;
-            background: add-ta.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
-
-            Text {
-                text: "+ Add bento";
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-body-sm;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-
-            add-ta := TouchArea {
-                accessible-role: button;
-                accessible-label: "SHL.RAL.020.002.DSK";
-                accessible-value: "add-section";
-                accessible-action-default => { root.add-section(); }
-                mouse-cursor: pointer;
-                clicked => { root.add-section(); }
-            }
+        RailRow {
+            has-icon: false;
+            label: "Done";
+            lead: 12px;
+            dewey: "SHL.RAL.350.207.DSK";
+            value: "done";
+            horizontal-stretch: 0;
+            width: 64px;
+            clicked => { SidebarUiBridge.close-widgets-edit(); }
         }
     }
 }

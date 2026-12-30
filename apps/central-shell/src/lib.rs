@@ -483,6 +483,22 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         slint_types,
         |left, right| left.key == right.key,
     ));
+    // SHL.RAL.020.002 — every type, for the rail's edit mode.
+    let rail_types: Vec<UiRailType> = snapshot
+        .ui_rail_types
+        .iter()
+        .map(|t| UiRailType {
+            key: SharedString::from(t.key.as_str()),
+            name: SharedString::from(t.plural_name.as_str()),
+            shown: t.shown,
+        })
+        .collect();
+    let sidebar_bridge = window.global::<SidebarUiBridge>();
+    sidebar_bridge.set_rail_types(sync_rows(
+        sidebar_bridge.get_rail_types(),
+        rail_types,
+        |left, right| left.key == right.key,
+    ));
     // CVS.BLK.400.201 — every type the New object dialog offers.
     let slint_create_types: Vec<UiObjectType> = snapshot
         .ui_create_types

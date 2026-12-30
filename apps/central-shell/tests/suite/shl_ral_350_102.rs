@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{apply, bind, label_value, personal_vault, reload};
+use common::{apply, bind, label_value, labeled, personal_vault, reload};
 use ui_bridge::{sidebar::SidebarIntent, UiIntent};
 
 pub fn shl_ral_350_102_manage_widgets_rail_sections() {
@@ -55,5 +55,22 @@ pub fn shl_ral_350_102_manage_widgets_rail_sections() {
             }),
         );
         bind(&window, &snapshot);
+
+        // SHL.RAL.020.002 — Edit mode lists every type with its eye; switching one off
+        // takes it out of the rail, and the choice is kept in the vault.
+        for (shown, state) in [(false, "hidden"), (true, "shown")] {
+            snapshot.apply_intent_with_vault(
+                &mut vault,
+                &UiIntent::Sidebar(SidebarIntent::SetRailTypeShown {
+                    type_key: "note".to_string(),
+                    shown,
+                }),
+            );
+            bind(&window, &snapshot);
+            let row = format!("SHL.RAL.020.002.DSK@type:note:{state}");
+            assert_eq!(labeled(&window, &row).len(), 1, "{row}");
+            let again = reload(&vault);
+            assert_eq!(again.ui_object_types.iter().any(|t| t.key == "note"), shown);
+        }
     });
 }

@@ -12,6 +12,9 @@ use std::collections::BTreeSet;
 
 const HOME_PROP: &str = "space_home";
 const SHOW_EMPTY_PROP: &str = "show_empty_types";
+// Types the person switched on or off in the rail's edit mode (SHL.RAL.020.002).
+const RAIL_SHOWN_PROP: &str = "rail_types_shown";
+const RAIL_HIDDEN_PROP: &str = "rail_types_hidden";
 const PINNED_PROP: &str = "pinned";
 const WIDGET_LAYOUT_PROP: &str = "widget_layout";
 const FAVORITE_IDS_KEY: &str = "favorite_ids";
@@ -188,6 +191,10 @@ pub enum SidebarIntent {
     },
     SetShowEmptyTypes {
         show: bool,
+    },
+    SetRailTypeShown {
+        type_key: String,
+        shown: bool,
     },
     DeleteSpace {
         space_id: String,
@@ -479,6 +486,47 @@ fn write_show_empty(vault: &VaultManager, space_id: &str, show: bool) -> Result<
     Ok(())
 }
 
+/// The types a person switched on and off in this space's rail.
+pub(crate) fn rail_type_choices(
+    vault: &VaultManager,
+    space_id: &str,
+) -> (BTreeSet<String>, BTreeSet<String>) {
+    let doc = ensure_space_meta(vault, space_id)
+        .ok()
+        .and_then(|id| vault.get_object(&id).ok().flatten());
+    let read = |prop: &str| match doc.as_ref().and_then(|d| d.public_properties.get(prop)) {
+        Some(PropertyValue::MultiSelect(keys)) => keys.iter().cloned().collect(),
+        _ => BTreeSet::new(),
+    };
+    (read(RAIL_SHOWN_PROP), read(RAIL_HIDDEN_PROP))
+}
+
+fn write_rail_type(
+    vault: &VaultManager,
+    space_id: &str,
+    type_key: &str,
+    shown: bool,
+) -> Result<(), VaultError> {
+    let (mut on, mut off) = rail_type_choices(vault, space_id);
+    on.remove(type_key);
+    off.remove(type_key);
+    if shown {
+        on.insert(type_key.to_string());
+    } else {
+        off.insert(type_key.to_string());
+    }
+    let id = ensure_space_meta(vault, space_id)?;
+    for (prop, keys) in [(RAIL_SHOWN_PROP, on), (RAIL_HIDDEN_PROP, off)] {
+        vault.set_typed_property(
+            &id,
+            prop,
+            PropertyValue::MultiSelect(keys.into_iter().collect()),
+            true,
+        )?;
+    }
+    Ok(())
+}
+
 fn remove_favorite(
     vault: &VaultManager,
     space_id: &str,
@@ -743,6 +791,9 @@ pub fn apply_sidebar_intent(
         SidebarIntent::SetShowEmptyTypes { show } => {
             write_show_empty(vault, &space_id, *show)?;
             session.show_empty_types = *show;
+        }
+        SidebarIntent::SetRailTypeShown { type_key, shown } => {
+            write_rail_type(vault, &space_id, type_key, *shown)?;
         }
         SidebarIntent::DeleteSpace { space_id, confirm } => {
             if !*confirm {

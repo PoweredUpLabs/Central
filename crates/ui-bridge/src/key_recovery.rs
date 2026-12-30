@@ -14,10 +14,13 @@ use vault_keys::{
 
 use crate::settings::SettingsError;
 
-/// Title over the recovery steps (draft text, meaning settled by Powerline 2026-12-25).
-pub const KEY_RECOVERY_TITLE: &str = "Recover your key";
-/// Text between the title and the steps (draft text, same decision).
-pub const KEY_RECOVERY_TEXT: &str = "If you set up key saving on this device, your key should be in the place below. If it isn't there, we can't recover it.";
+/// Title over the recovery steps (Figma frames 771:16478, 771:16538 and 771:16598).
+pub const KEY_RECOVERY_TITLE: &str = "Recover your vault key";
+/// Text between the title and the steps; the meaning was settled by Powerline 2026-12-25.
+pub const KEY_RECOVERY_TEXT: &str =
+    "If you set up key saving on this device, your vault key should be in the place below.";
+/// Said under [`KEY_RECOVERY_TEXT`].
+pub const KEY_RECOVERY_WARNING: &str = "If it isn't there, we can't recover it.";
 
 /// Systems the guide tells apart.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
