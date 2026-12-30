@@ -87,6 +87,9 @@ jobs:
       - name: Run central-shell tests
         env:
           SLINT_EMIT_DEBUG_INFO: "1"
+          # The app's test builds are large: four at once exhaust the runner's
+          # memory, and GitHub shuts it down part way through the build.
+          CARGO_BUILD_JOBS: "2"
         # Grouped harnesses spawn one child process per case (Slint testing backend
         # allows only one init per process). Recorded after sprint-34 verification.
         run: cargo test -p central-shell --all-targets
