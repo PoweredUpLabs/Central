@@ -133,7 +133,9 @@ jobs:
       - name: Install Arch build dependencies (pacman)
         run: |
           # shellcheck disable=SC2086 # ARCH_PACKAGES is a space-separated list on purpose
-          pacman -Syu --noconfirm --needed $ARCH_PACKAGES
+          # ttf-dejavu: the bare container has no font, and the app's tests need one
+          # to draw text. A desktop always has some, so the package does not list it.
+          pacman -Syu --noconfirm --needed $ARCH_PACKAGES ttf-dejavu
 
       - uses: actions/checkout@v4
 
