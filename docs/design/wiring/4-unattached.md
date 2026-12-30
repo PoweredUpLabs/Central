@@ -72,10 +72,10 @@ Decide per row: wire it, put it on a frame, park it for later, or archive it. Va
 | CVS.SCM.400.103 | template-card | template-card | - | 0 | no | unattached |
 | CVS.SCM.410.105 | Property format warning (.property-format-warning) | .property-format-warning | - | 0 | no | unattached |
 | ENG.MBR.220.009 | Members toolbar (members-toolbar) | members-toolbar | - | 0 | no | unattached |
-| MKT.HUB.210.201 | Tab 1 | hub-card | - | 0 | yes | unattached |
-| MKT.INS.910.101 | Empty marketplace (marketplace-empty-state) | marketplace-empty-state | - | 0 | no | unattached |
-| MKT.PCK.210.001 | Pack preview (pack-preview) | pack-preview | - | 0 | no | unattached |
-| MKT.PCK.210.201 | Tab 2 | marketplace-card | - | 0 | yes | unattached |
+| EXT.MKT.211.201 | Tab 1 | hub-card | - | 0 | yes | unattached |
+| EXT.MGR.910.101 | Empty marketplace (marketplace-empty-state) | marketplace-empty-state | - | 0 | no | unattached |
+| EXT.MKT.212.001 | Pack preview (pack-preview) | pack-preview | - | 0 | no | unattached |
+| EXT.MKT.212.201 | Tab 2 | marketplace-card | - | 0 | yes | unattached |
 | PLG.BNK.410.001 | Connect a bank picker, one card per option with cost and data path | bank-setup-choose-body | - | 0 | yes | unattached |
 | PLG.BNK.410.002 | bank-option-card | bank-option-card | - | 0 | no | unattached |
 | PLG.BNK.410.301 | Bank login handoff | bank-login-handoff-body | - | 0 | yes | unattached |
@@ -149,7 +149,7 @@ Decide per row: wire it, put it on a frame, park it for later, or archive it. Va
 | SHL.RAL.120.201 | Space settings button beside the Space name | Types & Properties page | - | 0 | yes | unattached |
 | SHL.RAL.130.001 | List section row | side-rail/list-section | - | 0 | yes | unattached |
 | SHL.RAL.210.001 | Space Agents section listing system/agent objects | space-bento/agents | - | 0 | yes | unattached |
-| SHL.RAL.210.003 | Pinned Favorites list | space-bento/favorites | - | 0 | yes | unattached |
+| SHL.RAL.210.003 | Favorites list | space-bento/favorites | - | 0 | yes | unattached |
 | SHL.RAL.210.004 | Saved Views nav links | space-bento/saved-views | - | 0 | yes | unattached |
 | SHL.RAL.210.005 | Installed Tool shortcut links | space-bento/tools | - | 0 | yes | unattached |
 | SHL.RAL.210.006 | Recently opened stays on this device | space-bento/recent | - | 0 | yes | unattached |

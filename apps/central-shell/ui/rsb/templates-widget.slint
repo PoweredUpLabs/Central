@@ -1,5 +1,5 @@
-// SHL.RAL.330 — Templates widget in the editing-type sidebar (#205, CNTRL-F-041).
-// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1264:1216`.
+// SHL.RAL.330 — Templates widget in the editing-type sidebar (#205, #731).
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `2368:45983`.
 //
 // The type's templates as cards. Codes:
 //   SHL.RAL.330.101.DSK  template cards (list value `cards:<ids>;default:<id>`;
@@ -10,6 +10,7 @@
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { UiTemplateCard } from "../models.slint";
+import { Pressable, PanelIconButton, SectionHead } from "./type-panel-parts.slint";
 
 component TemplateCard inherits Rectangle {
     in property <UiTemplateCard> card;
@@ -17,75 +18,64 @@ component TemplateCard inherits Rectangle {
     callback open();
     callback make-default();
 
-    min-height: 64px;
-    border-radius: CentralTokens.radius-md;
-    background: open-touch.has-hover ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
-    border-width: root.is-default ? 2px : 1px;
-    border-color: root.is-default ? CentralTokens.color-accent-primary : CentralTokens.color-border-subtle;
+    height: 108px;
 
-    open-touch := TouchArea {
-        accessible-role: button;
-        accessible-label: "SHL.RAL.330.101.DSK";
-        accessible-value: root.card.id;
-        accessible-description: root.card.name + (root.card.block_preview == "" ? "" : "\n" + root.card.block_preview);
+    body := Pressable {
+        border-radius: 10px;
+        background: self.hovered ? CentralTokens.color-surface-highlight : CentralTokens.color-surface-elevated;
+        border-width: root.is-default ? 1px : 0px;
+        border-color: CentralTokens.color-accent-bg-default;
+        code: "SHL.RAL.330.101.DSK";
+        value: root.card.id;
+        description: root.card.name + (root.card.block_preview == "" ? "" : "\n" + root.card.block_preview);
         clicked => { root.open(); }
-    }
 
-    HorizontalLayout {
-        padding: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-sm;
-        Image {
-            source: CentralIcons.page;
-            width: 16px;
-            height: 16px;
-            y: 2px;
-            colorize: CentralTokens.color-text-muted;
-        }
         VerticalLayout {
-            horizontal-stretch: 1;
-            spacing: 2px;
+            padding: 12px;
+            padding-left: 10px;
+            padding-right: 10px;
+            spacing: 6px;
             alignment: start;
+            HorizontalLayout {
+                alignment: center;
+                Image {
+                    width: 22px;
+                    height: 22px;
+                    source: CentralIcons.rail-description;
+                    colorize: CentralTokens.color-text-primary;
+                }
+            }
             Text {
                 text: root.card.name;
                 color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-body-sm;
-                font-weight: 600;
+                font-size: CentralTokens.font-label;
+                font-weight: 500;
+                horizontal-alignment: center;
                 overflow: elide;
             }
-            if root.card.block_preview != "" : Text {
-                text: root.card.block_preview;
-                color: CentralTokens.color-text-muted;
+            Text {
+                text: root.card.block_preview == "" ? "Starts empty" : root.card.block_preview;
+                color: CentralTokens.color-on-surface-muted;
                 font-size: CentralTokens.font-caption;
+                font-weight: 500;
+                horizontal-alignment: center;
                 wrap: word-wrap;
                 overflow: elide;
-                max-height: 44px;
+                max-height: 28px;
             }
         }
-        if root.is-default : Text {
-            text: "Default";
-            color: CentralTokens.color-accent-primary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 600;
-        }
-        if !root.is-default : Rectangle {
-            width: 76px;
-            height: 22px;
-            border-radius: CentralTokens.radius-xs;
-            background: default-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
-            Text {
-                text: "Set default";
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-caption;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            default-touch := TouchArea {
-                accessible-role: button;
-                accessible-label: "SHL.RAL.330.202.DSK";
-                accessible-value: root.card.id;
-                clicked => { root.make-default(); }
-            }
-        }
+    }
+
+    // Shows on hover or Tab; the default card has its accent border instead.
+    if !root.is-default : star := PanelIconButton {
+        x: parent.width - self.width - 4px;
+        y: 4px;
+        opacity: body.hovered || body.ring || self.hovered || self.ring ? 1 : 0;
+        icon: CentralIcons.star-outlined;
+        code: "SHL.RAL.330.202.DSK";
+        value: root.card.id;
+        description: "Use \{root.card.name} for new objects";
+        clicked => { root.make-default(); }
     }
 }
 
@@ -100,51 +90,37 @@ export component TemplatesWidget inherits VerticalLayout {
     callback open(/* template id */ string);
     callback set-default(/* template id */ string);
 
-    spacing: CentralTokens.spacing-sm;
+    spacing: 10px;
 
-    HorizontalLayout {
-        height: 24px;
-        Text {
-            text: "Templates";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-body-sm;
-            font-weight: 600;
-            vertical-alignment: center;
-            horizontal-stretch: 1;
-        }
-        Rectangle {
-            width: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: add-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
-            Image {
-                source: CentralIcons.add;
-                width: 16px;
-                height: 16px;
-                colorize: CentralTokens.color-text-secondary;
-            }
-            add-touch := TouchArea {
-                accessible-role: button;
-                accessible-label: "SHL.RAL.330.201.DSK";
-                accessible-value: "add";
-                clicked => { root.add(); }
-            }
-        }
+    SectionHead {
+        title: "TEMPLATES";
+        code: "SHL.RAL.330.201.DSK";
+        value: "add";
+        description: "Add template";
+        add => { root.add(); }
     }
 
-    VerticalLayout {
-        spacing: CentralTokens.spacing-xs;
+    grid := Rectangle {
+        property <length> card-width: (self.width - 10px) / 2;
+        height: root.templates.length == 0 ? 16px
+            : ceil(root.templates.length / 2) * 118px - 10px;
         accessible-role: list;
         accessible-label: "SHL.RAL.330.101.DSK";
         accessible-value: "cards:" + root.template-ids + ";default:" + root.default-template;
-        for card in root.templates : TemplateCard {
+
+        for card[i] in root.templates : TemplateCard {
+            x: mod(i, 2) * (grid.card-width + 10px);
+            y: floor(i / 2) * 118px;
+            width: grid.card-width;
             card: card;
             is-default: card.id == root.default-template;
             open => { root.open(card.id); }
             make-default => { root.set-default(card.id); }
         }
         if root.templates.length == 0 : Text {
+            x: 0;
             text: "No templates yet. Press + to add one.";
-            color: CentralTokens.color-text-muted;
+            color: CentralTokens.color-on-surface-muted;
             font-size: CentralTokens.font-caption;
         }
     }

@@ -76,6 +76,14 @@ fn prop_bool(key: &str, value: bool) -> (String, PropertyValue) {
     (key.to_string(), PropertyValue::Boolean(value))
 }
 
+/// Whether a type lists a property, by id or by key.
+fn type_uses_property(type_doc: &ObjectDoc, property_id: &str, key: &str) -> bool {
+    type_panel_properties(type_doc)
+        .into_iter()
+        .chain(type_featured_properties(type_doc))
+        .any(|id| id == property_id || id == key)
+}
+
 impl VaultManager {
     /// Run after SQL migration 3801: copy side tables into objects, then drop them (3802).
     pub(crate) fn ensure_schema_objects_migrated(&self) -> Result<(), VaultError> {
@@ -515,7 +523,7 @@ impl VaultManager {
         space_id: &str,
         key: &str,
     ) -> Result<Option<ObjectDoc>, VaultError> {
-        let key = key.trim();
+        let key = ObjectType::current_key(key.trim());
         if key.is_empty() {
             return Ok(None);
         }
@@ -528,7 +536,7 @@ impl VaultManager {
         Ok(self
             .type_objects(space_id)?
             .into_iter()
-            .find(|doc| type_key_of(doc).as_deref() == Some(key)))
+            .find(|doc| type_key_of(doc).is_some_and(|k| ObjectType::current_key(&k) == key)))
     }
 
     /// Change a User type's icon token. System types refuse icon changes.
@@ -1088,24 +1096,41 @@ impl VaultManager {
             .get_object(property_id)?
             .ok_or_else(|| VaultError::ObjectNotFound(property_id.to_string()))?;
         let key = property_key_of(&property).unwrap_or_default();
-        let space_id = property.space_id.clone();
-        let mut type_ids = BTreeSet::new();
-        for type_doc in self.type_objects(&space_id)? {
-            let uses = type_panel_properties(&type_doc)
-                .into_iter()
-                .chain(type_featured_properties(&type_doc))
-                .any(|id| id == property_id || id == key);
-            if uses {
-                type_ids.insert(type_doc.id);
-            }
-        }
-        let object_count = self
-            .objects_using_property(&space_id, &key, &QueryCapability::owner())?
-            .len();
-        Ok(PropertyUsage {
+        let types = self.type_objects(&property.space_id)?;
+        let objects = self.query_objects(
+            &property.space_id,
+            None,
+            &[],
+            Some(&QueryCapability::owner()),
+        )?;
+        Ok(Self::property_usage_among(
+            property_id,
+            &key,
+            &types,
+            &objects,
+        ))
+    }
+
+    /// [`Self::property_usage`] over types and objects already read, so a list of every
+    /// property reads the space once instead of once per row.
+    pub fn property_usage_among(
+        property_id: &str,
+        key: &str,
+        types: &[ObjectDoc],
+        objects: &[ObjectDoc],
+    ) -> PropertyUsage {
+        let type_ids: BTreeSet<ObjectId> = types
+            .iter()
+            .filter(|doc| type_uses_property(doc, property_id, key))
+            .map(|doc| doc.id.clone())
+            .collect();
+        PropertyUsage {
             type_ids: type_ids.into_iter().collect(),
-            object_count,
-        })
+            object_count: objects
+                .iter()
+                .filter(|doc| crate::library::object_uses_property(doc, key))
+                .count(),
+        }
     }
 
     /// Resolve a type object's display name for an object of that type key.
@@ -1175,6 +1200,15 @@ impl VaultManager {
         &self,
         doc: &ObjectDoc,
     ) -> Result<PropertyLibraryRecord, VaultError> {
+        self.library_record_among_types(doc, &self.type_objects(&doc.space_id)?)
+    }
+
+    /// The same record, with the space's types already read.
+    pub(crate) fn library_record_among_types(
+        &self,
+        doc: &ObjectDoc,
+        types: &[ObjectDoc],
+    ) -> Result<PropertyLibraryRecord, VaultError> {
         let key = property_key_of(doc).unwrap_or_default();
         let options = self
             .option_objects(&doc.id)?
@@ -1189,13 +1223,9 @@ impl VaultManager {
         let allowed_type_keys = self.property_keys_from_ids(&doc.space_id, &allowed)?;
         // used_by_types from type objects that list this property
         let mut used_by_types = Vec::new();
-        for type_doc in self.type_objects(&doc.space_id)? {
-            let uses = type_panel_properties(&type_doc)
-                .into_iter()
-                .chain(type_featured_properties(&type_doc))
-                .any(|id| id == doc.id || id == key);
-            if uses {
-                if let Some(type_key) = type_key_of(&type_doc) {
+        for type_doc in types {
+            if type_uses_property(type_doc, &doc.id, &key) {
+                if let Some(type_key) = type_key_of(type_doc) {
                     used_by_types.push(type_key);
                 }
             }
@@ -1790,7 +1820,7 @@ impl VaultManager {
                 "settings",
                 ObjectLayout::Basic,
             ),
-            ObjectType::Person => ("Person", "People", "person", ObjectLayout::Profile),
+            ObjectType::Profile => ("Profile", "Profiles", "person", ObjectLayout::Profile),
             other => {
                 let name = other.display_name();
                 let created = self.create_type_object(
@@ -1809,7 +1839,22 @@ impl VaultManager {
         };
         let created = self.create_type_object(space_id, key, singular, plural, layout)?;
         let is_sys = crate::schema_tier::is_system_type_key(key);
+        let mut panel = Vec::new();
+        if *object_type == ObjectType::Profile {
+            for prop_key in ["kind", crate::profile::ACCOUNT_KEY] {
+                if let Some(prop) = self.property_object_by_key(space_id, prop_key)? {
+                    panel.push(prop.id);
+                }
+            }
+        }
         self.apply_local(&created.id, |managed| {
+            if !panel.is_empty() {
+                managed.set_property(
+                    false,
+                    "panel_properties",
+                    PropertyValue::Objects(panel.clone()),
+                )?;
+            }
             managed.set_property(false, "icon", PropertyValue::Text(icon.to_string()))?;
             managed.set_property(false, "is_system", PropertyValue::Boolean(is_sys))?;
             Ok(())

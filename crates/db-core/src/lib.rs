@@ -21,6 +21,7 @@ pub mod host_state;
 pub mod indexer;
 pub mod io;
 pub mod key_choice;
+pub mod layout_width;
 pub mod library;
 pub mod model;
 pub mod note_header;
@@ -51,6 +52,7 @@ pub mod surfaces;
 pub mod team_access;
 pub mod templates_ops;
 pub mod types;
+pub mod ui_preferences;
 pub mod vault;
 pub mod vault_creation;
 pub mod vault_location;
@@ -218,7 +220,7 @@ mod tests {
         let mut node_a = ManagedDoc::new(
             "person-alice",
             "space-shared",
-            ObjectType::Person,
+            ObjectType::Profile,
             Visibility::SharedSpace,
         )
         .unwrap()
@@ -818,7 +820,7 @@ mod tests {
         let space_id = "space-personal-vault";
 
         let doc = vault
-            .create_object(space_id, ObjectType::Person, "Ada", None)
+            .create_object(space_id, ObjectType::Profile, "Ada", None)
             .unwrap();
         vault
             .set_object_property(&doc.id, "phone", "text", "+1-555-0100", false)
@@ -827,7 +829,7 @@ mod tests {
         let rows = vault
             .query_objects(
                 space_id,
-                Some(&ObjectType::Person),
+                Some(&ObjectType::Profile),
                 &[],
                 Some(&QueryCapability::owner()),
             )
@@ -868,7 +870,7 @@ mod tests {
         let space_id = "space-personal-vault";
 
         let doc = vault
-            .create_object(space_id, ObjectType::Person, "Grace", None)
+            .create_object(space_id, ObjectType::Profile, "Grace", None)
             .unwrap();
         vault
             .set_object_property(&doc.id, "phone", "text", "+1-555-0199", false)
@@ -883,7 +885,7 @@ mod tests {
             allowed_object_ids: None,
         };
         let rows = vault
-            .query_objects(space_id, Some(&ObjectType::Person), &[], Some(&scoped))
+            .query_objects(space_id, Some(&ObjectType::Profile), &[], Some(&scoped))
             .unwrap();
         assert_eq!(rows.len(), 1);
         assert!(rows[0].private_properties.is_empty());

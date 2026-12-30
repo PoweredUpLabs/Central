@@ -120,7 +120,7 @@ fn matches_kind(value: &PropertyValue, kind: &PropertyKind) -> bool {
 
 pub fn builtin_schemas() -> Vec<TypeSchema> {
     let mut schemas = vec![
-        pkm::person_schema(),
+        pkm::profile_schema(),
         pkm::task_schema(),
         pkm::note_schema(),
         pkm::project_schema(),

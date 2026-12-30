@@ -17,7 +17,7 @@ pub const ROOT_BLOCK_ID: &str = "root";
 pub const BODY_KEY: &str = "body";
 pub const BLOCKS_KEY: &str = "blocks";
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct BlockId(pub String);
 
 impl BlockId {
@@ -591,6 +591,45 @@ impl<'a> BlockDoc<'a> {
         let new_id = self.restore_snapshot_with_new_ids(&parent, index + 1, &snapshot)?;
         self.commit();
         Ok((new_id.clone(), vec![BlockOp::Delete { id: new_id }]))
+    }
+
+    /// `CVS.SCM.400.103` — replace every block here with copies of `source`'s blocks, under
+    /// new ids. Returns each source id with its copy's id.
+    pub(crate) fn replace_with_copy_of(
+        &mut self,
+        source: &BlockDoc<'_>,
+    ) -> Result<BTreeMap<BlockId, BlockId>, BlockError> {
+        self.ensure_body()?;
+        let root = BlockId::root();
+        for child in self.child_ids(&root)? {
+            self.delete_raw(&child)?;
+        }
+        let mut copies = BTreeMap::new();
+        for (index, child) in source.child_ids(&root)?.iter().enumerate() {
+            let snapshot = source.snapshot_block(child)?;
+            let copy = self.restore_snapshot_with_new_ids(&root, index, &snapshot)?;
+            self.pair_copies(&snapshot, &copy, &mut copies)?;
+        }
+        for (from, to) in &copies {
+            for mark in source.read_marks(from)? {
+                self.set_mark(to, mark.start..mark.end, &mark.name, mark.value.as_deref())?;
+            }
+        }
+        self.commit();
+        Ok(copies)
+    }
+
+    fn pair_copies(
+        &self,
+        source: &BlockSnapshot,
+        copy: &BlockId,
+        copies: &mut BTreeMap<BlockId, BlockId>,
+    ) -> Result<(), BlockError> {
+        for (child, child_copy) in source.children.iter().zip(self.child_ids(copy)?) {
+            self.pair_copies(child, &child_copy, copies)?;
+        }
+        copies.insert(source.id.clone(), copy.clone());
+        Ok(())
     }
 
     pub fn wrap_in_columns(

@@ -183,6 +183,9 @@ async fn set_views() -> Result<(), String> {
             status: "".into(),
             priority: "".into(),
             due: "".into(),
+            due_label: "".into(),
+            tags: Default::default(),
+            cover_color: "".into(),
             inline_a: "".into(),
             inline_b: "".into(),
             inline_c: "".into(),
@@ -247,7 +250,7 @@ async fn sidebar_dashboard_and_search() -> Result<(), String> {
         expect_struck(&window, "sidebar Favorites")?;
         bridge.set_space_favorites(ModelRc::default());
 
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         bridge.set_recent_objects(tasks());
         dash.set_open(true);
         expect_struck(&window, "dashboard Pinned")?;

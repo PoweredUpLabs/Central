@@ -805,12 +805,21 @@ impl VaultManager {
             objects,
             created_at_ms: now_ms,
         };
-        fs::write(&path, serde_json::to_vec_pretty(&archive)?)?;
+        let json = serde_json::to_vec_pretty(&archive)?;
+        let disk = match self.crypto.as_ref() {
+            Some(crypto) => crypto.side_file_key().seal("space-backup", &json),
+            None => json,
+        };
+        crate::vault_location::write_atomic(&path, &disk)?;
         Ok(path)
     }
 
     pub fn restore_space_backup(&self, backup_path: &Path) -> Result<String, VaultError> {
-        let raw = fs::read(backup_path)?;
+        let disk = fs::read(backup_path)?;
+        let raw = match self.crypto.as_ref() {
+            Some(crypto) => crypto.side_file_key().open("space-backup", &disk)?,
+            None => disk,
+        };
         let archive: SpaceBackupArchive = serde_json::from_slice(&raw)?;
         if archive.format != BACKUP_FORMAT {
             return Err(VaultError::PortableFolder(format!(
@@ -1139,6 +1148,7 @@ fn resolve_type_key(type_key: &str) -> ObjectType {
         "task" => ObjectType::Task,
         "page" => ObjectType::Page,
         "project" => ObjectType::Project,
+        "profile" | "person" | "human" | "contact" => ObjectType::Profile,
         other => ObjectType::Custom(other.to_string()),
     }
 }

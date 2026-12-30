@@ -36,7 +36,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 
 > The **Types & Properties** catalog (repo paths [`docs/types-and-properties/`](docs/types-and-properties/types.md)) lists built-in types and properties and which are **required** (locked), **default** (ship, deletable) or **pack** (installable). Where this section and the catalog differ, the catalog wins.
 
-* **Core PKM & Productivity:** `Person` (Contact), `Task`, `Note` (polymorphic block tree), `Project`, `TimeBlock` (calendar schedule), `MediaFile` (CAS hash wrapper).
+* **Core PKM & Productivity:** `Profile` (a person or a bot), `Task`, `Note` (polymorphic block tree), `Project`, `TimeBlock` (calendar schedule), `MediaFile` (CAS hash wrapper).
 * **Financial:** `Transaction` (double-entry ledger record), `Invoice`, `Receipt`.
 * **Community & Events (optional packs):** `User` (profile; may hold NTAG424 tag UUID), `EventTicket`, `ShowLog`, `VotingTopic`.
 * **System Primitives:** `Agent`, `View`, `Template`, `Connector`, `Pack`, `ShareGrant`.

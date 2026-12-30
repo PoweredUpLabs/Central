@@ -45,6 +45,12 @@ export struct UiViewsKanbanColumn {
     cards: [UiViewRow],
 }
 
+// CVS.QRY.240.102.DSK — one tag chip on a gallery card.
+export struct UiCardTag {
+    name: string,
+    color: string,
+}
+
 export struct UiViewCard {
     id: string,
     title: string,
@@ -56,6 +62,10 @@ export struct UiViewCard {
     status: string,
     priority: string,
     due: string,
+    // The date as a card shows it, such as "Dec 19".
+    due_label: string,
+    tags: [UiCardTag],
+    cover_color: string,
     inline_a: string,
     inline_b: string,
     inline_c: string,

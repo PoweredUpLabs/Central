@@ -8,6 +8,9 @@ use std::sync::{Arc, Mutex};
 use db_core::profile::check_name;
 use db_core::VaultManager;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use ui_bridge::key_recovery::{
+    key_recovery, KeyRecovery, KEY_RECOVERY_TEXT, KEY_RECOVERY_TITLE, KEY_RECOVERY_WARNING,
+};
 use ui_bridge::vault_entry::{
     ChannelKind, CommunityType, LoginSecurity, Step, TeamSize, Template, VaultEntry,
 };
@@ -17,7 +20,9 @@ use ui_bridge::{
 };
 
 use crate::vault_key_blur;
-use crate::{CentralShell, OnboardingUiBridge, PreferencesUiBridge, SettingsUiBridge};
+use crate::{
+    CentralShell, KeyRecoveryUiBridge, OnboardingUiBridge, PreferencesUiBridge, SettingsUiBridge,
+};
 
 struct OnboardingSlot {
     state: SettingsState,
@@ -439,7 +444,7 @@ pub fn wire_onboarding(
                     if let Ok(mut guard) = live_slot.lock() {
                         *guard = None;
                     }
-                    crate::wire_live_vault(&window, live);
+                    crate::wire_live_vault(&window, live.clone());
                     // A new vault has no app lock, whatever was last kept for its folder.
                     window.global::<SettingsUiBridge>().invoke_clear_pin();
                     let bridge = window.global::<OnboardingUiBridge>();
@@ -451,13 +456,19 @@ pub fn wire_onboarding(
                     } else {
                         data_dir
                     };
-                    let _ = std::fs::create_dir_all(&meta_dir);
                     let meta = serde_json::json!({
                         "vault_name": vault_name,
                         "folder_path": meta_dir.display().to_string(),
                         "save_key": save_key,
                     });
-                    let _ = std::fs::write(meta_dir.join("vault-meta.json"), meta.to_string());
+                    // Sealed: the vault's name is vault data.
+                    if let Ok(vault) = live.lock() {
+                        let meta = meta.to_string();
+                        if let Err(err) = vault.write_state_file("vault-meta.json", meta.as_bytes())
+                        {
+                            tracing::warn!("could not write the vault's details: {err}");
+                        }
+                    }
                     bridge.set_account_pub(SharedString::from(truncate(&pub_key)));
                     // "Vault is ready" stays up until "Open vault" closes the vault entry.
                     bridge.set_step("vault-ready".into());
@@ -540,11 +551,17 @@ pub fn wire_onboarding(
             if slot.entry.step() != Step::LoginSecurity {
                 return;
             }
+            let bridge = window.global::<OnboardingUiBridge>();
+            if skip_needs_a_password(bridge.get_keychain(), bridge.get_save_key()) {
+                bridge.set_login_error(
+                    "This computer has no secure key store, so your saved key needs a password or PIN."
+                        .into(),
+                );
+                return;
+            }
             slot.entry.answers.login_security = Some(LoginSecurity::Declined);
             slot.entry.advance();
-            window
-                .global::<OnboardingUiBridge>()
-                .set_onboarding_open(false);
+            bridge.set_onboarding_open(false);
         });
     }
 
@@ -559,6 +576,24 @@ pub fn wire_onboarding(
                 bridge.set_step(SharedString::from("restore"));
                 bridge.set_last_error(SharedString::from(""));
             }
+        });
+    }
+
+    {
+        let slot = slot.clone();
+        let weak = window.as_weak();
+        window.global::<KeyRecoveryUiBridge>().on_load(move || {
+            let Some(window) = weak.upgrade() else {
+                return;
+            };
+            let slot = slot.borrow();
+            // The open vault behind the lock; otherwise the folder a restore would use.
+            let data_dir = if slot.state.vault_ready {
+                &slot.state.data_dir
+            } else {
+                slot.preferred_dir.as_ref().unwrap_or(&slot.home_dir)
+            };
+            show_key_recovery(&window, key_recovery(data_dir).ok());
         });
     }
 
@@ -665,6 +700,38 @@ pub fn wire_onboarding(
 
     let _keep_alive = slot;
     std::mem::forget(_keep_alive);
+}
+
+/// Fills the recovery screen. `None` is a key store that couldn't be asked.
+fn show_key_recovery(window: &CentralShell, found: Option<KeyRecovery>) {
+    let (guide, note) = match found {
+        Some(KeyRecovery::Steps(guide)) => (Some(guide), ""),
+        Some(other) => {
+            let note = other.message();
+            match other {
+                KeyRecovery::CouldNotCheck(guide) => (Some(guide), note),
+                _ => (None, note),
+            }
+        }
+        None => (
+            None,
+            "Central couldn't check this system's key store. Your vault key may still be there.",
+        ),
+    };
+    let bridge = window.global::<KeyRecoveryUiBridge>();
+    bridge.set_title(KEY_RECOVERY_TITLE.into());
+    let text = |line: &str| SharedString::from(if guide.is_some() { line } else { "" });
+    bridge.set_intro(text(KEY_RECOVERY_TEXT));
+    bridge.set_warning(text(KEY_RECOVERY_WARNING));
+    bridge.set_note(note.into());
+    let guide = guide.as_ref();
+    bridge.set_place(guide.map(|g| g.place.as_str()).unwrap_or_default().into());
+    let steps: Vec<SharedString> = guide
+        .map(|g| g.steps.iter().map(SharedString::from).collect())
+        .unwrap_or_default();
+    bridge.set_steps(ModelRc::new(VecModel::from(steps)));
+    let script = guide.and_then(|g| g.script.as_deref());
+    bridge.set_script(script.unwrap_or_default().into());
 }
 
 /// Keeps what the current step's screen shows as its answer. False keeps the step open,
@@ -863,6 +930,12 @@ fn show_step(window: &CentralShell, slot: &mut OnboardingSlot) {
     }
 }
 
+/// A key saved on a computer with no secure key store has to be under a password or PIN,
+/// so the owner cannot skip that step then.
+fn skip_needs_a_password(has_keychain: bool, saves_key: bool) -> bool {
+    saves_key && !has_keychain
+}
+
 /// Whether a saved vault key goes to the system keychain. The same test `vault-keys`
 /// makes before it falls back to a file; this only reads.
 fn has_keychain() -> bool {
@@ -930,4 +1003,16 @@ fn truncate(hex_key: &str) -> String {
         return hex_key.to_string();
     }
     format!("{}…{}", &hex_key[..8], &hex_key[hex_key.len() - 8..])
+}
+
+#[cfg(test)]
+mod no_key_store_tests {
+    use super::skip_needs_a_password;
+
+    #[test]
+    fn cntrl_b_027_no_key_store_means_a_password_is_required() {
+        assert!(skip_needs_a_password(false, true));
+        assert!(!skip_needs_a_password(true, true));
+        assert!(!skip_needs_a_password(false, false));
+    }
 }

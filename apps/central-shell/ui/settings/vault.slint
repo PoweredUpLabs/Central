@@ -2,6 +2,11 @@
 // (SHL.SET.410.*) and the unlock screen (SHL.SET.060.*).
 import { CentralTokens } from "../design-tokens.slint";
 
+export struct UiCatalogRow {
+    code: string,
+    label: string,
+}
+
 export struct UiDeviceRow {
     device_pub: string,
     name: string,
@@ -12,9 +17,32 @@ export struct UiDeviceRow {
 export global SettingsUiBridge {
     // Settings window page (SHL.SET.070.*): identity | appearance | editor | language |
     // security | vault | devices | api | shortcuts | updates.
-    in-out property <string> settings_tab: "identity";
+    in-out property <string> settings_tab: "general";
     // Lock Central dialog (SHL.SET.410.*): "" closed, "pin" (410.001) or "password" (410.002).
     in-out property <string> lock_dialog: "";
+    // Sign out dialog (SHL.SET.410.003): open, and the "Forget key on this device" box.
+    in-out property <bool> sign_out_open: false;
+    in-out property <bool> sign_out_forget_key: false;
+    in-out property <string> sign_out_error: "";
+    in-out property <bool> switch_vault_open: false;
+    // Notifications · Tell me about (SHL.SET.080.002). Kept for this session until the inbox stores them.
+    in-out property <bool> notify_mentions: true;
+    in-out property <bool> notify_replies: true;
+    in-out property <bool> notify_invites: true;
+    in-out property <bool> mute_space: false;
+    // Key bindings · Sort by: false = Grouped, true = A to Z.
+    in-out property <bool> bindings_a_to_z: false;
+    in-out property <string> bindings_lookup: "";
+    // Editor · Spell check; Language & region · Date format (0 Month D, YYYY · 1 D Month YYYY · 2 YYYY-MM-DD).
+    in-out property <bool> spell_check: true;
+    in-out property <int> date_format: 0;
+    // Settings · View catalog: every type or property with its synonyms (SHL.SET.070.016).
+    in-out property <bool> catalog_open: false;
+    in-out property <[UiCatalogRow]> catalog_rows;
+    callback load-catalog(bool);
+    // Saves Spell check, Date format and the Notifications switches.
+    callback preferences-changed();
+    in-out property <string> switch_vault_error: "";
     in-out property <string> lock_new: "";
     in-out property <string> lock_repeat: "";
     in-out property <string> app_version: "";
@@ -79,4 +107,10 @@ export global SettingsUiBridge {
     // SHL.SET.250.304 — the user did something; resets the auto-lock idle clock.
     callback note-activity();
     callback open-local-api();
+    // Signs out of the vault; the bool is "Forget key on this device".
+    callback sign-out(bool);
+    // Switch vault: asks the PIN or password first when one is set (SHL.STM.410.006).
+    callback switch-vault(string);
+    // Locks Central now (SHL.SET.250.202), when a PIN or password is set.
+    callback lock-now();
 }

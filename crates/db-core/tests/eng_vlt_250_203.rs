@@ -71,8 +71,8 @@ fn parse_alpha_type_rows(md: &str) -> Vec<(String, String, SeedClass)> {
         if !code.starts_with("ENG.VLT.310.") || target != "Alpha" {
             continue;
         }
-        // Space stays a SpaceConfig record with no type object (ENG.VLT.310.232.COR).
-        if code == "ENG.VLT.310.232.COR" {
+        // Space stays a SpaceConfig record with no type object (ENG.VLT.310.112.COR).
+        if code == "ENG.VLT.310.112.COR" {
             continue;
         }
         let class = match class_str {
@@ -360,7 +360,7 @@ fn eng_vlt_250_203_central_seed_library() {
             )
             .unwrap();
         let _ = v
-            .create_object("space-personal-vault", ObjectType::Person, "Ada", None)
+            .create_object("space-personal-vault", ObjectType::Profile, "Ada", None)
             .unwrap();
         let to_remove: Vec<String> = ["collection", "system/view"]
             .into_iter()
@@ -388,7 +388,7 @@ fn eng_vlt_250_203_central_seed_library() {
     let people = reopened
         .query_objects(
             "space-personal-vault",
-            Some(&ObjectType::Person),
+            Some(&ObjectType::Profile),
             &[],
             Some(&QueryCapability::owner()),
         )

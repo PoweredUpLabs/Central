@@ -179,6 +179,11 @@ pub fn parse_tool_grants(value: &Value) -> BTreeMap<String, ToolGrant> {
             .filter_map(|v| v.as_str())
             .map(|k| (k.to_string(), ToolGrant::Allow))
             .collect(),
+        // The shell keeps a map as JSON text.
+        Value::String(text) => match serde_json::from_str(text) {
+            Ok(value @ (Value::Object(_) | Value::Array(_))) => parse_tool_grants(&value),
+            _ => BTreeMap::new(),
+        },
         _ => BTreeMap::new(),
     }
 }

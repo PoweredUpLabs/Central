@@ -18,7 +18,9 @@ pub use shell_window::{
     apply_shell_initial_window_size, wire_title_bar, SHELL_INITIAL_HEIGHT, SHELL_INITIAL_WIDTH,
 };
 
+mod bin_view;
 mod editor_ui;
+mod find_ui;
 mod marketplace_packs;
 mod object_chrome_ui;
 mod sidebar_ui;
@@ -41,7 +43,7 @@ pub use marketplace_packs::wire_marketplace_packs;
 pub use object_chrome_ui::{
     bind_chrome_and_templates, bind_object_chrome_view, wire_object_chrome_ui,
 };
-pub use sidebar_ui::{publish_sidebar_session, wire_sidebar_ui};
+pub use sidebar_ui::{publish_sidebar_session, step_focus, wire_sidebar_ui};
 pub use sprint15::{bind_chrome_view, chrome_payload};
 pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
@@ -68,6 +70,7 @@ pub mod shell_fonts;
 mod sprint16;
 pub use sprint16::wire_sprint16;
 
+mod schema_catalog;
 mod schema_ui;
 pub use schema_ui::{harness_probes_enabled, wire_schema_ui, HARNESS_PROBES_ENV};
 
@@ -75,6 +78,8 @@ mod onboarding;
 pub mod vault_key_blur;
 pub use onboarding::{needs_onboarding, phrase_words, wire_onboarding, VAULT_KEY_WORDS};
 
+mod catalog_synonyms;
+pub mod launch_unlock;
 mod settings_ui;
 pub use settings_ui::wire_settings_ui;
 
@@ -94,6 +99,8 @@ pub(crate) fn refresh_marketplace_installables(
     marketplace_plugins::fill_marketplace_plugins(window, catalog);
     marketplace_tools::fill_marketplace_tools(window, catalog);
 }
+#[cfg(feature = "plugin-ai")]
+pub mod agent_pages;
 pub mod plugin_setup;
 pub mod plugin_ui;
 pub mod plugins;
@@ -388,7 +395,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
 
     // 1. Spaces (`[UiSpace]`) & Active Space metadata
     let filter_q = snapshot
-        .channels_rail
+        .dock
         .as_ref()
         .map(|r| r.filter_query.to_lowercase())
         .unwrap_or_default();
@@ -432,7 +439,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         bridge.set_active_space_is_private(active_sp.is_private);
     }
 
-    if let Some(rail) = &snapshot.channels_rail {
+    if let Some(rail) = &snapshot.dock {
         bridge.set_profile_username(SharedString::from(rail.user_profile.username.as_str()));
         bridge.set_vault_public_key(SharedString::from(
             rail.user_profile.public_key_hex.as_str(),
@@ -476,6 +483,22 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         slint_types,
         |left, right| left.key == right.key,
     ));
+    // SHL.RAL.020.002 — every type, for the rail's edit mode.
+    let rail_types: Vec<UiRailType> = snapshot
+        .ui_rail_types
+        .iter()
+        .map(|t| UiRailType {
+            key: SharedString::from(t.key.as_str()),
+            name: SharedString::from(t.plural_name.as_str()),
+            shown: t.shown,
+        })
+        .collect();
+    let sidebar_bridge = window.global::<SidebarUiBridge>();
+    sidebar_bridge.set_rail_types(sync_rows(
+        sidebar_bridge.get_rail_types(),
+        rail_types,
+        |left, right| left.key == right.key,
+    ));
     // CVS.BLK.400.201 — every type the New object dialog offers.
     let slint_create_types: Vec<UiObjectType> = snapshot
         .ui_create_types
@@ -511,6 +534,11 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     ));
     bridge.set_space_favorites_summary(SharedString::from(
         snapshot.space_favorites_summary.as_str(),
+    ));
+    bridge.set_space_pinned(sync_rows(
+        bridge.get_space_pinned(),
+        snapshot.ui_space_pinned.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
     ));
     bridge.set_space_saved_views(sync_rows(
         bridge.get_space_saved_views(),
@@ -646,15 +674,10 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_schema_property_summary(SharedString::from(
         snapshot.schema_property_summary.as_str(),
     ));
-    let slint_templates: Vec<UiTemplateCard> = snapshot
+    let slint_templates = snapshot
         .ui_templates
         .iter()
-        .map(|card| UiTemplateCard {
-            id: SharedString::from(card.id.as_str()),
-            name: SharedString::from(card.name.as_str()),
-            target_type: SharedString::from(card.target_type.as_str()),
-            block_preview: SharedString::from(card.block_preview.as_str()),
-        })
+        .map(templates_ui::to_slint_template)
         .collect();
     bridge.set_templates(sync_rows(
         bridge.get_templates(),
@@ -665,6 +688,10 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
 
     // 6. Active Object Editor state (`active_object`, `active_object_properties`, `active_object_blocks`)
     if let Some(card) = &snapshot.active_object_card {
+        // Who can see this stays open while its own switches change, not across objects.
+        if bridge.get_active_object().id != card.id.as_str() {
+            bridge.set_active_shared_with_popover_open(false);
+        }
         bridge.set_active_object(to_slint_card(card));
     }
     let slint_props = to_slint_properties(&snapshot.active_object_properties);
@@ -734,7 +761,6 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         })
         .collect();
     bridge.set_active_shared_with_rows(ModelRc::new(VecModel::from(shared_with_rows)));
-    bridge.set_active_shared_with_popover_open(snapshot.active_shared_with_popover_open);
     bridge.set_links_panel_digest(SharedString::from(snapshot.links_panel_digest.as_str()));
     // CVS.BLK.160.101 — Version history rows, newest first.
     let revisions: Vec<UiRevision> = snapshot
@@ -941,9 +967,9 @@ pub fn wire_live_vault(
     wire_settings_privacy_shell(window, vault.clone());
     // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
     wire_marketplace_packs(window, vault.clone());
-    // ENG.EXT.010.201.COR: plugins read and write this vault through `ShellHost`.
+    // ENG.EXH.010.201.COR: plugins read and write this vault through `ShellHost`.
     plugins::runtime().connect_vault(vault.clone());
-    // MKT.PLG / MKT.TOL: Plugins and Tools tabs list the registry (split by category).
+    // EXT.MKT.213 / EXT.MKT.214: Plugins and Tools tabs list the registry (split by category).
     marketplace_plugins::wire_marketplace_plugins(window, plugins::runtime());
     marketplace_tools::wire_marketplace_tools(window, plugins::runtime());
     plugin_ui::wire_plugin_ui(window, plugins::runtime());
@@ -1096,7 +1122,7 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
 
     let tx = ui_handle.intent_tx.clone();
     bridge.on_filter_spaces(move |query| {
-        let _ = tx.try_send(UiIntent::FilterChannels {
+        let _ = tx.try_send(UiIntent::FilterDock {
             query: query.to_string(),
         });
     });
@@ -1548,7 +1574,7 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     });
 
     let tx = ui_handle.intent_tx.clone();
-    window.global::<CvsDsh>().on_commit_capture(move |note| {
+    window.global::<ShlBnt>().on_commit_capture(move |note| {
         let _ = tx.try_send(UiIntent::CreateObject {
             type_key: "note".to_string(),
             title: note.to_string(),

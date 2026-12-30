@@ -79,7 +79,7 @@ pub fn cvs_scm_230_201_property_formats() {
         ("Contact email", PropertyFormat::Email),
         ("Contact phone", PropertyFormat::Phone),
         ("Confirmed", PropertyFormat::Checkbox),
-        ("Attachments", PropertyFormat::FilesMedia),
+        ("Documents", PropertyFormat::FilesMedia),
         ("Due on", PropertyFormat::Date),
     ] {
         apply_schema_intent(

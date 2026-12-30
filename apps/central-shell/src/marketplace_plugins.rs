@@ -1,8 +1,8 @@
-//! Dewey: `MKT.PLG.110.101.DSK`, `MKT.PLG.210.101.DSK`, `MKT.PLG.210.201.DSK`,
-//! `MKT.PLG.310.101.DSK`, `MKT.PLG.910.101.DSK` — the Marketplace Plugins tab, filled from the
-//! plugin registry (excludes `category = tools` — those list on **`MKT.TOL`**).
+//! Dewey: `EXT.MKT.113.101.DSK`, `EXT.MKT.213.101.DSK`, `EXT.MKT.213.201.DSK`,
+//! `EXT.MKT.313.101.DSK`, `EXT.MKT.913.101.DSK` — the Marketplace Plugins tab, filled from the
+//! plugin registry (excludes `category = tools` — those list on **`EXT.MKT.214`**).
 //!
-//! `MKT.PCK.210.203.DSK`: a plugin that names type packs in `[requires] packs` gets an
+//! `EXT.MKT.212.203.DSK`: a plugin that names type packs in `[requires] packs` gets an
 //! offer for the packs the Space lacks before it installs; confirming installs the packs,
 //! then the plugin. Uninstalling a plugin leaves its packs.
 

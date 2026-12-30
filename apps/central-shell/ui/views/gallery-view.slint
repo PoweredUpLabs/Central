@@ -2,7 +2,7 @@
 import { CentralTokens } from "../design-tokens.slint";
 import { ViewsUiBridge } from "views-bridge.slint";
 import { StrikeTitle } from "../strike-title.slint";
-import { TagPill } from "../primitives.slint";
+import { CentralGlyphs } from "../primitives.slint";
 
 export component GalleryView inherits VerticalLayout {
     spacing: CentralTokens.spacing-xs;
@@ -26,10 +26,11 @@ export component GalleryView inherits VerticalLayout {
 
     grid := Flickable {
         vertical-stretch: 1;
-        property <length> card-width: ViewsUiBridge.gallery_size == "S" ? 220px : (ViewsUiBridge.gallery_size == "L" ? 360px : 284px);
+        // A window narrower than a card shrinks the card rather than cutting it off.
+        property <length> card-width: min(self.width, ViewsUiBridge.gallery_size == "S" ? 220px : (ViewsUiBridge.gallery_size == "L" ? 360px : 284px));
         property <length> card-height: ViewsUiBridge.gallery_size == "S" ? 220px : (ViewsUiBridge.gallery_size == "L" ? 340px : 280px);
         property <int> columns: max(1, floor((self.width + CentralTokens.spacing-md) / (self.card-width + CentralTokens.spacing-md)));
-        viewport-height: max(self.height, ceil(ViewsUiBridge.cards.length / self.columns) * (self.card-height + CentralTokens.spacing-md));
+        content-height: max(self.height, ceil(ViewsUiBridge.cards.length / self.columns) * (self.card-height + CentralTokens.spacing-md));
         accessible-role: list;
         accessible-label: "CVS.QRY.240.101.DSK";
         accessible-value: ViewsUiBridge.gallery_size + "|" + ViewsUiBridge.total;
@@ -59,8 +60,6 @@ export component GalleryView inherits VerticalLayout {
             clip: true;
             background: CentralTokens.color-bg-surface-elevated;
             border-radius: CentralTokens.radius-lg;
-            border-width: key.has-focus ? 2px : 0px;
-            border-color: CentralTokens.color-accent-primary;
             accessible-role: button;
             accessible-label: "CVS.QRY.240.102.DSK";
             accessible-value: card.has_cover ? ("cover|" + card.cover) : "placeholder";
@@ -69,43 +68,61 @@ export component GalleryView inherits VerticalLayout {
             VerticalLayout {
                 Rectangle {
                     height: grid.card-height * 3 / 7;
-                    background: card.has_cover ? CentralTokens.color-label-teal.with-alpha(0.4) : CentralTokens.color-bg-surface-active;
+                    background: CentralGlyphs.token-bg(card.cover_color);
                 }
                 VerticalLayout {
                     padding: CentralTokens.spacing-md;
-                    spacing: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-xs;
                     alignment: start;
                     HorizontalLayout {
                         spacing: CentralTokens.spacing-xs;
-                        if card.show_icon : Text {
-                            text: "◇";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: CentralTokens.font-body-md;
-                            vertical-alignment: center;
+                        if card.show_icon : Image {
+                            source: CentralGlyphs.for-type(card.type_icon);
+                            colorize: CentralTokens.color-text-primary;
+                            width: 19px;
+                            height: 19px;
                         }
                         StrikeTitle {
                             text: card.title;
                             done: card.done;
                             font-size: CentralTokens.font-body-md;
-                            font-weight: 600;
                         }
                     }
                     if card.description != "" : Text {
                         text: card.description;
                         color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-body-sm;
+                        font-size: CentralTokens.font-body-md;
                         wrap: word-wrap;
                         overflow: elide;
-                        max-height: 36px;
+                        max-height: 40px;
                     }
                     HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-xs;
                         alignment: start;
-                        if card.status != "" : TagPill { text: card.status; }
-                        if card.due != "" : Text {
-                            text: card.due;
+                        for tag in card.tags : Rectangle {
+                            height: 23px;
+                            border-radius: CentralTokens.radius-md;
+                            background: CentralGlyphs.token-bg(tag.color);
+                            accessible-role: text;
+                            accessible-value: tag.name;
+                            HorizontalLayout {
+                                padding-left: CentralTokens.spacing-md;
+                                padding-right: CentralTokens.spacing-md;
+                                Text {
+                                    text: tag.name;
+                                    color: CentralGlyphs.token-fg(tag.color);
+                                    font-size: CentralTokens.font-label;
+                                    font-weight: 500;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                        if card.due_label != "" : Text {
+                            height: 23px;
+                            text: card.due_label;
                             color: CentralTokens.color-text-muted;
                             font-size: CentralTokens.font-caption;
+                            font-weight: 500;
                             vertical-alignment: center;
                         }
                     }
@@ -117,8 +134,20 @@ export component GalleryView inherits VerticalLayout {
                     ViewsUiBridge.open_beside(card.id);
                 }
             }
+            // Above the cover, which would otherwise paint over the ring.
+            if key.has-focus : Rectangle {
+                border-width: 2px;
+                border-radius: CentralTokens.radius-lg;
+                border-color: CentralTokens.color-accent-primary;
+            }
             key := FocusScope {
                 width: 0px;
+                // Tabbing to a card off screen scrolls it into view.
+                changed has-focus => {
+                    if (self.has-focus) {
+                        grid.content-y = clamp(grid.content-y, -parent.y, grid.height - parent.y - parent.height);
+                    }
+                }
                 key-pressed(event) => {
                     if (event.text == Key.Return || event.text == " ") {
                         ViewsUiBridge.open_beside(card.id);

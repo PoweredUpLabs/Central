@@ -105,31 +105,8 @@ pub fn publish_sidebar_session(window: &CentralShell, snapshot: &UiViewportSnaps
         .collect::<Vec<_>>();
     bridge.set_visible_types(ModelRc::new(VecModel::from(visible_types)));
 
-    let selected = session
-        .bin_selected_csv
-        .split(',')
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>();
-    let bin_rows = snapshot
-        .ui_space_bin
-        .iter()
-        .enumerate()
-        .map(|(index, row)| UiSidebarLinkRow {
-            id: SharedString::from(row.id.as_str()),
-            title: SharedString::from(row.title.as_str()),
-            detail: SharedString::from(row.detail.as_str()),
-            when: SharedString::from(
-                snapshot
-                    .ui_space_bin_deleted
-                    .get(index)
-                    .map(String::as_str)
-                    .unwrap_or(""),
-            ),
-            selected: selected.iter().any(|id| id == &row.id),
-        })
-        .collect::<Vec<_>>();
-    bridge.set_bin_rows(ModelRc::new(VecModel::from(bin_rows)));
+    // The Bin page: its rows come from the vault, then the page's own search, filter and sort.
+    crate::bin_view::publish_bin_source(window, snapshot);
 
     let pins = pin_rows(snapshot);
     bridge.set_pins(ModelRc::new(VecModel::from(pins)));
@@ -206,8 +183,36 @@ fn pin_rows(snapshot: &UiViewportSnapshot) -> Vec<UiSidebarLinkRow> {
         .collect()
 }
 
+/// Up and Down on a left rail row: moves the focus to the previous or next Tab stop,
+/// the way Shift+Tab and Tab do.
+pub fn step_focus(window: &CentralShell, direction: i32) {
+    use slint::platform::{Key, WindowEvent};
+    let shift: SharedString = Key::Shift.into();
+    let tab: SharedString = Key::Tab.into();
+    let win = window.window();
+    if direction < 0 {
+        win.dispatch_event(WindowEvent::KeyPressed {
+            text: shift.clone(),
+        });
+    }
+    win.dispatch_event(WindowEvent::KeyPressed { text: tab.clone() });
+    win.dispatch_event(WindowEvent::KeyReleased { text: tab });
+    if direction < 0 {
+        win.dispatch_event(WindowEvent::KeyReleased { text: shift });
+    }
+}
+
 pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender<UiIntent>) {
     let bridge = window.global::<SidebarUiBridge>();
+
+    {
+        let weak = window.as_weak();
+        bridge.on_focus_step(move |direction| {
+            if let Some(win) = weak.upgrade() {
+                step_focus(&win, direction);
+            }
+        });
+    }
 
     {
         let tx = intent_tx.clone();
@@ -355,6 +360,14 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
         });
     }
     {
+        let weak = window.as_weak();
+        bridge.on_bin_view_changed(move || {
+            if let Some(win) = weak.upgrade() {
+                crate::bin_view::apply(&win);
+            }
+        });
+    }
+    {
         let tx = intent_tx.clone();
         bridge.on_open_bin(move || {
             let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::OpenBin));
@@ -387,9 +400,25 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
         });
     }
     {
+        // Select all ticks every row on the page: with a search or filter on, only those rows.
         let tx = intent_tx.clone();
+        let weak = window.as_weak();
         bridge.on_select_all_bin(move || {
-            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SelectAllBin));
+            let Some(win) = weak.upgrade() else {
+                return;
+            };
+            let bridge = win.global::<SidebarUiBridge>();
+            if !crate::bin_view::narrowed(&bridge) {
+                let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SelectAllBin));
+                return;
+            }
+            let rows: Vec<_> = bridge.get_bin_rows().iter().collect();
+            let all_ticked = rows.iter().all(|row| row.selected);
+            for row in rows.iter().filter(|row| row.selected == all_ticked) {
+                let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::ToggleBinSelection {
+                    object_id: row.id.to_string(),
+                }));
+            }
         });
     }
     {
@@ -404,19 +433,11 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
         let tx = intent_tx.clone();
         let weak = window.as_weak();
         bridge.on_restore_selected_bin(move || {
+            // Only the ticked rows that are on the page, so a search never acts on hidden rows.
             let ids = weak
                 .upgrade()
-                .map(|win| {
-                    win.global::<SidebarUiBridge>()
-                        .get_bin_selected_csv()
-                        .to_string()
-                })
-                .unwrap_or_default()
-                .split(',')
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .map(str::to_string)
-                .collect::<Vec<_>>();
+                .map(|win| crate::bin_view::ticked_ids(&win))
+                .unwrap_or_default();
             let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::RestoreFromBin { ids }));
         });
     }
@@ -424,19 +445,11 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
         let tx = intent_tx.clone();
         let weak = window.as_weak();
         bridge.on_purge_selected_bin(move || {
+            // Only the ticked rows that are on the page, so a search never acts on hidden rows.
             let ids = weak
                 .upgrade()
-                .map(|win| {
-                    win.global::<SidebarUiBridge>()
-                        .get_bin_selected_csv()
-                        .to_string()
-                })
-                .unwrap_or_default()
-                .split(',')
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .map(str::to_string)
-                .collect::<Vec<_>>();
+                .map(|win| crate::bin_view::ticked_ids(&win))
+                .unwrap_or_default();
             let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::PurgeFromBin { ids }));
         });
     }
@@ -554,6 +567,15 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
             let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetSidebarSectionHidden {
                 section_id: section_id.to_string(),
                 hidden,
+            }));
+        });
+    }
+    {
+        let tx = intent_tx.clone();
+        bridge.on_set_rail_type_shown(move |type_key, shown| {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetRailTypeShown {
+                type_key: type_key.to_string(),
+                shown,
             }));
         });
     }

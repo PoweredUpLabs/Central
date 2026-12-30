@@ -1,6 +1,6 @@
-//! Command Center and Space Overview bento (`CVS.DSH`).
+//! Command Center and Space Overview bento (`SHL.BNT`).
 //!
-//! The Slint canvas in `ui/cvs-dsh.slint` renders these strings. Keep the
+//! The Slint canvas in `ui/shl-bnt.slint` renders these strings. Keep the
 //! formatters here and the `.slint` bindings on the same rules. The data itself comes
 //! from [`ui_bridge::dashboard_data`]; [`wire_dashboard`] feeds it to the canvas.
 
@@ -20,15 +20,15 @@ use ui_bridge::dashboard_data::{
 /// Built-in bento widgets, in slot-router order before rotation.
 pub use ui_bridge::dashboard_data::BUILTIN_WIDGETS;
 
-use crate::{CentralShell, CentralUiBridge, CvsDsh};
+use crate::{CentralShell, CentralUiBridge, ShlBnt};
 
 /// How often the canvas is checked for a layout change or for having been opened.
-/// `cvs-dsh.slint` has no callback for either.
+/// `shl-bnt.slint` has no callback for either.
 const WATCH_TICK: Duration = Duration::from_millis(500);
 /// How long storage and file counts stay on an open dashboard before a recount.
 const COUNTS_MAX_AGE: Duration = Duration::from_secs(30);
 
-/// The layout settings `cvs-dsh.slint` has today: a column lock, a rotation of the
+/// The layout settings `shl-bnt.slint` has today: a column lock, a rotation of the
 /// built-in order, and up to three added slots.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct LayoutControls {
@@ -38,7 +38,7 @@ struct LayoutControls {
 }
 
 impl LayoutControls {
-    fn read(dash: &CvsDsh) -> Self {
+    fn read(dash: &ShlBnt) -> Self {
         Self {
             columns: dash.get_layout_columns(),
             rotation: dash.get_rotation(),
@@ -46,7 +46,7 @@ impl LayoutControls {
         }
     }
 
-    fn show(self, dash: &CvsDsh) {
+    fn show(self, dash: &ShlBnt) {
         dash.set_layout_columns(self.columns);
         dash.set_rotation(self.rotation);
         dash.set_extra_slots(self.extra_slots);
@@ -89,7 +89,7 @@ pub fn wire_dashboard(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         Ok(vault) => vault.data_dir().to_path_buf(),
         Err(_) => return,
     };
-    let dash = window.global::<CvsDsh>();
+    let dash = window.global::<ShlBnt>();
     // Unknown until counted, instead of the canvas's built-in 0 of 1024 MB.
     dash.set_storage_budget_mb(0);
     match load_layout(&data_dir, &DashboardScope::CommandCenter) {
@@ -109,7 +109,7 @@ pub fn wire_dashboard(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         let Some(window) = weak.upgrade() else {
             return;
         };
-        let dash = window.global::<CvsDsh>();
+        let dash = window.global::<ShlBnt>();
         let mut watch = watch.borrow_mut();
 
         let layout = LayoutControls::read(&dash);
@@ -142,7 +142,7 @@ pub fn wire_dashboard(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
 }
 
 fn shown_scope(window: &CentralShell) -> DashboardScope {
-    if window.global::<CvsDsh>().get_scope() == "space_overview" {
+    if window.global::<ShlBnt>().get_scope() == "space_overview" {
         let space_id = window.global::<CentralUiBridge>().get_active_space_id();
         DashboardScope::Space(space_id.to_string())
     } else {
@@ -173,7 +173,7 @@ fn count_in_background(
         drop(vault);
         counting.store(false, Ordering::Release);
         let _ = weak.upgrade_in_event_loop(move |window| {
-            let dash = window.global::<CvsDsh>();
+            let dash = window.global::<ShlBnt>();
             show_storage(&dash, storage);
             match files {
                 Ok(files) => show_files(&dash, files),
@@ -188,13 +188,13 @@ fn megabytes(bytes: u64) -> i32 {
     i32::try_from(bytes.div_ceil(1 << 20)).unwrap_or(i32::MAX)
 }
 
-fn show_storage(dash: &CvsDsh, storage: StorageHealth) {
+fn show_storage(dash: &ShlBnt, storage: StorageHealth) {
     dash.set_storage_used_mb(megabytes(storage.used_bytes));
     // 0 is how the canvas says "unknown".
     dash.set_storage_budget_mb(storage.budget_bytes.map_or(0, megabytes));
 }
 
-fn show_files(dash: &CvsDsh, files: FileBackup) {
+fn show_files(dash: &ShlBnt, files: FileBackup) {
     let count = |files: u32| i32::try_from(files).unwrap_or(i32::MAX);
     dash.set_files_stored(count(files.stored));
     // The canvas has no "unknown" for these two.
@@ -202,7 +202,7 @@ fn show_files(dash: &CvsDsh, files: FileBackup) {
     dash.set_files_storage_limited(count(files.storage_limited.unwrap_or(0)));
 }
 
-/// How a file sits in the backup census (`CVS.DSH.310.105.DSK`).
+/// How a file sits in the backup census (`SHL.BNT.310.105.DSK`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FileBackupState {
     Stored,
@@ -378,9 +378,9 @@ pub fn format_pinned(total: i32, hidden_id: &str) -> String {
 mod tests {
     use super::*;
 
-    /// Dewey: `CVS.DSH.010.001.DSK`
+    /// Dewey: `SHL.BNT.010.002.DSK`
     #[test]
-    fn cvs_dsh_010_001_route_packs_slots_across_widths() {
+    fn shl_bnt_010_002_route_packs_slots_across_widths() {
         assert_eq!(column_count(0.0), 1);
         assert_eq!(column_count(699.0), 1);
         assert_eq!(column_count(700.0), 2);
@@ -423,9 +423,9 @@ mod tests {
         );
     }
 
-    /// Dewey: `CVS.DSH.310.104.DSK`
+    /// Dewey: `SHL.BNT.310.104.DSK`
     #[test]
-    fn cvs_dsh_310_104_storage_health_thresholds() {
+    fn shl_bnt_310_104_storage_health_thresholds() {
         assert_eq!(format_storage_health(0, 1024), "healthy|0/1024");
         assert_eq!(format_storage_health(819, 1024), "healthy|819/1024");
         assert_eq!(format_storage_health(820, 1024), "tight|820/1024");
@@ -435,9 +435,9 @@ mod tests {
         assert_eq!(format_storage_health(-4, 1024), "healthy|0/1024");
     }
 
-    /// Dewey: `CVS.DSH.310.105.DSK`
+    /// Dewey: `SHL.BNT.310.105.DSK`
     #[test]
-    fn cvs_dsh_310_105_counts_stored_sending_and_storage_limited() {
+    fn shl_bnt_310_105_counts_stored_sending_and_storage_limited() {
         assert_eq!(count_file_backups(&[]), FileBackupCounts::default());
         let counts = count_file_backups(&[
             FileBackupState::Stored,

@@ -29,7 +29,7 @@ pub fn shl_set_210_202_rail_collapse_preferences() {
         assert_eq!(
             ElementHandle::find_by_accessible_label(&window, "SHL.SET.210.202.DSK").count(),
             0,
-            "no channels rail switch"
+            "no Dock switch"
         );
         let widgets: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "SHL.SET.210.202.DSK-widgets")

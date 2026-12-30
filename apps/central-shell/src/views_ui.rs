@@ -1,9 +1,9 @@
 //! Sprint 43/47 — wire `ViewsUiBridge` ↔ `UiIntent::Views`.
 
 use crate::{
-    CentralShell, UiCalendarDayCell, UiDateProperty, UiGraphEdge, UiGraphNode, UiGraphType,
-    UiScheduleItem, UiTimelineRow, UiTimelineTick, UiViewCard, UiViewRow, UiViewsKanbanColumn,
-    ViewsUiBridge,
+    CentralShell, UiCalendarDayCell, UiCardTag, UiDateProperty, UiGraphEdge, UiGraphNode,
+    UiGraphType, UiScheduleItem, UiTimelineRow, UiTimelineTick, UiViewCard, UiViewRow,
+    UiViewsKanbanColumn, ViewsUiBridge,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::BTreeMap;
@@ -1448,6 +1448,23 @@ fn parse_cards(cards_json: &str) -> Vec<UiViewCard> {
                         .or_else(|| v.get("due"))
                         .and_then(|t| t.as_str())
                         .unwrap_or(""),
+                ),
+                due_label: SharedString::from(
+                    v.get("due_label").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+                tags: ModelRc::new(VecModel::from(
+                    v.get("tags")
+                        .and_then(|t| t.as_array())
+                        .into_iter()
+                        .flatten()
+                        .map(|tag| UiCardTag {
+                            name: SharedString::from(tag["name"].as_str().unwrap_or("")),
+                            color: SharedString::from(tag["color"].as_str().unwrap_or("")),
+                        })
+                        .collect::<Vec<_>>(),
+                )),
+                cover_color: SharedString::from(
+                    v.get("cover_color").and_then(|t| t.as_str()).unwrap_or(""),
                 ),
                 inline_a: SharedString::from(
                     v.get("inline_a").and_then(|t| t.as_str()).unwrap_or(""),

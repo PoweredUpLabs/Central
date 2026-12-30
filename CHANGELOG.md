@@ -14,14 +14,81 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- GitHub's app test runs reach the tests again: they build one at a time, so the runner is no longer cut off, and the Arch run has a font to draw with (`DEV.OPS.020.202` workspace tests, claude/project-thread-e757h9).
+- **App lock** (`SHL.SET.250.304`, #553): an open dropdown, space menu or left rail section menu now closes when Central locks, instead of staying over the lock screen. Two out-of-date vault tests now unlock with the PIN or password, as launch does (claude/project-thread-e757h9).
+- Choosing a vault folder under a file on Linux now says Central can't write there (`SHL.SET.240.202` vault location). Stale tests for the seeded Book, Movie and Recipe types and the catalog Dewey codes are up to date (claude/project-thread-d21p90).
+- Design: the marketplace window no longer has an Installed tab; the extension hub lists what is installed and the Tools tile opens it. `EXT.MGR.210.201` is retired (claude/project-thread-pz6uad).
+- Extension hub design (Figma): list and details layout with a screen for each kind of extension, turned off, remove and nothing installed; five new `EXT.MGR` (Extensions: manager) codes (claude/project-thread-pz6uad).
+- Search window: the arrow keys now scroll the list to the highlighted row (`SHL.TOP.120.301`, claude/project-thread-kl84oy).
+- Tests: the plain `agt` run no longer panics with no case, the shared state folder test accepts a re-sealed device file, and the object page test follows Figma, where the type icon starts at the body edge and the title follows it (claude/staging-red-tests).
 
 - Timeline: click the line beside an undated row to date it, drag a bar's left end to change its start, and lanes follow the property's option order. Timeline, Schedule and Calendar say when they show only the first rows (CNTRL-F-048, claude/timeline-leftovers).
+- CNTRL-F-016 part 3 (#142, branch `claude/cntrl-f-016-acp-core`, Rust core of PR #328): ACP adapter (`AGT.RTR.210.502.COR`, `plugins/ai/src/agent/acp.rs`) and outside MCP client (`AGT.RTR.210.503.COR`, `plugins/ai/src/agent/mcp_client.rs`, rmcp). Outside tools ask by default. Tool loop (`plugins/ai/src/agent/tool_loop.rs`): `ChatMessage` carries tool calls and results; the OpenAI wire serializes them and joins streamed tool-call fragments; ACP permissions and outside calls land on the run record. No app run path calls the loop yet; the Tool grants screen is not built.
+- "I've lost my vault key" now leads to **Recover your vault key**: where this system keeps a saved key and how to get it, with a copyable script on Windows. It says so when there is no saved key or no steps for this system (`SHL.SET.050.004.DSK`, CNTRL-F-300, claude/cleaner-343-552-627).
+- **CNTRL-F-437 Gallery view** (`CVS.QRY.240`, #882): cards show tag chips, a tint per card and a readable date, shrink in narrow windows, and scroll to the focused card.
+- The host secrets files (`device.secrets`, `vault-key.secrets`) are no longer sealed under a passphrase built into the app. On a computer with a secure key store each is sealed under a random key kept there, and old files are moved over the first time they open. Without a key store they keep the old passphrase and the vault key must be protected by a password (CNTRL-B-027).
+- Marketplace is now part of **Extensions**: codes move from `MKT` to `EXT.MKT` (Extensions: marketplace) and `EXT.MGR` (Extensions: installed hub), the Extension Host is `ENG.EXH`, and the app calls the area Extensions (claude/project-thread-f4ueea).
+- Templates (#734): a new, empty note shows its type's templates under the first line: pick one by mouse or keyboard, search them, start blank, or make a new template. The "Choose a type" window lists the type's real templates too (`CVS.SCM.400.101`, `CVS.BLK.400.201`, claude/project-thread-smuqjk).
+- An object made from a template now gets the template's text, not only its properties (`CVS.SCM.400.103`, claude/project-thread-smuqjk).
+- Search bar: its hint text is no longer cut to "…" (`SHL.ENT.011.014`, claude/project-thread-smuqjk).
+- Agent pages (#948): with AI on, Agent CC opens on the canvas with your agents, background tasks, what waits on you and procedural memory; from it you reach Waiting on you, one agent run with Undo, Local models, an agent's tool grants and its chat. `Ctrl+J` puts the chat beside the open object in the right side rail. It all lives in the AI plugin; a build without AI is unchanged (`AGT.CMD.210.201`, `.208`, `.205`, `.310.201`, `.010.001`, `AGT.PRF.310.201`, `.110.404`, `.210.501`, claude/project-thread-smuqjk).
+- Undo on an agent run now has the run's steps to work from: the list of tool calls was dropped when a run was saved, and the AI plugin could not read its own runs back (`PLG.AIX.510.401.COR`, claude/project-thread-smuqjk).
+- Search window: the row of key hints now stays on the bottom edge, however many results are listed (`SHL.TOP.120.301`, claude/project-thread-kl84oy).
 
+- The host secrets files (`device.secrets`, `vault-key.secrets`) are no longer sealed under a passphrase built into the app. On a computer with a secure key store each is sealed under a random key kept there, and old files are moved over the first time they open. Without a key store they keep the old passphrase, and the vault key should be protected by a password. If the key store has lost the key, the file is set aside as `.old-1` and the recovery words open the vault again (CNTRL-B-027).
+- Settings page list now follows Figma: General, Notifications, Security, Identity, Appearance, Editor, Language & region, Vault & storage, Devices, APIs & MCPs, Privacy & sharing, Key bindings, Shortcuts & help, Updates; Settings opens on General. New pages: General (Space name, icon, default type, shown for now), Notifications (switches kept for the session), Key bindings (Grouped or A to Z) (SHL.SET.080.006, SHL.SET.080.002, SHL.SET.070.015, claude/project-thread-8h54iv).
+- Opening a vault made before encryption at rest now seals what was left readable: old change documents, state files, attached file bytes, thumbnails and the upgrade copies beside the vault. The vault details file, which holds the vault name, is sealed too (CNTRL-B-027, #1022, claude/project-thread-g7pe6c).
+
+- Dewey: the types list and the app's seed data use the catalog's type codes (23 renumbered; Agent moved to `ENG.VLT.310.250.COR`) (claude/project-thread-dotzbo).
+
+- Account menu in the start menu (click your name): Switch vault, which asks for the PIN or password first when one is set, and Sign out. Sign out moved off Settings · Security (`SHL.STM.410.005`, `SHL.STM.410.006`, claude/project-thread-8h54iv).
+
+- Settings now follows the approved Figma changes: the vault key shows only under Security, Remove vault sits under Vault & storage, "API keys" is now "APIs & MCPs", and Shortcuts & help is Key bindings, listed A to Z with Ctrl+P search, Ctrl+F find and Ctrl+E new object (claude/project-thread-8h54iv).
+
+
+- A new vault now creates every System and Default type and property in the Figma catalog (Audio, Bookmark, Book, Dashboard, Date, Item, Movie, Organization, Participant, Profile, Recipe and Video types; 40 more properties), so the left rail lists all eleven default types with no extra setup (claude/left-rail-default-types).
+
+- Dewey: Book, Item, Movie and Recipe are `ENG.VLT.310.246.COR` to `.249.COR`; their old codes are retired (claude/project-thread-dotzbo).
+
+- Catalog: Book, Item (was Grocery item), Movie and Recipe are default types, and "clip" is a synonym for Video. New vaults now create all four (claude/left-rail-default-types).
+
+- The right rail's Properties panel works from the keyboard: Edit, Shared with, Hidden, Local and the add card take Tab, Enter and Escape, and the panel scrolls to what has the focus. **Who can see this** now opens beside the rail instead of on top of its rows, and stays open while you change a switch (CNTRL-F-319, claude/project-thread-gcypol).
+- Setting up a vault: a red name or folder error now goes away as soon as you type again, on Name your vault, Name your group, Basic setup and Choose location (CNTRL-T-079, claude/project-thread-gcypol).
+- Dewey: Profile is `ENG.VLT.310.109.COR` everywhere; `ENG.VLT.310.223.COR` is retired and not reused (claude/project-thread-dotzbo).
+
+- Editing type follows its approved design: Cancel and Save on one line, menus for each Layout setting, template cards, and one `⋯` menu per property. It works from the keyboard alone and scrolls in small windows (CNTRL-F-400, claude/project-thread-smuqjk).
+- Editing a type from the Object types list now opens the type's page: the canvas previews its layout as you change it, Editing type takes the right rail, and the left rail stays in view (CNTRL-F-404, claude/project-thread-smuqjk).
+- Find in the open object: Ctrl+F opens a find bar (search field, "n of N" count, previous and next arrows, Esc or X to close). Ctrl+P and Ctrl+K open the search palette; Ctrl+F no longer does. The block holding the current match is highlighted as you step; matches are not marked word by word (CVS.BLK.440.101, claude/find-bar).
+- Property catalog: Properties opens one A to Z list of every property in the catalog, with its property type and Add or Added, a jump strip and New property. Clicking an added property opens it (CNTRL-F-402, claude/project-thread-gcypol).
+- Object type catalog: Object types opens one A to Z list of every type in the catalog, with its pack and Add or Added, a jump strip on the right, and New type. It works from the keyboard too. Clicking an added type opens it (CNTRL-F-354, claude/project-thread-gcypol).
+- The object page now follows its type's Normal / Full width setting, and **Set layout width** in the object menu opens the 60% to 100% layout width slider (`CVS.BLK.430.104.DSK`, built from `standard-slider` `SHL.ENT.011.033.DSK`, as in the Team Library). The slider width lasts for the session; storing it needs a percentage property (claude/layout-width-slider).
+- A computer with no secure key store now sees a plain warning on the save-your-key step: Central protects the key with a password or PIN instead, and says to update the system or hardware. Added `SHL.ENT.410.104.DSK` (CNTRL-B-027).
+- A PIN or password now protects the vault key itself: the key leaves the OS credential store and is kept wrapped under it (Argon2id + AES-256-GCM). Central shows a lock screen at launch and opens the vault only after the password is entered (CNTRL-B-027).
+- Settings · Security now follows Figma: App lock (PIN or password · Add, Auto-lock select, Lock Central now, Sign out) and Vault key · View, built from the library settings-row, Button and menu/select parts. "Lock now" locks Central (CNTRL-F-304, claude/signout-dialog).
+- Settings · Security has a Sign out row. It opens the Sign out dialog with "Forget key on this device" (not ticked by default); signing out closes the vault, and Central restarts on Enter your key (CNTRL-F-304, #616, claude/signout-dialog).
+- Agent rule: whoever takes a ticket says so on it, and a ticket nobody is actively working on goes back to To Do (claude/take-and-release-rule).
+- Dewey: added `SHL.SET.080.007` (Space settings page · Properties) and retired `SHL.SET.080.005` (Removal history, now the History tab of the Bin page) (CNTRL-F-459, claude/project-thread-awas7w).
+
+- Dewey 7.0.0: `CVS.DSH` is retired; dashboards are `SHL.BNT` in the taxonomy, docs, app, tests and wiring map (`cvs-dsh.slint` is now `shl-bnt.slint`) (claude/project-thread-kgnuag).
+- Object types moves to its own code: `SHL.SET.080.001` is retired and the Types & Properties page is `SHL.SET.070.016` (claude/project-thread-kgnuag).
+- The unused Home page (`home-page.slint`) is removed; the overhaul demo shows All Objects only (claude/project-thread-kgnuag).
+- The Dock's host is named for the Dock: `channels.slint` is now `dock-host.slint`, `ChannelSidebar` is `DockHost`, and the channel-named ids that meant the Dock follow. Plugin channel pins keep their names (claude/project-thread-kgnuag).
+- Gallery thumbnails and per-space backups are now sealed under a key derived from the vault key, and imported text runs from memory instead of a temp file. Older plain files still load (CNTRL-B-027, claude/vault-seal-thumbs-backups).
+
+- JSON state files in the vault folder (device display, Space homes, property library and scopes, open Spaces, device session, recent items, device property values, file index, picker files) are now sealed under a key derived from the vault key. Older plain files still load and are sealed on the next write (CNTRL-B-027, claude/vault-seal-json-files).
+
+- Agent rule: whoever takes a ticket says so on it, and a ticket nobody is actively working on goes back to To Do (claude/take-and-release-rule).
+
+- Bin page follows its Figma frame: a toolbar and a grid with tick boxes, so several objects can be restored or deleted together; deleting several asks first (#884, claude/ral-bin-884).
 - Docs: `docs/status/current-focus.md` brought up to 2026-12-28 (claude/current-focus-refresh).
 
 - Tests: the window baseline knows the overhaul demo, and the screen reachability test runs inside the `smoke` binary, so both repo checks pass again (the rest of #260 still needed; claude/shell-test-leftovers).
 
+- People are one Profile type: the old Person and Human types fold into it and stored objects carry over. Profiles gain Kind (Human or Bot) and a read-only Account that marks a real signed-in user (Owner or Member); merging duplicates keeps the one with the Account, and Contacts is a saved view (ENG.VLT.310.109.COR, claude/project-thread-x3qi10).
 - Files, change payloads and key files are now sealed with AES-256-GCM (XAES-256-GCM) instead of XChaCha20-Poly1305. Data sealed before still opens; an older build can't read the new format (CNTRL-B-027, claude/vault-at-rest-aes).
+- Left side rail: the default types (Bookmarks, Books, Collections, Files, Images, Items, Movies, Notes, People, Queries, Tasks) are always listed, A to Z, each with its icon, as in Figma; a new vault does not create Bookmarks, Books, Items, Movies or People yet (#377).
+- Left side rail: a Pinned block at the top lists objects pinned at the rail root, apart from favorites; the Saved views section is hidden (#377).
+- Left side rail tests now follow the Figma rail: sections Favorites, Types and Recent, a 256 px rail, and the Bin row code. A window with no vault bound now draws the default sections instead of none (#377).
 - Left side rail: the Bin stays at the foot, level with the apps button; rows line up on new indents; types no longer show a count; the default space is called "Personal Space" (#377).
 - A vault made before database encryption is now encrypted the first time it opens. The encrypted copy is checked against the original and a second encrypted backup is kept beside the vault before the plaintext database is replaced (CNTRL-B-027, claude/vault-at-rest-migration).
 
@@ -445,6 +512,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 - CNTRL-F-025 (#172, branch `claude/project-thread-gyjt4o`): epic closed. `Design/design-process/design-gates.md` and `README.md` name the screens page (`55:9349`), the same-PR rule for GUI code frames, the Team Library as the component source, and Production updates once per main release. Figma: the three batch codes without a layer on the screens page (`CVS.QRY.120.202`, `CVS.QRY.120.203`, `CVS.BLK.140.002`) now have one.
 - CNTRL-F-046 (#218, branch `claude/cntrl-f-046-arch-doc-fix`): `docs/ARCHITECTURE.md` now gives Shared with its approved code `ENG.VLT.320.289` (was the stale `320.287`, which Full width owns).
 - CNTRL-F-056 (#299): Agent type and sidebar section move to the AI plugin (`TypeRegistration`, `SpaceSection` seams, `PLG.AIX.110.201.COR`).
+- Settings now has Object types and Properties pages with **View catalog** (all 154 types and 122 properties with their synonyms, from the Figma catalog), a Spell check switch, a Date format select, a laptop+phone Devices icon, and a shortcut look-up on Key bindings (SHL.SET.070.016, SHL.SET.080.007, SHL.SET.070.015, claude/project-thread-8h54iv).
+- Spell check, Date format and the Notifications switches in Settings are now saved on this device and kept after a restart. The date format applies at once to every date Central shows. Spell check and the Notifications switches are stored only: the editor has no underlines yet and there is no notification inbox yet (SHL.SET.070.004, SHL.SET.070.005, SHL.SET.080.002, claude/project-thread-8h54iv).
 
 ### Added
 
@@ -788,3 +857,12 @@ details are in [`docs/status/current-focus.md`](docs/status/current-focus.md).
   icons) is being built.
 - The new `SHL.SET` codes still need rows in `docs/taxonomy/` after the
   `staging` merge.
+- Settings pages: the Security page has the Figma header (lock icon, 28px bold title) and every Settings page now fills the canvas 24px in from its edges instead of stopping at 680px (CNTRL-F-304, claude/settings-page-frame).
+- On a computer with no secure key store, the vault entry flow no longer lets the owner skip login security while saving the key: a password or PIN is required (CNTRL-B-027).
+- The dock's Command Center button is the dashboard icon from the Team Library (`dock-command-center`), with "Command Center" shown on hover instead of the letter C (`SHL.DOK.110.201.DSK`, claude/dock-command-center).
+- A computer with no secure key store now gets a pop-up on the Save your vault key step (`SHL.ENT.410.104.DSK`, `no-key-store-dialog.slint`): Central will use a password or PIN instead, which is less secure; update the system or hardware. Back or continue (CNTRL-B-027).
+- Left rail: each section heading has an ellipsis (shown on hover) that opens the Team Library section menu: Types has New type, Edit types, Hide section and Manage sections; Favorites, Saved views, Tools and Recent have Hide section and Manage sections (`SHL.RAL.410.103.DSK`, `SHL.RAL.410.104.DSK`, claude/left-rail-section-menus). The heading's "+" and Show empty buttons now also appear on hover only.
+- Left rail edit mode (`SHL.RAL.020.002`): "Edit widgets" now turns the rail into the Space bentos list, where sections are reordered, taken out or switched off, each type has its own show/hide eye kept per space, and "+ Add bento" brings a section back (#940, claude/space-bentos-940).
+- Left rail: the space name has a menu on its chevron (Space settings, Manage sections, Delete space; Mute left off until there is a mute setting; `SHL.RAL.410.102.DSK`). A "+" tile in the dock was tried and taken out; New space stays in the space switcher.
+- Left rail: Up and Down on a rail row move the focus to the previous or next stop (`SHL.RAL.360.001.DSK`); the left rail keeps its 256 width and hides when dragged narrower (`SHL.RAL.001.301.DSK`, now tested).
+- The Bin has Bin and History tabs, drawn as the library Button Group (the open tab filled with the accent, the other outlined), and the same search, filter and sort buttons as the query views. Search matches the name or type, the filter keeps one type, and the sort has deleted date, name and type. History lists everything ever removed from the space, newest first, and says whether it was moved to the Bin or deleted forever (SHL.RAL.240.001, #884). Restore, Delete and Select all only act on the rows you can see.
