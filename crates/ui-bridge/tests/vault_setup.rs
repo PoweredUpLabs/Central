@@ -187,6 +187,15 @@ fn shl_set_240_203_local_only_needs_confirmation_and_is_saved() {
 }
 
 /// Dewey: `SHL.SET.240.202.DSK`
+/// Reopens a vault whose saved key is kept under its PIN or password, as launch does.
+fn open_locked(dir: &Path, secret: &str) -> VaultManager {
+    assert!(matches!(
+        VaultManager::init_or_load(dir),
+        Err(db_core::VaultError::KeyLocked)
+    ));
+    VaultManager::unlock_with_password(dir, secret).unwrap()
+}
+
 #[test]
 fn shl_set_240_202_move_intent_switches_vault_and_keeps_pin() {
     let (root, default_dir) = temp_home();
@@ -205,7 +214,9 @@ fn shl_set_240_202_move_intent_switches_vault_and_keeps_pin() {
     assert!(!state.pin_locked);
     drop((vault, moved));
 
-    let (vault, mut state) = reopen(&default_dir);
+    let mut state = SettingsState::at_saved_location(&default_dir).unwrap();
+    let vault = open_locked(&state.data_dir, "2468");
+    refresh_from_vault(&vault, &mut state).unwrap();
     assert_eq!(vault.data_dir(), root.path().join("moved"));
     assert!(state.pin_set && state.pin_locked);
     let unlock = |pin: &str| SettingsIntent::Unlock { pin: pin.into() };
@@ -418,12 +429,15 @@ fn cntrl_f_167_app_lock_does_not_change_key_saving() {
         let (root, default_dir) = temp_home();
         let mut state = SettingsState::at_saved_location(&default_dir).unwrap();
         let (mut vault, words) = create_with_key(&mut state, Some(save));
-        for intent in [
-            SettingsIntent::SetPin { pin: "2468".into() },
-            SettingsIntent::SetPassword {
-                password: "long enough".into(),
-            },
-            SettingsIntent::ClearPin,
+        for (intent, lock) in [
+            (SettingsIntent::SetPin { pin: "2468".into() }, Some("2468")),
+            (
+                SettingsIntent::SetPassword {
+                    password: "long enough".into(),
+                },
+                Some("long enough"),
+            ),
+            (SettingsIntent::ClearPin, None),
         ] {
             run(&vault, &mut state, intent).unwrap();
             assert_eq!(state.save_key, save);
@@ -431,7 +445,10 @@ fn cntrl_f_167_app_lock_does_not_change_key_saving() {
             assert_eq!(needs_key(&default_dir), !save);
             state = SettingsState::at_saved_location(&default_dir).unwrap();
             vault = if save {
-                let vault = VaultManager::init_or_load(&default_dir).unwrap();
+                let vault = match lock {
+                    Some(secret) => open_locked(&default_dir, secret),
+                    None => VaultManager::init_or_load(&default_dir).unwrap(),
+                };
                 refresh_from_vault(&vault, &mut state).unwrap();
                 vault
             } else {

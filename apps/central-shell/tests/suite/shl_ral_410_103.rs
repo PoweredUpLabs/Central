@@ -101,5 +101,13 @@ pub fn shl_ral_410_103_section_menus_open_from_the_heading() {
             common::label_count(&window, "SHL.RAL.410.104.DSK@new-type"),
             0
         );
+
+        // Locking with the menu still open closes it, so it can't stay over the lock screen.
+        let settings = window.global::<central_shell::SettingsUiBridge>();
+        settings.set_pin_locked(true);
+        slint::platform::update_timers_and_animations();
+        settings.set_pin_locked(false);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(common::label_count(&window, "SHL.RAL.410.104.DSK@hide"), 0);
     });
 }
