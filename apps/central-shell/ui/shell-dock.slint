@@ -79,6 +79,7 @@ export component ShellDock inherits Rectangle {
     in property <bool> command-center-current;
     callback open-command-center();
     callback select-space(string);
+    callback new-space();
     callback activate-pin(string, string);
     callback open-apps();
 
@@ -124,6 +125,17 @@ export component ShellDock inherits Rectangle {
                 description: space.id;
                 current: space.is_active && !root.command-center-current;
                 activate => { root.select-space(space.id); }
+            }
+
+            // Adds a space; it then gets its own tile above.
+            DockTile {
+                letter: "+";
+                icon: CentralIcons.add;
+                has-icon: true;
+                tip: "New space";
+                code: "SHL.DOK.410.201.DSK";
+                description: "New space";
+                activate => { root.new-space(); }
             }
         }
 
