@@ -580,6 +580,30 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     ));
 
     let recent_objs: Vec<UiObjectCard> = slint_query_objs.iter().take(6).cloned().collect();
+
+    // Object tabs are the same objects, less any the user closed. Opening a closed
+    // one again brings its tab back.
+    let mut closed_tabs: Vec<SharedString> = bridge.get_closed_tab_ids().iter().collect();
+    if snapshot.active_view_mode_str == "object_editor" {
+        if let Some(active) = snapshot.active_object_card.as_ref() {
+            let newly_opened = bridge.get_active_view_mode() != "object_editor"
+                || bridge.get_active_object().id != active.id.as_str();
+            if newly_opened && closed_tabs.iter().any(|id| id == active.id.as_str()) {
+                closed_tabs.retain(|id| id != active.id.as_str());
+                bridge.set_closed_tab_ids(ModelRc::new(VecModel::from(closed_tabs.clone())));
+            }
+        }
+    }
+    let object_tabs: Vec<UiObjectCard> = recent_objs
+        .iter()
+        .filter(|card| !closed_tabs.contains(&card.id))
+        .cloned()
+        .collect();
+    bridge.set_object_tabs(sync_rows(
+        bridge.get_object_tabs(),
+        object_tabs,
+        |left, right| left.id == right.id,
+    ));
     bridge.set_recent_objects(sync_rows(
         bridge.get_recent_objects(),
         recent_objs,

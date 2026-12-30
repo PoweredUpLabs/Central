@@ -1,5 +1,6 @@
 // CVS.SCM — type creation, property schema, content model (sprint 44).
 
+import { UnsavedTypeDialog } from "schema/unsaved-type-dialog.slint";
 import { CentralTokens } from "design-tokens.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
 import { UiSchemaProperty, UiTemplateCard, UiTypePropertyRow } from "models.slint";
@@ -163,6 +164,11 @@ export global SchemaUiBridge {
     // SHL.RAL.250.207 — Save (name, plural) applies the draft; Cancel drops it.
     callback type-edit-save(string, string);
     callback type-edit-cancel();
+    // Leaving Editing type without Save or Cancel: asks first when something changed.
+    callback type-edit-leave(string, string);
+    in-out property <bool> type_leave_open: false;
+    // Raised to leave from somewhere that can't see the panel's fields.
+    in-out property <int> type_leave_requests: 0;
     // SHL.RAL.250.001 — open the editing type sidebar in the right sidebar frame,
     // beside the open object, in place of its properties sidebar.
     callback edit-type-beside(string);
@@ -1118,7 +1124,8 @@ export component BoundTypeEditSidebar inherits TypeEditSidebar {
 
 /// Editing a type from the Object types list (Figma `1264:1216`): the canvas
 /// previews the type's layout and Editing type (SHL.RAL.250.001) takes the right rail.
-/// The title bar, dock and left rail stay in view; a click on them cancels the draft.
+/// The title bar, dock and left rail stay in view; a click on them leaves the draft,
+/// after asking when something in it isn't saved.
 /// In a narrow window only the panel shows, over the dimmed page.
 export component TypeEditorScreen inherits Rectangle {
     // The shell's canvas: right of the left rail and under the top bar.
@@ -1133,9 +1140,16 @@ export component TypeEditorScreen inherits Rectangle {
 
     background: root.wide ? transparent : CentralTokens.color-bg-canvas.with-alpha(0.5);
 
-    // dewey-exempt: backdrop, a click outside cancels the draft and closes
+    function leave() {
+        SchemaUiBridge.type-edit-leave(panel.typed_name, panel.typed_plural);
+    }
+
+    property <int> leave-requests: SchemaUiBridge.type_leave_requests;
+    changed leave-requests => { root.leave(); }
+
+    // dewey-exempt: backdrop, a click outside leaves the draft
     TouchArea {
-        clicked => { SchemaUiBridge.type-edit-cancel(); }
+        clicked => { root.leave(); }
     }
 
     if root.wide : canvas := Rectangle {
@@ -1178,9 +1192,17 @@ export component TypeEditorScreen inherits Rectangle {
             border-radius: root.wide ? CentralTokens.radius-lg : 0px;
             clip: true;
             HorizontalLayout {
-                BoundTypeEditSidebar { }
+                panel := BoundTypeEditSidebar { }
             }
         }
+    }
+
+    if SchemaUiBridge.type_leave_open : UnsavedTypeDialog {
+        width: parent.width;
+        height: parent.height;
+        type_name: SchemaUiBridge.type_edit_name;
+        keep => { SchemaUiBridge.type_leave_open = false; }
+        discard => { SchemaUiBridge.type-edit-cancel(); }
     }
 }
 

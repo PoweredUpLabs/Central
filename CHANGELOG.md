@@ -14,6 +14,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- **Types**: new vaults keep Audio, Video and Organization as default types (Audio is `ENG.VLT.310.251.COR`, Video `ENG.VLT.310.252.COR`, dewey 10.0.0). Participant is now a property that points at profiles (`ENG.VLT.320.134.COR`), not a type (claude/project-thread-d21p90).
+- The object tab arrows and × now work (`SHL.TTL.115.101`), leaving Editing type with unsaved changes asks first (`SHL.RAL.250.207`), and installing a type pack no longer makes a hidden second vault (`CVS.SCM.250.201`) (claude/project-thread-d21p90).
 - GitHub's app test runs reach the tests again: they build one at a time, so the runner is no longer cut off, and the Arch run has a font to draw with (`DEV.OPS.020.202` workspace tests, claude/project-thread-e757h9).
 - **App lock** (`SHL.SET.250.304`, #553): an open dropdown, space menu or left rail section menu now closes when Central locks, instead of staying over the lock screen. Two out-of-date vault tests now unlock with the PIN or password, as launch does (claude/project-thread-e757h9).
 - Choosing a vault folder under a file on Linux now says Central can't write there (`SHL.SET.240.202` vault location). Stale tests for the seeded Book, Movie and Recipe types and the catalog Dewey codes are up to date (claude/project-thread-d21p90).

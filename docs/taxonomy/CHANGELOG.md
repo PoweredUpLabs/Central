@@ -4,6 +4,16 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 10.0.0 (2026-12-30)
+
+Source: Powerline, 2026-12-30: Audio, Video and Organization stay in every new vault as default types; Participant is a property pointing at profiles.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Renamed | Audio `ENG.VLT.310.101.COR` | **`ENG.VLT.310.251.COR`** | Default types use the 2xx range |
+| Renamed | Video `ENG.VLT.310.116.COR` | **`ENG.VLT.310.252.COR`** | Default types use the 2xx range |
+| Retired | Participant type `ENG.VLT.310.108.COR` | `ENG.VLT.320.134.COR` | Now the `participant` property |
+
 ## 9.0.0 (2026-12-29)
 
 Source: Powerline, 2026-12-29: drop the marketplace's Installed tab, since the extension hub covers it.

@@ -400,15 +400,12 @@ export component CentralShell inherits Window {
                             horizontal-stretch: 1;
                             vertical-stretch: 1;
 
-                            if CentralUiBridge.recent_objects.length > 0 && TitleMenuBridge.show-tabs : ObjectTabStrip {
-                                tabs: CentralUiBridge.recent_objects;
+                            if CentralUiBridge.object_tabs.length > 0 && TitleMenuBridge.show-tabs : ObjectTabStrip {
+                                tabs: CentralUiBridge.object_tabs;
                                 active-id: CentralUiBridge.active_object.id;
                                 open(id) => { CentralUiBridge.open_object(id); }
-                                close(id) => {
-                                    if (CentralUiBridge.active_object.id == id) {
-                                        CentralUiBridge.active_view_mode = "query_view";
-                                    }
-                                }
+                                close(id) => { CentralUiBridge.close_tab(id); }
+                                step(delta) => { TitleMenuBridge.step(delta); }
                             }
 
                             Sprint18EditorBlocks {
@@ -514,15 +511,12 @@ export component CentralShell inherits Window {
                             padding: CentralTokens.spacing-lg;
                             spacing: CentralTokens.spacing-md;
 
-                            if CentralUiBridge.recent_objects.length > 0 && TitleMenuBridge.show-tabs : ObjectTabStrip {
-                                tabs: CentralUiBridge.recent_objects;
+                            if CentralUiBridge.object_tabs.length > 0 && TitleMenuBridge.show-tabs : ObjectTabStrip {
+                                tabs: CentralUiBridge.object_tabs;
                                 active-id: CentralUiBridge.active_object.id;
                                 open(id) => { CentralUiBridge.open_object(id); }
-                                close(id) => {
-                                    if (CentralUiBridge.active_object.id == id) {
-                                        CentralUiBridge.active_view_mode = "query_view";
-                                    }
-                                }
+                                close(id) => { CentralUiBridge.close_tab(id); }
+                                step(delta) => { TitleMenuBridge.step(delta); }
                             }
 
                             CvsQueryViews {

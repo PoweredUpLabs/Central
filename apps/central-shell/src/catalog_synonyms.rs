@@ -2,7 +2,7 @@
 //! page "ENG.VLT · Types & properties catalog" (3.0.0 · 26.12.26b1). Each row is the Dewey code
 //! and the name followed by its synonyms, joined with " / ". Shown by Settings · View catalog.
 
-pub const TYPE_CATALOG: [(&str, &str); 154] = [
+pub const TYPE_CATALOG: [(&str, &str); 153] = [
     ("ENG.VLT.310.115.COR", "Type / object type / kind / class"),
     ("ENG.VLT.310.110.COR", "Property / field / attribute / column"),
     ("ENG.VLT.310.107.COR", "Note / memo / page / doc / document / write-up / jot / scratch"),
@@ -12,13 +12,12 @@ pub const TYPE_CATALOG: [(&str, &str); 154] = [
     ("ENG.VLT.310.103.COR", "Dashboard / home / overview / map / Bento board"),
     ("ENG.VLT.310.117.COR", "View / layout view / saved view / perspective / lens"),
     ("ENG.VLT.310.109.COR", "Profile / person / human / contact / user / account / bot / agent / AI"),
-    ("ENG.VLT.310.108.COR", "Participant / member / collaborator / guest / seat"),
     ("ENG.VLT.310.114.COR", "Template / preset / blueprint / starter / boilerplate"),
     ("ENG.VLT.310.112.COR", "Space / workspace / vault / wiki / channel / hub"),
     ("ENG.VLT.310.105.COR", "File / attachment / upload / document file"),
     ("ENG.VLT.310.106.COR", "Image / photo / picture / pic / screenshot / graphic"),
-    ("ENG.VLT.310.116.COR", "Video / footage / movie file / clip"),
-    ("ENG.VLT.310.101.COR", "Audio / sound / recording / voice memo / track file"),
+    ("ENG.VLT.310.252.COR", "Video / footage / movie file / clip"),
+    ("ENG.VLT.310.251.COR", "Audio / sound / recording / voice memo / track file"),
     ("ENG.VLT.310.104.COR", "Date / day / calendar day / daily note / daily hub"),
     ("ENG.VLT.310.246.COR", "Book / novel / ebook / audiobook / title"),
     ("ENG.VLT.310.201.COR", "Bookmark / link / web clip / URL / favorite / saved page"),
@@ -159,7 +158,7 @@ pub const TYPE_CATALOG: [(&str, &str); 154] = [
     ("ENG.VLT.310.853.PLN", "Review / weekly review / check-in / retrospective / retro / post-mortem / lessons learned"),
 ];
 
-pub const PROPERTY_CATALOG: [(&str, &str); 122] = [
+pub const PROPERTY_CATALOG: [(&str, &str); 123] = [
     ("ENG.VLT.320.121.COR", "name / title"),
     (
         "ENG.VLT.320.109.COR",
@@ -351,4 +350,8 @@ pub const PROPERTY_CATALOG: [(&str, &str); 122] = [
         "list / in list / which list / list kind",
     ),
     ("ENG.VLT.320.402.LIF", "collection of / items / contents"),
+    (
+        "ENG.VLT.320.134.COR",
+        "participant / member / collaborator / guest / seat",
+    ),
 ];

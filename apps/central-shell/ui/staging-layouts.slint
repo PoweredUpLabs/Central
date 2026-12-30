@@ -11,6 +11,7 @@ export component ObjectTabStrip inherits Rectangle {
     in property <string> active-id;
     callback open(string);
     callback close(string);
+    callback step(int);
 
     height: 36px;
     background: CentralTokens.color-bg-rail-outer;
@@ -24,11 +25,22 @@ export component ObjectTabStrip inherits Rectangle {
         padding-right: CentralTokens.spacing-sm;
         spacing: CentralTokens.spacing-sm;
 
-        Text {
-            text: "‹    ›";
-            color: CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-body-sm;
-            vertical-alignment: center;
+        for arrow in [{ glyph: "‹", delta: -1, value: "previous" }, { glyph: "›", delta: 1, value: "next" }] : Rectangle {
+            width: 16px;
+            Text {
+                text: arrow.glyph;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-sm;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.TTL.115.101.DSK";
+                accessible-value: arrow.value;
+                accessible-action-default => { root.step(arrow.delta); }
+                clicked => { root.step(arrow.delta); }
+            }
         }
 
         for item in root.tabs : Rectangle {
