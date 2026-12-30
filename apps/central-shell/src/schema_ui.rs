@@ -477,12 +477,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
                 if let Some(window) = weak.upgrade() {
                     let vault = vault.lock().expect("schema vault");
                     let bridge = window.global::<SchemaUiBridge>();
-                    if bridge.get_type_editor_open() {
-                        TYPE_PROPERTY_DRAFT.with(|slot| {
-                            if let Some(draft) = slot.borrow_mut().as_mut() {
-                                draft.append_to_panel(property_id.as_str());
-                            }
-                        });
+                    if append_to_type_draft(&window, property_id.as_str()) {
                         bridge.set_property_picker_open(false);
                         let _ = project_type_property_draft(&window, &vault);
                         return;
@@ -846,15 +841,22 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
                 vault.set_property_date_includes_time(&prop.id, true)?;
             }
             if !type_id.is_empty() {
-                apply_schema_intent(
-                    vault,
-                    &SchemaIntent::AttachPropertyToType {
-                        type_id,
-                        property_id: prop.id.clone(),
-                        section: PropertySection::Panel,
-                        index: None,
-                    },
-                )?;
+                // While the type is being edited the new property waits for Save too.
+                if type_id == bridge.get_type_edit_id().as_str()
+                    && append_to_type_draft(window, &prop.id)
+                {
+                    project_type_property_draft(window, vault)?;
+                } else {
+                    apply_schema_intent(
+                        vault,
+                        &SchemaIntent::AttachPropertyToType {
+                            type_id,
+                            property_id: prop.id.clone(),
+                            section: PropertySection::Panel,
+                            index: None,
+                        },
+                    )?;
+                }
                 if matches!(format, PropertyFormat::Select | PropertyFormat::MultiSelect) {
                     open_option_editor(window, vault, &prop.id)?;
                 }
@@ -924,6 +926,25 @@ thread_local! {
         const { std::cell::RefCell::new(None) };
 }
 
+/// Put a property at the end of the open editing sidebar's Properties panel
+/// draft. The sidebar is open over the window or beside an object; false when it
+/// is neither, so the caller writes to the type itself.
+fn append_to_type_draft(window: &CentralShell, property_id: &str) -> bool {
+    let showing = window.global::<SchemaUiBridge>().get_type_editor_open()
+        || window
+            .global::<crate::CentralUiBridge>()
+            .get_right_sidebar_mode()
+            .as_str()
+            == "edit-type";
+    showing
+        && TYPE_PROPERTY_DRAFT.with(|slot| {
+            slot.borrow_mut()
+                .as_mut()
+                .map(|draft| draft.append_to_panel(property_id))
+                .is_some()
+        })
+}
+
 fn property_rows_from_ids(
     vault: &VaultManager,
     ids: &[String],
@@ -990,6 +1011,13 @@ fn project_type_property_draft(
     let found_keys = vault.found_property_keys_for_type(&space_id, &type_key)?;
     let found_rows: Vec<UiTypePropertyRow> = found_keys
         .iter()
+        // One already added to the draft has left the list, saved or not.
+        .filter(|key| {
+            !matches!(
+                vault.property_object_by_key(&space_id, key),
+                Ok(Some(prop)) if draft.locate(&prop.id).is_some()
+            )
+        })
         .map(|key| {
             if let Ok(Some(prop)) = vault.property_object_by_key(&space_id, key) {
                 UiTypePropertyRow {

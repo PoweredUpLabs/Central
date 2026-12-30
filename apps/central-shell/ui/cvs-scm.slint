@@ -740,27 +740,50 @@ export component SchemaWorkspace inherits Rectangle {
                         }
                     }
                 }
-                for prop in SchemaUiBridge.picker_properties : Rectangle {
-                    height: 32px;
-                    background: CentralTokens.color-bg-surface-elevated;
-                    border-radius: CentralTokens.radius-xs;
-                    Text {
-                        text: prop.name + " · " + prop.format;
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-caption;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                    TouchArea {
-                        accessible-role: button;
-                        accessible-label: "CVS.SCM.210.202.DSK";
-                        accessible-value: "picker:attach:" + prop.id;
-                        width: parent.width;
-                        height: parent.height;
-                        clicked => {
-                            SchemaUiBridge.attach-property(prop.id, "panel");
-                            SchemaUiBridge.property_picker_open = false;
+                // The properties scroll; New property and Cancel stay put.
+                Rectangle {
+                    vertical-stretch: 1;
+                    min-height: 0px;
+                    picker-list := Flickable {
+                        content-height: max(self.height, picker-rows.preferred-height);
+                        picker-rows := VerticalLayout {
+                            alignment: start;
+                            spacing: CentralTokens.spacing-sm;
+                            padding-right: 8px;
+                            for prop in SchemaUiBridge.picker_properties : Rectangle {
+                                height: 32px;
+                                background: CentralTokens.color-bg-surface-elevated;
+                                border-radius: CentralTokens.radius-xs;
+                                Text {
+                                    text: prop.name + " · " + prop.format;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-caption;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                TouchArea {
+                                    accessible-role: button;
+                                    accessible-label: "CVS.SCM.210.202.DSK";
+                                    accessible-value: "picker:attach:" + prop.id;
+                                    width: parent.width;
+                                    height: parent.height;
+                                    clicked => {
+                                        SchemaUiBridge.attach-property(prop.id, "panel");
+                                        SchemaUiBridge.property_picker_open = false;
+                                    }
+                                }
+                            }
                         }
+                    }
+                    // Where the list is, when there is more than fits.
+                    if picker-list.content-height > picker-list.height : Rectangle {
+                        x: parent.width - self.width;
+                        width: 4px;
+                        height: max(24px, parent.height * (picker-list.height / picker-list.content-height));
+                        y: (parent.height - self.height)
+                            * clamp(-picker-list.content-y / (picker-list.content-height - picker-list.height), 0.0, 1.0);
+                        border-radius: 2px;
+                        background: CentralTokens.color-outline-subtle;
                     }
                 }
                 Rectangle {

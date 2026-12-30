@@ -14,6 +14,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Editing type sidebar, properties (`SHL.RAL.340`, Properties widget, #206): a row drags by its handle with a line showing where it lands (clicking the handle still works); a property added with + or **New property** beside an open object waits for Save; the + list scrolls; an added property leaves Found in objects at once. A mouse drag no longer scrolls that sidebar; the wheel does (claude/project-thread-ff5zpq).
 - GitHub's app test runs reach the tests again: they build one at a time, so the runner is no longer cut off, and the Arch run has a font to draw with (`DEV.OPS.020.202` workspace tests, claude/project-thread-e757h9).
 - **App lock** (`SHL.SET.250.304`, #553): an open dropdown, space menu or left rail section menu now closes when Central locks, instead of staying over the lock screen. Two out-of-date vault tests now unlock with the PIN or password, as launch does (claude/project-thread-e757h9).
 - Choosing a vault folder under a file on Linux now says Central can't write there (`SHL.SET.240.202` vault location). Stale tests for the seeded Book, Movie and Recipe types and the catalog Dewey codes are up to date (claude/project-thread-d21p90).
