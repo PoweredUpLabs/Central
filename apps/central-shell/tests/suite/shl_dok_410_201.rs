@@ -66,6 +66,12 @@ pub fn shl_dok_410_201_new_space_modal_initializes_ucan_root() {
                 .unwrap_or_else(|| panic!("{key}"))
         };
         assert!(!bridge.get_new_space_modal_open());
+        // The dock's "+" tile (no value) opens it too.
+        pick("SHL.DOK.410.201.DSK@#button")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(bridge.get_new_space_modal_open(), "dock + opens the dialog");
+        bridge.set_new_space_modal_open(false);
         pick("SHL.RAL.020.001.DSK@switch")
             .single_click(PointerEventButton::Left)
             .await;

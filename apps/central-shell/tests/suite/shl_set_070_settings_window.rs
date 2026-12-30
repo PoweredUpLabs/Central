@@ -198,6 +198,22 @@ pub fn shl_set_070_001_settings_window_pages() {
             !ui.get_settings_modal_open(),
             "moving elsewhere leaves settings"
         );
+
+        // Locking with a dropdown open closes it, so it can't stay over the lock screen.
+        open_settings(&window).await;
+        one(&window, "SHL.SET.070.001.DSK-nav")
+            .single_click(PointerEventButton::Left)
+            .await;
+        one(&window, "SHL.SET.250.304.DSK-set")
+            .single_click(PointerEventButton::Left)
+            .await;
+        let option = "SHL.SET.250.304.DSK-set-option";
+        assert!(!found(&window, option).is_empty(), "Auto-lock menu is open");
+        settings.set_pin_locked(true);
+        slint::platform::update_timers_and_animations();
+        settings.set_pin_locked(false);
+        slint::platform::update_timers_and_animations();
+        assert!(found(&window, option).is_empty(), "locking closed the menu");
     });
 }
 

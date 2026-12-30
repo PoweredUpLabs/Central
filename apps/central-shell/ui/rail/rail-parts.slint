@@ -8,7 +8,9 @@
 //   Menu header   `SHL.RAL.110.003.DSK` (1778:17055)
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { StrikeTitle } from "../strike-title.slint";
+import { SidebarUiBridge } from "../sidebar/sidebar-bridge.slint";
 import { SectionMenuBody } from "../sidebar/section-menu.slint";
+import { SettingsUiBridge } from "../settings/vault.slint";
 
 // A row icon, centred vertically in its row.
 export component RowIcon inherits VerticalLayout {
@@ -128,6 +130,14 @@ export component RailRow inherits Rectangle {
         key-pressed(event) => {
             if event.text == " " || event.text == Key.Return {
                 root.clicked();
+                return accept;
+            }
+            if event.text == Key.UpArrow {
+                SidebarUiBridge.focus-step(-1);
+                return accept;
+            }
+            if event.text == Key.DownArrow {
+                SidebarUiBridge.focus-step(1);
                 return accept;
             }
             reject
@@ -280,6 +290,10 @@ export component ListSection inherits VerticalLayout {
             clicked => {
                 menu.show();
             }
+
+            // A pop-up draws over the lock screen, so locking closes it.
+            property <bool> locked: SettingsUiBridge.pin_locked;
+            changed locked => { menu.close(); }
 
             menu := PopupWindow {
                 x: self.width - 240px;

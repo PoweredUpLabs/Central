@@ -183,8 +183,36 @@ fn pin_rows(snapshot: &UiViewportSnapshot) -> Vec<UiSidebarLinkRow> {
         .collect()
 }
 
+/// Up and Down on a left rail row: moves the focus to the previous or next Tab stop,
+/// the way Shift+Tab and Tab do.
+pub fn step_focus(window: &CentralShell, direction: i32) {
+    use slint::platform::{Key, WindowEvent};
+    let shift: SharedString = Key::Shift.into();
+    let tab: SharedString = Key::Tab.into();
+    let win = window.window();
+    if direction < 0 {
+        win.dispatch_event(WindowEvent::KeyPressed {
+            text: shift.clone(),
+        });
+    }
+    win.dispatch_event(WindowEvent::KeyPressed { text: tab.clone() });
+    win.dispatch_event(WindowEvent::KeyReleased { text: tab });
+    if direction < 0 {
+        win.dispatch_event(WindowEvent::KeyReleased { text: shift });
+    }
+}
+
 pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender<UiIntent>) {
     let bridge = window.global::<SidebarUiBridge>();
+
+    {
+        let weak = window.as_weak();
+        bridge.on_focus_step(move |direction| {
+            if let Some(win) = weak.upgrade() {
+                step_focus(&win, direction);
+            }
+        });
+    }
 
     {
         let tx = intent_tx.clone();

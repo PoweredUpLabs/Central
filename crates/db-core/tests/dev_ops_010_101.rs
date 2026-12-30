@@ -626,6 +626,8 @@ fn dev_ops_010_101_dewey_yaml_validator_and_features_roadmap_sync_gate() {
         &root,
         "docs/sprint-plan.md",
     )));
+    // Type and property codes (`ENG.VLT.310`, `320`) are documented in the catalog.
+    documented.extend(collect_dewey_ids_from_tree(&root, &["docs/catalog"], None));
     let is_documented = |id: &str| {
         documented.contains(id)
             || documented_module_aliases(id)

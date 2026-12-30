@@ -153,6 +153,8 @@ export global SidebarUiBridge {
     callback set-rail-type-shown(/* type_key */ string, /* shown */ bool);
     callback set-section-hidden(/* section_id */ string, /* hidden */ bool);
     callback move-sidebar-widget(/* source_id */ string, /* target_id */ string);
+    // Up (-1) and Down (1) on a rail row: the shell moves the focus to the previous or next Tab stop.
+    callback focus-step(/* direction */ int);
     callback request-delete-space();
     callback confirm-delete-space(/* typed_name */ string);
     callback drop-blocks(/* target_object_id */ string, /* block_ids_csv */ string);
