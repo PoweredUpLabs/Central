@@ -2474,15 +2474,19 @@ fn cover_color(id: &str) -> &'static str {
 
 /// The card's tags with their option colours ("gray" when an option has none).
 fn card_tags(vault: &VaultManager, doc: &ObjectDoc) -> Result<Vec<serde_json::Value>, VaultError> {
-    let Some((key, value)) = ["tag", "tags"]
-        .into_iter()
-        .find_map(|key| Some((key, db_core::doc_property(doc, key)?)))
-    else {
+    // An object can hold an empty `tag` beside a filled legacy `tags`, so skip empty ones.
+    let found = ["tag", "tags"].into_iter().find_map(|key| {
+        let names = match db_core::doc_property(doc, key)? {
+            PropertyValue::MultiSelect(names) => names.clone(),
+            other => vec![property_value_as_edit_text(other)],
+        };
+        names
+            .iter()
+            .any(|name| !name.is_empty())
+            .then_some((key, names))
+    });
+    let Some((key, names)) = found else {
         return Ok(Vec::new());
-    };
-    let names = match value {
-        PropertyValue::MultiSelect(names) => names.clone(),
-        other => vec![property_value_as_edit_text(other)],
     };
     let options = match vault.property_object_by_key(&doc.space_id, key)? {
         Some(property) => vault.option_objects(&property.id)?,
