@@ -7,6 +7,7 @@ import { IconButton, NavRow, RowIcon, WidgetSection, EmptyNote } from "rows.slin
 import { SchemaUiBridge } from "../cvs-scm.slint";
 import { StrikeTitle } from "../strike-title.slint";
 import { WidgetBoard } from "widget-board.slint";
+import { TypeLook } from "type-look.slint";
 
 export component WidgetsRailSections inherits VerticalLayout {
     // Each section keeps its own foot, so an empty slot adds no gap. The foot is
@@ -113,19 +114,8 @@ export component WidgetsRailSections inherits VerticalLayout {
                             }
 
                             for kind in CentralUiBridge.object_types : NavRow {
-                                // Figma space-rail/default: one icon per default type.
-                                icon: kind.key == "task" ? CentralIcons.rail-task
-                                    : kind.key == "items" || kind.key == "item" ? CentralIcons.rail-item
-                                    : kind.key == "bookmark" ? CentralIcons.rail-bookmark
-                                    : kind.key == "book" ? CentralIcons.rail-book
-                                    : kind.key == "collection" ? CentralIcons.layers
-                                    : kind.key == "file" ? CentralIcons.rail-file
-                                    : kind.key == "image" ? CentralIcons.rail-image
-                                    : kind.key == "movie" ? CentralIcons.rail-movie
-                                    : kind.key == "profile" ? CentralIcons.person
-                                    : kind.key == "query" ? CentralIcons.filter
-                                    : CentralIcons.rail-description;
-                                label: kind.key == "profile" ? "People" : kind.plural_name;
+                                icon: TypeLook.icon(kind.key);
+                                label: TypeLook.label(kind.key, kind.plural_name);
                                 dewey: "SHL.RAL.210.205.DSK";
                                 value: kind.key;
                                 selected: kind.key == CentralUiBridge.selected_type_key

@@ -7,11 +7,11 @@
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
-export { SidebarUiBridge, UiSidebarTypeRow, UiSidebarLinkRow, UiSidebarWidgetRow, UiSidebarSectionSlot } from "sidebar/sidebar-bridge.slint";
+export { SidebarUiBridge, UiSidebarTypeRow, UiSidebarLinkRow, UiSidebarWidgetRow, UiSidebarSectionSlot, UiRailType } from "sidebar/sidebar-bridge.slint";
 import { CreateMenu } from "sidebar/create-menu.slint";
 import { SpaceHomePanel } from "sidebar/space-home.slint";
 import { WidgetsRailSections } from "sidebar/widgets-rail-sections.slint";
-import { WidgetsEditPanel } from "sidebar/widgets-edit.slint";
+import { SpaceBentos, SpaceBentosFooter } from "rail/space-bentos.slint";
 import { NavRow, WidgetSection } from "sidebar/rows.slint";
 import { SpaceHeader } from "rail/space-rail.slint";
 import { SchemaUiBridge } from "cvs-scm.slint";
@@ -148,93 +148,91 @@ export component SpaceSidebar inherits Rectangle {
 
             if SidebarUiBridge.create_menu_open : CreateMenu {}
 
-            // Only while open: a hidden panel would still hold its rows' height.
-            if SidebarUiBridge.widgets_edit_open : WidgetsEditPanel {}
-            WidgetsRailSections {}
+            // SHL.RAL.020.002 — Edit mode takes the place of the sections.
+            if SidebarUiBridge.widgets_edit_open : SpaceBentos {}
 
-            NavRow {
-                lead: 4px;
-                icon: CentralIcons.tune;
-                label: SidebarUiBridge.widgets_edit_open ? "Done" : "Edit widgets";
-                dewey: "SHL.RAL.350.207.DSK";
-                value: SidebarUiBridge.widgets_edit_open ? "done" : "open";
-                selected: SidebarUiBridge.widgets_edit_open;
-                clicked => {
-                    if SidebarUiBridge.widgets_edit_open {
-                        SidebarUiBridge.close-widgets-edit();
-                    } else {
-                        SidebarUiBridge.toggle-widgets-edit();
-                    }
+            if !SidebarUiBridge.widgets_edit_open : VerticalLayout {
+                spacing: CentralTokens.spacing-sm;
+
+                WidgetsRailSections {}
+
+                NavRow {
+                    lead: 4px;
+                    icon: CentralIcons.tune;
+                    label: "Edit widgets";
+                    dewey: "SHL.RAL.350.207.DSK";
+                    value: "open";
+                    clicked => { SidebarUiBridge.toggle-widgets-edit(); }
                 }
-            }
 
-            // ---- This space's settings: home page and delete.
-            WidgetSection {
-                title: "Space";
-                dewey: "SHL.RAL.210.210.DSK";
-                value: "section";
-                open: false;
-                padding-bottom: CentralTokens.spacing-md;
+                // ---- This space's settings: home page and delete.
+                WidgetSection {
+                    title: "Space";
+                    dewey: "SHL.RAL.210.210.DSK";
+                    value: "section";
+                    open: false;
+                    padding-bottom: CentralTokens.spacing-md;
 
-                SpaceHomePanel {}
+                    SpaceHomePanel {}
 
-                if !SidebarUiBridge.delete_confirm_open : NavRow {
-                    icon: CentralIcons.delete;
-                    label: "Delete space…";
-                    dewey: "SHL.RAL.410.201.DSK";
-                    value: SidebarUiBridge.delete_space_result;
-                    tint: CentralTokens.color-status-danger-revoke;
-                    clicked => {
-                        SidebarUiBridge.request-delete-space();
+                    if !SidebarUiBridge.delete_confirm_open : NavRow {
+                        icon: CentralIcons.delete;
+                        label: "Delete space…";
+                        dewey: "SHL.RAL.410.201.DSK";
+                        value: SidebarUiBridge.delete_space_result;
+                        tint: CentralTokens.color-status-danger-revoke;
+                        clicked => {
+                            SidebarUiBridge.request-delete-space();
+                        }
                     }
-                }
-                if SidebarUiBridge.delete_confirm_open : VerticalLayout {
-                    spacing: CentralTokens.spacing-xs;
-                    padding-left: CentralTokens.spacing-sm;
-                    padding-right: CentralTokens.spacing-sm;
-                    Text {
-                        text: "Type the space name to confirm";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-caption;
-                    }
-                    Rectangle {
-                        height: 28px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-bg-canvas;
-                        border-width: 1px;
-                        border-color: CentralTokens.color-border-strong;
-                        HorizontalLayout {
-                            padding-left: CentralTokens.spacing-sm;
-                            padding-right: CentralTokens.spacing-sm;
-                            TextInput {
-                                accessible-label: "SHL.RAL.410.201.DSK";
-                                accessible-value: "confirm-name";
-                                horizontal-stretch: 1;
-                                text <=> SidebarUiBridge.delete_typed_name;
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-caption;
-                                vertical-alignment: center;
+                    if SidebarUiBridge.delete_confirm_open : VerticalLayout {
+                        spacing: CentralTokens.spacing-xs;
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-sm;
+                        Text {
+                            text: "Type the space name to confirm";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-caption;
+                        }
+                        Rectangle {
+                            height: 28px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-bg-canvas;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-border-strong;
+                            HorizontalLayout {
+                                padding-left: CentralTokens.spacing-sm;
+                                padding-right: CentralTokens.spacing-sm;
+                                TextInput {
+                                    accessible-label: "SHL.RAL.410.201.DSK";
+                                    accessible-value: "confirm-name";
+                                    horizontal-stretch: 1;
+                                    text <=> SidebarUiBridge.delete_typed_name;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-caption;
+                                    vertical-alignment: center;
+                                }
                             }
                         }
-                    }
-                    Rectangle {
-                        height: 28px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-status-danger-revoke;
-                        Text {
-                            text: "Delete space";
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-caption;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            accessible-role: button;
-                            accessible-label: "SHL.RAL.410.201.DSK";
-                            accessible-value: SidebarUiBridge.delete_space_result;
-                            clicked => {
-                                SidebarUiBridge.confirm-delete-space(SidebarUiBridge.delete_typed_name);
+                        Rectangle {
+                            height: 28px;
+                            border-radius: CentralTokens.radius-sm;
+                            background: CentralTokens.color-status-danger-revoke;
+                            Text {
+                                text: "Delete space";
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-caption;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            TouchArea {
+                                accessible-role: button;
+                                accessible-label: "SHL.RAL.410.201.DSK";
+                                accessible-value: SidebarUiBridge.delete_space_result;
+                                clicked => {
+                                    SidebarUiBridge.confirm-delete-space(SidebarUiBridge.delete_typed_name);
+                                }
                             }
                         }
                     }
@@ -245,7 +243,13 @@ export component SpaceSidebar inherits Rectangle {
 
     // SHL.RAL.210.007 — the Bin, fixed below the list. Its centre is 20px above
     // the card's foot, level with the dock's apps button.
-    Rectangle {
+    if SidebarUiBridge.widgets_edit_open : SpaceBentosFooter {
+        x: CentralTokens.spacing-sm;
+        y: parent.height - 34px;
+        width: parent.width - 2 * self.x;
+    }
+
+    if !SidebarUiBridge.widgets_edit_open : Rectangle {
         x: CentralTokens.spacing-sm;
         y: parent.height - 34px;
         width: parent.width - 2 * self.x;
