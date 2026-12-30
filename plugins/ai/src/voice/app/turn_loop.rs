@@ -160,10 +160,7 @@ async fn collect_agent_text(
     cancel: &CancellationToken,
 ) -> Result<String, TurnError> {
     let request = ProviderRequest {
-        messages: vec![ChatMessage {
-            role: "user".into(),
-            content: user_text.to_string(),
-        }],
+        messages: vec![ChatMessage::user(user_text)],
         tools: None,
     };
     let mut stream = agent

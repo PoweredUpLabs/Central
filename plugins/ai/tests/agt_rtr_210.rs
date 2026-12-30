@@ -223,10 +223,9 @@ async fn agt_rtr_210_202_openai_compat_mock_http() {
     let base = format!("http://{addr}/v1");
     let adapter = OpenAiCompatAdapter::new(&base, None, "m", AuthHeaderStyle::Bearer);
     let request = ProviderRequest {
-        messages: vec![central_plugin_ai::agent::provider::ChatMessage {
-            role: "user".into(),
-            content: "ping".into(),
-        }],
+        messages: vec![central_plugin_ai::agent::provider::ChatMessage::user(
+            "ping",
+        )],
         tools: None,
     };
     let events = tokio::task::spawn_blocking(move || adapter.start(request).unwrap().collect())
@@ -248,18 +247,9 @@ fn agt_rtr_210_504_one_shot_cli_returns_stdout_and_times_out() {
     fn ask(text: &str) -> ProviderRequest {
         ProviderRequest {
             messages: vec![
-                ChatMessage {
-                    role: "user".into(),
-                    content: "earlier question".into(),
-                },
-                ChatMessage {
-                    role: "assistant".into(),
-                    content: "earlier answer".into(),
-                },
-                ChatMessage {
-                    role: "user".into(),
-                    content: text.into(),
-                },
+                ChatMessage::user("earlier question"),
+                ChatMessage::new("assistant", "earlier answer"),
+                ChatMessage::user(text),
             ],
             // Tools offered by the caller are ignored: one-shot CLIs never call tools.
             tools: Some(vec![json!({"name": "create_object"})]),
