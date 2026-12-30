@@ -4,6 +4,14 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 9.1.0 (2026-12-30)
+
+Source: CNTRL-F-048 (#230), PR #1042; Powerline, 2026-12-30: merge the Timeline fixes, keeping staging's codes.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Added | | `CVS.QRY.290.202` | Timeline: give an undated row dates |
+
 ## 9.0.1 (2026-12-30)
 
 Source: Powerline, 2026-12-30: approved the New space mock-up and asked for a Dewey code and a library component. The window already had its code, so none is added.

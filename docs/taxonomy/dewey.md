@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 9.0.1**
+**Version: 9.1.0**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **9.0.1** (paired with `dewey-proposed.md` **9.0.1**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **9.1.0** (paired with `dewey-proposed.md` **9.1.0**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -818,7 +818,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **838** live codes in 9.0.1 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **839** live codes in 9.1.0 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -934,6 +934,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | Timeline scale and Today (CNTRL-F-048, #230) | `CVS.QRY.290.302.DSK` |
 | Timeline empty state (CNTRL-F-048, #230) | `CVS.QRY.290.901.DSK` |
 | Timeline drag to move and resize (CNTRL-F-048, #230) | `CVS.QRY.290.301.DSK` |
+| Timeline: give an undated row dates (CNTRL-F-048, #230) | `CVS.QRY.290.202.DSK` |
 | header-property-tip | `CVS.BLK.120.301.DSK` |
 | object-description | `CVS.BLK.110.205.DSK` |
 | object-page Title-first | `CVS.BLK.140.003.DSK` |
@@ -1940,6 +1941,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 9.1.0 (2026-12-30)
+
+**MINOR.** Added `CVS.QRY.290.202` (Timeline: give an undated row dates), approved in #230.
 
 ### 9.0.1 (2026-12-30)
 
