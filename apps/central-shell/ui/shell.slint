@@ -345,10 +345,6 @@ export component CentralShell inherits Window {
                 select-space(space-id) => {
                     CentralUiBridge.select_space(space-id);
                 }
-                new-space => {
-                    CentralUiBridge.new_space_name = "";
-                    CentralUiBridge.new_space_modal_open = true;
-                }
                 open-start-menu => { CentralUiBridge.start_menu_open = !CentralUiBridge.start_menu_open; }
             }
 
