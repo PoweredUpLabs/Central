@@ -227,8 +227,11 @@ pub fn shl_dok_010_001_dock_tiles() {
         dewey_select(&window, "SHL.ENT.011.074.DSK@extensions")[0]
             .single_click(PointerEventButton::Left)
             .await;
-        assert!(bridge.get_extension_library_open());
-        bridge.set_extension_library_open(false);
+        // Extensions opens the extension hub (EXT.MGR), not the Marketplace.
+        let hub = window.global::<central_shell::ExtensionHubBridge>();
+        assert!(hub.get_open());
+        assert!(!bridge.get_extension_library_open());
+        hub.set_open(false);
 
         let apps: Vec<_> = dewey_select(&window, "SHL.DOK.140.201.DSK");
         apps[0].single_click(PointerEventButton::Left).await;
