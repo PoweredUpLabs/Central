@@ -32,8 +32,14 @@ export component Pressable inherits Rectangle {
     out property <bool> ring;
     // The last press came from the keyboard.
     out property <bool> by-key;
+    // The pointer is held down and has moved: a drag, not a click.
+    out property <bool> dragging;
     callback clicked();
     callback dismissed();
+    // For drag handles: where the pointer is in the window while dragging, and
+    // the release that ends the drag.
+    callback drag-moved(length);
+    callback drag-ended(length);
 
     // Takes the keyboard; the ring shows only when the keyboard brought it here.
     public function grab(show-ring: bool) {
@@ -91,7 +97,23 @@ export component Pressable inherits Rectangle {
     touch := TouchArea {
         enabled: root.enabled;
         mouse-cursor: root.enabled ? root.cursor : MouseCursor.default;
+        moved => {
+            if self.pressed && (root.dragging || abs((self.mouse-y - self.pressed-y) / 1px) > 4) {
+                root.dragging = true;
+                root.drag-moved(self.absolute-position.y + self.mouse-y);
+            }
+        }
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down {
+                root.dragging = false;
+            } else if root.dragging && (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                root.drag-ended(self.absolute-position.y + self.mouse-y);
+            }
+        }
         clicked => {
+            if root.dragging {
+                return;
+            }
             root.by-key = false;
             root.grab(false);
             root.clicked();

@@ -169,6 +169,8 @@ export component TypeEditSidebar inherits Rectangle {
             min-height: 0px;
 
             body := Flickable {
+                // A mouse drag moves property rows; the wheel still scrolls.
+                mouse-drag-pan-enabled: false;
                 content-height: max(self.height, sections.preferred-height);
                 changed content-y => {
                     root.scrolled = true;
