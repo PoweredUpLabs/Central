@@ -18,6 +18,7 @@ pub use shell_window::{
     apply_shell_initial_window_size, wire_title_bar, SHELL_INITIAL_HEIGHT, SHELL_INITIAL_WIDTH,
 };
 
+mod bin_view;
 mod editor_ui;
 mod find_ui;
 mod marketplace_packs;
