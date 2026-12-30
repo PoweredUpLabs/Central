@@ -56,6 +56,19 @@ pub fn shl_ral_410_102_space_menu_opens_from_the_header() {
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(deleted.get(), 1, "Delete space asks to delete");
+        // The app answers with the type-the-name box; the collapsed Space section opens to show it.
+        assert_eq!(
+            common::label_count(&window, "SHL.RAL.410.201.DSK@confirm-name"),
+            0,
+            "confirm box hidden before the app asks"
+        );
+        sidebar.set_delete_confirm_open(true);
+        tick().await;
+        assert_eq!(
+            common::label_count(&window, "SHL.RAL.410.201.DSK@confirm-name"),
+            1,
+            "Delete space shows the type-the-name box"
+        );
 
         assert!(!bridge.get_settings_modal_open());
         common::labeled(&window, "SHL.RAL.410.102.DSK@button")[0]
@@ -88,4 +101,29 @@ pub fn shl_ral_410_102_space_menu_opens_from_the_header() {
             0
         );
     });
+}
+
+/// Lets the event loop run once, so property-change handlers fire.
+async fn tick() {
+    let done = Rc::new(Cell::new(false));
+    let waker: Rc<std::cell::RefCell<Option<std::task::Waker>>> = Rc::default();
+    {
+        let done = done.clone();
+        let waker = waker.clone();
+        slint::Timer::single_shot(std::time::Duration::from_millis(50), move || {
+            done.set(true);
+            if let Some(w) = waker.borrow_mut().take() {
+                w.wake();
+            }
+        });
+    }
+    std::future::poll_fn(move |cx| {
+        if done.get() {
+            std::task::Poll::Ready(())
+        } else {
+            *waker.borrow_mut() = Some(cx.waker().clone());
+            std::task::Poll::Pending
+        }
+    })
+    .await;
 }
