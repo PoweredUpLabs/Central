@@ -14,10 +14,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Design: the marketplace window no longer has an Installed tab; the extension hub lists what is installed and the Tools tile opens it. `EXT.MGR.210.201` is retired (claude/project-thread-pz6uad).
 - Extension hub design (Figma): list and details layout with a screen for each kind of extension, turned off, remove and nothing installed; five new `EXT.MGR` (Extensions: manager) codes (claude/project-thread-pz6uad).
 - Search window: the arrow keys now scroll the list to the highlighted row (`SHL.TOP.120.301`, claude/project-thread-kl84oy).
 
 - "I've lost my vault key" now leads to **Recover your vault key**: where this system keeps a saved key and how to get it, with a copyable script on Windows. It says so when there is no saved key or no steps for this system (`SHL.SET.050.004.DSK`, CNTRL-F-300, claude/cleaner-343-552-627).
+- **CNTRL-F-437 Gallery view** (`CVS.QRY.240`, #882): cards show tag chips, a tint per card and a readable date, shrink in narrow windows, and scroll to the focused card.
 - The host secrets files (`device.secrets`, `vault-key.secrets`) are no longer sealed under a passphrase built into the app. On a computer with a secure key store each is sealed under a random key kept there, and old files are moved over the first time they open. Without a key store they keep the old passphrase and the vault key must be protected by a password (CNTRL-B-027).
 - Marketplace is now part of **Extensions**: codes move from `MKT` to `EXT.MKT` (Extensions: marketplace) and `EXT.MGR` (Extensions: installed hub), the Extension Host is `ENG.EXH`, and the app calls the area Extensions (claude/project-thread-f4ueea).
 - Templates (#734): a new, empty note shows its type's templates under the first line: pick one by mouse or keyboard, search them, start blank, or make a new template. The "Choose a type" window lists the type's real templates too (`CVS.SCM.400.101`, `CVS.BLK.400.201`, claude/project-thread-smuqjk).
@@ -70,6 +72,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 - JSON state files in the vault folder (device display, Space homes, property library and scopes, open Spaces, device session, recent items, device property values, file index, picker files) are now sealed under a key derived from the vault key. Older plain files still load and are sealed on the next write (CNTRL-B-027, claude/vault-seal-json-files).
 
 - Agent rule: whoever takes a ticket says so on it, and a ticket nobody is actively working on goes back to To Do (claude/take-and-release-rule).
+
+- Bin page follows its Figma frame: a toolbar and a grid with tick boxes, so several objects can be restored or deleted together; deleting several asks first (#884, claude/ral-bin-884).
 - Docs: `docs/status/current-focus.md` brought up to 2026-12-28 (claude/current-focus-refresh).
 
 - Tests: the window baseline knows the overhaul demo, and the screen reachability test runs inside the `smoke` binary, so both repo checks pass again (the rest of #260 still needed; claude/shell-test-leftovers).
@@ -850,3 +854,4 @@ details are in [`docs/status/current-focus.md`](docs/status/current-focus.md).
 - On a computer with no secure key store, the vault entry flow no longer lets the owner skip login security while saving the key: a password or PIN is required (CNTRL-B-027).
 - The dock's Command Center button is the dashboard icon from the Team Library (`dock-command-center`), with "Command Center" shown on hover instead of the letter C (`SHL.DOK.110.201.DSK`, claude/dock-command-center).
 - A computer with no secure key store now gets a pop-up on the Save your vault key step (`SHL.ENT.410.104.DSK`, `no-key-store-dialog.slint`): Central will use a password or PIN instead, which is less secure; update the system or hardware. Back or continue (CNTRL-B-027).
+- Left rail: each section heading has an ellipsis (shown on hover) that opens the Team Library section menu: Types has New type, Edit types, Hide section and Manage sections; Favorites, Saved views, Tools and Recent have Hide section and Manage sections (`SHL.RAL.410.103.DSK`, `SHL.RAL.410.104.DSK`, claude/left-rail-section-menus). The heading's "+" and Show empty buttons now also appear on hover only.

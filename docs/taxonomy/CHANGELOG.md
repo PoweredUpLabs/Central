@@ -4,6 +4,14 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 9.0.0 (2026-12-29)
+
+Source: Powerline, 2026-12-29: drop the marketplace's Installed tab, since the extension hub covers it.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Retired | `EXT.MGR.210.201` | `EXT.MGR.220.101` | Installed tab in the marketplace window; the hub's installed list replaces it |
+
 ## 8.1.0 (2026-12-29)
 
 Source: Powerline, 2026-12-29, on a voice call: take layout 2 (list and details) of the extension hub mockups, keep 1 and 3 as drafts.

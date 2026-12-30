@@ -13,8 +13,6 @@ blocks.slint::Placeholder
 blocks.slint::TextBlock
 blocks.slint::TodoBlock
 components/avatar.slint::Avatar
-components/checkbox.slint::Checkbox
-components/chip.slint::Chip
 components/icon-tile.slint::IconTile
 components/menu-check-row.slint::MenuCheckRow
 components/menu-section-label.slint::MenuSectionLabel
