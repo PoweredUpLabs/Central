@@ -294,7 +294,7 @@ fn saved_icon(name: &str) -> Option<&'static str> {
     Some(type_icon(name)).filter(|icon| PICKER.contains(icon))
 }
 
-fn plural(name: &str) -> String {
+pub(crate) fn plural(name: &str) -> String {
     let lower = name.to_lowercase();
     if lower.ends_with("notes") || lower.ends_with("feedback") {
         return name.to_string();

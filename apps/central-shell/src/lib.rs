@@ -20,6 +20,7 @@ pub use shell_window::{
 
 mod bin_view;
 mod editor_ui;
+pub mod extension_hub;
 mod find_ui;
 mod marketplace_packs;
 mod object_chrome_ui;
@@ -997,6 +998,8 @@ pub fn wire_live_vault(
     marketplace_plugins::wire_marketplace_plugins(window, plugins::runtime());
     marketplace_tools::wire_marketplace_tools(window, plugins::runtime());
     plugin_ui::wire_plugin_ui(window, plugins::runtime());
+    // EXT.MGR.010.001: the extension hub lists what is installed.
+    extension_hub::wire_extension_hub(window, plugins::runtime());
     plugin_ui::migrate_legacy_ai_pref(plugins::runtime(), &vault.lock().expect("vault"));
     wire_topbar_search(vault);
     wire_tol_tools(window);

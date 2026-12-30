@@ -17,6 +17,8 @@ mod app_ldg_220_201;
 mod app_ldg_310_101;
 #[path = "suite/app_ldg_510_501.rs"]
 mod app_ldg_510_501;
+#[path = "suite/ext_mgr_010_001.rs"]
+mod ext_mgr_010_001;
 #[path = "suite/ext_mkt_010_001.rs"]
 mod ext_mkt_010_001;
 #[path = "suite/ext_mkt_110_101.rs"]
@@ -220,6 +222,9 @@ fn dispatch(module: &str, test: &str) {
     match (module, test) {
         ("hub_cus_010_401", "hub_cus_010_401_custom_hub_join_host") => {
             hub_cus_010_401::hub_cus_010_401_custom_hub_join_host()
+        }
+        ("ext_mgr_010_001", "ext_mgr_010_001_hub_lists_and_removes_what_is_installed") => {
+            ext_mgr_010_001::ext_mgr_010_001_hub_lists_and_removes_what_is_installed()
         }
         ("ext_mkt_010_001", "ext_mkt_010_001_marketplace_overlay_frame") => {
             ext_mkt_010_001::ext_mkt_010_001_marketplace_overlay_frame()
@@ -446,6 +451,10 @@ const TESTS: &[(&str, &str)] = &[
         "agt_cmd_210_201_off_leaves_the_shell_as_it_was",
     ),
     ("hub_cus_010_401", "hub_cus_010_401_custom_hub_join_host"),
+    (
+        "ext_mgr_010_001",
+        "ext_mgr_010_001_hub_lists_and_removes_what_is_installed",
+    ),
     (
         "ext_mkt_010_001",
         "ext_mkt_010_001_marketplace_overlay_frame",
