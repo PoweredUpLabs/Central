@@ -331,7 +331,7 @@ export component SettingsWindow inherits Rectangle {
                             SettingsToggle {
                                 on: SettingsUiBridge.notify_mentions;
                                 code: "SHL.SET.080.002.DSK-mentions";
-                                toggled => { SettingsUiBridge.notify_mentions = self.on; }
+                                toggled => { SettingsUiBridge.notify_mentions = self.on; SettingsUiBridge.preferences-changed(); }
                             }
                         }
                         SettingsRow {
@@ -341,7 +341,7 @@ export component SettingsWindow inherits Rectangle {
                             SettingsToggle {
                                 on: SettingsUiBridge.notify_replies;
                                 code: "SHL.SET.080.002.DSK-replies";
-                                toggled => { SettingsUiBridge.notify_replies = self.on; }
+                                toggled => { SettingsUiBridge.notify_replies = self.on; SettingsUiBridge.preferences-changed(); }
                             }
                         }
                         SettingsRow {
@@ -351,7 +351,7 @@ export component SettingsWindow inherits Rectangle {
                             SettingsToggle {
                                 on: SettingsUiBridge.notify_invites;
                                 code: "SHL.SET.080.002.DSK-invites";
-                                toggled => { SettingsUiBridge.notify_invites = self.on; }
+                                toggled => { SettingsUiBridge.notify_invites = self.on; SettingsUiBridge.preferences-changed(); }
                             }
                         }
                     }
@@ -364,7 +364,7 @@ export component SettingsWindow inherits Rectangle {
                             SettingsToggle {
                                 on: SettingsUiBridge.mute_space;
                                 code: "SHL.SET.080.002.DSK-mute";
-                                toggled => { SettingsUiBridge.mute_space = self.on; }
+                                toggled => { SettingsUiBridge.mute_space = self.on; SettingsUiBridge.preferences-changed(); }
                             }
                         }
                     }
@@ -478,7 +478,7 @@ export component SettingsWindow inherits Rectangle {
                             SettingsToggle {
                                 on: SettingsUiBridge.spell_check;
                                 code: "SHL.SET.210.204.DSK-spell-check";
-                                toggled => { SettingsUiBridge.spell_check = self.on; }
+                                toggled => { SettingsUiBridge.spell_check = self.on; SettingsUiBridge.preferences-changed(); }
                             }
                         }
                         // Font loader state, kept for the typography check (SHL.ENT.010.003).
@@ -512,7 +512,7 @@ export component SettingsWindow inherits Rectangle {
                                 options: ["Dec 29, 2026", "29 Dec 2026", "2026-12-29"];
                                 selected: SettingsUiBridge.date_format;
                                 code: "SHL.SET.070.005.DSK-date-format";
-                                picked(i) => { SettingsUiBridge.date_format = i; }
+                                picked(i) => { SettingsUiBridge.date_format = i; SettingsUiBridge.preferences-changed(); }
                             }
                         }
                     }
