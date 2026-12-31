@@ -501,7 +501,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `DEV.OPS.010.101.BLD` Dewey YAML validator & features↔roadmap sync gate <!-- tests: dev_ops_010_101_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `DEV.OPS.020.201.BLD` Pinned toolchain file selects the Rust release and CI uses it <!-- tests: dev_ops_020_201_* in crates/db-core/tests; not promoted pending Joshua review -->
-- [ ] `DEV.OPS.020.202.BLD` PRs into staging run cargo-test.yml and omarchy.yml on GitHub Actions; other workflows start only by hand <!-- tests: dev_ops_020_202_* in crates/db-core/tests; not promoted pending Joshua review -->
+- [ ] `DEV.OPS.020.202.BLD` Checks and releases run locally on Deandra and Cara; GitHub Actions is deprecated and workflows start only by hand (workflow_dispatch) <!-- tests: dev_ops_020_202_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `DEV.OPS.020.203.BLD` Release job builds a stripped x86_64 Linux binary with a checksum <!-- tests: dev_ops_020_203_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `DEV.OPS.020.204.BLD` Omarchy workflow tests and packages Central in an Arch Linux container, apart from the Windows job, and drafts the Arch release <!-- tests: dev_ops_020_204_* in crates/db-core/tests; not promoted pending Joshua review -->
 - [ ] `DEV.OPS.020.101.BLD` Licence audit fails the build on a dependency licence outside the allow list <!-- tests: dev_ops_020_101_* in crates/db-core/tests; not promoted pending Joshua review -->

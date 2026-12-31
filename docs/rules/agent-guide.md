@@ -120,8 +120,7 @@ These live in `crates/db-core/tests/dev_ops_*.rs` and check the repo itself:
   `docs/testing/id-test-exceptions.txt` lists the known gaps; don't hide new ones.
 - `dev_ops_020_202`: all four testing and release workflows (`cargo-test.yml`,
   `omarchy.yml`, `linux-release.yml`, `win11-shell.yml`) are deprecated and
-  `workflow_dispatch` only. The existing test still asserts the former PR
-  triggers and needs a follow-up update.
+  `workflow_dispatch` only, with no push or pull request triggers.
 - `dev_ops_080_101`: plugin layout. Plugins depend only on `central-plugin-sdk`;
   `docs/testing/plugin-core-deps-exceptions.txt` may only shrink.
 

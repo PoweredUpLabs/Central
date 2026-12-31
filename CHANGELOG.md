@@ -14,6 +14,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- **Testing** (`DEV.OPS.020.202.BLD`, #1180): `dev_ops_020_202` now checks that workflows start only by hand (`workflow_dispatch`) and have no push or pull request triggers; the roadmap describes local-only checks.
 - **Testing** (`DEV.OPS.020.202.BLD`, open, `docs/deprecate-github-actions`): GitHub Actions for checks and releases is deprecated in favour of local, RAM-limited checks on Deandra and Cara; website publishing stays enabled.
 - **Home Page** rail section menus, item context and catalog search overlays, Settings **New** menu, property format menu, and home type query views (`SHL.RAL.410.105`, `CVS.BLK.430.105/106`, `SHL.RAL.230.003/004`, `SHL.RAL.420.205`, `CVS.SCM.420.101`, `CVS.QRY.210.101`; #1138, `cursor/home-rail-query-overlays-7a88`).
 - CNTRL-F-461 (#1134): outlined secondary buttons use `CentralTokens.color-border-strong`; Cancel actions use `ButtonStyle.outline`; Border Rule C drops resting borders on modal cards, the mobile nav bar and avatars in the touched shell files.
