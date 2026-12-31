@@ -1,3 +1,4 @@
+# DEPRECATED 2026-12-31: disabled in GitHub settings; checks and releases run locally (docs/testing/local-checks.md).
 name: Central release (draft)
 
 # Builds every release asset named in docs/versioning/versioning.md and puts them in a
