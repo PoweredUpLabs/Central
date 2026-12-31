@@ -153,7 +153,9 @@ export component PropertyDialog inherits Rectangle {
                             enabled: !root.editing;
                             accessible-role: button;
                             accessible-label: "CVS.SCM.110.201.DSK";
-                            accessible-value: "format:" + root.property_format;
+                            accessible-value: root.editing
+                                ? "disabled:" + root.property_format
+                                : "enabled:" + root.property_format;
                             clicked => {
                                 if !root.editing {
                                     root.format_menu_open = true;
