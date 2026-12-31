@@ -120,9 +120,15 @@ short message instead of failing. Pass `--no-upload` when you want that skip on 
   under `Central-v0.1.0-...` (never rebuilding), and creates a non-prerelease
   draft tagged `v0.1.0+build.vYY.MM.DDbN`.
 
-**GitHub Actions is off for now** (no minutes left on the plan). Workflows under
-`.github/workflows/` stay dormant (`workflow_dispatch` only); releases are cut
-locally with `scripts/release.sh`. See [`testing/local-checks.md`](testing/local-checks.md).
+**GitHub Actions is deprecated (2026-12-31)** for tests and releases (no minutes
+left on the plan). The four testing and release workflows under
+`.github/workflows/` are disabled in GitHub settings and are `workflow_dispatch`
+only; none runs on pushes, tags or PRs. Only the website's `pages-build-deployment`
+stays enabled. Releases are cut locally with `scripts/release.sh` on Deandra
+(Arch package and the `.deb` in an Ubuntu 22.04 container) and Cara (Windows 11,
+Git Bash), or with Windows cross-built on Deandra using `cargo-xwin`. Use one
+cargo job per machine at a time with `CARGO_BUILD_JOBS=2`, and follow the other
+RAM rules in [`testing/local-checks.md`](testing/local-checks.md).
 
 ## Test a release
 
