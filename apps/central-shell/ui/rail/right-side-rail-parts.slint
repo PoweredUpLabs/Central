@@ -23,6 +23,7 @@ export component RightSideRailHeader inherits HorizontalLayout {
         font-weight: 500;
         vertical-alignment: center;
     }
+    // Opens the editing type panel (SHL.RAL.250.001) in the same rail.
     Button {
         label: "Edit";
         style: ButtonStyle.outline;
@@ -33,6 +34,7 @@ export component RightSideRailHeader inherits HorizontalLayout {
     }
 }
 
+// The "Hidden" and "Local" rows under the list: a caret and a name.
 export component CaretRow inherits Pressable {
     in property <string> text;
     in property <string> tip;
@@ -69,6 +71,7 @@ export component CaretRow inherits Pressable {
     }
 }
 
+// The plus under the local properties: adds one to this object only.
 export component AddLocalButton inherits Pressable {
     width: 28px;
     height: 28px;
@@ -90,7 +93,7 @@ export component AddLocalButton inherits Pressable {
     }
 }
 
-// CVS.BLK.120.202.DSK — add-property open card (Dec 31 Figma).
+// add-property, State=Open: a name, a type, then Add.
 export component AddPropertyCard inherits Rectangle {
     in-out property <string> name;
     in-out property <string> format: "text";
@@ -103,139 +106,128 @@ export component AddPropertyCard inherits Rectangle {
     callback status-pick(/* name */ string);
     callback status-create(/* name */ string);
 
-    background: CentralTokens.color-surface;
-    border-radius: CentralTokens.radius-lg;
-    drop-shadow-blur: 4px;
-    drop-shadow-offset-y: 4px;
-    drop-shadow-color: #00000026;
+    border-radius: 12px;
 
     VerticalLayout {
-        padding: CentralTokens.spacing-md;
+        padding: 8px;
+        spacing: 8px;
 
-        VerticalLayout {
-            padding: CentralTokens.spacing-sm;
-            spacing: CentralTokens.spacing-sm;
+        // text-field, Style=Placeholder.
+        Rectangle {
+            height: 40px;
+            border-radius: 12px;
+            border-width: input.has-focus ? 2px : 1px;
+            border-color: input.has-focus ? CentralTokens.color-accent-primary : CentralTokens.color-outline-subtle;
 
-            Rectangle {
-                height: 40px;
-                border-radius: CentralTokens.radius-lg;
-                border-width: input.has-focus ? 2px : 1px;
-                border-color: input.has-focus
-                    ? CentralTokens.color-accent-primary
-                    : CentralTokens.color-outline-subtle;
-                background: CentralTokens.color-surface;
-
-                input := TextInput {
-                    x: CentralTokens.spacing-md;
-                    width: parent.width - 2 * CentralTokens.spacing-md;
-                    height: parent.height;
-                    single-line: true;
-                    text <=> root.name;
-                    color: CentralTokens.color-on-surface;
-                    font-size: 16px;
-                    vertical-alignment: center;
-                    accessible-role: text-input;
-                    accessible-label: "CVS.BLK.120.202.DSK";
-                    accepted => { root.add(); }
-                    key-pressed(event) => {
-                        if event.text == Key.Escape {
-                            root.cancel();
-                            return accept;
-                        }
-                        reject
+            input := TextInput {
+                x: 12px;
+                width: parent.width - 24px;
+                height: parent.height;
+                single-line: true;
+                text <=> root.name;
+                color: CentralTokens.color-on-surface;
+                font-size: 16px;
+                vertical-alignment: center;
+                accessible-role: text-input;
+                accessible-label: "CVS.BLK.120.202.DSK";
+                accepted => { root.add(); }
+                key-pressed(event) => {
+                    if event.text == Key.Escape {
+                        root.cancel();
+                        return accept;
                     }
-                    changed has-focus => {
-                        if self.has-focus {
-                            TypePanelFocus.at(self.absolute-position.y, self.height);
-                        }
+                    reject
+                }
+                changed has-focus => {
+                    if self.has-focus {
+                        TypePanelFocus.at(self.absolute-position.y, self.height);
                     }
-                    init => { self.focus(); }
                 }
-                if root.name == "" : Text {
-                    x: CentralTokens.spacing-md;
-                    height: parent.height;
-                    text: "Property name";
-                    color: CentralTokens.color-on-surface-muted;
-                    font-size: 16px;
-                    vertical-alignment: center;
-                }
+                init => { self.focus(); }
             }
-
-            format-row := Pressable {
-                height: 28px;
-                code: "CVS.BLK.120.202.DSK";
-                value: "type:" + root.format;
-                background: CentralTokens.color-surface-background;
-                clicked => { root.picking = !root.picking; }
-                dismissed => { root.picking = false; }
-
-                HorizontalLayout {
-                    padding-left: CentralTokens.spacing-sm;
-                    padding-right: CentralTokens.spacing-sm;
-                    spacing: CentralTokens.spacing-sm;
-
-                    Image {
-                        width: 19px;
-                        height: 19px;
-                        y: (parent.height - self.height) / 2;
-                        source: CatalogIcons.icon(PropertyFormatChoices.icon-name-for(root.format == "object" ? "objects" : root.format));
-                        colorize: CentralTokens.color-on-surface;
-                    }
-
-                    Text {
-                        horizontal-stretch: 1;
-                        text: PropertyFormatChoices.label-for(root.format == "object" ? "objects" : root.format);
-                        color: CentralTokens.color-on-surface;
-                        font-size: 14px;
-                        vertical-alignment: center;
-                    }
-
-                    Image {
-                        width: 19px;
-                        height: 19px;
-                        y: (parent.height - self.height) / 2;
-                        source: CentralIcons.chevron-down;
-                        colorize: CentralTokens.color-on-surface;
-                    }
-                }
+            if root.name == "" : Text {
+                x: 12px;
+                height: parent.height;
+                text: "Property name";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: 16px;
+                vertical-alignment: center;
             }
+        }
 
-            if root.picking : PropertyFormatMenu {
-                selected: root.format == "object" ? "objects" : root.format;
-                row-code: "CVS.BLK.120.202.DSK";
-                row-value-prefix: "type";
-                picked(key) => {
-                    format-row.grab(false);
-                    root.format = key == "objects" ? "object" : key;
-                    root.picking = false;
-                }
-                dismissed => {
-                    format-row.grab(true);
-                    root.picking = false;
-                }
-            }
+        format-row := Pressable {
+            height: 28px;
+            code: "CVS.BLK.120.202.DSK";
+            value: "type:" + root.format;
+            background: CentralTokens.color-surface-background;
+            clicked => { root.picking = !root.picking; }
+            dismissed => { root.picking = false; }
 
             HorizontalLayout {
-                alignment: end;
-                spacing: CentralTokens.spacing-sm;
-                height: 36px;
+                padding-left: 8px;
+                padding-right: 8px;
+                spacing: 8px;
 
-                Button {
-                    label: "Cancel";
-                    style: ButtonStyle.text-neutral;
-                    padding-x: CentralTokens.spacing-sm;
-                    code: "CVS.BLK.120.202.DSK";
-                    value: "cancel";
-                    clicked => { root.cancel(); }
+                Image {
+                    width: 19px;
+                    height: 19px;
+                    y: (parent.height - self.height) / 2;
+                    source: CatalogIcons.icon(PropertyFormatChoices.icon-name-for(root.format == "object" ? "objects" : root.format));
+                    colorize: CentralTokens.color-on-surface;
                 }
-                Button {
-                    label: "Add";
-                    padding-x: CentralTokens.spacing-md;
-                    enabled: root.name != "";
-                    code: "CVS.BLK.120.202.DSK";
-                    value: "add";
-                    clicked => { root.add(); }
+
+                Text {
+                    horizontal-stretch: 1;
+                    text: PropertyFormatChoices.label-for(root.format == "object" ? "objects" : root.format);
+                    color: CentralTokens.color-on-surface;
+                    font-size: 14px;
+                    vertical-alignment: center;
                 }
+                Image {
+                    width: 19px;
+                    height: 19px;
+                    y: (parent.height - self.height) / 2;
+                    source: CentralIcons.chevron-down;
+                    colorize: CentralTokens.color-on-surface;
+                }
+            }
+        }
+
+        if root.picking : PropertyFormatMenu {
+            selected: root.format == "object" ? "objects" : root.format;
+            row-code: "CVS.BLK.120.202.DSK";
+            row-value-prefix: "type";
+            picked(key) => {
+                format-row.grab(false);
+                root.format = key == "objects" ? "object" : key;
+                root.picking = false;
+            }
+            dismissed => {
+                format-row.grab(true);
+                root.picking = false;
+            }
+        }
+
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            height: 36px;
+
+            Button {
+                label: "Cancel";
+                style: ButtonStyle.outline;
+                padding-x: 8px;
+                code: "CVS.BLK.120.202.DSK";
+                value: "cancel";
+                clicked => { root.cancel(); }
+            }
+            Button {
+                label: "Add";
+                padding-x: 12px;
+                enabled: root.name != "";
+                code: "CVS.BLK.120.202.DSK";
+                value: "add";
+                clicked => { root.add(); }
             }
         }
     }

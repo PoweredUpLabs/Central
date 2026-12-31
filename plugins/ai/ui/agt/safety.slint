@@ -1,4 +1,5 @@
 import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { Button, ButtonStyle } from "../../../../apps/central-shell/ui/components/button.slint";
 import { SurfaceCard } from "chrome.slint";
 
 export component GrantModeButton inherits Rectangle {
@@ -87,18 +88,16 @@ export component ApprovalCard inherits Rectangle {
     in property <string> policy-badge;
     callback allow-once();
     callback decline();
-    border-radius: CentralTokens.radius-md;
-    border-width: 1px;
-    border-color: CentralTokens.color-accent-warning;
-    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-surface-elevated;
     VerticalLayout {
-        padding: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-xs;
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
         Text {
             text: root.agent-name + " wants to run " + root.tool-name;
             color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 700;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 500;
             wrap: word-wrap;
         }
         if root.target-summary != "": Text {
@@ -121,49 +120,18 @@ export component ApprovalCard inherits Rectangle {
         }
         HorizontalLayout {
             spacing: CentralTokens.spacing-sm;
-            allow-once-btn := Rectangle {
-                horizontal-stretch: 1;
-                height: 32px;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-accent-success;
-                accessible-role: button;
-                accessible-label: "AGT.PRF.310.201.DSK";
-                accessible-value: "Allow once";
-                Text {
-                    text: "Allow once";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => {
-                        root.allow-once();
-                    }
-                }
+            Button {
+                label: "Allow once";
+                code: "AGT.PRF.310.201.DSK";
+                value: "allow";
+                clicked => { root.allow-once(); }
             }
-            decline-btn := Rectangle {
-                horizontal-stretch: 1;
-                height: 32px;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-tag-red-bg;
-                accessible-role: button;
-                accessible-label: "AGT.PRF.310.201.DSK";
-                accessible-value: "Decline";
-                Text {
-                    text: "Decline";
-                    color: CentralTokens.color-tag-red-fg;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    clicked => {
-                        root.decline();
-                    }
-                }
+            Button {
+                label: "Decline";
+                style: ButtonStyle.outline;
+                code: "AGT.PRF.310.201.DSK";
+                value: "decline";
+                clicked => { root.decline(); }
             }
         }
     }
@@ -176,9 +144,7 @@ export component WaitingApprovalRow inherits Rectangle {
     callback pressed();
     height: 40px;
     border-radius: CentralTokens.radius-sm;
-    background: CentralTokens.color-bg-canvas;
-    border-width: 1px;
-    border-color: CentralTokens.color-accent-warning;
+    background: CentralTokens.color-surface-elevated;
     HorizontalLayout {
         padding-left: CentralTokens.spacing-sm;
         padding-right: CentralTokens.spacing-sm;

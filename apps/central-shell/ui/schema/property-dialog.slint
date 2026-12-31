@@ -1,10 +1,9 @@
-// Property format menu (`CVS.SCM.420.101`), status value picker (`CVS.BLK.420.101`),
-// and property dialog (`CVS.SCM.110.201`).
-// Team Library `NBPi6LZ9HKe2En69WBqo7N` `313:556` (`#680`).
+// Property format menu & dialog (`CVS.SCM.110.201`, format menu `CVS.SCM.420.101`).
+// Editor overlays: `CVS.BLK.420.101` status picker; floating `PropertyFormatMenu` for rail/editor.
+// Source: Team Library `NBPi6LZ9HKe2En69WBqo7N` `313:556` (`#680`).
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { Switch } from "../components/switch.slint";
-import { Button, ButtonStyle } from "../components/button.slint";
 import { ListItem } from "../components/list-item.slint";
 import { MenuSectionLabel } from "../components/menu-section-label.slint";
 import { MenuDivider } from "../components/menu-divider.slint";
@@ -29,7 +28,7 @@ export global PropertyFormatChoices {
         { key: "email", label: "Email", icon-name: "alternate_email" },
         { key: "phone", label: "Phone", icon-name: "call" },
         { key: "objects", label: "Objects", icon-name: "widgets" },
-        { key: "file", label: "File", icon-name: "draft" },
+        { key: "files", label: "File", icon-name: "draft" },
     ];
 
     public pure function label-for(key: string) -> string {
@@ -43,7 +42,7 @@ export global PropertyFormatChoices {
         if key == "email" { return "Email"; }
         if key == "phone" { return "Phone"; }
         if key == "objects" { return "Objects"; }
-        if key == "file" { return "File"; }
+        if key == "files" { return "File"; }
         key
     }
 
@@ -58,7 +57,7 @@ export global PropertyFormatChoices {
         if key == "email" { return "alternate_email"; }
         if key == "phone" { return "call"; }
         if key == "objects" { return "widgets"; }
-        if key == "file" { return "draft"; }
+        if key == "files" { return "draft"; }
         "text_fields"
     }
 }
@@ -66,7 +65,6 @@ export global PropertyFormatChoices {
 // CVS.SCM.420.101.DSK — property-format-menu overlay (borderless surface card, elevation level-2).
 export component PropertyFormatMenu inherits Rectangle {
     in property <string> selected: "text";
-  // When set (e.g. CVS.BLK.120.202.DSK), menu rows use this Dewey code for tests.
     in property <string> row-code: "CVS.SCM.420.101.DSK";
     in property <string> row-value-prefix: "format";
     callback picked(/* key */ string);
@@ -100,12 +98,6 @@ export component PropertyFormatMenu inherits Rectangle {
                 root.picked(choice.key);
             }
         }
-    }
-
-    TouchArea {
-        width: 100%;
-        height: 100%;
-        enabled: false;
     }
 }
 
@@ -242,6 +234,36 @@ export component StatusValuePicker inherits Rectangle {
     }
 }
 
+export component PropertyFormatMenuBody inherits Rectangle {
+    in property <string> selected: "text";
+    callback pick(string);
+    callback close();
+
+    width: 260px;
+    height: body.preferred-height;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-bg-surface-elevated;
+    accessible-role: list;
+    accessible-label: "CVS.SCM.420.101.DSK";
+    accessible-value: root.selected;
+
+    body := VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        for fmt in [
+            "text", "number", "select", "multi_select", "date", "checkbox", "url", "email", "phone", "objects", "files",
+        ] : ListItem {
+            width: 244px;
+            has-icon: true;
+            icon: CentralIcons.label;
+            label: fmt == "multi_select" ? "Multi-select" : fmt;
+            code: "CVS.SCM.420.101.DSK";
+            value: fmt;
+            clicked => { root.pick(fmt); root.close(); }
+        }
+    }
+}
+
 export component PropertyDialog inherits Rectangle {
     in-out property <bool> open: false;
     in-out property <bool> editing: false;
@@ -250,7 +272,8 @@ export component PropertyDialog inherits Rectangle {
     in-out property <string> property_format: "text";
     in-out property <string> allowed_types_csv: "";
     in-out property <bool> include_time: false;
-    in-out property <bool> format-menu-open: false;
+    in-out property <string> format_disabled_label: "enabled";
+    in-out property <bool> format_menu_open: false;
     callback save();
     callback cancel();
     callback cycle-format();
@@ -264,130 +287,111 @@ export component PropertyDialog inherits Rectangle {
         height: 100%;
         background: #000000A8;
 
-        backdrop := TouchArea {
+        TouchArea {
             width: parent.width;
             height: parent.height;
-            clicked => {
-                root.format-menu-open = false;
-                root.cancel();
-            }
+            clicked => { root.cancel(); }
         }
 
-        card := Rectangle {
-            width: Math.min(420px, parent.width - 32px);
-            height: Math.min(400px, parent.height - 48px);
+        dialog-card := Rectangle {
+            width: Math.min(480px, parent.width - 32px);
+            height: Math.min(420px, parent.height - 48px);
             x: (parent.width - self.width) / 2;
             y: (parent.height - self.height) / 2;
-            background: CentralTokens.color-surface;
+            background: CentralTokens.color-bg-surface-elevated;
             border-radius: CentralTokens.radius-lg;
             clip: true;
 
             VerticalLayout {
-                padding: CentralTokens.spacing-lg;
-                spacing: CentralTokens.spacing-md;
+                padding: CentralTokens.spacing-xl;
+                spacing: CentralTokens.spacing-lg;
 
                 Text {
                     text: root.editing ? "Edit property" : "New property";
                     color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-h3;
-                    font-weight: 700;
+                    font-size: CentralTokens.font-headline-sm;
+                    font-weight: 400;
                 }
 
-                Rectangle {
-                    height: 40px;
-                    border-radius: CentralTokens.radius-lg;
-                    border-width: name-input.has-focus ? 2px : 1px;
-                    border-color: name-input.has-focus
-                        ? CentralTokens.color-accent-primary
-                        : CentralTokens.color-outline-subtle;
-                    background: CentralTokens.color-surface;
-
-                    name-input := TextInput {
-                        x: CentralTokens.spacing-md;
-                        width: parent.width - 2 * CentralTokens.spacing-md;
-                        height: parent.height;
-                        text <=> root.property_name;
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-body-lg;
-                        vertical-alignment: center;
-                        accessible-role: text-input;
-                        accessible-label: "CVS.SCM.110.201.DSK";
-                        accessible-value: "name";
-                    }
-
-                    if root.property_name == "" : Text {
-                        x: CentralTokens.spacing-md;
-                        height: parent.height;
-                        text: "Property name";
-                        color: CentralTokens.color-on-surface-muted;
-                        font-size: CentralTokens.font-body-lg;
-                        vertical-alignment: center;
-                    }
-                }
-
-                format-touch := Rectangle {
-                    height: 40px;
-                    border-radius: CentralTokens.radius-lg;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-outline-subtle;
-                    background: root.editing
-                        ? CentralTokens.color-bg-surface-elevated
-                        : CentralTokens.color-surface;
-                    opacity: root.editing ? 0.55 : 1.0;
-
-                    HorizontalLayout {
-                        padding-left: CentralTokens.spacing-md;
-                        padding-right: CentralTokens.spacing-md;
-                        spacing: CentralTokens.spacing-sm;
-
-                        Image {
-                            width: 20px;
-                            height: 20px;
-                            y: (parent.height - self.height) / 2;
-                            source: CatalogIcons.icon(PropertyFormatChoices.icon-name-for(root.property_format));
-                            colorize: CentralTokens.color-on-surface;
-                        }
-
-                        Text {
-                            horizontal-stretch: 1;
-                            text: PropertyFormatChoices.label-for(root.property_format);
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-body-md;
-                            vertical-alignment: center;
-                        }
-
-                        Image {
-                            width: 20px;
-                            height: 20px;
-                            y: (parent.height - self.height) / 2;
-                            source: CentralIcons.chevron-down;
-                            colorize: CentralTokens.color-on-surface;
-                        }
-                    }
-
-                    TouchArea {
-                        width: parent.width;
-                        height: parent.height;
-                        enabled: !root.editing;
-                        accessible-role: button;
-                        accessible-label: "CVS.SCM.110.201.DSK";
-                        accessible-value: root.editing ? "disabled:" + root.property_format : "format-pick";
-                        clicked => {
-                            if !root.editing {
-                                root.format-menu-open = !root.format-menu-open;
+                VerticalLayout {
+                    spacing: 6px;
+                    Rectangle {
+                        height: 40px;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        border-radius: CentralTokens.radius-md;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-subtle;
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-md;
+                            padding-right: CentralTokens.spacing-md;
+                            name-input := TextInput {
+                                accessible-label: "CVS.SCM.110.201.DSK";
+                                accessible-value: "name";
+                                horizontal-stretch: 1;
+                                text <=> root.property_name;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-md;
+                                vertical-alignment: center;
+                            }
+                            if root.property_name == "" : Text {
+                                text: "Property name";
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-body-md;
+                                vertical-alignment: center;
                             }
                         }
                     }
+                    Rectangle {
+                        height: 20px;
+                    }
                 }
 
-                if root.format-menu-open && !root.editing : PropertyFormatMenu {
-                    selected: root.property_format;
-                    row-code: "CVS.SCM.110.201.DSK";
-                    picked(key) => {
-                        root.property_format = key;
-                        root.format-menu-open = false;
+                MenuSectionLabel { label: "Format"; width: 100%; }
+
+                VerticalLayout {
+                    spacing: 6px;
+                    Rectangle {
+                        height: 40px;
+                        border-radius: CentralTokens.radius-md;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-subtle;
+                        opacity: root.editing ? 0.55 : 1.0;
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-md;
+                            padding-right: CentralTokens.spacing-md;
+                            Text {
+                                text: root.property_format == "multi_select" ? "Multi-select" : root.property_format;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-md;
+                                vertical-alignment: center;
+                                horizontal-stretch: 1;
+                            }
+                            Image {
+                                source: CentralIcons.chevron-down;
+                                width: 20px;
+                                height: 20px;
+                                colorize: CentralTokens.color-text-secondary;
+                                y: (parent.height - self.height) / 2;
+                            }
+                        }
+                        format-touch := TouchArea {
+                            width: parent.width;
+                            height: parent.height;
+                            enabled: !root.editing;
+                            accessible-role: button;
+                            accessible-label: "CVS.SCM.110.201.DSK";
+                            accessible-value: root.editing
+                                ? "disabled:" + root.property_format
+                                : "enabled:" + root.property_format;
+                            clicked => {
+                                if !root.editing {
+                                    root.format_menu_open = true;
+                                    format-menu.show();
+                                }
+                            }
+                        }
                     }
-                    dismissed => { root.format-menu-open = false; }
                 }
 
                 if root.property_format == "date" : HorizontalLayout {
@@ -409,59 +413,95 @@ export component PropertyDialog inherits Rectangle {
                     spacing: CentralTokens.spacing-xs;
                     Rectangle {
                         height: 40px;
-                        background: CentralTokens.color-surface;
-                        border-radius: CentralTokens.radius-lg;
-                        border-width: allowed-input.has-focus ? 2px : 1px;
-                        border-color: allowed-input.has-focus
-                            ? CentralTokens.color-accent-primary
-                            : CentralTokens.color-outline-subtle;
-                        allowed-input := TextInput {
-                            x: CentralTokens.spacing-md;
-                            width: parent.width - 2 * CentralTokens.spacing-md;
-                            height: parent.height;
-                            text <=> root.allowed_types_csv;
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-body-sm;
-                            vertical-alignment: center;
-                            accessible-role: text-input;
-                            accessible-label: "CVS.SCM.110.201.DSK";
-                            accessible-value: "allowed-types";
-                        }
-                        if root.allowed_types_csv == "" : Text {
-                            x: CentralTokens.spacing-md;
-                            height: parent.height;
-                            text: "Allowed types (comma separated, blank = any)";
-                            color: CentralTokens.color-on-surface-muted;
-                            font-size: CentralTokens.font-caption;
-                            vertical-alignment: center;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        border-radius: CentralTokens.radius-md;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-subtle;
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-md;
+                            padding-right: CentralTokens.spacing-md;
+                            allowed-input := TextInput {
+                                accessible-label: "CVS.SCM.110.201.DSK";
+                                accessible-value: "allowed-types";
+                                horizontal-stretch: 1;
+                                text <=> root.allowed_types_csv;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-md;
+                                vertical-alignment: center;
+                            }
+                            if root.allowed_types_csv == "" : Text {
+                                text: "Allowed types (blank = any)";
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-body-md;
+                                vertical-alignment: center;
+                            }
                         }
                     }
+                    Rectangle { height: 20px; }
                 }
 
                 HorizontalLayout {
                     spacing: CentralTokens.spacing-sm;
                     alignment: end;
-                    Button {
-                        label: "Cancel";
-                        style: ButtonStyle.outline;
-                        padding-x: CentralTokens.spacing-md;
-                        code: "CVS.SCM.110.201.DSK";
-                        value: "cancel";
-                        clicked => {
-                            root.format-menu-open = false;
-                            root.cancel();
+                    Rectangle {
+                        min-width: 88px;
+                        height: 36px;
+                        border-radius: CentralTokens.radius-full;
+                        background: transparent;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-strong;
+                        Text {
+                            text: "Cancel";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "CVS.SCM.110.201.DSK";
+                            accessible-value: "cancel";
+                            width: parent.width;
+                            height: parent.height;
+                            clicked => { root.cancel(); }
                         }
                     }
-                    Button {
-                        label: root.editing ? "Save" : "Create";
-                        padding-x: CentralTokens.spacing-md;
-                        code: "CVS.SCM.110.201.DSK";
-                        value: "save";
-                        clicked => {
-                            root.format-menu-open = false;
-                            root.save();
+                    Rectangle {
+                        min-width: 96px;
+                        height: 36px;
+                        border-radius: CentralTokens.radius-full;
+                        background: CentralTokens.color-accent-primary;
+                        Text {
+                            text: root.editing ? "Save" : "Create";
+                            color: CentralTokens.color-on-accent;
+                            font-size: CentralTokens.font-body-sm;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            width: parent.width;
+                            height: parent.height;
+                            accessible-role: button;
+                            accessible-label: "CVS.SCM.110.201.DSK";
+                            accessible-value: "save";
+                            clicked => { root.save(); }
                         }
                     }
+                }
+            }
+
+            format-menu := PopupWindow {
+                x: dialog-card.width - 280px;
+                y: 180px;
+                width: 260px;
+                height: format-menu-body.height;
+                close-policy: close-on-click-outside;
+                format-menu-body := PropertyFormatMenuBody {
+                    selected: root.property_format;
+                    pick(fmt) => { root.property_format = fmt; }
+                    close => { root.format_menu_open = false; }
                 }
             }
         }

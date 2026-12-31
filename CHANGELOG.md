@@ -15,6 +15,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 - Editor property/status pickers and Dec 31 Figma alignment (`CVS.BLK.420.101`, `CVS.SCM.420.101`, add-property overlay, table block, conflict card; CNTRL-F-008, #1141, branch `cursor/editor-pickers-1141-c10d`).
+- **Home Page** rail section menus, item context and catalog search overlays, Settings **New** menu, property format menu, and home type query views (`SHL.RAL.410.105`, `CVS.BLK.430.105/106`, `SHL.RAL.230.003/004`, `SHL.RAL.420.205`, `CVS.SCM.420.101`, `CVS.QRY.210.101`; #1138, `cursor/home-rail-query-overlays-7a88`).
+- CNTRL-F-461 (#1134): outlined secondary buttons use `CentralTokens.color-border-strong`; Cancel actions use `ButtonStyle.outline`; Border Rule C drops resting borders on modal cards, the mobile nav bar and avatars in the touched shell files.
+- **Agents** (`plugins/ai/ui/agt/`, #1143): Agents Central naming, Google Messages–style chat bubbles (accent/tint right, surface/elevated left, 85% max width), Border Rule C on cards and hub chrome, outlined secondary actions on approval and undo controls.
+- Vault entry onboarding Slint parity with Dec 31 Figma (Border Rule C, outlined secondary): `entry-choices.slint`, onboarding screens, and no-key-store dialog (`CNTRL-F-008`, #1140).
+- Extension hub, account menu, and switch vault Slint aligned to Dec 31 Figma (Border Rule C, outlined secondaries, extension header on/off switch, floating account menu, switch vault copy and layout) (`EXT.MGR.010.001`, `SHL.STM.410.005`, `SHL.STM.410.006`, #1139).
+- **Central Network** (#1129): vault ID and network signing key derive from the wrap key (`ENG.NET.110.201.COR`); opt-in username registration behind `CentralNetworkBridge` and `MockCentralNetworkRegistry` (`ENG.NET.110.202.COR`); bridge API documented for the Join Central Network dialog (#1137).
 - CNTRL-F-460: `screen_reach` allowlist — drop `MenuSectionLabel` now that the shell shows it in the new-type flow.
 - Wiring map refresh from Figma Wiring page trim-and-keep (Dec 31, CNTRL-F-008, #997): 86 wiring rows (TI-2, TI-7 added), 27 ANSWERED notes, left/right side rail labels; regenerated `docs/design/wiring/`.
 - **Left / right side rails** (CNTRL-T-077, #905): Slint `LeftSideRail` at `ui/rail/left-side-rail.slint`; Dewey 10.0.2 prose uses Left/Right side rail; wiring data matches Figma (`space-rail/workspace-header`, `space-rail/space-menu`, `right-side-rail*`).
