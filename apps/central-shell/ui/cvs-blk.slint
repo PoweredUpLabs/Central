@@ -342,7 +342,7 @@ export component ObjectPageEditor inherits Flickable {
                             y: (parent.height - self.height) / 2;
                             border-radius: CentralTokens.radius-xs;
                             border-width: 2px;
-                            border-color: root.task-done ? CentralTokens.color-accent-primary : CentralTokens.color-text-muted;
+                            border-color: root.task-done ? CentralTokens.color-accent-text-accent : CentralTokens.color-text-muted;
                             background: root.task-done ? CentralTokens.color-accent-primary : transparent;
                             accessible-role: checkbox;
                             accessible-checkable: true;
@@ -1138,7 +1138,7 @@ export component ObjectPageEditor inherits Flickable {
                                             width: 18px;
                                             height: 18px;
                                             source: block.checked ? CentralIcons.check-box : CentralIcons.check-box-blank;
-                                            colorize: block.checked ? CentralTokens.color-accent-primary : CentralTokens.color-text-secondary;
+                                            colorize: block.checked ? CentralTokens.color-accent-text-accent : CentralTokens.color-text-secondary;
                                         }
                                         TouchArea {
                                             accessible-role: checkbox;

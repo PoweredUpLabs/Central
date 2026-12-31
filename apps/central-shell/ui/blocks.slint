@@ -118,7 +118,7 @@ export component TodoBlock inherits HorizontalLayout {
             width: 18px;
             height: 18px;
             source: root.checked ? CentralIcons.check-box : CentralIcons.check-box-blank;
-            colorize: root.checked ? CentralTokens.color-accent-primary : CentralTokens.color-text-secondary;
+            colorize: root.checked ? CentralTokens.color-accent-text-accent : CentralTokens.color-text-secondary;
         }
 
         TouchArea {
@@ -247,7 +247,7 @@ export component CalloutBlock inherits VerticalLayout {
                     width: 18px;
                     height: 18px;
                     source: CentralIcons.lightbulb;
-                    colorize: CentralTokens.color-accent-primary;
+                    colorize: CentralTokens.color-accent-text-accent;
                 }
             }
 

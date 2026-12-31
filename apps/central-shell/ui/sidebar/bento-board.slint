@@ -27,7 +27,7 @@ component AppearanceRow inherits Rectangle {
             y: (parent.height - self.height) / 2;
             border-radius: CentralTokens.radius-full;
             border-width: root.chosen ? 4px : 1px;
-            border-color: root.chosen ? CentralTokens.color-accent-primary : CentralTokens.color-text-secondary;
+            border-color: root.chosen ? CentralTokens.color-accent-text-accent : CentralTokens.color-text-secondary;
         }
         if !root.radio : Image {
             source: CentralIcons.delete;

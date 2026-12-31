@@ -17,6 +17,7 @@ pub fn shl_ent_010_002_surface_tokens() {
     assert_eq!(hex(tokens.get_color_bg_rail_inner()), "#29292E");
     assert_eq!(hex(tokens.get_color_bg_surface_active()), "#3A3A40");
     assert_eq!(hex(tokens.get_color_accent_primary()), "#6E0ACD");
+    assert_eq!(hex(tokens.get_color_border_focus()), "#6E0ACD");
     assert_eq!(hex(tokens.get_color_on_accent()), "#FFFFFF");
 
     // The tokens are live: changing one restyles what reads it.

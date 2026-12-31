@@ -158,7 +158,7 @@ export component CalendarView inherits VerticalLayout {
                 border-color: CentralTokens.color-border-focus;
                 Text {
                     text: cell.label;
-                    color: cell.today ? CentralTokens.color-accent-primary
+                    color: cell.today ? CentralTokens.color-accent-text-accent
                         : (cell.in-month ? CentralTokens.color-text-primary : CentralTokens.color-text-muted);
                     font-size: CentralTokens.font-caption;
                     font-weight: cell.today ? 700 : 400;
