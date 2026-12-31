@@ -6,9 +6,6 @@
 <g id="Inset chamfer" opacity="0.66">
 <path id="Inset chamfer_2" d="M173.6 71.2002H194.4L202.4 79.2002V100L194.4 108H173.6L165.6 100V79.2002L173.6 71.2002Z" stroke-width="1.6" stroke-linejoin="round" stroke="white" />
 </g>
-<g id="Powerline bolt">
-<path id="Powerline bolt_2" d="M184.686 78.4004L174.4 90.6504H182.286L180.228 100.8L193.6 85.7504H185.028L184.686 78.4004Z" fill="white" />
-</g>
 <g id="Trace connection pads">
 <g id="Port / North">
 <circle id="Terminal pad" cx="184" cy="57.6004" r="3.2" fill="white" />
