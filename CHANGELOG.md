@@ -16,6 +16,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 ## [Unreleased]
 - **Template share & marketplace** (#1137): Template Share menu B, Publish to Marketplace dialog (name, tags, description), Join / Connect Central Network dialog (username taken state), and published share dropdown row in Slint (`CVS.SCM.220.201.DSK`).
 - **Central Network** (#1129): vault ID and network signing key derive from the wrap key (`ENG.NET.110.201.COR`); opt-in username registration behind `CentralNetworkBridge` and `MockCentralNetworkRegistry` (`ENG.NET.110.202.COR`); bridge API documented for the Join Central Network dialog (#1137).
+- CNTRL-F-460: `screen_reach` allowlist — drop `MenuSectionLabel` now that the shell shows it in the new-type flow.
 - Wiring map refresh from Figma Wiring page trim-and-keep (Dec 31, CNTRL-F-008, #997): 86 wiring rows (TI-2, TI-7 added), 27 ANSWERED notes, left/right side rail labels; regenerated `docs/design/wiring/`.
 - **Left / right side rails** (CNTRL-T-077, #905): Slint `LeftSideRail` at `ui/rail/left-side-rail.slint`; Dewey 10.0.2 prose uses Left/Right side rail; wiring data matches Figma (`space-rail/workspace-header`, `space-rail/space-menu`, `right-side-rail*`).
 - Docs: Screens & Workflows Figma workflow — drafts on **Drafts** (`4434:4`), approved frames on numbered Dewey pages, empty `---` headers, deprecate drafts to **References** (`AGENTS.md`, `figma-to-slint-pipeline.md`).
