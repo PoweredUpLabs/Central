@@ -2675,6 +2675,8 @@ fn publish_cards(
         .filter(|c| !c.visible)
         .map(|c| date_key(&c.property_key))
         .collect();
+    let today = today_local();
+    let mut options = BTreeMap::new();
     let mut out = Vec::new();
     for doc in rows {
         let cover = if cover_key.is_empty() {
@@ -2700,16 +2702,17 @@ fn publish_cards(
         } else {
             prop_text(doc, date_prop)
         };
-        let due_label = day_of(doc, date_prop, &timed)
-            .filter(|_| !due_off)
-            .map_or_else(String::new, |day| {
-                let format = if day.year() == this_year {
-                    "%b %-d"
-                } else {
-                    "%b %-d, %Y"
-                };
-                day.format(format).to_string()
-            });
+        let due_day = day_of(doc, date_prop, &timed).filter(|_| !due_off);
+        let overdue = due_day.is_some_and(|day| day < today) && !crate::object_is_done(doc);
+        let due_label = due_day.map_or_else(String::new, |day| {
+            let format = if day.year() == this_year {
+                "%b %-d"
+            } else {
+                "%b %-d, %Y"
+            };
+            day.format(format).to_string()
+        });
+        let extras = grid::board_extras(vault, doc, &priority, &off, &mut options)?;
         out.push(serde_json::json!({
             "id": doc.id,
             "title": doc.title(),
@@ -2722,6 +2725,10 @@ fn publish_cards(
             "priority": priority,
             "due": due,
             "due_label": due_label,
+            "overdue": overdue,
+            "priority_color": extras.priority_color,
+            "assignee": extras.assignee,
+            "project": extras.project,
             "tags": if off.contains("tag") || off.contains("tags") {
                 Vec::new()
             } else {
@@ -2866,6 +2873,45 @@ fn publish_graph(
 mod tests {
     use super::*;
     use tempfile::tempdir;
+
+    /// CVS.QRY.220.205 — a board card carries its priority colour, assignee and
+    /// whether its date has passed.
+    #[test]
+    fn board_cards_carry_their_details() {
+        let dir = tempdir().unwrap();
+        let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space = "space-personal-vault";
+        let owner = vault
+            .create_object_with_id("tasks-owner", space, ObjectType::Task, "Tasks", None)
+            .unwrap();
+        vault
+            .create_object_with_id("late", space, ObjectType::Task, "Pay rent", None)
+            .unwrap();
+        for (key, kind, value) in [
+            ("priority", "select", "High"),
+            ("assignee", "text", "Pat Lee"),
+            ("due_date", "date", "2020-01-02"),
+        ] {
+            vault
+                .set_object_property("late", key, kind, value, true)
+                .unwrap();
+        }
+        vault
+            .save_view(&owner.id, &ViewDef::new("v1", "All", ViewLayout::Kanban))
+            .unwrap();
+        let mut session = ViewsSession {
+            owner_id: owner.id.clone(),
+            active_view_id: "v1".into(),
+            ..ViewsSession::default()
+        };
+        refresh_session(&vault, &mut session).unwrap();
+        let cards: Vec<serde_json::Value> = serde_json::from_str(&session.cards_json).unwrap();
+        let card = cards.iter().find(|c| c["id"] == "late").unwrap();
+        assert_eq!(card["assignee"], "PL");
+        assert_eq!(card["overdue"], true);
+        assert_eq!(card["due_label"], "Jan 2, 2020");
+        assert_eq!(card["priority_color"], "red");
+    }
 
     /// CVS.BLK.140.006 — a set's views learn which shown tasks are done, so the
     /// grid, list, gallery, board and calendar day can strike them through.

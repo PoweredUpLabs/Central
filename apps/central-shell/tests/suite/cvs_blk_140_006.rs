@@ -190,6 +190,10 @@ async fn set_views() -> Result<(), String> {
             inline_b: "".into(),
             inline_c: "".into(),
             done,
+            overdue: Default::default(),
+            priority_color: Default::default(),
+            assignee: Default::default(),
+            project: Default::default(),
         };
         views.set_owner_id("set-tasks".into());
         views.set_rows(rows());
@@ -205,6 +209,7 @@ async fn set_views() -> Result<(), String> {
                 ids_csv: "task-open".into(),
                 titles_csv: OPEN.into(),
                 cards: ModelRc::from(Rc::new(VecModel::from(vec![row("task-open", OPEN, false)]))),
+                details: Default::default(),
             },
             central_shell::UiViewsKanbanColumn {
                 key: "Done".into(),
@@ -213,6 +218,7 @@ async fn set_views() -> Result<(), String> {
                 ids_csv: "task-done".into(),
                 titles_csv: DONE.into(),
                 cards: ModelRc::from(Rc::new(VecModel::from(vec![row("task-done", DONE, true)]))),
+                details: Default::default(),
             },
         ]))));
         views.set_calendar_open_day("2026-12-03".into());
@@ -309,6 +315,7 @@ pub fn cvs_qry_220_205_set_board_card_per_object() {
                 ids_csv: "".into(),
                 titles_csv: "".into(),
                 cards: ModelRc::from(Rc::new(VecModel::from(cards))),
+                details: Default::default(),
             };
         views.set_owner_id("set-tasks".into());
         views.set_layout("kanban".into());

@@ -71,16 +71,6 @@ export struct UiViewRow {
     done: bool,
 }
 
-export struct UiViewsKanbanColumn {
-    key: string,
-    color: string,
-    hidden: bool,
-    ids_csv: string,
-    titles_csv: string,
-    // One row per card in the column, so a done task can be struck through.
-    cards: [UiViewRow],
-}
-
 // CVS.QRY.240.102.DSK — one tag chip on a gallery card.
 export struct UiCardTag {
     name: string,
@@ -107,6 +97,23 @@ export struct UiViewCard {
     inline_c: string,
     // CVS.BLK.140.006 — the task's Done checkbox is ticked; its title is struck.
     done: bool,
+    // CVS.QRY.220.205 — what a board card shows.
+    overdue: bool,
+    priority_color: string,
+    assignee: string,
+    project: string,
+}
+
+export struct UiViewsKanbanColumn {
+    key: string,
+    color: string,
+    hidden: bool,
+    ids_csv: string,
+    titles_csv: string,
+    // One row per card in the column, so a done task can be struck through.
+    cards: [UiViewRow],
+    // What each card shows under its title, aligned by index with `cards`.
+    details: [UiViewCard],
 }
 
 export struct UiGraphNode {
@@ -380,6 +387,8 @@ export global ViewsUiBridge {
     callback colour_kanban_group(/* group */ string, /* color */ string);
     callback restore_kanban_group(/* group */ string);
     callback move_kanban_card(/* object_id */ string, /* group */ string, /* index */ int);
+    // CVS.BLK.120.201 — the Done box on a board card.
+    callback set_card_done(/* object_id */ string, /* done */ bool);
     callback set_calendar_property(/* property */ string);
     callback drag_calendar_card(/* object_id */ string, /* day */ string);
     callback create_on_day(/* day */ string);
