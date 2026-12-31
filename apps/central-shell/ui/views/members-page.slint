@@ -1,12 +1,16 @@
 // ENG.MBR.220.201.DSK — Members grid view (lines-only, shared view toolbar pattern).
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
-import { BarIconButton, MenuCard, MenuHeading, MenuItem } from "view-menu.slint";
+import { BarIconButton, MenuCard, MenuHeading, MenuItem, MenuDivider, MenuNote } from "view-menu.slint";
 
 export struct UiMemberRow {
     id: string,
     name: string,
+    handle: string,
+    initials: string,
     role: string,
+    permissions: string,
     joined: string,
+    actions: string,
     selected: bool,
 }
 
@@ -15,11 +19,12 @@ export component MembersPage inherits Rectangle {
     in-out property <string> search: "";
     in-out property <string> open-toolbar-menu: "";
     in-out property <int> selected-count: 0;
+    in-out property <string> filter-selection: "All";
     callback invite-member();
     callback change-role();
     callback remove-selected();
     callback toggle-row(string);
-    callback search-changed(string);
+    callback close-page();
 
     background: CentralTokens.color-surface-background;
     accessible-role: groupbox;
@@ -27,17 +32,27 @@ export component MembersPage inherits Rectangle {
     accessible-value: "members|" + root.rows.length;
 
     VerticalLayout {
-        padding-top: 28px;
+        padding-top: CentralTokens.spacing-xl;
         padding-left: 30px;
         padding-right: 30px;
         padding-bottom: 36px;
-        spacing: 12px;
+        spacing: CentralTokens.spacing-md;
 
-        Text {
-            text: "Members";
-            color: CentralTokens.color-text-primary;
-            font-size: 24px;
-            font-weight: 400;
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-md;
+            Text {
+                horizontal-stretch: 1;
+                text: "Members";
+                color: CentralTokens.color-text-primary;
+                font-size: 24px;
+                font-weight: 400;
+            }
+            BarIconButton {
+                icon: CentralIcons.find-close;
+                dewey: "ENG.MBR.220.009.DSK";
+                value: "close";
+                clicked => { root.close-page(); }
+            }
         }
 
         // ENG.MBR.220.009.DSK — members toolbar
@@ -79,17 +94,16 @@ export component MembersPage inherits Rectangle {
                     width: change-text.preferred-width + 24px;
                     height: 36px;
                     border-radius: CentralTokens.radius-full;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-strong;
-                    background: transparent;
+                    background: change-touch.has-hover ? CentralTokens.color-accent-primary.brighter(12%) : CentralTokens.color-accent-primary;
                     change-text := Text {
                         text: "Change role";
-                        color: CentralTokens.color-text-primary;
+                        color: CentralTokens.color-on-accent;
                         font-size: CentralTokens.font-body-sm;
+                        font-weight: 600;
                         horizontal-alignment: center;
                         vertical-alignment: center;
                     }
-                    TouchArea {
+                    change-touch := TouchArea {
                         accessible-role: button;
                         accessible-label: "ENG.MBR.220.009.DSK";
                         accessible-value: "change-role";
@@ -147,35 +161,69 @@ export component MembersPage inherits Rectangle {
             }
         }
 
+        if root.open-toolbar-menu == "filter" : MenuCard {
+            width: 260px;
+            MenuHeading { text: "Role"; dewey: "ENG.MBR.220.009.DSK"; value: "heading:role"; }
+            for role in ["All", "Owner", "Agent", "Editor", "Guest"] : MenuItem {
+                label: role;
+                selected: root.filter-selection == role;
+                dewey: "ENG.MBR.220.009.DSK";
+                value: "filter:" + role;
+                clicked => {
+                    root.filter-selection = role;
+                    root.open-toolbar-menu = "";
+                }
+            }
+        }
+        if root.open-toolbar-menu == "sort" : MenuCard {
+            width: 260px;
+            MenuHeading { text: "Sort by"; dewey: "ENG.MBR.220.009.DSK"; value: "heading:sort"; }
+            MenuItem { label: "Name"; dewey: "ENG.MBR.220.009.DSK"; value: "sort:name"; }
+            MenuItem { label: "Joined"; dewey: "ENG.MBR.220.009.DSK"; value: "sort:joined"; }
+        }
+
         Rectangle {
             height: 36px;
             HorizontalLayout {
                 spacing: 12px;
-                Text {
-                    width: 32px;
-                    text: "";
-                }
+                Text { width: 32px; text: ""; }
                 Text {
                     horizontal-stretch: 2;
                     text: "Name";
                     color: CentralTokens.color-text-muted;
-                    font-size: 11px;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+                Text {
+                    width: 100px;
+                    text: "Role";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
                     font-weight: 600;
                     vertical-alignment: center;
                 }
                 Text {
                     width: 120px;
-                    text: "Role";
+                    text: "Permissions";
                     color: CentralTokens.color-text-muted;
-                    font-size: 11px;
+                    font-size: CentralTokens.font-caption;
                     font-weight: 600;
                     vertical-alignment: center;
                 }
                 Text {
-                    width: 140px;
+                    width: 100px;
                     text: "Joined";
                     color: CentralTokens.color-text-muted;
-                    font-size: 11px;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+                Text {
+                    width: 100px;
+                    text: "Actions";
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
                     font-weight: 600;
                     vertical-alignment: center;
                 }
@@ -187,8 +235,9 @@ export component MembersPage inherits Rectangle {
             content-width: self.width;
             content-height: list.preferred-height;
             list := VerticalLayout {
-                for row in root.rows : Rectangle {
-                    height: 40px;
+                for row[index] in root.rows : Rectangle {
+                    visible: root.filter-selection == "All" || row.role == root.filter-selection;
+                    height: 44px;
                     background: row-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
                     border-radius: CentralTokens.radius-sm;
                     HorizontalLayout {
@@ -200,7 +249,7 @@ export component MembersPage inherits Rectangle {
                             height: 18px;
                             y: (parent.height - self.height) / 2;
                             border-radius: CentralTokens.radius-xs;
-                            border-width: 1px;
+                            border-width: row.selected ? 0px : 1px;
                             border-color: CentralTokens.color-border-strong;
                             background: row.selected ? CentralTokens.color-accent-primary : transparent;
                             if row.selected : Image {
@@ -209,26 +258,77 @@ export component MembersPage inherits Rectangle {
                                 height: 14px;
                                 colorize: CentralTokens.color-on-accent;
                             }
+                            cb-touch := TouchArea {
+                                accessible-role: checkbox;
+                                accessible-label: "ENG.MBR.220.201.DSK";
+                                accessible-value: "select:" + row.id;
+                                clicked => {
+                                    if row.selected { root.selected-count -= 1; } else { root.selected-count += 1; }
+                                    root.rows[index].selected = !row.selected;
+                                    root.toggle-row(row.id);
+                                }
+                            }
                         }
-                        Text {
+                        HorizontalLayout {
                             horizontal-stretch: 2;
-                            text: row.name;
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-body-sm;
-                            vertical-alignment: center;
-                            overflow: elide;
+                            spacing: 8px;
+                            Rectangle {
+                                width: 24px;
+                                height: 24px;
+                                y: (parent.height - self.height) / 2;
+                                border-radius: CentralTokens.radius-full;
+                                background: CentralTokens.color-surface-highlight;
+                                Text {
+                                    text: row.initials;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: 10px;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            VerticalLayout {
+                                spacing: 0px;
+                                Text {
+                                    text: row.name;
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    overflow: elide;
+                                }
+                                Text {
+                                    text: row.handle;
+                                    color: CentralTokens.color-text-muted;
+                                    font-size: CentralTokens.font-caption;
+                                    overflow: elide;
+                                }
+                            }
                         }
                         Text {
-                            width: 120px;
+                            width: 100px;
                             text: row.role;
                             color: CentralTokens.color-text-secondary;
                             font-size: CentralTokens.font-caption;
                             vertical-alignment: center;
                         }
                         Text {
-                            width: 140px;
+                            width: 120px;
+                            text: row.permissions;
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Text {
+                            width: 100px;
                             text: row.joined;
                             color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            width: 100px;
+                            text: row.actions;
+                            color: CentralTokens.color-text-secondary;
                             font-size: CentralTokens.font-caption;
                             vertical-alignment: center;
                         }
@@ -237,7 +337,11 @@ export component MembersPage inherits Rectangle {
                         accessible-role: button;
                         accessible-label: "ENG.MBR.220.201.DSK";
                         accessible-value: row.id + "|" + row.role;
-                        clicked => { root.toggle-row(row.id); }
+                        clicked => {
+                            if row.selected { root.selected-count -= 1; } else { root.selected-count += 1; }
+                            root.rows[index].selected = !row.selected;
+                            root.toggle-row(row.id);
+                        }
                     }
                 }
             }

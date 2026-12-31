@@ -261,15 +261,10 @@ export global ViewsUiBridge {
     in-out property <string> draft_summary_property: "score";
     in-out property <string> draft_summary_kind: "count_unique";
     in-out property <string> rename_draft: "";
-    // Anytype view bar: which menu is open ("filter", "sort", "view", "layout",
-    // "properties", "new", "filter_property", "filter_date" or "").
+    // Anytype view bar: which menu is open ("filter", "sort", "view_settings", "views_list",
+    // "layout", "properties", "new", "filter_property", "filter_date" or "").
     in-out property <string> open_menu: "";
     in-out property <string> new_menu_search: "";
-    in-out property <string> catalog_types_search: "";
-    in-out property <string> catalog_properties_search: "";
-    in-out property <bool> all_objects_mode: false;
-    in-out property <string> all_objects_query: "";
-    in-out property <[UiViewRow]> all_objects_rows: [];
     // Anytype view bar: the inline search field is open.
     in-out property <bool> search_open: false;
     // Order waiting on "Clear sort" in the sort menu (kept apart from the
