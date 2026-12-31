@@ -69,6 +69,16 @@ impl VaultCryptoState {
         hex::encode(self.account_signing.verifying_key().to_bytes())
     }
 
+    /// Central Network vault ID (`ENG.NET.110.201.COR`), derived from the wrap key only.
+    pub fn central_network_vault_id(&self) -> String {
+        vault_keys::derive_network_vault_id_from_wrap_key(&self.wrap_key)
+    }
+
+    /// Key that signs Central Network registry requests for this vault.
+    pub fn central_network_signing_key(&self) -> ed25519_dalek::SigningKey {
+        vault_keys::derive_network_signing_from_wrap_key(&self.wrap_key)
+    }
+
     pub fn device_public_hex(&self) -> String {
         hex::encode(self.device_signing.verifying_key().to_bytes())
     }
