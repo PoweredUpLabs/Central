@@ -21,7 +21,7 @@ Manual review checklists: [`manual-review-seven-tasks.md`](manual-review-seven-t
 |-------|-------|--------|
 | Crate unit & integration tests | Owning crate under `crates/*`, `apps/*`, `extensions/*` | Engine/contracts (`db-core`, `ui-bridge`, …) |
 | Slint UI tests | `apps/central-shell` (`tests/`, lib exports) | Shell controls via `accessible-label` = Dewey v4 ID |
-| **Workspace contracts** | Repo docs + CI | Cross-crate invariants; Dewey catalog parity |
+| **Workspace contracts** | Repo docs + local checks | Cross-crate invariants; Dewey catalog parity |
 | Wasm browser smoke | **Deferred** later sprint | Playwright (or equivalent) against Wasm build only |
 
 ## Harness (Sprint 0)
@@ -30,7 +30,7 @@ Manual review checklists: [`manual-review-seven-tasks.md`](manual-review-seven-t
 - Init: `init_no_event_loop()` for unit-style UI tests; `init_integration_test_with_system_time()` when an event loop is required (one such init per integration-test process).
 - Example: `apps/central-shell/tests/shell_ui_smoke.rs` opens settings via `CentralShell::open-settings`. Sprint 2 host/settings IDs are tagged in `apps/central-shell/tests/shl_ent_*.rs` and `shl_set_*.rs`.
 - Vault reads: `VaultManager::query_objects(..., capability)` (`ENG.VLT.220.101.COR`) — shell uses owner; HTTP/MCP pass verified UCAN → `QueryCapability::Ucan`; `None` returns empty. No caller SQL.
-- CI: `.github/workflows/cargo-test.yml`.
+- Local checks: [`local-checks.md`](local-checks.md).
 
 ## What we keep from Grounded Rules
 

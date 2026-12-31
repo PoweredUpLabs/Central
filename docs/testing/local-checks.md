@@ -48,8 +48,10 @@ export CARGO_PROFILE_DEV_DEBUG=0
 export CARGO_PROFILE_TEST_DEBUG=0
 export RUST_TEST_THREADS=2
 
-# One at a time: engines, then central-shell.
+# One crate at a time. Example: only the db-core crate.
 cargo test -p db-core -- --test-threads=2
+
+# Or test central-shell separately.
 cargo test -p central-shell -- --test-threads=2
 
 # When memory is tight, single test targets:
@@ -105,6 +107,36 @@ cargo deny check licenses
 
 A check passes when the known-failures script prints `no new failures`. If it
 says a listed test passes now, remove that line from the list.
+
+## Windows (Cara, Git Bash; local-only)
+
+These are the commands from the deprecated [`win11-shell.yml`](../../.github/workflows/win11-shell.yml).
+Run them on Cara in Git Bash from the repository root, one at a time, waiting for
+each to finish before starting the next. Use the Rust toolchain pinned in
+`rust-toolchain.toml`.
+
+```bash
+export CARGO_BUILD_JOBS=2
+export CARGO_PROFILE_DEV_DEBUG=0
+export CARGO_PROFILE_TEST_DEBUG=0
+export RUST_TEST_THREADS=2
+
+# ui-bridge and central-shell tests
+SLINT_EMIT_DEBUG_INFO=1 cargo test -p ui-bridge -p central-shell
+
+# Release build: only with Powerline's go-ahead. Close VS Code language servers first.
+cargo build --release -p central-shell
+```
+
+The exported `CARGO_BUILD_JOBS=2` and `RUST_TEST_THREADS=2` apply the RAM limits.
+To limit memory further, split the test run:
+
+```bash
+SLINT_EMIT_DEBUG_INFO=1 cargo test -j 2 -p ui-bridge -- --test-threads=2
+SLINT_EMIT_DEBUG_INFO=1 cargo test -j 2 -p central-shell -- --test-threads=2
+```
+
+The release binary is `target/release/central-shell.exe`.
 
 ## Release builds (local-only)
 
