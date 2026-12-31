@@ -15,7 +15,7 @@ When this file and a linked doc disagrees, the linked doc wins, and this file sh
 8. When you stop, leave a handoff comment, 15 lines or fewer: done, last commit, tests, next task, blockers. If nobody is actively working on it, drop your label and move it back to To Do.
 
 ## Always
-- Never push to `main` or force-push. GitHub Actions is off, so checks run on the laptop.
+- Never push to `main` or force-push. GitHub Actions is deprecated (2026-12-31): checks and builds run locally on Deandra and Cara, one job at a time to save RAM (docs/testing/local-checks.md).
 - Until the MVP and GUI project boards are cleared (Powerline, 2026-12-27): commit, push, open PRs, merge your own PRs into `staging` and post handoffs without asking. This does not cover `main`, Team Library publishing, another agent's PR or a parked PR.
 - Never close, delete, unlink or change the visibility of a GitHub Project.
 - Never commit, print or log keys, tokens or vault keys. Never touch a real vault: tests use temporary folders.
