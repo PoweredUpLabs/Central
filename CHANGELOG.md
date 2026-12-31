@@ -14,6 +14,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- CNTRL-F-461 (#1134): outlined secondary buttons use `CentralTokens.color-border-strong`; Cancel actions use `ButtonStyle.outline`; Border Rule C drops resting borders on modal cards, the mobile nav bar and avatars in the touched shell files.
 - **Agents** (`plugins/ai/ui/agt/`, #1143): Agents Central naming, Google Messages–style chat bubbles (accent/tint right, surface/elevated left, 85% max width), Border Rule C on cards and hub chrome, outlined secondary actions on approval and undo controls.
 - Vault entry onboarding Slint parity with Dec 31 Figma (Border Rule C, outlined secondary): `entry-choices.slint`, onboarding screens, and no-key-store dialog (`CNTRL-F-008`, #1140).
 - Extension hub, account menu, and switch vault Slint aligned to Dec 31 Figma (Border Rule C, outlined secondaries, extension header on/off switch, floating account menu, switch vault copy and layout) (`EXT.MGR.010.001`, `SHL.STM.410.005`, `SHL.STM.410.006`, #1139).
