@@ -9,7 +9,7 @@ Each has a live replacement. A frame count above 0 means a screen still shows th
 | Priority | Code | Old component | Replacement | Frames still using old |
 |---|---|---|---|---|
 | P1 | CVS.BLK.010.001 | [Deprecated] main-canvas | block-editor | 0 |
-| P1 | CVS.BLK.120.201 | [Deprecated] property-card | context-rail-property | 0 |
+| P1 | CVS.BLK.120.201 | [Deprecated] property-card | right-side-rail-property | 0 |
 | P1 | CVS.QRY.010.002 | [Deprecated] view-layout-picker | layout-menu | 0 |
 | P1 | CVS.QRY.010.002 | [Deprecated] submenu/menu-view-settings/layout | layout-menu | 0 |
 | P1 | CVS.QRY.010.009 | [Deprecated] view-toolbar | view-toolbar | 0 |
@@ -21,8 +21,8 @@ Each has a live replacement. A frame count above 0 means a screen still shows th
 | P1 | SHL.RAL.120.204 | old-side-rail/settings-back | side-rail/back | 0 |
 | P1 | SHL.RAL.220.001 | old-side-rail/settings-menu | side-rail/settings-menu | 0 |
 | P1 | SHL.RAL.250.001 | .[Archived] context-rail/type-editor | Editing type, Types & Properties page | 0 |
-| P1 | SHL.RAL.260.001 | .[Archived] context-rail/property-editor | context-rail/property-options | 0 |
-| P1 | SHL.RAL.260.001 | [Archived] property-editor | context-rail/property-options | 0 |
+| P1 | SHL.RAL.260.001 | .[Archived] context-rail/property-editor | right-side-rail/property-options | 0 |
+| P1 | SHL.RAL.260.001 | [Archived] property-editor | right-side-rail/property-options | 0 |
 | P1 | SHL.STM.410.001 | [Archived] start-menu · Dec 14 version | start-menu | 0 |
 | P1 | SHL.STM.410.001 | [Deprecated] start-menu · Dec 25 version | start-menu | 0 |
 | P2 | CVS.BLK.110.201 | object-header · option A (reference) | object-header | 0 |

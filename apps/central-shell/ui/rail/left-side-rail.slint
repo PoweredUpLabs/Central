@@ -1,9 +1,9 @@
-// Shell · App rail (`CNTRL-F-314`, `#634`).
-import { CentralTokens } from "design-tokens.slint";
-import { SectionHeader } from "components/section-header.slint";
-import { ListItem } from "components/list-item.slint";
+// Left side rail (`CNTRL-F-314`, `#634`, CNTRL-T-077).
+import { CentralTokens } from "../design-tokens.slint";
+import { SectionHeader } from "../components/section-header.slint";
+import { ListItem } from "../components/list-item.slint";
 
-export component AppRail inherits Rectangle {
+export component LeftSideRail inherits Rectangle {
     in property <string> space-name: "My Space";
     in property <[string]> favorites;
     in property <[string]> types;

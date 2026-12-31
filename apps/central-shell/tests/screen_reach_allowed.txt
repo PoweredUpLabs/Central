@@ -2,7 +2,7 @@
 # This list should only shrink. Delete a line when you connect or remove it.
 # Do not add a screen here to make the test pass.
 all-objects-page.slint::AllObjectsPage
-app-rail.slint::AppRail
+rail/left-side-rail.slint::LeftSideRail
 blocks.slint::BlockGutter
 blocks.slint::BlockText
 blocks.slint::BlockView

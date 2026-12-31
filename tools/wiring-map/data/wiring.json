@@ -107,7 +107,7 @@
 [
 "TP-11",
 "SHL.ENT.011.203 · button/top-bar Right rail toggle",
-"SHL.RAL.040.001 · context-rail (show or hide)",
+"SHL.RAL.040.001 · right-side-rail (show or hide)",
 "code exists, not yet compared with the library",
 ""
 ],
@@ -170,7 +170,7 @@
 [
 "SR-1",
 "SHL.RAL.110.001 · space-rail/workspace-header: name toggle",
-"SHL.RAL.410.102 · app-rail/workspace-menu",
+"SHL.RAL.410.102 · space-rail/space-menu",
 "not found in code",
 ""
 ],
@@ -372,21 +372,21 @@
 ],
 [
 "RR-2",
-"CVS.BLK.120.201 · context-rail-property: property name",
-"SHL.RAL.260.001 · context-rail/property-options",
+"CVS.BLK.120.201 · right-side-rail-property: property name",
+"SHL.RAL.260.001 · right-side-rail/property-options",
 "built from the library",
 ""
 ],
 [
 "RR-3",
-"CVS.BLK.120.201 · context-rail-property: select or tag value",
+"CVS.BLK.120.201 · right-side-rail-property: select or tag value",
 "CVS.BLK.420.101 · select-value-popover",
 "not found under this code",
 ""
 ],
 [
 "RR-4",
-"CVS.BLK.120.201 · context-rail-property: date value",
+"CVS.BLK.120.201 · right-side-rail-property: date value",
 "CVS.BLK.140.005 · date-picker",
 "code exists, not yet compared with the library",
 ""

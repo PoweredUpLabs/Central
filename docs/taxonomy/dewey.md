@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 10.0.1**
+**Version: 10.0.2**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **10.0.1** (paired with `dewey-proposed.md` **10.0.1**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **10.0.2** (paired with `dewey-proposed.md` **10.0.2**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -305,7 +305,7 @@ Full list with names and old codes: §9.4.
 
 **SHL.NTF — Notifications**
 
-- `SHL.NTF.010.001.DSK` Notification Inbox panel: in the App Rail, or a popover when the rail is collapsed (component `notification-inbox`) (📋) — approved 2026-12-26
+- `SHL.NTF.010.001.DSK` Notification Inbox panel: in the Left side rail, or a popover when the rail is collapsed (component `notification-inbox`) (📋) — approved 2026-12-26
 - `SHL.NTF.310.001.DSK` Notification row; a click opens the notification in the main canvas (component `notification-row`) (📋) — approved 2026-12-26
 
 **SHL.RAL — Right side rail (was SHL.CRL)**
@@ -819,7 +819,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **839** live codes in 10.0.1 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **839** live codes in 10.0.2 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -1091,10 +1091,10 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 
 | Code | Figma component | Node |
 |---|---|---|
-| `SHL.RAL.110.001.DSK` | app-rail/workspace-header (draft) | `354:9061` |
-| `SHL.RAL.210.007.DSK` | App rail Bento · Bin (was widget · Bin) | `110:909` |
+| `SHL.RAL.110.001.DSK` | space-rail/workspace-header (draft) | `354:9061` |
+| `SHL.RAL.210.007.DSK` | Left side rail Bento · Bin (was widget · Bin) | `110:909` |
 | `SHL.RAL.240.001.DSK` | bin-page | `44:564` |
-| `SHL.RAL.410.102.DSK` | app-rail/workspace-menu (draft) | `354:9089` |
+| `SHL.RAL.410.102.DSK` | space-rail/space-menu (draft) | `354:9089` |
 | `SHL.ENT.011.074.DSK` | list-item (primitive, replaces menu/base-row) | `354:78` |
 | `SHL.ENT.011.075.DSK` | app-pin (**retired**, archived in Figma) | archived |
 | `SHL.ENT.011.076.DSK` | badge (remote component; tag only, on Row · Badges) | `244:661` |
@@ -1267,7 +1267,7 @@ Approved by Powerline, 2026-12-26 (#780, #450).
 | `SHL.NTF.010.001.DSK` | notification-inbox | `1221:584` | `1241:40319` |
 | `SHL.NTF.310.001.DSK` | notification-row | `1221:510` | `1242:305` |
 
-Screens & Workflows frames: `1322:7411` (inbox in the App Rail), `1362:5016` (rail collapsed, popover).
+Screens & Workflows frames: `1322:7411` (inbox in the Left side rail), `1362:5016` (rail collapsed, popover).
 
 ### 8.12 Codes added 3.4.0
 
@@ -1942,6 +1942,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 10.0.2 (2026-12-31)
+
+**PATCH.** Powerline, 2026-12-30 (voice order, #905 / CNTRL-T-077): Prose **app rail** → **left side rail** and **context rail** → **right side rail**; Team Library **context-rail*** → `right-side-rail`, `right-side-rail-property`, `right-side-rail/property-options`, `right-side-rail-section-header`. Left-side library parts stay **`space-rail/workspace-header`** and **`space-rail/space-menu`** (were `app-rail/workspace-*`); no further rename decided. No Dewey code is added, moved or retired; retired `SHL.ARL`, `SHL.CRL` and history rows stay as written.
 
 ### 10.0.1 (2026-12-30)
 
