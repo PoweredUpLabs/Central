@@ -211,7 +211,10 @@ fn dev_ops_020_202_workflows_start_only_by_hand() {
             continue;
         }
         seen += 1;
-        let rel = format!(".github/workflows/{}", path.file_name().unwrap().to_string_lossy());
+        let rel = format!(
+            ".github/workflows/{}",
+            path.file_name().unwrap().to_string_lossy()
+        );
         let body = read(&root, &rel);
         let triggers = workflow_triggers(&body);
         assert!(
