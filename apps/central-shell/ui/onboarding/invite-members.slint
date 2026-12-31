@@ -13,8 +13,8 @@ component InviteChip inherits Rectangle {
     height: 28px;
     border-radius: CentralTokens.radius-full;
     background: CentralTokens.color-bg-rail-inner;
-    border-width: 1px;
-    border-color: root.ring-shown ? CentralTokens.color-border-focus : CentralTokens.color-outline-subtle;
+    border-width: root.ring-shown ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
 
     HorizontalLayout {
         padding-left: 13px;
