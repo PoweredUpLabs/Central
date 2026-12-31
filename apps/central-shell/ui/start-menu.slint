@@ -454,8 +454,7 @@ export component StartMenu inherits FocusScope {
                     clicked => {
                         root.account-open = false;
                         root.close();
-                        CentralUiBridge.new_space_name = "";
-                        CentralUiBridge.new_space_modal_open = true;
+                        CentralUiBridge.open-new-space();
                     }
                 }
                 MenuRow {

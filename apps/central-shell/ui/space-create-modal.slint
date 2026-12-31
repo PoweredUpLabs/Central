@@ -1,0 +1,488 @@
+// SHL.DOK.410.201.DSK — New space inside this vault (details + template picker).
+// SHL.SET.010.002.DSK — New space as a new vault (kind picker).
+// Frames 4481:117405, 4481:117435, 4481:117432 (Dec 31, Screens & Workflows).
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { CentralUiBridge } from "shell-bridge.slint";
+import { MarketplaceState } from "marketplace/catalog.slint";
+import { EntryButton, EntryPage } from "components/entry-chrome.slint";
+import { EntryChoices } from "components/entry-choices.slint";
+import { TemplateCard } from "components/template-card.slint";
+import { Button, ButtonStyle } from "components/button.slint";
+import { TemplatesUiBridge } from "templates/picker.slint";
+
+component SpaceCreatePrivateRow inherits Rectangle {
+    height: 32px;
+
+    Text {
+        width: parent.width - 64px;
+        text: "Private to this vault";
+        color: CentralTokens.color-on-surface-variant;
+        font-size: CentralTokens.font-body-md;
+        vertical-alignment: center;
+    }
+
+    Rectangle {
+        x: parent.width - 52px;
+        width: 52px;
+        height: 32px;
+        border-radius: CentralTokens.radius-full;
+        background: CentralUiBridge.new_space_private
+            ? CentralTokens.color-accent-bg-default
+            : CentralTokens.color-surface-elevated;
+
+        Rectangle {
+            width: 24px;
+            height: 24px;
+            y: 4px;
+            x: CentralUiBridge.new_space_private ? parent.width - self.width - 4px : 4px;
+            border-radius: 12px;
+            background: CentralTokens.color-surface-elevated;
+            animate x { duration: 120ms; }
+        }
+
+        private-touch := TouchArea {
+            accessible-role: checkbox;
+            accessible-label: "SHL.DOK.410.201.DSK";
+            accessible-value: "private";
+            accessible-checked: CentralUiBridge.new_space_private;
+            clicked => {
+                CentralUiBridge.new_space_private = !CentralUiBridge.new_space_private;
+            }
+        }
+    }
+}
+
+component SpaceCreateNameRow inherits HorizontalLayout {
+    in-out property <string> name;
+    in property <bool> focus-input;
+    spacing: 12px;
+    height: 68px;
+
+    Rectangle {
+        width: 48px;
+        height: 48px;
+        border-radius: CentralTokens.radius-full;
+        background: CentralTokens.color-surface-highlight;
+        accessible-role: text;
+        accessible-label: "SHL.DOK.410.201.DSK";
+        accessible-value: "tile:" + CentralUiBridge.space_initial(root.name);
+
+        Text {
+            text: CentralUiBridge.space_initial(root.name);
+            color: CentralTokens.color-on-surface;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 500;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    VerticalLayout {
+        spacing: 0px;
+        vertical-stretch: 1;
+
+        Rectangle {
+            height: 40px;
+            border-radius: CentralTokens.radius-md;
+            border-width: new-space-name-input.has-focus ? 2px : 1px;
+            border-color: new-space-name-input.has-focus
+                ? CentralTokens.color-border-focus
+                : CentralTokens.color-on-surface-muted;
+            background: CentralTokens.color-surface;
+
+            if root.name == "" : Text {
+                x: 12px;
+                width: parent.width - 24px;
+                text: "Space name";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-body-lg;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+
+            new-space-name-input := TextInput {
+                x: 12px;
+                width: parent.width - 24px;
+                height: 100%;
+                text <=> root.name;
+                single-line: true;
+                color: CentralTokens.color-on-surface;
+                font-size: CentralTokens.font-body-lg;
+                vertical-alignment: center;
+                accessible-role: text-input;
+                accessible-label: "SHL.DOK.410.201.DSK";
+                accessible-value: "name";
+                accepted => { CentralUiBridge.try-advance-new-space(); }
+            }
+        }
+
+        // 20px kept free below the field for errors (SHL.ENT.011.040).
+        Rectangle { height: 20px; }
+    }
+
+    init => {
+        if root.focus-input {
+            new-space-name-input.focus();
+        }
+    }
+}
+
+export component SpaceCreateDetailsCard inherits Rectangle {
+    callback request-close();
+
+    width: 400px;
+    background: CentralTokens.color-surface;
+    border-radius: CentralTokens.radius-lg;
+    drop-shadow-blur: 10px;
+    drop-shadow-offset-y: 6px;
+    drop-shadow-color: #00000026;
+    accessible-role: groupbox;
+    accessible-label: "SHL.DOK.410.201.DSK";
+    accessible-value: "dialog";
+
+    TouchArea { }
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xl;
+        spacing: CentralTokens.spacing-lg;
+
+        HorizontalLayout {
+            height: 32px;
+            Text {
+                text: "New space";
+                color: CentralTokens.color-on-surface;
+                font-size: 24px;
+                font-weight: 400;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            Rectangle {
+                width: 28px;
+                border-radius: CentralTokens.radius-sm;
+                background: close-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+                Text {
+                    text: "✕";
+                    color: CentralTokens.color-on-surface-variant;
+                    font-size: CentralTokens.font-body-md;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                close-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.DOK.410.201.DSK";
+                    accessible-value: "close";
+                    clicked => { root.request-close(); }
+                }
+            }
+        }
+
+        SpaceCreateNameRow {
+            focus-input: true;
+            name <=> CentralUiBridge.new_space_name;
+        }
+
+        SpaceCreatePrivateRow {}
+
+        HorizontalLayout {
+            height: 36px;
+            alignment: end;
+            spacing: CentralTokens.spacing-sm;
+
+            Button {
+                label: "Cancel";
+                style: ButtonStyle.outline;
+                code: "SHL.DOK.410.201.DSK";
+                value: "cancel";
+                clicked => { root.request-close(); }
+            }
+
+            Rectangle {
+                width: create-label.preferred-width + 24px;
+                height: 36px;
+                border-radius: CentralTokens.radius-full;
+                background: CentralUiBridge.new_space_name == ""
+                    ? CentralTokens.color-bg-disabled
+                    : (create-space-confirm.has-hover
+                        ? CentralTokens.color-accent-bg-hover
+                        : CentralTokens.color-accent-bg-default);
+
+                create-label := Text {
+                    width: 100%;
+                    height: 100%;
+                    text: "Create space";
+                    color: CentralTokens.color-accent-text-on-filled;
+                    font-size: CentralTokens.font-body-md;
+                    font-weight: 500;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                create-space-confirm := TouchArea {
+                    enabled: CentralUiBridge.new_space_name != "";
+                    accessible-role: button;
+                    accessible-label: "SHL.DOK.410.201.DSK";
+                    accessible-value: "create";
+                    clicked => { CentralUiBridge.try-advance-new-space(); }
+                }
+            }
+        }
+    }
+}
+
+export component SpaceCreateTemplateCard inherits Rectangle {
+    callback request-close();
+
+    width: 608px;
+    background: CentralTokens.color-surface;
+    border-radius: CentralTokens.radius-lg;
+    drop-shadow-blur: 10px;
+    drop-shadow-offset-y: 6px;
+    drop-shadow-color: #00000026;
+    accessible-role: groupbox;
+    accessible-label: "SHL.DOK.410.201.DSK";
+    accessible-value: "dialog-template";
+
+    TouchArea { }
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xl;
+        spacing: CentralTokens.spacing-lg;
+
+        Text {
+            text: "New space";
+            color: CentralTokens.color-on-surface;
+            font-size: 24px;
+            font-weight: 400;
+        }
+
+        SpaceCreateNameRow {
+            name <=> CentralUiBridge.new_space_name;
+        }
+
+        SpaceCreatePrivateRow {}
+
+        VerticalLayout {
+            spacing: CentralTokens.spacing-sm;
+            padding: CentralTokens.spacing-sm;
+            Rectangle {
+                height: 40px;
+                border-radius: CentralTokens.radius-md;
+                border-width: search-field.has-focus ? 2px : 1px;
+                border-color: search-field.has-focus
+                    ? CentralTokens.color-border-focus
+                    : CentralTokens.color-on-surface-muted;
+                background: CentralTokens.color-surface;
+
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: CentralTokens.spacing-sm;
+                    Image {
+                        width: 20px;
+                        height: 20px;
+                        source: CentralIcons.search;
+                        colorize: CentralTokens.color-on-surface-variant;
+                    }
+                    if CentralUiBridge.new_space_template_query == "" : Text {
+                        text: "Search templates";
+                        color: CentralTokens.color-on-surface-muted;
+                        font-size: CentralTokens.font-body-md;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                    search-field := TextInput {
+                        horizontal-stretch: 1;
+                        height: 40px;
+                        text <=> CentralUiBridge.new_space_template_query;
+                        single-line: true;
+                        color: CentralTokens.color-on-surface;
+                        font-size: CentralTokens.font-body-md;
+                        vertical-alignment: center;
+                        accessible-label: "SHL.DOK.410.201.DSK";
+                        accessible-value: "template-search";
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+                for card[index] in CentralUiBridge.new_space_template_cards : TemplateCard {
+                    name: card.name;
+                    clicked => {
+                        CentralUiBridge.new_space_selected_template_id = card.id;
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: own-template-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-md;
+                    padding-right: CentralTokens.spacing-md;
+                    spacing: CentralTokens.spacing-md;
+                    Image {
+                        width: 20px;
+                        height: 20px;
+                        source: CentralIcons.note-add;
+                        colorize: CentralTokens.color-on-surface;
+                    }
+                    Text {
+                        text: "Create your own template";
+                        color: CentralTokens.color-on-surface;
+                        font-size: CentralTokens.font-body-md;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                }
+                own-template-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.DOK.410.201.DSK";
+                    accessible-value: "custom-template";
+                    clicked => {
+                        TemplatesUiBridge.new-for-type("space");
+                        CentralUiBridge.cancel-new-space();
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: marketplace-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-md;
+                    padding-right: CentralTokens.spacing-md;
+                    spacing: CentralTokens.spacing-md;
+                    Image {
+                        width: 20px;
+                        height: 20px;
+                        source: CentralIcons.note-add;
+                        colorize: CentralTokens.color-on-surface;
+                    }
+                    Text {
+                        text: "Browse marketplace";
+                        color: CentralTokens.color-on-surface;
+                        font-size: CentralTokens.font-body-md;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                }
+                marketplace-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.DOK.410.201.DSK";
+                    accessible-value: "browse-marketplace";
+                    clicked => {
+                        MarketplaceState.active-tab = 1;
+                        CentralUiBridge.browse-marketplace-from-new-space();
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            height: 36px;
+            alignment: end;
+            spacing: CentralTokens.spacing-sm;
+
+            Button {
+                label: "Cancel";
+                style: ButtonStyle.outline;
+                code: "SHL.DOK.410.201.DSK";
+                value: "cancel";
+                clicked => { root.request-close(); }
+            }
+
+            Rectangle {
+                width: create-tmpl-label.preferred-width + 24px;
+                height: 36px;
+                border-radius: CentralTokens.radius-full;
+                background: CentralUiBridge.new_space_name == ""
+                    ? CentralTokens.color-bg-disabled
+                    : (create-space-confirm.has-hover
+                        ? CentralTokens.color-accent-bg-hover
+                        : CentralTokens.color-accent-bg-default);
+
+                create-tmpl-label := Text {
+                    width: 100%;
+                    height: 100%;
+                    text: "Create space";
+                    color: CentralTokens.color-accent-text-on-filled;
+                    font-size: CentralTokens.font-body-md;
+                    font-weight: 500;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                create-space-confirm := TouchArea {
+                    enabled: CentralUiBridge.new_space_name != "";
+                    accessible-role: button;
+                    accessible-label: "SHL.DOK.410.201.DSK";
+                    accessible-value: "create";
+                    clicked => { CentralUiBridge.finalize-new-space(); }
+                }
+            }
+        }
+    }
+}
+
+export component SpaceCreateVaultKindPage inherits Rectangle {
+    callback back();
+
+    background: CentralTokens.color-surface-background;
+    accessible-role: groupbox;
+    accessible-label: "SHL.SET.010.002.DSK";
+
+    kind-page := EntryPage {
+        width: 100%;
+        height: 100%;
+        screen-code: "SHL.SET.010.002.DSK";
+        title: "Create a new space";
+        show-settings: false;
+        back => { root.back(); }
+        content-top: 316px;
+
+        VerticalLayout {
+            spacing: 40px;
+            EntryChoices {
+                options: ["Just me", "Team", "Friends and family", "Community"];
+                code: "Who the space is for";
+                selected <=> CentralUiBridge.new_space_kind_index;
+            }
+            HorizontalLayout {
+                alignment: center;
+                EntryButton {
+                    label: "Continue";
+                    code: "SHL.SET.010.002.DSK";
+                    value: "continue";
+                    enabled: CentralUiBridge.new_space_kind_index >= 0;
+                    clicked => { CentralUiBridge.continue-new-vault-space(); }
+                }
+            }
+        }
+    }
+}
+
+export component SpaceCreateModalOverlay inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: #00000080;
+
+    // dewey-exempt: backdrop, a click outside closes what is in front
+    TouchArea {
+        clicked => { CentralUiBridge.cancel-new-space(); }
+    }
+
+    if CentralUiBridge.new_space_step == "templates" : template-host := SpaceCreateTemplateCard {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        request-close => { CentralUiBridge.cancel-new-space(); }
+    }
+
+    if CentralUiBridge.new_space_step == "details" : details-host := SpaceCreateDetailsCard {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        request-close => { CentralUiBridge.cancel-new-space(); }
+    }
+}
