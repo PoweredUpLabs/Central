@@ -213,26 +213,6 @@ button:focus-visible {
   max-width: min(720px, 100%);
 }
 
-@media (min-width: 901px) {
-  .hero__shell {
-    grid-template-columns: minmax(0, 1fr) minmax(640px, 720px);
-    column-gap: 24px;
-  }
-
-  .hero__title,
-  .hero__body {
-    max-width: min(720px, 55%);
-  }
-
-  .hero__art-stack {
-    grid-row: 2 / 4;
-    grid-column: 2;
-    width: 100%;
-    justify-self: end;
-    align-self: center;
-  }
-}
-
 .badge-alpha {
   font-family: var(--font-mono);
   font-weight: 500;
@@ -277,6 +257,77 @@ button:focus-visible {
   font-size: 12px;
   letter-spacing: 0.48px;
   color: var(--text-75);
+}
+
+@media (min-width: 901px) {
+  .hero__shell {
+    grid-template-columns: minmax(560px, 660px) minmax(560px, 620px);
+    column-gap: 16px;
+  }
+
+  .hero__title,
+  .hero__body {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .hero__eyebrow .mono-label {
+    white-space: nowrap;
+  }
+
+  .hero__tagline {
+    white-space: nowrap;
+    max-width: none;
+  }
+
+  .hero__body > .hero__meta {
+    white-space: nowrap;
+  }
+
+  .hero__downloads {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .hero__downloads .btn {
+    font-size: 14px;
+    padding: 12px 14px;
+    flex-shrink: 0;
+  }
+
+  .hero__downloads .btn--outline {
+    padding: 11px 14px;
+  }
+
+  .hero__art-stack {
+    grid-row: 2 / 4;
+    grid-column: 2;
+    width: 100%;
+    justify-self: end;
+    align-self: center;
+  }
+}
+
+@media (min-width: 1320px) {
+  .hero__shell {
+    grid-template-columns: 660px minmax(560px, 620px);
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1319px) {
+  .hero__shell {
+    grid-template-columns: 580px minmax(520px, 536px);
+  }
+
+  .hero__downloads .btn {
+    font-size: 13px;
+    padding: 11px 12px;
+  }
+
+  .hero__downloads .chip {
+    font-size: 9px;
+    padding: 2px 5px;
+  }
 }
 
 /* Buttons */
