@@ -14,7 +14,6 @@ blocks.slint::TextBlock
 blocks.slint::TodoBlock
 components/icon-tile.slint::IconTile
 components/menu-check-row.slint::MenuCheckRow
-components/menu-section-label.slint::MenuSectionLabel
 components/radio-button.slint::RadioButton
 components/section-header.slint::SectionHeader
 components/tabs.slint::Tab
