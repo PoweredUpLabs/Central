@@ -14,6 +14,12 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- **Testing** (`DEV.OPS.020.202.BLD`, #1180): GitHub Actions for checks and releases is deprecated in favour of local, RAM-limited checks on Deandra and Cara; website publishing stays enabled. `dev_ops_020_202` now checks that workflows start only by hand (`workflow_dispatch`), and the docs describe local-only checks.
+- **Home Page** rail section menus, item context and catalog search overlays, Settings **New** menu, property format menu, and home type query views (`SHL.RAL.410.105`, `CVS.BLK.430.105/106`, `SHL.RAL.230.003/004`, `SHL.RAL.420.205`, `CVS.SCM.420.101`, `CVS.QRY.210.101`; #1138, `cursor/home-rail-query-overlays-7a88`).
+- CNTRL-F-461 (#1134): outlined secondary buttons use `CentralTokens.color-border-strong`; Cancel actions use `ButtonStyle.outline`; Border Rule C drops resting borders on modal cards, the mobile nav bar and avatars in the touched shell files.
+- **Agents** (`plugins/ai/ui/agt/`, #1143): Agents Central naming, Google Messages–style chat bubbles (accent/tint right, surface/elevated left, 85% max width), Border Rule C on cards and hub chrome, outlined secondary actions on approval and undo controls.
+- Vault entry onboarding Slint parity with Dec 31 Figma (Border Rule C, outlined secondary): `entry-choices.slint`, onboarding screens, and no-key-store dialog (`CNTRL-F-008`, #1140).
+- Extension hub, account menu, and switch vault Slint aligned to Dec 31 Figma (Border Rule C, outlined secondaries, extension header on/off switch, floating account menu, switch vault copy and layout) (`EXT.MGR.010.001`, `SHL.STM.410.005`, `SHL.STM.410.006`, #1139).
 - **Template share & marketplace** (#1137): Template Share menu B, Publish to Marketplace dialog (name, tags, description), Join / Connect Central Network dialog (username taken state), and published share dropdown row in Slint (`CVS.SCM.220.201.DSK`).
 - **Central Network** (#1129): vault ID and network signing key derive from the wrap key (`ENG.NET.110.201.COR`); opt-in username registration behind `CentralNetworkBridge` and `MockCentralNetworkRegistry` (`ENG.NET.110.202.COR`); bridge API documented for the Join Central Network dialog (#1137).
 - CNTRL-F-460: `screen_reach` allowlist — drop `MenuSectionLabel` now that the shell shows it in the new-type flow.

@@ -9,7 +9,7 @@ import { Avatar } from "../../../../apps/central-shell/ui/components/avatar.slin
 import { AgentPagesBridge, AgentTone, AgentWaitingRow } from "pages-bridge.slint";
 import {
     AgentIcons, Body, Muted, Heading, Mid, ToneChip, TwoLines, PageHeader, StopAllButton, PageCard,
-    CardRow, AnswerButtons, WaitingRow, RunningRow, StepRow, ModelRow, GrantRow, MessageRow,
+    CardRow, AnswerButtons, WaitingRow, RunningRow, StepRow, ModelRow, GrantRow, MessageList,
     ApprovalCard, Composer, IconPress,
 } from "pages-parts.slint";
 
@@ -99,7 +99,7 @@ component HomePage inherits VerticalLayout {
     in property <bool> narrow;
     spacing: 16px;
     PageHeader {
-        title: "Agent CC";
+        title: "Agents Central";
         detail: "Your agents, what they are doing, and what waits on you.";
         code: "AGT.CMD.210.201.DSK";
         Button {
@@ -159,7 +159,7 @@ component WaitingPage inherits VerticalLayout {
 component RunningPage inherits VerticalLayout {
     spacing: 16px;
     PageHeader {
-        title: "Agent CC";
+        title: "Agents Central";
         detail: "Stop all ends every session and declines every waiting approval.";
         StopAllButton { }
     }
@@ -259,11 +259,12 @@ component Working inherits HorizontalLayout {
 
 component ChatPage inherits VerticalLayout {
     in property <bool> narrow;
+    in property <length> lane-width;
     spacing: 16px;
     PageHeader {
         title: AgentPagesBridge.agent-name;
         detail: AgentPagesBridge.agent-detail;
-        code: "AGT.PRF.110.406.DSK";
+        code: "AGT.PRF.210.501.DSK";
         Mid {
             Button {
                 label: "Tool grants";
@@ -280,7 +281,10 @@ component ChatPage inherits VerticalLayout {
             }
         }
     }
-    for message in AgentPagesBridge.messages : MessageRow { message: message; }
+    MessageList {
+        lane-width: root.lane-width;
+        messages: AgentPagesBridge.messages;
+    }
     if AgentPagesBridge.replying : Working { }
     for item in AgentPagesBridge.chat-waiting : ApprovalCard {
         request: item;
@@ -339,7 +343,7 @@ export component AgentPagesHost inherits Rectangle {
             if AgentPagesBridge.page == "run" : RunPage { }
             if AgentPagesBridge.page == "models" : ModelsPage { }
             if AgentPagesBridge.page == "grants" : GrantsPage { }
-            if AgentPagesBridge.page == "chat" : ChatPage { narrow: root.narrow; }
+            if AgentPagesBridge.page == "chat" : ChatPage { narrow: root.narrow; lane-width: root.content-width; }
         }
     }
 
@@ -360,6 +364,7 @@ export component AgentPagesHost inherits Rectangle {
 
 // The chat beside an open object (AGT.CMD.010.001), in the shell's right rail.
 export component AgentChatRail inherits Rectangle {
+    property <length> lane-width: max(0px, root.width - 24px);
     accessible-role: groupbox;
     accessible-label: "AGT.CMD.010.001.DSK";
     accessible-value: AgentPagesBridge.agent-id;
@@ -416,7 +421,10 @@ export component AgentChatRail inherits Rectangle {
                 height: self.preferred-height;
                 spacing: 12px;
                 alignment: start;
-                for message in AgentPagesBridge.messages : MessageRow { message: message; }
+                MessageList {
+                    lane-width: root.lane-width;
+                    messages: AgentPagesBridge.messages;
+                }
                 if AgentPagesBridge.replying : Working { }
                 for item in AgentPagesBridge.chat-waiting : ApprovalCard {
                     request: item;
