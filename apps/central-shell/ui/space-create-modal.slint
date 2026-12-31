@@ -267,8 +267,10 @@ export component SpaceCreateTemplateCard inherits Rectangle {
             Rectangle {
                 height: 40px;
                 border-radius: CentralTokens.radius-md;
-                border-width: 1px;
-                border-color: CentralTokens.color-on-surface-muted;
+                border-width: search-field.has-focus ? 2px : 1px;
+                border-color: search-field.has-focus
+                    ? CentralTokens.color-border-focus
+                    : CentralTokens.color-on-surface-muted;
                 background: CentralTokens.color-surface;
 
                 HorizontalLayout {

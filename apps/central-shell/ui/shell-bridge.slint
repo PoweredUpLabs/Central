@@ -152,7 +152,7 @@ export global CentralUiBridge {
     // Full-page kind picker for a new vault (4481:117432).
     in-out property <bool> new_space_vault_kind_open: false;
     in-out property <int> new_space_kind_index: -1;
-    // When false, Create space on the details card creates immediately (existing tests).
+    // When true (default), details Create space opens the template picker (4481:117435) before vault create.
     in-out property <bool> new_space_template_step_enabled: true;
     in-out property <string> new_space_template_query: "";
     in-out property <string> new_space_selected_template_id: "blank-default";
