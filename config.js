@@ -1,13 +1,16 @@
 /** Central landing page — download URLs and release label (one-line swaps). */
+/** No 0.1.0 package artifacts yet: every download CTA uses this releases page until builds ship. */
+const RELEASES_PAGE = "https://github.com/PoweredUpLabs/Central/releases";
+
 const DOWNLOADS = {
-  windows: "https://github.com/PoweredUpLabs/Central/releases",
+  windows: RELEASES_PAGE,
   linux: {
     arch: {
-      url: "https://github.com/PoweredUpLabs/Central/releases",
+      url: RELEASES_PAGE,
       available: true,
     },
     deb: {
-      url: "https://github.com/PoweredUpLabs/Central/releases",
+      url: RELEASES_PAGE,
       available: true,
     },
     appimage: {

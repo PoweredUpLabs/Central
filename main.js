@@ -6,9 +6,19 @@
     { key: "rpm", label: "Fedora (.rpm)" },
   ];
 
+  function releasesPlaceholder() {
+    if (typeof DOWNLOADS !== "undefined" && DOWNLOADS.windows) {
+      return DOWNLOADS.windows;
+    }
+    if (typeof RELEASES_PAGE !== "undefined") {
+      return RELEASES_PAGE;
+    }
+    return "https://github.com/PoweredUpLabs/Central/releases";
+  }
+
   var win = document.getElementById("download-windows");
-  if (win && typeof DOWNLOADS !== "undefined") {
-    win.href = DOWNLOADS.windows;
+  if (win) {
+    win.href = releasesPlaceholder();
   }
 
   function linuxConfig() {
@@ -26,15 +36,16 @@
     if (typeof entry === "string") {
       return { available: true, url: entry };
     }
+    var placeholder = releasesPlaceholder();
     if (key === "arch") {
       return {
         available: entry.available !== false,
-        url: entry.url || "#",
+        url: entry.url || placeholder,
       };
     }
     return {
       available: entry.available === true,
-      url: entry.url || "#",
+      url: entry.url || placeholder,
     };
   }
 
