@@ -128,10 +128,19 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+cargo_release_dir() {
+  local base="target"
+  if [[ -n "${CARGO_TARGET_DIR:-}" ]]; then
+    base="${CARGO_TARGET_DIR}"
+  fi
+  echo "${REPO_ROOT}/${base}/release"
+}
+
 release_stamp_bin() {
   local ext=""
   [[ $HOST_IS_WINDOWS -eq 1 ]] && ext=".exe"
-  local bin="$REPO_ROOT/target/release/release-stamp${ext}"
+  local bin
+  bin="$(cargo_release_dir)/release-stamp${ext}"
   if [[ ! -x "$bin" && ! -f "$bin" ]]; then
     note "building release-stamp validator"
     RUSTUP_NO_UPDATE=1 cargo build -q --release --locked -p db-core --bin release-stamp
@@ -166,6 +175,7 @@ PLATFORMS=(arch debian windows macos android ios docker web)
 ARCH_OUT="$OUT/arch"                               # Arch / Omarchy: tarball, binary, pacman package
 DEB_OUT="$OUT/debian"                              # Debian/Ubuntu: .deb package (ubuntu:22.04 build)
 DEB_INSTALL="central-${FILE_STAMP}-amd64.deb"
+DEB_CARGO_TARGET_DIR="${DEB_CARGO_TARGET_DIR:-target/deb-ubuntu2204}"
 WIN_OUT="$OUT/windows"                             # Windows 11: NSIS installer, portable zip, smoke exe
 TARBALL_DIR="central-${VER}-x86_64-linux"
 TARBALL="${TARBALL_DIR}.tar.gz"                    # name inside the tarball (makepkg source only)
@@ -179,7 +189,14 @@ WIN_PORTABLE="Central-${FILE_STAMP}-PORTABLE-win11-x64.zip"
 WIN_SMOKE="Central-${FILE_STAMP}-SMOKE-win11-x64.exe"
 WIN_AI_PORTABLE="Central-${FILE_STAMP}-PORTABLE-win11-x64-ai.zip"
 WIN_AI_SMOKE="Central-${FILE_STAMP}-SMOKE-win11-x64-ai.exe"
-TARGET="${RELEASE_TARGET:-${GITHUB_SHA:-$(git rev-parse HEAD)}}"
+TARGET="${RELEASE_TARGET:-${RELEASE_COMMIT:-${GITHUB_SHA:-}}}"
+if [[ -z "$TARGET" ]]; then
+  if command -v git >/dev/null 2>&1 && git rev-parse HEAD >/dev/null 2>&1; then
+    TARGET="$(git rev-parse HEAD)"
+  else
+    die "set RELEASE_COMMIT or RELEASE_TARGET when git is unavailable (e.g. ubuntu:22.04 .deb container)"
+  fi
+fi
 APP_VERSION="$(awk -F'"' '/^version = / { print $2; exit }' "$REPO_ROOT/Cargo.toml")"
 APP_NAME="Central"
 PACMAN_PKGNAME="central-desktop"
@@ -407,9 +424,6 @@ step_deb_assemble() {
     "$root/usr/share/icons/hicolor/scalable/apps" \
     "$root/usr/share/icons/hicolor/256x256/apps" \
     "$root/usr/share/doc/central-desktop"
-  sed -e "s/@DEB_VERSION@/${APP_VERSION}/g" -e "s/@FILE_STAMP@/${FILE_STAMP}/g" \
-    "$REPO_ROOT/packaging/debian/control.in" >"$root/DEBIAN/control"
-  printf '\n' >>"$root/DEBIAN/control"
   install -m755 "$binary" "$root/usr/bin/central"
   if command -v strip >/dev/null 2>&1; then
     strip "$root/usr/bin/central" 2>/dev/null || true
@@ -420,6 +434,15 @@ step_deb_assemble() {
   install -m644 "$REPO_ROOT/packaging/linux/icons/central-256.png" \
     "$root/usr/share/icons/hicolor/256x256/apps/central.png"
   install -m644 "$REPO_ROOT/LICENSE" "$root/usr/share/doc/central-desktop/copyright"
+  chmod 0755 "$root"
+  local installed_kb
+  installed_kb="$(du -sk "$root" | awk '{ print $1 }')"
+  sed -e "s/@DEB_VERSION@/${APP_VERSION}/g" \
+    -e "s/@FILE_STAMP@/${FILE_STAMP}/g" \
+    -e "s/@INSTALLED_SIZE@/${installed_kb}/g" \
+    "$REPO_ROOT/packaging/debian/control.in" >"$root/DEBIAN/control"
+  printf '\n' >>"$root/DEBIAN/control"
+  export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
   dpkg-deb --root-owner-group --build "$root" "$DEB_OUT/${DEB_INSTALL}"
   rm -rf "$root"
   record_commit
@@ -427,11 +450,26 @@ step_deb_assemble() {
   note "packaged $DEB_OUT/${DEB_INSTALL}"
 }
 
+deb_cargo_env() {
+  export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$DEB_CARGO_TARGET_DIR}"
+  export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
+}
+
+deb_build_binaries() {
+  deb_cargo_env
+  mkdir -p "$REPO_ROOT/$DEB_CARGO_TARGET_DIR"
+  note "deb: building release-stamp and central-shell in ${CARGO_TARGET_DIR} (jobs=${CARGO_BUILD_JOBS})"
+  RUSTUP_NO_UPDATE=1 cargo build --release --locked -p db-core --bin release-stamp
+  CENTRAL_RELEASE_STAMP="${FILE_STAMP}" RUSTUP_NO_UPDATE=1 \
+    cargo build --release --locked -p central-shell
+  echo "$(cargo_release_dir)/central-shell"
+}
+
 step_deb_build_native() {
   deb_build_env_native || die "deb: native build only supported on Ubuntu 22.04"
-  note "building central-shell on Ubuntu 22.04 for .deb (batch ${FILE_STAMP})"
-  CENTRAL_RELEASE_STAMP="${FILE_STAMP}" RUSTUP_NO_UPDATE=1 cargo build --release --locked -p central-shell
-  step_deb_assemble "$REPO_ROOT/target/release/central-shell"
+  local built
+  built="$(deb_build_binaries)"
+  step_deb_assemble "$built"
 }
 
 # Debian/Ubuntu .deb: compile in ubuntu:22.04 for glibc 2.35 (decision 0.1.0 Linux ship list).
@@ -448,12 +486,19 @@ step_deb() {
   engine="$(detect_container_engine)" \
     || die "deb: podman or docker required to build on ubuntu:22.04 (Arch glibc is too new for Ubuntu .deb)"
   chmod +x "$REPO_ROOT/packaging/debian/container-build.sh"
-  note "deb: building inside ubuntu:22.04 via ${engine}"
-  "$engine" run --rm \
+  local deb_commit sde
+  deb_commit="$(git rev-parse HEAD)"
+  sde="$(git log -1 --format=%ct HEAD 2>/dev/null || date +%s)"
+  note "deb: building inside ubuntu:22.04 via ${engine} (memory=6g, jobs=2)"
+  "$engine" run --rm --memory=6g \
     -v "${REPO_ROOT}:/work:Z" \
     -w /work \
     -e "FILE_STAMP=${FILE_STAMP}" \
     -e "CENTRAL_RELEASE_STAMP=${FILE_STAMP}" \
+    -e "RELEASE_COMMIT=${deb_commit}" \
+    -e "SOURCE_DATE_EPOCH=${sde}" \
+    -e "CARGO_BUILD_JOBS=2" \
+    -e "CARGO_TARGET_DIR=${DEB_CARGO_TARGET_DIR}" \
     ubuntu:22.04 \
     bash packaging/debian/container-build.sh
 }
@@ -857,7 +902,11 @@ write_notes() {
 
 "
   fi
-  local ai_rows=""
+  local deb_row="" ai_rows=""
+  if [[ $NO_DEB -eq 0 && -f "$DEB_OUT/$DEB_INSTALL" ]]; then
+    deb_row="| Debian / Ubuntu | \`${DEB_INSTALL}\` | **INSTALL** — \`central-desktop\` (.deb, ubuntu:22.04 glibc) |
+"
+  fi
   if [[ -f "$WIN_OUT/$WIN_AI_PORTABLE" || -f "$ARCH_OUT/$ARCH_AI_PORTABLE" ]]; then
     ai_rows="| Windows (AI) | \`${WIN_AI_PORTABLE}\` | **PORTABLE** zip with AI plugin |
 | Windows (AI) | \`${WIN_AI_SMOKE}\` | **SMOKE** exe with AI plugin |
@@ -880,8 +929,7 @@ Built $(date -u +%Y-%m-%dT%H:%MZ). Draft until someone presses Publish; publishi
 | Arch / Omarchy | \`${ARCH_INSTALL}\` | **INSTALL** — \`${PACMAN_PKGNAME}\` |
 | Arch / Omarchy | \`${ARCH_PORTABLE}\` | **PORTABLE** tarball |
 | Arch / Omarchy | \`${ARCH_SMOKE}\` | **SMOKE** binary |
-| Debian / Ubuntu | \`${DEB_INSTALL}\` | **INSTALL** — \`central-desktop\` (.deb, ubuntu:22.04 glibc) |
-${ai_rows}| macOS | none yet | see \`packaging/macos/\` |
+${deb_row}${ai_rows}| macOS | none yet | see \`packaging/macos/\` |
 | Android | none yet | see \`packaging/android/\` |
 | iOS | none yet | see \`packaging/ios/\` |
 | Docker | none yet | see \`packaging/docker/\` |

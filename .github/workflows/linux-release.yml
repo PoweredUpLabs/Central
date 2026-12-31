@@ -118,6 +118,10 @@ jobs:
     name: Debian/Ubuntu .deb package
     runs-on: ubuntu-latest
     container: ubuntu:22.04
+    env:
+      RELEASE_COMMIT: ${{ github.sha }}
+      CARGO_BUILD_JOBS: "2"
+      CARGO_TARGET_DIR: target/deb-ubuntu2204
     steps:
       - uses: actions/checkout@v4
 
@@ -139,7 +143,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Build .deb package
-        run: scripts/release.sh deb "$STAMP"
+        run: |
+          export RELEASE_COMMIT="${GITHUB_SHA}"
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct "${GITHUB_SHA}")"
+          scripts/release.sh deb "$STAMP"
 
       - uses: actions/upload-artifact@v4
         with:

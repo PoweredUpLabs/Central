@@ -3,9 +3,10 @@ Version: @DEB_VERSION@
 Section: utils
 Priority: optional
 Architecture: amd64
-Maintainer: Central contributors <https://github.com/PoweredUpLabs/Central>
-Depends: libfontconfig1, libfreetype6, libxkbcommon0, libgl1, libx11-6, libxcursor1, libxrandr2, libxi6, libssl3, libxcb-render0, libxcb-shape0, libxcb-xfixes0, libxcb1, libpango-1.0-0, libpangocairo-1.0-0, libcairo2, libglib2.0-0, zlib1g, libgcc-s1, libc6, hicolor-icon-theme
+Maintainer: Powered Up Labs
+Depends: libfontconfig1, libfreetype6, libxkbcommon0, libxkbcommon-x11-0, libgl1, libegl1, libwayland-client0, libwayland-cursor0, libwayland-egl1, libx11-6, libxcursor1, libxrandr2, libxi6, libssl3, libxcb-render0, libxcb-shape0, libxcb-xfixes0, libxcb1, libpango-1.0-0, libpangocairo-1.0-0, libcairo2, libglib2.0-0, zlib1g, libgcc-s1, libc6 (>= 2.35), hicolor-icon-theme
 Recommends: xdg-desktop-portal
+Installed-Size: @INSTALLED_SIZE@
 Homepage: https://github.com/PoweredUpLabs/Central
 Description: Central — local-first personal hub (desktop shell)
  Central is a local-first object database with a Slint desktop shell.
