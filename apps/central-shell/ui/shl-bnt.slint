@@ -129,7 +129,9 @@ component ToolButton inherits Rectangle {
 
     Text {
         text: label;
-        color: CentralTokens.color-text-primary;
+        color: button-fill == CentralTokens.color-accent-primary
+            ? CentralTokens.color-on-accent
+            : CentralTokens.color-text-primary;
         font-size: CentralTokens.font-caption;
         font-weight: 700;
         horizontal-alignment: center;
