@@ -14,6 +14,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- CNTRL-F-008: Retire Dec 12 colour tokens — Team Library accent/fill `#6E0ACD`, on-fill `#FFFFFF`, focus/border `#6E0ACD`, canvas/surface background `#121214` (replacing `#E0B6FF`, `#481271`, `#070708`); token names unchanged.
 - **Central Network** (#1129): vault ID and network signing key derive from the wrap key (`ENG.NET.110.201.COR`); opt-in username registration behind `CentralNetworkBridge` and `MockCentralNetworkRegistry` (`ENG.NET.110.202.COR`); bridge API documented for the Join Central Network dialog (#1137).
 - CNTRL-F-460: `screen_reach` allowlist — drop `MenuSectionLabel` now that the shell shows it in the new-type flow.
 - Wiring map refresh from Figma Wiring page trim-and-keep (Dec 31, CNTRL-F-008, #997): 86 wiring rows (TI-2, TI-7 added), 27 ANSWERED notes, left/right side rail labels; regenerated `docs/design/wiring/`.
