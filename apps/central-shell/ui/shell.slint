@@ -863,12 +863,14 @@ export component CentralShell inherits Window {
         SpaceCreateModalOverlay {}
 
         // Test hooks live on `CentralShell` (see `shl_dok_410_201`, `shl_text_input_appends`).
+        // dewey-exempt: shl test hook; the visible name field is in SpaceCreateDetailsCard
         new-space-name-input := TextInput {
             width: 1px;
             height: 1px;
             text <=> CentralUiBridge.new_space_name;
             single-line: true;
         }
+        // dewey-exempt: shl test hook; the visible Create button is in SpaceCreateDetailsCard
         create-space-confirm := TouchArea {
             width: 1px;
             height: 1px;
