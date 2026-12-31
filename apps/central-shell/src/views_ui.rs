@@ -145,13 +145,12 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
     publish_grid(&bridge, session, &rows);
     bridge.set_rows(ModelRc::new(VecModel::from(rows)));
 
-    let kanban = parse_kanban_columns(&session.groups_json, &done);
-    bridge.set_kanban_columns(ModelRc::new(VecModel::from(kanban)));
-
     let mut cards = parse_cards(&session.cards_json);
     for card in &mut cards {
         card.done = done.iter().any(|id| id == card.id.as_str());
     }
+    let kanban = parse_kanban_columns(&session.groups_json, &done, &cards);
+    bridge.set_kanban_columns(ModelRc::new(VecModel::from(kanban)));
     let has_cover = cards.iter().any(|c| c.has_cover);
     bridge.set_gallery_has_any_cover(has_cover);
     bridge.set_cards(ModelRc::new(VecModel::from(cards)));
@@ -800,6 +799,18 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
         });
     });
 
+    bind(window, &intent_tx, |b, tx, _| {
+        b.on_set_card_done(move |object_id, done| {
+            let _ = tx.try_send(UiIntent::UpdateObjectProperty {
+                object_id: object_id.to_string(),
+                prop_key: "done".into(),
+                prop_type: "checkbox".into(),
+                value: done.to_string(),
+                is_public: false,
+            });
+        });
+    });
+
     bind(window, &intent_tx, |b, tx, _win| {
         b.on_move_kanban_card(move |object_id, group, index| {
             let _ = tx.try_send(UiIntent::Views(ViewsIntent::MoveKanbanCard {
@@ -1429,7 +1440,11 @@ pub fn apply_and_publish(
     publish_views_session(window, session);
 }
 
-fn parse_kanban_columns(groups_json: &str, done: &[String]) -> Vec<UiViewsKanbanColumn> {
+fn parse_kanban_columns(
+    groups_json: &str,
+    done: &[String],
+    details: &[UiViewCard],
+) -> Vec<UiViewsKanbanColumn> {
     let Ok(values) = serde_json::from_str::<Vec<serde_json::Value>>(groups_json) else {
         return Vec::new();
     };
@@ -1469,6 +1484,16 @@ fn parse_kanban_columns(groups_json: &str, done: &[String]) -> Vec<UiViewsKanban
                     done: done.iter().any(|d| d == id),
                 })
                 .collect::<Vec<_>>();
+            let shown = id_list
+                .iter()
+                .map(|id| {
+                    details
+                        .iter()
+                        .find(|card| card.id.as_str() == id)
+                        .cloned()
+                        .unwrap_or_default()
+                })
+                .collect::<Vec<_>>();
             let ids = id_list.join(",");
             let titles = title_list.join(",");
             Some(UiViewsKanbanColumn {
@@ -1478,6 +1503,7 @@ fn parse_kanban_columns(groups_json: &str, done: &[String]) -> Vec<UiViewsKanban
                 ids_csv: SharedString::from(ids),
                 titles_csv: SharedString::from(titles),
                 cards: ModelRc::new(VecModel::from(cards)),
+                details: ModelRc::new(VecModel::from(shown)),
             })
         })
         .collect()
@@ -1517,6 +1543,18 @@ fn parse_cards(cards_json: &str) -> Vec<UiViewCard> {
                 ),
                 due_label: SharedString::from(
                     v.get("due_label").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+                overdue: v.get("overdue").and_then(|t| t.as_bool()).unwrap_or(false),
+                priority_color: SharedString::from(
+                    v.get("priority_color")
+                        .and_then(|t| t.as_str())
+                        .unwrap_or(""),
+                ),
+                assignee: SharedString::from(
+                    v.get("assignee").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+                project: SharedString::from(
+                    v.get("project").and_then(|t| t.as_str()).unwrap_or(""),
                 ),
                 tags: ModelRc::new(VecModel::from(
                     v.get("tags")
