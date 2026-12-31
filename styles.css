@@ -140,8 +140,9 @@ button:focus-visible {
 }
 
 .brand img {
-  width: 17px;
-  height: 17px;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
 }
 
 .nav-items {
