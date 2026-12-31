@@ -458,6 +458,68 @@ fn chips(
     Ok(())
 }
 
+/// What a board card (`CVS.QRY.220.205`) shows beyond a gallery card.
+#[derive(Debug, Default)]
+pub(super) struct BoardExtras {
+    /// The priority option's colour.
+    pub priority_color: String,
+    /// Initials of the first assignee.
+    pub assignee: String,
+    /// Project titles, such as "Central · Vault".
+    pub project: String,
+}
+
+/// Properties named in `off` are switched off in the view settings and stay empty.
+pub(super) fn board_extras(
+    vault: &VaultManager,
+    doc: &ObjectDoc,
+    priority: &str,
+    off: &BTreeSet<&str>,
+    options: &mut BTreeMap<String, Vec<(String, String)>>,
+) -> Result<BoardExtras, VaultError> {
+    let mut out = BoardExtras::default();
+    if !priority.is_empty() {
+        let mut cell = GridCell::default();
+        chips(
+            vault,
+            doc,
+            "priority",
+            &[priority.to_string()],
+            options,
+            &mut cell,
+        )?;
+        out.priority_color = cell.chips.pop().map(|c| c.color).unwrap_or_default();
+    }
+    if !off.contains("assignee") {
+        if let Some(first) = titles_of(vault, doc, "assignee")?.first() {
+            out.assignee = initials(first);
+        }
+    }
+    if !off.contains("project") {
+        out.project = titles_of(vault, doc, "project")?.join(" · ");
+    }
+    Ok(out)
+}
+
+/// The titles a property names: the linked objects, or the text typed into it.
+fn titles_of(vault: &VaultManager, doc: &ObjectDoc, key: &str) -> Result<Vec<String>, VaultError> {
+    let ids = match db_core::doc_property(doc, key) {
+        Some(PropertyValue::Object(id)) => std::slice::from_ref(id),
+        Some(PropertyValue::Objects(ids)) => ids.as_slice(),
+        Some(PropertyValue::Text(text)) if !text.trim().is_empty() => {
+            return Ok(vec![text.trim().to_string()]);
+        }
+        _ => &[],
+    };
+    let mut titles = Vec::new();
+    for id in ids {
+        if let Some(linked) = vault.get_object(id)? {
+            titles.push(linked.title().to_string());
+        }
+    }
+    Ok(titles)
+}
+
 /// Linked objects show their titles; people show as avatars.
 fn linked(vault: &VaultManager, ids: &[ObjectId], out: &mut GridCell) -> Result<(), VaultError> {
     let mut titles = Vec::new();

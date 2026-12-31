@@ -13,7 +13,7 @@ This doc is the actionable companion to the governance chain in
 | File | Key | Holds |
 |------|-----|--------|
 | **Central — Team Library** | [`NBPi6LZ9HKe2En69WBqo7N`](https://www.figma.com/design/NBPi6LZ9HKe2En69WBqo7N) | Atoms, variants, `CentralTokens` variables, Dewey index |
-| **Central — Screens & Workflows** | [`6VXAVTK9pJc1hTw0nyKvhu`](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu) | **`--- Screens`** (`154:45763`): Vault Entry `154:45767`, Home `264:41266`, Editor `1100:15042`, Views `1112:15041`; **`--- Apps`** (`234:17620`) → **Agent Hub** `234:17237`; **`--- Powerline's World`** (`167:17237`) → **References** `154:27755` (archive; was `3 · Development`). **Deleted:** `2 · Staging` `1:2`, `1 · Production` `55:9349`, `· Dev` `158:17242` |
+| **Central — Screens & Workflows** | [`6VXAVTK9pJc1hTw0nyKvhu`](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu) | **`--- Screens`** (`154:45763`) empty header only; **Drafts** (`4434:4`) for in-review wireframes; numbered pages `1 ∙ Vault Entry` `154:45767`, `2 ∙ Home Page` `264:41266`, `3 ∙ Object & Block Editor` `1100:15042`, `4 ∙ Views` `1112:15041`, `5 ∙ Agents` (approved builds); **`--- Apps`** (`234:17620`) → **Agent Hub** `234:17237`; **`--- Powerline's World`** (`167:17237`) → **References** `154:27755` (archive; `[Replaced]` drafts). **Deleted:** `2 · Staging` `1:2`, `1 · Production` `55:9349`, `· Dev` `158:17242` |
 
 Slint lives under `apps/central-shell/ui/`. Tokens live in one place:
 `apps/central-shell/ui/design-tokens.slint` (`CentralTokens`).
@@ -139,11 +139,15 @@ Slint files with **Figma Code Connect** in `NBPi6LZ9HKe2En69WBqo7N`.
 
 ### Implementing a screen
 
-Target frame: **Screens & Workflows** (`6VXAVTK9pJc1hTw0nyKvhu`), on the matching
-**`--- Screens`** sub-page (`154:45763` → Vault Entry / Home / Editor / Views) for
-the GUI code you add in the same PR ([`design-gates.md`](../../Design/design-process/design-gates.md)
-Gate 3). Do **not** add new screens on **`References`** (`154:27755`; archive under
-**`--- Powerline's World`**).
+Target frame: **Screens & Workflows** (`6VXAVTK9pJc1hTw0nyKvhu`). Draft new
+screens on **Drafts** (`4434:4`) for Powerline's review. Once approved, place the
+canonical frame on the numbered page that matches its Dewey layer (`1 ∙ Vault
+Entry` `154:45767`, `2 ∙ Home Page` `264:41266`, `3 ∙ Object & Block Editor`
+`1100:15042`, `4 ∙ Views` `1112:15041`, `5 ∙ Agents`); mark the draft **`[Replaced]`**
+and move it to **`References`** (`154:27755`) — do not delete. Keep **`--- Screens`**
+(`154:45763`) and every other **`---`** header page empty. Add the approved frame
+in the same PR as the GUI code ([`design-gates.md`](../../Design/design-process/design-gates.md)
+Gate 3). Do **not** build from **`References`** except as archive.
 
 **Workflow:**
 
