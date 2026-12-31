@@ -1,66 +1,88 @@
-import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { CentralTokens, CentralIcons } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { Button, ButtonStyle } from "../../../../apps/central-shell/ui/components/button.slint";
 import { AgtBridge } from "bridge.slint";
-import { SurfaceCard } from "chrome.slint";
 
 component BranchButton inherits Rectangle {
     in property <string> label;
     in property <string> value;
     in property <bool> chosen;
     callback pressed();
-    height: 36px;
-    border-radius: CentralTokens.radius-sm;
-    background: root.chosen ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
-    border-width: 1px;
-    border-color: root.chosen ? CentralTokens.color-status-balanced-green : CentralTokens.color-border-subtle;
+    height: 48px;
+    border-radius: CentralTokens.radius-full;
+    background: touch.has-hover || root.chosen
+        ? CentralTokens.color-bg-surface-active
+        : transparent;
+
     HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
+        padding-left: CentralTokens.spacing-xs;
         padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-sm;
-        Text {
-            text: root.label;
-            color: CentralTokens.color-text-muted;
-            font-size: CentralTokens.font-caption;
-            vertical-alignment: center;
+        spacing: CentralTokens.spacing-xs;
+
+        Image {
+            width: 24px;
+            height: 24px;
+            y: (parent.height - self.height) / 2;
+            source: root.chosen ? CentralIcons.check-box : CentralIcons.check-box-outline-blank;
+            colorize: root.chosen
+                ? CentralTokens.color-accent-bg-default
+                : CentralTokens.color-on-surface-variant;
         }
+
         Text {
-            text: root.value;
+            text: root.label + ": " + root.value;
             color: CentralTokens.color-text-primary;
             font-size: CentralTokens.font-caption;
-            font-weight: 700;
             vertical-alignment: center;
             horizontal-stretch: 1;
             overflow: elide;
         }
     }
-    TouchArea {
+
+    touch := TouchArea {
         clicked => {
             root.pressed();
         }
     }
 }
 
-export component AgtConflictCard inherits SurfaceCard {
-    heading: "Conflict";
-    border-color: AgtBridge.conflict-open ? CentralTokens.color-status-conflict-amber : CentralTokens.color-status-balanced-green;
+export component AgtConflictCard inherits Rectangle {
+    background: CentralTokens.color-surface;
+    border-radius: CentralTokens.radius-lg;
     accessible-role: list;
     accessible-label: "SHL.CFL.410.501.DSK";
     accessible-value: AgtBridge.conflict-value();
-    Text {
-        text: AgtBridge.conflict-object-id + " · " + AgtBridge.conflict-property;
-        color: CentralTokens.color-text-primary;
-        font-size: CentralTokens.font-body-sm;
-        font-weight: 700;
-    }
-    Text {
-        text: AgtBridge.conflict-open ? "Two offline edits. Pick a winner or merge them." : AgtBridge.conflict-resolution + " · " + AgtBridge.conflict-winner;
-        color: CentralTokens.color-text-secondary;
-        font-size: CentralTokens.font-caption;
-        wrap: word-wrap;
-    }
-    HorizontalLayout {
+
+    VerticalLayout {
+        padding-top: CentralTokens.spacing-md;
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        padding-bottom: CentralTokens.spacing-sm;
         spacing: CentralTokens.spacing-sm;
+
+        VerticalLayout {
+            padding-left: CentralTokens.spacing-xs;
+            padding-right: CentralTokens.spacing-xs;
+            spacing: CentralTokens.spacing-xs;
+
+            Text {
+                text: AgtBridge.conflict-object-id + " · " + AgtBridge.conflict-property;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 500;
+                wrap: word-wrap;
+            }
+
+            Text {
+                text: AgtBridge.conflict-open
+                    ? "Two offline edits. Pick a winner or merge them."
+                    : AgtBridge.conflict-resolution + " · " + AgtBridge.conflict-winner;
+                color: CentralTokens.color-on-surface-variant;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+        }
+
         pick-branch-0 := BranchButton {
-            horizontal-stretch: 1;
             label: "A";
             value: AgtBridge.conflict-branch-0;
             chosen: !AgtBridge.conflict-open && AgtBridge.conflict-winner == AgtBridge.conflict-branch-0;
@@ -68,8 +90,8 @@ export component AgtConflictCard inherits SurfaceCard {
                 AgtBridge.pick-branch(0);
             }
         }
+
         pick-branch-1 := BranchButton {
-            horizontal-stretch: 1;
             label: "B";
             value: AgtBridge.conflict-branch-1;
             chosen: !AgtBridge.conflict-open && AgtBridge.conflict-winner == AgtBridge.conflict-branch-1;
@@ -77,22 +99,30 @@ export component AgtConflictCard inherits SurfaceCard {
                 AgtBridge.pick-branch(1);
             }
         }
-    }
-    merge-branches := Rectangle {
-        height: 32px;
-        border-radius: CentralTokens.radius-sm;
-        background: CentralTokens.color-bg-surface-elevated;
-        Text {
-            text: "Merge both";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 700;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-        TouchArea {
+
+        merge-branches := Button {
+            label: "Merge both";
+            style: ButtonStyle.outline;
+            padding-x: CentralTokens.spacing-md;
             clicked => {
                 AgtBridge.merge-branches();
+            }
+        }
+
+        HorizontalLayout {
+            alignment: end;
+            spacing: CentralTokens.spacing-sm;
+
+            Button {
+                label: "Later";
+                style: ButtonStyle.outline;
+                padding-x: CentralTokens.spacing-md;
+            }
+
+            Button {
+                label: "Use selected";
+                padding-x: CentralTokens.spacing-md;
+                enabled: !AgtBridge.conflict-open;
             }
         }
     }

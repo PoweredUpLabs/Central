@@ -3,7 +3,8 @@
 // indent, drag, and spellcheck are later sprints.
 
 import { CentralTokens } from "design-tokens.slint";
-import { UiBlock } from "models.slint";
+import { UiBlock, UiPropertyOption } from "models.slint";
+import { StatusValuePicker } from "schema/property-dialog.slint";
 
 export component Sprint18EditorBlocks inherits VerticalLayout {
     in property <[UiBlock]> blocks: [];
@@ -19,6 +20,13 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
     callback link-style(/* block-id */ string, /* style */ string);
     callback edit-cell(/* block-id */ string, /* row */ int, /* col */ int, /* text */ string);
     callback refresh-mentions();
+
+    // CVS.BLK.420.101 — editor status value picker (bind from shell when wiring select fields).
+    in-out property <bool> status-value-picker-open: false;
+    in-out property <string> status-value-picker-query: "";
+    in property <[UiPropertyOption]> status-value-picker-options: [];
+    callback status-value-pick(/* name */ string);
+    callback status-value-create(/* name */ string);
 
     spacing: 0px;
 
@@ -50,10 +58,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                 background: block.block_type == "callout"
                     ? (block.meta == "warning" ? CentralTokens.color-tag-amber-bg : CentralTokens.color-tag-blue-bg)
                     : CentralTokens.color-bg-surface-card;
-                border-width: 1px;
-                border-color: block.block_type == "quote"
-                    ? CentralTokens.color-accent-primary
-                    : CentralTokens.color-border-subtle;
+                border-width: 0px;
 
                 HorizontalLayout {
                     padding-left: CentralTokens.spacing-sm;
@@ -160,8 +165,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                 height: 96px;
                 border-radius: CentralTokens.radius-md;
                 background: CentralTokens.color-bg-surface-card;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
+                border-width: 0px;
 
                 VerticalLayout {
                     padding: CentralTokens.spacing-sm;
@@ -257,8 +261,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                 background: block.block_type == "link_text"
                     ? CentralTokens.color-bg-canvas
                     : CentralTokens.color-bg-surface-card;
-                border-width: block.block_type == "link_text" ? 0px : 1px;
-                border-color: CentralTokens.color-border-subtle;
+                border-width: 0px;
 
                 HorizontalLayout {
                     padding-left: CentralTokens.spacing-sm;
@@ -437,8 +440,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                     horizontal-stretch: 1;
                     border-radius: CentralTokens.radius-md;
                     background: CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
+                    border-width: 0px;
                     accessible-role: text;
                     accessible-label: "CVS.BLK.230.203.DSK";
                     accessible-value: "left:" + block.text;
@@ -456,8 +458,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                     horizontal-stretch: 1;
                     border-radius: CentralTokens.radius-md;
                     background: CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
+                    border-width: 0px;
                     accessible-role: text;
                     accessible-label: "CVS.BLK.230.203.DSK";
                     accessible-value: "right:" + block.meta;
@@ -530,8 +531,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                 height: 56px;
                 border-radius: CentralTokens.radius-md;
                 background: CentralTokens.color-bg-surface-card;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
+                border-width: 0px;
 
                 VerticalLayout {
                     padding: CentralTokens.spacing-sm;
@@ -549,6 +549,25 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                     }
                 }
             }
+        }
+    }
+
+    if root.status-value-picker-open : HorizontalLayout {
+        alignment: end;
+        StatusValuePicker {
+        field-key: "status";
+        query <=> root.status-value-picker-query;
+        options: root.status-value-picker-options;
+        pick(name) => {
+            root.status-value-pick(name);
+            root.status-value-picker-open = false;
+        }
+        create(name) => {
+            root.status-value-create(name);
+            root.status-value-picker-open = false;
+        }
+        dismiss => { root.status-value-picker-open = false; }
+        create-new-option => { }
         }
     }
 }

@@ -44,11 +44,9 @@ export component TableBlock inherits Rectangle {
         height: root.row-height;
         background: cell.selected || cell.colour == "blue"
             ? CentralTokens.color-bg-surface-active
-            : (cell.row == 0 ? CentralTokens.color-bg-surface-card : transparent);
-        border-width: (cell.row == root.focus-row && cell.col == root.focus-col) ? 2px : 1px;
-        border-color: (cell.row == root.focus-row && cell.col == root.focus-col)
-            ? CentralTokens.color-accent-primary
-            : CentralTokens.color-border-subtle;
+            : (cell.row == 0 ? CentralTokens.color-bg-surface-elevated : transparent);
+        border-width: (cell.row == root.focus-row && cell.col == root.focus-col) ? 2px : 0px;
+        border-color: CentralTokens.color-accent-primary;
 
         HorizontalLayout {
             padding-left: CentralTokens.spacing-sm;
@@ -115,8 +113,11 @@ export component TableBlock inherits Rectangle {
         y: root.rows * root.row-height + CentralTokens.spacing-xs;
         width: 180px;
         height: 108px;
-        background: CentralTokens.color-bg-surface-card;
-        border-radius: CentralTokens.radius-md;
+        background: CentralTokens.color-surface;
+        border-radius: CentralTokens.radius-lg;
+        drop-shadow-blur: 6px;
+        drop-shadow-offset-y: 2px;
+        drop-shadow-color: #00000026;
         accessible-role: list;
         accessible-label: "CVS.TBL.410.102.DSK";
 
