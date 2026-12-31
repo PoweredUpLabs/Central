@@ -86,6 +86,7 @@ import { SwitchVaultDialog } from "settings/switch-vault-dialog.slint";
 export { SettingsUiBridge, UiDeviceRow, UiCatalogRow } from "settings/vault.slint";
 import { SearchPalette, UiSearchHit } from "topbar/search-palette.slint";
 import { NewObjectDialog } from "templates/new-object.slint";
+import { MenuSectionLabel } from "components/menu-section-label.slint";
 import { TemplatesUiBridge } from "templates/picker.slint";
 import { StartMenu } from "start-menu.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
@@ -1112,8 +1113,9 @@ export component CentralShell inherits Window {
     }
 
     // ========================================================================
-    // SHL.RAL.430.002 — New type dialog, in the New space dialog's style:
-    // 400px card, Name and Default properties fields, Cancel / accent Save.
+    // SHL.RAL.430.002 — New type dialog (Team Library `314:859`): 480px card,
+    // "Type name" placeholder field, menu/section-label "Default properties",
+    // properties placeholder, Cancel / Save.
     // ========================================================================
     if CentralUiBridge.new_type_modal_open : Rectangle {
         width: 100%;
@@ -1126,11 +1128,11 @@ export component CentralShell inherits Window {
         }
 
         new-type-card := Rectangle {
-            width: 400px;
+            width: 480px;
             height: new-type-body.preferred-height;
             x: (parent.width - self.width) / 2;
             y: (parent.height - self.height) / 2;
-            background: CentralTokens.color-bg-surface-card;
+            background: CentralTokens.color-surface;
             border-radius: CentralTokens.radius-lg;
             border-width: 1px;
             border-color: CentralTokens.color-border-subtle;
@@ -1144,96 +1146,87 @@ export component CentralShell inherits Window {
             TouchArea { }
 
             new-type-body := VerticalLayout {
-                padding: 13px;
-                spacing: 8px;
+                padding: CentralTokens.spacing-xl;
+                spacing: CentralTokens.spacing-lg;
 
                 Text {
-                    height: 28px;
-                    text: "New object type";
+                    height: 32px;
+                    text: "New type";
                     color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-h2;
-                    font-weight: 600;
+                    font-size: CentralTokens.font-headline-sm;
+                    font-weight: 400;
                     vertical-alignment: center;
                     overflow: elide;
                 }
 
-                VerticalLayout {
-                    spacing: 2px;
-                    Text {
-                        text: "Name";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 500;
-                    }
-                    Rectangle {
-                        height: 32px;
-                        border-radius: CentralTokens.radius-md;
-                        background: CentralTokens.color-bg-rail-inner;
+                Rectangle {
+                    height: 40px;
+                    border-radius: CentralTokens.radius-md;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+                    background: CentralTokens.color-surface;
 
-                        HorizontalLayout {
-                            padding-left: 10px;
-                            padding-right: 10px;
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                new-type-name-input := TextInput {
-                                    width: 100%;
-                                    height: 100%;
-                                    accessible-role: text-input;
-                                    accessible-label: "SHL.RAL.430.002.DSK";
-                                    accessible-value: "name";
-                                    text <=> CentralUiBridge.new_type_name;
-                                    single-line: true;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: CentralTokens.font-body-sm;
-                                    vertical-alignment: center;
-                                }
-                                if CentralUiBridge.new_type_name == "" : Text {
-                                    text: "e.g. DJ Profile, Vendor, Equipment";
-                                    color: CentralTokens.color-text-muted;
-                                    font-size: CentralTokens.font-body-sm;
-                                    vertical-alignment: center;
-                                }
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-md;
+                        padding-right: CentralTokens.spacing-md;
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            new-type-name-input := TextInput {
+                                width: 100%;
+                                height: 100%;
+                                accessible-role: text-input;
+                                accessible-label: "SHL.RAL.430.002.DSK";
+                                accessible-value: "name";
+                                text <=> CentralUiBridge.new_type_name;
+                                single-line: true;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-md;
+                                vertical-alignment: center;
+                            }
+                            if CentralUiBridge.new_type_name == "" : Text {
+                                text: "Type name";
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-body-md;
+                                vertical-alignment: center;
                             }
                         }
                     }
                 }
 
-                VerticalLayout {
-                    spacing: 2px;
-                    Text {
-                        text: "Default properties";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 500;
-                    }
-                    Rectangle {
-                        height: 32px;
-                        border-radius: CentralTokens.radius-md;
-                        background: CentralTokens.color-bg-rail-inner;
+                MenuSectionLabel {
+                    width: 100%;
+                    label: "Default properties";
+                }
 
-                        HorizontalLayout {
-                            padding-left: 10px;
-                            padding-right: 10px;
-                            Rectangle {
-                                horizontal-stretch: 1;
-                                TextInput {
-                                    width: 100%;
-                                    height: 100%;
-                                    accessible-role: text-input;
-                                    accessible-label: "SHL.RAL.430.002.DSK";
-                                    accessible-value: "properties";
-                                    text <=> CentralUiBridge.new_type_props_csv;
-                                    single-line: true;
-                                    color: CentralTokens.color-text-primary;
-                                    font-size: CentralTokens.font-body-sm;
-                                    vertical-alignment: center;
-                                }
-                                if CentralUiBridge.new_type_props_csv == "" : Text {
-                                    text: "Comma-separated, e.g. genre, rate";
-                                    color: CentralTokens.color-text-muted;
-                                    font-size: CentralTokens.font-body-sm;
-                                    vertical-alignment: center;
-                                }
+                Rectangle {
+                    height: 40px;
+                    border-radius: CentralTokens.radius-md;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-subtle;
+                    background: CentralTokens.color-surface;
+
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-md;
+                        padding-right: CentralTokens.spacing-md;
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            TextInput {
+                                width: 100%;
+                                height: 100%;
+                                accessible-role: text-input;
+                                accessible-label: "SHL.RAL.430.002.DSK";
+                                accessible-value: "properties";
+                                text <=> CentralUiBridge.new_type_props_csv;
+                                single-line: true;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-md;
+                                vertical-alignment: center;
+                            }
+                            if CentralUiBridge.new_type_props_csv == "" : Text {
+                                text: "Status, Priority, Notes";
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-body-md;
+                                vertical-alignment: center;
                             }
                         }
                     }
