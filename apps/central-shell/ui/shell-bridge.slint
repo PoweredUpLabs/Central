@@ -23,6 +23,39 @@ import { SlashMenuRow } from "editor/slash-menu.slint";
 
 export { SlashMenuRow }
 
+// SHL.SHR.410.101 — Share menu and object-sharing overlays (Home page, #1135).
+export struct UiShareQuickContact {
+    initials: string,
+    short_name: string,
+}
+
+export struct UiShareMenuParticipant {
+    initials: string,
+    label: string,
+    access_label: string,
+}
+
+export struct UiSharePermissionRow {
+    initials: string,
+    name: string,
+    kind_label: string,
+    is_owner: bool,
+    can_view: bool,
+    can_comment: bool,
+    can_edit: bool,
+    can_share: bool,
+    can_publish: bool,
+    expires_label: string,
+}
+
+export struct UiSharePropertyAccessRow {
+    property_name: string,
+    sam: string,
+    space: string,
+    agent: string,
+    link: string,
+}
+
 export global CentralUiBridge {
     // CVS.BLK.180.201 — the slash menu's rows for what has been typed.
     pure callback slash-rows-for(string) -> [SlashMenuRow];
@@ -201,6 +234,135 @@ export global CentralUiBridge {
     in-out property <bool> share_context_open: false;
     in-out property <string> share_target_space: "space-shared";
     in-out property <string> share_trigger_label: "";
+    // "", "permissions", "set_permissions", "publish_web", "marketplace_publish"
+    in-out property <string> share_overlay: "";
+    in-out property <string> share_invite_text: "";
+    in-out property <string> share_permissions_filter: "all";
+    in-out property <string> share_permissions_query: "";
+    in-out property <bool> share_property_access_expanded: true;
+    in-out property <int> share_set_permission_level: 0;
+    in-out property <bool> share_set_choose_properties: true;
+    in-out property <bool> share_set_prop_title: true;
+    in-out property <bool> share_set_prop_body: true;
+    in-out property <bool> share_set_prop_status: true;
+    in-out property <bool> share_set_prop_due: false;
+    in-out property <bool> share_set_prop_assignee: false;
+    in-out property <bool> share_set_prop_tags: false;
+    in-out property <string> share_marketplace_name: "";
+    in-out property <string> share_marketplace_tags: "";
+    in-out property <string> share_marketplace_description: "";
+    in-out property <[UiShareQuickContact]> share_quick_contacts: [
+        { initials: "MC", short_name: "Maya" },
+        { initials: "LM", short_name: "Leo" },
+        { initials: "PS", short_name: "Priya" },
+        { initials: "NW", short_name: "Noah" },
+        { initials: "ED", short_name: "Emma" },
+    ];
+    in-out property <[UiShareMenuParticipant]> share_menu_participants: [
+        { initials: "PL", label: "Powerline (you)", access_label: "Owner" },
+        { initials: "SR", label: "Sam Rivera", access_label: "Can edit" },
+        { initials: "PS", label: "Personal Space", access_label: "Can view" },
+    ];
+    in-out property <string> share_menu_more_label: "+ 1 more · Studio Agent (agent)";
+    in-out property <[UiSharePermissionRow]> share_permission_rows: [
+        {
+            initials: "PL",
+            name: "Powerline (you)",
+            kind_label: "Owner",
+            is_owner: true,
+            can_view: true,
+            can_comment: true,
+            can_edit: true,
+            can_share: true,
+            can_publish: true,
+            expires_label: "Never",
+        },
+        {
+            initials: "SR",
+            name: "Sam Rivera",
+            kind_label: "Person",
+            is_owner: false,
+            can_view: true,
+            can_comment: true,
+            can_edit: true,
+            can_share: false,
+            can_publish: false,
+            expires_label: "Jan 30, 2027",
+        },
+        {
+            initials: "PS",
+            name: "Personal Space",
+            kind_label: "Space",
+            is_owner: false,
+            can_view: true,
+            can_comment: false,
+            can_edit: false,
+            can_share: false,
+            can_publish: false,
+            expires_label: "Never",
+        },
+        {
+            initials: "SA",
+            name: "Studio Agent",
+            kind_label: "Agent",
+            is_owner: false,
+            can_view: true,
+            can_comment: true,
+            can_edit: false,
+            can_share: false,
+            can_publish: false,
+            expires_label: "Never",
+        },
+        {
+            initials: "WL",
+            name: "Anyone with the link",
+            kind_label: "Web link",
+            is_owner: false,
+            can_view: false,
+            can_comment: false,
+            can_edit: false,
+            can_share: false,
+            can_publish: false,
+            expires_label: "—",
+        },
+    ];
+    in-out property <[UiSharePropertyAccessRow]> share_property_access_rows: [
+        { property_name: "Title", sam: "Same as object", space: "Same as object", agent: "Same as object", link: "Same as object" },
+        { property_name: "Body", sam: "Same as object", space: "Same as object", agent: "Same as object", link: "Same as object" },
+        { property_name: "Status", sam: "Same as object", space: "Same as object", agent: "Same as object", link: "Same as object" },
+        { property_name: "Due date", sam: "Same as object", space: "Same as object", agent: "Same as object", link: "Same as object" },
+        { property_name: "Assignee", sam: "Same as object", space: "Same as object", agent: "Same as object", link: "Same as object" },
+        { property_name: "Tags", sam: "Same as object", space: "Same as object", agent: "Same as object", link: "Same as object" },
+    ];
+
+    public function share-close-all() {
+        self.share_context_open = false;
+        self.share_overlay = "";
+    }
+
+    public function share-open-permissions() {
+        self.share_context_open = false;
+        self.share_overlay = "permissions";
+    }
+
+    public function share-open-publish-web() {
+        self.share_context_open = false;
+        self.share_overlay = "publish_web";
+    }
+
+    public function share-open-set-permissions() {
+        self.share_overlay = "set_permissions";
+    }
+
+    public function share-open-marketplace-publish() {
+        self.share_context_open = false;
+        self.share_overlay = "marketplace_publish";
+    }
+
+    public function share-back-to-menu() {
+        self.share_overlay = "";
+        self.share_context_open = true;
+    }
     in-out property <bool> nav_can_back: false;
     in-out property <bool> nav_can_forward: false;
     in-out property <string> nav_cursor: "";

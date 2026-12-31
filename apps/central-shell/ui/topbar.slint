@@ -109,11 +109,10 @@ export component ZoneTopbar inherits FocusScope {
     callback toggle-favorite(string);
 
     property <bool> shortcut-mod: false;
-    property <length> share-space: root.share-open ? 48px : 0px;
 
     horizontal-stretch: 1;
     vertical-stretch: 0;
-    height: CentralTokens.layout-topbar-height + root.share-space;
+    height: CentralTokens.layout-topbar-height;
 
     public function grab-shortcut-focus() {
         self.focus();
@@ -394,76 +393,6 @@ export component ZoneTopbar inherits FocusScope {
             }
         }
 
-        if root.share-open : Rectangle {
-            height: 48px;
-            background: CentralTokens.color-bg-surface-elevated;
-            border-width: 1px;
-            border-color: CentralTokens.color-privacy-shared-ucan;
-
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-md;
-                padding-right: CentralTokens.spacing-md;
-                spacing: CentralTokens.spacing-sm;
-
-                Text {
-                    text: root.active-object-id == "" ? "Open an object to share" : "UCAN target";
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 600;
-                    vertical-alignment: center;
-                }
-
-                Rectangle {
-                    horizontal-stretch: 1;
-                    height: 32px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
-
-                    TextInput {
-                        accessible-label: "SHL.TOP.140.401.DSK";
-                        accessible-value: "target";
-                        width: 100%;
-                        height: 100%;
-                        text <=> root.share-target;
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-body-sm;
-                        vertical-alignment: center;
-                    }
-                }
-
-                Rectangle {
-                    width: 72px;
-                    height: 32px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: CentralTokens.color-privacy-shared-ucan;
-                    opacity: root.active-object-id == "" ? 0.38 : 1;
-
-                    Text {
-                        text: "Grant";
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 700;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-
-                    TouchArea {
-                        width: 100%;
-                        height: 100%;
-                        enabled: root.active-object-id != "";
-                        accessible-role: button;
-                        accessible-label: "SHL.TOP.140.401.DSK";
-                        accessible-value: "grant";
-                        clicked => {
-                            root.share-trigger = "ucan:" + root.active-object-id + "->" + root.share-target;
-                            root.share-requested(root.active-object-id, root.share-target);
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
