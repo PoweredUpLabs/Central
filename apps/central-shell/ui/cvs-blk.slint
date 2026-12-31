@@ -81,6 +81,8 @@ export component ObjectPageEditor inherits Flickable {
     in property <float> layout-width-percent: CentralUiBridge.editor_layout_width > 0
         ? CentralUiBridge.editor_layout_width
         : (CentralUiBridge.editor_full_width ? 100.0 : 80.0);
+    property <bool> layout-full-width: root.layout-width-percent >= 99.5;
+    property <length> layout-edge-inset: root.layout-full-width ? 0px : 64px;
 
     // Sprint 45 editor chrome
     in-out property <string> description-text: "";
@@ -249,13 +251,16 @@ export component ObjectPageEditor inherits Flickable {
         }
 
         HorizontalLayout {
-            alignment: center;
+            alignment: root.layout-full-width ? start : center;
 
             column := VerticalLayout {
-                // CVS.BLK.010.001.DSK — 60% default to 100% of canvas width (supersedes fixed 728px / boolean toggle).
-                // The blocks take the percentage; the 64px gutters sit outside it.
-                preferred-width: min(parent.width, max(360px, parent.width * (root.layout-width-percent / 100.0) + 128px));
-                max-width: min(parent.width, max(360px, parent.width * (root.layout-width-percent / 100.0) + 128px));
+                // CVS.BLK.010.001.DSK — 60% default to 100% of canvas width (Figma 1660:24152 at 100%).
+                preferred-width: root.layout-full-width
+                    ? parent.width
+                    : min(parent.width, max(360px, parent.width * (root.layout-width-percent / 100.0) + 128px));
+                max-width: root.layout-full-width
+                    ? parent.width
+                    : min(parent.width, max(360px, parent.width * (root.layout-width-percent / 100.0) + 128px));
                 horizontal-stretch: 1;
                 padding-top: 24px;
                 spacing: 0px;
@@ -264,8 +269,8 @@ export component ObjectPageEditor inherits Flickable {
                 // SHL.RAL.320.202 — the type's header position puts them left, centred or
                 // right; SHL.RAL.320.203 draws the featured row as a line or a list.
                 VerticalLayout {
-                    padding-left: 64px;
-                    padding-right: 64px;
+                    padding-left: root.layout-edge-inset;
+                    padding-right: root.layout-edge-inset;
                     spacing: 12px;
 
                     // Left: icon beside the title. Centre and right headers stack them.

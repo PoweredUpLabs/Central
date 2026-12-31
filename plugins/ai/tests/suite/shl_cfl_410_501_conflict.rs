@@ -51,9 +51,13 @@ pub fn shl_cfl_410_501_conflict_pick_winner_card() {
         bridge.set_conflict_branch_1(branches[1].clone().into());
         bridge.set_conflict_open(true);
         bridge.set_conflict_resolution("open".into());
+        bridge.set_conflict_selected_branch(-1);
         assert_value(&window, "SHL.CFL.410.501.DSK", "open|email|2");
 
         click_id(&window, "AgtConflictCard::pick-branch-0").await;
+        assert_value(&window, "SHL.CFL.410.501.DSK", "open|email|2");
+        assert_eq!(bridge.get_conflict_selected_branch(), 0);
+        click_id(&window, "AgtConflictCard::use-selected").await;
         assert_value(
             &window,
             "SHL.CFL.410.501.DSK",
@@ -70,6 +74,7 @@ pub fn shl_cfl_410_501_conflict_pick_winner_card() {
 
         bridge.set_conflict_open(true);
         bridge.set_conflict_resolution("open".into());
+        bridge.set_conflict_selected_branch(-1);
         click_id(&window, "AgtConflictCard::merge-branches").await;
         assert_value(
             &window,

@@ -9,6 +9,9 @@ import { Pressable, TypePanelFocus } from "../rsb/type-panel-parts.slint";
 import { PropertyFormatMenu, PropertyFormatChoices, StatusValuePicker } from "../schema/property-dialog.slint";
 import { CatalogIcons } from "../schema/catalog-icons.slint";
 import { UiPropertyOption } from "../models.slint";
+import { MenuSectionLabel } from "../components/menu-section-label.slint";
+import { ListItem } from "../components/list-item.slint";
+import { SchemaUiBridge } from "../cvs-scm.slint";
 
 export component RightSideRailHeader inherits HorizontalLayout {
     callback edit();
@@ -106,6 +109,13 @@ export component AddPropertyCard inherits Rectangle {
     callback status-pick(/* name */ string);
     callback status-create(/* name */ string);
 
+    property <string> catalog-needle: root.name.to-lowercase();
+    property <bool> catalog-searching: root.name != "";
+
+    pure function catalog-match(name: string) -> bool {
+        return root.catalog-needle == "" || name.to-lowercase().replace-all(root.catalog-needle, "") != name.to-lowercase();
+    }
+
     border-radius: 12px;
 
     VerticalLayout {
@@ -152,6 +162,37 @@ export component AddPropertyCard inherits Rectangle {
                 color: CentralTokens.color-on-surface-muted;
                 font-size: 16px;
                 vertical-alignment: center;
+            }
+        }
+
+        if root.catalog-searching : VerticalLayout {
+            spacing: 4px;
+            MenuSectionLabel {
+                width: 100%;
+                label: "From catalog";
+            }
+            for row in SchemaUiBridge.content_properties : VerticalLayout {
+                if root.catalog-match(row.name) : ListItem {
+                    width: 100%;
+                    label: row.name;
+                    has-icon: true;
+                    icon: CatalogIcons.icon(PropertyFormatChoices.icon-name-for(row.format));
+                    code: "CVS.BLK.120.202.DSK";
+                    value: "catalog:" + row.id;
+                    clicked => {
+                        root.name = row.name;
+                        root.format = row.format == "objects" ? "object" : row.format;
+                    }
+                }
+            }
+            ListItem {
+                width: 100%;
+                label: "Create property \"" + root.name + "\"";
+                icon: CentralIcons.add;
+                has-icon: true;
+                code: "CVS.BLK.120.202.DSK";
+                value: "create-property";
+                clicked => { /* typed name kept; Add confirms */ }
             }
         }
 

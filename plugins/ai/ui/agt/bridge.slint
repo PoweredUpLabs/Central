@@ -601,20 +601,37 @@ export global AgtBridge {
         "grounded:" + self.context-title + "|last:" + self.central-talk-last
     }
 
+    in-out property <int> conflict-selected-branch: -1;
+
     public function pick-branch(index: int) {
+        self.conflict-selected-branch = index;
         if index == 0 {
             self.conflict-winner = self.conflict-branch-0;
-        } else {
+        } else if index == 1 {
             self.conflict-winner = self.conflict-branch-1;
+        }
+    }
+
+    public function apply-conflict-selection() {
+        if self.conflict-selected-branch < 0 {
+            return;
         }
         self.conflict-resolution = "winner";
         self.conflict-open = false;
+    }
+
+    public function defer-conflict() {
+        self.conflict-open = false;
+        self.conflict-resolution = "later";
+        self.conflict-winner = "";
+        self.conflict-selected-branch = -1;
     }
 
     public function merge-branches() {
         self.conflict-winner = self.conflict-branch-0 + " · " + self.conflict-branch-1;
         self.conflict-resolution = "merged";
         self.conflict-open = false;
+        self.conflict-selected-branch = -1;
     }
 
     public pure function conflict-value() -> string {

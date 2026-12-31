@@ -79,7 +79,7 @@ export component PropertyFormatMenu inherits Rectangle {
     drop-shadow-color: #00000026;
     accessible-role: list;
     accessible-label: "CVS.SCM.420.101.DSK";
-    accessible-value: "menu";
+    accessible-value: root.selected;
 
     VerticalLayout {
         padding: CentralTokens.spacing-sm;
@@ -96,6 +96,7 @@ export component PropertyFormatMenu inherits Rectangle {
                 : root.row-value-prefix + "=" + choice.key;
             clicked => {
                 root.picked(choice.key);
+                root.dismissed();
             }
         }
     }
@@ -250,16 +251,14 @@ export component PropertyFormatMenuBody inherits Rectangle {
     body := VerticalLayout {
         padding: CentralTokens.spacing-sm;
         spacing: CentralTokens.spacing-xs;
-        for fmt in [
-            "text", "number", "select", "multi_select", "date", "checkbox", "url", "email", "phone", "objects", "files",
-        ] : ListItem {
+        for choice in PropertyFormatChoices.all : ListItem {
             width: 244px;
             has-icon: true;
-            icon: CentralIcons.label;
-            label: fmt == "multi_select" ? "Multi-select" : fmt;
+            icon: CatalogIcons.icon(choice.icon-name);
+            label: choice.label;
             code: "CVS.SCM.420.101.DSK";
-            value: fmt;
-            clicked => { root.pick(fmt); root.close(); }
+            value: choice.key;
+            clicked => { root.pick(choice.key); root.close(); }
         }
     }
 }
@@ -287,6 +286,7 @@ export component PropertyDialog inherits Rectangle {
         height: 100%;
         background: #000000A8;
 
+        // dewey-exempt: backdrop, a click outside closes what is in front
         TouchArea {
             width: parent.width;
             height: parent.height;
@@ -361,7 +361,7 @@ export component PropertyDialog inherits Rectangle {
                             padding-left: CentralTokens.spacing-md;
                             padding-right: CentralTokens.spacing-md;
                             Text {
-                                text: root.property_format == "multi_select" ? "Multi-select" : root.property_format;
+                                text: PropertyFormatChoices.label-for(root.property_format);
                                 color: CentralTokens.color-text-primary;
                                 font-size: CentralTokens.font-body-md;
                                 vertical-alignment: center;

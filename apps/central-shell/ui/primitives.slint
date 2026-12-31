@@ -8,6 +8,7 @@ import { UiObjectCard, UiProperty, UiPropertyOption, UiObjectChip } from "models
 import { CentralUiBridge } from "shell-bridge.slint";
 import { DatePickerCard } from "editor/date-picker.slint";
 import { StrikeTitle } from "strike-title.slint";
+import { StatusValuePicker } from "schema/property-dialog.slint";
 
 // Glyph for an object type key (type badges, property rows).
 export global CentralGlyphs {
@@ -712,8 +713,12 @@ export component PropertyRow inherits VerticalLayout {
                         : pointer;
                     accessible-role: button;
                     // CVS.BLK.120.201.DSK Inline property value editing. Value: "key=value".
-                    accessible-label: "CVS.BLK.120.201.DSK";
-                    accessible-value: "\{root.property.key}=\{root.value-draft}";
+                    accessible-label: root.property.key == "status" && root.property.prop-type == "select"
+                        ? "CVS.BLK.420.101.DSK"
+                        : "CVS.BLK.120.201.DSK";
+                    accessible-value: root.property.key == "status" && root.property.prop-type == "select"
+                        ? (root.property.key + "=" + root.value-draft)
+                        : "\{root.property.key}=\{root.value-draft}";
                     clicked => {
                         if root.property.prop-type == "checkbox" {
                             root.update-value(root.property.key, "checkbox", root.property.value == "true" ? "false" : "true", root.property.is-public);
@@ -951,9 +956,32 @@ export component PropertyRow inherits VerticalLayout {
         }
     }
 
-    // CVS.BLK.120.201.DSK — a select opens Anytype's popover under the row: find,
-    // pick, create an option, or edit the property's options.
-    if root.picking && root.property.prop-type == "select" : HorizontalLayout {
+    // CVS.BLK.420.101.DSK — status uses the Dec 31 status value picker (search, options, create).
+    if root.picking && root.property.prop-type == "select" && root.property.key == "status" : HorizontalLayout {
+        alignment: start;
+        padding-top: CentralTokens.spacing-xs;
+        StatusValuePicker {
+            field-key: root.property.key;
+            options: root.property.options;
+            pick(name) => {
+                root.picking = false;
+                root.update-value(root.property.key, "select", name, root.property.is-public);
+            }
+            create(name) => {
+                root.picking = false;
+                root.create-option(root.property.key, name, root.property.is-public);
+            }
+            dismiss => {
+                root.picking = false;
+            }
+            create-new-option => {
+                /* query field on the picker */
+            }
+        }
+    }
+
+    // CVS.BLK.120.201.DSK — other select properties use the legacy popover.
+    if root.picking && root.property.prop-type == "select" && root.property.key != "status" : HorizontalLayout {
         alignment: start;
         padding-top: CentralTokens.spacing-xs;
         SelectValuePopover {
