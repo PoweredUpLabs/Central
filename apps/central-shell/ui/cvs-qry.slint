@@ -9,9 +9,8 @@ import { StrikeTitle } from "strike-title.slint";
 import { TolTimSchedulerMount } from "tol-tim.slint";
 import { ViewsUiBridge } from "views/views-bridge.slint";
 export { ViewsUiBridge } from "views/views-bridge.slint";
-import { ViewTabs, ViewSettingsMenu, LayoutMenu, PropertiesMenu } from "views/view-tabs.slint";
-import { MenuCard, MenuHeading, MenuItem, BarIconButton, ViewTabText } from "views/view-menu.slint";
-import { FilterBuilder } from "views/filter-builder.slint";
+import { ViewTabs, ViewSettingsMenu, PropertiesMenu } from "views/view-tabs.slint";
+import { MenuCard, MenuHeading, MenuItem, MenuDivider, MenuNote, BarIconButton, ViewTabText } from "views/view-menu.slint";
 import { SortEditor } from "views/sort-editor.slint";
 import { GridColumns } from "views/grid-columns.slint";
 import { ListView } from "views/list-view.slint";
@@ -21,6 +20,353 @@ import { CalendarView } from "views/calendar-view.slint";
 import { ScheduleView } from "views/schedule-view.slint";
 import { TimelineView } from "views/timeline-view.slint";
 import { GraphView } from "views/graph-view.slint";
+import { FilterBuilder } from "views/filter-builder.slint";
+// Borderless floating menu shell (Border Rule C).
+export component ViewsMenuSurface inherits Rectangle {
+    in property <length> panel-width: 280px;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-md;
+    drop-shadow-blur: 16px;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-color: #00000080;
+    width: root.panel-width;
+    height: body.preferred-height;
+
+    body := VerticalLayout {
+        padding: 8px;
+        spacing: 4px;
+        @children
+    }
+}
+
+export component OutlinedAction inherits Rectangle {
+    in property <string> label;
+    in property <string> dewey;
+    in property <string> value;
+    in property <bool> danger: false;
+    callback clicked();
+
+    width: label-text.preferred-width + 24px;
+    height: 36px;
+    border-radius: CentralTokens.radius-full;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-strong;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+    label-text := Text {
+        text: root.label;
+        color: root.danger ? CentralTokens.color-status-danger-revoke : CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        clicked => { root.clicked(); }
+    }
+}
+
+// CVS.QRY.410.204.DSK — filter menu overlay (active filters + filter rule).
+export component ViewsFilterOverlay inherits VerticalLayout {
+    spacing: 0px;
+    accessible-role: list;
+    accessible-label: "CVS.QRY.410.204.DSK";
+    accessible-value: ViewsUiBridge.filter_chips_label == "" ? "none" : ViewsUiBridge.filter_chips_label;
+
+    MenuHeading {
+        text: "ACTIVE FILTERS";
+        dewey: "CVS.QRY.410.204.DSK";
+        value: "heading:active";
+        action: ViewsUiBridge.filter_chips_label == "" ? "" : "Clear";
+        action-dewey: "CVS.QRY.410.204.DSK";
+        action-value: "clear";
+        action-clicked => { ViewsUiBridge.clear_filters(); }
+    }
+    if ViewsUiBridge.filter_chips_label == "" : MenuNote { text: "No filters yet"; }
+    for chip in ViewsUiBridge.chips : MenuItem {
+        label: chip.label;
+        icon: CentralIcons.filter;
+        has-icon: true;
+        dewey: "CVS.QRY.410.204.DSK";
+        value: chip.label;
+    }
+    MenuDivider { }
+    MenuHeading { text: "FILTER RULE"; dewey: "CVS.QRY.410.204.DSK"; value: "heading:rule"; }
+    MenuItem {
+        label: "Property";
+        meta: ViewsUiBridge.draft_filter_property;
+        chevron: true;
+        dewey: "CVS.QRY.410.204.DSK";
+        value: "property";
+        clicked => { ViewsUiBridge.open_menu = "filter_property"; }
+    }
+    MenuItem {
+        label: "Condition";
+        meta: ViewsUiBridge.draft_filter_condition;
+        dewey: "CVS.QRY.410.204.DSK";
+        value: "condition:" + ViewsUiBridge.draft_filter_condition;
+        clicked => { }
+    }
+    MenuItem {
+        label: "Value";
+        meta: ViewsUiBridge.draft_filter_value;
+        chevron: true;
+        dewey: "CVS.QRY.410.204.DSK";
+        value: "value";
+        clicked => {
+            if ViewsUiBridge.draft_filter_property == "due_date" {
+                ViewsUiBridge.open_menu = "filter_date";
+            }
+        }
+    }
+    MenuItem {
+        label: "Add filter";
+        icon: CentralIcons.add;
+        has-icon: true;
+        dewey: "CVS.QRY.410.204.DSK";
+        value: "add";
+        clicked => { ViewsUiBridge.add_filter_rule(); }
+    }
+}
+
+// CVS.QRY.410.204.DSK — filter property list overlay (`4162:76792`).
+component ViewsFilterPropertyOverlay inherits VerticalLayout {
+    spacing: 0px;
+    accessible-role: list;
+    accessible-label: "CVS.QRY.410.204.DSK";
+    accessible-value: "property-list";
+    MenuHeading { text: "Property"; dewey: "CVS.QRY.410.204.DSK"; value: "heading:property"; }
+    for prop in ["priority", "status", "done", "due_date", "title", "score", "assignee"] : MenuItem {
+        label: prop;
+        selected: ViewsUiBridge.draft_filter_property == prop;
+        dewey: "CVS.QRY.410.204.DSK";
+        value: "property=" + prop;
+        clicked => {
+            ViewsUiBridge.draft_filter_property = prop;
+            ViewsUiBridge.open_menu = "filter";
+        }
+    }
+}
+
+// CVS.QRY.110.207.DSK — filter date preset menu.
+component ViewsFilterDateOverlay inherits VerticalLayout {
+    spacing: 0px;
+    accessible-role: list;
+    accessible-label: "CVS.QRY.110.207.DSK";
+    accessible-value: "date-presets";
+    MenuHeading { text: "Due date"; dewey: "CVS.QRY.110.207.DSK"; value: "heading:date"; }
+    for preset in ["Today", "Yesterday", "Tomorrow", "Last 7 days", "Next 7 days"] : MenuItem {
+        label: preset;
+        dewey: "CVS.QRY.110.207.DSK";
+        value: preset;
+        clicked => {
+            ViewsUiBridge.draft_filter_value = preset;
+            ViewsUiBridge.open_menu = "filter";
+        }
+    }
+}
+
+// CVS.QRY.410.206.DSK — view toolbar New menu.
+component ViewsNewMenuOverlay inherits VerticalLayout {
+    spacing: 4px;
+    accessible-role: list;
+    accessible-label: "CVS.QRY.410.206.DSK";
+    accessible-value: ViewsUiBridge.new_menu_search;
+
+    Rectangle {
+        height: 40px;
+        border-radius: CentralTokens.radius-md;
+        background: CentralTokens.color-bg-surface-card;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 12px;
+            spacing: 8px;
+            Image {
+                source: CentralIcons.search;
+                width: 20px;
+                height: 20px;
+                colorize: CentralTokens.color-text-muted;
+            }
+            TextInput {
+                accessible-label: "CVS.QRY.410.206.DSK";
+                accessible-value: "search";
+                horizontal-stretch: 1;
+                text <=> ViewsUiBridge.new_menu_search;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                single-line: true;
+            }
+        }
+        if ViewsUiBridge.new_menu_search == "" : Text {
+            x: 52px;
+            y: 10px;
+            text: "Filter types…";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-body-md;
+        }
+    }
+    for kind in [
+        { key: "note", label: "Note", icon: CentralIcons.page },
+        { key: "task", label: "Task", icon: CentralIcons.check },
+        { key: "project", label: "Project", icon: CentralIcons.layers },
+        { key: "person", label: "Contact", icon: CentralIcons.person },
+    ] : MenuItem {
+        label: kind.label;
+        icon: kind.icon;
+        has-icon: true;
+        dewey: "CVS.QRY.410.206.DSK";
+        value: "type:" + kind.key;
+        clicked => {
+            ViewsUiBridge.create_row();
+            ViewsUiBridge.open_menu = "";
+        }
+    }
+    MenuDivider { }
+    MenuItem {
+        label: "Create new type";
+        icon: CentralIcons.add;
+        has-icon: true;
+        dewey: "CVS.QRY.410.206.DSK";
+        value: "create-type";
+        clicked => { ViewsUiBridge.open_menu = ""; }
+    }
+}
+
+// Layout labels/icons (mirror of `view-tabs.slint` `LayoutNames`; cannot import non-exported global).
+global ViewsLayoutNames {
+    public pure function label(id: string) -> string {
+        if (id == "list") { return "List"; }
+        if (id == "gallery") { return "Gallery"; }
+        if (id == "kanban") { return "Kanban"; }
+        if (id == "calendar") { return "Calendar"; }
+        if (id == "graph") { return "Graph"; }
+        if (id == "schedule") { return "Schedule"; }
+        if (id == "timeline") { return "Timeline"; }
+        return "Grid";
+    }
+    public pure function icon(id: string) -> image {
+        if (id == "list") { return @image-url("icons/list.svg"); }
+        if (id == "gallery") { return @image-url("icons/grid-view-outlined.svg"); }
+        if (id == "kanban") { return @image-url("icons/view_kanban.svg"); }
+        if (id == "calendar") { return @image-url("icons/calendar_month.svg"); }
+        if (id == "graph") { return @image-url("icons/hub.svg"); }
+        if (id == "schedule") { return @image-url("icons/schedule.svg"); }
+        if (id == "timeline") { return @image-url("icons/view_timeline.svg"); }
+        return @image-url("icons/slash-table.svg");
+    }
+}
+
+// CVS.QRY.010.002.DSK — layout picker (wraps layout list).
+component ViewsLayoutPicker inherits FocusScope {
+    height: rows.preferred-height;
+    accessible-role: list;
+    accessible-label: "CVS.QRY.010.002.DSK";
+    accessible-value: ViewsUiBridge.layout;
+    key-pressed(event) => {
+        if (event.text == Key.Escape) {
+            ViewsUiBridge.open_menu = "";
+            return accept;
+        }
+        reject
+    }
+    init => { self.focus(); }
+    rows := VerticalLayout {
+        for id in ["grid", "list", "gallery", "kanban", "calendar", "graph", "schedule", "timeline"] : MenuItem {
+            label: ViewsLayoutNames.label(id);
+            icon: ViewsLayoutNames.icon(id);
+            has-icon: true;
+            selected: ViewsUiBridge.layout == id;
+            dewey: "CVS.QRY.120.203.DSK";
+            value: "layout:" + id;
+            clicked => { ViewsUiBridge.set_layout(id); }
+        }
+    }
+}
+
+// CVS.QRY.210.101.DSK — All Objects canvas page.
+export component AllObjectsCanvas inherits Rectangle {
+    background: CentralTokens.color-surface-background;
+    accessible-role: groupbox;
+    accessible-label: "CVS.QRY.210.101.DSK";
+    accessible-value: ViewsUiBridge.all_objects_query;
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-xl;
+        spacing: CentralTokens.spacing-md;
+
+        Text {
+            text: "All Objects";
+            color: CentralTokens.color-text-primary;
+            font-size: 24px;
+            font-weight: 400;
+        }
+
+        Rectangle {
+            height: 40px;
+            border-radius: CentralTokens.radius-md;
+            background: CentralTokens.color-bg-surface-card;
+            border-width: 1px;
+            border-color: filter-field.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+                Image {
+                    source: CentralIcons.search;
+                    width: 20px;
+                    height: 20px;
+                    colorize: CentralTokens.color-text-muted;
+                }
+                filter-field := TextInput {
+                    accessible-label: "CVS.QRY.210.101.DSK";
+                    accessible-value: "filter";
+                    horizontal-stretch: 1;
+                    text <=> ViewsUiBridge.all_objects_query;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-md;
+                    single-line: true;
+                }
+            }
+            if ViewsUiBridge.all_objects_query == "" : Text {
+                x: 40px;
+                text: "Filter objects…";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-body-md;
+                vertical-alignment: center;
+            }
+        }
+
+        Flickable {
+            vertical-stretch: 1;
+            content-width: self.width;
+            content-height: rows.preferred-height;
+            rows := VerticalLayout {
+                for row in ViewsUiBridge.all_objects_rows : Rectangle {
+                    height: 36px;
+                    background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+                    border-radius: CentralTokens.radius-sm;
+                    Text {
+                        x: 12px;
+                        text: row.title;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                    }
+                    touch := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.QRY.210.101.DSK";
+                        accessible-value: row.id;
+                        clicked => { ViewsUiBridge.open_beside(row.id); }
+                    }
+                }
+            }
+        }
+    }
+}
 
 component QueryLane inherits Rectangle {
     in property <string> lane;
@@ -516,7 +862,7 @@ export component CvsQueryViews inherits Rectangle {
                     accessible-value: "new";
                     clicked => {
                         if (ViewsUiBridge.owner_id != "") {
-                            ViewsUiBridge.create_row();
+                            ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "new" ? "" : "new";
                         } else {
                             root.create-row(
                                 root.type-key,
@@ -529,29 +875,33 @@ export component CvsQueryViews inherits Rectangle {
             }
         }
 
-        if ViewsUiBridge.owner_id != "" && (ViewsUiBridge.layout == "grid" || ViewsUiBridge.layout == "") : GridColumns {
+        if ViewsUiBridge.all_objects_mode : AllObjectsCanvas {
+            vertical-stretch: 1;
+        }
+
+        if ViewsUiBridge.owner_id != "" && !ViewsUiBridge.all_objects_mode && (ViewsUiBridge.layout == "grid" || ViewsUiBridge.layout == "") : GridColumns {
             vertical-stretch: 1;
         }
         // Sprint 47 — non-grid layout bodies (layout chooser keeps filters/sorts/view id)
-        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "list" : ListView {
+        if ViewsUiBridge.owner_id != "" && !ViewsUiBridge.all_objects_mode && ViewsUiBridge.layout == "list" : ListView {
             vertical-stretch: 1;
         }
-        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "gallery" : GalleryView {
+        if ViewsUiBridge.owner_id != "" && !ViewsUiBridge.all_objects_mode && ViewsUiBridge.layout == "gallery" : GalleryView {
             vertical-stretch: 1;
         }
-        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "kanban" : KanbanView {
+        if ViewsUiBridge.owner_id != "" && !ViewsUiBridge.all_objects_mode && ViewsUiBridge.layout == "kanban" : KanbanView {
             vertical-stretch: 1;
         }
-        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "calendar" : CalendarView {
+        if ViewsUiBridge.owner_id != "" && !ViewsUiBridge.all_objects_mode && ViewsUiBridge.layout == "calendar" : CalendarView {
             vertical-stretch: 1;
         }
-        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "schedule" : ScheduleView {
+        if ViewsUiBridge.owner_id != "" && !ViewsUiBridge.all_objects_mode && ViewsUiBridge.layout == "schedule" : ScheduleView {
             vertical-stretch: 1;
         }
-        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "timeline" : TimelineView {
+        if ViewsUiBridge.owner_id != "" && !ViewsUiBridge.all_objects_mode && ViewsUiBridge.layout == "timeline" : TimelineView {
             vertical-stretch: 1;
         }
-        if ViewsUiBridge.owner_id != "" && ViewsUiBridge.layout == "graph" : GraphView {
+        if ViewsUiBridge.owner_id != "" && !ViewsUiBridge.all_objects_mode && ViewsUiBridge.layout == "graph" : GraphView {
             vertical-stretch: 1;
         }
 
@@ -1455,14 +1805,34 @@ export component CvsQueryViews inherits Rectangle {
 
     // The open view-bar menu, floating under the bar's right end.
     if ViewsUiBridge.open_menu != "" : MenuCard {
-        width: 280px;
+        width: ViewsUiBridge.open_menu == "new" ? 240px
+            : ViewsUiBridge.open_menu == "filter" || ViewsUiBridge.open_menu == "filter_property" || ViewsUiBridge.open_menu == "filter_date" ? 300px
+            : 280px;
         x: max(0px, view-bar.x + view-bar.width - self.width);
         y: view-bar.y + view-bar.height + 4px;
 
-        if ViewsUiBridge.open_menu == "filter" && ViewsUiBridge.owner_id != "" : FilterBuilder { }
+        if ViewsUiBridge.open_menu == "filter" && ViewsUiBridge.owner_id != "" : VerticalLayout {
+            Rectangle {
+                height: 0px;
+                accessible-role: list;
+                accessible-label: "CVS.QRY.410.204.DSK";
+                accessible-value: ViewsUiBridge.filter_chips_label == "" ? "none" : ViewsUiBridge.filter_chips_label;
+            }
+            FilterBuilder { }
+        }
+        if ViewsUiBridge.open_menu == "filter_date" && ViewsUiBridge.owner_id != "" : ViewsFilterDateOverlay { }
+        if ViewsUiBridge.open_menu == "new" && ViewsUiBridge.owner_id != "" : ViewsNewMenuOverlay { }
         if ViewsUiBridge.open_menu == "sort" && ViewsUiBridge.owner_id != "" : SortEditor { }
-        if ViewsUiBridge.open_menu == "view" && ViewsUiBridge.owner_id != "" : ViewSettingsMenu { }
-        if ViewsUiBridge.open_menu == "layout" && ViewsUiBridge.owner_id != "" : LayoutMenu { }
+        if ViewsUiBridge.open_menu == "view" && ViewsUiBridge.owner_id != "" : VerticalLayout {
+            Rectangle {
+                height: 0px;
+                accessible-role: groupbox;
+                accessible-label: "CVS.QRY.010.003.DSK";
+                accessible-value: ViewsUiBridge.active_view_id;
+            }
+            ViewSettingsMenu { }
+        }
+        if ViewsUiBridge.open_menu == "layout" && ViewsUiBridge.owner_id != "" : ViewsLayoutPicker { }
         if ViewsUiBridge.open_menu == "properties" && ViewsUiBridge.owner_id != "" : PropertiesMenu { }
 
         if ViewsUiBridge.open_menu == "filter" && ViewsUiBridge.owner_id == "" : VerticalLayout {

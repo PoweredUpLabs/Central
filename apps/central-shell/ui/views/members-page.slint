@@ -1,0 +1,246 @@
+// ENG.MBR.220.201.DSK — Members grid view (lines-only, shared view toolbar pattern).
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { BarIconButton, MenuCard, MenuHeading, MenuItem } from "view-menu.slint";
+
+export struct UiMemberRow {
+    id: string,
+    name: string,
+    role: string,
+    joined: string,
+    selected: bool,
+}
+
+export component MembersPage inherits Rectangle {
+    in-out property <[UiMemberRow]> rows: [];
+    in-out property <string> search: "";
+    in-out property <string> open-toolbar-menu: "";
+    in-out property <int> selected-count: 0;
+    callback invite-member();
+    callback change-role();
+    callback remove-selected();
+    callback toggle-row(string);
+    callback search-changed(string);
+
+    background: CentralTokens.color-surface-background;
+    accessible-role: groupbox;
+    accessible-label: "ENG.MBR.220.201.DSK";
+    accessible-value: "members|" + root.rows.length;
+
+    VerticalLayout {
+        padding-top: 28px;
+        padding-left: 30px;
+        padding-right: 30px;
+        padding-bottom: 36px;
+        spacing: 12px;
+
+        Text {
+            text: "Members";
+            color: CentralTokens.color-text-primary;
+            font-size: 24px;
+            font-weight: 400;
+        }
+
+        // ENG.MBR.220.009.DSK — members toolbar
+        HorizontalLayout {
+            height: 44px;
+            spacing: 2px;
+            Rectangle {
+                width: 0;
+                height: 0;
+                accessible-role: groupbox;
+                accessible-label: "ENG.MBR.220.009.DSK";
+                accessible-value: root.selected-count == 0 ? "none" : "selected:" + root.selected-count;
+            }
+
+            if root.selected-count == 0 : Rectangle {
+                width: invite-text.preferred-width + 24px;
+                height: 36px;
+                y: (parent.height - self.height) / 2;
+                border-radius: CentralTokens.radius-full;
+                background: CentralTokens.color-accent-primary;
+                invite-text := Text {
+                    text: "Invite member";
+                    color: CentralTokens.color-on-accent;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "ENG.MBR.220.009.DSK";
+                    accessible-value: "invite";
+                    clicked => { root.invite-member(); }
+                }
+            }
+            if root.selected-count > 0 : HorizontalLayout {
+                spacing: 8px;
+                Rectangle {
+                    width: change-text.preferred-width + 24px;
+                    height: 36px;
+                    border-radius: CentralTokens.radius-full;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-strong;
+                    background: transparent;
+                    change-text := Text {
+                        text: "Change role";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        accessible-role: button;
+                        accessible-label: "ENG.MBR.220.009.DSK";
+                        accessible-value: "change-role";
+                        clicked => { root.change-role(); }
+                    }
+                }
+                Rectangle {
+                    width: remove-text.preferred-width + 24px;
+                    height: 36px;
+                    border-radius: CentralTokens.radius-full;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-border-strong;
+                    background: transparent;
+                    remove-text := Text {
+                        text: "Remove";
+                        color: CentralTokens.color-status-danger-revoke;
+                        font-size: CentralTokens.font-body-sm;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        accessible-role: button;
+                        accessible-label: "ENG.MBR.220.009.DSK";
+                        accessible-value: "remove";
+                        clicked => { root.remove-selected(); }
+                    }
+                }
+            }
+
+            Rectangle { horizontal-stretch: 1; }
+
+            BarIconButton {
+                icon: CentralIcons.search;
+                dewey: "ENG.MBR.220.009.DSK";
+                value: "search";
+                clicked => { }
+            }
+            BarIconButton {
+                icon: CentralIcons.filter;
+                active: root.open-toolbar-menu == "filter";
+                dewey: "ENG.MBR.220.009.DSK";
+                value: "menu:filter";
+                clicked => {
+                    root.open-toolbar-menu = root.open-toolbar-menu == "filter" ? "" : "filter";
+                }
+            }
+            BarIconButton {
+                icon: CentralIcons.sort;
+                active: root.open-toolbar-menu == "sort";
+                dewey: "ENG.MBR.220.009.DSK";
+                value: "menu:sort";
+                clicked => {
+                    root.open-toolbar-menu = root.open-toolbar-menu == "sort" ? "" : "sort";
+                }
+            }
+        }
+
+        Rectangle {
+            height: 36px;
+            HorizontalLayout {
+                spacing: 12px;
+                Text {
+                    width: 32px;
+                    text: "";
+                }
+                Text {
+                    horizontal-stretch: 2;
+                    text: "Name";
+                    color: CentralTokens.color-text-muted;
+                    font-size: 11px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+                Text {
+                    width: 120px;
+                    text: "Role";
+                    color: CentralTokens.color-text-muted;
+                    font-size: 11px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+                Text {
+                    width: 140px;
+                    text: "Joined";
+                    color: CentralTokens.color-text-muted;
+                    font-size: 11px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Flickable {
+            vertical-stretch: 1;
+            content-width: self.width;
+            content-height: list.preferred-height;
+            list := VerticalLayout {
+                for row in root.rows : Rectangle {
+                    height: 40px;
+                    background: row-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+                    border-radius: CentralTokens.radius-sm;
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        padding-right: 12px;
+                        spacing: 12px;
+                        Rectangle {
+                            width: 18px;
+                            height: 18px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: CentralTokens.radius-xs;
+                            border-width: 1px;
+                            border-color: CentralTokens.color-border-strong;
+                            background: row.selected ? CentralTokens.color-accent-primary : transparent;
+                            if row.selected : Image {
+                                source: CentralIcons.check;
+                                width: 14px;
+                                height: 14px;
+                                colorize: CentralTokens.color-on-accent;
+                            }
+                        }
+                        Text {
+                            horizontal-stretch: 2;
+                            text: row.name;
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-body-sm;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        Text {
+                            width: 120px;
+                            text: row.role;
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            width: 140px;
+                            text: row.joined;
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                            vertical-alignment: center;
+                        }
+                    }
+                    row-touch := TouchArea {
+                        accessible-role: button;
+                        accessible-label: "ENG.MBR.220.201.DSK";
+                        accessible-value: row.id + "|" + row.role;
+                        clicked => { root.toggle-row(row.id); }
+                    }
+                }
+            }
+        }
+    }
+}

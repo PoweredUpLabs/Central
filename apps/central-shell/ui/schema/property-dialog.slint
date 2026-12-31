@@ -55,21 +55,16 @@ export component PropertyDialog inherits Rectangle {
                     font-weight: 700;
                 }
 
-                Text {
-                    text: "Name";
-                    color: CentralTokens.color-text-muted;
-                    font-size: CentralTokens.font-caption;
-                }
                 Rectangle {
-                    height: 32px;
-                    background: CentralTokens.color-bg-canvas;
-                    border-radius: CentralTokens.radius-sm;
+                    height: 40px;
+                    background: CentralTokens.color-bg-surface-card;
+                    border-radius: CentralTokens.radius-md;
                     border-width: 1px;
-                    border-color: CentralTokens.color-border-strong;
+                    border-color: name-input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
                     HorizontalLayout {
-                        padding-left: 10px;
-                        padding-right: 10px;
-                        TextInput {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        name-input := TextInput {
                             accessible-label: "CVS.SCM.110.201.DSK";
                             accessible-value: "name";
                             horizontal-stretch: 1;
@@ -79,13 +74,15 @@ export component PropertyDialog inherits Rectangle {
                             vertical-alignment: center;
                         }
                     }
+                    if root.property_name == "" : Text {
+                        x: 12px;
+                        text: "Property name";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-body-md;
+                        vertical-alignment: center;
+                    }
                 }
-
-                Text {
-                    text: "Format";
-                    color: CentralTokens.color-text-muted;
-                    font-size: CentralTokens.font-caption;
-                }
+                Rectangle { height: 20px; }
                 Rectangle {
                     height: 32px;
                     border-radius: CentralTokens.radius-sm;
@@ -168,16 +165,19 @@ export component PropertyDialog inherits Rectangle {
                     Rectangle {
                         width: 88px;
                         height: 36px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: CentralTokens.color-bg-surface-elevated;
+                        border-radius: CentralTokens.radius-full;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-strong;
+                        background: cancel-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
                         Text {
                             text: "Cancel";
-                            color: CentralTokens.color-text-secondary;
+                            color: CentralTokens.color-text-primary;
                             font-size: CentralTokens.font-body-sm;
+                            font-weight: 600;
                             horizontal-alignment: center;
                             vertical-alignment: center;
                         }
-                        TouchArea {
+                        cancel-touch := TouchArea {
                             accessible-role: button;
                             accessible-label: "CVS.SCM.110.201.DSK";
                             accessible-value: "cancel";
