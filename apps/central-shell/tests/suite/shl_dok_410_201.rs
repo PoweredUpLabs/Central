@@ -126,6 +126,11 @@ pub fn shl_dok_410_201_new_space_modal_initializes_ucan_root() {
                 .collect();
         assert_eq!(confirm.len(), 1);
         confirm[0].single_click(PointerEventButton::Left).await;
+        assert!(bridge.get_new_space_modal_open());
+        one("SHL.DOK.410.201.DSK@dialog-template");
+        one("SHL.DOK.410.201.DSK@create")
+            .single_click(PointerEventButton::Left)
+            .await;
         assert!(!bridge.get_new_space_modal_open());
 
         let created = vault

@@ -46,9 +46,9 @@ Optional: keep a one-line `// dewey: ENG.VLT.010.001.COR` above the test until `
 
 `ElementHandle` needs Slint compiler debug info. `apps/central-shell/build.rs` enables it for non-release profiles; for release test builds set `SLINT_EMIT_DEBUG_INFO=1`.
 
-## CI
+## Local checks
 
-Workspace gate: `.github/workflows/cargo-test.yml` runs `cargo test --workspace` with `SLINT_EMIT_DEBUG_INFO=1`.  
+Workspace gate: the local checks in [`docs/testing/local-checks.md`](local-checks.md), which run the engines and then `central-shell` with `SLINT_EMIT_DEBUG_INFO=1`.  
 A feature ID may leave the roadmap only when its Rust test is green on that gate and the PR is reviewed.
 
 ## Deferred
