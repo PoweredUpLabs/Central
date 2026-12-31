@@ -179,6 +179,11 @@ export global CentralUiBridge {
         self.new_space_step = "details";
     }
 
+    public function browse-marketplace-from-new-space() {
+        self.cancel-new-space();
+        self.extension_library_open = true;
+    }
+
     public function try-advance-new-space() {
         if self.new_space_name == "" {
             return;

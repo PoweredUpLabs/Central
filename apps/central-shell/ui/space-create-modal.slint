@@ -3,6 +3,7 @@
 // Frames 4481:117405, 4481:117435, 4481:117432 (Dec 31, Screens & Workflows).
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
+import { MarketplaceState } from "marketplace/catalog.slint";
 import { EntryButton, EntryPage } from "components/entry-chrome.slint";
 import { EntryChoices } from "components/entry-choices.slint";
 import { TemplateCard } from "components/template-card.slint";
@@ -376,6 +377,39 @@ export component SpaceCreateTemplateCard inherits Rectangle {
                     accessible-role: button;
                     accessible-label: "SHL.DOK.410.201.DSK";
                     accessible-value: "custom-template";
+                }
+            }
+
+            Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-sm;
+                background: marketplace-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-md;
+                    padding-right: CentralTokens.spacing-md;
+                    spacing: CentralTokens.spacing-md;
+                    Image {
+                        width: 20px;
+                        height: 20px;
+                        source: CentralIcons.note-add;
+                        colorize: CentralTokens.color-on-surface;
+                    }
+                    Text {
+                        text: "Browse marketplace";
+                        color: CentralTokens.color-on-surface;
+                        font-size: CentralTokens.font-body-md;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                }
+                marketplace-touch := TouchArea {
+                    accessible-role: button;
+                    accessible-label: "SHL.DOK.410.201.DSK";
+                    accessible-value: "browse-marketplace";
+                    clicked => {
+                        MarketplaceState.active-tab = 1;
+                        CentralUiBridge.browse-marketplace-from-new-space();
+                    }
                 }
             }
         }
