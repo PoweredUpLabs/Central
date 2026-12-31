@@ -1448,6 +1448,8 @@ Every code in the Figma library or the app code that no Dewey document listed, c
 | `ENG.SYN.230.204.COR` | Space keys wrap and unwrap |
 | `ENG.SYN.230.401.COR` | A changed or misplaced payload fails |
 | `ENG.SYN.230.402.COR` | A routing key cannot open content |
+| `ENG.NET.110.201.COR` | Central Network vault ID derives from the wrap key |
+| `ENG.NET.110.202.COR` | Central Network username registers through the bridge |
 | `ENG.SYN.240.101.COR` | Showing the phrase returns the original |
 | `ENG.SYN.240.201.COR` | Secret store round trip |
 | `ENG.SYN.240.202.COR` | The sealed file store needs a passphrase and is private to the user |

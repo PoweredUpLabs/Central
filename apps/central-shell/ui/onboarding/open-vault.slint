@@ -1,8 +1,7 @@
 // Vault entry · Open vault, after the vault key was accepted.
 // Made from Figma: Central — Screens & Workflows, frame 206:17685. The frame draws Back,
 // but the vault is already open here and there is nothing to go back to.
-import { Button } from "../components/button.slint";
-import { EntryPage } from "../components/entry-chrome.slint";
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
 
 export component OpenVaultScreen inherits EntryPage {
     screen-code: "SHL.SET.050.003.DSK";
@@ -17,8 +16,9 @@ export component OpenVaultScreen inherits EntryPage {
 
     HorizontalLayout {
         alignment: center;
-        Button {
+        EntryButton {
             label: "Open vault";
+            code: "Open vault";
             clicked => { root.open-vault(); }
         }
     }

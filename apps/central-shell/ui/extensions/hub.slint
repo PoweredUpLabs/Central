@@ -288,6 +288,39 @@ component FieldRow inherits SettingsRow {
     }
 }
 
+// Master on/off in `extension-header` (`EXT.MGR.120.201`).
+component HeaderPowerSwitch inherits Rectangle {
+    in property <ExtDetail> detail;
+
+    width: 52px;
+    height: 32px;
+
+    if root.detail.sections.length > 0 : Rectangle {
+        width: parent.width;
+        height: parent.height;
+        for field[i] in root.detail.sections[0].fields : Rectangle {
+            width: field.kind == "toggle" && i == 0 ? parent.width : 0px;
+            height: field.kind == "toggle" && i == 0 ? parent.height : 0px;
+            clip: true;
+            if field.kind == "toggle" && i == 0 : Switch {
+                checked: field.on;
+                toggled(on) => {
+                    ExtensionHubBridge.set-toggle(root.detail.target, field.page, field.key, on);
+                }
+            }
+        }
+        if root.detail.sections[0].fields.length == 0
+            || root.detail.sections[0].fields[0].kind != "toggle" : Switch {
+            checked: true;
+            enabled: false;
+        }
+    }
+    if root.detail.sections.length == 0 : Switch {
+        checked: true;
+        enabled: false;
+    }
+}
+
 component LineRow inherits SettingsRow {
     in property <ExtLine> line;
     in property <string> plugin;
@@ -370,14 +403,19 @@ component DetailColumn inherits VerticalLayout {
                 wrap: word-wrap;
             }
         }
-        if root.detail.removable : VerticalLayout {
+        if root.detail.removable || root.detail.icon != "hub" : HorizontalLayout {
+            y: (parent.height - self.height) / 2;
+            spacing: CentralTokens.spacing-sm;
             alignment: center;
-            Button {
-                label: "Remove";
+            if root.detail.removable : Button {
+                label: root.detail.icon == "hub" ? "Leave" : "Remove";
                 style: ButtonStyle.outline;
                 code: "EXT.MGR.120.201.DSK";
-                value: "remove";
+                value: root.detail.icon == "hub" ? "leave" : "remove";
                 clicked => { ExtensionHubBridge.confirm-remove = true; }
+            }
+            if root.detail.icon != "hub" : HeaderPowerSwitch {
+                detail: root.detail;
             }
         }
     }
@@ -441,8 +479,8 @@ export component ExtensionHubPage inherits Rectangle {
             alignment: start;
             padding-top: 36px;
             padding-bottom: 36px;
-            padding-left: max(CentralTokens.spacing-md, (parent.width - 750px) / 2);
-            padding-right: max(CentralTokens.spacing-md, (parent.width - 750px) / 2);
+            padding-left: max(CentralTokens.spacing-md, (parent.width - 560px) / 2);
+            padding-right: max(CentralTokens.spacing-md, (parent.width - 560px) / 2);
             spacing: CentralTokens.spacing-md;
 
             if root.compact : HorizontalLayout {
@@ -513,6 +551,7 @@ export component ExtensionHubPage inherits Rectangle {
 export component RemoveExtensionDialog inherits Rectangle {
     width: 100%;
     height: 100%;
+    property <bool> leaving: ExtensionHubBridge.detail.icon == "hub";
 
     function cancel() { ExtensionHubBridge.confirm-remove = false; }
 
@@ -536,15 +575,17 @@ export component RemoveExtensionDialog inherits Rectangle {
     }
 
     card := Rectangle {
-        width: min(360px, root.width - 32px);
+        width: min(400px, root.width - 32px);
         height: content.preferred-height;
         x: (root.width - self.width) / 2;
         y: (root.height - self.height) / 2;
         background: CentralTokens.color-surface;
-        border-radius: CentralTokens.radius-lg;
+        border-radius: CentralTokens.radius-md;
         accessible-role: groupbox;
         accessible-label: "EXT.MGR.410.101.DSK";
-        accessible-value: ExtensionHubBridge.detail.remove-title;
+        accessible-value: root.leaving
+            ? "Leave " + ExtensionHubBridge.detail.name + "?"
+            : ExtensionHubBridge.detail.remove-title;
         accessible-description: ExtensionHubBridge.detail.remove-body;
 
         // Clicks on the card stay in the card.
@@ -557,7 +598,9 @@ export component RemoveExtensionDialog inherits Rectangle {
             spacing: CentralTokens.spacing-md;
 
             Text {
-                text: ExtensionHubBridge.detail.remove-title;
+                text: root.leaving
+                    ? "Leave " + ExtensionHubBridge.detail.name + "?"
+                    : ExtensionHubBridge.detail.remove-title;
                 color: CentralTokens.color-text-primary;
                 font-size: CentralTokens.font-h2;
                 wrap: word-wrap;
@@ -579,7 +622,7 @@ export component RemoveExtensionDialog inherits Rectangle {
                     clicked => { root.cancel(); }
                 }
                 Button {
-                    label: "Remove";
+                    label: root.leaving ? "Leave" : "Remove";
                     code: "EXT.MGR.410.101.DSK";
                     value: "confirm";
                     clicked => {

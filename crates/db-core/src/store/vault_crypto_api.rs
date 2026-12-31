@@ -24,6 +24,13 @@ impl VaultManager {
         self.crypto().and_then(|c| c.space_keys_for(space_id))
     }
 
+    /// Central Network vault ID for this open vault (`ENG.NET.110.201.COR`).
+    pub fn central_network_vault_id(&self) -> Result<String, VaultError> {
+        self.crypto()
+            .map(|c| c.central_network_vault_id())
+            .ok_or_else(|| VaultError::InvalidInput("vault has no crypto state".into()))
+    }
+
     /// Account verifying key bytes (32).
     pub fn account_public_bytes(&self) -> Result<[u8; 32], VaultError> {
         self.crypto()
