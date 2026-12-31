@@ -1,10 +1,17 @@
 [
 [
 "TI-1",
-"SHL.TTL.100.101 · central-menu-button (logo and label)",
+"SHL.ENT.011.003 · brand/mark (Central logo)",
 "SHL.TTL.410.101 · central-menu",
 "code exists, not yet compared with the library",
-"Confirmed 2026-12-28: click opens, click again or outside closes, no right-click."
+"ANSWERED TI-1: Yes, the logo opens the Central menu.\nConfirmed 2026-12-28: click opens, click again or outside closes, no right-click."
+],
+[
+"TI-2",
+"SHL.TTL.410.101 · row in central-menu",
+"SHL.TTL.410.104 · submenu/central-menu/central",
+"not checked against the library",
+""
 ],
 [
 "TI-3",
@@ -35,6 +42,13 @@
 ""
 ],
 [
+"TI-7",
+"SHL.TTL.010.001 · title-bar (right-click or F10)",
+"SHL.TTL.410.107 · window-menu",
+"code exists, not yet compared with the library",
+"ANSWERED TI-7: Yes, right-click (or F10) on the title bar opens the window menu (SHL.TTL.410.107)."
+],
+[
 "TP-1",
 "SHL.ENT.011.201 · button/top-bar Dock toggle",
 "SHL.DOK.010.001 · dock (show or hide)",
@@ -43,17 +57,17 @@
 ],
 [
 "TP-2",
-"SHL.ENT.011.202 · button/top-bar Space rail toggle",
-"SHL.RAL.020.001 · space-rail/default (show or hide)",
+"SHL.ENT.011.202 · button/top-bar Left side rail toggle",
+"SHL.RAL.020.001 · left-side-rail/default (show or hide)",
 "old version, being replaced now",
-"The library still has an app-rail with the same code SHL.RAL.020.001. I treated space-rail as the current one. Right?"
+""
 ],
 [
 "TP-3",
 "SHL.ENT.011.204 · button/top-bar Public (sync globe)",
-"sync status",
-"no menu",
-"What should the sync globe open? I found no menu for it."
+"Sync panel in the left side rail",
+"Sync panel is a draft",
+"ANSWERED TP-3: Opens the Sync panel in the left side rail (like notifications): Peer to peer and Network tabs, conflict card on top. Draft component side-rail/sync-status; needs a library publish."
 ],
 [
 "TP-4",
@@ -67,28 +81,28 @@
 "SHL.ENT.011.200 · button/top-bar Back (hold)",
 "SHL.TTL.410.103 · menu-recently-opened",
 "code exists, not yet compared with the library",
-"Click steps back. Is this the list shown on hold?"
+"ANSWERED TP-5: Press and hold Back shows Recents, newest first, with no labels or headers. A click still steps back."
 ],
 [
 "TP-6",
 "SHL.ENT.011.210 · button/top-bar Forward (hold)",
 "SHL.TTL.410.103 · menu-recently-opened",
 "code exists, not yet compared with the library",
-"Same list on hold as Back?"
+"ANSWERED TP-6: Press and hold Forward shows this item’s links: its Up and Across items. A click still steps forward."
 ],
 [
 "TP-7",
 "code pending · object title (icon + name), centred; Ctrl+F",
 "SHL.TOP.120.301 · search-palette",
 "being built now",
-"The title part is new and needs your approval and a library publish."
+"ANSWERED TP-7: Approved. The centred object title opens search (Ctrl+F); library published."
 ],
 [
 "TP-8",
 "SHL.ENT.011.207 · button/top-bar Share",
-"share panel",
+"new share dialog (draft)",
 "share code exists",
-"Which component should Share open? I found no share popover in the library."
+"ANSWERED TP-8: Share opens the new share dialog (draft)."
 ],
 [
 "TP-9",
@@ -114,16 +128,16 @@
 [
 "TP-12",
 "SHL.ENT.011.208 · button/top-bar Pin",
-"unknown",
+"no destination menu; pins the item to the root level at the top of the left side rail",
 "not checked",
-"What does Pin act on, and does it open anything?"
+"ANSWERED TP-12 (replaced 2026-12-29): Pin pins the item to the root level at the top of the left side rail. There is no destination menu; menu/pin-to is deprecated."
 ],
 [
 "DK-1",
 "SHL.ENT.011.001 · avatar (space in the dock)",
-"SHL.RAL.020.001 · space-rail/default for that space",
+"SHL.RAL.020.001 · left-side-rail/default for that space",
 "old version, being replaced now",
-"Guess: a space avatar switches space. The dock item has no Dewey code of its own."
+"ANSWERED DK-1: Yes, a space avatar switches space."
 ],
 [
 "DK-2",
@@ -137,40 +151,40 @@
 "SHL.ENT.011.014 · search-bar in the Start menu",
 "SHL.TOP.120.301 · search-palette",
 "code exists, not yet compared with the library",
-"Does typing here open the search palette, or filter the menu?"
+"ANSWERED SM-1: It opens the search palette."
 ],
 [
 "SM-2",
 "SHL.DOK.310.101 · app tile",
 "that app’s screen",
 "some tiles dimmed",
-"No screen yet for Timeline, Tools, Templates, Spaces, Inbox, Views, Bookmarks, Contacts, Journal. Which come first?"
+"ANSWERED SM-2: the Tools tile opens the extension hub (EXT.MGR, Extensions: manager). Contacts, Spaces and Views open the screens linked below. Templates screens are a later project."
 ],
 [
 "SM-3",
-"SHL.ENT.011.074 · list-item Marketplace and Plugins rows",
-"Marketplace screen",
-"opens a Marketplace",
-"Which component or frame is the Marketplace screen?"
+"SHL.ENT.011.074 · list-item Extensions and Plugins rows",
+"Extensions screen",
+"opens Extensions",
+"ANSWERED SM-3: The Extensions window; plugins live there."
 ],
 [
 "SM-4",
 "SHL.ENT.011.074 · list-item Connectors row",
 "Connectors screen",
 "dimmed, no screen",
-"What should Connectors open?"
+"ANSWERED SM-4: Connectors open in Extensions."
 ],
 [
 "SM-5",
 "SHL.ENT.011.142 · icon-button Settings",
 "SHL.RAL.220.001 · side-rail/settings-menu",
 "app opens a Settings window instead",
-"Library: Settings takes over the left rail. App: a Settings window, where you put Conversation and Shared data (not in this component). Which wins?"
+"ANSWERED SM-5: Settings takes over the left rail, including Conversation and Shared data."
 ],
 [
 "SR-1",
-"SHL.RAL.110.001 · space-rail/workspace-header: name toggle",
-"SHL.RAL.410.102 · space-rail/space-menu",
+"SHL.RAL.110.001 · left-side-rail/workspace-header: name toggle",
+"SHL.RAL.410.102 · left-side-rail/space-menu",
 "not found in code",
 ""
 ],
@@ -179,7 +193,7 @@
 "SHL.RAL.120.202 · workspace-header: New split button, arrow",
 "SHL.RAL.420.001 · new-object-menu",
 "code exists, not yet compared with the library",
-"The arrow opens this menu and the + makes the default type. Right?"
+"ANSWERED SR-2: + makes the default type; the arrow opens the New menu, which fills the left rail."
 ],
 [
 "SR-3",
@@ -193,21 +207,21 @@
 "SHL.RAL.420.001 · search types in new-object-menu",
 "SHL.RAL.420.205 · type-search",
 "not found in code",
-"What exactly opens type search?"
+"ANSWERED SR-4: typing in the search box at the top of the New object menu (as the app does it)."
 ],
 [
 "SR-5",
 "SHL.RAL.210.002 · space-bento/types: + button",
 "SHL.RAL.430.002 · new-type-dialog",
 "code exists, not yet compared with the library",
-"Does + on Types open this dialog?"
+"ANSWERED SR-5: Yes, New type opens this dialog."
 ],
 [
 "SR-6",
 "SHL.RAL.210.007 · space-bento/bin",
 "SHL.RAL.240.002 · bin-toolbar (Bin view)",
 "Bin view exists, not compared",
-"Is there a full Bin screen component, or only this toolbar?"
+"ANSWERED SR-6: The Bin screen is built and wired."
 ],
 [
 "SR-7",
@@ -233,7 +247,7 @@
 [
 "SR-10",
 "SHL.RAL.120.204 · side-rail/back",
-"SHL.RAL.020.001 · space-rail/default (up one level)",
+"SHL.RAL.020.001 · left-side-rail/default (up one level)",
 "not checked",
 ""
 ],
@@ -354,14 +368,14 @@
 "SHL.RAL.220.011 · Lock row on the security page",
 "SHL.SET.410.001 · lock-central-dialog",
 "code exists, not yet compared with the library",
-"Which button on the security page opens the lock dialog?"
+"ANSWERED SR-27: PIN or password · Add opens the lock dialog, the same component vault entry uses."
 ],
 [
 "SR-28",
 "SHL.RAL.220.011 · Vault key row on the security page",
 "SHL.SET.410.004 · vault-key-modal",
 "not found in code",
-"Is the security page where the vault key is shown from?"
+"ANSWERED SR-28: yes. The vault key shows only on the Security page."
 ],
 [
 "RR-1",
@@ -396,14 +410,14 @@
 "CVS.BLK.120.202 · add-property",
 "CVS.BLK.120.202 · add-property, open",
 "built from the library",
-"The library has no drawn open state for the type menu. Is this enough?"
+"ANSWERED RR-5: the type list is property-format-menu in the library, shown on the right."
 ],
 [
 "RR-6",
 "SHL.RAL.260.001 · format row in property-options",
 "CVS.SCM.420.101 · property-format-menu",
 "not found in code",
-"The vault cannot change a format once a property exists. Should this menu open only for new ones?"
+"ANSWERED RR-6: Formats can be changed, after a “Change format?” confirmation."
 ],
 [
 "ED-1",
@@ -466,21 +480,21 @@
 "CVS.BLK.430.101 · export row in object-menu",
 "CVS.BLK.430.103 · submenu/object-menu/export",
 "not checked",
-"Two export submenus share CVS.BLK.430.103 in the library. Which one is current?"
+"ANSWERED ED-9: export A is the master (DUP-4)."
 ],
 [
 "ED-10",
 "CVS.BLK.120.303 · header-prop-button",
 "CVS.BLK.420.101 · select-value-popover",
 "not checked",
-"Guess: a header property opens the value popover for its kind."
+"ANSWERED ED-10: yes. A header property opens the editor for its format (text, number, URL, email, phone, select, multi-select, date and time, files, objects). A checkbox ticks in place. All are in the library under Property pickers."
 ],
 [
 "ED-11",
 "CVS.BLK.010.001 · template choice on a new object",
 "CVS.SCM.400.101 · template-picker",
 "code exists, not yet compared with the library",
-"Which button opens the template picker?"
+"ANSWERED ED-11: New object, choose a type, then the template picker: blank, an existing template or New template."
 ],
 [
 "ED-12",
@@ -564,7 +578,7 @@
 "CVS.QRY.010.009 · graph settings button",
 "CVS.GPH.410.101 · menu-graph-settings",
 "code exists, not yet compared with the library",
-"Which button on the graph opens this?"
+"ANSWERED VW-10: the sliders button at the top right of the graph (as the app does it)."
 ],
 [
 "VE-1",
@@ -585,6 +599,6 @@
 "SHL.SET.410.004 · turning off key saving",
 "SHL.ENT.410.102 · key-saving-off-dialog",
 "not checked",
-"Which switch opens this dialog?"
+"ANSWERED VE-3: the \"Save my vault key on this device\" switch on Save your vault key."
 ]
 ]

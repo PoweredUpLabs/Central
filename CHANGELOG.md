@@ -14,6 +14,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- Wiring map refresh from Figma Wiring page trim-and-keep (Dec 31, CNTRL-F-008, #997): 86 wiring rows (TI-2, TI-7 added), 27 ANSWERED notes, left/right side rail labels; regenerated `docs/design/wiring/`.
 - **Left / right side rails** (CNTRL-T-077, #905): Slint `LeftSideRail` at `ui/rail/left-side-rail.slint`; Dewey 10.0.2 prose uses Left/Right side rail; wiring data matches Figma (`space-rail/workspace-header`, `space-rail/space-menu`, `right-side-rail*`).
 - Docs: Screens & Workflows Figma workflow — drafts on **Drafts** (`4434:4`), approved frames on numbered Dewey pages, empty `---` headers, deprecate drafts to **References** (`AGENTS.md`, `figma-to-slint-pipeline.md`).
 - Board cards show their date (red once it has passed), priority, assignee, project and a Done box (`CVS.QRY.220.205`, #662).
