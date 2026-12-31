@@ -33,7 +33,7 @@ Merge rules for this push are in [`AGENTS.md`](../../AGENTS.md).
 | [#1036](https://github.com/PoweredUpLabs/Central/pull/1036) | Favorites section heading code (`SHL.RAL.210.012`) | Open |
 | [#1037](https://github.com/PoweredUpLabs/Central/pull/1037), [#1038](https://github.com/PoweredUpLabs/Central/pull/1038) | Vault encryption: JSON side files, thumbnails, temp files, backups (`CNTRL-B-027`) | Open |
 | [#1035](https://github.com/PoweredUpLabs/Central/pull/1035) | ACP adapter, outside MCP client, tool loop (Rust core of #328, `CNTRL-F-016`) | Open, waiting on Powerline |
-| [#326](https://github.com/PoweredUpLabs/Central/pull/326) | Plugin widget seam, wake timers, notices, default install (`CNTRL-F-060`) | Parked; brought up to date with `staging` 2026-12-28, waiting on Powerline |
+| [#326](https://github.com/PoweredUpLabs/Central/pull/326) | Plugin bento seam, wake timers, notices, default install (`CNTRL-F-060`) | Parked; brought up to date with `staging` 2026-12-28, waiting on Powerline |
 | [#328](https://github.com/PoweredUpLabs/Central/pull/328) | Core moved to #1035. Still only here: Outside tools card, grant storage on the Agent, outside-servers setting | Parked |
 | [#289](https://github.com/PoweredUpLabs/Central/pull/289) | Copy of CI workflows onto `main` | Parked; no longer needed since `staging` became the default branch |
 | [#260](https://github.com/PoweredUpLabs/Central/pull/260) | Older Actions rework and shell test fixes | Parked draft, conflicts widely |
@@ -66,7 +66,7 @@ component rebuild. Don't merge or close those without Powerline.
   lines into the PR.
 - `cargo test -p central-shell --test shl --test smoke` on `00b8b9c`, run in a
   sandbox with no display: `smoke` is clean after #1039. In `shl`, four rail
-  tests fail (`shl_ral_020_001_widgets_sidebar_anytype_layout`,
+  tests fail (`shl_ral_020_001_space_rail_anytype_layout`,
   `shl_ral_dashboard_openers`, `shl_ral_240_001_bin_page`,
   `shl_ral_320_204_full_width`). `shl_ent_080_203` and `shl_ent_090_202` also
   failed, on a socket permission and a missing clipboard, so re-run those two

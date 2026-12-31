@@ -75,7 +75,7 @@ pub enum SchemaIntent {
         type_id: String,
         template_id: Option<String>,
     },
-    /// The Layout widget's four settings for a type (`SHL.RAL.320.206`-`204`). Applies
+    /// The Layout panel's four settings for a type (`SHL.RAL.320.206`-`204`). Applies
     /// to every object of the type; an object with its own layout keeps it. The
     /// Description switch (`SHL.RAL.320.205`) saves on its own.
     SetTypeLayout {

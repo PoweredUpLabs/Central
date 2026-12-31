@@ -87,7 +87,7 @@ Decide per row: wire it, put it on a frame, park it for later, or archive it. Va
 | SHL.BNT.010.102 | Bento layout manager slot (bento/grid-slot-64) | bento/grid-slot-64 | - | 0 | no | unattached |
 | SHL.BNT.210.101 | Bento panel in a side rail (side-rail/bento-panel) | side-rail/bento-panel | - | 0 | no | unattached |
 | SHL.BNT.410.001 | Bento layout manager overlay (bento/layout-manager-overlay) | bento/layout-manager-overlay | - | 0 | no | unattached |
-| SHL.BNT.410.101 | menu-widget-appearance (was SHL.WGT.410.101) | menu-widget-appearance | - | 0 | yes | unattached |
+| SHL.BNT.410.101 | menu-bento-appearance (was SHL.WGT.410.101) | menu-bento-appearance | - | 0 | yes | unattached |
 | SHL.CFL.410.501 | Pick a winner for a MultiValueConflict, in the top slot of the left side rail | conflict-card | - | 0 | yes | unattached |
 | SHL.ENT.011.002 | brand/lockup | brand/lockup | - | 0 | no | unattached |
 | SHL.ENT.011.003 | brand/mark | brand/mark | - | 0 | no | unattached |

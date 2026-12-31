@@ -175,7 +175,7 @@ pub fn shl_ral_250_001_editing_type_sidebar() {
         wait(40).await;
         edit_type_beside(&window).await?;
         let want = format!(
-            "type:{};widgets:names,layout,templates,properties",
+            "type:{};panels:names,layout,templates,properties",
             fx.type_id
         );
         let value = value_of(&window, "SHL.RAL.250.001.DSK")?;
@@ -404,9 +404,9 @@ pub fn shl_ral_250_001_keyboard_only() {
         press(&window, Key::Tab);
         press(&window, Key::Return);
         wait(20).await;
-        let widget = value_of(&window, "SHL.RAL.320.001.DSK")?;
-        if !widget.contains("header:center") {
-            return Err(format!("layout after the keyboard pick: {widget}"));
+        let panel = value_of(&window, "SHL.RAL.320.001.DSK")?;
+        if !panel.contains("header:center") {
+            return Err(format!("layout after the keyboard pick: {panel}"));
         }
         // Layout type, plural, icon, name, Save.
         for _ in 0..5 {

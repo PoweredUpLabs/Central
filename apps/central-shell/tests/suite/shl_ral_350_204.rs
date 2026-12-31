@@ -1,11 +1,11 @@
-//! Dewey: `SHL.RAL.350.204.DSK` — widget from open object or drop (sprint 51 rebind).
+//! Dewey: `SHL.RAL.350.204.DSK` — bento from open object or drop (sprint 51 rebind).
 
 use db_core::{ObjectType, VaultManager};
 use ui_bridge::{SidebarIntent, UiIntent, UiViewportSnapshot};
 
 const SPACE: &str = "space-personal-vault";
 
-pub fn shl_ral_350_204_widget_from_open_or_drop() {
+pub fn shl_ral_350_204_bento_from_open_or_drop() {
     let dir = tempfile::tempdir().unwrap();
     let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
     let alpha = vault
@@ -23,32 +23,29 @@ pub fn shl_ral_350_204_widget_from_open_or_drop() {
     );
     snapshot.apply_intent_with_vault(
         &mut vault,
-        &UiIntent::Sidebar(SidebarIntent::WidgetFromOpenObject),
+        &UiIntent::Sidebar(SidebarIntent::BentoFromOpenObject),
     );
     assert!(
         snapshot
             .sidebar_session
-            .opened_widget
-            .contains(&format!("widget-from-{}", alpha.id))
+            .opened_bento
+            .contains(&format!("bento-from-{}", alpha.id))
             || snapshot
                 .sidebar_session
-                .opened_widget
+                .opened_bento
                 .contains("from-object:"),
         "{}",
-        snapshot.sidebar_session.opened_widget
+        snapshot.sidebar_session.opened_bento
     );
     snapshot.apply_intent_with_vault(
         &mut vault,
-        &UiIntent::Sidebar(SidebarIntent::WidgetFromDrop {
+        &UiIntent::Sidebar(SidebarIntent::BentoFromDrop {
             object_id: beta.id.clone(),
         }),
     );
     assert!(
-        snapshot
-            .sidebar_session
-            .opened_widget
-            .contains("from-drop:"),
+        snapshot.sidebar_session.opened_bento.contains("from-drop:"),
         "{}",
-        snapshot.sidebar_session.opened_widget
+        snapshot.sidebar_session.opened_bento
     );
 }

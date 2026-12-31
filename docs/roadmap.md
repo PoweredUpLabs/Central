@@ -49,7 +49,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `SHL.RAL (was SPC)`
 
-- [ ] `SHL.RAL.020.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
+- [ ] `SHL.RAL.020.001.DSK` Space rail container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.RAL.210.009.DSK` Space Pin 1: Space Overview Dashboard button
 - [ ] `SHL.RAL.420.001.DSK` Create menu searches types and applies the default template when one is set <!-- sprint 51; not promoted pending Joshua review -->
 - [ ] `SHL.RAL.210.102.DSK` The types section hides empty types until the user shows them <!-- sprint 51; not promoted pending Joshua review -->
@@ -68,8 +68,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.RAL.240.202.DSK` Restore from Bin
 - [ ] `SHL.RAL.240.203.DSK` Permanent purge from Bin
 - [ ] `SHL.RAL.240.204.DSK` Bin supports select-all, bulk restore and bulk permanent delete <!-- sprint 51; not promoted pending Joshua review -->
-- [ ] `SHL.RAL.350.204.DSK` A widget is created from the open object or from a drop onto the sidebar <!-- sprint 51; not promoted pending Joshua review -->
-- [ ] `SHL.RAL.350.201.DSK` Widgets support link, tree, list, compact list and type-default view <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.350.204.DSK` A bento is created from the open object or from a drop onto the sidebar <!-- sprint 51; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.350.201.DSK` Bentos support link, tree, list, compact list and type-default view <!-- sprint 51; not promoted pending Joshua review -->
 
 #### `SHL.TOP`
 
@@ -94,9 +94,9 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.RAL.440.401.DSK` Who can see this popover on an object <!-- tests: shl_ral_440_401_* in apps/central-shell/tests; issue #218 -->
 - [ ] `SHL.RAL.270.002.DSK` Local section: properties added to this object only, collapsed by default with a hint; Add to type moves one into the type's Properties panel <!-- #202; tests: shl_ral_270_002_*; not promoted pending Joshua review -->
 - [ ] `SHL.RAL.250.001.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired) <!-- #203; tests: shl_ral_250_001_*; not promoted pending Joshua review -->
-- [ ] `SHL.RAL.330.101.DSK` Templates widget: the type's templates as cards with the start of each body; the default is outlined; a click opens one beside the sidebar <!-- #205; tests: shl_ral_330_101_*; not promoted pending Joshua review -->
-- [ ] `SHL.RAL.330.201.DSK` Templates widget plus adds a template for the type <!-- #205; tests: shl_ral_330_201_*; not promoted pending Joshua review -->
-- [ ] `SHL.RAL.330.202.DSK` Set the type's default template from the Templates widget; applies on Save (replaces `CVS.SCM.410.202`, retired) <!-- #205; tests: shl_ral_330_202_*; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.330.101.DSK` Templates panel: the type's templates as cards with the start of each body; the default is outlined; a click opens one beside the sidebar <!-- #205; tests: shl_ral_330_101_*; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.330.201.DSK` Templates panel plus adds a template for the type <!-- #205; tests: shl_ral_330_201_*; not promoted pending Joshua review -->
+- [ ] `SHL.RAL.330.202.DSK` Set the type's default template from the Templates panel; applies on Save (replaces `CVS.SCM.410.202`, retired) <!-- #205; tests: shl_ral_330_202_*; not promoted pending Joshua review -->
 
 #### `SHL.ONB`
 
@@ -128,8 +128,8 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `SHL.BNT`
 
-- [ ] `SHL.BNT.010.002.DSK` Responsive bento-grid dashboard canvas & widget slot router <!-- tests: shl_bnt_010_002_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `SHL.BNT.110.203.DSK` + Add Widget toolbar <!-- tests: shl_bnt_110_203_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.010.002.DSK` Responsive bento-grid dashboard canvas & bento slot router <!-- tests: shl_bnt_010_002_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.110.203.DSK` + Add Bento toolbar <!-- tests: shl_bnt_110_203_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `SHL.BNT.110.202.DSK` Customize Dashboard Layout <!-- tests: shl_bnt_110_202_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `SHL.BNT.240.101.DSK` Global Master Command Center view <!-- tests: shl_bnt_240_101_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `SHL.BNT.240.102.DSK` Space Overview Dashboard view <!-- tests: shl_bnt_240_102_* in apps/central-shell; not promoted pending Joshua review -->
@@ -302,7 +302,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `PLG.INV.110.201.DSK` Inject Invoice schemas
 - [ ] `PLG.INV.210.201.DSK` Mount InvoicePreview / billing board
-- [ ] `PLG.INV.310.101.DSK` Unpaid Invoices bento widget
+- [ ] `PLG.INV.310.101.DSK` Unpaid Invoices bento
 - [ ] `PLG.INV.350.201.DSK` `/invoice` slash-embed
 - [ ] `PLG.INV.510.501.DSK` Register `generate_invoice` MCP tool
 
@@ -310,7 +310,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `PLG.TPO.110.201.DSK` Inject TimeBlock schema
 - [ ] `PLG.TPO.210.201.DSK` Mount auto-scheduler into TimelineView
-- [ ] `PLG.TPO.310.101.DSK` Active Billable Timer bento widget
+- [ ] `PLG.TPO.310.101.DSK` Active Billable Timer bento
 - [ ] `PLG.TPO.350.201.DSK` Compact timer pill in Topbar
 
 #### `TOL.POL`
@@ -321,7 +321,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `TOL.CLC`
 
-- [ ] `TOL.CLC.310.201.DSK` Compound-interest / 1099 tax estimator widget
+- [ ] `TOL.CLC.310.201.DSK` Compound-interest / 1099 tax estimator bento
 
 ### PCK — Installed Packs
 
@@ -625,8 +625,8 @@ The object menu calls existing rows where the behavior is already listed: change
 ### Suggested sprint 15 — Object chrome
 
 - [ ] `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
-- [x] `SHL.RAL.340.001.DSK` Properties widget in the editing type sidebar <!-- #206; tests: shl_crl_340_* in apps/central-shell/tests/suite/shl_crl_340.rs -->
-- [x] `SHL.RAL.340.101.DSK` Header section in the Properties widget
+- [x] `SHL.RAL.340.001.DSK` Properties panel in the editing type sidebar <!-- #206; tests: shl_crl_340_* in apps/central-shell/tests/suite/shl_crl_340.rs -->
+- [x] `SHL.RAL.340.101.DSK` Header section in the Properties panel
 - [x] `SHL.RAL.340.102.DSK` Properties panel section
 - [x] `SHL.RAL.340.103.DSK` Hidden section
 - [x] `SHL.RAL.340.104.DSK` Found in objects section
@@ -676,8 +676,8 @@ The object menu calls existing rows where the behavior is already listed: change
 
 ### Suggested sprint 19 — Sidebar, favorites, conversation, and trees
 
-- [ ] `SHL.RAL.350.101.DSK` Space sidebar switches between a widget board and a compact link list
-- [ ] `SHL.RAL.350.201.DSK` Sidebar widgets open a single link, a tree, a short list, a compact list, or a type’s default view
+- [ ] `SHL.RAL.350.101.DSK` Space sidebar switches between a bento board and a compact link list
+- [ ] `SHL.RAL.350.201.DSK` Sidebar bentos open a single link, a tree, a short list, a compact list, or a type’s default view
 - [ ] `SHL.DOK.230.201.DSK` Account-wide favorites tree with folders, synced across the owner’s devices, separate from a Space pin list
 - [ ] `SHL.RAL.210.209.DSK` Space conversation entry on the Space sidebar
 - [ ] `CVS.BLK.260.201.DSK` Conversation layout with messages, authors, and mark-as-read
@@ -763,11 +763,11 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `SHL.TOP.160.101.DSK` Long-running work, including import and export, shows progress and can be cancelled
 - [ ] `SHL.TOP.170.101.DSK` While the app is open, a new mention or reaction raises a notice, and the notice clears when any of the owner’s devices reads it
 - [ ] `SHL.RAL.020.201.DSK` Edit the Space name, icon, and description
-- [ ] `SHL.RAL.210.210.DSK` Choose the Space home: a widget board, the link graph, or one object
-- [ ] `SHL.RAL.350.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
+- [ ] `SHL.RAL.210.210.DSK` Choose the Space home: a bento board, the link graph, or one object
+- [ ] `SHL.RAL.350.202.DSK` A new type appears as a sidebar bento that can be removed or hidden while the type remains, and a list bento shows a capped number of rows
 - [ ] `SHL.RAL.350.203.DSK` Drag sidebar entries to reorder them
-- [ ] `SHL.RAL.350.102.DSK` Manage widgets-rail sections: reorder, hide, and restore <!-- tests: shl_ral_350_102_* in apps/central-shell -->
-- [ ] `SHL.RAL.350.207.DSK` Edit widgets control on the widgets sidebar <!-- tests: shl_ral_350_207_* in apps/central-shell -->
+- [ ] `SHL.RAL.350.102.DSK` Manage space-rail sections: reorder, hide, and restore <!-- tests: shl_ral_350_102_* in apps/central-shell -->
+- [ ] `SHL.RAL.350.207.DSK` Edit bentos control on the space rail <!-- tests: shl_ral_350_207_* in apps/central-shell -->
 - [ ] `SHL.RAL.020.001.DSK` Create a folder in the wiki tree 🗄 (retired in #196; hierarchy is Up #198)
 - [ ] `SHL.SPC.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings 🗄 (retired in #196; hierarchy is Up #198)
 - [ ] `SHL.RAL.210.208.DSK` Open today’s journal page, creating that day’s page when it is missing
@@ -783,7 +783,7 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `ENG.CAS.220.201.COR` Pin a file so its bytes stay on the device, or drop the local bytes once a backup exists, and reclaim cache that is safe to drop
 - [ ] `ENG.CAS.220.101.COR` Serve a thumbnail or the full bytes, and honor a playback range so a scrub fetches the requested span
 - [ ] `ENG.CAS.220.202.COR` A backup receipt marks a large file stored; until that receipt exists, another device can still fetch the bytes from a peer that holds them
-- [ ] `SHL.BNT.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited <!-- tests: shl_bnt_310_105_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.310.105.DSK` A file-backup bento counts files that are stored, sending, or storage-limited <!-- tests: shl_bnt_310_105_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `ENG.VLT.230.205.COR` A property’s scope is fixed when it is created: everyone in the Space, the owner’s devices, or this device only
 - [ ] `ENG.VLT.230.206.COR` Values remain stored after a type change or after a collection is removed, and they show again when that schema returns
 - [ ] `ENG.VLT.230.208.COR` A property can be left out of search
@@ -909,7 +909,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `SHL.ENT.040.201.DSK` After relaunch, restore the last space, open objects, scroll position, and an optional home that opens the last object
 - [ ] `SHL.ENT.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
 - [ ] `SHL.ENT.040.203.DSK` Show two objects side by side
-- [ ] `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar widgets
+- [ ] `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar bentos
 - [ ] `SHL.DOK.210.202.DSK` Pin spaces to the top of the Dock and switch the first nine with a shortcut
 - [ ] `SHL.DOK.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
 - [ ] `SHL.DOK.250.101.DSK` Vault contact book of profiles reachable across spaces
@@ -917,9 +917,9 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `SHL.RAL.210.102.DSK` The user can show empty sections, including the bin and types that have no objects yet
 - [ ] `SHL.RAL.210.008.DSK` Per-member favorites that other members do not see, kept apart from shared pins
 - [ ] `SHL.RAL.240.101.DSK` A cleanup list beside the bin suggests objects to review; dismissing a suggestion leaves the object in place
-- [ ] `SHL.RAL.350.204.DSK` Turn the open object, or a drop onto the sidebar, into a widget
-- [ ] `SHL.RAL.350.205.DSK` A widget can use a calendar, board, or gallery layout
-- [ ] `SHL.RAL.350.206.DSK` A tree widget can hide icons
+- [ ] `SHL.RAL.350.204.DSK` Turn the open object, or a drop onto the sidebar, into a bento
+- [ ] `SHL.RAL.350.205.DSK` A bento can use a calendar, board, or gallery layout
+- [ ] `SHL.RAL.350.206.DSK` A tree bento can hide icons
 - [ ] `CVS.QRY.210.101.DSK` All-objects browser in the main canvas, with unlinked objects called out <!-- was SHL.SPC.260.101.DSK; #449, CNTRL-F-138 -->
 - [ ] `SHL.RAL.210.006.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member
 - [ ] `SHL.RAL.020.101.DSK` Optional three-pane layout that keeps a tree visible while editing
@@ -942,7 +942,7 @@ Suggested sprint numbers start at 26 so they follow sprints 15–25 on the objec
 - [ ] `SHL.SET.500.801.DSK` Reduce motion, follow the OS text scale, and a higher-contrast option
 - [ ] `SHL.SET.800.801.DSK` Interface language, including right-to-left layout
 - [ ] `SHL.TOP.120.105.DSK` Search matches a partial word and non-Latin text in the body, in properties, in tags, and inside collapsed toggles; results can be filtered by type or property, and search can open a settings screen
-- [ ] `SHL.SET.230.202.DSK` A local key can perform the same object, view, chat, and widget actions the shell can in the spaces it is granted
+- [ ] `SHL.SET.230.202.DSK` A local key can perform the same object, view, chat, and bento actions the shell can in the spaces it is granted
 
 ### Suggested sprint 31 — Sharing expressed as UCAN
 

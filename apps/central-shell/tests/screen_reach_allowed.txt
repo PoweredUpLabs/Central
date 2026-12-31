@@ -35,8 +35,8 @@ sprint-19.slint::ConversationEntry
 sprint-19.slint::FavoritesTree
 sprint-19.slint::ModeSwitch
 sprint-19.slint::Sprint19Sidebar
-sprint-19.slint::WidgetBoard
-sprint-19.slint::WidgetOpener
+sprint-19.slint::BentoBoard
+sprint-19.slint::BentoOpener
 tol-bil.slint::GenerateInvoiceTool
 tol-bil.slint::InjectInvoiceSchemas
 tol-bil.slint::InvoiceBoardRowView

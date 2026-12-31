@@ -1,4 +1,4 @@
-// Sprint 19 — widget-or-list sidebar, account favorites, Space conversation, type bundles.
+// Sprint 19 — bento-or-list sidebar, account favorites, Space conversation, type bundles.
 // Surfaces from CentralTokens. Sprint 4 keeps the first sidebar sections.
 
 import { CentralTokens } from "design-tokens.slint";
@@ -15,7 +15,7 @@ component ModeSwitch inherits Rectangle {
         alignment: center;
 
         Text {
-            text: CentralUiBridge.s19_sidebar_mode == "compact_links" ? "Compact links" : "Widget board";
+            text: CentralUiBridge.s19_sidebar_mode == "compact_links" ? "Compact links" : "Bento board";
             color: CentralTokens.color-text-primary;
             font-size: CentralTokens.font-caption;
             font-weight: 600;
@@ -31,7 +31,7 @@ component ModeSwitch inherits Rectangle {
         accessible-value: CentralUiBridge.s19_sidebar_mode;
         clicked => {
             if CentralUiBridge.s19_sidebar_mode == "compact_links" {
-                CentralUiBridge.set_sidebar_mode("widgets");
+                CentralUiBridge.set_sidebar_mode("bentos");
             } else {
                 CentralUiBridge.set_sidebar_mode("compact_links");
             }
@@ -39,13 +39,13 @@ component ModeSwitch inherits Rectangle {
     }
 }
 
-component WidgetOpener inherits Rectangle {
+component BentoOpener inherits Rectangle {
     height: 36px;
     border-radius: CentralTokens.radius-md;
     background: CentralTokens.color-accent-primary;
 
     Text {
-        text: "Open widget";
+        text: "Open bento";
         color: CentralTokens.color-on-accent;
         font-size: CentralTokens.font-caption;
         font-weight: 700;
@@ -60,15 +60,15 @@ component WidgetOpener inherits Rectangle {
         accessible-label: "SHL.RAL.350.201.DSK";
         accessible-value: CentralUiBridge.s19_opened;
         clicked => {
-            CentralUiBridge.open_sidebar_widget("");
+            CentralUiBridge.open_sidebar_bento("");
         }
     }
 }
 
-component WidgetBoard inherits VerticalLayout {
+component BentoBoard inherits VerticalLayout {
     spacing: 4px;
 
-    for widget in CentralUiBridge.s19_widgets : Rectangle {
+    for bento in CentralUiBridge.s19_bentos : Rectangle {
         height: 24px;
         border-radius: CentralTokens.radius-lg;
         background: CentralTokens.color-bg-surface-elevated;
@@ -79,7 +79,7 @@ component WidgetBoard inherits VerticalLayout {
             spacing: CentralTokens.spacing-xs;
 
             Text {
-                text: widget.title;
+                text: bento.title;
                 color: CentralTokens.color-text-primary;
                 font-size: CentralTokens.font-caption;
                 font-weight: 600;
@@ -89,7 +89,7 @@ component WidgetBoard inherits VerticalLayout {
             }
 
             Text {
-                text: widget.detail;
+                text: bento.detail;
                 color: CentralTokens.color-accent-primary;
                 font-size: CentralTokens.font-caption;
                 vertical-alignment: center;
@@ -101,15 +101,15 @@ component WidgetBoard inherits VerticalLayout {
         height: 16px;
         accessible-role: text;
         accessible-label: "SHL.RAL.350.101.DSK";
-        accessible-value: "widget-board";
+        accessible-value: "bento-board";
     }
 }
 
 component CompactLinkList inherits VerticalLayout {
     spacing: 2px;
 
-    for widget in CentralUiBridge.s19_widgets : Text {
-        text: widget.title;
+    for bento in CentralUiBridge.s19_bentos : Text {
+        text: bento.title;
         height: 16px;
         color: CentralTokens.color-text-secondary;
         font-size: CentralTokens.font-caption;
@@ -250,10 +250,10 @@ export component Sprint19Sidebar inherits Rectangle {
         spacing: CentralTokens.spacing-xs;
 
         ModeSwitch {}
-        WidgetOpener {}
+        BentoOpener {}
 
         if CentralUiBridge.s19_sidebar_mode == "compact_links" : CompactLinkList {}
-        if CentralUiBridge.s19_sidebar_mode != "compact_links" : WidgetBoard {}
+        if CentralUiBridge.s19_sidebar_mode != "compact_links" : BentoBoard {}
 
         FavoritesTree {}
         ConversationEntry {}

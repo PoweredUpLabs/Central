@@ -27,7 +27,7 @@ export struct UiSidebarLinkRow {
     selected: bool,
 }
 
-export struct UiSidebarWidgetRow {
+export struct UiSidebarBentoRow {
     id: string,
     title: string,
     kind: string,
@@ -70,10 +70,10 @@ export global SidebarUiBridge {
     in-out property <string> pins_csv: "";
     in-out property <string> favorites_csv: "";
     in-out property <string> recent_csv: "";
-    in-out property <string> widgets_digest: "";
-    in-out property <string> widget_kinds_digest: "ready:";
-    in-out property <string> opened_widget: "";
-    in-out property <string> sidebar_mode: "widgets";
+    in-out property <string> bentos_digest: "";
+    in-out property <string> bento_kinds_digest: "ready:";
+    in-out property <string> opened_bento: "";
+    in-out property <string> sidebar_mode: "bentos";
     in-out property <bool> delete_confirm_open: false;
     in-out property <string> delete_typed_name: "";
     in-out property <string> delete_space_result: "";
@@ -82,11 +82,11 @@ export global SidebarUiBridge {
     in-out property <string> drop_block_ids: "";
     in-out property <string> default_type_key: "note";
     in-out property <string> last_error: "";
-    in-out property <bool> widgets_edit_open: false;
+    in-out property <bool> bentos_edit_open: false;
     in-out property <string> sections_digest: "";
     in-out property <int> section_drag_armed: -1;
     in-out property <[UiRailType]> rail_types: [];
-    in-out property <int> widget_drag_armed: -1;
+    in-out property <int> bento_drag_armed: -1;
 
     in-out property <[UiSidebarTypeRow]> create_types: [];
     in-out property <[UiSidebarLinkRow]> pins: [];
@@ -105,7 +105,7 @@ export global SidebarUiBridge {
     // How many rows the current tab has before search and filter.
     in-out property <int> bin_tab_count: 0;
     in-out property <[UiBinHistoryRow]> bin_history: [];
-    in-out property <[UiSidebarWidgetRow]> widgets: [];
+    in-out property <[UiSidebarBentoRow]> bentos: [];
     in-out property <[UiSidebarTypeRow]> visible_types: [];
     // Default order and titles, so a window that has no vault bound yet still draws the sections.
     // `SidebarSession` replaces these with the space's own order and hidden sections.
@@ -116,7 +116,7 @@ export global SidebarUiBridge {
         { id: "saved_views", title: "Saved views", visible: true },
         { id: "tools", title: "Tools", visible: true },
         { id: "recent", title: "Recent", visible: true },
-        { id: "widgets", title: "Widgets", visible: true },
+        { id: "bentos", title: "Bentos", visible: true },
     ];
     in-out property <[UiSidebarSectionSlot]> hidden_sections: [];
 
@@ -141,18 +141,18 @@ export global SidebarUiBridge {
     callback restore-bin-one(/* object_id */ string);
     callback purge-bin-one(/* object_id */ string);
     callback set-sidebar-mode(/* mode */ string);
-    callback open-widget(/* widget_id */ string);
-    callback widget-from-open();
-    callback widget-from-drop(/* object_id */ string);
-    callback cycle-widget-layout(/* widget_id */ string);
-    callback set-widget-layout(/* widget_id */ string, /* kind */ string);
-    callback remove-widget(/* widget_id */ string);
-    callback toggle-widgets-edit();
-    callback close-widgets-edit();
+    callback open-bento(/* bento_id */ string);
+    callback bento-from-open();
+    callback bento-from-drop(/* object_id */ string);
+    callback cycle-bento-layout(/* bento_id */ string);
+    callback set-bento-layout(/* bento_id */ string, /* kind */ string);
+    callback remove-bento(/* bento_id */ string);
+    callback toggle-bentos-edit();
+    callback close-bentos-edit();
     callback move-sidebar-section(/* source_id */ string, /* target_id */ string);
     callback set-rail-type-shown(/* type_key */ string, /* shown */ bool);
     callback set-section-hidden(/* section_id */ string, /* hidden */ bool);
-    callback move-sidebar-widget(/* source_id */ string, /* target_id */ string);
+    callback move-sidebar-bento(/* source_id */ string, /* target_id */ string);
     // Up (-1) and Down (1) on a rail row: the shell moves the focus to the previous or next Tab stop.
     callback focus-step(/* direction */ int);
     callback request-delete-space();

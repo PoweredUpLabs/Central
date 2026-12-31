@@ -1,8 +1,8 @@
-//! Dewey: `SHL.RAL.320.*.DSK` — Layout widget in the editing-type sidebar (#204).
-//! One test per code: the widget frame, then its four controls. Each control is
+//! Dewey: `SHL.RAL.320.*.DSK` — Layout panel in the editing-type sidebar (#204).
+//! One test per code: the panel frame, then its four controls. Each control is
 //! clicked in the sidebar, and the open object's header (and an object opened
 //! afterwards) is checked on the object page. The Description switch inside the
-//! widget (`SHL.RAL.320.205`) is tested in `shl_ral_320_205.rs` (#198).
+//! panel (`SHL.RAL.320.205`) is tested in `shl_ral_320_205.rs` (#198).
 
 #![allow(dead_code, unused_imports)]
 include!("support/cvs_blk_harness.rs");
@@ -128,11 +128,11 @@ fn edges(handle: &ElementHandle) -> (f32, f32) {
     (x, x + handle.size().width)
 }
 
-fn widget_value(window: &CentralShell) -> Result<String, String> {
+fn panel_value(window: &CentralShell) -> Result<String, String> {
     let frame = by_label(window, "SHL.RAL.320.001.DSK");
     match frame.as_slice() {
         [one] => Ok(one.accessible_value().unwrap_or_default().to_string()),
-        other => Err(format!("expected 1 layout widget, found {}", other.len())),
+        other => Err(format!("expected 1 layout panel, found {}", other.len())),
     }
 }
 
@@ -174,13 +174,13 @@ where
     }
 }
 
-pub fn shl_ral_320_001_layout_widget() {
+pub fn shl_ral_320_001_layout_panel() {
     run(|window, _vault, fx| async move {
         open_type_editor(&window, &fx.type_id).await?;
-        let value = widget_value(&window)?;
+        let value = panel_value(&window)?;
         let want = "layout:basic;header:left;view:line;width:normal;description:show";
         if value != want {
-            return Err(format!("fresh type widget value {value:?}, want {want:?}"));
+            return Err(format!("fresh type panel value {value:?}, want {want:?}"));
         }
         Ok(())
     });
@@ -199,8 +199,8 @@ pub fn shl_ral_320_206_layout() {
         if saved.layout != ObjectLayout::Profile {
             return Err(format!("layout not saved: {:?}", saved.layout));
         }
-        if !widget_value(&window)?.starts_with("layout:profile;") {
-            return Err("widget did not follow the new layout".into());
+        if !panel_value(&window)?.starts_with("layout:profile;") {
+            return Err("panel did not follow the new layout".into());
         }
         // Every object of the type reads the type's layout: an existing one and a new one.
         let new_id = vault

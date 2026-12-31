@@ -294,7 +294,7 @@ export component CentralShell inherits Window {
                             dock-hidden: CentralUiBridge.dock_hidden;
                             rail-hidden: CentralUiBridge.space_sidebar_collapsed;
                             cycle-dock => { CentralUiBridge.cycle-dock(); }
-                            toggle-rail => { CentralUiBridge.toggle-widgets-sidebar(); }
+                            toggle-rail => { CentralUiBridge.toggle-space-rail(); }
                             property <bool> on-agents: AgentPagesBridge.page != "";
                             property <bool> on-object: !self.on-agents && CentralUiBridge.active_view_mode == "object_editor" && CentralUiBridge.active_object.id != "";
                             // A type's page is titled with the type.
@@ -384,7 +384,7 @@ export component CentralShell inherits Window {
             }
 
             // ====================================================================
-            // ZONE 2: Widgets sidebar, `SpaceSidebar` (200px or hidden — Space Switcher + Types/Sets + widgets)
+            // ZONE 2: Space rail, `SpaceSidebar` (200px or hidden — Space Switcher + Types/Sets + bentos)
             // ====================================================================
             zone-space := Rectangle {
                 width: root.width < 760px ? 0px : (CentralUiBridge.space_sidebar_collapsed ? 0px : CentralTokens.layout-space-sidebar-width);

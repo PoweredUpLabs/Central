@@ -1,4 +1,4 @@
-//! Type layout properties set by the Layout widget (#204): header alignment,
+//! Type layout properties set by the Layout panel (#204): header alignment,
 //! full width and properties view are stored on the type object and survive
 //! reopening the vault. The Description switch has its own test (#198,
 //! `eng_vlt_320_note_header.rs`).

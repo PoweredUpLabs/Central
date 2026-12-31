@@ -1,4 +1,4 @@
-//! Properties widget draft (`SHL.RAL.340`) — section lists wait for sidebar Save.
+//! Properties panel draft (`SHL.RAL.340`) — section lists wait for sidebar Save.
 
 use std::collections::HashSet;
 

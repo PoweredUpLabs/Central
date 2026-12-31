@@ -23,7 +23,7 @@ Figma stays three pages: Production, Dev/Staging, Components. Sprint agents do n
 
 Every feature sprint is done when all of these are true:
 
-1. Each in-scope ID has one Rust test. UI tests look up `accessible-label`. Crate tests cover IDs with no widget. The test name contains the ID in snake case, such as `shl_dok_010_001` or `eng_vlt_220_201`.
+1. Each in-scope ID has one Rust test. UI tests look up `accessible-label`. Crate tests cover IDs with no UI. The test name contains the ID in snake case, such as `shl_dok_010_001` or `eng_vlt_220_201`.
 2. `cargo test` is green for every package the sprint touches.
 3. The branch contains the latest `origin/staging`.
 4. `cargo test --workspace` and the integrated shell tests pass on that combined tree.
@@ -193,13 +193,13 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Goal.** Zone 2 space rail: overview pin, agents, types, favorites, and the bin.
 
-**Out of scope.** Only these fourteen IDs. Widget boards, wiki trees, journal entry, and per-member favorites belong to sprints 19, 23, and 29.
+**Out of scope.** Only these fourteen IDs. Bento boards, wiki trees, journal entry, and per-member favorites belong to sprints 19, 23, and 29.
 
 **Sprint gate.** Sidebar tests in the space-sidebar Slint file. Bin actions are soft-delete, restore, and purge.
 
 **In scope.**
 
-- `SHL.RAL.020.001.DSK` Widgets sidebar container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
+- `SHL.RAL.020.001.DSK` Space rail container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
 - `SHL.RAL.210.009.DSK` Space Pin 1: Space Overview Dashboard button
 - `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects
 - `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`)
@@ -249,14 +249,14 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Goal.** Global Command Center and Space Overview bento, plus the four built-in cards.
 
-**Out of scope.** Only these nine IDs. The file-backup widget `SHL.BNT.310.105.DSK` is sprint 24.
+**Out of scope.** Only these nine IDs. The file-backup bento `SHL.BNT.310.105.DSK` is sprint 24.
 
-**Sprint gate.** Dashboard Slint file. Widget data comes from the vault query API.
+**Sprint gate.** Dashboard Slint file. Bento data comes from the vault query API.
 
 **In scope.**
 
-- `SHL.BNT.010.002.DSK` Responsive bento-grid dashboard canvas & widget slot router
-- `SHL.BNT.110.203.DSK` + Add Widget toolbar
+- `SHL.BNT.010.002.DSK` Responsive bento-grid dashboard canvas & bento slot router
+- `SHL.BNT.110.203.DSK` + Add Bento toolbar
 - `SHL.BNT.110.202.DSK` Customize Dashboard Layout
 - `SHL.BNT.240.101.DSK` Global Master Command Center view
 - `SHL.BNT.240.102.DSK` Space Overview Dashboard view
@@ -416,7 +416,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Goal.** Ledger-finance and billing tools, including their bento cards and MCP tools.
 
-**Out of scope.** Time, voting, and the tax widget are sprint 13. No payment-provider checkout.
+**Out of scope.** Time, voting, and the tax bento are sprint 13. No payment-provider checkout.
 
 **Sprint gate.** Tool views in their own Slint files. MCP tools are registered and covered by crate tests.
 
@@ -430,7 +430,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `APP.LDG.510.501.DSK` Register `categorize_transactions` MCP tool
 - `PLG.INV.110.201.DSK` Inject Invoice schemas
 - `PLG.INV.210.201.DSK` Mount InvoicePreview / billing board
-- `PLG.INV.310.101.DSK` Unpaid Invoices bento widget
+- `PLG.INV.310.101.DSK` Unpaid Invoices bento
 - `PLG.INV.350.201.DSK` `/invoice` slash-embed
 - `PLG.INV.510.501.DSK` Register `generate_invoice` MCP tool
 
@@ -452,12 +452,12 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 - `PLG.TPO.110.201.DSK` Inject TimeBlock schema
 - `PLG.TPO.210.201.DSK` Mount auto-scheduler into TimelineView
-- `PLG.TPO.310.101.DSK` Active Billable Timer bento widget
+- `PLG.TPO.310.101.DSK` Active Billable Timer bento
 - `PLG.TPO.350.201.DSK` Compact timer pill in Topbar
 - `TOL.POL.110.201.DSK` Inject VotingTopic schemas
 - `TOL.POL.210.201.DSK` Mount TopicVoting / Roadmap Board
 - `TOL.POL.310.101.DSK` Top Active Polls bento card
-- `TOL.CLC.310.201.DSK` Compound-interest / 1099 tax estimator widget
+- `TOL.CLC.310.201.DSK` Compound-interest / 1099 tax estimator bento
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 
@@ -504,13 +504,13 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `CVS.BLK.140.001.DSK` Open an object in the layout its type recommends: document, note, task, profile, bookmark, query, collection, or media
 - `SHL.RAL.270.001.DSK` Properties sidebar: the object's properties with their values in the type's order (Header, then Properties panel), with an Edit type button (replaces the retired `CVS.BLK.130.101.DSK`; #201)
 - `SHL.RAL.250.001.DSK` Editing type sidebar: Cancel and Save, type name and plural, Layout, Templates and Properties (replaces `CVS.SCM.410.101`, retired)
-- `SHL.RAL.340.001.DSK` Properties widget in the editing type sidebar (#206)
+- `SHL.RAL.340.001.DSK` Properties panel in the editing type sidebar (#206)
 - `SHL.RAL.340.101.DSK`–`SHL.RAL.340.104.DSK` Header, panel, hidden, and found-in-objects sections
 - `SHL.RAL.340.201.DSK` Add, found-add, and remove property writes
 - `SHL.RAL.340.301.DSK` Drag between sections
-- `SHL.RAL.330.101.DSK` Templates widget cards in the editing type sidebar (#205)
-- `SHL.RAL.330.201.DSK` Templates widget plus adds a template (#205)
-- `SHL.RAL.330.202.DSK` Set the type's default template from the Templates widget, on Save (replaces `CVS.SCM.410.202`, retired; #205)
+- `SHL.RAL.330.101.DSK` Templates panel cards in the editing type sidebar (#205)
+- `SHL.RAL.330.201.DSK` Templates panel plus adds a template (#205)
+- `SHL.RAL.330.202.DSK` Set the type's default template from the Templates panel, on Save (replaces `CVS.SCM.410.202`, retired; #205)
 - `CVS.BLK.410.001.DSK` Top-right object menu; omit an action the object is not allowed to perform
 - `CVS.BLK.410.202.DSK` Menu: open this object with a different layout
 - `CVS.BLK.410.203.DSK` Menu: duplicate the object, copying property values and the body; file bytes and saved views remain on the source
@@ -603,16 +603,16 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Batch:** next unused batch after `b16`. Do not reuse `b1`–`b16`.
 
-**Goal.** A widget-or-list sidebar, account favorites, one Space conversation, journal days, and a wiki tree.
+**Goal.** A bento-or-list sidebar, account favorites, one Space conversation, journal days, and a wiki tree.
 
-**Out of scope.** Sprint 4 still owns the first sidebar sections. Richer widget drag, three-pane layout, and object discussion are sprint 29. One conversation per Space.
+**Out of scope.** Sprint 4 still owns the first sidebar sections. Richer bento drag, three-pane layout, and object discussion are sprint 29. One conversation per Space.
 
 **Sprint gate.** Journal conflicts keep the lowest id as the page shown. Favorites sync across the owner’s devices and stay separate from Space pins.
 
 **In scope.**
 
-- `SHL.RAL.350.101.DSK` Space sidebar switches between a widget board and a compact link list
-- `SHL.RAL.350.201.DSK` Sidebar widgets open a single link, a tree, a short list, a compact list, or a type’s default view
+- `SHL.RAL.350.101.DSK` Space sidebar switches between a bento board and a compact link list
+- `SHL.RAL.350.201.DSK` Sidebar bentos open a single link, a tree, a short list, a compact list, or a type’s default view
 - `SHL.DOK.230.201.DSK` Account-wide favorites tree with folders, synced across the owner’s devices, separate from a Space pin list
 - `SHL.RAL.210.209.DSK` Space conversation entry on the Space sidebar
 - `CVS.BLK.260.201.DSK` Conversation layout with messages, authors, and mark-as-read
@@ -753,8 +753,8 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.TOP.160.101.DSK` Long-running work, including import and export, shows progress and can be cancelled
 - `SHL.TOP.170.101.DSK` While the app is open, a new mention or reaction raises a notice, and the notice clears when any of the owner’s devices reads it
 - `SHL.RAL.020.201.DSK` Edit the Space name, icon, and description
-- `SHL.RAL.210.210.DSK` Choose the Space home: a widget board, the link graph, or one object
-- `SHL.RAL.350.202.DSK` A new type appears as a sidebar widget that can be removed or hidden while the type remains, and a list widget shows a capped number of rows
+- `SHL.RAL.210.210.DSK` Choose the Space home: a bento board, the link graph, or one object
+- `SHL.RAL.350.202.DSK` A new type appears as a sidebar bento that can be removed or hidden while the type remains, and a list bento shows a capped number of rows
 - `SHL.RAL.350.203.DSK` Drag sidebar entries to reorder them
 - `SHL.RAL.020.001.DSK` Create a folder in the wiki tree
 - `SHL.ARL.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings
@@ -785,7 +785,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `ENG.CAS.220.201.COR` Pin a file so its bytes stay on the device, or drop the local bytes once a backup exists, and reclaim cache that is safe to drop
 - `ENG.CAS.220.101.COR` Serve a thumbnail or the full bytes, and honor a playback range so a scrub fetches the requested span
 - `ENG.CAS.220.202.COR` A backup receipt marks a large file stored; until that receipt exists, another device can still fetch the bytes from a peer that holds them
-- `SHL.BNT.310.105.DSK` A file-backup widget counts files that are stored, sending, or storage-limited
+- `SHL.BNT.310.105.DSK` A file-backup bento counts files that are stored, sending, or storage-limited
 - `ENG.VLT.230.205.COR` A property’s scope is fixed when it is created: everyone in the Space, the owner’s devices, or this device only
 - `ENG.VLT.230.206.COR` Values remain stored after a type change or after a collection is removed, and they show again when that schema returns
 - `ENG.VLT.230.208.COR` A property can be left out of search
@@ -959,7 +959,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.ENT.040.201.DSK` After relaunch, restore the last space, open objects, scroll position, and an optional home that opens the last object
 - `SHL.ENT.040.202.DSK` Object tabs: open, pin, reorder, middle-click, and drag a tab out into a new window; tabs return on relaunch
 - `SHL.ENT.040.203.DSK` Show two objects side by side
-- `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar widgets
+- `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar bentos
 - `SHL.DOK.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
 - `SHL.DOK.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
 - `SHL.DOK.250.101.DSK` Vault contact book of profiles reachable across spaces
@@ -967,9 +967,9 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.RAL.210.102.DSK` The user can show empty sections, including the bin and types that have no objects yet
 - `SHL.RAL.210.008.DSK` Per-member favorites that other members do not see, kept apart from shared pins
 - `SHL.RAL.240.101.DSK` A cleanup list beside the bin suggests objects to review; dismissing a suggestion leaves the object in place
-- `SHL.RAL.350.204.DSK` Turn the open object, or a drop onto the sidebar, into a widget
-- `SHL.RAL.350.205.DSK` A widget can use a calendar, board, or gallery layout
-- `SHL.RAL.350.206.DSK` A tree widget can hide icons
+- `SHL.RAL.350.204.DSK` Turn the open object, or a drop onto the sidebar, into a bento
+- `SHL.RAL.350.205.DSK` A bento can use a calendar, board, or gallery layout
+- `SHL.RAL.350.206.DSK` A tree bento can hide icons
 - `CVS.QRY.210.101.DSK` All-objects browser in the main canvas, with unlinked objects called out <!-- was CVS.QRY.210.101.DSK; #449, CNTRL-F-138 -->
 - `SHL.RAL.210.006.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member
 - `SHL.RAL.020.101.DSK` Optional three-pane layout that keeps a tree visible while editing
@@ -988,7 +988,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Out of scope.** Sprint 2 owns appearance, rail collapse, identity display, and vault wipe. This sprint adds the rest of settings. The PIN lives in the OS key store. System shortcuts stay fixed.
 
-**Sprint gate.** A local key can do the same object, view, chat, and widget actions the shell can in the spaces it is granted, and no others.
+**Sprint gate.** A local key can do the same object, view, chat, and bento actions the shell can in the spaces it is granted, and no others.
 
 **In scope.**
 
@@ -1006,7 +1006,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.SET.500.801.DSK` Reduce motion, follow the OS text scale, and a higher-contrast option
 - `SHL.SET.800.801.DSK` Interface language, including right-to-left layout
 - `SHL.TOP.120.105.DSK` Search matches a partial word and non-Latin text in the body, in properties, in tags, and inside collapsed toggles; results can be filtered by type or property, and search can open a settings screen
-- `SHL.SET.230.202.DSK` A local key can perform the same object, view, chat, and widget actions the shell can in the spaces it is granted
+- `SHL.SET.230.202.DSK` A local key can perform the same object, view, chat, and bento actions the shell can in the spaces it is granted
 
 **Done when.** The shared done-when list above, plus this sprint’s gate.
 

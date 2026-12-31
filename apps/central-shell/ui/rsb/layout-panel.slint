@@ -1,7 +1,7 @@
-// SHL.RAL.320 — Layout widget in the editing-type sidebar (#204, #731).
+// SHL.RAL.320 — Layout panel in the editing-type sidebar (#204, #731).
 //
 // Sets how every object of the type opens: one dropdown row per setting. Codes:
-//   SHL.RAL.320.001.DSK  the widget frame (value sums up all five settings)
+//   SHL.RAL.320.001.DSK  the panel frame (value sums up all five settings)
 //   SHL.RAL.320.206.DSK  layout type (Basic, Profile, Task; Bookmark, Set and
 //                        Collection show read-only)
 //   SHL.RAL.320.202.DSK  header position (Left, Center, Right)
@@ -12,9 +12,9 @@
 
 import { SectionLabel, SelectRow } from "./type-panel-parts.slint";
 
-/// SHL.RAL.320.001 — Layout widget. Each control calls back at once; the sidebar
+/// SHL.RAL.320.001 — Layout panel. Each control calls back at once; the sidebar
 /// decides when the change is saved.
-export component LayoutWidget inherits VerticalLayout {
+export component LayoutPanel inherits VerticalLayout {
     in property <bool> locked;
     in property <string> layout: "basic";
     in property <string> header_position: "left";

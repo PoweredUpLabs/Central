@@ -1,8 +1,8 @@
 //! Sprint 51 — wire `SidebarUiBridge` ↔ `UiIntent::Sidebar`.
 
 use crate::{
-    CentralShell, CentralUiBridge, SidebarUiBridge, UiSidebarLinkRow, UiSidebarSectionSlot,
-    UiSidebarTypeRow, UiSidebarWidgetRow,
+    CentralShell, CentralUiBridge, SidebarUiBridge, UiSidebarBentoRow, UiSidebarLinkRow,
+    UiSidebarSectionSlot, UiSidebarTypeRow,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use ui_bridge::{sidebar::SpaceHome, SidebarIntent, SidebarSession, UiIntent, UiViewportSnapshot};
@@ -27,19 +27,19 @@ pub fn publish_sidebar_session(window: &CentralShell, snapshot: &UiViewportSnaps
     bridge.set_pins_csv(SharedString::from(session.pins_csv.as_str()));
     bridge.set_favorites_csv(SharedString::from(session.favorites_csv.as_str()));
     bridge.set_recent_csv(SharedString::from(session.recent_csv.as_str()));
-    bridge.set_widgets_digest(SharedString::from(session.widgets_digest.as_str()));
-    bridge.set_widget_kinds_digest(SharedString::from(session.widget_kinds_digest.as_str()));
-    bridge.set_opened_widget(SharedString::from(session.opened_widget.as_str()));
+    bridge.set_bentos_digest(SharedString::from(session.bentos_digest.as_str()));
+    bridge.set_bento_kinds_digest(SharedString::from(session.bento_kinds_digest.as_str()));
+    bridge.set_opened_bento(SharedString::from(session.opened_bento.as_str()));
     bridge.set_sidebar_mode(SharedString::from(session.sidebar_mode.as_str()));
     bridge.set_delete_confirm_open(session.delete_confirm_open);
     bridge.set_delete_space_result(SharedString::from(session.delete_space_result.as_str()));
     bridge.set_drop_digest(SharedString::from(session.drop_digest.as_str()));
     bridge.set_default_type_key(SharedString::from(session.default_type_key.as_str()));
     bridge.set_last_error(SharedString::from(session.last_error.as_str()));
-    bridge.set_widgets_edit_open(session.widgets_edit_open);
+    bridge.set_bentos_edit_open(session.bentos_edit_open);
     bridge.set_sections_digest(SharedString::from(session.sections_digest.as_str()));
     bridge.set_section_drag_armed(-1);
-    bridge.set_widget_drag_armed(-1);
+    bridge.set_bento_drag_armed(-1);
 
     let section_slots = session
         .section_slots
@@ -66,10 +66,10 @@ pub fn publish_sidebar_session(window: &CentralShell, snapshot: &UiViewportSnaps
     // Keep sprint-19 bridge properties in sync for rebound tests that still read them.
     let central = window.global::<CentralUiBridge>();
     central.set_s19_sidebar_mode(SharedString::from(session.sidebar_mode.as_str()));
-    if !session.opened_widget.is_empty() {
-        central.set_s19_opened(SharedString::from(session.opened_widget.as_str()));
+    if !session.opened_bento.is_empty() {
+        central.set_s19_opened(SharedString::from(session.opened_bento.as_str()));
     } else {
-        central.set_s19_opened(SharedString::from(session.widget_kinds_digest.as_str()));
+        central.set_s19_opened(SharedString::from(session.bento_kinds_digest.as_str()));
     }
 
     let create_types = snapshot
@@ -138,17 +138,17 @@ pub fn publish_sidebar_session(window: &CentralShell, snapshot: &UiViewportSnaps
         .collect::<Vec<_>>();
     bridge.set_recent(ModelRc::new(VecModel::from(recent)));
 
-    let widgets = snapshot
-        .sprint19_widgets
+    let bentos = snapshot
+        .sprint19_bentos
         .iter()
-        .map(|row| UiSidebarWidgetRow {
+        .map(|row| UiSidebarBentoRow {
             id: SharedString::from(row.id.as_str()),
             title: SharedString::from(row.title.as_str()),
             kind: SharedString::from(row.detail.as_str()),
             target_id: SharedString::from(""),
         })
         .collect::<Vec<_>>();
-    bridge.set_widgets(ModelRc::new(VecModel::from(widgets)));
+    bridge.set_bentos(ModelRc::new(VecModel::from(bentos)));
 }
 
 fn create_digest(session: &SidebarSession) -> String {
@@ -479,75 +479,73 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
     }
     {
         let tx = intent_tx.clone();
-        bridge.on_open_widget(move |widget_id| {
-            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::OpenWidget {
-                widget_id: widget_id.to_string(),
+        bridge.on_open_bento(move |bento_id| {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::OpenBento {
+                bento_id: bento_id.to_string(),
             }));
         });
     }
     {
         let tx = intent_tx.clone();
-        bridge.on_widget_from_open(move || {
-            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::WidgetFromOpenObject));
+        bridge.on_bento_from_open(move || {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::BentoFromOpenObject));
         });
     }
     {
         let tx = intent_tx.clone();
-        bridge.on_widget_from_drop(move |object_id| {
+        bridge.on_bento_from_drop(move |object_id| {
             let id = object_id.to_string();
             if id.is_empty() {
                 return;
             }
-            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::WidgetFromDrop {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::BentoFromDrop {
                 object_id: id,
             }));
         });
     }
     {
         let tx = intent_tx.clone();
-        bridge.on_cycle_widget_layout(move |widget_id| {
-            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::CycleWidgetLayout {
-                widget_id: widget_id.to_string(),
+        bridge.on_cycle_bento_layout(move |bento_id| {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::CycleBentoLayout {
+                bento_id: bento_id.to_string(),
             }));
         });
     }
     {
         let tx = intent_tx.clone();
-        bridge.on_set_widget_layout(move |widget_id, kind| {
-            let Some(kind) = ui_bridge::sidebar::WidgetKind::parse(&kind) else {
+        bridge.on_set_bento_layout(move |bento_id, kind| {
+            let Some(kind) = ui_bridge::sidebar::BentoKind::parse(&kind) else {
                 return;
             };
-            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetWidgetLayout {
-                widget_id: widget_id.to_string(),
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetBentoLayout {
+                bento_id: bento_id.to_string(),
                 kind,
             }));
         });
     }
     {
         let tx = intent_tx.clone();
-        bridge.on_remove_widget(move |widget_id| {
-            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::RemoveWidget {
-                id: widget_id.to_string(),
+        bridge.on_remove_bento(move |bento_id| {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::RemoveBento {
+                id: bento_id.to_string(),
             }));
         });
     }
     {
         let tx = intent_tx.clone();
         let weak = window.as_weak();
-        bridge.on_toggle_widgets_edit(move || {
+        bridge.on_toggle_bentos_edit(move || {
             let open = weak
                 .upgrade()
-                .map(|win| !win.global::<SidebarUiBridge>().get_widgets_edit_open())
+                .map(|win| !win.global::<SidebarUiBridge>().get_bentos_edit_open())
                 .unwrap_or(true);
-            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetWidgetsEditOpen {
-                open,
-            }));
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetBentosEditOpen { open }));
         });
     }
     {
         let tx = intent_tx.clone();
-        bridge.on_close_widgets_edit(move || {
-            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetWidgetsEditOpen {
+        bridge.on_close_bentos_edit(move || {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::SetBentosEditOpen {
                 open: false,
             }));
         });
@@ -581,8 +579,8 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
     }
     {
         let tx = intent_tx.clone();
-        bridge.on_move_sidebar_widget(move |source_id, target_id| {
-            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::MoveSidebarWidget {
+        bridge.on_move_sidebar_bento(move |source_id, target_id| {
+            let _ = tx.try_send(UiIntent::Sidebar(SidebarIntent::MoveSidebarBento {
                 source_id: source_id.to_string(),
                 target_id: target_id.to_string(),
             }));

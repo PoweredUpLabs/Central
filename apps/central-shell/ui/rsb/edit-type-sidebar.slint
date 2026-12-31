@@ -1,7 +1,7 @@
 // SHL.RAL.250 — Editing type panel (#203, #731).
 // Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `2368:45983`.
 //
-//   SHL.RAL.250.001.DSK  panel frame (value lists widget slots)
+//   SHL.RAL.250.001.DSK  panel frame (value lists panel slots)
 //   SHL.RAL.250.207.DSK  Cancel and Save (values `cancel`, `save`)
 //   SHL.RAL.250.208.DSK  Delete type
 //   SHL.RAL.310.201.DSK  type name and plural (description `name`, `plural`, `icon`)
@@ -11,9 +11,9 @@
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { Button, ButtonStyle } from "../components/button.slint";
 import { Scrollbar } from "../components/scrollbar.slint";
-import { LayoutWidget } from "./layout-widget.slint";
-import { TemplatesWidget } from "./templates-widget.slint";
-import { PropertiesWidget } from "./properties-widget.slint";
+import { LayoutPanel } from "./layout-panel.slint";
+import { TemplatesPanel } from "./templates-panel.slint";
+import { PropertiesPanel } from "./properties-panel.slint";
 import { PanelField, PanelIconButton, TypePanelFocus } from "./type-panel-parts.slint";
 import { UiTypePropertyRow, UiTemplateCard } from "../models.slint";
 import { LockNote, UiPreviewProperty } from "../schema/type-edit-sidebar.slint";
@@ -35,7 +35,7 @@ export component TypeEditSidebar inherits Rectangle {
     in property <string> properties_view: "line";
     in property <bool> full_width;
     in property <[UiPreviewProperty]> header_properties;
-    in property <string> properties_widget_value: "";
+    in property <string> properties_frame_value: "";
     in property <[UiTypePropertyRow]> header_property_rows;
     in property <[UiTypePropertyRow]> panel_property_rows;
     in property <[UiTypePropertyRow]> hidden_property_rows;
@@ -100,7 +100,7 @@ export component TypeEditSidebar inherits Rectangle {
     border-radius: CentralTokens.radius-lg;
     accessible-role: groupbox;
     accessible-label: "SHL.RAL.250.001.DSK";
-    accessible-value: "type:" + root.type_id + ";widgets:names,layout,templates,properties"
+    accessible-value: "type:" + root.type_id + ";panels:names,layout,templates,properties"
         + (root.locked ? ";locked" : "");
 
     // Clicks on the panel stay in it.
@@ -250,7 +250,7 @@ export component TypeEditSidebar inherits Rectangle {
                         part: "plural";
                     }
 
-                    LayoutWidget {
+                    LayoutPanel {
                         locked: root.locked;
                         layout: root.layout;
                         header_position: root.header_position;
@@ -261,7 +261,7 @@ export component TypeEditSidebar inherits Rectangle {
                         set-description-visible(on) => { root.set-description-visible(on); }
                     }
 
-                    TemplatesWidget {
+                    TemplatesPanel {
                         templates: root.templates;
                         template-ids: root.template_ids;
                         default-template: root.default_template;
@@ -270,8 +270,8 @@ export component TypeEditSidebar inherits Rectangle {
                         set-default(id) => { root.set-default-template(id); }
                     }
 
-                    PropertiesWidget {
-                        widget-value: root.properties_widget_value;
+                    PropertiesPanel {
+                        frame-value: root.properties_frame_value;
                         header_rows: root.header_property_rows;
                         panel_rows: root.panel_property_rows;
                         hidden_rows: root.hidden_property_rows;

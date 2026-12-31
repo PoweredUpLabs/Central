@@ -1,17 +1,17 @@
-//! Dewey: `SHL.RAL.350.102.DSK` — manage widgets-rail sections (reorder, hide, restore).
+//! Dewey: `SHL.RAL.350.102.DSK` — manage space-rail sections (reorder, hide, restore).
 
 mod common;
 
 use common::{apply, bind, label_value, labeled, personal_vault, reload};
 use ui_bridge::{sidebar::SidebarIntent, UiIntent};
 
-pub fn shl_ral_350_102_manage_widgets_rail_sections() {
+pub fn shl_ral_350_102_manage_bentos_rail_sections() {
     common::run_shell(|window| async move {
         let (_dir, mut vault) = personal_vault();
         let mut snapshot = reload(&vault);
         snapshot.apply_intent_with_vault(
             &mut vault,
-            &UiIntent::Sidebar(SidebarIntent::SetWidgetsEditOpen { open: true }),
+            &UiIntent::Sidebar(SidebarIntent::SetBentosEditOpen { open: true }),
         );
         bind(&window, &snapshot);
 

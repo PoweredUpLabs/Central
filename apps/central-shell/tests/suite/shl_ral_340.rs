@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RAL.340.*.DSK` — Properties widget in the editing type sidebar (#206).
+//! Dewey: `SHL.RAL.340.*.DSK` — Properties panel in the editing type sidebar (#206).
 
 #![allow(dead_code, unused_imports)]
 include!("support/cvs_blk_harness.rs");
@@ -132,10 +132,10 @@ async fn open_type_editor(window: &CentralShell, type_id: &str) -> Result<(), St
     Ok(())
 }
 
-fn widget_value(window: &CentralShell) -> Result<String, String> {
+fn panel_value(window: &CentralShell) -> Result<String, String> {
     let hits = by_label(window, "SHL.RAL.340.001.DSK");
     if hits.len() != 1 {
-        return Err(format!("expected 1 widget, found {}", hits.len()));
+        return Err(format!("expected 1 panel, found {}", hits.len()));
     }
     Ok(hits[0].accessible_value().unwrap_or_default().to_string())
 }
@@ -194,11 +194,11 @@ async fn click_label(window: &CentralShell, label: &str) -> Result<(), String> {
     Ok(())
 }
 
-pub fn shl_ral_340_001_properties_widget() {
+pub fn shl_ral_340_001_properties_panel() {
     run(|window, vault, fx| async move {
         open_note(&window, &vault, &fx.note_a);
         open_type_editor(&window, &fx.type_id).await?;
-        assert_eq!(widget_value(&window)?, "sections:header,panel,hidden,found");
+        assert_eq!(panel_value(&window)?, "sections:header,panel,hidden,found");
         Ok(())
     });
 }

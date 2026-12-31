@@ -1,5 +1,5 @@
 //! Dewey: `SHL.RAL.330.101.DSK`, `SHL.RAL.330.201.DSK`, `SHL.RAL.330.202.DSK` — the
-//! Templates widget in the editing type sidebar (#205). Cards list the type's
+//! Templates panel in the editing type sidebar (#205). Cards list the type's
 //! templates; plus adds one; the default pick waits for Save.
 
 #![allow(dead_code, unused_imports)]
@@ -117,7 +117,7 @@ fn value_of(window: &CentralShell, key: &str) -> Result<String, String> {
     }
 }
 
-/// The Templates widget's card list (`SHL.RAL.330.101`, value `cards:…;default:…`).
+/// The Templates panel's card list (`SHL.RAL.330.101`, value `cards:…;default:…`).
 fn cards(window: &CentralShell) -> Result<String, String> {
     let hits: Vec<_> = visible(window, "SHL.RAL.330.101.DSK")
         .into_iter()
@@ -241,7 +241,7 @@ pub fn shl_ral_330_201_add_template() {
         wait(40).await;
         edit_type_beside(&window).await?;
         if cards(&window)? != "cards:;default:" {
-            return Err(format!("empty widget {:?}", cards(&window)?));
+            return Err(format!("empty panel {:?}", cards(&window)?));
         }
         click(&window, "SHL.RAL.330.201.DSK@add").await?;
         let templates = vault

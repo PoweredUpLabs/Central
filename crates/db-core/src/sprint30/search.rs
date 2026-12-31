@@ -9,7 +9,7 @@ pub enum ShellActionKind {
     Object,
     View,
     Chat,
-    Widget,
+    Bento,
 }
 
 impl ShellActionKind {
@@ -18,7 +18,7 @@ impl ShellActionKind {
             Self::Object => "object",
             Self::View => "view",
             Self::Chat => "chat",
-            Self::Widget => "widget",
+            Self::Bento => "bento",
         }
     }
 }
@@ -269,7 +269,7 @@ pub fn perform_shell_action(
     space_id: &str,
     action: ShellActionKind,
 ) -> Result<&'static str, VaultError> {
-    // Views are reads. Object, chat, and widget actions match the shell's write path.
+    // Views are reads. Object, chat, and bento actions match the shell's write path.
     let needs_write = !matches!(action, ShellActionKind::View);
     if !key.allows(space_id, needs_write) {
         return Ok("denied");

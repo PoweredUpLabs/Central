@@ -1,5 +1,5 @@
 //! Dewey: `SHL.SET.210.202.DSK` — rail preferences. The Dock has one width, so only the
-//! widgets sidebar has a switch.
+//! space rail has a switch.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -25,20 +25,20 @@ pub fn shl_set_210_202_rail_collapse_preferences() {
             .single_click(PointerEventButton::Left)
             .await;
 
-        // One switch on Settings · Appearance: show the widgets sidebar.
+        // One switch on Settings · Appearance: show the space rail.
         assert_eq!(
             ElementHandle::find_by_accessible_label(&window, "SHL.SET.210.202.DSK").count(),
             0,
             "no Dock switch"
         );
-        let widgets: Vec<_> =
-            ElementHandle::find_by_accessible_label(&window, "SHL.SET.210.202.DSK-widgets")
+        let bentos: Vec<_> =
+            ElementHandle::find_by_accessible_label(&window, "SHL.SET.210.202.DSK-side-rail")
                 .collect();
-        assert_eq!(widgets.len(), 1);
-        assert_eq!(widgets[0].accessible_checked(), Some(true));
+        assert_eq!(bentos.len(), 1);
+        assert_eq!(bentos[0].accessible_checked(), Some(true));
 
-        widgets[0].single_click(PointerEventButton::Left).await;
-        assert_eq!(widgets[0].accessible_checked(), Some(false));
+        bentos[0].single_click(PointerEventButton::Left).await;
+        assert_eq!(bentos[0].accessible_checked(), Some(false));
         let space: Vec<_> =
             ElementHandle::find_by_element_id(&window, "CentralShell::zone-space").collect();
         assert!(
@@ -46,7 +46,7 @@ pub fn shl_set_210_202_rail_collapse_preferences() {
             "collapsed space width {}",
             space[0].size().width
         );
-        widgets[0].single_click(PointerEventButton::Left).await;
+        bentos[0].single_click(PointerEventButton::Left).await;
         assert!(near(space[0].size().width, 256.0));
 
         slint::quit_event_loop().unwrap();

@@ -147,7 +147,7 @@ component ToolButton inherits Rectangle {
     }
 }
 
-component WidgetChrome inherits Rectangle {
+component BentoChrome inherits Rectangle {
     in property <string> dewey;
     in property <string> status-text;
     in property <string> card-title;
@@ -202,7 +202,7 @@ component WidgetChrome inherits Rectangle {
     }
 }
 
-component QuickCaptureCard inherits WidgetChrome {
+component QuickCaptureCard inherits BentoChrome {
     dewey: "SHL.BNT.310.101.DSK";
     card-title: "Quick capture";
     eyebrow: "Inbox";
@@ -270,7 +270,7 @@ component QuickCaptureCard inherits WidgetChrome {
     }
 }
 
-component TodayScheduleCard inherits WidgetChrome {
+component TodayScheduleCard inherits BentoChrome {
     in property <[UiObjectCard]> entries;
     dewey: "SHL.BNT.310.102.DSK";
     card-title: "Today";
@@ -318,7 +318,7 @@ component TodayScheduleCard inherits WidgetChrome {
     }
 }
 
-component PinnedObjectsCard inherits WidgetChrome {
+component PinnedObjectsCard inherits BentoChrome {
     in property <[UiObjectCard]> entries;
     dewey: "SHL.BNT.310.103.DSK";
     card-title: "Pinned";
@@ -377,7 +377,7 @@ component PinnedObjectsCard inherits WidgetChrome {
     }
 }
 
-component StorageHealthCard inherits WidgetChrome {
+component StorageHealthCard inherits BentoChrome {
     dewey: "SHL.BNT.310.104.DSK";
     card-title: "Storage";
     eyebrow: "Vault";
@@ -420,7 +420,7 @@ component StorageHealthCard inherits WidgetChrome {
     }
 }
 
-component FileBackupCard inherits WidgetChrome {
+component FileBackupCard inherits BentoChrome {
     dewey: "SHL.BNT.310.105.DSK";
     card-title: "File backup";
     eyebrow: "Files";
@@ -506,7 +506,7 @@ component AddedSlot inherits Rectangle {
         padding: CentralTokens.spacing-md;
         alignment: center;
         Text {
-            text: "Added widget \{n}";
+            text: "Added bento \{n}";
             color: CentralTokens.color-text-primary;
             font-size: CentralTokens.font-body-sm;
             font-weight: 600;
@@ -609,7 +609,7 @@ export component ShlBntDashboard inherits Rectangle {
         HorizontalLayout {
             spacing: CentralTokens.spacing-sm;
             ToolButton {
-                label: "+ Add widget";
+                label: "+ Add bento";
                 access-name: "SHL.BNT.110.203.DSK";
                 status: ShlBnt.added-label();
                 button-fill: CentralTokens.color-accent-primary;

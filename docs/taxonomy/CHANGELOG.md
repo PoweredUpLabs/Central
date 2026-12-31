@@ -4,6 +4,16 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 10.0.1 (2026-12-30)
+
+Source: Powerline, 2026-12-30: "Rename everything", replacing the leftover "widget" wording with Bento or panel.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Clarified | `SHL.BNT.410.101` `menu-widget-appearance` | `menu-bento-appearance` (same code) | Component rename |
+| Clarified | `SHL.RAL.350.101`–`.207` | | "Widget" names read as Bento |
+| Clarified | `SHL.RAL.320`, `.330`, `.340` | | Layout, Templates and Properties "widgets" are panels |
+
 ## 10.0.0 (2026-12-30)
 
 Source: Powerline, 2026-12-30: Audio, Video and Organization stay in every new vault as default types; Participant is a property pointing at profiles.

@@ -111,17 +111,17 @@ fn plg_inv_210_201_mount_invoice_preview() {
 /// Dewey: `PLG.INV.310.101.DSK`
 #[test]
 fn plg_inv_310_101_unpaid_invoices_bento() {
-    let widget = unpaid_invoices(&sample_invoices());
-    assert_eq!(widget.count, 2);
-    assert_eq!(widget.total_cents, 240_000);
-    assert_eq!(widget.headline, "2 unpaid");
-    assert_eq!(widget.amount_label, "$2400.00");
-    assert_eq!(format_cents(widget.total_cents), "$2400.00");
+    let bento = unpaid_invoices(&sample_invoices());
+    assert_eq!(bento.count, 2);
+    assert_eq!(bento.total_cents, 240_000);
+    assert_eq!(bento.headline, "2 unpaid");
+    assert_eq!(bento.amount_label, "$2400.00");
+    assert_eq!(format_cents(bento.total_cents), "$2400.00");
     assert_eq!(
-        widget.invoice_numbers,
+        bento.invoice_numbers,
         vec!["INV-1042".to_string(), "INV-1043".to_string()]
     );
-    assert_eq!(widget.accessible_value(), "count:2|total:240000");
+    assert_eq!(bento.accessible_value(), "count:2|total:240000");
 }
 
 /// Dewey: `PLG.INV.350.201.DSK`

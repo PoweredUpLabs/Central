@@ -30,7 +30,7 @@ export global Sprint23Bridge {
     in-out property <string> profile-icon: "";
     in-out property <string> profile-description: "";
     in-out property <string> home-summary: "";
-    in-out property <string> widget-summary: "";
+    in-out property <string> bento-summary: "";
     in-out property <string> sidebar-summary: "";
     in-out property <[Sprint23Row]> sidebar-rows: [];
     in-out property <string> folder-summary: "";
@@ -52,7 +52,7 @@ export global Sprint23Bridge {
     callback read-notices();
     callback save-profile(string, string, string);
     callback cycle-home();
-    callback cycle-widget();
+    callback cycle-bento();
     callback commit-sidebar(int, int);
     callback create-folder();
     callback commit-wiki(int, int);
@@ -348,10 +348,10 @@ export component Sprint23Chrome inherits Rectangle {
 
             if Sprint23Bridge.panel == "SHL.RAL.350.202.DSK" : ActionCard {
                 dewey: "SHL.RAL.350.202.DSK";
-                caption: "Type widget";
-                summary: Sprint23Bridge.widget-summary;
+                caption: "Type bento";
+                summary: Sprint23Bridge.bento-summary;
                 activate => {
-                    Sprint23Bridge.cycle-widget();
+                    Sprint23Bridge.cycle-bento();
                 }
             }
 

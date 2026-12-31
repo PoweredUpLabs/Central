@@ -1,4 +1,4 @@
-//! Dewey: `PLG.INV.310.101.DSK` — Unpaid invoices bento widget.
+//! Dewey: `PLG.INV.310.101.DSK` — Unpaid invoices bento.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
@@ -7,7 +7,7 @@ use tool_billbot::{invoice_object, unpaid_invoices};
 pub fn plg_inv_310_101_unpaid_invoices_bento() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
     slint::spawn_local(async move {
-        let widget = unpaid_invoices(&[
+        let bento = unpaid_invoices(&[
             invoice_object(
                 "invoice-1042",
                 "space-personal-vault",
@@ -41,10 +41,10 @@ pub fn plg_inv_310_101_unpaid_invoices_bento() {
             .window()
             .set_size(slint::LogicalSize::new(1040.0, 960.0));
         let state = window.global::<central_shell::TolBillbotState>();
-        state.set_unpaid_count(widget.count.to_string().into());
-        state.set_unpaid_total(widget.total_cents.to_string().into());
-        state.set_unpaid_headline(widget.headline.as_str().into());
-        state.set_unpaid_amount_label(widget.amount_label.as_str().into());
+        state.set_unpaid_count(bento.count.to_string().into());
+        state.set_unpaid_total(bento.total_cents.to_string().into());
+        state.set_unpaid_headline(bento.headline.as_str().into());
+        state.set_unpaid_amount_label(bento.amount_label.as_str().into());
         window.show().unwrap();
 
         let card: Vec<_> =
@@ -58,7 +58,7 @@ pub fn plg_inv_310_101_unpaid_invoices_bento() {
             card[0].accessible_description().as_deref(),
             Some("$2400.00")
         );
-        assert_eq!(widget.accessible_value(), "count:2|total:240000");
+        assert_eq!(bento.accessible_value(), "count:2|total:240000");
         slint::quit_event_loop().unwrap();
     })
     .unwrap();
