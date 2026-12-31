@@ -72,8 +72,8 @@ Decide per row: wire it, put it on a frame, park it for later, or archive it. Va
 | CVS.SCM.400.103 | template-card | template-card | - | 0 | no | unattached |
 | CVS.SCM.410.105 | Property format warning (.property-format-warning) | .property-format-warning | - | 0 | no | unattached |
 | ENG.MBR.220.009 | Members toolbar (members-toolbar) | members-toolbar | - | 0 | no | unattached |
-| EXT.MKT.211.201 | Tab 1 | hub-card | - | 0 | yes | unattached |
 | EXT.MGR.910.101 | Empty marketplace (marketplace-empty-state) | marketplace-empty-state | - | 0 | no | unattached |
+| EXT.MKT.211.201 | Tab 1 | hub-card | - | 0 | yes | unattached |
 | EXT.MKT.212.001 | Pack preview (pack-preview) | pack-preview | - | 0 | no | unattached |
 | EXT.MKT.212.201 | Tab 2 | marketplace-card | - | 0 | yes | unattached |
 | PLG.BNK.410.001 | Connect a bank picker, one card per option with cost and data path | bank-setup-choose-body | - | 0 | yes | unattached |
@@ -87,7 +87,7 @@ Decide per row: wire it, put it on a frame, park it for later, or archive it. Va
 | SHL.BNT.010.102 | Bento layout manager slot (bento/grid-slot-64) | bento/grid-slot-64 | - | 0 | no | unattached |
 | SHL.BNT.210.101 | Bento panel in a side rail (side-rail/bento-panel) | side-rail/bento-panel | - | 0 | no | unattached |
 | SHL.BNT.410.001 | Bento layout manager overlay (bento/layout-manager-overlay) | bento/layout-manager-overlay | - | 0 | no | unattached |
-| SHL.BNT.410.101 | menu-bento-appearance (was SHL.WGT.410.101) | menu-bento-appearance | - | 0 | yes | unattached |
+| SHL.BNT.410.101 | menu-bento-appearance (was SHL.WGT.410.101) | menu-widget-appearance | - | 0 | yes | unattached |
 | SHL.CFL.410.501 | Pick a winner for a MultiValueConflict, in the top slot of the left side rail | conflict-card | - | 0 | yes | unattached |
 | SHL.ENT.011.002 | brand/lockup | brand/lockup | - | 0 | no | unattached |
 | SHL.ENT.011.003 | brand/mark | brand/mark | - | 0 | no | unattached |
@@ -165,7 +165,7 @@ Decide per row: wire it, put it on a frame, park it for later, or archive it. Va
 | SHL.RAL.360.001 | Side rail row, shared by both rails (side-rail/row) | side-rail/row | - | 0 | yes | unattached |
 | SHL.RAL.360.002 | Section arrow beside a section heading (side-rail/section-arrow) | side-rail/section-arrow | - | 0 | yes | unattached |
 | SHL.SET.070.013 | settings-window | settings-page | - | 0 | no | unattached |
-| SHL.SET.080.001 | Space settings window | Types & Properties page | - | 0 | yes | unattached |
+| SHL.SET.070.016 | Types & Properties page | Types & Properties page | - | 0 | yes | unattached |
 | SHL.SET.080.101 | Types & Properties page | Types & Properties page | - | 0 | yes | unattached |
 | SHL.SET.420.001 | Plugin setup modal | plugin-setup-modal | - | 0 | yes | unattached |
 | SHL.SET.420.201 | Setup modal footer | setup-modal-footer | - | 0 | yes | unattached |

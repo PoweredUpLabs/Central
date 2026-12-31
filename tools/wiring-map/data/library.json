@@ -461,7 +461,7 @@
 "variants": []
 },
 {
-"name": "app-rail/workspace-menu",
+"name": "space-rail/space-menu",
 "code": "SHL.RAL.410.102",
 "key": "a9bfbb4fe8f8f9dbbaee4ebb349e57a2928810ba",
 "variants": []
@@ -1227,7 +1227,7 @@
 "variants": []
 },
 {
-"name": "context-rail-property",
+"name": "right-side-rail-property",
 "code": "CVS.BLK.120.201",
 "key": "2f07ce45f8a1fbdc330b15c6088bdd0f79e8cd6b",
 "variants": []
@@ -1269,7 +1269,7 @@
 "variants": []
 },
 {
-"name": "context-rail/property-options",
+"name": "right-side-rail/property-options",
 "code": "SHL.RAL.260.001",
 "key": "5dfd91ff5d63b5de1c08d95f3392605a80460536",
 "variants": [
@@ -1289,7 +1289,7 @@
 "variants": []
 },
 {
-"name": "context-rail",
+"name": "right-side-rail",
 "code": "SHL.RAL.040.001",
 "key": "aa0bf97dd7f7930646452d8f0c7df2fd95c24664",
 "variants": [
@@ -1687,7 +1687,7 @@
 "variants": []
 },
 {
-"name": "context-rail-section-header",
+"name": "right-side-rail-section-header",
 "code": "SHL.RAL.130.002",
 "key": "00ddfa7f6422c6832b72ee3b6c7e62ab92cd476c",
 "variants": []

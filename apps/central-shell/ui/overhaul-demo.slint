@@ -1,9 +1,9 @@
 // Clean wireframe shell matching Figma `6VXAVTK9pJc1hTw0nyKvhu` node `1502:6687`.
-// Renders ShellDock (64px) + AppRail (240px) + AllObjectsPage full-window
+// Renders ShellDock (64px) + LeftSideRail (240px) + AllObjectsPage full-window
 // with no demo switcher sidebar.
 import { CentralTokens } from "design-tokens.slint";
 import { ShellDock } from "shell-dock.slint";
-import { AppRail } from "app-rail.slint";
+import { LeftSideRail } from "rail/left-side-rail.slint";
 import { AllObjectsPage } from "all-objects-page.slint";
 
 export component OverhaulDemoWindow inherits Window {
@@ -23,7 +23,7 @@ export component OverhaulDemoWindow inherits Window {
 
         ShellDock { }
 
-        AppRail {
+        LeftSideRail {
             space-name: "Central Workspace";
             favorites: ["Product Roadmap", "Design System", "Weekly Review"];
             types: ["Page", "Task", "Project", "Note"];
