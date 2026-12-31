@@ -390,7 +390,7 @@ export component GrantRow inherits VerticalLayout {
                 height: 36px;
                 border-radius: CentralTokens.radius-md;
                 border-width: 1px;
-                border-color: CentralTokens.color-outline-subtle;
+                border-color: CentralTokens.color-border-strong;
                 background: self.hovered ? CentralTokens.color-surface-highlight : transparent;
                 code: "AGT.PRF.310.202.DSK";
                 value: "menu:" + root.grant.tool;
@@ -437,29 +437,79 @@ export component GrantRow inherits VerticalLayout {
     }
 }
 
-// Message (AGT.PRF.210.505).
-export component MessageRow inherits Rectangle {
+// One chat bubble (AGT.PRF.210.505); borderless, accent/tint on the right, surface/elevated on the left.
+export component ChatBubble inherits Rectangle {
     in property <AgentMessageRow> message;
-    border-radius: CentralTokens.radius-lg;
-    background: root.message.mine ? CentralTokens.color-surface-elevated : transparent;
+    in property <bool> mine;
+    in property <bool> first-in-group;
+    in property <bool> last-in-group;
+    in property <length> max-bubble-width;
+    property <length> bubble-radius: 20px;
+    property <length> tail-radius: CentralTokens.radius-xs;
+    background: root.mine ? CentralTokens.color-accent-bg-muted : CentralTokens.color-surface-elevated;
     accessible-role: list-item;
     accessible-label: "AGT.PRF.210.505.DSK";
     accessible-value: root.message.author;
     accessible-description: root.message.body;
-    VerticalLayout {
+    min-width: 48px;
+    max-width: root.max-bubble-width;
+    border-top-left-radius: root.bubble-radius;
+    border-top-right-radius: root.bubble-radius;
+    border-bottom-left-radius: root.mine ? root.bubble-radius : (root.last-in-group ? root.tail-radius : root.bubble-radius);
+    border-bottom-right-radius: root.mine ? (root.last-in-group ? root.tail-radius : root.bubble-radius) : root.bubble-radius;
+    HorizontalLayout {
         padding-left: 16px;
         padding-right: 16px;
-        padding-top: root.message.mine ? 16px : 0px;
-        padding-bottom: root.message.mine ? 16px : 0px;
-        spacing: 4px;
-        Muted {
-            text: root.message.author;
-            font-size: CentralTokens.font-body-md;
-            font-weight: 500;
-        }
+        padding-top: 10px;
+        padding-bottom: 10px;
         Body {
             text: root.message.body;
+            font-size: CentralTokens.font-body-md;
             wrap: word-wrap;
+        }
+    }
+}
+
+// Google Messages–style groups: sender above on the left, stamp below the group.
+export component MessageList inherits VerticalLayout {
+    in property <[AgentMessageRow]> messages;
+    in property <length> lane-width;
+    spacing: 12px;
+
+    pure function same-group(a: AgentMessageRow, b: AgentMessageRow) -> bool {
+        return a.mine == b.mine && (a.mine || a.author == b.author);
+    }
+
+    property <length> bubble-cap: root.lane-width > 0px ? root.lane-width * 0.85 : 765px;
+
+    for message[i] in root.messages : VerticalLayout {
+        spacing: 4px;
+        property <bool> group-start: i == 0 || !root.same-group(root.messages[i - 1], message);
+        property <bool> group-end: i == root.messages.length - 1 || !root.same-group(message, root.messages[i + 1]);
+        property <bool> show-header: group-start && !message.mine;
+        alignment: message.mine ? end : start;
+        if show-header : HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            if message.author == AgentPagesBridge.agent-name : Mid {
+                Avatar { initials: AgentPagesBridge.agent-initials; }
+            }
+            Muted {
+                text: message.author;
+                font-size: CentralTokens.font-label;
+                vertical-alignment: center;
+            }
+        }
+        VerticalLayout {
+            spacing: 3px;
+            alignment: message.mine ? end : start;
+            ChatBubble {
+                message: message;
+                mine: message.mine;
+                first-in-group: group-start;
+                last-in-group: group-end;
+                max-bubble-width: root.bubble-cap;
+            }
         }
     }
 }
