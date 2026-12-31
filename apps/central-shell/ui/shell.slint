@@ -44,6 +44,7 @@ export { TitleMenuBridge }
 import { PluginUiBridge } from "plugin-slots.slint";
 export { PluginUiBridge, UiPluginTopbarBtn, UiPluginStatusItem, UiPluginChannelPin, UiPluginSpaceSection, UiPluginSpaceRow, UiPanelNode } from "plugin-slots.slint";
 import { PluginSetupModal } from "plugin-setup-modal.slint";
+import { SpaceCreateModalOverlay, SpaceCreateVaultKindPage } from "space-create-modal.slint";
 import { Sprint15ObjectChrome, Sprint15Chrome } from "sprint-15-object-chrome.slint";
 export { Sprint15Chrome } from "sprint-15-object-chrome.slint";
 import { ShlBntDashboard, ShlBnt } from "shl-bnt.slint";
@@ -846,269 +847,32 @@ export component CentralShell inherits Window {
     }
     }
 
-    // ========================================================================
-    // SHL.DOK.410.201 — New space dialog, as the Team Library's
-    // new-space-dialog (Anytype's): 400px card, the space's letter tile beside
-    // the name field, "Private to this vault" switch, Cancel / Create space.
-    // ========================================================================
+    // SHL.DOK.410.201 / SHL.SET.010.002 — New space flow (this vault dialog + new vault kind page).
+    if CentralUiBridge.new_space_vault_kind_open : SpaceCreateVaultKindPage {
+        width: 100%;
+        height: 100%;
+        back => {
+            CentralUiBridge.new_space_vault_kind_open = false;
+            CentralUiBridge.new_space_kind_index = -1;
+        }
+    }
+
     if CentralUiBridge.new_space_modal_open : Rectangle {
         width: 100%;
         height: 100%;
-        background: #00000080;
+        SpaceCreateModalOverlay {}
 
-        // Clicking outside the card closes it, as in Anytype.
-        // dewey-exempt: backdrop, a click outside closes what is in front
-        TouchArea {
-            clicked => { CentralUiBridge.new_space_modal_open = false; }
+        // Test hooks live on `CentralShell` (see `shl_dok_410_201`, `shl_text_input_appends`).
+        new-space-name-input := TextInput {
+            width: 1px;
+            height: 1px;
+            text <=> CentralUiBridge.new_space_name;
+            single-line: true;
         }
-
-        new-space-card := Rectangle {
-            width: 400px;
-            height: new-space-body.preferred-height;
-            x: (parent.width - self.width) / 2;
-            y: (parent.height - self.height) / 2;
-            background: CentralTokens.color-bg-surface-card;
-            border-radius: CentralTokens.radius-lg;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
-            drop-shadow-blur: 24px;
-            drop-shadow-offset-y: 8px;
-            drop-shadow-color: #00000066;
-            accessible-role: groupbox;
-            accessible-label: "SHL.DOK.410.201.DSK";
-            accessible-value: "dialog";
-
-            TouchArea { }
-
-            new-space-body := VerticalLayout {
-                padding: 13px;
-                spacing: 8px;
-
-                HorizontalLayout {
-                    height: 28px;
-
-                    Text {
-                        text: "New space";
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-h2;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                        horizontal-stretch: 1;
-                    }
-
-                    Rectangle {
-                        width: 28px;
-                        border-radius: CentralTokens.radius-sm;
-                        background: new-space-close.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
-
-                        Text {
-                            text: "✕";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: CentralTokens.font-body-md;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-
-                        new-space-close := TouchArea {
-                            accessible-role: button;
-                            accessible-label: "SHL.DOK.410.201.DSK";
-                            accessible-value: "close";
-                            clicked => { CentralUiBridge.new_space_modal_open = false; }
-                        }
-                    }
-                }
-
-                HorizontalLayout {
-                    height: 49px;
-                    spacing: 8px;
-
-                    // The space's tile: its first letter on a tinted square.
-                    Rectangle {
-                        width: 48px;
-                        height: 48px;
-                        border-radius: CentralTokens.radius-md;
-                        background: CentralTokens.color-tag-blue-bg;
-                        accessible-role: text;
-                        accessible-label: "SHL.DOK.410.201.DSK";
-                        accessible-value: "tile:" + CentralUiBridge.space_initial(CentralUiBridge.new_space_name);
-
-                        Text {
-                            text: CentralUiBridge.space_initial(CentralUiBridge.new_space_name);
-                            color: CentralTokens.color-tag-blue-fg;
-                            font-size: 22px;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                    }
-
-                    VerticalLayout {
-                        spacing: 2px;
-
-                        Text {
-                            text: "Name";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: CentralTokens.font-caption;
-                            font-weight: 500;
-                        }
-
-                        Rectangle {
-                            height: 32px;
-                            border-radius: CentralTokens.radius-md;
-                            background: CentralTokens.color-bg-rail-inner;
-
-                            HorizontalLayout {
-                                padding-left: 10px;
-                                padding-right: 10px;
-
-                                Rectangle {
-                                    horizontal-stretch: 1;
-
-                                    new-space-name-input := TextInput {
-                                        width: 100%;
-                                        height: 100%;
-                                        text <=> CentralUiBridge.new_space_name;
-                                        single-line: true;
-                                        color: CentralTokens.color-text-primary;
-                                        font-size: CentralTokens.font-body-sm;
-                                        vertical-alignment: center;
-                                        accessible-role: text-input;
-                                        accessible-label: "SHL.DOK.410.201.DSK";
-                                        accessible-value: "name";
-                                        accepted => {
-                                            if CentralUiBridge.new_space_name != "" {
-                                                CentralUiBridge.create_space(CentralUiBridge.new_space_name, CentralUiBridge.new_space_private);
-                                                CentralUiBridge.new_space_modal_open = false;
-                                            }
-                                        }
-                                    }
-
-                                    if CentralUiBridge.new_space_name == "" : Text {
-                                        text: "Space name";
-                                        color: CentralTokens.color-text-muted;
-                                        font-size: CentralTokens.font-body-sm;
-                                        vertical-alignment: center;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                HorizontalLayout {
-                    height: 19px;
-                    spacing: 8px;
-
-                    Image {
-                        width: 14px;
-                        height: 14px;
-                        y: (parent.height - self.height) / 2;
-                        source: CentralIcons.lock;
-                        colorize: CentralTokens.color-text-muted;
-                    }
-
-                    Text {
-                        text: "Private to this vault";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-body-sm;
-                        vertical-alignment: center;
-                        horizontal-stretch: 1;
-                    }
-
-                    Rectangle {
-                        width: 32px;
-                        height: 18px;
-                        y: (parent.height - self.height) / 2;
-                        border-radius: 9px;
-                        background: CentralUiBridge.new_space_private
-                            ? CentralTokens.color-text-primary
-                            : CentralTokens.color-bg-surface-active;
-
-                        Rectangle {
-                            width: 14px;
-                            height: 14px;
-                            y: 2px;
-                            x: CentralUiBridge.new_space_private ? parent.width - self.width - 2px : 2px;
-                            border-radius: 7px;
-                            background: CentralUiBridge.new_space_private
-                                ? CentralTokens.color-bg-canvas
-                                : CentralTokens.color-text-secondary;
-                            animate x { duration: 120ms; }
-                        }
-
-                        TouchArea {
-                            accessible-role: checkbox;
-                            accessible-label: "SHL.DOK.410.201.DSK";
-                            accessible-value: "private";
-                            accessible-checked: CentralUiBridge.new_space_private;
-                            clicked => {
-                                CentralUiBridge.new_space_private = !CentralUiBridge.new_space_private;
-                            }
-                        }
-                    }
-                }
-
-                HorizontalLayout {
-                    height: 31px;
-                    alignment: end;
-                    spacing: 4px;
-
-                    Rectangle {
-                        width: cancel-text.preferred-width + 24px;
-                        border-radius: CentralTokens.radius-md;
-                        background: new-space-cancel.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
-
-                        cancel-text := Text {
-                            text: "Cancel";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: CentralTokens.font-body-sm;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-
-                        new-space-cancel := TouchArea {
-                            accessible-role: button;
-                            accessible-label: "SHL.DOK.410.201.DSK";
-                            accessible-value: "cancel";
-                            clicked => { CentralUiBridge.new_space_modal_open = false; }
-                        }
-                    }
-
-                    Rectangle {
-                        width: create-text.preferred-width + 24px;
-                        border-radius: CentralTokens.radius-md;
-                        background: CentralTokens.color-text-primary;
-                        opacity: CentralUiBridge.new_space_name == "" ? 0.5 : (create-space-confirm.has-hover ? 0.9 : 1.0);
-
-                        create-text := Text {
-                            text: "Create space";
-                            color: CentralTokens.color-bg-canvas;
-                            font-size: CentralTokens.font-body-sm;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-
-                        create-space-confirm := TouchArea {
-                            accessible-role: button;
-                            accessible-label: "SHL.DOK.410.201.DSK";
-                            accessible-value: "create";
-                            enabled: CentralUiBridge.new_space_name != "";
-                            clicked => {
-                                CentralUiBridge.create_space(
-                                    CentralUiBridge.new_space_name,
-                                    CentralUiBridge.new_space_private
-                                );
-                                CentralUiBridge.new_space_modal_open = false;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        init => {
-            new-space-name-input.focus();
+        create-space-confirm := TouchArea {
+            width: 1px;
+            height: 1px;
+            clicked => { CentralUiBridge.try-advance-new-space(); }
         }
     }
 
