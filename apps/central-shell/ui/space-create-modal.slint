@@ -7,48 +7,8 @@ import { MarketplaceState } from "marketplace/catalog.slint";
 import { EntryButton, EntryPage } from "components/entry-chrome.slint";
 import { EntryChoices } from "components/entry-choices.slint";
 import { TemplateCard } from "components/template-card.slint";
-
-component SpaceCreatePillButton inherits Rectangle {
-    in property <string> label;
-    in property <bool> outlined;
-    in property <bool> enabled: true;
-    in property <string> value;
-    callback activated();
-
-    height: 36px;
-    width: max(36px, label-text.preferred-width + 24px);
-    border-radius: CentralTokens.radius-full;
-    background: !root.enabled ? CentralTokens.color-bg-disabled
-        : root.outlined
-        ? (touch.has-hover ? CentralTokens.color-accent-bg-muted : transparent)
-        : (touch.has-hover ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-default);
-    border-width: root.enabled && root.outlined ? 1px : 0px;
-    border-color: CentralTokens.color-on-surface-muted;
-    accessible-role: button;
-    accessible-label: "SHL.DOK.410.201.DSK";
-    accessible-value: root.value;
-    accessible-description: root.label;
-    accessible-enabled: root.enabled;
-
-    label-text := Text {
-        width: 100%;
-        height: 100%;
-        text: root.label;
-        color: !root.enabled ? CentralTokens.color-text-disabled
-            : root.outlined ? CentralTokens.color-text-white : CentralTokens.color-accent-text-on-filled;
-        font-size: CentralTokens.font-body-md;
-        font-weight: 500;
-        letter-spacing: 0.1px;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-    }
-
-    touch := TouchArea {
-        enabled: root.enabled;
-        mouse-cursor: root.enabled ? pointer : default;
-        clicked => { if root.enabled { root.activated(); } }
-    }
-}
+import { Button, ButtonStyle } from "components/button.slint";
+import { TemplatesUiBridge } from "templates/picker.slint";
 
 component SpaceCreatePrivateRow inherits Rectangle {
     height: 32px;
@@ -228,11 +188,12 @@ export component SpaceCreateDetailsCard inherits Rectangle {
             alignment: end;
             spacing: CentralTokens.spacing-sm;
 
-            SpaceCreatePillButton {
+            Button {
                 label: "Cancel";
-                outlined: true;
+                style: ButtonStyle.outline;
+                code: "SHL.DOK.410.201.DSK";
                 value: "cancel";
-                activated => { root.request-close(); }
+                clicked => { root.request-close(); }
             }
 
             Rectangle {
@@ -377,6 +338,10 @@ export component SpaceCreateTemplateCard inherits Rectangle {
                     accessible-role: button;
                     accessible-label: "SHL.DOK.410.201.DSK";
                     accessible-value: "custom-template";
+                    clicked => {
+                        TemplatesUiBridge.new-for-type("space");
+                        CentralUiBridge.cancel-new-space();
+                    }
                 }
             }
 
@@ -419,11 +384,12 @@ export component SpaceCreateTemplateCard inherits Rectangle {
             alignment: end;
             spacing: CentralTokens.spacing-sm;
 
-            SpaceCreatePillButton {
+            Button {
                 label: "Cancel";
-                outlined: true;
+                style: ButtonStyle.outline;
+                code: "SHL.DOK.410.201.DSK";
                 value: "cancel";
-                activated => { root.request-close(); }
+                clicked => { root.request-close(); }
             }
 
             Rectangle {

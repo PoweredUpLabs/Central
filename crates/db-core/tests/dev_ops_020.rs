@@ -179,12 +179,10 @@ fn dev_ops_020_201_toolchain_file_is_pinned_and_used_by_workflows() {
 
 /// Dewey: `DEV.OPS.020.202.BLD`
 ///
-/// PRs into `staging` (and pushes there) run `cargo-test.yml` and `omarchy.yml` on
-/// GitHub Actions. Release-only workflows stay manual; see docs/testing/local-checks.md.
+/// GitHub Actions is deprecated for checks and releases. Every workflow starts only
+/// by hand (`workflow_dispatch`); checks and releases run locally, see docs/testing/local-checks.md.
 #[test]
 fn dev_ops_020_202_workflows_start_only_by_hand() {
-    const PR_GATE: &[&str] = &["cargo-test.yml", "omarchy.yml"];
-
     fn workflow_triggers(body: &str) -> Vec<String> {
         let mut in_on = false;
         let mut triggers = Vec::new();
@@ -213,34 +211,25 @@ fn dev_ops_020_202_workflows_start_only_by_hand() {
             continue;
         }
         seen += 1;
-        let name = path.file_name().unwrap().to_string_lossy().into_owned();
-        let rel = format!(".github/workflows/{name}");
+        let rel = format!(
+            ".github/workflows/{}",
+            path.file_name().unwrap().to_string_lossy()
+        );
         let body = read(&root, &rel);
         let triggers = workflow_triggers(&body);
-        if PR_GATE.contains(&name.as_str()) {
-            assert!(
-                triggers.contains(&"pull_request".to_string()),
-                "{rel} must include pull_request (CI gate for PRs)"
-            );
-            assert!(
-                triggers.contains(&"push".to_string()),
-                "{rel} must include push (staging integration)"
-            );
-            assert!(
-                triggers.contains(&"workflow_dispatch".to_string()),
-                "{rel} must keep workflow_dispatch for manual runs"
-            );
-            assert!(
-                body.contains("- staging"),
-                "{rel} pull_request/push must list staging"
-            );
-        } else {
-            assert_eq!(
-                triggers,
-                vec!["workflow_dispatch".to_string()],
-                "{rel} must start only by hand (workflow_dispatch)"
-            );
-        }
+        assert!(
+            !triggers.contains(&"push".to_string()),
+            "{rel} must not include push"
+        );
+        assert!(
+            !triggers.contains(&"pull_request".to_string()),
+            "{rel} must not include pull_request"
+        );
+        assert_eq!(
+            triggers,
+            vec!["workflow_dispatch".to_string()],
+            "{rel} must start only by hand (workflow_dispatch)"
+        );
     }
     assert!(seen > 0, "no workflows found");
     let local = read(&root, "docs/testing/local-checks.md");
@@ -248,7 +237,7 @@ fn dev_ops_020_202_workflows_start_only_by_hand() {
         local.contains("cargo-test.yml")
             && local.contains("omarchy.yml")
             && local.contains("cargo fmt --all --check"),
-        "docs/testing/local-checks.md must describe the CI gate and local checks"
+        "docs/testing/local-checks.md must describe the deprecated workflows and local checks"
     );
 }
 
