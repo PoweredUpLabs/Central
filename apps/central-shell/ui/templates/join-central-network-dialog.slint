@@ -3,6 +3,7 @@ import { CentralTokens } from "../design-tokens.slint";
 import { CentralUiBridge } from "../shell-bridge.slint";
 import { Button, ButtonStyle } from "../components/button.slint";
 import { CheckboxLabel } from "../components/checkbox-label.slint";
+import { EntryField } from "../components/entry-field.slint";
 
 export component TemplateJoinCentralNetworkDialog inherits Rectangle {
     width: 100%;
@@ -17,18 +18,11 @@ export component TemplateJoinCentralNetworkDialog inherits Rectangle {
         && CentralUiBridge.central_network_username_draft != ""
         && CentralUiBridge.central_network_username_status != "taken"
         && CentralUiBridge.central_network_username_status != "invalid";
-    property <color> username-hint-color: CentralUiBridge.central_network_username_status == "taken"
-        ? CentralTokens.color-status-danger-revoke
-        : (CentralUiBridge.central_network_username_status == "available"
-            ? CentralTokens.color-accent-success
-            : CentralTokens.color-on-surface-variant);
-    property <string> username-hint: CentralUiBridge.central_network_username_status == "taken"
+    property <string> username-error: CentralUiBridge.central_network_username_status == "taken"
         ? "Username @" + CentralUiBridge.central_network_username_draft + " is taken. Try another username."
-        : (CentralUiBridge.central_network_username_status == "available"
-            ? "✓ @" + CentralUiBridge.central_network_username_draft + " is available"
-            : (CentralUiBridge.central_network_username_status == "invalid"
-                ? "Use 3–32 letters, numbers, or underscores."
-                : ""));
+        : (CentralUiBridge.central_network_username_status == "invalid"
+            ? "Use 3–32 letters, numbers, or underscores."
+            : "");
 
     function close() {
         CentralUiBridge.template_join_network_open = false;
@@ -90,45 +84,26 @@ export component TemplateJoinCentralNetworkDialog inherits Rectangle {
             }
 
             VerticalLayout {
-                spacing: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-xs;
                 Text {
                     text: "Username";
                     color: CentralTokens.color-on-surface-variant;
                     font-size: CentralTokens.font-caption;
                 }
-                Rectangle {
-                    height: 40px;
-                    border-radius: CentralTokens.radius-lg;
-                    background: CentralTokens.color-surface-highlight;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-on-surface-muted;
-                    HorizontalLayout {
-                        padding-left: CentralTokens.spacing-md;
-                        padding-right: CentralTokens.spacing-md;
-                        TextInput {
-                            accessible-label: "CVS.SCM.220.201.DSK";
-                            accessible-value: "central-network-username";
-                            horizontal-stretch: 1;
-                            placeholder: "username";
-                            text <=> CentralUiBridge.central_network_username_draft;
-                            color: CentralTokens.color-on-surface;
-                            font-size: CentralTokens.font-body-lg;
-                            vertical-alignment: center;
-                            edited => {
-                                CentralUiBridge.central_network_username_changed(
-                                    CentralUiBridge.central_network_username_draft
-                                );
-                            }
-                        }
-                    }
+                EntryField {
+                    horizontal-stretch: 1;
+                    placeholder: "username";
+                    text <=> CentralUiBridge.central_network_username_draft;
+                    error: root.username-error;
+                    code: "CVS.SCM.220.201.DSK";
+                    edited(text) => { CentralUiBridge.central_network_username_changed(text); }
                 }
-                if root.username-hint != "" : Text {
-                    text: root.username-hint;
-                    color: root.username-hint-color;
+                if CentralUiBridge.central_network_username_status == "available" : Text {
+                    text: "✓ @" + CentralUiBridge.central_network_username_draft + " is available";
+                    color: CentralTokens.color-accent-success;
                     font-size: CentralTokens.font-caption;
                     wrap: word-wrap;
                 }
-                Rectangle { height: 20px; }
             }
 
             CheckboxLabel {

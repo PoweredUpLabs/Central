@@ -9,6 +9,7 @@ import { Chip, ChipColor } from "../components/chip.slint";
 import { Avatar, AvatarSize } from "../components/avatar.slint";
 import { TemplatePublishDialog } from "publish-dialog.slint";
 import { TemplateJoinCentralNetworkDialog } from "join-central-network-dialog.slint";
+import { EntryField } from "../components/entry-field.slint";
 
 component TemplateShareeRow inherits Rectangle {
     in property <string> name;
@@ -85,26 +86,12 @@ export component TemplateShareDropdown inherits Rectangle {
             }
         }
 
-        Rectangle {
-            height: 40px;
-            border-radius: CentralTokens.radius-lg;
-            background: CentralTokens.color-surface-highlight;
-            border-width: 1px;
-            border-color: CentralTokens.color-on-surface-muted;
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-md;
-                padding-right: CentralTokens.spacing-md;
-                TextInput {
-                    accessible-label: "CVS.SCM.220.201.DSK";
-                    accessible-value: "share-invite";
-                    horizontal-stretch: 1;
-                    placeholder: "Add people, spaces, or emails";
-                    text <=> CentralUiBridge.template_share_invite;
-                    color: CentralTokens.color-on-surface;
-                    font-size: CentralTokens.font-body-md;
-                    vertical-alignment: center;
-                }
-            }
+        EntryField {
+            horizontal-stretch: 1;
+            placeholder: "Add people, spaces, or emails";
+            text <=> CentralUiBridge.template_share_invite;
+            error: "";
+            code: "CVS.SCM.220.201.DSK";
         }
 
         Text {
