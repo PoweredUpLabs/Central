@@ -1,3 +1,4 @@
+pub mod central_network;
 pub mod contracts;
 pub mod dashboard_data;
 pub mod editor;
@@ -18,6 +19,11 @@ mod vault_create;
 pub mod vault_entry;
 pub mod views;
 
+pub use central_network::{
+    build_register_payload, normalize_username, verify_register_payload, CentralNetworkBridge,
+    CentralNetworkError, CentralNetworkRegisterPayload, CentralNetworkRegistry,
+    CentralNetworkStatus, MockCentralNetworkRegistry, CENTRAL_NETWORK_USERNAME_KEY,
+};
 pub use io::{apply_io_intent, IoBridgeError, IoIntent, IoState};
 pub use privacy::{
     apply_privacy_intent, needs_confirm, project_privacy, PrivacyFilter, PrivacyIntent,
