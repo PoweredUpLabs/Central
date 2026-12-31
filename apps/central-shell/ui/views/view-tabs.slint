@@ -1,9 +1,11 @@
 // View bar tabs & view settings menu (`CVS.QRY.120.202.DSK`).
 // Source: Team Library `NBPi6LZ9HKe2En69WBqo7N` `743:216` (`#647`).
 // view settings menu (name, layout, duplicate, reorder, delete) behind "⋯".
+import { CatalogIcons } from "../schema/catalog-icons.slint";
+import { MenuToggleRow } from "../components/menu-toggle-row.slint";
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { ViewsUiBridge, UiViewTab } from "views-bridge.slint";
-import { MenuHeading, MenuItem, MenuDivider, BarIconButton, ViewTabText } from "view-menu.slint";
+import { MenuHeading, MenuItem, MenuDivider, BarIconButton, ViewTabText, MenuNote } from "view-menu.slint";
 
 export component ViewTabs inherits HorizontalLayout {
     spacing: 2px;
@@ -23,6 +25,105 @@ export component ViewTabs inherits HorizontalLayout {
         value: ViewsUiBridge.active_view_id;
         clicked => {
             ViewsUiBridge.add_view(ViewsUiBridge.layout, ViewsUiBridge.active_view_id);
+        }
+    }
+}
+
+global LayoutNames {
+    public pure function label(id: string) -> string {
+        if (id == "list") { return "List"; }
+        if (id == "gallery") { return "Gallery"; }
+        if (id == "kanban") { return "Kanban"; }
+        if (id == "calendar") { return "Calendar"; }
+        if (id == "graph") { return "Graph"; }
+        if (id == "schedule") { return "Schedule"; }
+        if (id == "timeline") { return "Timeline"; }
+        return "Grid";
+    }
+
+    public pure function icon(id: string) -> image {
+        if (id == "list") { return @image-url("../icons/list.svg"); }
+        if (id == "gallery") { return @image-url("../icons/grid-view-outlined.svg"); }
+        if (id == "kanban") { return @image-url("../icons/view_kanban.svg"); }
+        if (id == "calendar") { return @image-url("../icons/calendar_month.svg"); }
+        if (id == "graph") { return @image-url("../icons/hub.svg"); }
+        if (id == "schedule") { return @image-url("../icons/schedule.svg"); }
+        if (id == "timeline") { return @image-url("../icons/view_timeline.svg"); }
+        return @image-url("../icons/slash-table.svg");
+    }
+}
+
+// CVS.QRY.410.202.DSK — the layouts, `layout-menu` in the library (`743:161`).
+export component LayoutMenu inherits FocusScope {
+    height: rows.preferred-height;
+    key-pressed(event) => {
+        if (event.text == Key.Escape) {
+            ViewsUiBridge.open_menu = "";
+            return accept;
+        }
+        reject
+    }
+    accessible-role: list;
+    accessible-label: "CVS.QRY.120.203.DSK";
+    accessible-value: ViewsUiBridge.layout;
+    init => { self.focus(); }
+
+    rows := VerticalLayout {
+        for id in ["grid", "list", "gallery", "kanban", "calendar", "graph", "schedule", "timeline"] : MenuItem {
+            label: LayoutNames.label(id);
+            icon: LayoutNames.icon(id);
+            has-icon: true;
+            selected: ViewsUiBridge.layout == id;
+            dewey: "CVS.QRY.120.203.DSK";
+            value: "layout:" + id;
+            clicked => { ViewsUiBridge.set_layout(id); }
+        }
+    }
+}
+
+// CVS.QRY.410.203.DSK — which properties the view shows (`316:1180`).
+export component PropertiesMenu inherits FocusScope {
+    height: min(rows.preferred-height, 400px);
+    key-pressed(event) => {
+        if (event.text == Key.Escape) {
+            ViewsUiBridge.open_menu = "";
+            return accept;
+        }
+        reject
+    }
+    init => { self.focus(); }
+
+    Flickable {
+        content-height: rows.preferred-height;
+        content-width: self.width;
+
+        rows := VerticalLayout {
+            width: parent.content-width;
+
+            if ViewsUiBridge.grid_properties.length == 0 : MenuNote {
+                text: "No properties yet";
+            }
+            for property in ViewsUiBridge.grid_properties : MenuToggleRow {
+                width: 100%;
+                label: property.name;
+                icon: CatalogIcons.icon(
+                    property.format == "number" ? "numbers"
+                    : property.format == "select" ? "layers"
+                    : property.format == "multi_select" ? "label"
+                    : property.format == "date" ? "event"
+                    : property.format == "files" ? "attach_file"
+                    : property.format == "checkbox" ? "check_box"
+                    : property.format == "url" ? "link"
+                    : property.format == "email" ? "alternate_email"
+                    : property.format == "phone" ? "call"
+                    : property.format == "objects" ? (property.key == "owner" || property.key == "assignee" ? "person" : "link")
+                    : "text_fields");
+                has-icon: true;
+                checked: property.visible;
+                accessible-label: "CVS.QRY.410.203.DSK";
+                accessible-value: property.key + (property.visible ? ":on" : ":off");
+                toggled(on) => { ViewsUiBridge.toggle_column_visible(property.key); }
+            }
         }
     }
 }
@@ -80,26 +181,25 @@ export component ViewSettingsMenu inherits VerticalLayout {
 
     MenuDivider { }
 
-    MenuHeading {
-        text: "Layout";
-        dewey: "CVS.QRY.120.203.DSK";
-        value: ViewsUiBridge.layout;
+    // Layout and Properties each open their own menu in this one's place.
+    MenuItem {
+        label: "Layout";
+        icon: CentralIcons.layers;
+        has-icon: true;
+        meta: LayoutNames.label(ViewsUiBridge.layout);
+        chevron: true;
+        dewey: "CVS.QRY.410.202.DSK";
+        value: "submenu:layout";
+        clicked => { ViewsUiBridge.open_menu = "layout"; }
     }
-    for lay in [
-        { id: "grid", label: "Grid" },
-        { id: "list", label: "List" },
-        { id: "gallery", label: "Gallery" },
-        { id: "kanban", label: "Kanban" },
-        { id: "calendar", label: "Calendar" },
-        { id: "graph", label: "Graph" },
-        { id: "schedule", label: "Schedule" },
-        { id: "timeline", label: "Timeline" },
-    ] : MenuItem {
-        label: lay.label;
-        selected: ViewsUiBridge.layout == lay.id;
-        dewey: "CVS.QRY.120.203.DSK";
-        value: "layout:" + lay.id;
-        clicked => { ViewsUiBridge.set_layout(lay.id); }
+    MenuItem {
+        label: "Properties";
+        icon: CentralIcons.tune;
+        has-icon: true;
+        chevron: true;
+        dewey: "CVS.QRY.410.203.DSK";
+        value: "submenu:properties";
+        clicked => { ViewsUiBridge.open_menu = "properties"; }
     }
 
     if ViewsUiBridge.layout == "timeline" : VerticalLayout {
@@ -170,7 +270,7 @@ export component ViewSettingsMenu inherits VerticalLayout {
         clicked => { ViewsUiBridge.reorder_views("reverse"); }
     }
     MenuItem {
-        label: "Delete view";
+        label: "Remove view";
         icon: CentralIcons.delete;
         has-icon: true;
         danger: true;

@@ -174,7 +174,7 @@ pub fn menu_for(label: &str, value: Option<&str>) -> Option<&'static str> {
             Some("filter")
         }
         "CVS.QRY.120.201" | "CVS.QRY.280.201" => Some("sort"),
-        "CVS.QRY.120.203" => Some("view"),
+        "CVS.QRY.120.203" => Some("layout"),
         "CVS.QRY.120.202" => match value {
             Some(v)
                 if ["rename", "duplicate", "delete", "reorder"]
@@ -194,6 +194,7 @@ pub fn menu_button(menu: &str) -> (&'static str, &'static str) {
     match menu {
         "filter" => ("CVS.QRY.110.204.DSK", "menu:filter"),
         "sort" => ("CVS.QRY.120.201.DSK", "menu:sort"),
+        "layout" => ("CVS.QRY.410.202.DSK", "menu:layout"),
         _ => ("CVS.QRY.120.202.DSK", "menu:view"),
     }
 }

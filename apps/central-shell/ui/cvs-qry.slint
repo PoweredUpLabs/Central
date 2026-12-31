@@ -9,7 +9,7 @@ import { StrikeTitle } from "strike-title.slint";
 import { TolTimSchedulerMount } from "tol-tim.slint";
 import { ViewsUiBridge } from "views/views-bridge.slint";
 export { ViewsUiBridge } from "views/views-bridge.slint";
-import { ViewTabs, ViewSettingsMenu } from "views/view-tabs.slint";
+import { ViewTabs, ViewSettingsMenu, LayoutMenu, PropertiesMenu } from "views/view-tabs.slint";
 import { MenuCard, MenuHeading, MenuItem, BarIconButton, ViewTabText } from "views/view-menu.slint";
 import { FilterBuilder } from "views/filter-builder.slint";
 import { SortEditor } from "views/sort-editor.slint";
@@ -460,6 +460,14 @@ export component CvsQueryViews inherits Rectangle {
                 }
             }
 
+            // CVS.QRY.410.202.DSK — the layout chooser, shared with view settings.
+            if ViewsUiBridge.owner_id != "" : BarIconButton {
+                icon: CentralIcons.layers;
+                active: ViewsUiBridge.open_menu == "layout";
+                dewey: "CVS.QRY.410.202.DSK";
+                value: "menu:layout";
+                clicked => { ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "layout" ? "" : "layout"; }
+            }
             BarIconButton {
                 icon: CentralIcons.filter;
                 active: ViewsUiBridge.open_menu == "filter"
@@ -1454,6 +1462,8 @@ export component CvsQueryViews inherits Rectangle {
         if ViewsUiBridge.open_menu == "filter" && ViewsUiBridge.owner_id != "" : FilterBuilder { }
         if ViewsUiBridge.open_menu == "sort" && ViewsUiBridge.owner_id != "" : SortEditor { }
         if ViewsUiBridge.open_menu == "view" && ViewsUiBridge.owner_id != "" : ViewSettingsMenu { }
+        if ViewsUiBridge.open_menu == "layout" && ViewsUiBridge.owner_id != "" : LayoutMenu { }
+        if ViewsUiBridge.open_menu == "properties" && ViewsUiBridge.owner_id != "" : PropertiesMenu { }
 
         if ViewsUiBridge.open_menu == "filter" && ViewsUiBridge.owner_id == "" : VerticalLayout {
             MenuHeading {

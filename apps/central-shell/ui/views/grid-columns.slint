@@ -1,415 +1,631 @@
-// Grid view (`CVS.QRY.210.201.DSK`) — column manager, selection, summaries, empty state.
-// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1112:15185`.
-import { CentralTokens } from "../design-tokens.slint";
-import { ViewsUiBridge } from "views-bridge.slint";
+// Grid view (`CVS.QRY.210.201.DSK`): a table with the objects' names and property columns.
+// Frame `1112:15185` (Screens & Workflows); column menu `313:686` (`CVS.TBL.410.101`).
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { CentralGlyphs } from "../primitives.slint";
+import { Avatar, AvatarSize } from "../components/avatar.slint";
 import { StrikeTitle } from "../strike-title.slint";
+import { MenuCard, MenuItem, MenuDivider } from "view-menu.slint";
+import { ViewsUiBridge, UiGridCell } from "views-bridge.slint";
 
-export component GridColumns inherits VerticalLayout {
-    spacing: CentralTokens.spacing-xs;
-    vertical-stretch: 1;
+// A 16px checkbox that works by click or Space.
+component GridCheck inherits Rectangle {
+    in property <bool> checked;
+    in property <string> dewey;
+    in property <string> value;
+    callback clicked();
+    out property <bool> has-hover: touch.has-hover;
 
-    // Column header controls
-    Rectangle {
-        height: 36px;
-        background: CentralTokens.color-bg-rail-outer;
-        border-radius: CentralTokens.radius-sm;
-        accessible-role: list;
-        accessible-label: "CVS.QRY.210.203.DSK";
-        accessible-value: ViewsUiBridge.columns_json;
+    width: 16px;
+    height: 16px;
+    border-radius: CentralTokens.radius-xs;
+    border-width: 1px;
+    border-color: keys.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-strong;
+    background: root.checked ? CentralTokens.color-accent-primary : transparent;
 
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-xs;
-            padding-right: CentralTokens.spacing-xs;
-            spacing: CentralTokens.spacing-xs;
-            Text {
-                text: "Columns";
-                color: CentralTokens.color-text-muted;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
+    if root.checked : Image {
+        width: 14px;
+        height: 14px;
+        source: CentralIcons.check;
+        colorize: CentralTokens.color-on-accent;
+    }
+    keys := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
             }
-            for col in ViewsUiBridge.columns : Rectangle {
+            reject
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+// A small text button, for the selection bar and the rows under the table.
+component GridButton inherits Rectangle {
+    in property <string> text;
+    in property <string> dewey;
+    in property <string> value;
+    callback clicked();
+
+    height: 24px;
+    width: label.preferred-width + 2 * CentralTokens.spacing-sm;
+    border-radius: CentralTokens.radius-sm;
+    border-width: 1px;
+    border-color: keys.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
+    background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+    label := Text {
+        text: root.text;
+        color: CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-caption;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+    }
+    keys := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.value;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+// One property value.
+component GridCellView inherits Rectangle {
+    in property <UiGridCell> cell;
+    in property <string> align;
+    clip: true;
+
+    accessible-role: text;
+    accessible-value: root.cell.kind == "check" ? (root.cell.checked ? "yes" : "no") : root.cell.text;
+
+    if root.cell.kind == "text" : Text {
+        x: CentralTokens.spacing-sm;
+        width: max(0px, parent.width - 2 * CentralTokens.spacing-sm);
+        height: parent.height;
+        text: root.cell.text;
+        color: CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-caption;
+        vertical-alignment: center;
+        horizontal-alignment: root.align == "right" ? right : root.align == "center" ? center : left;
+        overflow: elide;
+    }
+    if root.cell.kind == "chips" || root.cell.kind == "people" || root.cell.kind == "check" : HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        alignment: root.align == "right" ? end : root.align == "center" ? center : start;
+
+        for chip in root.cell.kind == "chips" ? root.cell.chips : [] : VerticalLayout {
+            alignment: center;
+            Rectangle {
                 height: 22px;
-                y: (parent.height - self.height) / 2;
-                border-radius: CentralTokens.radius-xs;
-                background: col.visible ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-elevated;
+                border-radius: CentralTokens.radius-md;
+                background: CentralGlyphs.token-bg(chip.color);
                 HorizontalLayout {
-                    padding-left: 6px;
-                    padding-right: 6px;
-                    spacing: 4px;
+                    padding-left: CentralTokens.spacing-sm;
+                    padding-right: CentralTokens.spacing-sm;
                     Text {
-                        text: col.property_key;
-                        color: CentralTokens.color-text-primary;
-                        font-size: 10px;
+                        text: chip.name;
+                        color: CentralGlyphs.token-fg(chip.color);
+                        font-size: CentralTokens.font-label;
                         vertical-alignment: center;
                     }
-                    Text {
-                        text: col.wrap ? "wrap" : "clip";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: 9px;
-                        vertical-alignment: center;
-                    }
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.210.203.DSK";
-                    accessible-value: "visible:" + col.property_key;
-                    clicked => { ViewsUiBridge.toggle_column_visible(col.property_key); }
                 }
             }
         }
+        for person in root.cell.kind == "people" ? root.cell.chips : [] : VerticalLayout {
+            alignment: center;
+            Avatar {
+                initials: person.name;
+                size: AvatarSize.small;
+            }
+        }
+        if root.cell.kind == "check" : VerticalLayout {
+            alignment: center;
+            Image {
+                width: 16px;
+                height: 16px;
+                source: root.cell.checked ? CentralIcons.check-box : CentralIcons.check-box-outline-blank;
+                colorize: root.cell.checked ? CentralTokens.color-accent-primary : CentralTokens.color-text-muted;
+            }
+        }
+    }
+}
+
+export component GridColumns inherits Rectangle {
+    // The column whose menu is open, -1 for none.
+    property <int> menu-column: -1;
+    property <length> menu-x;
+    property <length> gutter: 40px;
+    property <length> row-height: 40px;
+    property <length> header-height: 32px;
+    property <length> name-width: ViewsUiBridge.grid_name_width * 1px;
+    property <length> table-width: max(root.width, columns-row.preferred-width);
+    property <bool> all-selected: ViewsUiBridge.selected_count > 0
+        && ViewsUiBridge.selected_count == ViewsUiBridge.rows.length;
+
+    min-height: 160px;
+
+    function summary-name(kind: string) -> string {
+        if (kind == "count") { return "Count"; }
+        if (kind == "sum") { return "Sum"; }
+        if (kind == "count_unique") { return "Unique"; }
+        if (kind == "percent_empty") { return "Empty"; }
+        if (kind == "percent_not_empty") { return "Filled"; }
+        if (kind == "range") { return "Range"; }
+        return kind;
     }
 
-    HorizontalLayout {
-        height: 26px;
+    function open-menu(index: int, x: length) {
+        root.menu-column = index;
+        root.menu-x = x;
+    }
+
+    // Keeps a row the keyboard moved to on screen.
+    function reveal(top: length) {
+        if (top + body.content-y < 0px) {
+            body.content-y = -top;
+        } else if (top + root.row-height + body.content-y > body.height) {
+            body.content-y = body.height - top - root.row-height;
+        }
+    }
+
+    VerticalLayout {
         spacing: CentralTokens.spacing-xs;
-        alignment: start;
-        Rectangle {
-            width: 70px;
-            height: 22px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Resize";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.210.203.DSK";
-                accessible-value: "resize";
-                clicked => {
-                    ViewsUiBridge.resize_column(ViewsUiBridge.draft_summary_property, 160);
-                }
-            }
-        }
-        Rectangle {
-            width: 70px;
-            height: 22px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Wrap";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.210.203.DSK";
-                accessible-value: "wrap:" + ViewsUiBridge.draft_summary_property;
-                clicked => { ViewsUiBridge.toggle_column_wrap(ViewsUiBridge.draft_summary_property); }
-            }
-        }
-        Rectangle {
-            width: 90px;
-            height: 22px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Date fmt";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.210.203.DSK";
-                accessible-value: "date-format:" + ViewsUiBridge.draft_summary_property;
-                clicked => {
-                    ViewsUiBridge.set_column_date_format(ViewsUiBridge.draft_summary_property, "relative");
-                }
-            }
-        }
-    }
 
-    // Footer summaries
-    Rectangle {
-        height: 28px;
-        background: CentralTokens.color-bg-surface-card;
-        border-radius: CentralTokens.radius-sm;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-        accessible-role: list;
-        accessible-label: "CVS.QRY.210.105.DSK";
-        accessible-value: ViewsUiBridge.summaries_json;
+        // What can be done to the selected rows.
+        if ViewsUiBridge.selected_count > 0 : HorizontalLayout {
+            height: 28px;
+            spacing: CentralTokens.spacing-sm;
+            alignment: start;
+            padding-top: 2px;
+            padding-bottom: 2px;
 
-        HorizontalLayout {
-            padding-left: CentralTokens.spacing-xs;
-            padding-right: CentralTokens.spacing-xs;
-            spacing: CentralTokens.spacing-xs;
             Text {
-                text: "Summaries";
-                color: CentralTokens.color-text-muted;
+                text: ViewsUiBridge.selected_count + " selected";
+                color: CentralTokens.color-text-secondary;
                 font-size: CentralTokens.font-caption;
                 vertical-alignment: center;
             }
-            for col in ViewsUiBridge.columns : Text {
-                text: col.property_key + ":" + col.summary_text;
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                vertical-alignment: center;
-            }
-        }
-    }
-
-    HorizontalLayout {
-        height: 26px;
-        spacing: CentralTokens.spacing-xs;
-        alignment: start;
-        accessible-role: list;
-        accessible-label: "CVS.QRY.210.106.DSK";
-        accessible-value: ViewsUiBridge.draft_summary_kind;
-        for kind in ["count_unique", "percent_empty", "percent_not_empty", "range", "count", "sum"] : Rectangle {
-            height: 22px;
-            border-radius: CentralTokens.radius-xs;
-            background: ViewsUiBridge.draft_summary_kind == kind ? CentralTokens.color-accent-primary : CentralTokens.color-bg-rail-outer;
-            HorizontalLayout {
-                padding-left: 6px;
-                padding-right: 6px;
-                Text {
-                    text: kind;
-                    color: ViewsUiBridge.draft_summary_kind == kind ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
-                    font-size: 10px;
-                    vertical-alignment: center;
-                }
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.210.106.DSK";
-                accessible-value: "kind:" + kind;
-                clicked => {
-                    ViewsUiBridge.draft_summary_kind = kind;
-                    ViewsUiBridge.set_summary(ViewsUiBridge.draft_summary_property, kind);
-                }
-            }
-        }
-    }
-
-    // Row selection + batch set
-    HorizontalLayout {
-        height: 28px;
-        spacing: CentralTokens.spacing-xs;
-        alignment: start;
-        Rectangle {
-            width: 70px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Select all";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.210.204.DSK";
-                accessible-value: "select-all";
-                clicked => {
-                    ViewsUiBridge.select_rows("all");
-                }
-            }
-        }
-        Rectangle {
-            width: 100px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-accent-primary;
-            Text {
-                text: "Set property";
-                color: CentralTokens.color-on-accent;
-                font-size: 10px;
-                font-weight: 700;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.210.204.DSK";
-                accessible-value: ViewsUiBridge.draft_batch_property + "=" + ViewsUiBridge.draft_batch_value;
+            GridButton {
+                text: "Set " + ViewsUiBridge.draft_batch_property + " to " + ViewsUiBridge.draft_batch_value;
+                dewey: "CVS.QRY.210.204.DSK";
+                value: ViewsUiBridge.draft_batch_property + "=" + ViewsUiBridge.draft_batch_value;
                 clicked => { ViewsUiBridge.set_on_selected(); }
             }
-        }
-        Rectangle {
-            width: 70px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Add value";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.210.205.DSK";
-                accessible-value: "add";
+            GridButton {
+                text: "Add " + ViewsUiBridge.draft_batch_value + " to " + ViewsUiBridge.draft_batch_property;
+                dewey: "CVS.QRY.210.205.DSK";
+                value: "add";
                 clicked => {
                     ViewsUiBridge.draft_batch_mode = "add";
                     ViewsUiBridge.set_on_selected();
                 }
             }
-        }
-        Rectangle {
-            width: 90px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Remove value";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.210.205.DSK";
-                accessible-value: "remove";
+            GridButton {
+                text: "Remove " + ViewsUiBridge.draft_batch_value + " from " + ViewsUiBridge.draft_batch_property;
+                dewey: "CVS.QRY.210.205.DSK";
+                value: "remove";
                 clicked => {
                     ViewsUiBridge.draft_batch_mode = "remove";
                     ViewsUiBridge.set_on_selected();
                 }
             }
-        }
-    }
-
-    // Grid body / empty state
-    if ViewsUiBridge.empty : Rectangle {
-        vertical-stretch: 1;
-        min-height: 120px;
-        background: CentralTokens.color-bg-surface-card;
-        border-radius: CentralTokens.radius-md;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-        accessible-role: text;
-        accessible-label: "CVS.QRY.910.001.DSK";
-        accessible-value: "empty";
-
-        VerticalLayout {
-            alignment: center;
-            spacing: CentralTokens.spacing-sm;
-            Text {
-                text: "No objects in this view yet.";
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-body-sm;
-                horizontal-alignment: center;
-            }
-            Rectangle {
-                width: 120px;
-                height: 32px;
-                x: (parent.width - self.width) / 2;
-                border-radius: CentralTokens.radius-sm;
-                background: CentralTokens.color-accent-primary;
-                Text {
-                    text: "Create";
-                    color: CentralTokens.color-on-accent;
-                    font-size: CentralTokens.font-body-sm;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.QRY.910.001.DSK";
-                    accessible-value: "create";
-                    clicked => { ViewsUiBridge.create_row(); }
-                }
+            GridButton {
+                text: "Clear";
+                dewey: "CVS.QRY.210.204.DSK";
+                value: "clear";
+                clicked => { ViewsUiBridge.select_rows(""); }
             }
         }
-    }
 
-    if !ViewsUiBridge.empty : VerticalLayout {
-        vertical-stretch: 1;
-        spacing: 2px;
-        for row[index] in ViewsUiBridge.rows : Rectangle {
-            height: 28px;
-            background: row.selected ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-surface-card;
-            border-radius: CentralTokens.radius-xs;
-            accessible-role: list-item;
-            accessible-label: "CVS.QRY.210.201.DSK";
-            accessible-value: row.title;
+        // Column names; they scroll sideways with the rows.
+        Rectangle {
+            height: root.header-height;
+            clip: true;
+            accessible-role: list;
+            accessible-label: "CVS.QRY.210.203.DSK";
+            accessible-value: ViewsUiBridge.columns_json;
 
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-xs;
-                spacing: CentralTokens.spacing-xs;
+            columns-row := HorizontalLayout {
+                x: body.content-x;
+                width: root.table-width;
+                alignment: start;
+
                 Rectangle {
-                    width: 16px;
-                    height: 16px;
-                    y: (parent.height - self.height) / 2;
-                    border-radius: 2px;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-strong;
-                    background: row.selected ? CentralTokens.color-accent-primary : transparent;
-                    TouchArea {
+                    width: root.gutter;
+                    GridCheck {
+                        x: CentralTokens.spacing-md;
+                        y: (parent.height - self.height) / 2;
+                        checked: root.all-selected;
+                        dewey: "CVS.QRY.210.204.DSK";
+                        value: "select-all";
+                        clicked => { ViewsUiBridge.select_rows(root.all-selected ? "" : "all"); }
+                    }
+                }
+                Rectangle {
+                    width: root.name-width;
+                    Text {
+                        x: CentralTokens.spacing-sm;
+                        height: parent.height;
+                        text: "Name";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        vertical-alignment: center;
+                    }
+                }
+                for column[index] in ViewsUiBridge.grid_columns : header := Rectangle {
+                    width: column.width * 1px;
+                    background: header-touch.has-hover || header-keys.has-focus || root.menu-column == index
+                        ? CentralTokens.color-bg-surface-elevated
+                        : transparent;
+                    border-radius: CentralTokens.radius-sm;
+
+                    Text {
+                        x: CentralTokens.spacing-sm;
+                        width: max(0px, parent.width - 2 * CentralTokens.spacing-sm);
+                        height: parent.height;
+                        text: column.name;
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        vertical-alignment: center;
+                        horizontal-alignment: column.align == "right" ? right : column.align == "center" ? center : left;
+                        overflow: elide;
+                    }
+                    // Enter opens the column's menu; Shift with an arrow changes its width.
+                    header-keys := FocusScope {
+                        width: 0px;
+                        key-pressed(event) => {
+                            if (event.text == " " || event.text == Key.Return) {
+                                root.open-menu(index, header.x + columns-row.x);
+                                return accept;
+                            }
+                            if (event.modifiers.shift && event.text == Key.RightArrow) {
+                                ViewsUiBridge.resize_column(column.key, column.width + 16);
+                                return accept;
+                            }
+                            if (event.modifiers.shift && event.text == Key.LeftArrow) {
+                                ViewsUiBridge.resize_column(column.key, max(64, column.width - 16));
+                                return accept;
+                            }
+                            reject
+                        }
+                    }
+                    header-touch := TouchArea {
+                        mouse-cursor: pointer;
                         accessible-role: button;
-                        accessible-label: "CVS.QRY.210.204.DSK";
-                        accessible-value: "select:" + row.id;
-                        clicked => {
-                            ViewsUiBridge.select_rows(row.id);
+                        accessible-label: "CVS.TBL.410.101.DSK";
+                        accessible-value: "column:" + column.key;
+                        accessible-action-default => { root.open-menu(index, header.x + columns-row.x); }
+                        clicked => { root.open-menu(index, header.x + columns-row.x); }
+                    }
+                    // Drag the right edge to size the column.
+                    Rectangle {
+                        x: parent.width - self.width;
+                        width: 6px;
+                        Rectangle {
+                            x: parent.width - 2px;
+                            width: 2px;
+                            height: 60%;
+                            y: (parent.height - self.height) / 2;
+                            background: edge.has-hover || edge.pressed ? CentralTokens.color-accent-primary : transparent;
+                        }
+                        edge := TouchArea {
+                            mouse-cursor: col-resize;
+                            accessible-role: button;
+                            accessible-label: "CVS.QRY.210.203.DSK";
+                            accessible-value: "resize:" + column.key;
+                            accessible-action-default => {
+                                ViewsUiBridge.resize_column(column.key, column.width + 16);
+                            }
+                            pointer-event(event) => {
+                                if (event.kind == PointerEventKind.up && event.button == PointerEventButton.left) {
+                                    ViewsUiBridge.resize_column(
+                                        column.key,
+                                        max(64, column.width + round((self.mouse-x - self.pressed-x) / 1px)));
+                                }
+                            }
                         }
                     }
                 }
-                StrikeTitle {
-                    text: row.title;
-                    done: row.done;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 400;
-                }
             }
-            TouchArea {
-                clicked => {
-                    ViewsUiBridge.open_beside(row.id);
+            Rectangle {
+                y: parent.height - 1px;
+                height: 1px;
+                background: CentralTokens.color-border-subtle;
+            }
+        }
+
+        body := Flickable {
+            vertical-stretch: 1;
+            content-width: root.table-width;
+            content-height: max(self.height, rows-column.preferred-height);
+
+            rows-column := VerticalLayout {
+                x: 0px;
+                y: 0px;
+                width: root.table-width;
+                height: self.preferred-height;
+                alignment: start;
+
+                if ViewsUiBridge.empty : Rectangle {
+                    min-height: 120px;
+                    accessible-role: text;
+                    accessible-label: "CVS.QRY.910.001.DSK";
+                    accessible-value: "empty";
+
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: CentralTokens.spacing-sm;
+                        Text {
+                            text: "No objects in this view yet.";
+                            color: CentralTokens.color-text-secondary;
+                            font-size: CentralTokens.font-body-sm;
+                            horizontal-alignment: center;
+                        }
+                        HorizontalLayout {
+                            alignment: center;
+                            GridButton {
+                                text: "Create";
+                                dewey: "CVS.QRY.910.001.DSK";
+                                value: "create";
+                                clicked => { ViewsUiBridge.create_row(); }
+                            }
+                        }
+                    }
+                }
+
+                if !ViewsUiBridge.empty : VerticalLayout {
+                    for row[index] in ViewsUiBridge.rows : line := Rectangle {
+                        property <bool> hovered: row-touch.has-hover || check.has-hover || open-touch.has-hover;
+                        height: root.row-height;
+                        background: row.selected ? CentralTokens.color-bg-surface-active
+                            : line.hovered || row-keys.has-focus ? CentralTokens.color-bg-surface-elevated
+                            : transparent;
+                        accessible-role: list-item;
+                        accessible-label: "CVS.QRY.210.201.DSK";
+                        accessible-value: row.title;
+
+                        // Enter opens the row, Space selects it.
+                        row-keys := FocusScope {
+                            width: 0px;
+                            focus-gained(reason) => {
+                                if (reason == FocusReason.tab-navigation) {
+                                    root.reveal(index * root.row-height);
+                                }
+                            }
+                            key-pressed(event) => {
+                                if (event.text == Key.Return) {
+                                    ViewsUiBridge.open_beside(row.id);
+                                    return accept;
+                                }
+                                if (event.text == " ") {
+                                    ViewsUiBridge.select_rows(row.id);
+                                    return accept;
+                                }
+                                reject
+                            }
+                        }
+                        row-touch := TouchArea {
+                            clicked => { ViewsUiBridge.open_beside(row.id); }
+                        }
+                        Rectangle {
+                            y: parent.height - 1px;
+                            height: 1px;
+                            background: CentralTokens.color-border-subtle;
+                        }
+
+                        HorizontalLayout {
+                            alignment: start;
+
+                            Rectangle {
+                                width: root.gutter;
+                                check := GridCheck {
+                                    x: CentralTokens.spacing-md;
+                                    y: (parent.height - self.height) / 2;
+                                    checked: row.selected;
+                                    dewey: "CVS.QRY.210.204.DSK";
+                                    value: "select:" + row.id;
+                                    clicked => { ViewsUiBridge.select_rows(row.id); }
+                                }
+                            }
+                            Rectangle {
+                                width: root.name-width;
+                                clip: true;
+                                StrikeTitle {
+                                    x: CentralTokens.spacing-sm;
+                                    width: parent.width - 2 * CentralTokens.spacing-sm - (line.hovered ? 56px : 0px);
+                                    height: parent.height;
+                                    text: row.title;
+                                    done: row.done;
+                                    font-size: CentralTokens.font-caption;
+                                    font-weight: 500;
+                                }
+                                Rectangle {
+                                    x: parent.width - self.width - CentralTokens.spacing-sm;
+                                    y: (parent.height - self.height) / 2;
+                                    width: 48px;
+                                    height: 24px;
+                                    border-radius: CentralTokens.radius-full;
+                                    border-width: line.hovered ? 1px : 0px;
+                                    border-color: CentralTokens.color-border-strong;
+                                    visible: line.hovered;
+
+                                    Text {
+                                        text: "Open";
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-label;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                    open-touch := TouchArea {
+                                        mouse-cursor: pointer;
+                                        accessible-role: button;
+                                        accessible-label: "CVS.QRY.210.201.DSK";
+                                        accessible-value: "open:" + row.id;
+                                        clicked => { ViewsUiBridge.open_beside(row.id); }
+                                    }
+                                }
+                            }
+                            for cell[column] in ViewsUiBridge.grid_rows[index].cells : GridCellView {
+                                width: ViewsUiBridge.grid_columns[column].width * 1px;
+                                align: ViewsUiBridge.grid_columns[column].align;
+                                cell: cell;
+                            }
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    height: 36px;
+                    padding-left: root.gutter;
+                    padding-top: 6px;
+                    padding-bottom: 6px;
+                    spacing: CentralTokens.spacing-sm;
+                    alignment: start;
+
+                    GridButton {
+                        text: "New row";
+                        dewey: "CVS.QRY.010.202.DSK";
+                        value: "new-row";
+                        clicked => { ViewsUiBridge.create_row(); }
+                    }
+                    if ViewsUiBridge.total > ViewsUiBridge.rows.length : GridButton {
+                        text: "Load more";
+                        dewey: "CVS.QRY.210.201.DSK";
+                        value: "load-more";
+                        clicked => { ViewsUiBridge.load_more(); }
+                    }
                 }
             }
         }
-        Rectangle {
-            width: 90px;
-            height: 24px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-rail-outer;
-            Text {
-                text: "Load more";
-                color: CentralTokens.color-text-primary;
-                font-size: 10px;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.QRY.210.201.DSK";
-                accessible-value: "load-more";
-                clicked => { ViewsUiBridge.load_more(); }
+
+        // Summaries under their columns; they stay put while the rows scroll.
+        if ViewsUiBridge.grid_has_summary && !ViewsUiBridge.empty : Rectangle {
+            height: 28px;
+            clip: true;
+            accessible-role: list;
+            accessible-label: "CVS.QRY.210.105.DSK";
+            accessible-value: ViewsUiBridge.summaries_json;
+
+            HorizontalLayout {
+                x: body.content-x;
+                width: root.table-width;
+                alignment: start;
+                Rectangle {
+                    width: root.gutter + root.name-width;
+                }
+                for column in ViewsUiBridge.grid_columns : Rectangle {
+                    width: column.width * 1px;
+                    Text {
+                        x: CentralTokens.spacing-sm;
+                        width: max(0px, parent.width - 2 * CentralTokens.spacing-sm);
+                        height: parent.height;
+                        text: column.summary == "none" ? "" : root.summary-name(column.summary) + " " + column.summary_text;
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-label;
+                        vertical-alignment: center;
+                        horizontal-alignment: column.align == "right" ? right : column.align == "center" ? center : left;
+                        overflow: elide;
+                    }
+                }
             }
         }
     }
 
-    // Create row using view defaults
-    Rectangle {
-        width: 150px;
-        height: 28px;
-        border-radius: CentralTokens.radius-sm;
-        background: CentralTokens.color-accent-primary;
-        Text {
-            text: "New row";
-            color: CentralTokens.color-on-accent;
-            font-size: CentralTokens.font-caption;
-            font-weight: 700;
-            horizontal-alignment: center;
-            vertical-alignment: center;
+    // A click outside closes the column menu.
+    // dewey-exempt: backdrop, a click outside closes what is in front
+    if root.menu-column >= 0 && root.menu-column < ViewsUiBridge.grid_columns.length : TouchArea {
+        clicked => { root.menu-column = -1; }
+    }
+    if root.menu-column >= 0 && root.menu-column < ViewsUiBridge.grid_columns.length : menu := FocusScope {
+        property <string> key: ViewsUiBridge.grid_columns[root.menu-column].key;
+        property <string> align: ViewsUiBridge.grid_columns[root.menu-column].align;
+        property <string> summary: ViewsUiBridge.grid_columns[root.menu-column].summary;
+
+        x: max(0px, min(root.menu-x, root.width - self.width));
+        y: (ViewsUiBridge.selected_count > 0 ? 28px + CentralTokens.spacing-xs : 0px) + root.header-height + 2px;
+        width: 200px;
+        height: card.height;
+
+        function summarize(kind: string) {
+            ViewsUiBridge.set_summary(menu.key, menu.summary == kind ? "none" : kind);
+            root.menu-column = -1;
         }
-        TouchArea {
-            accessible-role: button;
-            accessible-label: "CVS.QRY.010.202.DSK";
-            accessible-value: "new-row";
-            clicked => { ViewsUiBridge.create_row(); }
+
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.menu-column = -1;
+                return accept;
+            }
+            reject
+        }
+        init => { first.focus(); }
+
+        card := MenuCard {
+            width: 100%;
+
+            first := MenuItem {
+                label: "Align left";
+                selected: menu.align == "left";
+                dewey: "CVS.TBL.410.101.DSK";
+                value: "align:left";
+                clicked => { ViewsUiBridge.set_column_align(menu.key, "left"); root.menu-column = -1; }
+            }
+            MenuItem {
+                label: "Align center";
+                selected: menu.align == "center";
+                dewey: "CVS.TBL.410.101.DSK";
+                value: "align:center";
+                clicked => { ViewsUiBridge.set_column_align(menu.key, "center"); root.menu-column = -1; }
+            }
+            MenuItem {
+                label: "Align right";
+                selected: menu.align == "right";
+                dewey: "CVS.TBL.410.101.DSK";
+                value: "align:right";
+                clicked => { ViewsUiBridge.set_column_align(menu.key, "right"); root.menu-column = -1; }
+            }
+            MenuDivider { }
+            for kind in ["count", "sum", "count_unique", "percent_empty", "percent_not_empty", "range"] : MenuItem {
+                label: root.summary-name(kind);
+                selected: menu.summary == kind;
+                dewey: "CVS.QRY.210.106.DSK";
+                value: kind;
+                clicked => { menu.summarize(kind); }
+            }
+            MenuDivider { }
+            MenuItem {
+                label: "Hide column";
+                icon: CentralIcons.eye-off;
+                has-icon: true;
+                dewey: "CVS.TBL.410.101.DSK";
+                value: "hide";
+                clicked => {
+                    ViewsUiBridge.toggle_column_visible(menu.key);
+                    root.menu-column = -1;
+                }
+            }
         }
     }
 }

@@ -13,6 +13,9 @@ use db_core::{
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+#[path = "views_grid.rs"]
+pub mod grid;
+
 /// How `SetOnSelected` applies a value across the current selection.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -135,6 +138,9 @@ struct ViewUiOpts {
     graph_show_labels: bool,
     #[serde(default)]
     graph_type_filter: Vec<String>,
+    /// Grid columns that are not left aligned, by property key.
+    #[serde(default)]
+    column_align: BTreeMap<String, String>,
 }
 
 fn default_true() -> bool {
@@ -191,6 +197,13 @@ pub enum ViewsIntent {
         view_id: String,
         property_key: String,
         summary: Summary,
+    },
+    /// `left`, `center` or `right` for one grid column.
+    SetColumnAlign {
+        owner_id: String,
+        view_id: String,
+        property_key: String,
+        align: String,
     },
     SetManualOrder {
         owner_id: String,
@@ -469,6 +482,9 @@ pub struct ViewsSession {
     pub sorts_json: String,
     pub columns_json: String,
     pub summaries_json: String,
+    /// The Grid layout's columns, cells and switchable properties ([`grid::GridTable`]).
+    #[serde(default)]
+    pub grid_json: String,
     pub row_ids_csv: String,
     pub row_titles_csv: String,
     pub empty: bool,
@@ -741,7 +757,13 @@ pub fn apply_views_intent(
             property_key,
             summary,
         } => {
+            // A view with no columns of its own shows its types' ones; keep them all.
+            let shown: Vec<ViewColumn> =
+                serde_json::from_str(&session.columns_json).unwrap_or_default();
             mutate_view(vault, owner_id, view_id, |view| {
+                if view.columns.is_empty() {
+                    view.columns = shown.clone();
+                }
                 if let Some(col) = view
                     .columns
                     .iter_mut()
@@ -757,6 +779,24 @@ pub fn apply_views_intent(
                     });
                 }
             })?;
+            session.owner_id = owner_id.clone();
+            session.active_view_id = view_id.clone();
+            refresh_session(vault, session)?;
+        }
+        ViewsIntent::SetColumnAlign {
+            owner_id,
+            view_id,
+            property_key,
+            align,
+        } => {
+            let mut opts = load_view_opts(vault, owner_id, view_id)?;
+            if align == "center" || align == "right" {
+                opts.column_align
+                    .insert(property_key.clone(), align.clone());
+            } else {
+                opts.column_align.remove(property_key);
+            }
+            save_view_opts(vault, owner_id, view_id, &opts)?;
             session.owner_id = owner_id.clone();
             session.active_view_id = view_id.clone();
             refresh_session(vault, session)?;
@@ -1321,6 +1361,7 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
         session.row_ids_csv.clear();
         session.row_titles_csv.clear();
         session.done_ids_csv.clear();
+        session.grid_json.clear();
         session.total = 0;
         return Ok(());
     };
@@ -1328,7 +1369,6 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
     session.filter_json = serde_json::to_string(&active.filter).unwrap_or_default();
     session.filter_chips = filter_chips_label(&active.filter);
     session.sorts_json = serde_json::to_string(&active.sorts).unwrap_or_else(|_| "[]".into());
-    session.columns_json = serde_json::to_string(&active.columns).unwrap_or_else(|_| "[]".into());
 
     let opts =
         load_view_opts(vault, &session.owner_id, &session.active_view_id).unwrap_or_default();
@@ -1396,6 +1436,33 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
     let filtered = apply_search(result, &session.search_text);
     session.total = filtered.total;
     session.summaries_json = serde_json::to_string(&filtered.summaries).unwrap_or_default();
+    let source_types: Vec<ObjectType> = session
+        .source_types_csv
+        .split(',')
+        .filter(|s| !s.is_empty())
+        .map(|key| vault.resolve_type_from_key(&session.space_id, key))
+        .collect();
+    let columns = grid::effective_columns(
+        vault,
+        &session.space_id,
+        active,
+        &filtered.rows,
+        &source_types,
+    )?;
+    session.columns_json = serde_json::to_string(&columns).unwrap_or_else(|_| "[]".into());
+    let table = grid::publish_grid(
+        vault,
+        &grid::GridInput {
+            space_id: &session.space_id,
+            owner_id: &session.owner_id,
+            rows: &filtered.rows,
+            source_types: &source_types,
+            columns: &columns,
+            summaries: &filtered.summaries,
+            align: &opts.column_align,
+        },
+    )?;
+    session.grid_json = serde_json::to_string(&table).unwrap_or_default();
     session.row_ids_csv = filtered
         .rows
         .iter()
@@ -2601,6 +2668,13 @@ fn publish_cards(
     let timed = timed_keys(vault, owner_id)?;
     let this_year = today_local().year();
     let cover_key = view.cover_property.as_deref().unwrap_or("");
+    // Properties switched off in the view settings stay off its cards too.
+    let off: BTreeSet<&str> = view
+        .columns
+        .iter()
+        .filter(|c| !c.visible)
+        .map(|c| date_key(&c.property_key))
+        .collect();
     let mut out = Vec::new();
     for doc in rows {
         let cover = if cover_key.is_empty() {
@@ -2609,18 +2683,33 @@ fn publish_cards(
             prop_text(doc, cover_key)
         };
         let description = prop_text(doc, "description");
-        let status = db_core::canonical_task_status_owned(&prop_text(doc, "status"));
-        let priority = prop_text(doc, "priority");
-        let date_key = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
-        let due = prop_text(doc, date_key);
-        let due_label = day_of(doc, date_key, &timed).map_or_else(String::new, |day| {
-            let format = if day.year() == this_year {
-                "%b %-d"
-            } else {
-                "%b %-d, %Y"
-            };
-            day.format(format).to_string()
-        });
+        let status = if off.contains("status") {
+            String::new()
+        } else {
+            db_core::canonical_task_status_owned(&prop_text(doc, "status"))
+        };
+        let priority = if off.contains("priority") {
+            String::new()
+        } else {
+            prop_text(doc, "priority")
+        };
+        let date_prop = view.date_property.as_deref().unwrap_or(DUE_DATE_KEY);
+        let due_off = off.contains(date_key(date_prop));
+        let due = if due_off {
+            String::new()
+        } else {
+            prop_text(doc, date_prop)
+        };
+        let due_label = day_of(doc, date_prop, &timed)
+            .filter(|_| !due_off)
+            .map_or_else(String::new, |day| {
+                let format = if day.year() == this_year {
+                    "%b %-d"
+                } else {
+                    "%b %-d, %Y"
+                };
+                day.format(format).to_string()
+            });
         out.push(serde_json::json!({
             "id": doc.id,
             "title": doc.title(),
@@ -2633,7 +2722,11 @@ fn publish_cards(
             "priority": priority,
             "due": due,
             "due_label": due_label,
-            "tags": card_tags(vault, doc)?,
+            "tags": if off.contains("tag") || off.contains("tags") {
+                Vec::new()
+            } else {
+                card_tags(vault, doc)?
+            },
             "cover_color": cover_color(&doc.id),
             "inline_a": status,
             "inline_b": priority,

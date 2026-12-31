@@ -2,12 +2,13 @@
 
 use crate::{
     CentralShell, UiCalendarDayCell, UiCardTag, UiDateProperty, UiGraphEdge, UiGraphNode,
-    UiGraphType, UiScheduleItem, UiTimelineRow, UiTimelineTick, UiViewCard, UiViewRow,
-    UiViewsKanbanColumn, ViewsUiBridge,
+    UiGraphType, UiGridCell, UiGridChip, UiGridHeader, UiGridProperty, UiGridRow, UiScheduleItem,
+    UiTimelineRow, UiTimelineTick, UiViewCard, UiViewRow, UiViewsKanbanColumn, ViewsUiBridge,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::BTreeMap;
 use std::rc::Rc;
+use ui_bridge::views::grid::GridTable;
 use ui_bridge::views::{
     apply_views_intent, BatchMode, CardSize, CoverFit, ListStyle, ViewsIntent, ViewsSession,
 };
@@ -141,6 +142,7 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
         &session.selected_ids,
         &done,
     );
+    publish_grid(&bridge, session, &rows);
     bridge.set_rows(ModelRc::new(VecModel::from(rows)));
 
     let kanban = parse_kanban_columns(&session.groups_json, &done);
@@ -520,20 +522,19 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
         });
     });
 
-    {
-        let weak = window.as_weak();
-        bridge.on_toggle_column_wrap(move |_property_key| {
-            let _ = weak.upgrade();
-            // Wrap is a display preference; column JSON stays vault-backed via SetColumns.
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_column_align(move |property_key, align| {
+            let owner = owner_of(&weak);
+            let view_id = active_of(&weak);
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetColumnAlign {
+                owner_id: owner,
+                view_id,
+                property_key: property_key.to_string(),
+                align: align.to_string(),
+            }));
         });
-    }
-
-    {
-        let weak = window.as_weak();
-        bridge.on_set_column_date_format(move |_property_key, _format| {
-            let _ = weak.upgrade();
-        });
-    }
+    });
 
     bind(window, &intent_tx, |b, tx, _win| {
         b.on_search_in_view(move |text| {
@@ -1199,11 +1200,76 @@ fn parse_columns(columns_json: &str, summaries_json: &str) -> Vec<crate::UiGridC
                 width: col.width as i32,
                 summary: SharedString::from(format!("{:?}", col.summary).to_ascii_lowercase()),
                 summary_text: SharedString::from(summary_text.as_str()),
-                wrap: false,
-                date_format: SharedString::from("absolute"),
             }
         })
         .collect()
+}
+
+/// The Grid's headers, cells and property switches, matched to the rows by id.
+fn publish_grid(bridge: &ViewsUiBridge, session: &ViewsSession, rows: &[UiViewRow]) {
+    let table: GridTable = serde_json::from_str(&session.grid_json).unwrap_or_default();
+    let cells: BTreeMap<&str, &ui_bridge::views::grid::GridRow> =
+        table.rows.iter().map(|r| (r.id.as_str(), r)).collect();
+    let grid_rows: Vec<UiGridRow> = rows
+        .iter()
+        .map(|row| UiGridRow {
+            cells: ModelRc::new(VecModel::from(
+                cells
+                    .get(row.id.as_str())
+                    .map(|r| r.cells.iter().map(grid_cell).collect::<Vec<_>>())
+                    .unwrap_or_default(),
+            )),
+        })
+        .collect();
+    bridge.set_selected_count(rows.iter().filter(|r| r.selected).count() as i32);
+    bridge.set_grid_rows(ModelRc::new(VecModel::from(grid_rows)));
+    bridge.set_grid_has_summary(table.columns.iter().any(|c| c.summary != "none"));
+    bridge.set_grid_name_width(table.name_width as i32);
+    bridge.set_grid_columns(ModelRc::new(VecModel::from(
+        table
+            .columns
+            .iter()
+            .map(|c| UiGridHeader {
+                key: c.key.as_str().into(),
+                name: c.name.as_str().into(),
+                format: c.format.as_str().into(),
+                width: c.width as i32,
+                align: c.align.as_str().into(),
+                summary: c.summary.as_str().into(),
+                summary_text: c.summary_text.as_str().into(),
+            })
+            .collect::<Vec<_>>(),
+    )));
+    bridge.set_grid_properties(ModelRc::new(VecModel::from(
+        table
+            .properties
+            .iter()
+            .map(|p| UiGridProperty {
+                key: p.key.as_str().into(),
+                name: p.name.as_str().into(),
+                format: p.format.as_str().into(),
+                visible: p.visible,
+            })
+            .collect::<Vec<_>>(),
+    )));
+}
+
+fn grid_cell(cell: &ui_bridge::views::grid::GridCell) -> UiGridCell {
+    UiGridCell {
+        key: cell.key.as_str().into(),
+        kind: cell.kind.as_str().into(),
+        text: cell.text.as_str().into(),
+        chips: ModelRc::new(VecModel::from(
+            cell.chips
+                .iter()
+                .map(|chip| UiGridChip {
+                    name: chip.name.as_str().into(),
+                    color: chip.color.as_str().into(),
+                })
+                .collect::<Vec<_>>(),
+        )),
+        checked: cell.checked,
+    }
 }
 
 fn parse_column_defs(columns_json: &str) -> Vec<db_core::ViewColumn> {
