@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 - **Agents** (`plugins/ai/ui/agt/`, #1143): Agents Central naming, Google Messages–style chat bubbles (accent/tint right, surface/elevated left, 85% max width), Border Rule C on cards and hub chrome, outlined secondary actions on approval and undo controls.
+- CNTRL-F-460: `screen_reach` allowlist — drop `MenuSectionLabel` now that the shell shows it in the new-type flow.
 - Wiring map refresh from Figma Wiring page trim-and-keep (Dec 31, CNTRL-F-008, #997): 86 wiring rows (TI-2, TI-7 added), 27 ANSWERED notes, left/right side rail labels; regenerated `docs/design/wiring/`.
 - **Left / right side rails** (CNTRL-T-077, #905): Slint `LeftSideRail` at `ui/rail/left-side-rail.slint`; Dewey 10.0.2 prose uses Left/Right side rail; wiring data matches Figma (`space-rail/workspace-header`, `space-rail/space-menu`, `right-side-rail*`).
 - Docs: Screens & Workflows Figma workflow — drafts on **Drafts** (`4434:4`), approved frames on numbered Dewey pages, empty `---` headers, deprecate drafts to **References** (`AGENTS.md`, `figma-to-slint-pipeline.md`).
