@@ -250,6 +250,7 @@ button:focus-visible {
   gap: 16px;
   margin-top: 16px;
   align-items: center;
+  overflow: visible;
 }
 
 .hero__platform-note {
