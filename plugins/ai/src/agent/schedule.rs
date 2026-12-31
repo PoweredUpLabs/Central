@@ -311,7 +311,7 @@ pub fn engine() -> &'static ScheduleEngine {
     ENGINE.get_or_init(ScheduleEngine::new)
 }
 
-/// Minimal wake hook (#145; does not use plugin widget seam from #326).
+/// Minimal wake hook (#145; does not use plugin bento seam from #326).
 pub fn spawn_schedule_loop() {
     static START: OnceLock<()> = OnceLock::new();
     START.get_or_init(|| {

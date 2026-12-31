@@ -1,15 +1,15 @@
-//! Dewey: `SHL.RAL.350.101.DSK` — widget board vs compact links (sprint 51 rebind).
+//! Dewey: `SHL.RAL.350.101.DSK` — bento board vs compact links (sprint 51 rebind).
 
 use db_core::VaultManager;
 use ui_bridge::{SidebarIntent, UiIntent, UiViewportSnapshot};
 
 const SPACE: &str = "space-personal-vault";
 
-pub fn shl_ral_350_101_sidebar_widget_board_or_compact_links() {
+pub fn shl_ral_350_101_sidebar_bento_board_or_compact_links() {
     let dir = tempfile::tempdir().unwrap();
     let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
     let mut snapshot = UiViewportSnapshot::from_vault(&vault, SPACE);
-    assert_eq!(snapshot.sidebar_session.sidebar_mode, "widgets");
+    assert_eq!(snapshot.sidebar_session.sidebar_mode, "bentos");
 
     snapshot.apply_intent_with_vault(
         &mut vault,
@@ -23,8 +23,8 @@ pub fn shl_ral_350_101_sidebar_widget_board_or_compact_links() {
     snapshot.apply_intent_with_vault(
         &mut vault,
         &UiIntent::Sidebar(SidebarIntent::SetSidebarMode {
-            mode: "widgets".into(),
+            mode: "bentos".into(),
         }),
     );
-    assert_eq!(snapshot.sidebar_session.sidebar_mode, "widgets");
+    assert_eq!(snapshot.sidebar_session.sidebar_mode, "bentos");
 }

@@ -1,6 +1,6 @@
 # Dewey proposed codes inbox
 
-**Version: 10.0.0** (paired with `dewey.md` **10.0.0**).
+**Version: 10.0.1** (paired with `dewey.md` **10.0.1**).
 
 ### Workflow
 
@@ -13,7 +13,7 @@
 
 | Code | Source | What it would change |
 |---|---|---|
-| *(empty in 9.1.0, 2026-12-30)* | | |
+| *(empty in 9.1.1, 2026-12-30)* | | |
 
 ---
 
@@ -964,7 +964,7 @@ No codes move, no crate moves, and no existing row in `dewey-proposed.md` is edi
 | `SHL.ENT.011.081.DSK` | key-cap | `SettingsKey` (`settings/kit.slint`) | A keyboard key |
 | `SHL.ENT.011.082.DSK` | pin-cells | `PinCells` (`settings/lock-dialog.slint`) |  |
 | `SHL.ENT.011.083.DSK` | color-swatch | `Swatch` (`settings/window.slint`) |  |
-| `SHL.ENT.011.084.DSK` | settings-row | `SettingsRow` (`settings/kit.slint`), `SettingRow` (`rsb/layout-widget.slint`) | Label, description and one control |
+| `SHL.ENT.011.084.DSK` | settings-row | `SettingsRow` (`settings/kit.slint`), `SettingRow` (`rsb/layout-panel.slint`) | Label, description and one control |
 | `SHL.ENT.011.085.DSK` | settings-card | `SettingsCard` (`settings/kit.slint`), `SectionCard`, `SurfaceCard` (`plugins/ai/ui`) |  |
 | `SHL.ENT.011.086.DSK` | section-title | `SettingsSection`, `SettingsPageTitle`, `SectionTitle`, `GroupTitle`, `PageTitle` |  |
 | `SHL.ENT.011.087.DSK` | menu-surface | `MenuCard` (`views/view-menu.slint`) | The container the `menu/*` rows sit in |
@@ -1056,13 +1056,13 @@ Sub-actions keep the existing convention: they share the code and are told apart
 | `SHL.RAL.250.001.DSK` | Editing type sidebar | `CVS.SCM.210.202.DSK` | #203, #198 |
 | `SHL.RAL.250.207.DSK` | Cancel and Save the editing type sidebar | | #203 |
 | `SHL.RAL.310.201.DSK` | Type name and plural name | | #203 |
-| `SHL.RAL.320.001.DSK` | Layout widget | | #204 |
+| `SHL.RAL.320.001.DSK` | Layout panel | | #204 |
 | `SHL.RAL.320.206.DSK` | Layout | | #204 |
 | `SHL.RAL.320.202.DSK` | Header position | | #204 |
 | `SHL.RAL.320.203.DSK` | Properties view | | #204 |
 | `SHL.RAL.320.204.DSK` | Full width | | #204 |
-| `SHL.RAL.330.201.DSK` | Templates widget | | #205 |
-| `SHL.RAL.340.001.DSK` | Properties widget | | #206 |
+| `SHL.RAL.330.201.DSK` | Templates panel | | #205 |
+| `SHL.RAL.340.001.DSK` | Properties panel | | #206 |
 | `SHL.RAL.340.101.DSK` | Header section | | #206 |
 | `SHL.RAL.340.102.DSK` | Properties panel section | | #206 |
 | `SHL.RAL.340.103.DSK` | Hidden section | | #206 |
@@ -1075,7 +1075,7 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 
 > **Status: proposed 2026-12-11 for CNTRL-F-035 (#198), waiting on Powerline's OK.**
 > `ENG.VLT.320.284`–`286` are the next free property numbers in `properties.md`;
-> `SHL.RAL.320.205` follows the four Layout widget rows (#204); `CVS.BLK.120.103`
+> `SHL.RAL.320.205` follows the four Layout panel rows (#204); `CVS.BLK.120.103`
 > is the next free slot in the properties header (`120.101` is the inspector list,
 > `120.102` the older read-only featured row in `sprint-15-object-chrome.slint`).
 > Up, X and Library are seeded as default User properties until the owner picks
@@ -1090,11 +1090,11 @@ Retired codes (`CVS.BLK.130.101`, `CVS.SCM.210.202`) are not reused. The PR that
 | `CVS.BLK.120.103.DSK` | Header property chip | One of the type's Header properties in the featured row after the type; a link opens its object, anything else opens the Properties sidebar. Value `key=shown value` | #198 |
 | `CVS.BLK.120.301.DSK` | Header property tip | Hover pop-up on Up (`parent`) and Across (`across`) chips. Value `key\|tip text` | #198 |
 
-# Dewey codes for the Layout widget's type properties (#204)
+# Dewey codes for the Layout panel's type properties (#204)
 
 > **Status: proposed 2026-12-11 for CNTRL-F-040 (#204), waiting on Powerline's OK.**
 > `ENG.VLT.320.287` and `288` are the next free property numbers in `properties.md`
-> after #198's `284`–`286`. Both are set by the Layout widget (`SHL.RAL.320.204`,
+> after #198's `284`–`286`. Both are set by the Layout panel (`SHL.RAL.320.204`,
 > `320.203`) and stored on the type object.
 
 | Proposed code | Property | What it covers | Issue |
@@ -1181,15 +1181,15 @@ Parts share the code and differ by value: the strip `strip` (role `tab-list`), e
 `tab:<object-id>` (role `tab`, checked when active), each × `close:<object-id>` (role
 `button`). The dead ‹ › arrows are not labelled; if wired they take `SHL.TTL.110.102.DSK`.
 
-# Dewey codes for widgets-rail edit flow (CNTRL-F-047)
+# Dewey codes for space-rail edit flow (CNTRL-F-047)
 
-> **Status: proposed in #233 (2026-12-11).** Team Library targets: `widgets-edit-control`,
-> `widgets-manage-sections`. Used in Slint pending Powerline approval.
+> **Status: proposed in #233 (2026-12-11).** Team Library targets: `bentos-edit-control`,
+> `bentos-manage-sections`. Used in Slint pending Powerline approval.
 
 | Code | Part | What it covers | Why this slot |
 |---|---|---|---|
-| `SHL.RAL.350.207.DSK` | `widgets-edit-control` | Edit widgets / Done on the widgets sidebar | `280` is widgets-rail chrome; `201` is the primary edit entry, like other sidebar actions |
-| `SHL.RAL.350.102.DSK` | `widgets-manage-sections` | Reorder, hide, and add back widget-rail sections | `101` is the manage/list pattern inside `280` |
+| `SHL.RAL.350.207.DSK` | `bentos-edit-control` | Edit bentos / Done on the space rail | `280` is space-rail chrome; `201` is the primary edit entry, like other sidebar actions |
+| `SHL.RAL.350.102.DSK` | `bentos-manage-sections` | Reorder, hide, and add back bento-rail sections | `101` is the manage/list pattern inside `280` |
 
 # Dewey code for the space switcher popover (CNTRL-T-022)
 
@@ -1199,7 +1199,7 @@ Parts share the code and differ by value: the strip `strip` (role `tab-list`), e
 
 | Code | Part | What it covers | Why this slot |
 |---|---|---|---|
-| `SHL.RAL.410.101.DSK` | `space-switcher-popover` | The popover of spaces that opens from the widgets sidebar header | Popover inside the widgets sidebar; `4xx` is modals, popovers and pickers, and `410` is free. |
+| `SHL.RAL.410.101.DSK` | `space-switcher-popover` | The popover of spaces that opens from the space rail header | Popover inside the space rail; `4xx` is modals, popovers and pickers, and `410` is free. |
 
 The header that opens it stays `SHL.RAL.020.001.DSK@switch`. Rows reuse the codes of
 the actions they perform, told apart from the channel rail by the `switcher:` prefix:
@@ -1274,9 +1274,9 @@ when active) and New space `SHL.DOK.410.201.DSK@switcher:new`.
 | `SHL.TTL.180.101.DSK` | `shell-status-bar` item | Approved 2026-12-04 | Component name added |
 | `SHL.SET.270.101.DSK` | `shell-status-bar` item | Approved 2026-12-04 | Component name added |
 | `PLG.TPO.350.201.DSK` | `shell-topbar` timer pill | Already in draft | Component name added |
-| `SHL.RAL.210.205.DSK` | `widgets-sidebar` row | Already in draft | Component name added |
-| `CVS.SCM.010.001.DSK` | `widgets-sidebar` row | Approved 2026-12-03 | Component name added |
-| `SHL.RAL.210.006.DSK` | `widgets-sidebar` row | Approved 2026-12-11 | Added to draft; keeps its name-stub test |
+| `SHL.RAL.210.205.DSK` | `space-rail` row | Already in draft | Component name added |
+| `CVS.SCM.010.001.DSK` | `space-rail` row | Approved 2026-12-03 | Component name added |
+| `SHL.RAL.210.006.DSK` | `space-rail` row | Approved 2026-12-11 | Added to draft; keeps its name-stub test |
 | `CVS.QRY.110.204.DSK` | `view-toolbar` control | Approved 2026-12-11 | Added to draft |
 | `CVS.QRY.120.201.DSK` | `view-toolbar` control | Approved 2026-12-11 | Added to draft; allowlist row removed |
 | `CVS.QRY.120.202.DSK` | `view-toolbar` control | Approved 2026-12-11 | Added to draft; allowlist row removed |

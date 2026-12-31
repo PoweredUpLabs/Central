@@ -7,7 +7,7 @@ Central is one **shell**, one **vault**, and many **Spaces**. Everything inside 
 
 This guide names **six extension types** (what you are building), **Community Templates** (user-contributed **content** for surfaces — not code), **four ownership tiers** (who ships it and how it reaches a vault), and **six surface types** (where the user sees it in or around the shell). **Pack** is the **only container type**: it may ship **any other extension type** as a dependency (§1.5). **Connectors** are a **subtype of Plugin** (`PLG.*` with connector subtype — §1.2.1), not a seventh type. Types, templates, tiers, and surfaces are **mostly orthogonal**: **Tools** and **Skills** have no UI of their own (Tools do work; Skills teach the agent); hosts render surfaces; **Community Templates** are content-only and do not bundle Apps, Plugins, Tools, or Skills unless wrapped in a **Pack**.
 
-**Tools** (`TOL.*`) and **surfaces** split cleanly: e.g. `tool-time-engine` is the **Tool**; Tempo canvas/widget/sidebar live on **Extension** or **Plugin** hosts in `central-shell`; dock/Wear/phone builds are **Apps** on **`APP.*`** **(proposed)** — see §1.1 and §3.
+**Tools** (`TOL.*`) and **surfaces** split cleanly: e.g. `tool-time-engine` is the **Tool**; Tempo canvas/bento/sidebar live on **Extension** or **Plugin** hosts in `central-shell`; dock/Wear/phone builds are **Apps** on **`APP.*`** **(proposed)** — see §1.1 and §3.
 
 Addressing uses Dewey v4: `LLL.MMM.CCC.III.PPP`. The last segment `PPP` is a **platform** (`DSK`, `COR`, `SVR`, …), never an ownership marker. Say **property**, never relation.
 
@@ -58,7 +58,7 @@ Powerline decision order: **App → Plugin → Skill → Tool → Pack → Exten
 
 **What it is**
 
-An **App** owns an **independent entry point** (`main`, container CMD, OS launcher / **dock icon**). It can **start, run, and stop without** the Central desktop shell, even when it reads the same vault or sync (`ENG.SYN`). Apps own the **six surface types** when the user opens a dedicated window or device build (canvas, widget, sidebar, taskbar, Wear OS, phone) — the things you click on the dock.
+An **App** owns an **independent entry point** (`main`, container CMD, OS launcher / **dock icon**). It can **start, run, and stop without** the Central desktop shell, even when it reads the same vault or sync (`ENG.SYN`). Apps own the **six surface types** when the user opens a dedicated window or device build (canvas, bento, sidebar, taskbar, Wear OS, phone) — the things you click on the dock.
 
 **Dewey:** New work classifies under the **`APP`** layer **(proposed)** — module codes per app (`APP.AGT`, `APP.TIM`, …). The layer is being registered in **[#370](https://github.com/PoweredUpLabs/Central/issues/370) / CNTRL-T-041** in `docs/taxonomy/` (not in this PR). Marketplace **browse/install** UI stays on **`EXT.MKT.*`** where relevant; installed App artifacts carry **`APP.*`** ids.
 
@@ -415,9 +415,9 @@ Host/surface ids: `CVS.*`, `SHL.*`, `TOL.*.210/310/350` on the **renderer**; har
 
 **What it is**
 
-**Community Templates** are **user-contributed template bundles for specific surfaces** — dashboards, editors, views, canvases, bento/widget layouts, and similar. Anyone with upload rights can publish them; any user can install them into a Space that already has the required types. They are **content, not code**: no `cargo` crate, no `plugin.toml`, no independent process or lifecycle.
+**Community Templates** are **user-contributed template bundles for specific surfaces** — dashboards, editors, views, canvases, bento layouts, and similar. Anyone with upload rights can publish them; any user can install them into a Space that already has the required types. They are **content, not code**: no `cargo` crate, no `plugin.toml`, no independent process or lifecycle.
 
-- They **target surface kinds** from §3: **Canvas**, **Widget**, **Sidebar** (layout presets), and **(proposed)** phone layouts — wherever the host exposes “apply template”.
+- They **target surface kinds** from §3: **Canvas**, **Bento**, **Sidebar** (layout presets), and **(proposed)** phone layouts — wherever the host exposes “apply template”.
 - They carry the **Community** ownership tier (§2.2) by default.
 
 **What it is NOT**
@@ -444,15 +444,15 @@ Community content does **not** use a separate **`COM` layer** — only **`HUB.*`
 
 #### 1.8.1 Template subtypes (at least these)
 
-Community Templates are not one blob format — contributors pick a **subtype** that matches the surface or structural element being templated. The list below is **at least these** six; hubs may add more (e.g. widget-only bento cards, sidebar inspector presets) under the same **`HUB.TMP.*` (proposed)** module with new `MMM` mnemonics.
+Community Templates are not one blob format — contributors pick a **subtype** that matches the surface or structural element being templated. The list below is **at least these** six; hubs may add more (e.g. extra bento cards, sidebar inspector presets) under the same **`HUB.TMP.*` (proposed)** module with new `MMM` mnemonics.
 
 **Pack overlap:** A **Pack** may bundle Community Templates **and** mint schema (`object_types`, `property_definitions`), seed **records** (`seeded_objects`), and ship **`system/template`** entries (`templates`). A standalone **Community Template** never includes those pack `contents` kinds — it only **fills or arranges** UI/content on types that already exist. Hub upload with new `ObjectType` / property definitions / seeded objects ⇒ **Pack**, not Community Template.
 
 | Subtype | One line | Targets (surface / structure) | Maps to in Central (real codes) |
 |---------|----------|-------------------------------|-----------------------------------|
-| **Object templates** | Reusable starting bodies for **objects** (notes, records, entities) of an **existing** type | New-object flow, type default template, block-tree starter | `system/template` objects; editor `CVS.SCM.220.201.DSK` (template block-tree editor), `CVS.SCM.220.202.DSK` (apply template to new object); type defaults `SHL.RAL.330.101.DSK`–`330.202.DSK` (templates widget in edit-type sidebar `SHL.RAL.250.001.DSK`) |
+| **Object templates** | Reusable starting bodies for **objects** (notes, records, entities) of an **existing** type | New-object flow, type default template, block-tree starter | `system/template` objects; editor `CVS.SCM.220.201.DSK` (template block-tree editor), `CVS.SCM.220.202.DSK` (apply template to new object); type defaults `SHL.RAL.330.101.DSK`–`330.202.DSK` (templates panel in edit-type sidebar `SHL.RAL.250.001.DSK`) |
 | **Shell layout templates** | Preset for **where chrome sits** — channel/space rails, top bar, right sidebar visibility, panel mode — not object content | Zones 1–3 + Zone 5 frame; adaptive shell | `SHL.ENT.010.001.DSK` (4-zone frame), `SHL.DOK.*`, `SHL.RAL.*`, `SHL.TOP.*`, `SHL.RAL.040.001.DSK`; mobile chrome `SHL.ENT.020.001.MOB` |
-| **Dashboard templates** | Saved **bento layout** and widget arrangement for a Space or global command center | Dashboard **canvas** surface (§3) | `SHL.BNT` — `SHL.BNT.010.002.DSK` (bento router), `SHL.BNT.240.101.DSK` / `SHL.BNT.240.102.DSK` (global vs Space overview), `SHL.BNT.110.202.DSK` (customize layout); community publish slot `HUB.TMP.DSH.110.201.DSK` **(proposed)** |
+| **Dashboard templates** | Saved **bento layout** and bento arrangement for a Space or global command center | Dashboard **canvas** surface (§3) | `SHL.BNT` — `SHL.BNT.010.002.DSK` (bento router), `SHL.BNT.240.101.DSK` / `SHL.BNT.240.102.DSK` (global vs Space overview), `SHL.BNT.110.202.DSK` (customize layout); community publish slot `HUB.TMP.DSH.110.201.DSK` **(proposed)** |
 | **Editor templates** | Block layout, slash commands, and editor chrome presets for editing **one object** | Zone 4 **block editor** canvas | `CVS.BLK` — `CVS.BLK.010.001.DSK` (object editor container), block types under `CVS.BLK.140.*` / `CVS.BLK.210.*`; tool slash embeds e.g. `PLG.INV.350.201.DSK` are **host Extension** surfaces, not template subtypes themselves |
 | **View templates** | Saved **query view** definition: layout mode, filters, sorts, columns, grouping — applied to a type or set | Zone 4 **view** mount (not the block editor body) | `CVS.QRY` — `CVS.QRY.010.001.DSK` (view chrome), `CVS.QRY.120.203.DSK` (layout chooser), layout bodies `CVS.QRY.210.201.DSK` (table), `220.201.DSK` (kanban), `230.201.DSK` (timeline), `240.101.DSK` (gallery); new row defaults `CVS.QRY.010.202.DSK` |
 | **Canvas templates** | Full Zone 4 **canvas mode** preset when the main body is not only a single object editor — dashboards, mounted tool timelines, or hybrid layouts | Zone 4 **canvas** (§3) | Parent modules `SHL.BNT`, `CVS.QRY`, `CVS.BLK`, and tool mounts `TOL.*.210.201.DSK` (e.g. `PLG.TPO.210.201.DSK`, `APP.LDG.210.201.DSK` on shell **Extension** hosts); community bundle id family `HUB.TMP.CVS.110.201.DSK` **(proposed)** when the preset spans modules |
@@ -482,7 +482,7 @@ A template bundle MUST be **self-contained** (all render assets addressable from
 | **`dewey`** | Primary Dewey id for the template family (e.g. `HUB.TMP.DSH.110.201.DSK` **(proposed)** or applying surface such as `SHL.BNT.240.102.DSK`). |
 | **`tier`** | Ownership tier metadata (`community`, `external`, …) — same vocabulary as `plugin.toml` `tier`. |
 | **`subtype`** | One of §1.8.1 (`object`, `shell_layout`, `dashboard`, `editor`, `view`, `canvas`). |
-| **`surfaces`** | One or more of the six surface kinds (§3): `canvas`, `widget`, `sidebar`, `taskbar`, `wear_os`, `phone`. |
+| **`surfaces`** | One or more of the six surface kinds (§3): `canvas`, `bento`, `sidebar`, `taskbar`, `wear_os`, `phone`. |
 | **`assets`** | Content-addressed blobs (layouts, block trees, icons) referenced by **`cid`**; thumbnails optional. |
 | **`compatibility`** | **(proposed)** `min_shell_version`, `required_types[]` (**canonical** `lib:type:*` ids from §9), optional `required_tools[]` — parallel to pack tool dependencies in `manifest.json`. |
 
@@ -493,11 +493,11 @@ A template bundle MUST be **self-contained** (all render assets addressable from
   "template_id": "hub-dashboard-weekly-review",
   "name": "Weekly review bento",
   "version": "1.0.0",
-  "description": "Space overview dashboard with capture and schedule widgets.",
+  "description": "Space overview dashboard with capture and schedule bentos.",
   "dewey": "HUB.TMP.DSH.110.201.DSK",
   "tier": "community",
   "subtype": "dashboard",
-  "surfaces": ["canvas", "widget"],
+  "surfaces": ["canvas", "bento"],
   "compatibility": {
     "min_shell_version": "0.1.0",
     "required_types": ["note", "time_block"]
@@ -549,7 +549,7 @@ A template bundle MUST be **self-contained** (all render assets addressable from
         "dewey": "HUB.TMP.DSH.110.201.DSK",
         "tier": "community",
         "subtype": "dashboard",
-        "surfaces": ["canvas", "widget"],
+        "surfaces": ["canvas", "bento"],
         "assets": { "layout": "bafy…" }
       },
       {
@@ -741,11 +741,11 @@ A **surface** is where the user sees UI. **Tools** do not own surfaces — **`ce
 | Surface | What it renders | Where it lives (Central shell) | Detach from shell? | Lifecycle · host |
 |---------|-----------------|--------------------------------|--------------------|------------------|
 | **Canvas** | Full Zone 4 body: block editor (`CVS.BLK`), query/board/timeline **views** (`CVS.QRY`), or dashboard canvas (`SHL.BNT` when the layout is the main mode) | Zone 4 · e.g. `PLG.TPO.210.201.DSK` (timeline / auto-scheduler mount), `APP.LDG.210.201.DSK` (ledger view), `CVS.BLK.180.203.DSK` (block chrome) | **No** — always inside the shell window's canvas | **Start:** Space selected + user opens view/object. **Stop:** navigate away or close object tab (`SHL.TTL.115.101.DSK`). **Host:** `central-shell` + `ui-bridge` models |
-| **Widget** *(surface kind; product = **Bento**)* | Small card or pill: bento slot on a dashboard, timer chip, status strip | Bento router `SHL.BNT.010.002.DSK`; tool Bentos in **300** slots on `SHL.BNT` or tool module **310** (e.g. `PLG.TPO.310.101.DSK` Active Billable Timer); top-bar pill `PLG.TPO.350.201.DSK` (`SHL.TOP`) | **Yes (goal)** — pin to Space dashboard (`SHL.BNT.240.102.DSK`); detached desk/phone/watch Bentos use a separate **App** host | **Start:** dashboard visible or top bar shown. **Suspend:** shell minimized (Bentos may persist on dashboard layout). **Host:** `central-shell` for in-shell Bentos; detached → **App** |
-| **Sidebar** | Inspector rows, edit-type band, tool shortcut links, plugin **panel** data shown in Zone 5 | Zone 5 `SHL.RAL.*` (properties `SHL.RAL.270.001.DSK`, edit-type `SHL.RAL.250.001.DSK`); Zone 2 `SHL.RAL` widgets rail (`SHL.RAL.210.005.DSK` installed tool shortcuts); Zone 1 `SHL.DOK` when pinned (`SHL.ENT.120.101.DSK` plugin slots) | **No** for `SHL.RAL` / `SHL.RAL` — fixed chrome width (320px RSB, 200px SPC) | **Start:** toggle Properties (`SHL.RAL.040.301.DSK`) or open edit-type mode. **Stop:** close sidebar / switch mode. **Host:** `central-shell` Slint trees under `ui/rsb/`, `ui/space-sidebar.slint` |
+| **Bento** *(surface kind)* | Small card or pill: bento slot on a dashboard, timer chip, status strip | Bento router `SHL.BNT.010.002.DSK`; tool Bentos in **300** slots on `SHL.BNT` or tool module **310** (e.g. `PLG.TPO.310.101.DSK` Active Billable Timer); top-bar pill `PLG.TPO.350.201.DSK` (`SHL.TOP`) | **Yes (goal)** — pin to Space dashboard (`SHL.BNT.240.102.DSK`); detached desk/phone/watch Bentos use a separate **App** host | **Start:** dashboard visible or top bar shown. **Suspend:** shell minimized (Bentos may persist on dashboard layout). **Host:** `central-shell` for in-shell Bentos; detached → **App** |
+| **Sidebar** | Inspector rows, edit-type band, tool shortcut links, plugin **panel** data shown in Zone 5 | Zone 5 `SHL.RAL.*` (properties `SHL.RAL.270.001.DSK`, edit-type `SHL.RAL.250.001.DSK`); Zone 2 `SHL.RAL` space rail (`SHL.RAL.210.005.DSK` installed tool shortcuts); Zone 1 `SHL.DOK` when pinned (`SHL.ENT.120.101.DSK` plugin slots) | **No** for `SHL.RAL` / `SHL.RAL` — fixed chrome width (320px RSB, 200px SPC) | **Start:** toggle Properties (`SHL.RAL.040.301.DSK`) or open edit-type mode. **Stop:** close sidebar / switch mode. **Host:** `central-shell` Slint trees under `ui/rsb/`, `ui/space-sidebar.slint` |
 | **Taskbar app** | Standalone OS affordance: dock icon, click opens a **dedicated window** (timer bar, mini ledger) | Dewey index maps **tempo-bar** → `PLG.TPO.150.101.DSK` (taskbar/dock timer); notification/dock badge direction `SHL.DOK.240.101.DSK` *(roadmap)* | **Yes** — separate window/process from main shell frame (`SHL.ENT.010.001.DSK`) | **Start:** user launches from OS dock or shell delegate. **Suspend:** OS background rules. **Stop:** quit window. **Host:** **(proposed)** companion `App` or shell child window — not fully built for Tempo yet |
 | **Wear OS** | Glanceable timer/control surface on Android Wear | Platform `AND` (see `PLG.NFC.410.401.AND` for NFC on Android); no Tempo wearable in tree yet | **Yes** — Wear OS app separate from desktop shell | **Start:** watch app open. **Suspend:** wrist-down / ambient. **Stop:** user exit. **Host:** future Wear **App** + sync via vault/`ENG.SYN` **(proposed)** |
-| **Phone** | Full mobile Central UI: adaptive chrome, touch layouts | `SHL.ENT.020.001.MOB` (bottom nav); tablet/widgets `SHL.ENT.060.001.MOB` *(roadmap)*; shared logic `ENG.*.COR` | **Yes** — mobile **App** (Slint MOB/Web) not embedded in desktop exe | **Start:** mobile app launch. **Stop:** OS lifecycle. **Host:** mobile `central-shell` build target **(proposed** for tool-specific phone surfaces) |
+| **Phone** | Full mobile Central UI: adaptive chrome, touch layouts | `SHL.ENT.020.001.MOB` (bottom nav); tablet/bentos `SHL.ENT.060.001.MOB` *(roadmap)*; shared logic `ENG.*.COR` | **Yes** — mobile **App** (Slint MOB/Web) not embedded in desktop exe | **Start:** mobile app launch. **Stop:** OS lifecycle. **Host:** mobile `central-shell` build target **(proposed** for tool-specific phone surfaces) |
 
 ### 3.2 “Lego bits” — one Tool, many surfaces on hosts
 
@@ -761,7 +761,7 @@ Ledger: **`tool-ledger-finance`** (**Tool**) + `central-shell` (**Extension**) h
 |-------|------|------|
 | **Engine** | **Tool** | `extensions/tool-time-engine` — `PLG.TPO.110.201.DSK` schema inject, scheduling API, `capability_manifest()` |
 | **Canvas** | **Extension** (shell host) | `PLG.TPO.210.201.DSK` timeline mount in Zone 4 — calls Tool |
-| **Widget** *(surface)* | **Extension** (shell host) | `PLG.TPO.310.101.DSK` bento; `PLG.TPO.350.201.DSK` top-bar pill — calls Tool |
+| **Bento** *(surface)* | **Extension** (shell host) | `PLG.TPO.310.101.DSK` bento; `PLG.TPO.350.201.DSK` top-bar pill — calls Tool |
 | **Sidebar** | **Extension** (shell host) | `SHL.RAL.210.005.DSK` tool shortcut — navigates to Tool-backed views |
 | **Taskbar** | **App** **(proposed)** | `PLG.TPO.150.101.DSK` tempo-bar — own entry point; uses same **Tool** crate |
 | **Wear OS** | **App** **(proposed)** | `PLG.TPO.410.101.AND` — Wear binary; uses same **Tool** crate |
@@ -781,7 +781,7 @@ Future **`plugins/tempo`** or plugin-wrapped Billbot would shift **some** surfac
 
 Not parsed by `central-plugin-sdk` today (`Contributes` has seam ids only). Intended shape for Tempo once `plugins/tempo` ships:
 
-> **Schema token decision (CNTRL-T-067):** `kind = "widget"` below is the proposed manifest **surface kind** name. Product UI and Dewey docs use **Bento** (`SHL.BNT`). Renaming the schema token is a follow-up; do not silently change it in manifests without an SDK bump.
+> **Schema token decision (CNTRL-T-067):** `kind = "bento"` below is the proposed manifest **surface kind** name. Product UI and Dewey docs use **Bento** (`SHL.BNT`). It was renamed from `widget` on 2026-12-30; change it again only with an SDK bump.
 
 ```toml
 # (proposed) [[surfaces]] on a Plugin or Extension host — invokes tool-time-engine (Tool)
@@ -792,12 +792,12 @@ dewey = "PLG.TPO.210.201.DSK"
 host = "central-shell"
 
 [[surfaces]]
-kind = "widget"
+kind = "bento"
 dewey = "PLG.TPO.310.101.DSK"
 host = "central-shell"
 
 [[surfaces]]
-kind = "widget"
+kind = "bento"
 dewey = "PLG.TPO.350.201.DSK"
 host = "central-shell"  # top-bar variant
 
@@ -829,18 +829,18 @@ Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from
 | Surface | App | Plugin | Skill | Tool | Connector | Extension | Pack | **Community Template** |
 |---------|-----|--------|-------|------|-----------|-----------|------|------------------------|
 | **Canvas** | **Conditional** — shell is Zone 4 host | **Yes** — `AGT.PRF`, plugin panels | **No** | **No** | **No** | **Yes** — hosts `TOL.*.210.*`, `CVS.QRY` over Tools | **Yes** — injected views (`pack-freelance-ops`); rendered by host | **Yes** — dashboard / view / editor layouts (`SHL.BNT`, `CVS.QRY`, `CVS.BLK`) |
-| **Widget** *(surface)* | **Conditional** — standalone App chrome | **Yes** — Agent CC / bento when plugin hosts | **No** | **No** | **No** | **Yes** — `TOL.*.310/350` Bentos over Tools | **Conditional** — via referenced Tools + host | **Yes** — bento card layouts (`SHL.BNT.240.102`) |
+| **Bento** *(surface)* | **Conditional** — standalone App chrome | **Yes** — Agent CC / bento when plugin hosts | **No** | **No** | **No** | **Yes** — `TOL.*.310/350` Bentos over Tools | **Conditional** — via referenced Tools + host | **Yes** — bento card layouts (`SHL.BNT.240.102`) |
 | **Sidebar** | **No** | **Yes** — `SHL.RAL`, settings | **No** | **No** | **Conditional** — status via Plugin (`PLG.BNK.510.*`) | **Yes** — shortcuts, inspector | **No** | **Conditional** — inspector/layout presets where host allows |
-| **Taskbar** | **Yes** — Tempo dock **App** `PLG.TPO.150` | **No** | **No** | **No** | **No** | **No** — in-shell pill is **widget**, not taskbar | **No** | **No** |
+| **Taskbar** | **Yes** — Tempo dock **App** `PLG.TPO.150` | **No** | **No** | **No** | **No** | **No** — in-shell pill is **bento**, not taskbar | **No** | **No** |
 | **Wear OS** | **Yes** — Wear **App** **(proposed)** | **No** | **No** | **No** | **No** | **No** | **No** | **Conditional** **(proposed)** — glance layouts if Wear host supports apply |
-| **Phone** | **Yes** — MOB **App** | **Conditional** | **No** | **No** | **No** | **Conditional** — shell-hosted MOB UI | **No** | **Conditional** **(proposed)** — MOB canvas/widget templates |
+| **Phone** | **Yes** — MOB **App** | **Conditional** | **No** | **No** | **No** | **Conditional** — shell-hosted MOB UI | **No** | **Conditional** **(proposed)** — MOB canvas/bento templates |
 
 ### 3.6 Which surface should I pick?
 
 | User job | Surface |
 |----------|---------|
 | Edit objects, boards, timelines, dashboards as the main focus | **Canvas** (`CVS.*`, `TOL.*.210.*`) |
-| At-a-glance status on a Space dashboard or top bar | **Widget** surface / **Bento** (`SHL.BNT` / `TOL.*.310.*`, `SHL.TOP` / `350`) |
+| At-a-glance status on a Space dashboard or top bar | **Bento** surface (`SHL.BNT` / `TOL.*.310.*`, `SHL.TOP` / `350`) |
 | Properties, type editing, tool shortcuts in chrome | **Sidebar** (`SHL.RAL`) |
 | Always-visible timer/ledger outside the main window | **Taskbar app** (`PLG.TPO.150.*` pattern) |
 | Wrist glance, NFC-adjacent flows | **Wear OS** (`*.AND`) |
@@ -942,7 +942,7 @@ flowchart TD
 | `plugins/hello` | Plugin | SDK seam sample | First-party | — |
 | `extensions/tool-ledger-finance` | **Tool** | Capability only; views on shell **Extension** | First-party | `APP.LDG` |
 | `extensions/tool-billbot` | **Tool** | `/invoice` embed = **Extension** surface (`PLG.INV.350`) | First-party | `PLG.INV` |
-| `extensions/tool-time-engine` | **Tool** | Engine; canvas/widget = shell **Extension**; dock/Wear = **Apps** | First-party | `PLG.TPO` |
+| `extensions/tool-time-engine` | **Tool** | Engine; canvas/bento = shell **Extension**; dock/Wear = **Apps** | First-party | `PLG.TPO` |
 | `extensions/tool-community-engine` | **Tool** | Voting capability (“community” = product name) | First-party | `TOL.POL` |
 | `extensions/conn-anytype-mcp` | Plugin (connector subtype) | MCP bridge card on `EXT.MKT.213` | First-party | `PLG.ATP` |
 | *(not in monorepo yet)* | **Skill** | Agent playbook; pack `dependencies[]`; Agent CC only | Community / External **(proposed)** | **`AGT.SKL.*` (proposed)** |

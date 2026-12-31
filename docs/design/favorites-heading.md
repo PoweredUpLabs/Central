@@ -25,7 +25,7 @@ icons, `section-header` and the "section more" button. No new colours or sizes.
 - Keyboard: Enter or Space on the focused heading toggles it.
 
 ## In the app
-`WidgetSection` in `apps/central-shell/ui/sidebar/rows.slint` draws this heading for every
+`RailSection` in `apps/central-shell/ui/sidebar/rows.slint` draws this heading for every
 section. The Favorites heading text should carry `SHL.RAL.210.012.DSK` as its accessible label.
 Today it carries `SHL.RAL.210.003.DSK`, which the section test
-`shl_ral_020_001_widgets_sidebar_anytype_layout` looks for. Change both together.
+`shl_ral_020_001_space_rail_anytype_layout` looks for. Change both together.

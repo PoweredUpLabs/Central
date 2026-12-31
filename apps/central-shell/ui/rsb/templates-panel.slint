@@ -1,4 +1,4 @@
-// SHL.RAL.330 — Templates widget in the editing-type sidebar (#205, #731).
+// SHL.RAL.330 — Templates panel in the editing-type sidebar (#205, #731).
 // Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `2368:45983`.
 //
 // The type's templates as cards. Codes:
@@ -79,9 +79,9 @@ component TemplateCard inherits Rectangle {
     }
 }
 
-/// SHL.RAL.330 — Templates widget. Adding or opening a template acts at once; the
+/// SHL.RAL.330 — Templates panel. Adding or opening a template acts at once; the
 /// default pick (`default-template`) is part of the sidebar's draft.
-export component TemplatesWidget inherits VerticalLayout {
+export component TemplatesPanel inherits VerticalLayout {
     in property <[UiTemplateCard]> templates;
     // Comma-separated ids in card order, for the list's value.
     in property <string> template-ids;

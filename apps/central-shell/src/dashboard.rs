@@ -17,8 +17,8 @@ use ui_bridge::dashboard_data::{
     FileBackup, StorageHealth,
 };
 
-/// Built-in bento widgets, in slot-router order before rotation.
-pub use ui_bridge::dashboard_data::BUILTIN_WIDGETS;
+/// Built-in bentos, in slot-router order before rotation.
+pub use ui_bridge::dashboard_data::BUILTIN_BENTOS;
 
 use crate::{CentralShell, CentralUiBridge, ShlBnt};
 
@@ -63,8 +63,8 @@ impl LayoutControls {
     fn from_layout(layout: &DashboardLayout) -> Self {
         let ids: Vec<&str> = layout.visible_ids().collect();
         let (built_in, added): (Vec<&str>, Vec<&str>) =
-            ids.into_iter().partition(|id| BUILTIN_WIDGETS.contains(id));
-        let rotation = (0..BUILTIN_WIDGETS.len() as i32)
+            ids.into_iter().partition(|id| BUILTIN_BENTOS.contains(id));
+        let rotation = (0..BUILTIN_BENTOS.len() as i32)
             .find(|rotation| slot_order(*rotation, 0) == built_in)
             .unwrap_or(0);
         Self {
@@ -282,12 +282,12 @@ fn clamp_extra_slots(extra_slots: i32) -> i32 {
     extra_slots.clamp(0, 3)
 }
 
-/// Slot order after rotation, then any widgets added from the toolbar.
+/// Slot order after rotation, then any bentos added from the toolbar.
 pub fn slot_order(rotation: i32, extra_slots: i32) -> Vec<String> {
-    let len = BUILTIN_WIDGETS.len();
+    let len = BUILTIN_BENTOS.len();
     let rot = rotation.rem_euclid(len as i32) as usize;
     let mut order: Vec<String> = (0..len)
-        .map(|index| BUILTIN_WIDGETS[(index + rot) % len].to_string())
+        .map(|index| BUILTIN_BENTOS[(index + rot) % len].to_string())
         .collect();
     for slot in 1..=clamp_extra_slots(extra_slots) {
         order.push(format!("added-slot-{slot}"));
@@ -312,8 +312,8 @@ pub fn format_dashboard_route(
     )
 }
 
-/// `added:N` for the Add Widget toolbar.
-pub fn format_added_widgets(extra_slots: i32) -> String {
+/// `added:N` for the Add Bento toolbar.
+pub fn format_added_bentos(extra_slots: i32) -> String {
     format!("added:{}", clamp_extra_slots(extra_slots))
 }
 

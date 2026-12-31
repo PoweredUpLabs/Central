@@ -42,7 +42,7 @@ pub fn publish_sprint23(window: &CentralShell, vault: &VaultManager, space_id: &
     bridge.set_profile_description(profile.description.clone().into());
     bridge.set_profile_summary(must(vault.profile_line(space_id), "profile line").into());
     bridge.set_home_summary(must(vault.home_line(space_id), "home").into());
-    bridge.set_widget_summary(must(vault.widget_line(space_id), "widget").into());
+    bridge.set_bento_summary(must(vault.bento_line(space_id), "bento").into());
     bridge.set_sidebar_summary(must(vault.sidebar_line(space_id), "sidebar").into());
     bridge.set_sidebar_rows(row_model(must(
         vault.sidebar_entries(space_id),
@@ -175,9 +175,9 @@ pub fn wire_sprint23(window: &CentralShell, vault: Rc<RefCell<VaultManager>>, sp
     let weak = window.as_weak();
     let vault_cb = vault.clone();
     let space = space_id.clone();
-    bridge.on_cycle_widget(move || {
+    bridge.on_cycle_bento(move || {
         let vault = vault_cb.borrow();
-        must(vault.cycle_widget(&space), "widget");
+        must(vault.cycle_bento(&space), "bento");
         refresh(&weak, &vault, &space);
     });
 
@@ -191,8 +191,8 @@ pub fn wire_sprint23(window: &CentralShell, vault: Rc<RefCell<VaultManager>>, sp
             (entries.get(source as usize), entries.get(target as usize))
         {
             must(
-                vault.move_widget_before(&space, &source.key, &target.key),
-                "move widget",
+                vault.move_bento_before(&space, &source.key, &target.key),
+                "move bento",
             );
         }
         refresh(&weak, &vault, &space);

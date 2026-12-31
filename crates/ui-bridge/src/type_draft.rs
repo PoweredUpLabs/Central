@@ -1,7 +1,7 @@
 //! The editing-type sidebar's draft (`SHL.RAL.250.001`, Save and Cancel `SHL.RAL.250.207`).
 //!
 //! Opening the sidebar takes a [`TypeDraft`] snapshot of the type. Names stay in the
-//! sidebar's fields until Save. The Layout widget and the Description switch apply at
+//! sidebar's fields until Save. The Layout panel and the Description switch apply at
 //! once (so the open object previews them); Cancel turns the snapshot back into intents
 //! that undo them. Save applies the names; on the first error it stops and the caller
 //! keeps the sidebar open with the message.
@@ -72,7 +72,7 @@ impl TypeDraft {
         }])
     }
 
-    /// SHL.RAL.330.202 — the default template picked in the Templates widget waits
+    /// SHL.RAL.330.202 — the default template picked in the Templates panel waits
     /// for Save. An empty pick, or the default as it was, sends nothing: the default
     /// can be changed but not cleared.
     pub fn default_template_intent(&self, chosen: &str) -> Option<SchemaIntent> {

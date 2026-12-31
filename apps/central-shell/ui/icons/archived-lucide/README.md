@@ -71,7 +71,7 @@ Dewey **(proposed):** `SHL.ENT.010.003.ARC.DSK` — see
 | `swap_vert.svg` | `arrow-up-down` |
 | `sync.svg` | `refresh-cw` |
 | `tune.svg` | `sliders-horizontal` |
-| `widgets.svg` | `blocks` |
+| `bentos.svg` | `blocks` |
 | `line_chevron_left.svg` | `chevron-left` |
 | `line_chevron_right.svg` | `chevron-right` |
 | `line_dashed_circle.svg` | `circle-dashed` |

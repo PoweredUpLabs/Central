@@ -621,7 +621,7 @@ impl VaultManager {
         if self.indexer.schema_table_exists("type_layouts")? {
             self.indexer.upsert_type_layout(space_id, &layout)?;
         }
-        self.ensure_type_widget(space_id, &layout)?;
+        self.ensure_type_bento(space_id, &layout)?;
         Ok(layout)
     }
 

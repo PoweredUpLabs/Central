@@ -1,15 +1,15 @@
-// Collapsible widgets-rail sections (order from `SidebarUiBridge.section_slots`).
+// Collapsible space-rail sections (order from `SidebarUiBridge.section_slots`).
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { CentralUiBridge } from "../shell-bridge.slint";
 import { PluginUiBridge } from "../plugin-slots.slint";
 import { SidebarUiBridge } from "sidebar-bridge.slint";
-import { IconButton, NavRow, RowIcon, WidgetSection, EmptyNote } from "rows.slint";
+import { IconButton, NavRow, RowIcon, RailSection, EmptyNote } from "rows.slint";
 import { SchemaUiBridge } from "../cvs-scm.slint";
 import { StrikeTitle } from "../strike-title.slint";
-import { WidgetBoard } from "widget-board.slint";
+import { BentoBoard } from "bento-board.slint";
 import { TypeLook } from "type-look.slint";
 
-export component WidgetsRailSections inherits VerticalLayout {
+export component RailBentoSections inherits VerticalLayout {
     // Each section keeps its own foot, so an empty slot adds no gap. The foot is
     // the library rail's section gap (spacing-md) plus the bento's 4px top and bottom.
     spacing: 0px;
@@ -43,13 +43,13 @@ export component WidgetsRailSections inherits VerticalLayout {
         spacing: 0px;
         if slot.id == "favorites" : VerticalLayout {
             spacing: 0px;
-                        WidgetSection {
+                        RailSection {
                             padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Favorites";
                             dewey: "SHL.RAL.210.003.DSK";
                             menu-dewey: "SHL.RAL.410.104.DSK";
                             menu-hide => { SidebarUiBridge.set-section-hidden("favorites", true); }
-                            menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
+                            menu-manage => { SidebarUiBridge.toggle-bentos-edit(); }
                             value: CentralUiBridge.space_favorites_summary;
 
                             if CentralUiBridge.space_favorites.length == 0 && CentralUiBridge.s19_favorites.length == 0 : EmptyNote {
@@ -89,14 +89,14 @@ export component WidgetsRailSections inherits VerticalLayout {
         }
         if slot.id == "types" : VerticalLayout {
             spacing: 0px;
-                        WidgetSection {
+                        RailSection {
                             padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Types";
                             dewey: "SHL.RAL.210.002.DSK";
                             menu-dewey: "SHL.RAL.410.103.DSK";
                             menu-types: true;
                             menu-hide => { SidebarUiBridge.set-section-hidden("types", true); }
-                            menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
+                            menu-manage => { SidebarUiBridge.toggle-bentos-edit(); }
                             menu-new-type => {
                                 CentralUiBridge.new_type_name = "";
                                 CentralUiBridge.new_type_props_csv = "Status, Priority, Notes";
@@ -177,7 +177,7 @@ export component WidgetsRailSections inherits VerticalLayout {
         for plugin-section in PluginUiBridge.space-sections : VerticalLayout {
             visible: plugin-section.section-id == slot.id;
             spacing: 0px;
-            WidgetSection {
+            RailSection {
                 padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                 title: plugin-section.title;
                 dewey: plugin-section.header-dewey;
@@ -265,13 +265,13 @@ export component WidgetsRailSections inherits VerticalLayout {
         }
         if slot.id == "saved_views" && SidebarUiBridge.show_saved_views_section : VerticalLayout {
             spacing: 0px;
-                        WidgetSection {
+                        RailSection {
                             padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Saved views";
                             dewey: "SHL.RAL.210.004.DSK";
                             menu-dewey: "SHL.RAL.410.104.DSK";
                             menu-hide => { SidebarUiBridge.set-section-hidden("saved_views", true); }
-                            menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
+                            menu-manage => { SidebarUiBridge.toggle-bentos-edit(); }
                             value: "section";
 
                             if CentralUiBridge.space_saved_views.length == 0 : EmptyNote {
@@ -299,13 +299,13 @@ export component WidgetsRailSections inherits VerticalLayout {
         }
         if slot.id == "tools" : VerticalLayout {
             spacing: 0px;
-                        WidgetSection {
+                        RailSection {
                             padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Tools";
                             dewey: "SHL.RAL.210.005.DSK";
                             menu-dewey: "SHL.RAL.410.104.DSK";
                             menu-hide => { SidebarUiBridge.set-section-hidden("tools", true); }
-                            menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
+                            menu-manage => { SidebarUiBridge.toggle-bentos-edit(); }
                             value: "section";
 
                             if CentralUiBridge.space_tools.length == 0 : EmptyNote {
@@ -332,13 +332,13 @@ export component WidgetsRailSections inherits VerticalLayout {
         }
         if slot.id == "recent" : VerticalLayout {
             spacing: 0px;
-                        WidgetSection {
+                        RailSection {
                             padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
                             title: "Recent";
                             dewey: "SHL.RAL.210.006.DSK";
                             menu-dewey: "SHL.RAL.410.104.DSK";
                             menu-hide => { SidebarUiBridge.set-section-hidden("recent", true); }
-                            menu-manage => { SidebarUiBridge.toggle-widgets-edit(); }
+                            menu-manage => { SidebarUiBridge.toggle-bentos-edit(); }
                             value: "section";
 
                             if CentralUiBridge.recent_objects.length == 0 : EmptyNote {
@@ -395,9 +395,9 @@ export component WidgetsRailSections inherits VerticalLayout {
                         }
 
         }
-        if slot.id == "widgets" : VerticalLayout {
+        if slot.id == "bentos" : VerticalLayout {
             spacing: 0px;
-            WidgetBoard { padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm; }
+            BentoBoard { padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm; }
         }
     }
 }

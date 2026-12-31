@@ -133,8 +133,8 @@ pub use store::{
     ACCOUNT_SPACE_ID, BACKUP_MANIFEST_VERSION, MANIFEST_FILE,
 };
 pub use surfaces::{
-    sidebar_widget_section_title, FavoriteNode, SidebarWidget, SidebarWidgetKind,
-    ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID, SIDEBAR_WIDGET_SECTION_IDS,
+    sidebar_bento_section_title, FavoriteNode, SidebarBento, SidebarBentoKind,
+    ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID, SIDEBAR_BENTO_SECTION_IDS,
 };
 pub use team_access::{
     check_invite_emails, CommunitySettings, CommunityType, JoinOutcome, PendingInvite, SpaceRole,

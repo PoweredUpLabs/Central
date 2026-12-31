@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RAL.020.001.DSK` — the widgets sidebar in Anytype's layout, with the
+//! Dewey: `SHL.RAL.020.001.DSK` — the space rail in Anytype's layout, with the
 //! active space's name in its header.
 
 mod common;
@@ -62,14 +62,14 @@ fn same_row(
 /// button, then folding sections whose actions sit in the heading row, and Bin
 /// last. The old
 /// Sprint 19 overlay (bottom 420px) is gone, so its controls sit in the flow.
-pub fn shl_ral_020_001_widgets_sidebar_anytype_layout() {
+pub fn shl_ral_020_001_space_rail_anytype_layout() {
     common::run_shell(|window| async move {
         let sidebar = one(&window, "SHL.RAL.020.001.DSK#text");
         let left = sidebar.absolute_position().x;
         let right = left + sidebar.size().width;
         assert!(
             (sidebar.size().width - 256.0).abs() < 2.0,
-            "widgets sidebar is 256 wide, was {}",
+            "space rail is 256 wide, was {}",
             sidebar.size().width
         );
 
@@ -96,7 +96,7 @@ pub fn shl_ral_020_001_widgets_sidebar_anytype_layout() {
         }
 
         // Sections as Figma `space-rail/default` draws them: Favorites, Types, Recent.
-        // (Agents, Tools and Widgets are not in that frame; Saved views is hidden.)
+        // (Agents, Tools and Bentos are not in that frame; Saved views is hidden.)
         let favorites = one(&window, "SHL.RAL.210.003.DSK#text");
         let types = one(&window, "SHL.RAL.210.002.DSK@!toggle");
         let recent = one(&window, "SHL.RAL.210.006.DSK@!toggle");

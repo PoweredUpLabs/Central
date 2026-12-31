@@ -3,7 +3,7 @@
 //! Vault access stays on `VaultManager` query / mutation APIs (no direct SQLite).
 
 use db_core::{
-    sidebar_widget_section_title, ObjectType, PropertyValue, QueryCapability, SidebarWidgetKind,
+    sidebar_bento_section_title, ObjectType, PropertyValue, QueryCapability, SidebarBentoKind,
     VaultError, VaultManager,
 };
 use editor_block::BlockTreeStateMachine;
@@ -16,7 +16,9 @@ const SHOW_EMPTY_PROP: &str = "show_empty_types";
 const RAIL_SHOWN_PROP: &str = "rail_types_shown";
 const RAIL_HIDDEN_PROP: &str = "rail_types_hidden";
 const PINNED_PROP: &str = "pinned";
-const WIDGET_LAYOUT_PROP: &str = "widget_layout";
+const BENTO_LAYOUT_PROP: &str = "bento_layout";
+// Saved by builds from before bentos were renamed; still read, never written.
+const OLD_BENTO_LAYOUT_PROP: &str = "widget_layout";
 const FAVORITE_IDS_KEY: &str = "favorite_ids";
 
 /// Space home landing (`SHL.RAL.210.210` / `110.303` path).
@@ -80,10 +82,10 @@ impl SpaceHome {
     }
 }
 
-/// Widget kind for the sidebar board (`SHL.RAL.350.*`).
+/// Bento kind for the sidebar board (`SHL.RAL.350.*`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum WidgetKind {
+pub enum BentoKind {
     Link,
     Tree,
     List,
@@ -94,7 +96,7 @@ pub enum WidgetKind {
     Gallery,
 }
 
-impl WidgetKind {
+impl BentoKind {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Link => "link",
@@ -122,15 +124,15 @@ impl WidgetKind {
         }
     }
 
-    fn storage_kind(self) -> SidebarWidgetKind {
+    fn storage_kind(self) -> SidebarBentoKind {
         match self {
             Self::Link | Self::Calendar | Self::Board | Self::Gallery => {
-                SidebarWidgetKind::SingleLink
+                SidebarBentoKind::SingleLink
             }
-            Self::Tree => SidebarWidgetKind::Tree,
-            Self::List => SidebarWidgetKind::ShortList,
-            Self::CompactList => SidebarWidgetKind::CompactList,
-            Self::TypeDefault => SidebarWidgetKind::TypeDefault,
+            Self::Tree => SidebarBentoKind::Tree,
+            Self::List => SidebarBentoKind::ShortList,
+            Self::CompactList => SidebarBentoKind::CompactList,
+            Self::TypeDefault => SidebarBentoKind::TypeDefault,
         }
     }
 
@@ -166,15 +168,15 @@ pub enum SidebarIntent {
     ToggleFavorite {
         object_id: String,
     },
-    SetWidget {
+    SetBento {
         id: String,
-        kind: WidgetKind,
+        kind: BentoKind,
         target_id: String,
     },
-    ReorderWidgets {
+    ReorderBentos {
         ordered: Vec<String>,
     },
-    RemoveWidget {
+    RemoveBento {
         id: String,
     },
     OpenBin,
@@ -215,22 +217,22 @@ pub enum SidebarIntent {
     SetSidebarMode {
         mode: String,
     },
-    OpenWidget {
-        widget_id: String,
+    OpenBento {
+        bento_id: String,
     },
-    WidgetFromOpenObject,
-    WidgetFromDrop {
+    BentoFromOpenObject,
+    BentoFromDrop {
         object_id: String,
     },
-    CycleWidgetLayout {
-        widget_id: String,
+    CycleBentoLayout {
+        bento_id: String,
     },
-    /// Pick a widget's layout from its appearance menu (SHL.BNT.410.101).
-    SetWidgetLayout {
-        widget_id: String,
-        kind: WidgetKind,
+    /// Pick a bento's layout from its appearance menu (SHL.BNT.410.101).
+    SetBentoLayout {
+        bento_id: String,
+        kind: BentoKind,
     },
-    SetWidgetsEditOpen {
+    SetBentosEditOpen {
         open: bool,
     },
     MoveSidebarSection {
@@ -241,7 +243,7 @@ pub enum SidebarIntent {
         section_id: String,
         hidden: bool,
     },
-    MoveSidebarWidget {
+    MoveSidebarBento {
         source_id: String,
         target_id: String,
     },
@@ -276,16 +278,16 @@ pub struct SidebarSession {
     pub pins_csv: String,
     pub favorites_csv: String,
     pub recent_csv: String,
-    pub widgets_digest: String,
-    pub widget_kinds_digest: String,
-    pub opened_widget: String,
+    pub bentos_digest: String,
+    pub bento_kinds_digest: String,
+    pub opened_bento: String,
     pub sidebar_mode: String,
     pub delete_confirm_open: bool,
     pub delete_space_result: String,
     pub drop_digest: String,
     pub last_error: String,
     pub default_type_key: String,
-    pub widgets_edit_open: bool,
+    pub bentos_edit_open: bool,
     pub sections_digest: String,
     pub section_slots: Vec<SidebarSectionSlot>,
     pub hidden_sections: Vec<SidebarSectionSlot>,
@@ -303,7 +305,7 @@ impl SidebarSession {
         self.sidebar_mode = vault
             .sidebar_view_mode(space_id)
             .map(|m| m.as_token().to_string())
-            .unwrap_or_else(|_| "widgets".to_string());
+            .unwrap_or_else(|_| "bentos".to_string());
 
         let capability = QueryCapability::owner();
         let docs = vault
@@ -342,7 +344,7 @@ impl SidebarSession {
 
         self.types_digest = types_digest(vault, space_id, self.show_empty_types);
         self.bin_digest = bin_digest(vault, space_id, &self.bin_selected_csv);
-        refresh_widgets(self, vault, space_id);
+        refresh_bentos(self, vault, space_id);
         self.sections_digest = vault
             .sidebar_sections_summary(space_id)
             .unwrap_or_else(|_| "order:|hidden:".to_string());
@@ -350,7 +352,7 @@ impl SidebarSession {
         let mut all_slots = Vec::new();
         let mut hidden = Vec::new();
         for (id, shown) in slots {
-            let title = sidebar_widget_section_title(&id).to_string();
+            let title = sidebar_bento_section_title(&id).to_string();
             let row = SidebarSectionSlot {
                 id: id.clone(),
                 title,
@@ -412,32 +414,46 @@ fn bin_digest(vault: &VaultManager, space_id: &str, selected_csv: &str) -> Strin
     )
 }
 
-fn refresh_widgets(session: &mut SidebarSession, vault: &VaultManager, space_id: &str) {
-    let widgets = vault.list_sidebar_widgets(space_id).unwrap_or_default();
+fn refresh_bentos(session: &mut SidebarSession, vault: &VaultManager, space_id: &str) {
+    let bentos = vault.list_sidebar_bentos(space_id).unwrap_or_default();
     let mut kinds = Vec::new();
     let mut rows = Vec::new();
-    for w in &widgets {
-        let layout = widget_layout(vault, &w.id);
+    for w in &bentos {
+        let layout = bento_layout(vault, &w.id);
         let kind = layout
             .as_deref()
-            .and_then(WidgetKind::parse)
+            .and_then(BentoKind::parse)
             .unwrap_or(match w.kind {
-                SidebarWidgetKind::SingleLink => WidgetKind::Link,
-                SidebarWidgetKind::Tree => WidgetKind::Tree,
-                SidebarWidgetKind::ShortList => WidgetKind::List,
-                SidebarWidgetKind::CompactList => WidgetKind::CompactList,
-                SidebarWidgetKind::TypeDefault => WidgetKind::TypeDefault,
+                SidebarBentoKind::SingleLink => BentoKind::Link,
+                SidebarBentoKind::Tree => BentoKind::Tree,
+                SidebarBentoKind::ShortList => BentoKind::List,
+                SidebarBentoKind::CompactList => BentoKind::CompactList,
+                SidebarBentoKind::TypeDefault => BentoKind::TypeDefault,
             });
         kinds.push(kind.as_str().to_string());
         rows.push(format!("{}:{}:{}", w.id, kind.as_str(), w.target));
     }
-    session.widget_kinds_digest = format!("ready:{}", kinds.join(","));
-    session.widgets_digest = rows.join("|");
+    session.bento_kinds_digest = format!("ready:{}", kinds.join(","));
+    session.bentos_digest = rows.join("|");
 }
 
-fn widget_layout(vault: &VaultManager, widget_id: &str) -> Option<String> {
-    let doc = vault.get_object(widget_id).ok().flatten()?;
-    match doc.public_properties.get(WIDGET_LAYOUT_PROP) {
+/// The id for a bento made from an object, reusing one saved under the old name.
+fn saved_bento_id(vault: &VaultManager, way: &str, object_id: &str) -> Result<String, VaultError> {
+    let old = format!("widget-{way}-{object_id}");
+    if vault.get_object(&old)?.is_some() {
+        Ok(old)
+    } else {
+        Ok(format!("bento-{way}-{object_id}"))
+    }
+}
+
+fn bento_layout(vault: &VaultManager, bento_id: &str) -> Option<String> {
+    let doc = vault.get_object(bento_id).ok().flatten()?;
+    let saved = doc
+        .public_properties
+        .get(BENTO_LAYOUT_PROP)
+        .or_else(|| doc.public_properties.get(OLD_BENTO_LAYOUT_PROP));
+    match saved {
         Some(PropertyValue::Text(s)) if !s.is_empty() => Some(s.clone()),
         _ => None,
     }
@@ -692,7 +708,7 @@ pub fn apply_sidebar_intent(
                 vault.add_favorite(&space_id, object_id)?;
             }
         }
-        SidebarIntent::SetWidget {
+        SidebarIntent::SetBento {
             id,
             kind,
             target_id,
@@ -703,8 +719,8 @@ pub fn apply_sidebar_intent(
                 .flatten()
                 .map(|d| d.title().to_string())
                 .unwrap_or_else(|| kind.as_str().to_string());
-            let order = vault.list_sidebar_widgets(&space_id)?.len() as i64;
-            vault.upsert_sidebar_widget(
+            let order = vault.list_sidebar_bentos(&space_id)?.len() as i64;
+            vault.upsert_sidebar_bento(
                 &space_id,
                 id,
                 &title,
@@ -715,17 +731,17 @@ pub fn apply_sidebar_intent(
             if let Some(layout) = kind.layout_token() {
                 let _ = vault.set_typed_property(
                     id,
-                    WIDGET_LAYOUT_PROP,
+                    BENTO_LAYOUT_PROP,
                     PropertyValue::Text(layout.to_string()),
                     true,
                 );
             }
         }
-        SidebarIntent::ReorderWidgets { ordered } => {
-            let existing = vault.list_sidebar_widgets(&space_id)?;
+        SidebarIntent::ReorderBentos { ordered } => {
+            let existing = vault.list_sidebar_bentos(&space_id)?;
             for (index, id) in ordered.iter().enumerate() {
                 if let Some(w) = existing.iter().find(|w| &w.id == id) {
-                    vault.upsert_sidebar_widget(
+                    vault.upsert_sidebar_bento(
                         &space_id,
                         &w.id,
                         &w.title,
@@ -736,7 +752,7 @@ pub fn apply_sidebar_intent(
                 }
             }
         }
-        SidebarIntent::RemoveWidget { id } => {
+        SidebarIntent::RemoveBento { id } => {
             let _ = vault.move_object_to_bin(id);
             let _ = vault.purge_object_from_bin(id);
         }
@@ -874,17 +890,17 @@ pub fn apply_sidebar_intent(
                 vault.set_sidebar_view_mode(&space_id, parsed)?;
             }
         }
-        SidebarIntent::OpenWidget { widget_id } => {
-            if widget_id.is_empty() {
-                let widgets = vault.list_sidebar_widgets(&space_id)?;
-                if let Some(first) = widgets.first() {
-                    session.opened_widget = vault.open_sidebar_widget(&space_id, &first.id)?;
+        SidebarIntent::OpenBento { bento_id } => {
+            if bento_id.is_empty() {
+                let bentos = vault.list_sidebar_bentos(&space_id)?;
+                if let Some(first) = bentos.first() {
+                    session.opened_bento = vault.open_sidebar_bento(&space_id, &first.id)?;
                 }
             } else {
-                session.opened_widget = vault.open_sidebar_widget(&space_id, widget_id)?;
+                session.opened_bento = vault.open_sidebar_bento(&space_id, bento_id)?;
             }
         }
-        SidebarIntent::WidgetFromOpenObject => {
+        SidebarIntent::BentoFromOpenObject => {
             let Some(object_id) = active_object_id
                 .map(str::to_string)
                 .filter(|s| !s.is_empty())
@@ -892,53 +908,53 @@ pub fn apply_sidebar_intent(
                 session.refresh(vault, &space_id);
                 return Ok(());
             };
-            let widget_id = format!("widget-from-{object_id}");
+            let bento_id = saved_bento_id(vault, "from", &object_id)?;
             apply_sidebar_intent(
                 vault,
                 session,
-                &SidebarIntent::SetWidget {
-                    id: widget_id.clone(),
-                    kind: WidgetKind::Link,
+                &SidebarIntent::SetBento {
+                    id: bento_id.clone(),
+                    kind: BentoKind::Link,
                     target_id: object_id,
                 },
                 None,
             )?;
-            session.opened_widget = format!("from-object:{widget_id}");
+            session.opened_bento = format!("from-object:{bento_id}");
         }
-        SidebarIntent::WidgetFromDrop { object_id } => {
-            let widget_id = format!("widget-drop-{object_id}");
+        SidebarIntent::BentoFromDrop { object_id } => {
+            let bento_id = saved_bento_id(vault, "drop", &object_id)?;
             apply_sidebar_intent(
                 vault,
                 session,
-                &SidebarIntent::SetWidget {
-                    id: widget_id.clone(),
-                    kind: WidgetKind::Link,
+                &SidebarIntent::SetBento {
+                    id: bento_id.clone(),
+                    kind: BentoKind::Link,
                     target_id: object_id.clone(),
                 },
                 None,
             )?;
-            session.opened_widget = format!("from-drop:{widget_id}");
+            session.opened_bento = format!("from-drop:{bento_id}");
         }
-        SidebarIntent::CycleWidgetLayout { widget_id } => {
-            let current = widget_layout(vault, widget_id).unwrap_or_else(|| "calendar".into());
+        SidebarIntent::CycleBentoLayout { bento_id } => {
+            let current = bento_layout(vault, bento_id).unwrap_or_else(|| "calendar".into());
             let next = match current.as_str() {
                 "calendar" => "board",
                 "board" => "gallery",
                 _ => "calendar",
             };
             let _ = vault.set_typed_property(
-                widget_id,
-                WIDGET_LAYOUT_PROP,
+                bento_id,
+                BENTO_LAYOUT_PROP,
                 PropertyValue::Text(next.to_string()),
                 true,
             );
-            session.opened_widget = format!("layout:{next}|stored:{current}");
+            session.opened_bento = format!("layout:{next}|stored:{current}");
         }
-        SidebarIntent::SetWidgetLayout { widget_id, kind } => {
-            // Keep the widget's place and target; only its layout changes.
-            let widgets = vault.list_sidebar_widgets(&space_id)?;
-            if let Some(w) = widgets.iter().find(|w| &w.id == widget_id) {
-                vault.upsert_sidebar_widget(
+        SidebarIntent::SetBentoLayout { bento_id, kind } => {
+            // Keep the bento's place and target; only its layout changes.
+            let bentos = vault.list_sidebar_bentos(&space_id)?;
+            if let Some(w) = bentos.iter().find(|w| &w.id == bento_id) {
+                vault.upsert_sidebar_bento(
                     &space_id,
                     &w.id,
                     &w.title,
@@ -948,8 +964,8 @@ pub fn apply_sidebar_intent(
                 )?;
             }
         }
-        SidebarIntent::SetWidgetsEditOpen { open } => {
-            session.widgets_edit_open = *open;
+        SidebarIntent::SetBentosEditOpen { open } => {
+            session.bentos_edit_open = *open;
         }
         SidebarIntent::MoveSidebarSection {
             source_id,
@@ -960,16 +976,16 @@ pub fn apply_sidebar_intent(
         SidebarIntent::SetSidebarSectionHidden { section_id, hidden } => {
             vault.set_sidebar_section_hidden(&space_id, section_id, *hidden)?;
         }
-        SidebarIntent::MoveSidebarWidget {
+        SidebarIntent::MoveSidebarBento {
             source_id,
             target_id,
         } => {
-            let widgets = vault.list_sidebar_widgets(&space_id)?;
+            let bentos = vault.list_sidebar_bentos(&space_id)?;
             if source_id == target_id {
                 session.refresh(vault, &space_id);
                 return Ok(());
             }
-            let mut order: Vec<String> = widgets.iter().map(|w| w.id.clone()).collect();
+            let mut order: Vec<String> = bentos.iter().map(|w| w.id.clone()).collect();
             if !order.iter().any(|id| id == source_id) || !order.iter().any(|id| id == target_id) {
                 session.refresh(vault, &space_id);
                 return Ok(());
@@ -983,7 +999,7 @@ pub fn apply_sidebar_intent(
             apply_sidebar_intent(
                 vault,
                 session,
-                &SidebarIntent::ReorderWidgets { ordered: order },
+                &SidebarIntent::ReorderBentos { ordered: order },
                 active_object_id,
             )?;
             session.refresh(vault, &space_id);

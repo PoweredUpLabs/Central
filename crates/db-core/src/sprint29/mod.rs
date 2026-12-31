@@ -1,7 +1,7 @@
 //! Sprint 29 — navigation, session, and chat.
 //!
 //! Device-local session, tabs, and recently-opened live under the host directory.
-//! Space objects, pins, widgets, and chat go through [`VaultManager::query_objects`].
+//! Space objects, pins, bentos, and chat go through [`VaultManager::query_objects`].
 //! The sandbox space stays separate from spaces the user creates. Object discussion
 //! stays apart from the Space conversation.
 
@@ -47,7 +47,7 @@ pub struct Sprint29Session {
     pub(crate) dock_badge: i64,
     pub(crate) member_favorites_step: usize,
     pub(crate) cleanup_step: usize,
-    pub(crate) widget_step: usize,
+    pub(crate) bento_step: usize,
     pub(crate) layout_step: usize,
     pub(crate) tree_icons_hidden: bool,
     pub(crate) recent_scope: RecentScope,
@@ -132,7 +132,7 @@ impl Sprint29Session {
             dock_badge: 0,
             member_favorites_step: 0,
             cleanup_step: 0,
-            widget_step: 0,
+            bento_step: 0,
             layout_step: 0,
             tree_icons_hidden: false,
             recent_scope: RecentScope::DeviceOpened,
@@ -166,8 +166,8 @@ impl Sprint29Session {
             "SHL.RAL.210.102.DSK" => self.empty_sections_label(),
             "SHL.RAL.210.008.DSK" => self.member_favorites_label(),
             "SHL.RAL.240.101.DSK" => self.cleanup_label(),
-            "SHL.RAL.350.204.DSK" => self.widget_from_object_label(),
-            "SHL.RAL.350.205.DSK" => self.widget_layout_label(),
+            "SHL.RAL.350.204.DSK" => self.bento_from_object_label(),
+            "SHL.RAL.350.205.DSK" => self.bento_layout_label(),
             "SHL.RAL.350.206.DSK" => self.tree_icons_label(),
             "CVS.QRY.210.101.DSK" => self.all_objects_label(),
             "SHL.RAL.210.006.DSK" => self.recently_label(),
@@ -195,8 +195,8 @@ impl Sprint29Session {
             "SHL.RAL.210.102.DSK" => self.act_empty_sections(),
             "SHL.RAL.210.008.DSK" => self.act_member_favorites(),
             "SHL.RAL.240.101.DSK" => self.act_cleanup(),
-            "SHL.RAL.350.204.DSK" => self.act_widget_from_object(),
-            "SHL.RAL.350.205.DSK" => self.act_widget_layout(),
+            "SHL.RAL.350.204.DSK" => self.act_bento_from_object(),
+            "SHL.RAL.350.205.DSK" => self.act_bento_layout(),
             "SHL.RAL.350.206.DSK" => self.act_tree_icons(),
             "CVS.QRY.210.101.DSK" => Ok(()),
             "SHL.RAL.210.006.DSK" => self.act_recently(),

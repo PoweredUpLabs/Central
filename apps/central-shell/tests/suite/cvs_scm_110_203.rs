@@ -20,9 +20,9 @@ pub fn cvs_scm_110_203_remove_from_type_keeps_values() {
     let type_doc = vault_mgr
         .create_type_object(
             SPACE,
-            "widget",
-            "Widget",
-            "Widgets",
+            "bento",
+            "Bento",
+            "Bentos",
             db_core::ObjectLayout::Basic,
         )
         .expect("type");
@@ -38,7 +38,7 @@ pub fn cvs_scm_110_203_remove_from_type_keeps_values() {
         )
         .expect("attach");
     let obj = vault_mgr
-        .create_object(SPACE, ObjectType::Custom("widget".into()), "W1", None)
+        .create_object(SPACE, ObjectType::Custom("bento".into()), "W1", None)
         .expect("obj");
     vault_mgr
         .set_property_value(
