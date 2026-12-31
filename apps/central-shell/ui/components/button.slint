@@ -53,7 +53,9 @@ export component Button inherits Rectangle {
         : (root.style == ButtonStyle.outline ? 1px : 0px);
     border-color: root.outline-shown && root.enabled
         ? CentralTokens.color-border-focus
-        : (root.enabled ? CentralTokens.color-text-white : CentralTokens.color-outline-subtle);
+        : (root.style == ButtonStyle.outline
+            ? (root.enabled ? CentralTokens.color-border-strong : CentralTokens.color-outline-subtle)
+            : transparent);
     forward-focus: keys;
     accessible-role: button;
     accessible-label: root.code;

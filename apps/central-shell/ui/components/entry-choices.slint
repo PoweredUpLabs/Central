@@ -1,12 +1,12 @@
 // Vault entry choices (#581): pick one option, or turn a switch on and off.
-import { CentralTokens } from "../design-tokens.slint";
+import { CentralIcons, CentralTokens } from "../design-tokens.slint";
 
 // Radio list. Arrow keys move the pick, Space picks the first row when none is picked.
 export component EntryChoices inherits Rectangle {
     in property <[string]> options;
     in-out property <int> selected: -1;
     in property <string> code;
-    in property <length> gap: CentralTokens.spacing-lg;
+    in property <length> gap: CentralTokens.spacing-md;
     callback picked(int);
     callback accepted();
     // The focus outline shows only for people using the keyboard, not on opening or after a click.
@@ -65,27 +65,51 @@ export component EntryChoices inherits Rectangle {
             accessible-checked: picked;
             accessible-action-default => { root.pick(index); }
 
+            // Joined label: whole row selects (Figma `radio-buttons`, SHL.ENT.011.032.DSK).
             Rectangle {
-                x: 16px;
-                width: 20px;
-                height: 20px;
-                border-radius: 10px;
-                border-width: 2px;
-                border-color: picked ? CentralTokens.color-accent-bg-default : CentralTokens.color-on-surface-variant;
-                if picked : Rectangle {
-                    width: 10px;
-                    height: 10px;
-                    border-radius: 5px;
-                    background: CentralTokens.color-accent-bg-default;
+                x: 0;
+                width: 48px;
+                height: 48px;
+                Rectangle {
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: 40px;
+                    height: 40px;
+                    border-radius: CentralTokens.radius-full;
+                    background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+
+                    if picked : Rectangle {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        width: 20px;
+                        height: 20px;
+                        border-radius: 10px;
+                        background: CentralTokens.color-accent-bg-default;
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            border-radius: 4px;
+                            background: CentralTokens.color-accent-text-on-filled;
+                        }
+                    }
+                    if !picked : Image {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        width: 20px;
+                        height: 20px;
+                        source: CentralIcons.circle;
+                        colorize: CentralTokens.color-on-surface-variant;
+                    }
                 }
             }
             Text {
                 x: 56px;
-                width: parent.width - 72px;
+                width: parent.width - 64px;
+                height: 100%;
                 text: option;
                 color: CentralTokens.color-on-surface;
                 font-family: "Roboto";
-                font-size: CentralTokens.font-label;
+                font-size: CentralTokens.font-body-sm;
                 letter-spacing: 0.4px;
                 vertical-alignment: center;
                 overflow: elide;
@@ -112,8 +136,8 @@ export component EntrySwitchRow inherits Rectangle {
     // Like the radio list: only for people using the keyboard.
     out property <bool> outline-shown;
 
-    height: 36px;
-    border-radius: CentralTokens.radius-md;
+    height: 48px;
+    border-radius: CentralTokens.radius-full;
     background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
     border-width: root.outline-shown ? 1px : 0px;
     border-color: CentralTokens.color-border-focus;
@@ -143,8 +167,9 @@ export component EntrySwitchRow inherits Rectangle {
         }
     }
     Text {
-        x: CentralTokens.spacing-md;
-        width: parent.width - 80px;
+        x: 0;
+        width: parent.width - 60px;
+        height: 100%;
         text: root.label;
         color: CentralTokens.color-on-surface;
         font-family: "Roboto";
@@ -155,19 +180,21 @@ export component EntrySwitchRow inherits Rectangle {
         accessible-role: none;
     }
     Rectangle {
-        x: parent.width - self.width - CentralTokens.spacing-md;
-        width: 32.5px;
-        height: 20px;
-        border-radius: 10px;
-        background: root.checked ? CentralTokens.color-accent-bg-default : CentralTokens.color-bg-surface-active;
+        x: parent.width - 52px;
+        y: (parent.height - 32px) / 2;
+        width: 52px;
+        height: 32px;
+        border-radius: CentralTokens.radius-full;
+        background: root.checked ? CentralTokens.color-accent-bg-default : CentralTokens.color-surface-highlight;
         border-width: root.checked ? 0px : 1px;
-        border-color: CentralTokens.color-text-secondary;
+        border-color: CentralTokens.color-border-strong;
         Rectangle {
-            x: root.checked ? parent.width - self.width - 2px : 2px;
-            width: 15px;
-            height: 15px;
-            border-radius: 7.5px;
-            background: CentralTokens.color-bg-rail-inner;
+            x: root.checked ? parent.width - self.width - 4px : 4px;
+            y: (parent.height - self.height) / 2;
+            width: root.checked ? 24px : 20px;
+            height: root.checked ? 24px : 20px;
+            border-radius: CentralTokens.radius-full;
+            background: root.checked ? CentralTokens.color-accent-text-on-filled : CentralTokens.color-on-surface-variant;
             animate x { duration: 120ms; }
         }
     }
