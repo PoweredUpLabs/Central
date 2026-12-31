@@ -30,19 +30,20 @@ pub fn shl_top_140_401_share_ucan_trigger() {
         let share: Vec<_> = dewey_select(&window, "SHL.TOP.140.401.DSK@!grant");
         assert_eq!(share.len(), 1);
         assert_eq!(share[0].accessible_value().as_deref(), Some("closed"));
+        assert_eq!(
+            share[0].accessible_description().as_deref(),
+            Some("space-studio")
+        );
 
         share[0].single_click(PointerEventButton::Left).await;
         assert!(bridge.get_share_context_open());
         assert_eq!(share[0].accessible_value().as_deref(), Some("open"));
 
         let permissions: Vec<_> = dewey_select(&window, "SHL.SHR.410.101.DSK@open-permissions");
-        if permissions.len() == 1 {
-            permissions[0].single_click(PointerEventButton::Left).await;
-        } else {
-            bridge.set_share_context_open(false);
-            bridge.set_share_overlay("permissions".into());
-        }
+        assert_eq!(permissions.len(), 1);
+        permissions[0].single_click(PointerEventButton::Left).await;
         assert_eq!(bridge.get_share_overlay().as_str(), "permissions");
+        assert!(!bridge.get_share_context_open());
 
         let grant: Vec<_> = dewey_select(&window, "SHL.TOP.140.401.DSK@grant");
         assert_eq!(grant.len(), 1);
