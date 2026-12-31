@@ -197,7 +197,7 @@ pub fn unwrap_space_keys(account: &AccountKeys, wrapped: &[u8]) -> Result<SpaceK
     })
 }
 
-fn hkdf_32(ikm: &[u8], info: &[u8]) -> [u8; 32] {
+pub(crate) fn hkdf_32(ikm: &[u8], info: &[u8]) -> [u8; 32] {
     let hk = Hkdf::<Sha256>::new(None, ikm);
     let mut okm = [0u8; 32];
     hk.expand(info, &mut okm)
