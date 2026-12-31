@@ -96,8 +96,10 @@ Until the MVP ships as 0.1.0, keep testing small and fast:
   whole logs.
 - **Known staging failures aren't yours to fix.** If a test fails on `staging`
   too, leave it and log it in issue #159.
-- Still run `cargo fmt --all --check`. GitHub Actions is turned off for this repo,
-  so every check runs on the laptop.
+- Still run `cargo fmt --all --check`. GitHub Actions is deprecated (2026-12-31),
+  so every check runs locally on Deandra (Linux) and Cara (Windows 11, Git Bash).
+  Run one cargo job per machine at a time with `CARGO_BUILD_JOBS=2` and follow
+  the RAM rules in [`docs/testing/local-checks.md`](../testing/local-checks.md).
 
 The full end-to-end and workspace run
 ([`docs/testing/local-checks.md`](../testing/local-checks.md)) happens before
@@ -116,8 +118,10 @@ These live in `crates/db-core/tests/dev_ops_*.rs` and check the repo itself:
   `docs/testing/dewey-undocumented-allowlist.txt` may only shrink.
 - `dev_ops_020_102`: every roadmap ID has exactly one test.
   `docs/testing/id-test-exceptions.txt` lists the known gaps; don't hide new ones.
-- `dev_ops_020_202`: `cargo-test.yml` and `omarchy.yml` gate PRs into `staging`;
-  other workflows stay `workflow_dispatch` only.
+- `dev_ops_020_202`: all four testing and release workflows (`cargo-test.yml`,
+  `omarchy.yml`, `linux-release.yml`, `win11-shell.yml`) are deprecated and
+  `workflow_dispatch` only. The existing test still asserts the former PR
+  triggers and needs a follow-up update.
 - `dev_ops_080_101`: plugin layout. Plugins depend only on `central-plugin-sdk`;
   `docs/testing/plugin-core-deps-exceptions.txt` may only shrink.
 
@@ -139,6 +143,9 @@ Multi-agent swarm pacing, conservative context limits, model tiers, lanes and cr
   quickly; bug testing and fixes follow on `staging`.
 - **Merge conflicts: `staging` wins.** Resolve toward what's on `staging`. If
   that would drop real feature work, stop and say so in the PR instead.
+- **PR gate**: Lattice QA plus the agent's local test summary pasted in the PR.
+  GitHub checks are not a gate; Actions does not run on pushes or PRs. The website
+  publishing workflow `pages-build-deployment` stays enabled.
 - **PR title** starts with the work item ID: `CNTRL-F-008 Create notes`.
   **PR body**: a *Before:* paragraph, an *After:* paragraph, a short *How*, the
   local-check summary lines, then `Closes #N`. Name Dewey codes you touched.
