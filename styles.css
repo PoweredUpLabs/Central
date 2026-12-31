@@ -261,16 +261,6 @@ button:focus-visible {
   color: var(--text-75);
 }
 
-.hero__platform-note a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.hero__platform-note a:hover {
-  color: var(--text);
-}
-
 .hero__notice {
   margin-top: 12px;
   font-family: var(--font-mono);
@@ -317,6 +307,23 @@ button:focus-visible {
 
   .hero__downloads .btn--outline {
     padding: 11px 14px;
+  }
+
+  .linux-download__main,
+  .linux-download__menu-btn {
+    font-size: 14px;
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+
+  .linux-download__main {
+    padding-left: 14px;
+    padding-right: 12px;
+  }
+
+  .linux-download__menu-btn {
+    padding-left: 10px;
+    padding-right: 10px;
   }
 
   .hero__art-stack {
@@ -404,6 +411,126 @@ button:focus-visible {
   border: 1px solid var(--border-70);
   font-size: 10px;
   letter-spacing: 0.6px;
+}
+
+/* Linux split download */
+.linux-download {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.linux-download__control {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--text);
+}
+
+.linux-download__main {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: none;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  padding: 13px 16px;
+  white-space: nowrap;
+  background: transparent;
+}
+
+.linux-download__main:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.linux-download__menu-btn {
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--text);
+  padding: 13px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.linux-download__menu-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.linux-download__chev {
+  display: block;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--text);
+  transition: transform 0.15s ease;
+}
+
+.linux-download.is-open .linux-download__chev {
+  transform: rotate(180deg);
+}
+
+.linux-download__menu {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(420px, 92vw);
+  padding: 6px;
+  background: var(--bg);
+  border: 1px solid var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.linux-download__menu[hidden] {
+  display: none;
+}
+
+.linux-download__option {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.linux-download__option:hover,
+.linux-download__option:focus-visible {
+  border-color: var(--border-70);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.linux-download__option.is-selected {
+  border-color: var(--text);
+}
+
+.linux-download__option--disabled {
+  cursor: not-allowed;
+  color: var(--text-60);
+  pointer-events: none;
+}
+
+.linux-download__option--disabled .chip {
+  flex-shrink: 0;
+  color: var(--text-70);
+  border-color: var(--border-65);
 }
 
 .chip--platform {
