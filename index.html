@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Central — your personal vault</title>
+  <meta name="description" content="Your personal vault for personal knowledge management. Free and open source, built entirely in Rust. Local-first sync across your devices.">
+  <meta property="og:title" content="Central — your personal vault">
+  <meta property="og:description" content="Your personal vault for personal knowledge management. Free and open source, built entirely in Rust.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://poweredUpLabs.github.io/Central/">
+  <meta property="og:image" content="https://poweredUpLabs.github.io/Central/assets/og-hero.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/graphics/logo-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=IBM+Plex+Mono:wght@500&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <nav class="site-nav" aria-label="Main">
+        <a class="brand" href="#top">
+          <img src="assets/graphics/logo-mark.svg" width="17" height="17" alt="Central logo mark">
+          <span>Powered Up Labs</span>
+        </a>
+        <ul class="nav-items">
+          <li><a class="mono-label mono-label--nav" href="#features">[  FEATURES  ]</a></li>
+          <li><a class="mono-label mono-label--nav" href="#connected">[  CONNECTED  ]</a></li>
+          <li><a class="mono-label mono-label--nav" href="#roadmap">[  ROADMAP  ]</a></li>
+          <li><a class="mono-label mono-label--nav" href="#download">[  DOWNLOAD  ]</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" id="download" aria-labelledby="hero-title">
+        <div class="hero__copy">
+          <div class="hero__eyebrow">
+            <span class="mono-label">[  CENTRAL  ///  LOCAL-FIRST HUB  ]</span>
+            <span class="badge-alpha">ALPHA</span>
+          </div>
+          <h1 class="hero__title" id="hero-title">CENTRAL</h1>
+          <p class="hero__tagline">Your personal vault for personal knowledge management.</p>
+          <p class="hero__meta mono-label" style="font-size:14px;">[  FREE &amp; OPEN SOURCE  ///  MIT  ///  BUILT ENTIRELY IN RUST  ]</p>
+          <p class="hero__meta mono-label" style="font-size:14px;margin-top:8px;">[  CROSS-PLATFORM  ///  LOCAL SYNC  ]</p>
+          <div class="hero__downloads">
+            <a class="btn btn--primary" id="download-windows" href="#">Download for Windows</a>
+            <a class="btn btn--outline" id="download-linux" href="#">Download for Linux</a>
+            <span class="btn btn--outline btn--disabled" aria-disabled="true">
+              Download for macOS
+              <span class="chip">COMING SOON</span>
+            </span>
+          </div>
+          <p class="hero__notice">Early alpha. Expect rough edges; back up your notes.</p>
+        </div>
+        <div class="hero__art" aria-hidden="true">
+          <div class="hero__art-inner">
+            <img class="hero-grid" src="assets/graphics/hero-dot-grid.svg" alt="">
+            <img class="hero-circuits" src="assets/graphics/hero-circuits.svg" alt="">
+            <img class="hero-main" src="assets/graphics/hero-art.svg" alt="">
+          </div>
+          <p class="mono-label mono-label--sm hero__node-label">[  NODE 01  ///  SIGNAL GRID  ]</p>
+        </div>
+      </section>
+
+      <hr class="bar-divider">
+
+      <section class="features" id="features" aria-labelledby="features-heading">
+        <header class="section-header container" style="padding-left:0;padding-right:0;max-width:none;width:100%;">
+          <span class="mono-label" id="features-heading">[  FEATURES  ///  WHAT CENTRAL DOES  ]</span>
+          <img class="section-header__decoration" src="assets/graphics/slash-chase-glyph-width.svg" width="80" height="41" alt="">
+        </header>
+
+        <div class="container features__stack" style="padding-left:0;padding-right:0;max-width:var(--content);">
+
+          <article class="feature-highlight">
+            
+            <header class="feature-highlight__top">
+              <div class="feature-highlight__title-block">
+                <span class="mono-label mono-label--sm">[  01  ///  BLOCK EDITOR  ]</span>
+                <h2 class="feature-highlight__title">Block editor</h2>
+              </div>
+              <div class="feature-highlight__desc-wrap">
+                <p class="feature-highlight__desc">Build rich notes from blocks. Type / for slash commands to add headings, checkboxes, lists, tables and code, then link notes together and follow their backlinks.</p>
+                <div class="feature-highlight__chips">
+                  <span class="chip chip--feature">SLASH COMMANDS</span>
+                  <span class="chip chip--feature">BLOCKS</span>
+                  <span class="chip chip--feature">RICH NOTES</span>
+                  <span class="chip chip--feature">BACKLINKS</span>
+                </div>
+              </div>
+            </header>
+            <figure class="feature-highlight__shot">
+              <img src="assets/screens/block-editor.png" width="1040" height="585" alt="Central block editor showing rich notes with slash commands, blocks, tables, and backlinks">
+            </figure>
+          </article>
+
+          <article class="sync-band">
+            <div class="sync-band__copy">
+              <span class="mono-label">[  SYNC  ///  CROSS-PLATFORM  ///  LOCAL  ]</span>
+              <h2 class="sync-band__title">Cross-platform, local sync</h2>
+              <p class="sync-band__body">Your devices sync directly and locally, and your vault stays yours. Take your notes with you without handing your data to anyone else.</p>
+              <div class="sync-band__platforms">
+                <span class="chip chip--platform">WINDOWS</span>
+                <span class="chip chip--platform">LINUX</span>
+                <span class="chip chip--platform">MACOS <span class="chip__soon">COMING SOON</span></span>
+                <span class="chip chip--platform">ANDROID <span class="chip__soon">COMING SOON</span></span>
+                <span class="chip chip--platform">IOS <span class="chip__soon">COMING SOON</span></span>
+              </div>
+              <p class="sync-band__label mono-label mono-label--xs mono-label--dim">[  DEVICE  ///  DEVICE  ///  LOCAL  ]</p>
+            </div>
+            
+            
+            <div class="sync-band__graphic">
+              <img src="assets/graphics/processor-eight-port.svg" width="334" height="163" alt="Decorative processor routing diagram for local sync">
+            </div>
+          </article>
+
+          <article class="feature-row">
+            
+            
+            <div class="feature-row__copy">
+              <div class="feature-row__tag">
+                <span class="mono-label mono-label--tag">[  02  ///  NOTES  ]</span>
+              </div>
+              <h2 class="feature-row__title">Notes</h2>
+              <p class="feature-row__body">Capture ideas, meeting notes and daily thoughts in one place, and keep the details of each note right beside it.</p>
+            </div>
+            <figure class="feature-row__visual">
+              <img src="assets/screens/notes.png" width="760" height="428" alt="Central notes list and note detail with linked properties">
+            </figure>
+          </article>
+
+          <article class="feature-row feature-row--reverse-mobile">
+            <div class="feature-row__visual">
+              <img src="assets/screens/shopping-lists.png" width="760" height="428" alt="Central shopping list with checkable items">
+            </div>
+            <div class="feature-row__copy">
+              <div class="feature-row__tag">
+                <span class="mono-label mono-label--tag">[  03  ///  SHOPPING LISTS  ]</span>
+              </div>
+              <h2 class="feature-row__title">Shopping lists</h2>
+              <p class="feature-row__body">Keep a running list of what you need, add items in seconds, and check them off as you shop.</p>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-row__copy">
+              <div class="feature-row__tag">
+                <span class="mono-label mono-label--tag">[  04  ///  RESEARCH  ]</span>
+              </div>
+              <h2 class="feature-row__title">Research</h2>
+              <p class="feature-row__body">Gather sources and ideas, link related notes, and explore the connections between them in the graph view.</p>
+            </div>
+            <figure class="feature-row__visual">
+              <img src="assets/screens/research.png" width="760" height="428" alt="Central research graph view showing linked notes">
+            </figure>
+          </article>
+
+          <article class="feature-row feature-row--reverse-mobile">
+            <figure class="feature-row__visual">
+              <img src="assets/screens/kanban.png" width="760" height="428" alt="Central kanban board with cards in columns">
+            </figure>
+            <div class="feature-row__copy">
+              <div class="feature-row__tag">
+                <span class="mono-label mono-label--tag">[  05  ///  KANBAN  ]</span>
+              </div>
+              <h2 class="feature-row__title">Kanban</h2>
+              <p class="feature-row__body">Plan work on boards and move cards across columns as things progress.</p>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            
+            <div class="feature-row__copy">
+              
+              <div class="feature-row__tag">
+                <span class="mono-label mono-label--tag">[  06  ///  DASHBOARD  ]</span>
+              </div>
+              <h2 class="feature-row__title">Dashboard</h2>
+              <p class="feature-row__body">Start from Home, your dashboard of pinned items, recent work and favorites.</p>
+            </div>
+            <figure class="feature-row__visual">
+              <img src="assets/screens/dashboard.png" width="760" height="428" alt="Central home dashboard with pinned items and recent work">
+            </figure>
+          </article>
+
+          <article class="feature-row feature-row--reverse-mobile">
+            <figure class="feature-row__visual">
+              <img src="assets/screens/marketplace-templates.png" width="760" height="428" alt="Central marketplace browsing note templates">
+            </figure>
+            <div class="feature-row__copy">
+              <div class="feature-row__tag">
+                <span class="mono-label mono-label--tag">[  07  ///  MARKETPLACE FOR TEMPLATES  ]</span>
+              </div>
+              <h2 class="feature-row__title">Marketplace for templates</h2>
+              <p class="feature-row__body">Publish your templates to the marketplace and start from templates others have shared.</p>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-row__copy">
+              <h2 class="feature-row__title">
+                <div class="feature-row__tag" style="width:100%;margin-bottom:14px;">
+                  <span class="mono-label mono-label--tag">[  08  ///  MARKETPLACE FOR EXTENSIONS  ]</span>
+                  <span class="chip">COMING SOON</span>
+                </div>
+                Marketplace for extensions
+              </h2>
+              <p class="feature-row__body">Discover, install and share tools, connectors and plugins from the community marketplace.</p>
+            </div>
+            <figure class="feature-row__visual">
+              <img src="assets/screens/marketplace-extensions.png" width="760" height="428" alt="Central extensions marketplace listing community plugins">
+            </figure>
+          </article>
+
+          <article class="dev-sandbox">
+            <div class="dev-sandbox__copy">
+              
+              <div class="feature-row__tag">
+                <span class="mono-label">[  DEVELOPERS  ///  SDK  ]</span>
+                <span class="chip chip--platform">COMING SOON</span>
+              </div>
+              <h2 class="sync-band__title" style="margin-top:16px;">Developer sandbox</h2>
+              <p class="sync-band__body">Build on Central. Bring your own app ideas, write in Rust, use Central as your backend, and follow our SDK to ship your own apps, extensions and plugins.</p>
+            </div>
+            <div class="dev-sandbox__terminal" aria-label="Example SDK terminal session">
+              <div class="dev-sandbox__terminal-header">
+                <span>TERMINAL  ///  SDK</span>
+                <span>///</span>
+              </div>
+              <pre class="dev-sandbox__code">$ central new my-app
+
+use central::sdk;
+
+fn main() {
+    let app = central::sdk::App::new();
+    app.run();
+}</pre>
+              <img class="dev-sandbox__traces" src="assets/graphics/terminal-traces.svg" width="220" height="112" alt="">
+            </div>
+          </article>
+
+          <article class="feature-row feature-row--reverse-mobile">
+            <figure class="feature-row__visual feature-row__visual--palette">
+              <img src="assets/graphics/multiplayer-panel.svg" width="760" height="428" alt="Decorative multiplayer collaboration graphic">
+            </figure>
+            <div class="feature-row__copy">
+              <h2 class="feature-row__title">
+                
+                <div class="feature-row__tag" style="width:100%;margin-bottom:14px;">
+                  <span class="mono-label mono-label--tag">[  09  ///  MULTIPLAYER  ]</span>
+                  <span class="chip">COMING SOON</span>
+                </div>
+                Multiplayer
+              </h2>
+              <p class="feature-row__body">Work in the same vault together, live.</p>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-row__copy">
+              <h2 class="feature-row__title">
+                <div class="feature-row__tag" style="width:100%;margin-bottom:14px;">
+                  <span class="mono-label mono-label--tag">[  10  ///  INVOICING  ]</span>
+                  <span class="chip">COMING SOON</span>
+                </div>
+                Invoicing
+              </h2>
+              <p class="feature-row__body">Track invoices, payments and what is still unpaid.</p>
+            </div>
+            <figure class="feature-row__visual">
+              <img src="assets/screens/invoicing.png" width="760" height="428" alt="Central invoicing view with payment status">
+            </figure>
+          </article>
+
+          <article class="feature-row feature-row--reverse-mobile">
+            <figure class="feature-row__visual feature-row__visual--palette">
+              <img src="assets/graphics/mail-panel.svg" width="760" height="428" alt="Decorative mail integration graphic">
+            </figure>
+            <div class="feature-row__copy">
+              <h2 class="feature-row__title">
+                <div class="feature-row__tag" style="width:100%;margin-bottom:14px;">
+                  <span class="mono-label mono-label--tag">[  11  ///  MAIL  ]</span>
+                  <span class="chip">COMING SOON</span>
+                </div>
+                Mail
+              </h2>
+              <p class="feature-row__body">Read and manage your mail alongside your notes.</p>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-row__copy">
+              <h2 class="feature-row__title">
+                <div class="feature-row__tag" style="width:100%;margin-bottom:14px;">
+                  <span class="mono-label mono-label--tag">[  12  ///  BRING YOUR OWN AI  ]</span>
+                  <span class="chip">COMING SOON</span>
+                </div>
+                Bring your own AI
+              </h2>
+              <p class="feature-row__body">Connect the AI provider you choose and keep control of your data.</p>
+            </div>
+            <figure class="feature-row__visual feature-row__visual--palette">
+              <img src="assets/graphics/bring-your-own-ai-panel.svg" width="760" height="428" alt="Decorative bring-your-own AI integration graphic">
+            </figure>
+          </article>
+
+        </div>
+      </section>
+
+      <section class="connected" id="connected" aria-labelledby="connected-heading">
+        <header class="section-header container" style="padding:0;max-width:var(--content);">
+          <span class="mono-label" id="connected-heading">[  EVERYTHING  ///  CONNECTED  ]</span>
+          <img class="section-header__decoration" src="assets/graphics/horizontal-dual-rail.svg" width="110" height="56" alt="">
+        </header>
+        <div class="container connected__row" style="padding:0;max-width:var(--content);">
+          <div class="connected__copy">
+            <h2 class="connected__headline">Everything is a type.
+Every type is related
+by properties.</h2>
+            <p class="connected__body">Everything is a type. Every type is related by properties. Everything is backlinked and connected like a neural network.</p>
+            <p class="connected__label mono-label mono-label--xs">[  NODE LATTICE  ///  BACKLINKS  ]</p>
+          </div>
+          <div class="connected__graphic" aria-hidden="true">
+            <img class="grid" src="assets/graphics/connected-dot-grid.svg" alt="">
+            <img class="lattice" src="assets/graphics/connected-node-lattice.svg" alt="">
+          </div>
+        </div>
+        <div class="container use-cases" style="padding:0;max-width:var(--content);">
+          <span class="mono-label mono-label--tag">[  USE CASES  ///  ONE VAULT  ]</span>
+          
+          <div class="use-cases__grid">
+            <div class="use-case"><span class="use-case__num">01</span><span class="use-case__name">Query</span></div>
+            <div class="use-case"><span class="use-case__num">02</span><span class="use-case__name">Search</span></div>
+            <div class="use-case"><span class="use-case__num">03</span><span class="use-case__name">Shopping list</span></div>
+            
+            <div class="use-case"><span class="use-case__num">04</span><span class="use-case__name">Kanban</span></div>
+            <div class="use-case"><span class="use-case__num">05</span><span class="use-case__name">Notes</span></div>
+            <div class="use-case"><span class="use-case__num">06</span><span class="use-case__name">Research</span></div>
+            <div class="use-case"><span class="use-case__num">07</span><span class="use-case__name">Planners</span></div>
+            <div class="use-case"><span class="use-case__num">08</span><span class="use-case__name">Diary</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="roadmap" id="roadmap" aria-labelledby="roadmap-heading">
+        <header class="section-header container" style="padding:0;max-width:var(--content);">
+          <span class="mono-label" id="roadmap-heading">[  ROADMAP  ///  COMING SOON  ]</span>
+          <img class="section-header__decoration" src="assets/graphics/slash-chase-four-step.svg" width="88" height="45" alt="">
+        </header>
+        <div class="container roadmap__track" style="padding:0;max-width:var(--content);">
+          <img src="assets/graphics/roadmap-rail.svg" width="1296" height="170" alt="Roadmap timeline with six milestones">
+          <div class="roadmap__labels">
+            
+            <div>
+              <p class="roadmap__item-title">Android</p>
+              <p class="roadmap__item-soon">[  COMING SOON  ]</p>
+            </div>
+            <div>
+              <p class="roadmap__item-title">iOS</p>
+              <p class="roadmap__item-soon">[  COMING SOON  ]</p>
+            </div>
+            <div>
+              <p class="roadmap__item-title">Community hubs</p>
+              <p class="roadmap__item-soon">[  COMING SOON  ]</p>
+            </div>
+            <div>
+              <p class="roadmap__item-title">Tools</p>
+              <p class="roadmap__item-soon">[  COMING SOON  ]</p>
+            </div>
+            <div>
+              <p class="roadmap__item-title">Extensions</p>
+              <p class="roadmap__item-soon">[  COMING SOON  ]</p>
+            </div>
+            <div>
+              <p class="roadmap__item-title">SDK</p>
+              <p class="roadmap__item-soon">[  COMING SOON  ]</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="developers" aria-labelledby="dev-heading">
+        <header class="section-header container" style="padding:0;max-width:var(--content);">
+          <span class="mono-label" id="dev-heading">[  DEVELOPERS  ///  BUILD WITH US  ]</span>
+          <img class="section-header__decoration" src="assets/graphics/slash-chase-four-step-large.svg" width="176" height="90" alt="">
+        </header>
+        <div class="container dev-cta" style="padding-left:48px;padding-right:40px;max-width:var(--content);">
+          <img class="dev-cta__grid" src="assets/graphics/developer-dot-grid.svg" alt="">
+          <div class="dev-cta__copy">
+            <h2 class="dev-cta__title">Come build
+on Central.</h2>
+            <p class="dev-cta__body">Bring your apps and build on Central. Collaborate with us, share what you make, or help build Central itself.</p>
+            <div class="dev-cta__buttons">
+              <a class="btn btn--primary" href="https://github.com/PoweredUpLabs/Central">Contribute on GitHub</a>
+              <span class="btn btn--outline btn--outline-dark btn--disabled" aria-disabled="true">Read the SDK — coming soon</span>
+            </div>
+            <p class="dev-cta__nightshift mono-label mono-label--xs">[  NIGHTSHIFT  ///  OPEN SOURCE  ]</p>
+          </div>
+          <div class="dev-cta__art" aria-hidden="true">
+            <img src="assets/graphics/developer-nightshift-art.svg" width="460" height="278" alt="">
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span class="mono-label mono-label--sm">[  POWERED UP LABS  ]</span>
+      <div class="site-footer__links">
+        
+        <a href="https://github.com/PoweredUpLabs/Central">github.com/PoweredUpLabs/Central</a>
+        <span>MIT License</span>
+        <span>Alpha</span>
+        <span>Join Central Network — coming soon</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

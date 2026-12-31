@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="180" viewBox="0 0 352 180" fill="none"><g><g id="Mono / Assembly / CIRCUITRY / Node lattice">
+<g id="01 / Cross junction">
+<path id="Cross junction" d="M153.38 88.4401H187.02M170.2 71.6201V105.26" stroke-width="3.48" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="02 / Diagonal trace" opacity="0.65">
+<path id="Diagonal trace" d="M102.34 127.3L134.82 94.8203" stroke-width="3.48" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="03 / Diagonal trace" opacity="0.65">
+<path id="Diagonal trace_2" d="M227.62 128.46L195.14 95.98" stroke-width="3.48" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="04 / 1.5 wt" opacity="0.88">
+<path id="44 px trace / 1.5 wt" d="M88.4204 90.1802H187.02" stroke-width="3.48" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="05 / 1.5 wt" opacity="0.88">
+<path id="44 px trace / 1.5 wt_2" d="M164.98 90.1802H263.58" stroke-width="3.48" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="06 / 1.5 wt" opacity="0.72">
+<path id="44 px trace / 1.5 wt_3" d="M168.46 39.1401V137.74" stroke-width="3.48" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="07 / Terminal pad">
+<circle id="Terminal pad" cx="86.68" cy="88.4398" r="4.64" fill="white" />
+</g>
+<g id="08 / Terminal pad">
+<circle id="Terminal pad_2" cx="265.32" cy="88.4398" r="4.64" fill="white" />
+</g>
+<g id="09 / Terminal pad">
+<circle id="Terminal pad_3" cx="170.2" cy="39.7201" r="4.64" fill="white" />
+</g>
+<g id="10 / Terminal pad">
+<circle id="Terminal pad_4" cx="170.2" cy="139.48" r="4.64" fill="white" />
+</g>
+<g id="11 / Open terminal">
+<circle id="Open terminal" cx="100.786" cy="130.386" r="4.2224" stroke-width="1.2064" stroke="white" />
+</g>
+<g id="12 / Open terminal">
+<circle id="Open terminal_2" cx="233.026" cy="130.386" r="4.2224" stroke-width="1.2064" stroke="white" />
+</g>
+</g>
+</g></svg>

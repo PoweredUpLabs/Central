@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="112" viewBox="0 0 220 112" fill="none"><g><g id="Mono / Assembly / CIRCUITRY / Terminal traces" opacity="0.8">
+<g id="01 / Terminal pad">
+<circle id="Terminal pad" cx="43.3873" cy="29.5377" r="2.9" fill="white" />
+</g>
+<g id="02 / 4">
+<path id="Rise jog / 4" d="M45.8374 29.5373H73.7499L79.5499 23.7373H107.462" stroke-width="2.175" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="03 / 1.5 wt">
+<path id="44 px trace / 1.5 wt" d="M107.462 23.7373H169.087" stroke-width="2.175" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="04 / Open terminal">
+<circle id="Open terminal" cx="174.608" cy="23.7375" r="5.075" stroke-width="1.45" stroke="white" />
+</g>
+<g id="05 / Terminal pad">
+<circle id="Terminal pad_2" cx="43.3873" cy="59.9874" r="2.9" fill="white" />
+</g>
+<g id="06 / 8">
+<path id="Rise jog / 8" d="M45.8374 59.9872H70.8499L82.4499 48.3872H107.462" stroke-width="2.175" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="07 / 1.5 wt">
+<path id="44 px trace / 1.5 wt_2" d="M107.462 48.3872H169.087" stroke-width="2.175" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="08 / Open terminal">
+<circle id="Open terminal_2" cx="174.608" cy="48.3874" r="5.075" stroke-width="1.45" stroke="white" />
+</g>
+<g id="09 / Terminal pad">
+<circle id="Terminal pad_3" cx="43.3873" cy="90.4376" r="2.9" fill="white" />
+</g>
+<g id="10 / 12">
+<path id="Rise jog / 12" d="M45.8374 90.4376H67.9499L85.3499 73.0376H107.462" stroke-width="2.175" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="11 / 1.5 wt">
+<path id="44 px trace / 1.5 wt_3" d="M107.462 73.0376H169.087" stroke-width="2.175" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="12 / Open terminal">
+<circle id="Open terminal_3" cx="174.608" cy="73.0373" r="5.075" stroke-width="1.45" stroke="white" />
+</g>
+</g>
+</g></svg>

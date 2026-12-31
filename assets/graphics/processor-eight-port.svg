@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="334" height="163" viewBox="0 0 334 163" fill="none"><g><g id="Mono / Assembly / Processor Routing / Eight-port breakout">
+<g id="Linked processor core">
+<g id="Processor chamfer">
+<path id="Processor chamfer_2" d="M151.525 52.925H181.975L195.025 65.975V96.425L181.975 109.475H151.525L138.475 96.425V65.975L151.525 52.925Z" stroke-width="1.45" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="Inset chamfer" opacity="0.66">
+<path id="Inset chamfer_2" d="M157.325 64.5251H176.175L183.425 71.7751V90.6251L176.175 97.8751H157.325L150.075 90.6251V71.7751L157.325 64.5251Z" stroke-width="1.45" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="Trace connection pads">
+<g id="Port / North 1">
+<circle id="Terminal pad" cx="155.15" cy="52.2" r="2.9" fill="white" />
+</g>
+<g id="Port / East 1">
+<circle id="Terminal pad_2" cx="195.75" cy="69.6" r="2.9" fill="white" />
+</g>
+<g id="Port / South 1">
+<circle id="Terminal pad_3" cx="155.15" cy="110.2" r="2.9" fill="white" />
+</g>
+<g id="Port / West 1">
+<circle id="Terminal pad_4" cx="137.75" cy="69.6" r="2.9" fill="white" />
+</g>
+<g id="Port / North 2">
+<circle id="Terminal pad_5" cx="178.35" cy="52.2" r="2.9" fill="white" />
+</g>
+<g id="Port / East 2">
+<circle id="Terminal pad_6" cx="195.75" cy="92.8001" r="2.9" fill="white" />
+</g>
+<g id="Port / South 2">
+<circle id="Terminal pad_7" cx="178.35" cy="110.2" r="2.9" fill="white" />
+</g>
+<g id="Port / West 2">
+<circle id="Terminal pad_8" cx="137.75" cy="92.8001" r="2.9" fill="white" />
+</g>
+</g>
+</g>
+<g id="Trace to East 1">
+<path id="Rise jog / 8" d="M195.75 69.6H220.762L232.362 58H257.375" stroke-width="2.175" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="Trace to West 1">
+<path id="Drop jog / 8" d="M76.125 58H101.137L112.737 69.6H137.75" stroke-width="2.175" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="Trace to East 2">
+<path id="Drop jog / 8_2" d="M195.75 92.7998H220.762L232.362 104.4H257.375" stroke-width="2.175" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="Trace to West 2">
+<path id="Rise jog / 8_2" d="M76.125 104.4H101.137L112.737 92.7998H137.75" stroke-width="2.175" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+</g>
+</g></svg>

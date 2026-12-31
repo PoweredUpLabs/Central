@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="180" viewBox="0 0 352 180" fill="none"><g><g id="Mono / Assembly / CIRCUITRY / Terminal traces">
+<g id="01 / Terminal pad">
+<circle id="Terminal pad" cx="69.4198" cy="47.2601" r="4.64" fill="white" />
+</g>
+<g id="02 / 4">
+<path id="Rise jog / 4" d="M73.3403 47.2605H118L127.28 37.9805H171.94" stroke-width="3.48" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="03 / 1.5 wt">
+<path id="44 px trace / 1.5 wt" d="M171.94 37.9805H270.54" stroke-width="3.48" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="04 / Open terminal">
+<circle id="Open terminal" cx="279.372" cy="37.9802" r="8.12" stroke-width="2.32" stroke="white" />
+</g>
+<g id="05 / Terminal pad">
+<circle id="Terminal pad_2" cx="69.4198" cy="95.9798" r="4.64" fill="white" />
+</g>
+<g id="06 / 8">
+<path id="Rise jog / 8" d="M73.3403 95.9799H113.36L131.92 77.4199H171.94" stroke-width="3.48" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="07 / 1.5 wt">
+<path id="44 px trace / 1.5 wt_2" d="M171.94 77.4199H270.54" stroke-width="3.48" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="08 / Open terminal">
+<circle id="Open terminal_2" cx="279.372" cy="77.4196" r="8.12" stroke-width="2.32" stroke="white" />
+</g>
+<g id="09 / Terminal pad">
+<circle id="Terminal pad_3" cx="69.4198" cy="144.7" r="4.64" fill="white" />
+</g>
+<g id="10 / 12">
+<path id="Rise jog / 12" d="M73.3403 144.7H108.72L136.56 116.86H171.94" stroke-width="3.48" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="11 / 1.5 wt">
+<path id="44 px trace / 1.5 wt_3" d="M171.94 116.86H270.54" stroke-width="3.48" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="12 / Open terminal">
+<circle id="Open terminal_3" cx="279.372" cy="116.86" r="8.12" stroke-width="2.32" stroke="white" />
+</g>
+</g>
+</g></svg>

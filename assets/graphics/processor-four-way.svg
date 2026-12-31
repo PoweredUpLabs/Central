@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="368" height="180" viewBox="0 0 368 180" fill="none"><g><g id="Mono / Assembly / Processor Routing / Powerline four-way">
+<g id="Linked processor core">
+<g id="Processor chamfer">
+<path id="Processor chamfer_2" d="M167.2 58.4004H200.8L215.2 72.8004V106.4L200.8 120.8H167.2L152.8 106.4V72.8004L167.2 58.4004Z" stroke-width="1.6" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="Inset chamfer" opacity="0.66">
+<path id="Inset chamfer_2" d="M173.6 71.2002H194.4L202.4 79.2002V100L194.4 108H173.6L165.6 100V79.2002L173.6 71.2002Z" stroke-width="1.6" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="Powerline bolt">
+<path id="Powerline bolt_2" d="M184.686 78.4004L174.4 90.6504H182.286L180.228 100.8L193.6 85.7504H185.028L184.686 78.4004Z" fill="white" />
+</g>
+<g id="Trace connection pads">
+<g id="Port / North">
+<circle id="Terminal pad" cx="184" cy="57.6004" r="3.2" fill="white" />
+</g>
+<g id="Port / East">
+<circle id="Terminal pad_2" cx="216" cy="89.6004" r="3.2" fill="white" />
+</g>
+<g id="Port / South">
+<circle id="Terminal pad_3" cx="184" cy="121.6" r="3.2" fill="white" />
+</g>
+<g id="Port / West">
+<circle id="Terminal pad_4" cx="152" cy="89.6004" r="3.2" fill="white" />
+</g>
+</g>
+</g>
+<g id="Trace to North">
+<path id="16 px trace / 1.5 wt" d="M184 34.4004V57.6004" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="Trace to east">
+<path id="44 px trace / 1.5 wt" d="M216 89.6006H284" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="Trace to South">
+<path id="16 px trace / 1.5 wt_2" d="M184 121.601V144.801" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="Trace to west">
+<path id="44 px trace / 1.5 wt_2" d="M84 89.6006H152" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+</g>
+</g></svg>

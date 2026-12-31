@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="374" height="191" viewBox="0 0 374 191" fill="none"><g><g id="Mono / Assembly / CIRCUITRY / Node lattice">
+<g id="01 / Cross junction">
+<path id="Cross junction" d="M162.966 93.967H198.709M180.838 76.0957V111.838" stroke-width="3.6975" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="02 / Diagonal trace" opacity="0.65">
+<path id="Diagonal trace" d="M108.736 135.256L143.246 100.746" stroke-width="3.6975" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="03 / Diagonal trace" opacity="0.65">
+<path id="Diagonal trace_2" d="M241.846 136.489L207.336 101.979" stroke-width="3.6975" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="04 / 1.5 wt" opacity="0.88">
+<path id="44 px trace / 1.5 wt" d="M93.9463 95.8164H198.709" stroke-width="3.6975" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="05 / 1.5 wt" opacity="0.88">
+<path id="44 px trace / 1.5 wt_2" d="M175.291 95.8164H280.054" stroke-width="3.6975" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="06 / 1.5 wt" opacity="0.72">
+<path id="44 px trace / 1.5 wt_3" d="M178.989 41.5859V146.348" stroke-width="3.6975" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+</g>
+<g id="07 / Terminal pad">
+<circle id="Terminal pad" cx="92.0975" cy="93.9671" r="4.93" fill="white" />
+</g>
+<g id="08 / Terminal pad">
+<circle id="Terminal pad_2" cx="281.903" cy="93.9671" r="4.93" fill="white" />
+</g>
+<g id="09 / Terminal pad">
+<circle id="Terminal pad_3" cx="180.838" cy="42.2025" r="4.93" fill="white" />
+</g>
+<g id="10 / Terminal pad">
+<circle id="Terminal pad_4" cx="180.838" cy="148.198" r="4.93" fill="white" />
+</g>
+<g id="11 / Open terminal">
+<circle id="Open terminal" cx="107.085" cy="138.534" r="4.4863" stroke-width="1.2818" stroke="white" />
+</g>
+<g id="12 / Open terminal">
+<circle id="Open terminal_2" cx="247.59" cy="138.534" r="4.4863" stroke-width="1.2818" stroke="white" />
+</g>
+</g>
+</g></svg>
