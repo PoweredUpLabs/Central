@@ -10,6 +10,7 @@
 mod credential;
 mod derive;
 mod keystore;
+mod network;
 mod phrase;
 mod profile;
 mod seal;
@@ -33,6 +34,10 @@ pub use derive::{
 pub use keystore::{
     pin_verifier, reveal_account_phrase, secret_service_label, store_account_phrase, MemoryStore,
     SealedFileStore, SecretServiceStore, SecretStore, ACCOUNT_PHRASE_SECRET_NAME, OS_STORE_SERVICE,
+};
+pub use network::{
+    derive_network_signing_from_wrap_key, derive_network_signing_key, derive_network_vault_id,
+    derive_network_vault_id_from_wrap_key,
 };
 pub use phrase::Phrase;
 pub use profile::{isolated_profile_dir, real_profile_in_use, use_real_profile, TEST_ENTRY_PREFIX};
