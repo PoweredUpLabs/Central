@@ -1,6 +1,6 @@
 //! Dewey: `SHL.TTL.115.101.DSK` — the object tab strip above the object page. The
 //! strip reports value `strip`, each tab `tab:<object-id>` (checked when active) and
-//! each × `close:<object-id>`.
+//! each × `close:<object-id>`. The arrows report `previous` and `next`.
 
 mod common;
 
@@ -15,6 +15,8 @@ pub fn shl_ttl_115_101_object_tab_strip() {
         window
             .global::<central_shell::TitleMenuBridge>()
             .set_show_tabs(true);
+        // The arrows and × are wired with the top bar.
+        central_shell::install_topbar(&window, None);
         let template = bridge.get_active_object();
         let make = |id: &str, title: &str| {
             let mut c = template.clone();
@@ -26,7 +28,7 @@ pub fn shl_ttl_115_101_object_tab_strip() {
             make("obj-first", "First tab"),
             make("obj-second", "Second tab"),
         ];
-        bridge.set_recent_objects(slint::ModelRc::from(std::rc::Rc::new(
+        bridge.set_object_tabs(slint::ModelRc::from(std::rc::Rc::new(
             slint::VecModel::from(cards.clone()),
         )));
         struct Id {
@@ -79,5 +81,31 @@ pub fn shl_ttl_115_101_object_tab_strip() {
         assert_eq!(bridge.get_active_object().id.as_str(), second.id);
         assert_eq!(checked(&tab_b), Some(true), "clicked tab is now checked");
         assert_ne!(checked(&tab_a), Some(true), "first tab unchecked");
+
+        common::labeled(&window, "SHL.TTL.115.101.DSK@next")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(
+            bridge.get_active_object().id.as_str(),
+            first.id,
+            "next wraps"
+        );
+        common::labeled(&window, "SHL.TTL.115.101.DSK@previous")[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert_eq!(bridge.get_active_object().id.as_str(), second.id);
+
+        common::labeled(&window, &format!("SHL.TTL.115.101.DSK@close:{}", second.id))[0]
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(
+            common::labeled(&window, &tab_b).is_empty(),
+            "closed tab gone"
+        );
+        assert_eq!(
+            bridge.get_active_object().id.as_str(),
+            first.id,
+            "the neighbouring tab opens"
+        );
     });
 }

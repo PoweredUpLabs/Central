@@ -602,7 +602,7 @@ pub struct ChannelPreferencesContract {
 // ============================================================================
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct BentoBentoCardContract {
+pub struct BentoCardContract {
     pub card_id: String,
     pub target_object_id: ObjectId,
     pub title: String,
@@ -615,7 +615,7 @@ pub struct BentoRowContract {
     pub row_index: u32,
     /// Number of columns in this bento row (`1..=3`).
     pub columns: u8,
-    pub cards: Vec<BentoBentoCardContract>,
+    pub cards: Vec<BentoCardContract>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

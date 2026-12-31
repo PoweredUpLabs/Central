@@ -477,12 +477,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
                 if let Some(window) = weak.upgrade() {
                     let vault = vault.lock().expect("schema vault");
                     let bridge = window.global::<SchemaUiBridge>();
-                    if bridge.get_type_editor_open() {
-                        TYPE_PROPERTY_DRAFT.with(|slot| {
-                            if let Some(draft) = slot.borrow_mut().as_mut() {
-                                draft.append_to_panel(property_id.as_str());
-                            }
-                        });
+                    if append_to_type_draft(&window, property_id.as_str()) {
                         bridge.set_property_picker_open(false);
                         let _ = project_type_property_draft(&window, &vault);
                         return;
@@ -846,15 +841,22 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
                 vault.set_property_date_includes_time(&prop.id, true)?;
             }
             if !type_id.is_empty() {
-                apply_schema_intent(
-                    vault,
-                    &SchemaIntent::AttachPropertyToType {
-                        type_id,
-                        property_id: prop.id.clone(),
-                        section: PropertySection::Panel,
-                        index: None,
-                    },
-                )?;
+                // While the type is being edited the new property waits for Save too.
+                if type_id == bridge.get_type_edit_id().as_str()
+                    && append_to_type_draft(window, &prop.id)
+                {
+                    project_type_property_draft(window, vault)?;
+                } else {
+                    apply_schema_intent(
+                        vault,
+                        &SchemaIntent::AttachPropertyToType {
+                            type_id,
+                            property_id: prop.id.clone(),
+                            section: PropertySection::Panel,
+                            index: None,
+                        },
+                    )?;
+                }
                 if matches!(format, PropertyFormat::Select | PropertyFormat::MultiSelect) {
                     open_option_editor(window, vault, &prop.id)?;
                 }
@@ -924,6 +926,25 @@ thread_local! {
         const { std::cell::RefCell::new(None) };
 }
 
+/// Put a property at the end of the open editing sidebar's Properties panel
+/// draft. The sidebar is open over the window or beside an object; false when it
+/// is neither, so the caller writes to the type itself.
+fn append_to_type_draft(window: &CentralShell, property_id: &str) -> bool {
+    let showing = window.global::<SchemaUiBridge>().get_type_editor_open()
+        || window
+            .global::<crate::CentralUiBridge>()
+            .get_right_sidebar_mode()
+            .as_str()
+            == "edit-type";
+    showing
+        && TYPE_PROPERTY_DRAFT.with(|slot| {
+            slot.borrow_mut()
+                .as_mut()
+                .map(|draft| draft.append_to_panel(property_id))
+                .is_some()
+        })
+}
+
 fn property_rows_from_ids(
     vault: &VaultManager,
     ids: &[String],
@@ -990,6 +1011,13 @@ fn project_type_property_draft(
     let found_keys = vault.found_property_keys_for_type(&space_id, &type_key)?;
     let found_rows: Vec<UiTypePropertyRow> = found_keys
         .iter()
+        // One already added to the draft has left the list, saved or not.
+        .filter(|key| {
+            !matches!(
+                vault.property_object_by_key(&space_id, key),
+                Ok(Some(prop)) if draft.locate(&prop.id).is_some()
+            )
+        })
         .map(|key| {
             if let Ok(Some(prop)) = vault.property_object_by_key(&space_id, key) {
                 UiTypePropertyRow {
@@ -1099,6 +1127,7 @@ fn open_type_editor_beside(
 fn close_type_editor(window: &CentralShell) {
     let bridge = window.global::<SchemaUiBridge>();
     bridge.set_type_editor_open(false);
+    bridge.set_type_leave_open(false);
     bridge.set_type_edit_error(SharedString::new());
     let shell = window.global::<crate::CentralUiBridge>();
     if shell.get_right_sidebar_mode().as_str() == "edit-type" {
@@ -1193,6 +1222,35 @@ fn cancel_type_draft(window: &CentralShell, vault: &VaultManager) -> Result<(), 
         }
     }
     Ok(())
+}
+
+/// SHL.RAL.250.207 — leaving without Save or Cancel. Asks first when Save would
+/// change something, and otherwise closes as Cancel does.
+fn leave_type_draft(
+    window: &CentralShell,
+    vault: &VaultManager,
+    name: &str,
+    plural: &str,
+) -> Result<(), VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let id = bridge.get_type_edit_id().to_string();
+    let default_pick = bridge.get_type_edit_default_template().to_string();
+    let properties_changed = TYPE_PROPERTY_DRAFT.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .is_some_and(|draft| !draft.save_intents(&id).is_empty())
+    });
+    let unsaved = match TYPE_DRAFT.with(|slot| slot.borrow().clone()) {
+        Some(draft) if draft.type_id == id => {
+            properties_changed || draft.is_dirty(vault, name, plural, &default_pick)?
+        }
+        _ => false,
+    };
+    if unsaved {
+        bridge.set_type_leave_open(true);
+        return Ok(());
+    }
+    cancel_type_draft(window, vault)
 }
 
 fn includes_time(vault: &VaultManager, doc: &db_core::ObjectDoc) -> Result<bool, VaultError> {
@@ -1742,6 +1800,14 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
         let (weak, vault) = (window.as_weak(), vault.clone());
         bridge.on_type_edit_cancel(move || {
             with(&weak, &vault, cancel_type_draft);
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_leave(move |name, plural| {
+            with(&weak, &vault, |window, vault| {
+                leave_type_draft(window, vault, name.as_str(), plural.as_str())
+            });
         });
     }
     {

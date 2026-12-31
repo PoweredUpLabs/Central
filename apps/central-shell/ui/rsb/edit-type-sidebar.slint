@@ -24,6 +24,9 @@ export component TypeEditSidebar inherits Rectangle {
     in property <string> type_id;
     in property <string> type_name;
     in property <string> plural_name;
+    // What the two fields hold now, saved or not.
+    out property <string> typed_name: name-field.value;
+    out property <string> typed_plural: plural-field.value;
     in property <string> icon_token: "extension";
     in property <bool> locked;
     in property <bool> is_default_type: false;
@@ -166,6 +169,8 @@ export component TypeEditSidebar inherits Rectangle {
             min-height: 0px;
 
             body := Flickable {
+                // A mouse drag moves property rows; the wheel still scrolls.
+                mouse-drag-pan-enabled: false;
                 content-height: max(self.height, sections.preferred-height);
                 changed content-y => {
                     root.scrolled = true;

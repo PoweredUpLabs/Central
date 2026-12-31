@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 9.1.1**
+**Version: 10.0.1**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **9.1.1** (paired with `dewey-proposed.md` **9.1.1**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **10.0.1** (paired with `dewey-proposed.md` **10.0.1**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -741,8 +741,9 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `ENG.VLT.390.207.COR` A malformed identity key file is an error, never a fallback key (📋) — recoded from `ENG.VLT.310.206.COR`, which was then the Organization type (was Company) in `docs/types-and-properties/types.md`
 - `ENG.VLT.310.103.COR` Dashboard: catalog type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪)
 - `ENG.VLT.310.104.COR` Date: catalog type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪)
-- `ENG.VLT.310.108.COR` Participant: catalog type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪)
-- `ENG.VLT.310.116.COR` Video: catalog type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪)
+- `ENG.VLT.310.251.COR` Audio: catalog default type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪) — recoded from `310.101`
+- `ENG.VLT.320.134.COR` participant: catalog property pointing at profiles (`docs/catalog/properties.md`) (🧪) — replaces the Participant type `ENG.VLT.310.108.COR`
+- `ENG.VLT.310.252.COR` Video: catalog default type seeded into every new vault (`docs/catalog/types.md`, Figma catalog 3.0.0) (🧪) — recoded from `310.116`
 - `ENG.VLT.320.103.COR` added date: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
 - `ENG.VLT.320.105.COR` cover: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
 - `ENG.VLT.320.107.COR` created in context: catalog property seeded into every new vault (`docs/catalog/properties.md`, Figma catalog 3.0.0) (🧪)
@@ -818,7 +819,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **839** live codes in 9.1.1 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **839** live codes in 10.0.1 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -1942,7 +1943,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
 
-### 9.1.1 (2026-12-30)
+### 10.0.1 (2026-12-30)
 
 **PATCH.** Powerline, 2026-12-30: "Rename everything". The leftover "widget" wording is now **Bento** (dashboards and the side rails) or **panel** (the Layout, Templates and Properties frames in the editing-type sidebar), in this file, the docs and the app code. No code is added, moved or retired. The library component `menu-widget-appearance` is now `menu-bento-appearance`. Names of retired `SHL.WGT` parts and past entries stay as written.
 
@@ -2105,3 +2106,4 @@ Baseline after the refactor; adds the **APP** layer (#370), semver rules, and th
 | 2026-12-12 | Added `AGT.CMD.210.204.DSK`, `AGT.CMD.220.201.DSK`; Schedule `ENG.VLT.310.244` and Trigger `ENG.VLT.310.245` types; schedule properties `ENG.VLT.320.300`–`309` (CNTRL-F-019, #145 Part A) | Grokbot |
 | 2026-12-12 | Added `ENG.SRV.040.206.SVR` (`POST /v1/agent/ask` phone agent-ask relay, CNTRL-F-019, #145 Part B). Moved from `dewey-proposed.md` | Grokbot |
 | 2026-12-12 | `AGT.RTR.210.502.COR` (ACP adapter) and `AGT.RTR.210.503.COR` (outside MCP client, rmcp) built and tested, planned → 🧪; tool-grant screens and run-record wiring still to do, CNTRL-F-016, #142 | Claude |
+| 2026-12-30 | 10.0.0: Audio `ENG.VLT.310.101` → `310.251` and Video `310.116` → `310.252` (now default types); Participant type `310.108` retired for the property `ENG.VLT.320.134.COR` | Claude |
