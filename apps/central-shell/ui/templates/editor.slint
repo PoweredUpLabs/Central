@@ -1,11 +1,218 @@
-// Template editor (`CVS.SCM.220.201.DSK`): body, lock, use-as-template, label.
-// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1264:1893` (`template-editor-bar` `1264:2098`, `48px` height).
+// Template editor (`CVS.SCM.220.201.DSK`): body, lock, use-as-template, label, share & publish.
+// Share UI: Figma `4481:117481`, `4481:117570`, `4481:117629`, `4514:126428`, `4514:126517`, `4514:126591`.
 
 import { CentralTokens } from "../design-tokens.slint";
 import { TemplatesUiBridge } from "picker.slint";
+import { CentralUiBridge } from "../shell-bridge.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { Chip, ChipColor } from "../components/chip.slint";
+import { Avatar, AvatarSize } from "../components/avatar.slint";
+import { TemplatePublishDialog } from "publish-dialog.slint";
+import { TemplateJoinCentralNetworkDialog } from "join-central-network-dialog.slint";
+
+component TemplateShareeRow inherits Rectangle {
+    in property <string> name;
+    in property <string> initials;
+    in property <string> role;
+    height: 20px;
+    background: transparent;
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-sm;
+        Avatar {
+            initials: root.initials;
+            size: AvatarSize.small;
+        }
+        Text {
+            text: root.name;
+            color: CentralTokens.color-on-surface;
+            font-size: CentralTokens.font-body-md;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.role;
+            color: CentralTokens.color-on-surface-variant;
+            font-size: CentralTokens.font-body-md;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component TemplateShareDropdown inherits Rectangle {
+    width: 380px;
+    background: CentralTokens.color-surface;
+    border-radius: CentralTokens.radius-lg;
+    drop-shadow-blur: 10px;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-color: #00000040;
+    accessible-role: groupbox;
+    accessible-label: "CVS.SCM.220.201.DSK";
+    accessible-value: "template-share-menu";
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-md;
+
+        Text {
+            text: "Share";
+            color: CentralTokens.color-on-surface;
+            font-size: CentralTokens.font-h3;
+            font-weight: 400;
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            alignment: center;
+            for quick in [
+                { name: "Maya", initial: "M" },
+                { name: "Leo", initial: "L" },
+                { name: "Priya", initial: "P" },
+                { name: "Noah", initial: "N" },
+                { name: "Emma", initial: "E" },
+            ] : VerticalLayout {
+                alignment: center;
+                spacing: CentralTokens.spacing-xs;
+                Avatar {
+                    initials: quick.initial;
+                    size: AvatarSize.large;
+                }
+                Text {
+                    text: quick.name;
+                    color: CentralTokens.color-on-surface-variant;
+                    font-size: CentralTokens.font-body-md;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+
+        Rectangle {
+            height: 40px;
+            border-radius: CentralTokens.radius-lg;
+            background: CentralTokens.color-surface-highlight;
+            border-width: 1px;
+            border-color: CentralTokens.color-on-surface-muted;
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-md;
+                padding-right: CentralTokens.spacing-md;
+                TextInput {
+                    accessible-label: "CVS.SCM.220.201.DSK";
+                    accessible-value: "share-invite";
+                    horizontal-stretch: 1;
+                    placeholder: "Add people, spaces, or emails";
+                    text <=> CentralUiBridge.template_share_invite;
+                    color: CentralTokens.color-on-surface;
+                    font-size: CentralTokens.font-body-md;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Text {
+            text: "CURRENTLY SHARED WITH";
+            color: CentralTokens.color-on-surface-variant;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+
+        VerticalLayout {
+            spacing: CentralTokens.spacing-sm;
+            TemplateShareeRow { name: "Powerline (you)"; initials: "P"; role: "Owner"; }
+            TemplateShareeRow { name: "Sam Rivera"; initials: "S"; role: "Can edit"; }
+            TemplateShareeRow { name: "Personal Space"; initials: "PS"; role: "Can view"; }
+            Text {
+                text: "+ 1 more · Studio Agent (agent)";
+                color: CentralTokens.color-on-surface-variant;
+                font-size: CentralTokens.font-body-md;
+            }
+        }
+
+        if !CentralUiBridge.template_marketplace_published : Button {
+            width: 100%;
+            label: "Publish to marketplace";
+            code: "CVS.SCM.220.201.DSK";
+            value: "publish-marketplace";
+            clicked => {
+                CentralUiBridge.template_share_open = false;
+                if CentralUiBridge.central_network_joined {
+                    CentralUiBridge.template_publish_dialog_open = true;
+                } else {
+                    CentralUiBridge.template_join_returning = false;
+                    CentralUiBridge.template_join_network_open = true;
+                }
+                CentralUiBridge.template_share_request_marketplace();
+            }
+        }
+
+        if CentralUiBridge.template_marketplace_published : HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            alignment: center;
+            Chip {
+                label: "Published";
+                tone: ChipColor.green;
+                enabled: false;
+            }
+            Text {
+                text: "|";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-body-md;
+                vertical-alignment: center;
+            }
+            Button {
+                label: "Update";
+                style: ButtonStyle.text-neutral;
+                code: "CVS.SCM.220.201.DSK";
+                value: "marketplace-update";
+                clicked => { CentralUiBridge.template_publish_update(); }
+            }
+            Text {
+                text: "|";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-body-md;
+                vertical-alignment: center;
+            }
+            Button {
+                label: "Unpublish";
+                style: ButtonStyle.text-neutral;
+                code: "CVS.SCM.220.201.DSK";
+                value: "marketplace-unpublish";
+                clicked => { CentralUiBridge.template_publish_unpublish(); }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            alignment: center;
+            Button {
+                label: "Publish to web";
+                style: ButtonStyle.muted;
+                enabled: false;
+                code: "CVS.SCM.220.201.DSK";
+                value: "publish-web-soon";
+            }
+            Chip {
+                label: "Coming soon";
+                tone: ChipColor.gray;
+                enabled: false;
+            }
+        }
+
+        Button {
+            width: 100%;
+            label: "Open sharing and permissions";
+            style: ButtonStyle.outline;
+            code: "CVS.SCM.220.201.DSK";
+            value: "open-sharing";
+            clicked => {
+                CentralUiBridge.template_share_open = false;
+                CentralUiBridge.template_share_open_permissions();
+            }
+        }
+    }
+}
 
 export component TemplateEditor inherits Rectangle {
     width: 100%;
+    clip: false;
     background: CentralTokens.color-bg-surface-card;
     border-radius: CentralTokens.radius-sm;
     border-width: 1px;
@@ -20,6 +227,17 @@ export component TemplateEditor inherits Rectangle {
             color: CentralTokens.color-text-primary;
             font-size: CentralTokens.font-body-sm;
             font-weight: 700;
+        }
+
+        HorizontalLayout {
+            alignment: end;
+            Button {
+                label: CentralUiBridge.template_share_open ? "Close share" : "Share";
+                style: CentralUiBridge.template_share_open ? ButtonStyle.outline : ButtonStyle.filled;
+                code: "CVS.SCM.220.201.DSK";
+                value: "template-share-toggle";
+                clicked => { CentralUiBridge.template_share_open = !CentralUiBridge.template_share_open; }
+            }
         }
 
         Text {
@@ -315,4 +533,12 @@ export component TemplateEditor inherits Rectangle {
             }
         }
     }
+
+    if CentralUiBridge.template_share_open : TemplateShareDropdown {
+        x: parent.width - self.width;
+        y: 0px;
+    }
+
+    if CentralUiBridge.template_publish_dialog_open : TemplatePublishDialog { }
+    if CentralUiBridge.template_join_network_open : TemplateJoinCentralNetworkDialog { }
 }

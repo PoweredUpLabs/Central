@@ -306,6 +306,38 @@ export global CentralUiBridge {
     in-out property <string> selected_template_id: "";
     in-out property <[UiTemplateCard]> templates: [];
 
+    // Template share, marketplace publish, and Central Network (#1137, `CVS.SCM.220.201.DSK`).
+    in-out property <bool> template_share_open: false;
+    in-out property <bool> template_marketplace_published: false;
+    in-out property <bool> template_publish_dialog_open: false;
+    in-out property <bool> template_join_network_open: false;
+    /// When true the join dialog title is **Connect to Central Network** (returning user).
+    in-out property <bool> template_join_returning: false;
+    in-out property <bool> central_network_joined: false;
+    in-out property <string> central_network_username: "";
+    in-out property <string> central_network_vault_id: "vlt_7F3A…C91E";
+    in-out property <string> central_network_username_draft: "";
+    /// `available` | `taken` | `invalid` | empty when idle.
+    in-out property <string> central_network_username_status: "";
+    in-out property <bool> central_network_terms_accepted: false;
+    in-out property <string> template_share_invite: "";
+    in-out property <string> template_publish_name: "Weekly review";
+    in-out property <string> template_publish_description: "";
+    in-out property <string> template_publish_tag_draft: "";
+    in-out property <[string]> template_publish_selected_tags: ["Productivity", "Journal", "Planning"];
+    in-out property <[string]> template_publish_suggested_tags: ["CRM", "Diary", "Finance", "Reading", "Travel", "Health"];
+    in-out property <string> template_publish_avatar_initial: "W";
+
+    callback template_share_request_marketplace();
+    callback template_share_open_permissions();
+    callback template_publish_submit();
+    callback template_publish_cancel();
+    callback template_publish_unpublish();
+    callback template_publish_update();
+    callback central_network_username_changed(/* username */ string);
+    callback central_network_join_submit();
+    callback central_network_join_cancel();
+
     // Sprint 19 — sidebar bentos, account favorites, conversation, type bundles.
     in-out property <string> s19_sidebar_mode: "bentos";
     in-out property <[UiNavLink]> s19_bentos: [];
