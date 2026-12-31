@@ -1,25 +1,36 @@
 // Left rail section menus, from the Team Library:
 //   `space-rail/types-menu` (2404:28801, `SHL.RAL.410.103.DSK`): New type, Edit types, Hide section, Manage sections.
 //   `space-rail/section-menu` (2409:122516, `SHL.RAL.410.104.DSK`): Hide section, Manage sections.
-// Each row is the library `list-item`; the menu card is 240px wide with 8px padding and 4px between rows.
+//   `left-side-rail/list-section-menu` (2972:17076, `SHL.RAL.410.105.DSK`): Favorites / Recent — list or bentos, then hide, manage.
+//   `item-context-menu` (`CVS.BLK.430.105.DSK`), Add to collection (`CVS.BLK.430.106.DSK`).
+//   Settings New menu (`SHL.RAL.430.001.DSK`).
 import { CentralIcons, CentralTokens } from "../design-tokens.slint";
 import { ListItem } from "../components/list-item.slint";
+import { MenuDivider } from "../components/menu-divider.slint";
+import { SidebarUiBridge } from "sidebar-bridge.slint";
 
 export component SectionMenuBody inherits Rectangle {
     in property <bool> types: false;
+    // Favorites and Recent use SHL.RAL.410.105 (list vs bentos before hide / manage).
+    in property <bool> favorites-recent: false;
+    in property <bool> show-as-bentos: false;
     callback new-type();
     callback edit-types();
     callback hide-section();
     callback manage-sections();
+    callback pick-list-layout();
+    callback pick-bentos-layout();
 
     width: 240px;
     height: body.preferred-height;
     border-radius: CentralTokens.radius-lg;
     background: CentralTokens.color-bg-surface-elevated;
-    border-width: 1px;
-    border-color: CentralTokens.color-outline-subtle;
     accessible-role: list;
-    accessible-label: root.types ? "SHL.RAL.410.103.DSK" : "SHL.RAL.410.104.DSK";
+    accessible-label: root.types
+        ? "SHL.RAL.410.103.DSK"
+        : root.favorites-recent
+        ? "SHL.RAL.410.105.DSK"
+        : "SHL.RAL.410.104.DSK";
     accessible-value: "menu";
 
     body := VerticalLayout {
@@ -44,12 +55,35 @@ export component SectionMenuBody inherits Rectangle {
             value: "edit-types";
             clicked => { root.edit-types(); }
         }
+        if root.favorites-recent : ListItem {
+            width: 224px;
+            has-icon: true;
+            icon: CentralIcons.label;
+            label: "Show as list";
+            code: "SHL.RAL.410.105.DSK";
+            value: "show-list";
+            clicked => { root.pick-list-layout(); }
+        }
+        if root.favorites-recent : ListItem {
+            width: 224px;
+            has-icon: true;
+            icon: CentralIcons.widgets;
+            label: "Show as bentos";
+            code: "SHL.RAL.410.105.DSK";
+            value: "show-bentos";
+            clicked => { root.pick-bentos-layout(); }
+        }
+        if root.favorites-recent : MenuDivider { width: 224px; }
         ListItem {
             width: 224px;
             has-icon: true;
             icon: CentralIcons.eye-off;
             label: "Hide section";
-            code: root.types ? "SHL.RAL.410.103.DSK" : "SHL.RAL.410.104.DSK";
+            code: root.types
+                ? "SHL.RAL.410.103.DSK"
+                : root.favorites-recent
+                ? "SHL.RAL.410.105.DSK"
+                : "SHL.RAL.410.104.DSK";
             value: "hide";
             clicked => { root.hide-section(); }
         }
@@ -58,9 +92,171 @@ export component SectionMenuBody inherits Rectangle {
             has-icon: true;
             icon: CentralIcons.widgets;
             label: "Manage sections";
-            code: root.types ? "SHL.RAL.410.103.DSK" : "SHL.RAL.410.104.DSK";
+            code: root.types
+                ? "SHL.RAL.410.103.DSK"
+                : root.favorites-recent
+                ? "SHL.RAL.410.105.DSK"
+                : "SHL.RAL.410.104.DSK";
             value: "manage";
             clicked => { root.manage-sections(); }
+        }
+    }
+}
+
+// CVS.BLK.430.105 — item row context menu (no Pin to; parked #1150).
+export component ItemContextMenuBody inherits Rectangle {
+    in property <string> object-id: "";
+    in-out property <bool> add-collection-open: false;
+    callback favorite();
+    callback open-add-collection();
+    callback close-menu();
+
+    width: 260px;
+    height: body.preferred-height;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-bg-surface-elevated;
+    accessible-role: list;
+    accessible-label: "CVS.BLK.430.105.DSK";
+    accessible-value: root.object-id;
+
+    body := VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        ListItem {
+            width: 244px;
+            has-icon: true;
+            icon: CentralIcons.star;
+            label: "Favorite";
+            code: "CVS.BLK.430.105.DSK";
+            value: "favorite:" + root.object-id;
+            clicked => { root.favorite(); root.close-menu(); }
+        }
+        ListItem {
+            width: 244px;
+            has-icon: true;
+            icon: CentralIcons.widgets;
+            label: "Add to collection";
+            code: "CVS.BLK.430.105.DSK";
+            value: "add-collection:" + root.object-id;
+            clicked => { root.open-add-collection(); }
+        }
+        MenuDivider { width: 244px; }
+        for item in [
+            { icon: CentralIcons.link, label: "Copy link", value: "copy-link" },
+            { icon: CentralIcons.page, label: "Open in new tab", value: "new-tab" },
+            { icon: CentralIcons.extension, label: "Open in new window", value: "new-window" },
+        ] : ListItem {
+            width: 244px;
+            has-icon: true;
+            icon: item.icon;
+            label: item.label;
+            code: "CVS.BLK.430.105.DSK";
+            value: item.value + ":" + root.object-id;
+            clicked => { root.close-menu(); }
+        }
+        MenuDivider { width: 244px; }
+        ListItem {
+            width: 244px;
+            has-icon: true;
+            icon: CentralIcons.eye-off;
+            label: "Hide from rail";
+            code: "CVS.BLK.430.105.DSK";
+            value: "hide:" + root.object-id;
+            clicked => { root.close-menu(); }
+        }
+        ListItem {
+            width: 244px;
+            has-icon: true;
+            icon: CentralIcons.line-trash;
+            label: "Move to bin";
+            code: "CVS.BLK.430.105.DSK";
+            value: "bin:" + root.object-id;
+            danger: true;
+            clicked => { root.close-menu(); }
+        }
+    }
+}
+
+// CVS.BLK.430.106 — submenu of Add to collection.
+export component AddToCollectionMenuBody inherits Rectangle {
+    in property <string> object-id: "";
+    callback pick(string);
+    callback back();
+
+    width: 240px;
+    height: body.preferred-height;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-bg-surface-elevated;
+    accessible-role: list;
+    accessible-label: "CVS.BLK.430.106.DSK";
+    accessible-value: root.object-id;
+
+    body := VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        ListItem {
+            width: 224px;
+            has-icon: true;
+            icon: CentralIcons.arrow-back;
+            label: "Back";
+            code: "CVS.BLK.430.106.DSK";
+            value: "back";
+            clicked => { root.back(); }
+        }
+        MenuDivider { width: 224px; }
+        for row in SidebarUiBridge.bentos : ListItem {
+            width: 224px;
+            label: row.title;
+            code: "CVS.BLK.430.106.DSK";
+            value: "collection:" + row.id;
+            clicked => { root.pick(row.id); }
+        }
+        if SidebarUiBridge.bentos.length == 0 : Text {
+            text: "No collections yet";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+// SHL.RAL.430.001 — New on Settings opens object type or property creation.
+export component SettingsNewMenuBody inherits Rectangle {
+    callback new-object-type();
+    callback new-property();
+    callback close();
+
+    width: 240px;
+    height: body.preferred-height;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-bg-surface-elevated;
+    accessible-role: list;
+    accessible-label: "SHL.RAL.430.001.DSK";
+    accessible-value: "menu";
+
+    body := VerticalLayout {
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+
+        ListItem {
+            width: 224px;
+            has-icon: true;
+            icon: CentralIcons.widgets;
+            label: "New object type";
+            code: "SHL.RAL.430.001.DSK";
+            value: "new-type";
+            clicked => { root.new-object-type(); root.close(); }
+        }
+        ListItem {
+            width: 224px;
+            has-icon: true;
+            icon: CentralIcons.label;
+            label: "New property";
+            code: "SHL.RAL.430.001.DSK";
+            value: "new-property";
+            clicked => { root.new-property(); root.close(); }
         }
     }
 }
