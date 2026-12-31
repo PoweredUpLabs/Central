@@ -4,6 +4,8 @@
 // open SQLite or Automerge.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { CentralUiBridge } from "shell-bridge.slint";
+import { Checkbox, CheckboxSize } from "components/checkbox.slint";
 import { UiObjectCard } from "models.slint";
 import { StrikeTitle } from "strike-title.slint";
 import { TolTimSchedulerMount } from "tol-tim.slint";
@@ -595,6 +597,14 @@ component QueryLane inherits Rectangle {
 }
 
 export component CvsQueryViews inherits Rectangle {
+    // Home Page type/query canvas (CVS.QRY.210.101): not the Anytype bar when owner_id is empty but breadcrumb is set (tests default "Tasks").
+    property <bool> home-type-view: ViewsUiBridge.owner_id == "" && CentralUiBridge.breadcrumb_current == "";
+    accessible-role: groupbox;
+    accessible-label: root.home-type-view ? "CVS.QRY.210.101.DSK" : "";
+    accessible-value: root.home-type-view
+        ? root.type-key + "|" + root.type-plural + "|rows:" + root.rows.length
+        : "";
+
     in-out property <string> active-tab: "table";
     in-out property <string> status-filter: "All";
     in-out property <bool> sort-descending: true;
@@ -697,7 +707,7 @@ export component CvsQueryViews inherits Rectangle {
                 Text {
                     text: ViewsUiBridge.needs_source ? "Query" : root.type-plural;
                     color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-h2;
+                    font-size: root.home-type-view ? CentralTokens.font-headline-sm : CentralTokens.font-h2;
                     font-weight: 700;
                 }
                 Text {
@@ -1012,19 +1022,20 @@ export component CvsQueryViews inherits Rectangle {
 
             if root.active-tab == "table" : VerticalLayout {
                 vertical-stretch: 1;
-                spacing: CentralTokens.spacing-xs;
+                spacing: root.home-type-view ? 0px : CentralTokens.spacing-xs;
 
                 Rectangle {
                     height: 28px;
-                    background: CentralTokens.color-bg-rail-outer;
+                    background: root.home-type-view ? transparent : CentralTokens.color-bg-rail-outer;
                     border-radius: CentralTokens.radius-xs;
                     accessible-role: list;
                     accessible-label: "CVS.QRY.210.201.DSK";
                     accessible-value: "columns:title,status,priority,updated";
                     HorizontalLayout {
-                        padding-left: 10px;
+                        padding-left: root.home-type-view ? 0px : 10px;
                         padding-right: 10px;
                         spacing: CentralTokens.spacing-sm;
+                        if root.home-type-view : Rectangle { width: 24px; }
                         Text { horizontal-stretch: 2; text: "Title"; color: CentralTokens.color-text-muted; font-size: 11px; font-weight: 600; vertical-alignment: center; }
                         Text { width: 220px; text: "Status"; color: CentralTokens.color-text-muted; font-size: 11px; font-weight: 600; vertical-alignment: center; }
                         Text { width: 80px; text: "Priority"; color: CentralTokens.color-text-muted; font-size: 11px; font-weight: 600; vertical-alignment: center; }
@@ -1034,14 +1045,21 @@ export component CvsQueryViews inherits Rectangle {
 
                 if root.rows.length > 0 : Rectangle {
                     height: 36px;
-                    background: CentralTokens.color-bg-surface-card;
+                    background: root.home-type-view ? transparent : CentralTokens.color-bg-surface-card;
                     border-radius: CentralTokens.radius-xs;
-                    border-width: 1px;
+                    border-width: root.home-type-view ? 0px : 1px;
                     border-color: CentralTokens.color-border-subtle;
                     HorizontalLayout {
-                        padding-left: 10px;
+                        padding-left: root.home-type-view ? 0px : 10px;
                         padding-right: 10px;
                         spacing: CentralTokens.spacing-sm;
+                        if root.home-type-view : Checkbox {
+                            size: CheckboxSize.compact;
+                            checked: root.rows[0].is_done;
+                            toggled(on) => {
+                                root.commit-title(root.rows[0].id, root.rows[0].title);
+                            }
+                        }
                         query-title-input := TextInput {
                             horizontal-stretch: 2;
                             text <=> title-draft;
@@ -1089,12 +1107,16 @@ export component CvsQueryViews inherits Rectangle {
                 for row[idx] in root.rows : Rectangle {
                     visible: idx > 0;
                     height: idx > 0 ? 32px : 0px;
-                    background: CentralTokens.color-bg-surface-card;
+                    background: root.home-type-view ? transparent : CentralTokens.color-bg-surface-card;
                     border-radius: CentralTokens.radius-xs;
                     HorizontalLayout {
-                        padding-left: 10px;
+                        padding-left: root.home-type-view ? 0px : 10px;
                         padding-right: 10px;
                         spacing: CentralTokens.spacing-sm;
+                        if root.home-type-view : Checkbox {
+                            size: CheckboxSize.compact;
+                            checked: row.is_done;
+                        }
                         StrikeTitle {
                             horizontal-stretch: 2;
                             text: row.title;

@@ -35,7 +35,7 @@ import {
     GraphCanvasView,
     ChannelChatView,
 } from "staging-layouts.slint";
-import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen, BoundTypeEditSidebar } from "cvs-scm.slint";
+import { SchemaWorkspace, SchemaUiBridge, TypeEditorScreen, PropertyEditorScreen, BoundTypeEditSidebar, UiContentModelRow } from "cvs-scm.slint";
 import { SpaceSettingsWindow } from "space-settings.slint";
 import { ZoneTopbar } from "topbar.slint";
 import { FindBar } from "components/find-bar.slint";
@@ -87,15 +87,110 @@ export { SettingsUiBridge, UiDeviceRow, UiCatalogRow } from "settings/vault.slin
 import { SearchPalette, UiSearchHit } from "topbar/search-palette.slint";
 import { NewObjectDialog } from "templates/new-object.slint";
 import { MenuSectionLabel } from "components/menu-section-label.slint";
+import { Button, ButtonStyle } from "components/button.slint";
 import { TemplatesUiBridge } from "templates/picker.slint";
 import { StartMenu } from "start-menu.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
+import { SettingsNewMenuBody } from "sidebar/section-menu.slint";
+import { ListItem } from "components/list-item.slint";
+import { MenuSectionLabel } from "components/menu-section-label.slint";
 import { BinPage } from "sidebar/bin-page.slint";
 import { AgentPagesBridge, AgentPagesHost, AgentChatRail } from "@ai/host.slint";
 import { CatalogPage } from "schema/catalog.slint";
 export { UiSearchHit } from "topbar/search-palette.slint";
 
+// SHL.RAL.230.003 / SHL.RAL.230.004 — object type and property catalog search overlays in space settings.
+component CatalogSearchOverlay inherits Rectangle {
+    in property <string> dewey;
+    in property <bool> types;
+    in-out property <string> query: "";
+    callback add-row(string);
+    callback close();
+
+    width: 100%;
+    height: 100%;
+    background: #00000001;
+    accessible-role: groupbox;
+    accessible-label: root.dewey;
+    accessible-value: root.query;
+
+    TouchArea {
+        clicked => { root.close(); }
+    }
+
+    Rectangle {
+        x: 260px;
+        y: 160px;
+        width: 280px;
+        height: 480px;
+        background: CentralTokens.color-bg-surface-elevated;
+        border-radius: CentralTokens.radius-lg;
+        VerticalLayout {
+            padding: CentralTokens.spacing-sm;
+            spacing: CentralTokens.spacing-xs;
+            Rectangle {
+                height: 40px;
+                border-radius: CentralTokens.radius-md;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-subtle;
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-md;
+                    padding-right: CentralTokens.spacing-md;
+                    Image {
+                        source: CentralIcons.search;
+                        width: 20px;
+                        height: 20px;
+                        colorize: CentralTokens.color-text-secondary;
+                        y: (parent.height - self.height) / 2;
+                    }
+                    catalog-search-input := TextInput {
+                        accessible-label: root.dewey;
+                        accessible-value: "search";
+                        horizontal-stretch: 1;
+                        text <=> root.query;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-md;
+                        vertical-alignment: center;
+                    }
+                    if root.query == "" : Text {
+                        text: root.types ? "Search types" : "Search properties";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-body-md;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+            Flickable {
+                height: 400px;
+                VerticalLayout {
+                    spacing: CentralTokens.spacing-xs;
+                    for row in SchemaUiBridge.content_types : ListItem {
+                        visible: root.types && (root.query == "" || row.name.to-lowercase() == root.query.to-lowercase());
+                        width: 260px;
+                        label: row.name;
+                        code: root.dewey;
+                        value: row.id + (row.tier == "system" ? "|added" : "|add");
+                        clicked => { root.add-row(row.id); }
+                    }
+                    for row in SchemaUiBridge.content_properties : ListItem {
+                        visible: !root.types && (root.query == "" || row.name.to-lowercase() == root.query.to-lowercase());
+                        width: 260px;
+                        label: row.name;
+                        code: root.dewey;
+                        value: row.id;
+                        clicked => { root.add-row(row.id); }
+                    }
+                }
+            }
+        }
+    }
+
+}
+
 export component CentralShell inherits Window {
+    in-out property <string> settings_catalog_search: "";
+    in-out property <bool> settings_new_menu_open: false;
+
     // Moving to another view or object leaves the settings window (Anytype behaviour).
     property <string> settings-watch-view: CentralUiBridge.active_view_mode;
     property <string> settings-watch-object: CentralUiBridge.active_object.id;
@@ -668,8 +763,6 @@ export component CentralShell inherits Window {
             if root.width < 760px : Rectangle {
                 height: 64px;
                 background: CentralTokens.color-bg-surface-card;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
                 accessible-role: tab;
                 accessible-label: "SHL.ENT.020.001.MOB";
                 accessible-value: "home|spaces|search|settings|" + CentralUiBridge.mobile_nav_tab;
@@ -869,8 +962,6 @@ export component CentralShell inherits Window {
             y: (parent.height - self.height) / 2;
             background: CentralTokens.color-bg-surface-card;
             border-radius: CentralTokens.radius-lg;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
             drop-shadow-blur: 24px;
             drop-shadow-offset-y: 8px;
             drop-shadow-color: #00000066;
@@ -1049,58 +1140,29 @@ export component CentralShell inherits Window {
                 }
 
                 HorizontalLayout {
-                    height: 31px;
+                    height: 36px;
                     alignment: end;
-                    spacing: 4px;
+                    spacing: 8px;
 
-                    Rectangle {
-                        width: cancel-text.preferred-width + 24px;
-                        border-radius: CentralTokens.radius-md;
-                        background: new-space-cancel.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
-
-                        cancel-text := Text {
-                            text: "Cancel";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: CentralTokens.font-body-sm;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-
-                        new-space-cancel := TouchArea {
-                            accessible-role: button;
-                            accessible-label: "SHL.DOK.410.201.DSK";
-                            accessible-value: "cancel";
-                            clicked => { CentralUiBridge.new_space_modal_open = false; }
-                        }
+                    Button {
+                        label: "Cancel";
+                        style: ButtonStyle.outline;
+                        code: "SHL.DOK.410.201.DSK";
+                        value: "cancel";
+                        clicked => { CentralUiBridge.new_space_modal_open = false; }
                     }
 
-                    Rectangle {
-                        width: create-text.preferred-width + 24px;
-                        border-radius: CentralTokens.radius-md;
-                        background: CentralTokens.color-text-primary;
-                        opacity: CentralUiBridge.new_space_name == "" ? 0.5 : (create-space-confirm.has-hover ? 0.9 : 1.0);
-
-                        create-text := Text {
-                            text: "Create space";
-                            color: CentralTokens.color-bg-canvas;
-                            font-size: CentralTokens.font-body-sm;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-
-                        create-space-confirm := TouchArea {
-                            accessible-role: button;
-                            accessible-label: "SHL.DOK.410.201.DSK";
-                            accessible-value: "create";
-                            enabled: CentralUiBridge.new_space_name != "";
-                            clicked => {
-                                CentralUiBridge.create_space(
-                                    CentralUiBridge.new_space_name,
-                                    CentralUiBridge.new_space_private
-                                );
-                                CentralUiBridge.new_space_modal_open = false;
-                            }
+                    Button {
+                        label: "Create space";
+                        enabled: CentralUiBridge.new_space_name != "";
+                        code: "SHL.DOK.410.201.DSK";
+                        value: "create";
+                        clicked => {
+                            CentralUiBridge.create_space(
+                                CentralUiBridge.new_space_name,
+                                CentralUiBridge.new_space_private
+                            );
+                            CentralUiBridge.new_space_modal_open = false;
                         }
                     }
                 }
@@ -1134,8 +1196,6 @@ export component CentralShell inherits Window {
             y: (parent.height - self.height) / 2;
             background: CentralTokens.color-surface;
             border-radius: CentralTokens.radius-lg;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
             drop-shadow-blur: 24px;
             drop-shadow-offset-y: 8px;
             drop-shadow-color: #00000066;
@@ -1233,58 +1293,29 @@ export component CentralShell inherits Window {
                 }
 
                 HorizontalLayout {
-                    height: 32px;
+                    height: 36px;
                     alignment: end;
                     spacing: 8px;
 
-                    Rectangle {
-                        width: new-type-cancel-text.preferred-width + 24px;
-                        border-radius: CentralTokens.radius-md;
-                        background: new-type-cancel.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
-
-                        new-type-cancel-text := Text {
-                            text: "Cancel";
-                            color: CentralTokens.color-text-secondary;
-                            font-size: CentralTokens.font-body-sm;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-
-                        new-type-cancel := TouchArea {
-                            accessible-role: button;
-                            accessible-label: "SHL.RAL.430.002.DSK";
-                            accessible-value: "cancel";
-                            clicked => { CentralUiBridge.new_type_modal_open = false; }
-                        }
+                    Button {
+                        label: "Cancel";
+                        style: ButtonStyle.outline;
+                        code: "SHL.RAL.430.002.DSK";
+                        value: "cancel";
+                        clicked => { CentralUiBridge.new_type_modal_open = false; }
                     }
 
-                    Rectangle {
-                        width: new-type-save-text.preferred-width + 24px;
-                        border-radius: CentralTokens.radius-md;
-                        background: CentralTokens.color-accent-primary;
-                        opacity: CentralUiBridge.new_type_name == "" ? 0.5 : (save-custom-type.has-hover ? 0.9 : 1.0);
-
-                        new-type-save-text := Text {
-                            text: "Save";
-                            color: CentralTokens.color-on-accent;
-                            font-size: CentralTokens.font-body-sm;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-
-                        save-custom-type := TouchArea {
-                            accessible-role: button;
-                            accessible-label: "SHL.RAL.430.002.DSK";
-                            accessible-value: "save";
-                            enabled: CentralUiBridge.new_type_name != "";
-                            clicked => {
-                                CentralUiBridge.create_custom_type(
-                                    CentralUiBridge.new_type_name,
-                                    CentralUiBridge.new_type_props_csv
-                                );
-                                CentralUiBridge.new_type_modal_open = false;
-                            }
+                    Button {
+                        label: "Save";
+                        enabled: CentralUiBridge.new_type_name != "";
+                        code: "SHL.RAL.430.002.DSK";
+                        value: "save";
+                        clicked => {
+                            CentralUiBridge.create_custom_type(
+                                CentralUiBridge.new_type_name,
+                                CentralUiBridge.new_type_props_csv
+                            );
+                            CentralUiBridge.new_type_modal_open = false;
                         }
                     }
                 }
@@ -1353,6 +1384,42 @@ export component CentralShell inherits Window {
     // A type's page takes the canvas and the right rail, so the window waits under it.
     if SchemaUiBridge.space_settings_open : SpaceSettingsWindow {
         visible: !SchemaUiBridge.type_editor_open || root.width < 760px;
+    }
+
+    if SchemaUiBridge.space_settings_open
+        && SchemaUiBridge.space_settings_page == "object_types"
+        && root.settings_catalog_search != "" : CatalogSearchOverlay {
+        z: 80;
+        dewey: "SHL.RAL.230.003.DSK";
+        types: true;
+        query <=> root.settings_catalog_search;
+        add-row(id) => { SchemaUiBridge.edit-type(id); }
+        close => { root.settings_catalog_search = ""; }
+    }
+
+    if SchemaUiBridge.space_settings_open
+        && SchemaUiBridge.space_settings_page == "properties"
+        && root.settings_catalog_search != "" : CatalogSearchOverlay {
+        z: 80;
+        dewey: "SHL.RAL.230.004.DSK";
+        types: false;
+        query <=> root.settings_catalog_search;
+        add-row(id) => { SchemaUiBridge.edit-property(id); }
+        close => { root.settings_catalog_search = ""; }
+    }
+
+    if root.settings_new_menu_open : Rectangle {
+        z: 85;
+        width: 100%;
+        height: 100%;
+        TouchArea { clicked => { root.settings_new_menu_open = false; } }
+        settings-new-menu := SettingsNewMenuBody {
+            x: 232px;
+            y: 128px;
+            new-object-type => { SchemaUiBridge.new-type(); }
+            new-property => { SchemaUiBridge.new-property(); }
+            close => { root.settings_new_menu_open = false; }
+        }
     }
     if SchemaUiBridge.type_editor_open : TypeEditorScreen {
         width: 100%;
