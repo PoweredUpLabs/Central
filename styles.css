@@ -164,12 +164,12 @@ button:focus-visible {
 
 .hero__shell {
   display: grid;
-  grid-template-columns: minmax(0, min(780px, 60%)) minmax(280px, 1fr);
+  grid-template-columns: minmax(0, min(720px, 55%)) minmax(280px, 1fr);
   column-gap: 16px;
   row-gap: 0;
   max-width: var(--content);
   margin: 0 auto;
-  align-items: center;
+  align-items: start;
 }
 
 .hero__eyebrow {
@@ -199,7 +199,6 @@ button:focus-visible {
   justify-self: center;
   align-self: center;
   width: 88%;
-  max-width: 560px;
 }
 
 .hero__processor {
@@ -208,16 +207,30 @@ button:focus-visible {
   display: block;
 }
 
-@media (min-width: 1280px) {
-  .hero__art-stack {
-    width: 90%;
-  }
-}
-
 .hero__body {
   grid-column: 1;
   grid-row: 3;
-  max-width: 780px;
+  max-width: min(720px, 100%);
+}
+
+@media (min-width: 901px) {
+  .hero__shell {
+    grid-template-columns: minmax(0, 1fr) minmax(640px, 720px);
+    column-gap: 24px;
+  }
+
+  .hero__title,
+  .hero__body {
+    max-width: min(720px, 55%);
+  }
+
+  .hero__art-stack {
+    grid-row: 2 / 4;
+    grid-column: 2;
+    width: 100%;
+    justify-self: end;
+    align-self: center;
+  }
 }
 
 .badge-alpha {
