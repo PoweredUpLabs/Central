@@ -252,6 +252,25 @@ button:focus-visible {
   align-items: center;
 }
 
+.hero__platform-note {
+  margin-top: 12px;
+  max-width: 52ch;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-75);
+}
+
+.hero__platform-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hero__platform-note a:hover {
+  color: var(--text);
+}
+
 .hero__notice {
   margin-top: 12px;
   font-family: var(--font-mono);
@@ -765,22 +784,24 @@ button:focus-visible {
   padding: 48px var(--gutter) 72px;
 }
 
-.roadmap__track {
+.roadmap__phases {
   margin-top: 36px;
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
 }
 
-.roadmap__track img {
-  width: 100%;
-  height: auto;
+.roadmap__phase-label {
+  margin: 0 0 16px;
 }
 
-.roadmap__labels {
+.roadmap__phase-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
-  margin-top: 16px;
-  text-align: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 32px;
 }
 
 .roadmap__item-title {
@@ -790,12 +811,22 @@ button:focus-visible {
   margin: 0 0 8px;
 }
 
+.roadmap__item-desc {
+  margin: 0 0 8px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-75);
+  max-width: 42ch;
+}
+
 .roadmap__item-soon {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.48px;
   color: var(--text-70);
   white-space: pre;
+  margin: 0;
 }
 
 /* Developers */
@@ -938,9 +969,8 @@ button:focus-visible {
     grid-template-columns: repeat(4, 1fr);
   }
 
-  .roadmap__labels {
-    grid-template-columns: repeat(3, 1fr);
-    row-gap: 24px;
+  .roadmap__phase-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -991,8 +1021,8 @@ button:focus-visible {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .roadmap__labels {
-    grid-template-columns: repeat(2, 1fr);
+  .roadmap__phase-items {
+    grid-template-columns: 1fr;
   }
 
   .section-header {

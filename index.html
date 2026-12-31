@@ -64,12 +64,16 @@
             ></p>
             <div class="hero__downloads">
               <a class="btn btn--primary" id="download-windows" href="#">Download for Windows</a>
-              <a class="btn btn--outline" id="download-linux" href="#">Download for Linux</a>
+              <a class="btn btn--outline" id="download-linux" href="#">Download for Arch Linux</a>
               <span class="btn btn--outline btn--disabled" aria-disabled="true">
                 Download for macOS
                 <span class="chip">COMING SOON</span>
               </span>
             </div>
+            <p class="hero__platform-note">
+              Linux: Arch / Omarchy today. Ubuntu, Debian and Fedora (generic build and AppImage) coming soon,
+              see the <a href="#roadmap">roadmap</a>.
+            </p>
             <p class="hero__notice">Early alpha. Expect rough edges; back up your notes.</p>
           </div>
         </div>
@@ -358,37 +362,94 @@ by properties.</h2>
 
       <section class="roadmap" id="roadmap" aria-labelledby="roadmap-heading">
         <header class="section-header container" style="padding:0;max-width:var(--content);">
-          <span class="mono-label" id="roadmap-heading">[  ROADMAP  ///  COMING SOON  ]</span>
+          <span class="mono-label" id="roadmap-heading">[  ROADMAP  ///  PLATFORMS &amp; FEATURES  ]</span>
           <img class="section-header__decoration" src="assets/graphics/slash-chase-four-step.svg" width="88" height="45" alt="">
         </header>
-        <div class="container roadmap__track" style="padding:0;max-width:var(--content);">
-          <img src="assets/graphics/roadmap-rail.svg" width="1296" height="170" alt="Roadmap timeline with six milestones">
-          <div class="roadmap__labels">
-            
-            <div>
-              <p class="roadmap__item-title">Android</p>
-              <p class="roadmap__item-soon">[  COMING SOON  ]</p>
-            </div>
-            <div>
-              <p class="roadmap__item-title">iOS</p>
-              <p class="roadmap__item-soon">[  COMING SOON  ]</p>
-            </div>
-            <div>
-              <p class="roadmap__item-title">Community hubs</p>
-              <p class="roadmap__item-soon">[  COMING SOON  ]</p>
-            </div>
-            <div>
-              <p class="roadmap__item-title">Tools</p>
-              <p class="roadmap__item-soon">[  COMING SOON  ]</p>
-            </div>
-            <div>
-              <p class="roadmap__item-title">Extensions</p>
-              <p class="roadmap__item-soon">[  COMING SOON  ]</p>
-            </div>
-            <div>
-              <p class="roadmap__item-title">SDK</p>
-              <p class="roadmap__item-soon">[  COMING SOON  ]</p>
-            </div>
+        <div class="container roadmap__phases" style="padding:0;max-width:var(--content);">
+          <div class="roadmap__phase">
+            <p class="mono-label mono-label--sm roadmap__phase-label">[  NOW  ///  0.1.0  ]</p>
+            <ul class="roadmap__phase-items">
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">Windows and Arch Linux alpha</p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="roadmap__phase">
+            <p class="mono-label mono-label--sm roadmap__phase-label">[  NEXT  ///  CORE FEATURES  ]</p>
+            <ul class="roadmap__phase-items">
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">Pin to</p>
+                <p class="roadmap__item-desc">Pin any object, plugin or button to dashboards, rails, the dock and the start menu.</p>
+                <p class="roadmap__item-soon">[  NEXT  ///  CORE  ]</p>
+              </li>
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">Pinned items</p>
+                <p class="roadmap__item-soon">[  NEXT  ///  CORE  ]</p>
+              </li>
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">Task management tools</p>
+                <p class="roadmap__item-soon">[  NEXT  ///  CORE  ]</p>
+              </li>
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">Tempo, time tracking</p>
+                <p class="roadmap__item-soon">[  NEXT  ///  CORE  ]</p>
+              </li>
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">Invoicing</p>
+                <p class="roadmap__item-soon">[  NEXT  ///  CORE  ]</p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="roadmap__phase">
+            <p class="mono-label mono-label--sm roadmap__phase-label">[  NEXT  ///  ECOSYSTEM  ]</p>
+            <ul class="roadmap__phase-items">
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">Tools</p>
+                <p class="roadmap__item-soon">[  NEXT  ///  ECOSYSTEM  ]</p>
+              </li>
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">Extensions</p>
+                <p class="roadmap__item-soon">[  NEXT  ///  ECOSYSTEM  ]</p>
+              </li>
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">SDK</p>
+                <p class="roadmap__item-soon">[  NEXT  ///  ECOSYSTEM  ]</p>
+              </li>
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">Community hubs</p>
+                <p class="roadmap__item-soon">[  NEXT  ///  ECOSYSTEM  ]</p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="roadmap__phase">
+            <p class="mono-label mono-label--sm roadmap__phase-label">[  NEXT  ///  PLATFORMS  ]</p>
+            <ul class="roadmap__phase-items">
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">Generic Linux build for Ubuntu, Debian and Fedora, plus an AppImage</p>
+                <p class="roadmap__item-soon">[  NEXT  ///  PLATFORMS  ]</p>
+              </li>
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">macOS</p>
+                <p class="roadmap__item-soon">[  NEXT  ///  PLATFORMS  ]</p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="roadmap__phase">
+            <p class="mono-label mono-label--sm roadmap__phase-label">[  LATER  ///  MOBILE  ]</p>
+            <ul class="roadmap__phase-items">
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">iOS</p>
+                <p class="roadmap__item-soon">[  COMING SOON  ]</p>
+              </li>
+              <li class="roadmap__item">
+                <p class="roadmap__item-title">Android</p>
+                <p class="roadmap__item-soon">[  COMING SOON  ]</p>
+              </li>
+            </ul>
           </div>
         </div>
       </section>
