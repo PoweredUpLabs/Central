@@ -37,37 +37,41 @@
 
     <main id="top">
       <section class="hero" id="download" aria-labelledby="hero-title">
-        <div class="hero__copy">
+        <div class="hero__shell">
           <div class="hero__eyebrow">
             <span class="mono-label">[  CENTRAL  ///  LOCAL-FIRST HUB  ]</span>
             <span class="badge-alpha">ALPHA</span>
           </div>
           <h1 class="hero__title" id="hero-title">CENTRAL</h1>
-          <p class="hero__tagline">Your personal vault for personal knowledge management.</p>
-          <p class="hero__meta mono-label" style="font-size:14px;">[  FREE &amp; OPEN SOURCE  ///  MIT  ///  BUILT ENTIRELY IN RUST  ]</p>
-          <p class="hero__meta mono-label" style="font-size:14px;margin-top:8px;">[  CROSS-PLATFORM  ///  LOCAL SYNC  ]</p>
-          <p
-            class="hero__release mono-label"
-            id="release-label-hero"
-            style="font-size:13px;margin-top:24px;"
-          ></p>
-          <div class="hero__downloads">
-            <a class="btn btn--primary" id="download-windows" href="#">Download for Windows</a>
-            <a class="btn btn--outline" id="download-linux" href="#">Download for Linux</a>
-            <span class="btn btn--outline btn--disabled" aria-disabled="true">
-              Download for macOS
-              <span class="chip">COMING SOON</span>
-            </span>
-          </div>
-          <p class="hero__notice">Early alpha. Expect rough edges; back up your notes.</p>
-        </div>
-        <div class="hero__art" aria-hidden="true">
-          <div class="hero__art-inner">
-            <img class="hero-grid" src="assets/graphics/hero-dot-grid.svg" alt="">
-            <img class="hero-circuits" src="assets/graphics/hero-circuits.svg" alt="">
-            <img class="hero-main" src="assets/graphics/hero-art.svg" alt="">
-          </div>
+          <span class="hero__art-panel" aria-hidden="true">
+            <img
+              class="hero__processor"
+              src="assets/graphics/hero-art.svg"
+              width="525"
+              height="237"
+              alt=""
+            >
+          </span>
           <p class="mono-label mono-label--sm hero__node-label">[  NODE 01  ///  SIGNAL GRID  ]</p>
+          <div class="hero__body">
+            <p class="hero__tagline">Your personal vault for personal knowledge management.</p>
+            <p class="hero__meta mono-label" style="font-size:14px;">[  FREE &amp; OPEN SOURCE  ///  MIT  ///  BUILT ENTIRELY IN RUST  ]</p>
+            <p class="hero__meta mono-label" style="font-size:14px;margin-top:8px;">[  CROSS-PLATFORM  ///  LOCAL SYNC  ]</p>
+            <p
+              class="hero__release mono-label"
+              id="release-label-hero"
+              style="font-size:13px;margin-top:24px;"
+            ></p>
+            <div class="hero__downloads">
+              <a class="btn btn--primary" id="download-windows" href="#">Download for Windows</a>
+              <a class="btn btn--outline" id="download-linux" href="#">Download for Linux</a>
+              <span class="btn btn--outline btn--disabled" aria-disabled="true">
+                Download for macOS
+                <span class="chip">COMING SOON</span>
+              </span>
+            </div>
+            <p class="hero__notice">Early alpha. Expect rough edges; back up your notes.</p>
+          </div>
         </div>
       </section>
 
