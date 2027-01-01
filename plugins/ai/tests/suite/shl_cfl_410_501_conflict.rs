@@ -51,14 +51,39 @@ pub fn shl_cfl_410_501_conflict_pick_winner_card() {
         bridge.set_conflict_branch_1(branches[1].clone().into());
         bridge.set_conflict_open(true);
         bridge.set_conflict_resolution("open".into());
+        bridge.set_conflict_selected_branch(-1);
         assert_value(&window, "SHL.CFL.410.501.DSK", "open|email|2");
 
         click_id(&window, "AgtConflictCard::pick-branch-0").await;
-        assert_value(
+        assert_value(&window, "SHL.CFL.410.501.DSK", "open|email|2");
+        assert_eq!(bridge.get_conflict_selected_branch(), 0);
+        let branch0 = i_slint_backend_testing::ElementHandle::find_by_element_id(
             &window,
-            "SHL.CFL.410.501.DSK",
-            &format!("winner|{}", branches[0]),
+            "AgtConflictCard::pick-branch-0",
+        )
+        .next()
+        .expect("branch 0");
+        let branch1 = i_slint_backend_testing::ElementHandle::find_by_element_id(
+            &window,
+            "AgtConflictCard::pick-branch-1",
+        )
+        .next()
+        .expect("branch 1");
+        assert_eq!(branch0.accessible_checked(), Some(true));
+        assert_eq!(branch1.accessible_checked(), Some(false));
+        click_id(&window, "AgtConflictCard::pick-branch-1").await;
+        assert_eq!(bridge.get_conflict_selected_branch(), 1);
+        assert_eq!(branch0.accessible_checked(), Some(false));
+        assert_eq!(branch1.accessible_checked(), Some(true));
+        click_id(&window, "AgtConflictCard::pick-branch-0").await;
+        assert_eq!(bridge.get_conflict_selected_branch(), 0);
+        assert_eq!(branch0.accessible_checked(), Some(true));
+        click_id(&window, "AgtConflictCard::use-selected").await;
+        assert!(
+            !bridge.get_conflict_open(),
+            "card closes after picking a winner"
         );
+        assert_eq!(bridge.get_conflict_resolution().as_str(), "winner");
         let winner = bridge.get_conflict_winner().to_string();
         node_a
             .resolve_conflict(false, "email", PropertyValue::Text(winner.clone()))
@@ -70,11 +95,31 @@ pub fn shl_cfl_410_501_conflict_pick_winner_card() {
 
         bridge.set_conflict_open(true);
         bridge.set_conflict_resolution("open".into());
+        bridge.set_conflict_selected_branch(-1);
+        bridge.set_conflict_branch_0(branches[0].clone().into());
+        bridge.set_conflict_branch_1(branches[1].clone().into());
+        click_id(&window, "AgtConflictCard::later-btn").await;
+        assert!(!bridge.get_conflict_open());
+        assert_eq!(bridge.get_conflict_resolution().as_str(), "later");
+        assert!(
+            i_slint_backend_testing::ElementHandle::find_by_element_id(
+                &window,
+                "AgtConflictCard::pick-branch-0",
+            )
+            .next()
+            .is_none(),
+            "conflict card should hide after Later"
+        );
+
+        bridge.set_conflict_open(true);
+        bridge.set_conflict_resolution("open".into());
+        bridge.set_conflict_selected_branch(-1);
         click_id(&window, "AgtConflictCard::merge-branches").await;
-        assert_value(
-            &window,
-            "SHL.CFL.410.501.DSK",
-            &format!("merged|{} · {}", branches[0], branches[1]),
+        assert!(!bridge.get_conflict_open());
+        assert_eq!(bridge.get_conflict_resolution().as_str(), "merged");
+        assert_eq!(
+            bridge.get_conflict_winner().as_str(),
+            format!("{} · {}", branches[0], branches[1])
         );
     });
 }

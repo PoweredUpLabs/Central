@@ -904,6 +904,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_ral_320_205", "shl_ral_320_205_description_switch_and_note_header") => {
             shl_ral_320_205::shl_ral_320_205_description_switch_and_note_header()
         }
+        ("shl_ral_270_002", "shl_ral_270_002_in_space_picker_without_type_editor") => {
+            shl_ral_270_002::shl_ral_270_002_in_space_picker_without_type_editor()
+        }
         ("shl_ral_270_002", "shl_ral_270_002_keyboard_only") => {
             shl_ral_270_002::shl_ral_270_002_keyboard_only()
         }
@@ -1376,6 +1379,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_ral_320_205",
         "shl_ral_320_205_description_switch_and_note_header",
+    ),
+    (
+        "shl_ral_270_002",
+        "shl_ral_270_002_in_space_picker_without_type_editor",
     ),
     ("shl_ral_270_002", "shl_ral_270_002_keyboard_only"),
     ("shl_ral_270_002", "shl_ral_270_002_local_properties"),

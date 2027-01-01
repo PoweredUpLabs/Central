@@ -459,8 +459,30 @@ fn add_type(vault: &VaultManager, space_id: &str, key: &str) -> Result<(), Vault
     }
 }
 
+/// SHL.RAL.270.002 — catalog properties the space doesn't have whose name holds `needle`,
+/// an exact name first, as `(key, name, format)`.
+pub(crate) fn catalog_suggestions(
+    vault: &VaultManager,
+    space_id: &str,
+    needle: &str,
+) -> Result<Vec<(String, String, PropertyFormat)>, VaultError> {
+    let own = content_model_property_rows(vault, space_id)?;
+    let mut found: Vec<_> = catalog_properties()
+        .into_iter()
+        .filter(|entry| !entry.system && in_space(entry, &own).is_none())
+        .filter(|entry| entry.name.to_lowercase().contains(needle))
+        .filter_map(|entry| Some((entry.key, entry.name, doc_format(entry.detail)?)))
+        .collect();
+    found.sort_by_key(|(_, name, _)| name.to_lowercase() != needle);
+    Ok(found)
+}
+
 /// Puts a catalog property in the space, out of the Bin when it is there.
-fn add_property(vault: &VaultManager, space_id: &str, key: &str) -> Result<(), VaultError> {
+pub(crate) fn add_property(
+    vault: &VaultManager,
+    space_id: &str,
+    key: &str,
+) -> Result<(), VaultError> {
     let Some(entry) = catalog_properties()
         .into_iter()
         .find(|entry| entry.key == key)

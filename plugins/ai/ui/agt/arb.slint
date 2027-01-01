@@ -1,98 +1,88 @@
 import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { Button, ButtonStyle } from "../../../../apps/central-shell/ui/components/button.slint";
+import { RadioButton } from "../../../../apps/central-shell/ui/components/radio-button.slint";
 import { AgtBridge } from "bridge.slint";
-import { SurfaceCard } from "chrome.slint";
 
-component BranchButton inherits Rectangle {
-    in property <string> label;
-    in property <string> value;
-    in property <bool> chosen;
-    callback pressed();
-    height: 36px;
-    border-radius: CentralTokens.radius-sm;
-    background: root.chosen ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
-    border-width: 1px;
-    border-color: root.chosen ? CentralTokens.color-status-balanced-green : CentralTokens.color-border-subtle;
-    HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-sm;
-        Text {
-            text: root.label;
-            color: CentralTokens.color-text-muted;
-            font-size: CentralTokens.font-caption;
-            vertical-alignment: center;
-        }
-        Text {
-            text: root.value;
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 700;
-            vertical-alignment: center;
-            horizontal-stretch: 1;
-            overflow: elide;
-        }
-    }
-    TouchArea {
-        clicked => {
-            root.pressed();
-        }
-    }
-}
-
-export component AgtConflictCard inherits SurfaceCard {
-    heading: "Conflict";
-    border-color: AgtBridge.conflict-open ? CentralTokens.color-status-conflict-amber : CentralTokens.color-status-balanced-green;
-    accessible-role: list;
+export component AgtConflictCard inherits Rectangle {
+    background: CentralTokens.color-surface;
+    border-radius: CentralTokens.radius-lg;
+    accessible-role: groupbox;
     accessible-label: "SHL.CFL.410.501.DSK";
     accessible-value: AgtBridge.conflict-value();
-    Text {
-        text: AgtBridge.conflict-object-id + " · " + AgtBridge.conflict-property;
-        color: CentralTokens.color-text-primary;
-        font-size: CentralTokens.font-body-sm;
-        font-weight: 700;
-    }
-    Text {
-        text: AgtBridge.conflict-open ? "Two offline edits. Pick a winner or merge them." : AgtBridge.conflict-resolution + " · " + AgtBridge.conflict-winner;
-        color: CentralTokens.color-text-secondary;
-        font-size: CentralTokens.font-caption;
-        wrap: word-wrap;
-    }
-    HorizontalLayout {
+
+    VerticalLayout {
+        padding-top: CentralTokens.spacing-md;
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        padding-bottom: CentralTokens.spacing-sm;
         spacing: CentralTokens.spacing-sm;
-        pick-branch-0 := BranchButton {
-            horizontal-stretch: 1;
-            label: "A";
-            value: AgtBridge.conflict-branch-0;
-            chosen: !AgtBridge.conflict-open && AgtBridge.conflict-winner == AgtBridge.conflict-branch-0;
-            pressed => {
+
+        VerticalLayout {
+            padding-left: CentralTokens.spacing-xs;
+            padding-right: CentralTokens.spacing-xs;
+            spacing: CentralTokens.spacing-xs;
+
+            Text {
+                text: AgtBridge.conflict-object-id + " · " + AgtBridge.conflict-property;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 500;
+                wrap: word-wrap;
+            }
+
+            Text {
+                text: "Two offline edits. Pick a winner or merge them.";
+                color: CentralTokens.color-on-surface-variant;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+        }
+
+        pick-branch-0 := RadioButton {
+            label: "A: " + AgtBridge.conflict-branch-0;
+            selected: AgtBridge.conflict-selected-branch == 0;
+            toggled(_) => {
                 AgtBridge.pick-branch(0);
             }
         }
-        pick-branch-1 := BranchButton {
-            horizontal-stretch: 1;
-            label: "B";
-            value: AgtBridge.conflict-branch-1;
-            chosen: !AgtBridge.conflict-open && AgtBridge.conflict-winner == AgtBridge.conflict-branch-1;
-            pressed => {
+
+        pick-branch-1 := RadioButton {
+            label: "B: " + AgtBridge.conflict-branch-1;
+            selected: AgtBridge.conflict-selected-branch == 1;
+            toggled(_) => {
                 AgtBridge.pick-branch(1);
             }
         }
-    }
-    merge-branches := Rectangle {
-        height: 32px;
-        border-radius: CentralTokens.radius-sm;
-        background: CentralTokens.color-bg-surface-elevated;
-        Text {
-            text: "Merge both";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 700;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-        TouchArea {
+
+        merge-branches := Button {
+            label: "Merge both";
+            style: ButtonStyle.outline;
+            padding-x: CentralTokens.spacing-md;
             clicked => {
                 AgtBridge.merge-branches();
+            }
+        }
+
+        HorizontalLayout {
+            alignment: end;
+            spacing: CentralTokens.spacing-sm;
+
+            later-btn := Button {
+                label: "Later";
+                style: ButtonStyle.outline;
+                padding-x: CentralTokens.spacing-md;
+                clicked => {
+                    AgtBridge.defer-conflict();
+                }
+            }
+
+            use-selected := Button {
+                label: "Use selected";
+                padding-x: CentralTokens.spacing-md;
+                enabled: AgtBridge.conflict-selected-branch >= 0;
+                clicked => {
+                    AgtBridge.apply-conflict-selection();
+                }
             }
         }
     }

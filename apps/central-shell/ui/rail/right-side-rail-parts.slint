@@ -5,7 +5,12 @@
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { Button, ButtonStyle } from "../components/button.slint";
 import { Tooltip } from "../components/tooltip.slint";
-import { MenuBox, MenuOption, Pressable, TypePanelFocus } from "../rsb/type-panel-parts.slint";
+import { Pressable, TypePanelFocus } from "../rsb/type-panel-parts.slint";
+import { PropertyFormatMenu, PropertyFormatChoices } from "../schema/property-dialog.slint";
+import { CatalogIcons } from "../schema/catalog-icons.slint";
+import { MenuSectionLabel } from "../components/menu-section-label.slint";
+import { ListItem } from "../components/list-item.slint";
+import { SchemaUiBridge } from "../cvs-scm.slint";
 
 export component RightSideRailHeader inherits HorizontalLayout {
     callback edit();
@@ -98,7 +103,27 @@ export component AddPropertyCard inherits Rectangle {
     callback add();
     callback cancel();
 
+    // 4160:59067 — a catalog name typed in full takes that property's type.
+    property <string> exact-key: SchemaUiBridge.add_picker_exact_key;
+
+    changed name => {
+        SchemaUiBridge.refresh-add-property-picker(root.name);
+    }
+    changed exact-key => {
+        if root.exact-key != "" {
+            root.format = root.card-format(SchemaUiBridge.add_picker_exact_format);
+        }
+    }
+
+    pure function card-format(format: string) -> string {
+        return format == "objects" ? "object" : format;
+    }
+
     border-radius: 12px;
+
+    init => {
+        SchemaUiBridge.refresh-add-property-picker(root.name);
+    }
 
     VerticalLayout {
         padding: 8px;
@@ -147,10 +172,54 @@ export component AddPropertyCard inherits Rectangle {
             }
         }
 
+        // 4160:58800 — matches while a name is typed.
+        if root.name != "" : VerticalLayout {
+            spacing: 4px;
+            if root.exact-key == "" && SchemaUiBridge.add_picker_space.length > 0 : VerticalLayout {
+                MenuSectionLabel {
+                    width: 100%;
+                    label: "In this space";
+                }
+                for row in SchemaUiBridge.add_picker_space : ListItem {
+                    width: 100%;
+                    label: row.name;
+                    has-icon: true;
+                    icon: CatalogIcons.icon(PropertyFormatChoices.icon-name-for(row.format));
+                    code: "CVS.BLK.120.202.DSK";
+                    value: "space:" + row.id;
+                    tab-stop: false;
+                    clicked => {
+                        root.name = row.name;
+                        root.format = root.card-format(row.format);
+                    }
+                }
+            }
+            if SchemaUiBridge.add_picker_catalog.length > 0 : VerticalLayout {
+                MenuSectionLabel {
+                    width: 100%;
+                    label: "From the catalog";
+                }
+                for row in SchemaUiBridge.add_picker_catalog : ListItem {
+                    width: 100%;
+                    label: row.name;
+                    has-icon: true;
+                    icon: CatalogIcons.icon(PropertyFormatChoices.icon-name-for(row.format));
+                    hotkey: "Add";
+                    code: "CVS.BLK.120.202.DSK";
+                    value: "catalog:" + row.id;
+                    tab-stop: false;
+                    clicked => {
+                        root.name = row.name;
+                        root.format = root.card-format(row.format);
+                    }
+                }
+            }
+        }
+
         format-row := Pressable {
             height: 28px;
             code: "CVS.BLK.120.202.DSK";
-            value: "type:\{root.format}";
+            value: "type:" + root.format;
             background: CentralTokens.color-surface-background;
             clicked => { root.picking = !root.picking; }
             dismissed => { root.picking = false; }
@@ -159,11 +228,18 @@ export component AddPropertyCard inherits Rectangle {
                 padding-left: 8px;
                 padding-right: 8px;
                 spacing: 8px;
+
+                Image {
+                    width: 19px;
+                    height: 19px;
+                    y: (parent.height - self.height) / 2;
+                    source: CatalogIcons.icon(PropertyFormatChoices.icon-name-for(root.format == "object" ? "objects" : root.format));
+                    colorize: CentralTokens.color-on-surface;
+                }
+
                 Text {
                     horizontal-stretch: 1;
-                    text: root.format == "text" ? "Text" : root.format == "number" ? "Number"
-                        : root.format == "select" ? "Select" : root.format == "date" ? "Date"
-                        : root.format == "checkbox" ? "Checkbox" : "Object";
+                    text: PropertyFormatChoices.label-for(root.format == "object" ? "objects" : root.format);
                     color: CentralTokens.color-on-surface;
                     font-size: 14px;
                     vertical-alignment: center;
@@ -178,29 +254,20 @@ export component AddPropertyCard inherits Rectangle {
             }
         }
 
-        // The type menu.
-        if root.picking : MenuBox {
-            for fmt in [
-                { key: "text", label: "Text" },
-                { key: "number", label: "Number" },
-                { key: "select", label: "Select" },
-                { key: "date", label: "Date" },
-                { key: "checkbox", label: "Checkbox" },
-                { key: "object", label: "Object" },
-            ] : MenuOption {
-                label: fmt.label;
-                selected: root.format == fmt.key;
-                code: "CVS.BLK.120.202.DSK";
-                value: "type=" + fmt.key;
-                clicked => {
-                    format-row.grab(self.by-key);
-                    root.format = fmt.key;
-                    root.picking = false;
-                }
-                dismissed => {
-                    format-row.grab(true);
-                    root.picking = false;
-                }
+        if root.picking : PropertyFormatMenu {
+            z: 3;
+            selected: root.format == "object" ? "objects" : root.format;
+            row-code: "CVS.BLK.120.202.DSK";
+            row-value-prefix: "type";
+            width: 100%;
+            picked(key) => {
+                format-row.grab(false);
+                root.format = key == "objects" ? "object" : key;
+                root.picking = false;
+            }
+            dismissed => {
+                format-row.grab(true);
+                root.picking = false;
             }
         }
 
@@ -215,15 +282,23 @@ export component AddPropertyCard inherits Rectangle {
                 padding-x: 8px;
                 code: "CVS.BLK.120.202.DSK";
                 value: "cancel";
-                clicked => { root.cancel(); }
+                clicked => {
+                    root.picking = false;
+                    root.cancel();
+                }
             }
             Button {
-                label: "Add";
+                label: root.exact-key != "" ? "Add from catalog" : "Add";
                 padding-x: 12px;
                 enabled: root.name != "";
                 code: "CVS.BLK.120.202.DSK";
-                value: "add";
-                clicked => { root.add(); }
+                value: root.exact-key != "" ? "add-from-catalog" : "add";
+                clicked => {
+                    if root.exact-key != "" {
+                        SchemaUiBridge.add-catalog-property(root.exact-key);
+                    }
+                    root.add();
+                }
             }
         }
     }

@@ -75,7 +75,7 @@ export component AgtWorkspaceHost inherits Window {
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
             }
-            AgtConflictCard { }
+            if AgtBridge.conflict-open : AgtConflictCard { }
             AgtCommandCenter {
                 vertical-stretch: 1;
             }

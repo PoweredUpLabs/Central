@@ -50,10 +50,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                 background: block.block_type == "callout"
                     ? (block.meta == "warning" ? CentralTokens.color-tag-amber-bg : CentralTokens.color-tag-blue-bg)
                     : CentralTokens.color-bg-surface-card;
-                border-width: 1px;
-                border-color: block.block_type == "quote"
-                    ? CentralTokens.color-accent-primary
-                    : CentralTokens.color-border-subtle;
+                border-width: 0px;
 
                 HorizontalLayout {
                     padding-left: CentralTokens.spacing-sm;
@@ -160,8 +157,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                 height: 96px;
                 border-radius: CentralTokens.radius-md;
                 background: CentralTokens.color-bg-surface-card;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
+                border-width: 0px;
 
                 VerticalLayout {
                     padding: CentralTokens.spacing-sm;
@@ -257,8 +253,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                 background: block.block_type == "link_text"
                     ? CentralTokens.color-bg-canvas
                     : CentralTokens.color-bg-surface-card;
-                border-width: block.block_type == "link_text" ? 0px : 1px;
-                border-color: CentralTokens.color-border-subtle;
+                border-width: 0px;
 
                 HorizontalLayout {
                     padding-left: CentralTokens.spacing-sm;
@@ -437,8 +432,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                     horizontal-stretch: 1;
                     border-radius: CentralTokens.radius-md;
                     background: CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
+                    border-width: 0px;
                     accessible-role: text;
                     accessible-label: "CVS.BLK.230.203.DSK";
                     accessible-value: "left:" + block.text;
@@ -456,8 +450,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                     horizontal-stretch: 1;
                     border-radius: CentralTokens.radius-md;
                     background: CentralTokens.color-bg-surface-card;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
+                    border-width: 0px;
                     accessible-role: text;
                     accessible-label: "CVS.BLK.230.203.DSK";
                     accessible-value: "right:" + block.meta;
@@ -530,8 +523,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
                 height: 56px;
                 border-radius: CentralTokens.radius-md;
                 background: CentralTokens.color-bg-surface-card;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
+                border-width: 0px;
 
                 VerticalLayout {
                     padding: CentralTokens.spacing-sm;
@@ -551,4 +543,5 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
             }
         }
     }
+
 }
