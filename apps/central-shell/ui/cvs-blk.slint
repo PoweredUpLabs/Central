@@ -353,7 +353,7 @@ export component ObjectPageEditor inherits Flickable {
 
                             Text {
                                 text: root.task-done ? "✓" : "";
-                                color: CentralTokens.color-bg-canvas;
+                                color: CentralTokens.color-on-accent;
                                 font-size: CentralTokens.font-body-md;
                                 font-weight: 800;
                                 horizontal-alignment: center;
@@ -1138,7 +1138,7 @@ export component ObjectPageEditor inherits Flickable {
                                             width: 18px;
                                             height: 18px;
                                             source: block.checked ? CentralIcons.check-box : CentralIcons.check-box-blank;
-                                            colorize: block.checked ? CentralTokens.color-accent-primary : CentralTokens.color-text-secondary;
+                                            colorize: block.checked ? CentralTokens.color-accent-text-accent : CentralTokens.color-text-secondary;
                                         }
                                         TouchArea {
                                             accessible-role: checkbox;

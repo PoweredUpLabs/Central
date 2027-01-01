@@ -26,7 +26,7 @@ pub fn shl_set_210_201_appearance_accent_theme() {
         assert_eq!(accent.len(), 1);
         assert_eq!(
             accent[0].accessible_value().as_deref(),
-            Some("violet|#E0B6FF")
+            Some("violet|#6E0ACD")
         );
 
         // One swatch per accent; the chosen one is checked.
