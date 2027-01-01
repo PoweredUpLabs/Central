@@ -6,9 +6,8 @@ import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { Button, ButtonStyle } from "../components/button.slint";
 import { Tooltip } from "../components/tooltip.slint";
 import { Pressable, TypePanelFocus } from "../rsb/type-panel-parts.slint";
-import { PropertyFormatMenu, PropertyFormatChoices, StatusValuePicker } from "../schema/property-dialog.slint";
+import { PropertyFormatMenu, PropertyFormatChoices } from "../schema/property-dialog.slint";
 import { CatalogIcons } from "../schema/catalog-icons.slint";
-import { UiPropertyOption } from "../models.slint";
 import { MenuSectionLabel } from "../components/menu-section-label.slint";
 import { ListItem } from "../components/list-item.slint";
 import { SchemaUiBridge } from "../cvs-scm.slint";
@@ -101,13 +100,9 @@ export component AddPropertyCard inherits Rectangle {
     in-out property <string> name;
     in-out property <string> format: "text";
     in-out property <bool> picking;
-    in-out property <bool> status-picker-open: false;
-    in-out property <string> status-picker-query: "";
-    in property <[UiPropertyOption]> status-options: [];
+    in-out property <bool> from-catalog: false;
     callback add();
     callback cancel();
-    callback status-pick(/* name */ string);
-    callback status-create(/* name */ string);
 
     property <string> catalog-needle: root.name.to-lowercase();
     property <bool> catalog-searching: root.name != "";
@@ -116,9 +111,24 @@ export component AddPropertyCard inherits Rectangle {
         return root.catalog-needle == "" || name.to-lowercase().replace-all(root.catalog-needle, "") != name.to-lowercase();
     }
 
+    pure function catalog-format-token(format: string) -> string {
+        return format == "objects" ? "object" : format;
+    }
+
     border-radius: 12px;
 
+    if root.picking : TouchArea {
+        width: parent.width;
+        height: parent.height;
+        z: 1;
+        clicked => {
+            root.picking = false;
+            format-row.grab(true);
+        }
+    }
+
     VerticalLayout {
+        z: 2;
         padding: 8px;
         spacing: 8px;
 
@@ -169,7 +179,27 @@ export component AddPropertyCard inherits Rectangle {
             spacing: 4px;
             MenuSectionLabel {
                 width: 100%;
-                label: "From catalog";
+                label: "In this space";
+            }
+            for row in SchemaUiBridge.picker_properties : VerticalLayout {
+                if root.catalog-match(row.name) : ListItem {
+                    width: 100%;
+                    label: row.name;
+                    has-icon: true;
+                    icon: CatalogIcons.icon(PropertyFormatChoices.icon-name-for(row.format));
+                    code: "CVS.BLK.120.202.DSK";
+                    value: "space:" + row.id;
+                    tab-stop: false;
+                    clicked => {
+                        root.name = row.name;
+                        root.format = root.catalog-format-token(row.format);
+                        root.from-catalog = false;
+                    }
+                }
+            }
+            MenuSectionLabel {
+                width: 100%;
+                label: "From the catalog";
             }
             for row in SchemaUiBridge.content_properties : VerticalLayout {
                 if root.catalog-match(row.name) : ListItem {
@@ -177,11 +207,14 @@ export component AddPropertyCard inherits Rectangle {
                     label: row.name;
                     has-icon: true;
                     icon: CatalogIcons.icon(PropertyFormatChoices.icon-name-for(row.format));
+                    hotkey: "Add";
                     code: "CVS.BLK.120.202.DSK";
                     value: "catalog:" + row.id;
+                    tab-stop: false;
                     clicked => {
                         root.name = row.name;
-                        root.format = row.format == "objects" ? "object" : row.format;
+                        root.format = root.catalog-format-token(row.format);
+                        root.from-catalog = true;
                     }
                 }
             }
@@ -192,7 +225,11 @@ export component AddPropertyCard inherits Rectangle {
                 has-icon: true;
                 code: "CVS.BLK.120.202.DSK";
                 value: "create-property";
-                clicked => { /* typed name kept; Add confirms */ }
+                tab-stop: false;
+                clicked => {
+                    root.from-catalog = false;
+                    format-row.grab(true);
+                }
             }
         }
 
@@ -235,9 +272,11 @@ export component AddPropertyCard inherits Rectangle {
         }
 
         if root.picking : PropertyFormatMenu {
+            z: 3;
             selected: root.format == "object" ? "objects" : root.format;
             row-code: "CVS.BLK.120.202.DSK";
             row-value-prefix: "type";
+            width: 100%;
             picked(key) => {
                 format-row.grab(false);
                 root.format = key == "objects" ? "object" : key;
@@ -260,34 +299,20 @@ export component AddPropertyCard inherits Rectangle {
                 padding-x: 8px;
                 code: "CVS.BLK.120.202.DSK";
                 value: "cancel";
-                clicked => { root.cancel(); }
+                clicked => {
+                    root.from-catalog = false;
+                    root.picking = false;
+                    root.cancel();
+                }
             }
             Button {
-                label: "Add";
+                label: root.from-catalog ? "Add from catalog" : "Add";
                 padding-x: 12px;
                 enabled: root.name != "";
                 code: "CVS.BLK.120.202.DSK";
-                value: "add";
+                value: root.from-catalog ? "add-from-catalog" : "add";
                 clicked => { root.add(); }
             }
         }
-    }
-
-    if root.status-picker-open : StatusValuePicker {
-        x: parent.width - 280px;
-        y: parent.height + CentralTokens.spacing-xs;
-        field-key: "status";
-        query <=> root.status-picker-query;
-        options: root.status-options;
-        pick(name) => {
-            root.status-pick(name);
-            root.status-picker-open = false;
-        }
-        create(name) => {
-            root.status-create(name);
-            root.status-picker-open = false;
-        }
-        dismiss => { root.status-picker-open = false; }
-        create-new-option => { /* search field captures the new name */ }
     }
 }

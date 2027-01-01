@@ -23,6 +23,10 @@ mod cvs_blk_120_101_properties_header;
 mod cvs_blk_120_201_inline_property_value;
 #[path = "suite/cvs_blk_120_202_add_property_popover.rs"]
 mod cvs_blk_120_202_add_property_popover;
+#[path = "suite/cvs_blk_420_101_status_value_picker.rs"]
+mod cvs_blk_420_101_status_value_picker;
+#[path = "suite/cvs_blk_010_001_layout_full_width_gutter.rs"]
+mod cvs_blk_010_001_layout_full_width_gutter;
 #[path = "suite/cvs_blk_120_401_property_privacy_lock.rs"]
 mod cvs_blk_120_401_property_privacy_lock;
 #[path = "suite/cvs_blk_140_003.rs"]
@@ -196,6 +200,8 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_140_006", "cvs_blk_140_006_done_tasks_struck_everywhere") => cvs_blk_140_006::cvs_blk_140_006_done_tasks_struck_everywhere(),
         ("cvs_blk_140_006", "cvs_qry_220_205_set_board_card_per_object") => cvs_blk_140_006::cvs_qry_220_205_set_board_card_per_object(),
         ("cvs_blk_120_202_add_property_popover", "cvs_blk_120_202_add_property_popover") => cvs_blk_120_202_add_property_popover::cvs_blk_120_202_add_property_popover(),
+        ("cvs_blk_420_101_status_value_picker", "cvs_blk_420_101_status_value_picker_opens") => cvs_blk_420_101_status_value_picker::cvs_blk_420_101_status_value_picker_opens(),
+        ("cvs_blk_010_001_layout_full_width_gutter", "cvs_blk_010_001_layout_full_width_gutter") => cvs_blk_010_001_layout_full_width_gutter::cvs_blk_010_001_layout_full_width_gutter(),
         ("cvs_blk_120_401_property_privacy_lock", "cvs_blk_120_401_property_privacy_lock") => cvs_blk_120_401_property_privacy_lock::cvs_blk_120_401_property_privacy_lock(),
         ("cvs_blk_140_101", "cvs_blk_140_101_open_object_shows_sync_state_and_time") => cvs_blk_140_101::cvs_blk_140_101_open_object_shows_sync_state_and_time(),
         ("cvs_blk_150_101", "cvs_blk_150_101_links_and_backlinks_panel") => cvs_blk_150_101::cvs_blk_150_101_links_and_backlinks_panel(),
@@ -374,6 +380,14 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_blk_120_202_add_property_popover",
         "cvs_blk_120_202_add_property_popover",
+    ),
+    (
+        "cvs_blk_420_101_status_value_picker",
+        "cvs_blk_420_101_status_value_picker_opens",
+    ),
+    (
+        "cvs_blk_010_001_layout_full_width_gutter",
+        "cvs_blk_010_001_layout_full_width_gutter",
     ),
     (
         "cvs_blk_120_401_property_privacy_lock",

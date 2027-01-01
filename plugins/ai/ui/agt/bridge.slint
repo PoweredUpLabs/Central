@@ -119,13 +119,13 @@ export global AgtBridge {
     callback approval-decline();
     callback undo-run();
 
-    in-out property <bool> conflict-open: true;
-    in-out property <string> conflict-object-id: "person-alice";
-    in-out property <string> conflict-property: "email";
-    in-out property <string> conflict-branch-0: "alice@central.local";
-    in-out property <string> conflict-branch-1: "alice@example.org";
+    in-out property <bool> conflict-open: false;
+    in-out property <string> conflict-object-id: "";
+    in-out property <string> conflict-property: "";
+    in-out property <string> conflict-branch-0: "";
+    in-out property <string> conflict-branch-1: "";
     in-out property <string> conflict-winner: "";
-    in-out property <string> conflict-resolution: "open";
+    in-out property <string> conflict-resolution: "";
 
     public pure function agent-name(index: int) -> string {
         if index == 0 {
@@ -637,6 +637,9 @@ export global AgtBridge {
     public pure function conflict-value() -> string {
         if self.conflict-open {
             return "open|" + self.conflict-property + "|2";
+        }
+        if self.conflict-resolution == "" {
+            return "idle";
         }
         self.conflict-resolution + "|" + self.conflict-winner
     }

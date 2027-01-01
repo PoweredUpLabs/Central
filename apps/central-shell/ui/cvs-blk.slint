@@ -82,7 +82,8 @@ export component ObjectPageEditor inherits Flickable {
         ? CentralUiBridge.editor_layout_width
         : (CentralUiBridge.editor_full_width ? 100.0 : 80.0);
     property <bool> layout-full-width: root.layout-width-percent >= 99.5;
-    property <length> layout-edge-inset: root.layout-full-width ? 0px : 64px;
+    // Figma 1660:24152 — header and blocks share the column edge; header content stays 64px in, block text 32px further (96px gutter).
+    property <length> layout-edge-inset: 64px;
 
     // Sprint 45 editor chrome
     in-out property <string> description-text: "";
@@ -272,6 +273,11 @@ export component ObjectPageEditor inherits Flickable {
                     padding-left: root.layout-edge-inset;
                     padding-right: root.layout-edge-inset;
                     spacing: 12px;
+                    accessible-role: group;
+                    accessible-label: "CVS.BLK.010.001.DSK";
+                    accessible-value: root.layout-full-width
+                        ? "layout:full|header-inset:64"
+                        : "layout:normal|header-inset:64";
 
                     // Left: icon beside the title. Centre and right headers stack them.
                     title-row := Rectangle {

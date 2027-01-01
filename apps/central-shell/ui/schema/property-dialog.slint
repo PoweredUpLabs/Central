@@ -77,26 +77,41 @@ export component PropertyFormatMenu inherits Rectangle {
     drop-shadow-offset-y: 2px;
     drop-shadow-spread: 2px;
     drop-shadow-color: #00000026;
+    forward-focus: menu-keys;
     accessible-role: list;
     accessible-label: "CVS.SCM.420.101.DSK";
     accessible-value: root.selected;
 
-    VerticalLayout {
-        padding: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-xs;
-
-        for choice in PropertyFormatChoices.all : ListItem {
-            width: 100%;
-            label: choice.label;
-            icon: CatalogIcons.icon(choice.icon-name);
-            has-icon: true;
-            code: root.row-code;
-            value: root.row-value-prefix == "type"
-                ? "type=" + choice.key
-                : root.row-value-prefix + "=" + choice.key;
-            clicked => {
-                root.picked(choice.key);
+    menu-keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
                 root.dismissed();
+                return accept;
+            }
+            reject
+        }
+        init => {
+            self.focus();
+        }
+
+        VerticalLayout {
+            padding: CentralTokens.spacing-sm;
+            spacing: CentralTokens.spacing-xs;
+
+            for choice in PropertyFormatChoices.all : ListItem {
+                width: 100%;
+                label: choice.label;
+                icon: CatalogIcons.icon(choice.icon-name);
+                has-icon: true;
+                hotkey: choice.key == root.selected ? "✓" : "";
+                code: root.row-code;
+                value: root.row-value-prefix == "type"
+                    ? "type=" + choice.key + (choice.key == root.selected ? "|current" : "")
+                    : root.row-value-prefix + "=" + choice.key + (choice.key == root.selected ? "|current" : "");
+                clicked => {
+                    root.picked(choice.key);
+                    root.dismissed();
+                }
             }
         }
     }
@@ -217,6 +232,7 @@ export component StatusValuePicker inherits Rectangle {
             code: "CVS.BLK.420.101.DSK";
             value: root.field-key + ":create-new";
             clicked => {
+                search-input.focus();
                 root.create-new-option();
             }
         }

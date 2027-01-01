@@ -31,9 +31,7 @@ export component AgtConflictCard inherits Rectangle {
             }
 
             Text {
-                text: AgtBridge.conflict-open
-                    ? "Two offline edits. Pick a winner or merge them."
-                    : AgtBridge.conflict-resolution + " · " + AgtBridge.conflict-winner;
+                text: "Two offline edits. Pick a winner or merge them.";
                 color: CentralTokens.color-on-surface-variant;
                 font-size: CentralTokens.font-caption;
                 wrap: word-wrap;
@@ -69,7 +67,7 @@ export component AgtConflictCard inherits Rectangle {
             alignment: end;
             spacing: CentralTokens.spacing-sm;
 
-            Button {
+            later-btn := Button {
                 label: "Later";
                 style: ButtonStyle.outline;
                 padding-x: CentralTokens.spacing-md;
