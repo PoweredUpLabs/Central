@@ -123,7 +123,23 @@ jobs:
       CARGO_BUILD_JOBS: "2"
       CARGO_TARGET_DIR: target/deb-ubuntu2204
     steps:
+      - name: Install git and trust the workspace
+        shell: bash
+        run: |
+          apt-get update && apt-get install -y git
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - uses: actions/checkout@v4
+
+      - name: Set reproducible package timestamp
+        shell: bash
+        run: |
+          sde="$(git log -1 --format=%ct "$RELEASE_COMMIT")"
+          if [[ ! "$sde" =~ ^[0-9]+$ ]]; then
+            echo "cannot determine SOURCE_DATE_EPOCH for commit $RELEASE_COMMIT" >&2
+            exit 1
+          fi
+          echo "SOURCE_DATE_EPOCH=$sde" >> "$GITHUB_ENV"
 
       - name: Install Slint / graphics native deps
         run: |

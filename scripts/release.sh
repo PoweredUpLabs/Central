@@ -70,12 +70,32 @@ release_asset_names() {
     return 0
   fi
   if command -v gh >/dev/null 2>&1; then
-    gh release view "$GH_TAG" --json assets --jq -r '.assets[].name' 2>/dev/null || true
+    gh release view "$GH_TAG" --json assets --jq '.assets[].name' 2>/dev/null || true
   fi
 }
 
 release_includes_deb_asset() {
+  if [[ "${NO_DEB:-0}" == 1 ]]; then
+    return 1
+  fi
   release_asset_names | grep -Fxq "$DEB_INSTALL"
+}
+
+# Reproducible timestamp for .deb packaging; never substitute the current time.
+deb_source_date_epoch() {
+  local epoch
+  if command -v git >/dev/null 2>&1; then
+    if epoch="$(git -C "$REPO_ROOT" log -1 --format=%ct "$TARGET" -- 2>/dev/null)" && [[ "$epoch" =~ ^[0-9]+$ ]]; then
+      echo "$epoch"
+      return 0
+    fi
+    if epoch="$(git -C "$REPO_ROOT" log -1 --format=%ct HEAD -- 2>/dev/null)" && [[ "$epoch" =~ ^[0-9]+$ ]]; then
+      note "deb: warning: cannot read timestamp for commit $TARGET; using HEAD's commit timestamp"
+      echo "$epoch"
+      return 0
+    fi
+  fi
+  die "deb: cannot determine SOURCE_DATE_EPOCH for commit $TARGET; no git commit timestamp is available"
 }
 
 gh_auth_ok() {
@@ -471,7 +491,13 @@ step_deb_assemble() {
     -e "s/@INSTALLED_SIZE@/${installed_kb}/g" \
     "$REPO_ROOT/packaging/debian/control.in" >"$root/DEBIAN/control"
   printf '\n' >>"$root/DEBIAN/control"
-  export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
+  if [[ -z "${SOURCE_DATE_EPOCH:-}" ]]; then
+    if ! SOURCE_DATE_EPOCH="$(deb_source_date_epoch)"; then
+      rm -rf "$root"
+      exit 1
+    fi
+  fi
+  export SOURCE_DATE_EPOCH
   dpkg-deb --root-owner-group --build "$root" "$DEB_OUT/${DEB_INSTALL}"
   rm -rf "$root"
   record_commit
@@ -517,7 +543,11 @@ step_deb() {
   chmod +x "$REPO_ROOT/packaging/debian/container-build.sh"
   local deb_commit sde deb_jobs
   deb_commit="$TARGET"
-  sde="$(git log -1 --format=%ct "$TARGET" 2>/dev/null || date +%s)"
+  if [[ -n "${SOURCE_DATE_EPOCH:-}" ]]; then
+    sde="$SOURCE_DATE_EPOCH"
+  else
+    sde="$(deb_source_date_epoch)" || exit 1
+  fi
   deb_jobs="${CARGO_BUILD_JOBS:-2}"
   note "deb: building inside ubuntu:22.04 via ${engine} (memory=6g, jobs=${deb_jobs})"
   "$engine" run --rm --memory=6g \
