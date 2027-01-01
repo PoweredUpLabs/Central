@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 - Editor property/status pickers and Dec 31 Figma alignment (`CVS.BLK.420.101`, `CVS.SCM.420.101`, add-property overlay, table block, conflict card; CNTRL-F-008, #1141, branch `cursor/editor-pickers-1141-c10d`).
+- CNTRL-F-008 (#1186): Hide the Pinned bento on Home and Space Overview while pin-to is paused (#1150); Today uses an independent column at bento span 10 (632px); regular bentos keep a 168px minimum and the dashboard scrolls vertically.
 - **Buttons** (#1185): the Delete and Cancel buttons in the property edit sidebar have a 1px `CentralTokens.color-border-strong` outline; Cancel was previously borderless (`type-edit-sidebar.slint`, `CVS.SCM.230.210.DSK`, `SHL.RAL.260.001.DSK`).
 - Border Rule C (#1184): borderless invoice slash embed card at rest; privacy filter chips borderless (selected fill only); task title checkbox 1px resting border (`tol-bil.slint`, `settings-privacy.slint`, `cvs-blk.slint`).
 - **Release script** (#1183): fix listing GitHub release assets, omit the .deb from release notes with `--no-deb`, and stop falling back to the current time for `SOURCE_DATE_EPOCH`; the deprecated release workflow's .deb job installs git and sets that timestamp.

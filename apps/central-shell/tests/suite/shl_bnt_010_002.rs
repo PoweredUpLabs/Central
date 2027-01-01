@@ -14,7 +14,7 @@ pub fn shl_bnt_010_002_bento_canvas_routes_bento_slots() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralShell::new().expect("shell window");
+        let window = new_bento_shell();
         let dash = window.global::<central_shell::ShlBnt>();
         dash.set_open(true);
         window
@@ -31,13 +31,17 @@ pub fn shl_bnt_010_002_bento_canvas_routes_bento_slots() {
         for bento in [
             "SHL.BNT.310.101.DSK",
             "SHL.BNT.310.102.DSK",
-            "SHL.BNT.310.103.DSK",
             "SHL.BNT.310.104.DSK",
             "SHL.BNT.310.105.DSK",
         ] {
             let found: Vec<_> = dewey_select(&window, &format!("{bento}#text"));
             assert_eq!(found.len(), 1, "{bento} missing from the slot router");
         }
+        let pinned: Vec<_> = dewey_select(&window, "SHL.BNT.310.103.DSK#text");
+        assert!(
+            pinned.is_empty(),
+            "pinned-objects should stay hidden while pin-to is paused (#1150)"
+        );
 
         window
             .window()
@@ -67,3 +71,4 @@ pub fn shl_bnt_010_002_bento_canvas_routes_bento_slots() {
 }
 
 include!("support/dewey_select.rs");
+include!("support/shl_bnt_window.rs");

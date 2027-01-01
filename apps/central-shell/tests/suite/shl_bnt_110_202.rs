@@ -15,7 +15,7 @@ pub fn shl_bnt_110_202_customize_dashboard_layout() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralShell::new().expect("shell window");
+        let window = new_bento_shell();
         let dash = window.global::<central_shell::ShlBnt>();
         dash.set_open(true);
         window
@@ -63,7 +63,8 @@ pub fn shl_bnt_110_202_customize_dashboard_layout() {
         central_shell::dashboard::wire_dashboard(&first, vault.clone());
         let controls = first.global::<central_shell::ShlBnt>();
         controls.set_layout_columns(2);
-        controls.set_rotation(3);
+        // Rotation 1 stays distinct while `pinned-objects` is hidden (#1150).
+        controls.set_rotation(1);
         controls.set_extra_slots(1);
         let saved = vault
             .lock()
@@ -76,7 +77,7 @@ pub fn shl_bnt_110_202_customize_dashboard_layout() {
         central_shell::dashboard::wire_dashboard(&second, vault);
         let controls = second.global::<central_shell::ShlBnt>();
         assert_eq!(controls.get_layout_columns(), 2);
-        assert_eq!(controls.get_rotation(), 3);
+        assert_eq!(controls.get_rotation(), 1);
         assert_eq!(controls.get_extra_slots(), 1);
 
         slint::quit_event_loop().unwrap();
@@ -88,3 +89,4 @@ pub fn shl_bnt_110_202_customize_dashboard_layout() {
 
 include!("support/dewey_select.rs");
 include!("support/dashboard_vault.rs");
+include!("support/shl_bnt_window.rs");

@@ -8,7 +8,7 @@ pub fn shl_bnt_310_101_quick_capture_card() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralShell::new().expect("shell window");
+        let window = new_bento_shell();
         let dash = window.global::<central_shell::ShlBnt>();
         dash.set_open(true);
         dash.set_capture_draft("Ship the brief".into());
@@ -43,3 +43,4 @@ pub fn shl_bnt_310_101_quick_capture_card() {
 }
 
 include!("support/dewey_select.rs");
+include!("support/shl_bnt_window.rs");
