@@ -232,6 +232,8 @@ component BentoChrome inherits Rectangle {
         VerticalLayout {
             padding: CentralTokens.spacing-md;
             spacing: CentralTokens.spacing-sm;
+            // A tall card (Today) keeps its title and rows at the top.
+            alignment: start;
             HorizontalLayout {
                 alignment: space-between;
                 spacing: CentralTokens.spacing-sm;
@@ -820,8 +822,11 @@ export component ShlBntDashboard inherits Rectangle {
                         }
                         if columns == 2 && !ShlBnt.pin-to-enabled : HorizontalLayout {
                             spacing: CentralTokens.spacing-sm;
-                            alignment: start;
                             VerticalLayout {
+                                // Equal widths, whatever each card asks for.
+                                horizontal-stretch: 1;
+                                preferred-width: 0px;
+                                min-width: 0px;
                                 alignment: start;
                                 spacing: CentralTokens.spacing-sm;
                                 if ShlBnt.is-other-slot(0) : RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
@@ -830,6 +835,10 @@ export component ShlBntDashboard inherits Rectangle {
                                 if ShlBnt.is-other-slot(3) : RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
                             }
                             VerticalLayout {
+                                // Equal widths, whatever each card asks for.
+                                horizontal-stretch: 1;
+                                preferred-width: 0px;
+                                min-width: 0px;
                                 alignment: start;
                                 spacing: CentralTokens.spacing-sm;
                                 RoutedSlot {
@@ -861,20 +870,25 @@ export component ShlBntDashboard inherits Rectangle {
                         }
                         if columns == 3 && !ShlBnt.pin-to-enabled : HorizontalLayout {
                             spacing: CentralTokens.spacing-sm;
-                            alignment: start;
                             VerticalLayout {
+                                // Equal widths, whatever each card asks for.
+                                horizontal-stretch: 1;
+                                preferred-width: 0px;
+                                min-width: 0px;
                                 alignment: start;
                                 spacing: CentralTokens.spacing-sm;
-                                horizontal-stretch: 1;
                                 if ShlBnt.in-left-column(0, columns) : RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
                                 if ShlBnt.in-left-column(1, columns) : RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
                                 if ShlBnt.in-left-column(2, columns) : RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
                                 if ShlBnt.in-left-column(3, columns) : RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
                             }
                             VerticalLayout {
+                                // Equal widths, whatever each card asks for.
+                                horizontal-stretch: 1;
+                                preferred-width: 0px;
+                                min-width: 0px;
                                 alignment: start;
                                 spacing: CentralTokens.spacing-sm;
-                                horizontal-stretch: 1;
                                 RoutedSlot {
                                     position: ShlBnt.today-position();
                                     schedule-entries: schedule-objects;
@@ -882,9 +896,12 @@ export component ShlBntDashboard inherits Rectangle {
                                 }
                             }
                             VerticalLayout {
+                                // Equal widths, whatever each card asks for.
+                                horizontal-stretch: 1;
+                                preferred-width: 0px;
+                                min-width: 0px;
                                 alignment: start;
                                 spacing: CentralTokens.spacing-sm;
-                                horizontal-stretch: 1;
                                 if ShlBnt.in-right-column(0, columns) : RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
                                 if ShlBnt.in-right-column(1, columns) : RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
                                 if ShlBnt.in-right-column(2, columns) : RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }

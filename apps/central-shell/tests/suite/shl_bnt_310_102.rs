@@ -56,6 +56,15 @@ pub fn shl_bnt_310_102_today_schedule_card() {
             min_today
         );
 
+        // Three equal columns: Today takes a third of the canvas, not its text width.
+        let canvas = dewey_select(&window, "SHL.BNT.010.002.DSK#text");
+        let third = canvas[0].size().width / 3.0;
+        assert!(
+            (card[0].size().width - third).abs() < 8.0,
+            "Today width {} should be about a third of the canvas ({third})",
+            card[0].size().width
+        );
+
         let standup = dewey_select(&window, "SHL.BNT.310.102.DSK@Standup|540");
         let deep = dewey_select(&window, "SHL.BNT.310.102.DSK@Deep work|780");
         assert_eq!(standup.len(), 1);
