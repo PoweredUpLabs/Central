@@ -258,6 +258,24 @@ export component SchemaWorkspace inherits Rectangle {
     height: 100%;
     background: transparent;
 
+    function close-options-panel() {
+        SchemaUiBridge.property_options_panel_open = false;
+        SchemaUiBridge.add_option_popover_open = false;
+    }
+
+    // The Property options panel closes when you leave the page it was opened on.
+    property <string> options-panel-page: SchemaUiBridge.catalog_open + "|"
+        + (SchemaUiBridge.space_settings_open ? SchemaUiBridge.space_settings_page : "") + "|"
+        + (SchemaUiBridge.type_page_open ? "type" : "") + "|"
+        + (SchemaUiBridge.members_page_open ? "members" : "");
+    property <bool> option-editor-up: SchemaUiBridge.option_editor_open;
+    changed options-panel-page => { root.close-options-panel(); }
+    changed option-editor-up => {
+        if !self.option-editor-up {
+            root.close-options-panel();
+        }
+    }
+
     // Legacy create-type / template panel (kept for shell.slint wiring).
     if root.open : Rectangle {
         width: 100%;
@@ -1305,54 +1323,11 @@ export component SchemaWorkspace inherits Rectangle {
                 }
             }
 
-            Flickable {
+            Rectangle {
                 vertical-stretch: 1;
-                content-width: parent.width;
-                content-height: type-objects.preferred-height;
-                type-objects := VerticalLayout {
-                    spacing: 2px;
-                    for obj in [
-                        { name: "Launch checklist", status: "In progress", due: "Today" },
-                        { name: "Weekly review", status: "Done", due: "Yesterday" },
-                        { name: "Bug triage", status: "To do", due: "Tomorrow" },
-                    ] : Rectangle {
-                        height: 44px;
-                        background: obj-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
-                        border-radius: CentralTokens.radius-sm;
-                        Rectangle {
-                            y: parent.height - 1px;
-                            height: 1px;
-                            width: parent.width;
-                            background: CentralTokens.color-border-subtle;
-                        }
-                        HorizontalLayout {
-                            padding-left: 8px;
-                            padding-right: 12px;
-                            spacing: 12px;
-                            Text {
-                                horizontal-stretch: 1;
-                                text: obj.name;
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-body-sm;
-                                vertical-alignment: center;
-                            }
-                            Text {
-                                width: 120px;
-                                text: obj.status;
-                                color: CentralTokens.color-text-secondary;
-                                font-size: CentralTokens.font-body-sm;
-                                vertical-alignment: center;
-                            }
-                            Text {
-                                width: 120px;
-                                text: obj.due;
-                                color: CentralTokens.color-text-secondary;
-                                font-size: CentralTokens.font-body-sm;
-                                vertical-alignment: center;
-                            }
-                        }
-                        obj-touch := TouchArea { }
-                    }
+                MenuNote {
+                    y: 0px;
+                    text: "No objects to show yet.";
                 }
             }
         }
@@ -1367,41 +1342,61 @@ export component SchemaWorkspace inherits Rectangle {
         accessible-role: groupbox;
         accessible-label: "SHL.RAL.230.002.DSK";
         accessible-value: SchemaUiBridge.option_property_name;
-        VerticalLayout {
-            padding: CentralTokens.spacing-lg;
-            spacing: CentralTokens.spacing-sm;
-            Text {
-                text: "Property options";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-h3;
-                font-weight: 700;
-            }
-            for opt in SchemaUiBridge.options : Rectangle {
-                height: 32px;
-                Text {
-                    x: 8px;
-                    text: opt.name;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-body-sm;
-                    vertical-alignment: center;
+        FocusScope {
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    root.close-options-panel();
+                    return accept;
                 }
+                reject
             }
-            Rectangle {
-                height: 36px;
-                border-radius: CentralTokens.radius-full;
-                background: CentralTokens.color-accent-primary;
-                Text {
-                    text: "Add option";
-                    color: CentralTokens.color-on-accent;
-                    font-weight: 600;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
+            init => { self.focus(); }
+            VerticalLayout {
+                padding: CentralTokens.spacing-lg;
+                spacing: CentralTokens.spacing-sm;
+                HorizontalLayout {
+                    Text {
+                        horizontal-stretch: 1;
+                        text: "Property options";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-h3;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                    }
+                    BarIconButton {
+                        icon: CentralIcons.find-close;
+                        dewey: "SHL.RAL.230.002.DSK";
+                        value: "close";
+                        clicked => { root.close-options-panel(); }
+                    }
                 }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.SCM.230.211.DSK";
-                    accessible-value: "open";
-                    clicked => { SchemaUiBridge.add_option_popover_open = true; }
+                for opt in SchemaUiBridge.options : Rectangle {
+                    height: 32px;
+                    Text {
+                        x: 8px;
+                        text: opt.name;
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                    }
+                }
+                Rectangle {
+                    height: 36px;
+                    border-radius: CentralTokens.radius-full;
+                    background: CentralTokens.color-accent-primary;
+                    Text {
+                        text: "Add option";
+                        color: CentralTokens.color-on-accent;
+                        font-weight: 600;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        accessible-role: button;
+                        accessible-label: "CVS.SCM.230.211.DSK";
+                        accessible-value: "open";
+                        clicked => { SchemaUiBridge.add_option_popover_open = true; }
+                    }
                 }
             }
         }

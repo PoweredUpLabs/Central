@@ -11,7 +11,7 @@
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
-import { SchemaUiBridge, UiContentModelRow, UiMemberRow } from "cvs-scm.slint";
+import { SchemaUiBridge, UiContentModelRow } from "cvs-scm.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 import { BinPage } from "sidebar/bin-page.slint";
 import { NavRow } from "sidebar/rows.slint";
@@ -263,54 +263,6 @@ export component SpaceSettingsWindow inherits Rectangle {
                                 SidebarUiBridge.open-bin();
                             }
                             if p.id == "members" {
-                                if SchemaUiBridge.member_rows.length == 0 {
-                                    SchemaUiBridge.member_rows = [
-                                        {
-                                            id: "m-powerline",
-                                            name: "Powerline",
-                                            handle: "@powerline",
-                                            initials: "PL",
-                                            role: "Owner",
-                                            permissions: "Full access",
-                                            joined: "Jan 2024",
-                                            actions: "",
-                                            selected: false,
-                                        },
-                                        {
-                                            id: "m-agent",
-                                            name: "Central Agent",
-                                            handle: "@central-agent",
-                                            initials: "CA",
-                                            role: "Agent",
-                                            permissions: "Edit objects",
-                                            joined: "Mar 2024",
-                                            actions: "Resend invite",
-                                            selected: false,
-                                        },
-                                        {
-                                            id: "m-editor",
-                                            name: "Ada Lovelace",
-                                            handle: "@ada",
-                                            initials: "AL",
-                                            role: "Editor",
-                                            permissions: "Create & edit",
-                                            joined: "Jun 2024",
-                                            actions: "",
-                                            selected: false,
-                                        },
-                                        {
-                                            id: "m-guest",
-                                            name: "Guest User",
-                                            handle: "@guest",
-                                            initials: "GU",
-                                            role: "Guest",
-                                            permissions: "View only",
-                                            joined: "Aug 2024",
-                                            actions: "",
-                                            selected: false,
-                                        },
-                                    ];
-                                }
                                 SchemaUiBridge.members_page_open = true;
                                 SchemaUiBridge.space_settings_open = false;
                             }

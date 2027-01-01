@@ -320,6 +320,9 @@ export component MembersPage inherits Rectangle {
             content-width: self.width;
             content-height: list.preferred-height;
             list := VerticalLayout {
+                if root.rows.length == 0 : MenuNote {
+                    text: "No members to show yet.";
+                }
                 for row[index] in root.rows : Rectangle {
                     visible: (root.filter-selection == "All" || row.role == root.filter-selection)
                         && (root.kind-selection == "All"
