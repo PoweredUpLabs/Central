@@ -991,6 +991,7 @@ export component ShareFlowLayer inherits Rectangle {
         }
     }
     if CentralUiBridge.share_overlay == "set_permissions" : Rectangle {
+        z: 2;
         width: 100%;
         height: 100%;
         ShareSetPermissionsDialog {
@@ -999,6 +1000,7 @@ export component ShareFlowLayer inherits Rectangle {
         }
     }
     if CentralUiBridge.share_overlay == "publish_web" : Rectangle {
+        z: 2;
         width: 100%;
         height: 100%;
         SharePublishWebDialog {
@@ -1007,6 +1009,7 @@ export component ShareFlowLayer inherits Rectangle {
         }
     }
     if CentralUiBridge.share_overlay == "marketplace_publish" : Rectangle {
+        z: 2;
         width: 100%;
         height: 100%;
         ShareMarketplacePublishDialog {
