@@ -5,7 +5,7 @@
 //! the final rename, a failure or a crash leaves the plaintext vault as it was,
 //! and the next open starts again.
 
-use std::fs::{self, File};
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -113,7 +113,12 @@ fn verify(path: &Path, key: &DbKey, expected: &[u8; 32]) -> Result<(), VaultErro
         return Err(failed("the copy doesn't match the vault"));
     }
     drop(conn);
-    File::open(path)
+    // Open with write access: Windows FlushFileBuffers (sync_all) returns os error 5
+    // on a read-only handle (#1195).
+    fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(path)
         .and_then(|file| file.sync_all())
         .map_err(failed)
 }
@@ -237,7 +242,7 @@ fn swap_in(
     fs::rename(copy, database).map_err(failed)?;
     // Makes the rename last through a power cut. Folders can't be opened on Windows.
     #[cfg(unix)]
-    File::open(vault_dir)
+    fs::File::open(vault_dir)
         .and_then(|dir| dir.sync_all())
         .map_err(failed)?;
     Ok(())

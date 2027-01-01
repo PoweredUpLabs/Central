@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Fix Windows startup failure (`os error 5`) during existing-vault encryption by opening the database file with write access before `sync_all`, and log + show a native error dialog on startup errors (#1195, `fix/1195-windows-startup-sync-all`).
 - App version is now 0.1.0.
 - CNTRL-F-008: adding a property an object already has (`CVS.BLK.120.202`) now does nothing instead of replacing the stored value with an empty one.
 - **Template share nits** (#1187, #1137 follow-up): real vault/share data; Join in Share when marketplace off; permissions popover from the template editor; banner switch, button edge and focus-ring contrast; hide full-screen type editor (keep type draft) and close space settings on template open; publish name tracks renames; legacy template lock; `shl_ral_330` / `cvs_scm_220_201_share` tests.
