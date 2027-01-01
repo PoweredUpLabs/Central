@@ -75,7 +75,7 @@ export component CheckboxLabel inherits Rectangle {
                     background: !root.checked
                         ? transparent
                         : (root.enabled ? CentralTokens.color-accent-bg-default : CentralTokens.color-bg-disabled);
-                    border-width: root.checked ? 0px : 2px;
+                    border-width: root.checked ? 0px : 1px;
                     border-color: root.enabled ? CentralTokens.color-on-surface-muted : CentralTokens.color-text-disabled;
 
                     if root.checked : Image {

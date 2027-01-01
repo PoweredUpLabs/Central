@@ -309,8 +309,6 @@ export global CentralUiBridge {
     in-out property <string> share_trigger_label: "";
     // "", "permissions", "set_permissions", "publish_web", "marketplace_publish"
     in-out property <string> share_overlay: "";
-    // `ui_bridge::MARKETPLACE_ENABLED` — Central Network not live for 0.1.0 (#1170).
-    in-out property <bool> marketplace_enabled: false;
     in-out property <string> share_invite_text: "";
     in-out property <string> share_permissions_filter: "all";
     in-out property <string> share_permissions_query: "";
@@ -542,6 +540,54 @@ export global CentralUiBridge {
     in-out property <string> template_blocks: "";
     in-out property <string> selected_template_id: "";
     in-out property <[UiTemplateCard]> templates: [];
+
+    // Template share, marketplace publish, and Central Network (#1137, `CVS.SCM.220.201.DSK`).
+    /// Flip to `true` when Central Network marketplace ships (hidden for 0.1.0).
+    in-out property <bool> marketplace_enabled: false;
+    in-out property <bool> template_share_open: false;
+    in-out property <bool> template_marketplace_published: false;
+    in-out property <bool> template_publish_dialog_open: false;
+    in-out property <bool> template_join_network_open: false;
+    /// When true the join dialog title is **Connect to Central Network** (returning user).
+    in-out property <bool> template_join_returning: false;
+    in-out property <bool> central_network_joined: false;
+    in-out property <string> central_network_username: "";
+    in-out property <string> central_network_vault_id: "vlt_7F3A…C91E";
+    in-out property <string> central_network_username_draft: "";
+    /// `available` | `taken` | `invalid` | empty when idle.
+    in-out property <string> central_network_username_status: "";
+    in-out property <bool> central_network_terms_accepted: false;
+    in-out property <string> template_share_invite: "";
+    in-out property <string> template_publish_name: "Weekly review";
+    in-out property <string> template_publish_description: "";
+    in-out property <string> template_publish_tag_draft: "";
+    in-out property <[string]> template_publish_selected_tags: ["Productivity", "Journal", "Planning"];
+    in-out property <[string]> template_publish_suggested_tags: ["CRM", "Diary", "Finance", "Reading", "Travel", "Health"];
+    in-out property <string> template_publish_avatar_initial: "W";
+    /// Display name for the template’s `target_type` (e.g. “Note”).
+    in-out property <string> template_editing_target_display: "Note";
+    in-out property <bool> active_object_is_type_template: false;
+    in-out property <bool> active_object_template_locked: false;
+    in-out property <bool> template_flow_notice_open: false;
+    in-out property <string> template_flow_notice_text: "";
+
+    callback template_share_request_marketplace();
+    callback template_share_invite_submit();
+    callback template_share_open_permissions();
+    callback template_publish_submit();
+    callback template_publish_cancel();
+    callback template_publish_unpublish();
+    callback template_publish_update();
+    callback central_network_username_changed(/* username */ string);
+    callback central_network_join_submit();
+    callback central_network_join_cancel();
+    callback template_flow_notice_dismiss();
+    callback template_publish_add_suggested_tag(/* tag */ string);
+    callback template_publish_remove_selected_tag(/* tag */ string);
+    callback template_publish_create_tag_from_draft();
+    callback template_banner_lock_toggled(/* locked */ bool);
+    callback template_banner_set_default();
+    callback template_banner_done();
 
     // Sprint 19 — sidebar bentos, account favorites, conversation, type bundles.
     in-out property <string> s19_sidebar_mode: "bentos";

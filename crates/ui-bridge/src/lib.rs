@@ -656,6 +656,11 @@ pub struct UiViewportSnapshot {
     /// The active object's type object id, for the sidebar's Edit type button.
     #[serde(default)]
     pub active_object_type_id: String,
+    /// Zone 4 template editor banner (`CVS.SCM.220.201.DSK`): hidden-collection template.
+    #[serde(default)]
+    pub active_object_is_type_template: bool,
+    #[serde(default)]
+    pub active_object_template_locked: bool,
     /// The open object's header, from its type's Layout panel (`SHL.RAL.320`):
     /// `left`, `center` or `right`.
     #[serde(default = "default_header_position")]
@@ -920,6 +925,8 @@ impl UiViewportSnapshot {
             active_object_property_rows: String::new(),
             active_object_local_rows: String::new(),
             active_object_type_id: String::new(),
+            active_object_is_type_template: false,
+            active_object_template_locked: false,
             active_object_header_position: default_header_position(),
             active_object_properties_view: default_properties_view(),
             active_object_full_width: false,
@@ -1355,6 +1362,7 @@ impl UiViewportSnapshot {
                 }
 
                 self.active_object_card = Some(editor_card(&doc));
+                self.sync_template_editing_flags(vault, &obj_id);
                 self.active_object_properties =
                     build_ui_properties_for_doc(vault, &doc, &all_space_objs);
                 self.active_object_property_rows =
@@ -1382,6 +1390,8 @@ impl UiViewportSnapshot {
                 }
             } else {
                 self.active_object_card = None;
+                self.active_object_is_type_template = false;
+                self.active_object_template_locked = false;
                 self.active_object_properties.clear();
                 self.active_object_hidden_properties.clear();
                 self.active_object_property_rows.clear();
@@ -1563,6 +1573,7 @@ impl UiViewportSnapshot {
                     }
                     self.selected_type_key = doc.object_type.canonical_name().to_string();
                     self.active_object_card = Some(editor_card(&doc));
+                    self.sync_template_editing_flags(vault, &doc.id);
                     if doc.object_type == ObjectType::Query {
                         self.open_query_object(vault, &doc);
                     } else if initial_status.is_none() {
@@ -1575,6 +1586,7 @@ impl UiViewportSnapshot {
                 if let Ok(Some(doc)) = vault.get_object(object_id) {
                     self.selected_type_key = doc.object_type.canonical_name().to_string();
                     self.active_object_card = Some(editor_card(&doc));
+                    self.sync_template_editing_flags(vault, &doc.id);
                     if doc.object_type == ObjectType::Query {
                         self.open_query_object(vault, &doc);
                     } else {
@@ -1973,6 +1985,7 @@ impl UiViewportSnapshot {
                     {
                         self.selected_type_key = doc.object_type.canonical_name().to_string();
                         self.active_object_card = Some(editor_card(&doc));
+                        self.sync_template_editing_flags(vault, &doc.id);
                         self.active_view_mode_str = "object_editor".to_string();
                         self.selected_template_id = id;
                     }
@@ -2182,6 +2195,7 @@ impl UiViewportSnapshot {
                                 self.selected_type_key =
                                     doc.object_type.canonical_name().to_string();
                                 self.active_object_card = Some(editor_card(&doc));
+                                self.sync_template_editing_flags(vault, &doc.id);
                                 self.active_view_mode_str = "object_editor".to_string();
                             }
                         }
@@ -2424,6 +2438,7 @@ impl UiViewportSnapshot {
                             vault.get_object(&self.templates_session.selected_template_id)
                         {
                             self.active_object_card = Some(editor_card(&doc));
+                            self.sync_template_editing_flags(vault, &doc.id);
                             self.active_view_mode_str = "object_editor".to_string();
                         }
                     }
@@ -2452,6 +2467,7 @@ impl UiViewportSnapshot {
                         {
                             self.selected_type_key = doc.object_type.canonical_name().to_string();
                             self.active_object_card = Some(editor_card(&doc));
+                            self.sync_template_editing_flags(vault, &doc.id);
                             if doc.object_type == ObjectType::Query {
                                 self.open_query_object(vault, &doc);
                             } else {
@@ -2730,6 +2746,15 @@ fn bin_deleted_label(deleted_at_ms: i64) -> String {
 }
 
 impl UiViewportSnapshot {
+    pub(crate) fn sync_template_editing_flags(&mut self, vault: &VaultManager, object_id: &str) {
+        self.active_object_is_type_template = vault.object_is_filed_type_template(object_id);
+        self.active_object_template_locked = if self.active_object_is_type_template {
+            vault.template_is_locked(object_id).unwrap_or(false)
+        } else {
+            false
+        };
+    }
+
     fn sync_sprint19(&mut self, vault: &VaultManager) {
         let space_id = self.sidebar.active_space_id.clone();
         let cursor = self.sprint19_bento_cursor;

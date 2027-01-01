@@ -1,0 +1,48 @@
+// Honest “coming soon” notice for template marketplace / Central Network (#1137).
+import { CentralTokens } from "../design-tokens.slint";
+import { CentralUiBridge } from "../shell-bridge.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+
+export component TemplateFlowNotice inherits Rectangle {
+    visible: CentralUiBridge.template_flow_notice_open;
+    width: 100%;
+    height: 100%;
+    z: 76;
+    background: transparent;
+
+    Rectangle {
+        height: 56px;
+        y: parent.height - self.height - CentralTokens.spacing-lg;
+        x: max(CentralTokens.spacing-lg, (parent.width - 520px) / 2);
+        width: min(520px, parent.width - 2 * CentralTokens.spacing-lg);
+        background: CentralTokens.color-bg-surface-elevated;
+        border-radius: CentralTokens.radius-md;
+        accessible-role: groupbox;
+        accessible-label: "CVS.SCM.220.201.DSK";
+        accessible-value: "template-flow-notice:" + CentralUiBridge.template_flow_notice_text;
+
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-md;
+            padding-right: CentralTokens.spacing-sm;
+            spacing: CentralTokens.spacing-md;
+            alignment: center;
+
+            Text {
+                text: CentralUiBridge.template_flow_notice_text;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                horizontal-stretch: 1;
+                wrap: word-wrap;
+                vertical-alignment: center;
+            }
+
+            Button {
+                label: "Dismiss";
+                style: ButtonStyle.text-neutral;
+                code: "CVS.SCM.220.201.DSK";
+                value: "template-flow-notice-dismiss";
+                clicked => { CentralUiBridge.template_flow_notice_dismiss(); }
+            }
+        }
+    }
+}

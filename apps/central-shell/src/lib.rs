@@ -5,7 +5,8 @@ use slint::{Color, ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use ui_bridge::{
-    contracts::SyncHealthState, BackendBridgeHandle, UiBridgeHandle, UiIntent, UiViewportSnapshot,
+    contracts::SyncHealthState, BackendBridgeHandle, TemplateIntent, UiBridgeHandle, UiIntent,
+    UiViewportSnapshot,
 };
 
 pub mod build_info;
@@ -28,6 +29,7 @@ mod sidebar_ui;
 mod sprint15;
 mod sprint17;
 mod sprint23;
+mod template_marketplace_ui;
 mod templates_ui;
 mod tol_clc;
 mod tol_tools;
@@ -718,6 +720,15 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             bridge.set_active_shared_with_popover_open(false);
         }
         bridge.set_active_object(to_slint_card(card));
+        bridge.set_active_object_is_type_template(snapshot.active_object_is_type_template);
+        bridge.set_active_object_template_locked(snapshot.active_object_template_locked);
+        if snapshot.active_object_is_type_template {
+            bridge.set_template_editing_target_display(SharedString::from(card.type_name.as_str()));
+        } else {
+            bridge.set_template_share_open(false);
+            bridge.set_template_publish_dialog_open(false);
+            bridge.set_template_join_network_open(false);
+        }
     }
     let slint_props = to_slint_properties(&snapshot.active_object_properties);
     bridge.set_active_object_hidden_properties(sync_rows(
@@ -1740,6 +1751,55 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     });
     object_chrome_ui::wire_object_chrome_ui(window, ui_handle.intent_tx.clone());
     templates_ui::wire_templates_ui(window, ui_handle.intent_tx.clone());
+    template_marketplace_ui::wire_template_marketplace_ui(window, ui_handle.intent_tx.clone());
+    {
+        let tx = ui_handle.intent_tx.clone();
+        let weak = window.as_weak();
+        bridge.on_template_banner_lock_toggled(move |locked| {
+            let Some(win) = weak.upgrade() else { return };
+            let template_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
+            if template_id.is_empty() {
+                return;
+            }
+            let _ = tx.try_send(UiIntent::Template(TemplateIntent::Lock {
+                template_id,
+                locked,
+            }));
+        });
+    }
+    {
+        let tx = ui_handle.intent_tx.clone();
+        let weak = window.as_weak();
+        bridge.on_template_banner_set_default(move || {
+            let Some(win) = weak.upgrade() else { return };
+            let shell = win.global::<CentralUiBridge>();
+            let type_id = shell.get_active_object_type_id().to_string();
+            let template_id = shell.get_active_object().id.to_string();
+            if type_id.is_empty() || template_id.is_empty() {
+                return;
+            }
+            let _ = tx.try_send(UiIntent::Template(TemplateIntent::SetDefault {
+                type_id,
+                template_id: Some(template_id),
+            }));
+        });
+    }
+    {
+        let weak = window.as_weak();
+        bridge.on_template_banner_done(move || {
+            let Some(win) = weak.upgrade() else { return };
+            let shell = win.global::<CentralUiBridge>();
+            let type_id = shell.get_active_object_type_id().to_string();
+            shell.set_template_share_open(false);
+            if !type_id.is_empty() {
+                shell.invoke_open_object(SharedString::from(type_id.as_str()));
+            }
+        });
+    }
     views_ui::wire_views_ui(window, ui_handle.intent_tx.clone());
     sidebar_ui::wire_sidebar_ui(window, ui_handle.intent_tx.clone());
 

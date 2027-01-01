@@ -1,0 +1,135 @@
+// Join / Connect Central Network dialog (`CVS.SCM.220.201.DSK`, Figma `4514:126517`, `4514:126591`).
+import { CentralTokens } from "../design-tokens.slint";
+import { CentralUiBridge } from "../shell-bridge.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { CheckboxLabel } from "../components/checkbox-label.slint";
+import { EntryField } from "../components/entry-field.slint";
+
+export component TemplateJoinCentralNetworkDialog inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: #00000080;
+    TouchArea { }
+
+    property <string> title-text: CentralUiBridge.template_join_returning
+        ? "Connect to Central Network"
+        : "Join Central Network";
+    property <bool> join-enabled: CentralUiBridge.central_network_terms_accepted
+        && CentralUiBridge.central_network_username_draft != ""
+        && CentralUiBridge.central_network_username_status != "taken"
+        && CentralUiBridge.central_network_username_status != "invalid";
+    property <string> username-error: CentralUiBridge.central_network_username_status == "taken"
+        ? "Username @" + CentralUiBridge.central_network_username_draft + " is taken. Try another username."
+        : (CentralUiBridge.central_network_username_status == "invalid"
+            ? "Use 3–32 letters, numbers, or underscores."
+            : "");
+
+    function close() {
+        CentralUiBridge.template_join_network_open = false;
+        CentralUiBridge.central_network_join_cancel();
+    }
+
+    Rectangle {
+        width: 560px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        height: body.preferred-height;
+        background: CentralTokens.color-surface;
+        border-radius: CentralTokens.radius-xl;
+        drop-shadow-blur: 10px;
+        drop-shadow-offset-y: 6px;
+        drop-shadow-color: #00000026;
+        accessible-role: groupbox;
+        accessible-label: "CVS.SCM.220.201.DSK";
+        accessible-value: "join-central-network";
+
+        body := VerticalLayout {
+            padding: CentralTokens.spacing-xl;
+            spacing: CentralTokens.spacing-md;
+
+            Text {
+                text: root.title-text;
+                color: CentralTokens.color-on-surface;
+                font-size: 24px;
+                font-weight: 400;
+                wrap: word-wrap;
+            }
+            Text {
+                text: "Central works fully offline. Join Central Network to publish templates to the marketplace and take part in community hubs. Joining registers this vault ID with Central Network.";
+                color: CentralTokens.color-on-surface-variant;
+                font-size: CentralTokens.font-body-md;
+                wrap: word-wrap;
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                background: CentralTokens.color-surface-highlight;
+                border-radius: CentralTokens.radius-lg;
+                VerticalLayout {
+                    padding: CentralTokens.spacing-md;
+                    spacing: 6px;
+                    Text {
+                        text: "Vault ID  " + CentralUiBridge.central_network_vault_id;
+                        color: CentralTokens.color-on-surface;
+                        font-size: CentralTokens.font-body-md;
+                        wrap: word-wrap;
+                    }
+                    Text {
+                        text: "Derived from your vault key. Your vault key is never sent.";
+                        color: CentralTokens.color-on-surface-variant;
+                        font-size: CentralTokens.font-caption;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+                Text {
+                    text: "Username";
+                    color: CentralTokens.color-on-surface-variant;
+                    font-size: CentralTokens.font-caption;
+                }
+                EntryField {
+                    horizontal-stretch: 1;
+                    placeholder: "username";
+                    text <=> CentralUiBridge.central_network_username_draft;
+                    error: root.username-error;
+                    code: "CVS.SCM.220.201.DSK";
+                    edited(text) => { CentralUiBridge.central_network_username_changed(text); }
+                }
+                if CentralUiBridge.central_network_username_status == "available" : Text {
+                    text: "✓ @" + CentralUiBridge.central_network_username_draft + " is available";
+                    color: CentralTokens.color-accent-success;
+                    font-size: CentralTokens.font-caption;
+                    wrap: word-wrap;
+                }
+            }
+
+            CheckboxLabel {
+                label: "I agree to the Central Network terms";
+                checked: CentralUiBridge.central_network_terms_accepted;
+                toggled(on) => { CentralUiBridge.central_network_terms_accepted = on; }
+            }
+
+            HorizontalLayout {
+                alignment: end;
+                spacing: CentralTokens.spacing-sm;
+                Button {
+                    label: "Cancel";
+                    style: ButtonStyle.outline;
+                    code: "CVS.SCM.220.201.DSK";
+                    value: "join-cancel";
+                    clicked => { root.close(); }
+                }
+                Button {
+                    label: root.title-text;
+                    enabled: root.join-enabled;
+                    code: "CVS.SCM.220.201.DSK";
+                    value: "join-submit";
+                    clicked => { CentralUiBridge.central_network_join_submit(); }
+                }
+            }
+        }
+    }
+}
