@@ -236,10 +236,12 @@ export global CentralUiBridge {
     in-out property <string> share_trigger_label: "";
     // "", "permissions", "set_permissions", "publish_web", "marketplace_publish"
     in-out property <string> share_overlay: "";
+    // `ui_bridge::MARKETPLACE_ENABLED` — Central Network not live for 0.1.0 (#1170).
+    in-out property <bool> marketplace_enabled: false;
     in-out property <string> share_invite_text: "";
     in-out property <string> share_permissions_filter: "all";
     in-out property <string> share_permissions_query: "";
-    in-out property <bool> share_property_access_expanded: true;
+    in-out property <bool> share_property_access_expanded: false;
     in-out property <int> share_set_permission_level: 0;
     in-out property <bool> share_set_choose_properties: true;
     in-out property <bool> share_set_prop_title: true;

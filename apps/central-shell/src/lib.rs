@@ -1124,6 +1124,7 @@ pub fn spawn_backend_bridge_actor(
 pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHandle) {
     install_topbar(window, Some(ui_handle.intent_tx.clone()));
     let bridge = window.global::<CentralUiBridge>();
+    bridge.set_marketplace_enabled(ui_bridge::MARKETPLACE_ENABLED);
 
     // Step 3: Space Switcher, "+ New Space", Object Types, "+ New Type", "+ New Object"
     let tx = ui_handle.intent_tx.clone();

@@ -14,7 +14,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
-- **Share menu B** on Home (`SHL.SHR.410.101`, #1135): top-bar Share opens the Option B popover (quick share, invite field, publish to web with Coming soon chip, open sharing and permissions); scrim overlays for Sharing and permissions, Set permissions, Publish to web (coming soon), and template **Publish to marketplace** (Name, Tags, Description). Removed the UCAN strip under the top bar (`cursor/share-menu-home-1135-3592`).
+- **Share menu B** on Home (`SHL.SHR.410.101`, #1135): top-bar Share opens the Option B popover (quick share, invite field, publish to web with Coming soon chip, open sharing and permissions); scrim overlays for Sharing and permissions, Set permissions, Publish to web (coming soon), and template **Publish to marketplace** (Name, Tags, Description, hidden for 0.1.0 via `ui_bridge::MARKETPLACE_ENABLED` / `CentralUiBridge.marketplace_enabled`). Removed the UCAN strip under the top bar (`cursor/share-menu-home-1135-3592`).
 - CNTRL-F-460: `screen_reach` allowlist — drop `MenuSectionLabel` now that the shell shows it in the new-type flow.
 - Wiring map refresh from Figma Wiring page trim-and-keep (Dec 31, CNTRL-F-008, #997): 86 wiring rows (TI-2, TI-7 added), 27 ANSWERED notes, left/right side rail labels; regenerated `docs/design/wiring/`.
 - **Left / right side rails** (CNTRL-T-077, #905): Slint `LeftSideRail` at `ui/rail/left-side-rail.slint`; Dewey 10.0.2 prose uses Left/Right side rail; wiring data matches Figma (`space-rail/workspace-header`, `space-rail/space-menu`, `right-side-rail*`).

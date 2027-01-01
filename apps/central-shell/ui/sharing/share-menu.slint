@@ -183,10 +183,12 @@ export component ShareMenuPopover inherits Rectangle {
             }
         }
 
-        if CentralUiBridge.selected_template_id != "" : VerticalLayout {
+        if CentralUiBridge.marketplace_enabled && CentralUiBridge.selected_template_id != "" : VerticalLayout {
             spacing: 8px;
             Button {
                 width: parent.width;
+                code: "SHL.SHR.410.101.DSK";
+                value: "publish-marketplace";
                 label: "Publish to marketplace";
                 clicked => { CentralUiBridge.share-open-marketplace-publish(); }
             }
@@ -197,6 +199,8 @@ export component ShareMenuPopover inherits Rectangle {
             spacing: 8px;
             alignment: start;
             web-btn := Button {
+                code: "SHL.SHR.410.101.DSK";
+                value: "publish-web";
                 label: "Publish to web";
                 style: ButtonStyle.muted;
                 clicked => { CentralUiBridge.share-open-publish-web(); }
@@ -344,7 +348,7 @@ export component SharePermissionsModal inherits Rectangle {
         }
 
         Rectangle {
-            vertical-stretch: 1;
+            max-height: 320px;
             clip: true;
 
             VerticalLayout {
