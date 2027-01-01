@@ -523,6 +523,40 @@ on Central.</h2>
     </footer>
   </div>
 
+  <div class="install-modal" id="linux-install-modal" hidden>
+    <div class="install-modal__backdrop" data-modal-close></div>
+    <div
+      class="install-modal__dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="install-modal-title"
+      aria-describedby="install-modal-subtitle"
+    >
+      <div class="install-modal__header">
+        <div>
+          <p class="mono-label mono-label--xs mono-label--dim" id="install-modal-tag">[  LINUX  ///  INSTALL  ]</p>
+          <h2 class="install-modal__title" id="install-modal-title">Install Central</h2>
+        </div>
+        <button
+          type="button"
+          class="install-modal__close"
+          id="install-modal-close"
+          aria-label="Close install dialog"
+          data-modal-close
+        >&times;</button>
+      </div>
+      <p class="install-modal__subtitle" id="install-modal-subtitle">Run this command in your terminal to download and install the package.</p>
+      <div class="install-modal__code-wrap">
+        <pre class="install-modal__code"><code id="install-modal-command"></code></pre>
+      </div>
+      <div class="install-modal__actions">
+        <button type="button" class="btn btn--primary" id="install-modal-copy">Copy command</button>
+        <a class="btn btn--outline" id="install-modal-download" href="https://github.com/PoweredUpLabs/Central/releases">Download package</a>
+        <a class="install-modal__releases" id="install-modal-releases" href="https://github.com/PoweredUpLabs/Central/releases">View all releases</a>
+      </div>
+    </div>
+  </div>
+
   <script src="config.js"></script>
   <script src="main.js"></script>
 </body>

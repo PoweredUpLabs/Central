@@ -1,10 +1,33 @@
 (function () {
   var LINUX_MENU = [
-    { key: "arch", label: "Arch Linux (.pkg.tar.zst)" },
-    { key: "deb", label: "Debian / Ubuntu (.deb)" },
+    { key: "arch", label: "Arch Linux (.pkg.tar.zst)", tag: "[  ARCH LINUX  ///  PACMAN  ]", title: "Install on Arch Linux", ext: ".pkg.tar.zst" },
+    { key: "deb", label: "Debian / Ubuntu (.deb)", tag: "[  DEBIAN / UBUNTU  ///  APT  ]", title: "Install on Debian / Ubuntu", ext: ".deb" },
     { key: "appimage", label: "AppImage" },
     { key: "rpm", label: "Fedora (.rpm)" },
   ];
+
+  function filenameFromUrl(url, fallback) {
+    try {
+      var clean = String(url).split("?")[0].split("#")[0];
+      var parts = clean.split("/");
+      var last = parts[parts.length - 1];
+      return last ? decodeURIComponent(last) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function installCommandFor(key, url) {
+    if (key === "arch") {
+      var archFile = filenameFromUrl(url, "central-pacman.pkg.tar.zst");
+      return 'curl -fLO "' + url + '" && sudo pacman -U "./' + archFile + '"';
+    }
+    if (key === "deb") {
+      var debFile = filenameFromUrl(url, "central-amd64.deb");
+      return 'curl -fLO "' + url + '" && sudo apt install "./' + debFile + '"';
+    }
+    return "";
+  }
 
   function releasesPlaceholder() {
     if (typeof DOWNLOADS !== "undefined" && DOWNLOADS.windows) {
@@ -90,6 +113,128 @@
     var platformNote = document.getElementById("hero-platform-note");
     var selectable = [];
     var selectedKey = "arch";
+    var modal = document.getElementById("linux-install-modal");
+    var modalTag = document.getElementById("install-modal-tag");
+    var modalTitle = document.getElementById("install-modal-title");
+    var modalSubtitle = document.getElementById("install-modal-subtitle");
+    var modalCommand = document.getElementById("install-modal-command");
+    var modalCopy = document.getElementById("install-modal-copy");
+    var modalDownload = document.getElementById("install-modal-download");
+    var modalReleases = document.getElementById("install-modal-releases");
+    var copyResetTimer = null;
+    var activeCommand = "";
+
+    function modalOpen(key) {
+      var entry = pkgEntry(linux, key);
+      var item = LINUX_MENU.find(function (m) {
+        return m.key === key;
+      });
+      if (!modal || !item || !entry.available) {
+        return;
+      }
+      activeCommand = installCommandFor(key, entry.url);
+      if (modalTag) {
+        modalTag.textContent = item.tag || "[  LINUX  ///  INSTALL  ]";
+      }
+      if (modalTitle) {
+        modalTitle.textContent = item.title || item.label;
+      }
+      if (modalSubtitle) {
+        var buildLabel =
+          typeof RELEASE !== "undefined" && RELEASE.build
+            ? " (" + RELEASE.build + ")"
+            : "";
+        modalSubtitle.textContent =
+          "Run this command in your terminal to download and install " +
+          filenameFromUrl(entry.url, item.label) +
+          buildLabel +
+          ".";
+      }
+      if (modalCommand) {
+        modalCommand.textContent = activeCommand;
+      }
+      if (modalDownload) {
+        modalDownload.href = entry.url;
+        modalDownload.textContent = "Download " + (item.ext || "package");
+      }
+      if (modalReleases) {
+        modalReleases.href = releasesPlaceholder();
+      }
+      if (modalCopy) {
+        modalCopy.textContent = "Copy command";
+      }
+      modal.hidden = false;
+      document.body.classList.add("has-install-modal");
+      if (modalCopy) {
+        modalCopy.focus();
+      }
+    }
+
+    function modalClose() {
+      if (!modal || modal.hidden) {
+        return;
+      }
+      modal.hidden = true;
+      document.body.classList.remove("has-install-modal");
+      if (copyResetTimer) {
+        window.clearTimeout(copyResetTimer);
+        copyResetTimer = null;
+      }
+      if (menuBtn) {
+        menuBtn.focus();
+      }
+    }
+
+    function copyText(text, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onDone, function () {
+          fallbackCopy(text, onDone);
+        });
+        return;
+      }
+      fallbackCopy(text, onDone);
+    }
+
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch (e) {}
+      document.body.removeChild(ta);
+      onDone();
+    }
+
+    if (modal) {
+      modal.querySelectorAll("[data-modal-close]").forEach(function (el) {
+        el.addEventListener("click", function () {
+          modalClose();
+        });
+      });
+    }
+
+    if (modalCopy) {
+      modalCopy.addEventListener("click", function () {
+        if (!activeCommand) {
+          return;
+        }
+        copyText(activeCommand, function () {
+          modalCopy.textContent = "Copied";
+          if (copyResetTimer) {
+            window.clearTimeout(copyResetTimer);
+          }
+          copyResetTimer = window.setTimeout(function () {
+            modalCopy.textContent = "Copy command";
+            copyResetTimer = null;
+          }, 2000);
+        });
+      });
+    }
 
     if (platformNote) {
       platformNote.textContent = buildPlatformNote(linux);
@@ -212,7 +357,10 @@
         if (key) {
           setSelected(key);
         }
-        menuClose(true);
+        menuClose(false);
+        if (key) {
+          modalOpen(key);
+        }
       });
       opt.addEventListener("keydown", function (event) {
         if (event.key === "ArrowDown") {
@@ -244,8 +392,13 @@
     });
 
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && menu && !menu.hidden) {
-        menuClose(true);
+      if (event.key === "Escape") {
+        if (modal && !modal.hidden) {
+          event.preventDefault();
+          modalClose();
+        } else if (menu && !menu.hidden) {
+          menuClose(true);
+        }
       }
     });
 

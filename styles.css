@@ -534,6 +534,145 @@ button:focus-visible {
   border-color: var(--border-65);
 }
 
+.install-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.install-modal[hidden] {
+  display: none;
+}
+
+.install-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.install-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: min(640px, 100%);
+  background: var(--bg-subtle);
+  border: 1px solid var(--text);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.install-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.install-modal__tag {
+  margin: 0;
+}
+
+.install-modal__title {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.install-modal__close {
+  font: inherit;
+  font-size: 26px;
+  line-height: 1;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--border-40);
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.install-modal__close:hover,
+.install-modal__close:focus-visible {
+  border-color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.install-modal__subtitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-80);
+}
+
+.install-modal__code-wrap {
+  background: var(--bg);
+  border: 1px solid var(--border-35);
+  padding: 16px;
+  overflow-x: auto;
+}
+
+.install-modal__code {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.install-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.install-modal__releases {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--text-75);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.install-modal__releases:hover,
+.install-modal__releases:focus-visible {
+  color: var(--text);
+}
+
+body.has-install-modal {
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+  .install-modal {
+    padding: 16px;
+  }
+
+  .install-modal__dialog {
+    padding: 20px;
+  }
+
+  .install-modal__releases {
+    margin-left: 0;
+  }
+}
+
 .chip--platform {
   padding: 6px 10px;
   border-color: var(--border-65);
