@@ -21,6 +21,7 @@
 #   scripts/release.sh build   v26.12.11b1 [--with-ai]
 #   scripts/release.sh package v26.12.11b1
 #   scripts/release.sh deb     v26.12.11b1   # .deb in ubuntu:22.04 (or assemble only when RELEASE_DEB_BINARY is set)
+#   RELEASE_COMMIT=<40-char SHA> overrides the commit stamped into releases (default: git HEAD).
 #   scripts/release.sh windows v26.12.11b1 [--with-ai]
 #   scripts/release.sh verify  v26.12.11b1
 #   scripts/release.sh draft   v26.12.11b1 [--force]
@@ -43,6 +44,39 @@ usage() {
 
 die() { echo "release: $*" >&2; exit 1; }
 note() { echo "release: $*" >&2; }
+
+is_git_sha() {
+  [[ "$1" =~ ^[0-9a-fA-F]{40}$ ]]
+}
+
+resolve_target_commit() {
+  local candidate="${RELEASE_TARGET:-${RELEASE_COMMIT:-${GITHUB_SHA:-}}}"
+  if [[ -n "$candidate" ]]; then
+    is_git_sha "$candidate" || die "RELEASE_COMMIT/RELEASE_TARGET must be a 40-character git SHA (got '${candidate}')"
+    echo "$candidate"
+    return 0
+  fi
+  if command -v git >/dev/null 2>&1 && git rev-parse HEAD >/dev/null 2>&1; then
+    git rev-parse HEAD
+    return 0
+  fi
+  die "set RELEASE_COMMIT, RELEASE_TARGET, or GITHUB_SHA when git is unavailable (e.g. ubuntu:22.04 .deb container)"
+}
+
+# Asset basenames listed on the draft (SHA256SUMS first, else GitHub Release assets).
+release_asset_names() {
+  if [[ -f "$OUT/SHA256SUMS" ]]; then
+    awk '{ n = $2; sub(/^\*/, "", n); print n }' "$OUT/SHA256SUMS"
+    return 0
+  fi
+  if command -v gh >/dev/null 2>&1; then
+    gh release view "$GH_TAG" --json assets --jq -r '.assets[].name' 2>/dev/null || true
+  fi
+}
+
+release_includes_deb_asset() {
+  release_asset_names | grep -Fxq "$DEB_INSTALL"
+}
 
 gh_auth_ok() {
   command -v gh >/dev/null 2>&1 || return 1
@@ -191,14 +225,7 @@ WIN_PORTABLE="Central-${FILE_STAMP}-PORTABLE-win11-x64.zip"
 WIN_SMOKE="Central-${FILE_STAMP}-SMOKE-win11-x64.exe"
 WIN_AI_PORTABLE="Central-${FILE_STAMP}-PORTABLE-win11-x64-ai.zip"
 WIN_AI_SMOKE="Central-${FILE_STAMP}-SMOKE-win11-x64-ai.exe"
-TARGET="${RELEASE_TARGET:-${RELEASE_COMMIT:-${GITHUB_SHA:-}}}"
-if [[ -z "$TARGET" ]]; then
-  if command -v git >/dev/null 2>&1 && git rev-parse HEAD >/dev/null 2>&1; then
-    TARGET="$(git rev-parse HEAD)"
-  else
-    die "set RELEASE_COMMIT or RELEASE_TARGET when git is unavailable (e.g. ubuntu:22.04 .deb container)"
-  fi
-fi
+TARGET="$(resolve_target_commit)"
 APP_VERSION="$(awk -F'"' '/^version = / { print $2; exit }' "$REPO_ROOT/Cargo.toml")"
 APP_NAME="Central"
 PACMAN_PKGNAME="central-desktop"
@@ -488,10 +515,11 @@ step_deb() {
   engine="$(detect_container_engine)" \
     || die "deb: podman or docker required to build on ubuntu:22.04 (Arch glibc is too new for Ubuntu .deb)"
   chmod +x "$REPO_ROOT/packaging/debian/container-build.sh"
-  local deb_commit sde
-  deb_commit="$(git rev-parse HEAD)"
-  sde="$(git log -1 --format=%ct HEAD 2>/dev/null || date +%s)"
-  note "deb: building inside ubuntu:22.04 via ${engine} (memory=6g, jobs=2)"
+  local deb_commit sde deb_jobs
+  deb_commit="$TARGET"
+  sde="$(git log -1 --format=%ct "$TARGET" 2>/dev/null || date +%s)"
+  deb_jobs="${CARGO_BUILD_JOBS:-2}"
+  note "deb: building inside ubuntu:22.04 via ${engine} (memory=6g, jobs=${deb_jobs})"
   "$engine" run --rm --memory=6g \
     -v "${REPO_ROOT}:/work:Z" \
     -w /work \
@@ -502,7 +530,7 @@ step_deb() {
     -e "RELEASE_BUILD_STAMP=${BUILD_STAMP}" \
     -e "RELEASE_CHANNEL=${CHANNEL}" \
     -e "SOURCE_DATE_EPOCH=${sde}" \
-    -e "CARGO_BUILD_JOBS=2" \
+    -e "CARGO_BUILD_JOBS=${deb_jobs}" \
     -e "CARGO_TARGET_DIR=${DEB_CARGO_TARGET_DIR}" \
     "${DEB_UBUNTU2204_IMAGE}" \
     bash packaging/debian/container-build.sh
@@ -669,7 +697,6 @@ assets() {
     "$ARCH_OUT/$ARCH_SMOKE" \
     "$ARCH_OUT/$ARCH_AI_PORTABLE" \
     "$ARCH_OUT/$ARCH_AI_SMOKE" \
-    "$DEB_OUT/$DEB_INSTALL" \
     "$WIN_OUT/$WIN_INSTALL" \
     "$WIN_OUT/$WIN_PORTABLE" \
     "$WIN_OUT/$WIN_SMOKE" \
@@ -678,6 +705,9 @@ assets() {
   do
     [[ -f "$f" ]] && echo "$f"
   done
+  if [[ $NO_DEB -eq 0 && -f "$DEB_OUT/$DEB_INSTALL" ]]; then
+    echo "$DEB_OUT/$DEB_INSTALL"
+  fi
   return 0
 }
 
@@ -908,7 +938,7 @@ write_notes() {
 "
   fi
   local deb_row="" ai_rows=""
-  if [[ $NO_DEB -eq 0 && -f "$DEB_OUT/$DEB_INSTALL" ]]; then
+  if release_includes_deb_asset; then
     deb_row="| Debian / Ubuntu | \`${DEB_INSTALL}\` | **INSTALL** — \`central-desktop\` (.deb, ubuntu:22.04 glibc) |
 "
   fi
