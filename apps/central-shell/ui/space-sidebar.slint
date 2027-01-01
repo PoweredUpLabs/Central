@@ -92,7 +92,9 @@ export component SpaceSidebar inherits Rectangle {
                                         : CentralTokens.color-accent-primary;
                                     Text {
                                         text: sp.icon;
-                                        color: CentralTokens.color-text-primary;
+                                        color: sp.is_private
+                                            ? CentralTokens.color-text-primary
+                                            : CentralTokens.color-on-accent;
                                         font-size: 10px;
                                         font-weight: 700;
                                         horizontal-alignment: center;
