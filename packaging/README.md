@@ -8,6 +8,7 @@ its built files in a folder of the same name under `releases/<stamp>/`
 | Folder | Platform | Dewey platform | Dewey code | Ships as | Status |
 | --- | --- | --- | --- | --- | --- |
 | [`arch/`](arch/) | Arch Linux / Omarchy | `LNX` | `DEV.OPS.020.203.BLD` | pacman package `central-desktop`, tarball, smoke-test binary | **Building** (`scripts/release.sh`) |
+| [`debian/`](debian/) | Debian / Ubuntu | `LNX` | `DEV.OPS.020.203.BLD` | `central-<stamp>-amd64.deb` (`central-desktop`, ubuntu:22.04 glibc) | **Building** (`scripts/release.sh deb`) |
 | [`windows/`](windows/) | Windows 11 | `WIN` | `DEV.OPS.100.101.BLD`, `DEV.OPS.100.102.BLD` | `Central-<stamp>-INSTALL-win11-x64.exe` (NSIS), `PORTABLE` zip, `SMOKE` exe | **Installer and zip built locally** (`scripts/release.sh windows`) |
 | [`macos/`](macos/) | macOS | `MAC` | — (future) | `Central.app` in a `.dmg` | Stub |
 | [`android/`](android/) | Android | `AND` | — (future) | `.apk` for testing, `.aab` for the Play Store | Stub |
@@ -16,7 +17,7 @@ its built files in a folder of the same name under `releases/<stamp>/`
 | [`web/`](web/) | Web app | `WEB` | — (future) | Axum + Askama server, optional Slint Wasm islands | Stub |
 
 [`linux/`](linux/) is not a release target. It holds the desktop file and icons
-that every Linux package (today the Arch one) copies in.
+that every Linux package (Arch pacman and Debian `.deb`) copies in.
 
 Release packaging codes live in layer `ENG`, module `OPS` (DevOps & Docs), with
 platform `BLD` per `docs/taxonomy/dewey.md` §3.2 (`DEV.OPS.100.101.BLD`

@@ -67,13 +67,13 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
 
                     if block.block_type == "bullet" : Text {
                         text: "•";
-                        color: CentralTokens.color-accent-primary;
+                        color: CentralTokens.color-accent-text-accent;
                         font-size: CentralTokens.font-body-md;
                         vertical-alignment: center;
                     }
                     if block.block_type == "numbered" : Text {
                         text: block.meta + ".";
-                        color: CentralTokens.color-accent-primary;
+                        color: CentralTokens.color-accent-text-accent;
                         font-size: CentralTokens.font-body-md;
                         font-weight: 700;
                         vertical-alignment: center;
@@ -337,7 +337,7 @@ export component Sprint18EditorBlocks inherits VerticalLayout {
 
                     Text {
                         text: block.text;
-                        color: CentralTokens.color-accent-primary;
+                        color: CentralTokens.color-accent-text-accent;
                         font-size: CentralTokens.font-body-md;
                         font-weight: block.block_type == "link_card" ? 700 : 500;
                         vertical-alignment: center;

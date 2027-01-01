@@ -91,6 +91,12 @@ Linux (Arch / Omarchy) release files:
 | Portable tarball (contains `central`, `central.desktop`, `icons/central.svg`, `icons/central-256.png`, `LICENSE`) | `Central-<stamp>-PORTABLE-tarball.tar.gz` |
 | Smoke-test binary (no install) | `Central-<stamp>-SMOKE-binary` |
 
+Debian / Ubuntu release files (binary built on **ubuntu:22.04** for glibc 2.35 compatibility):
+
+| Artifact | Name |
+| --- | --- |
+| `.deb` package (`central-desktop`) | `central-<stamp>-amd64.deb` |
+
 The Arch Linux / Omarchy packages live under [`packaging/arch/`](../../packaging/arch/) (`central-desktop`, `central-desktop-bin`, `central-desktop-git`). Decision D9: pacman package `central-desktop`, binary and Wayland app id `central`. Inside a pacman build the version is `epoch:YY.MM.DDbX-1` with **`epoch=1`**
 (see §1b). A promoted production release copies the tested batch's pacman package
 byte-for-byte, so it keeps its batch `pkgver` (`1:YY.MM.DDbX-1`) rather than
