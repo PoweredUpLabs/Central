@@ -1,11 +1,6 @@
 # Components the running app cannot show yet (tests/screen_reach.rs).
 # This list should only shrink. Delete a line when you connect or remove it.
 # Do not add a screen here to make the test pass.
-cvs-qry.slint::OutlinedAction
-cvs-qry.slint::ViewsMenuSurface
-views/filter-builder.slint::FilterBuilder
-views/view-tabs.slint::LayoutMenu
-views/view-tabs.slint::ViewTabs
 all-objects-page.slint::AllObjectsPage
 rail/left-side-rail.slint::LeftSideRail
 blocks.slint::BlockGutter
