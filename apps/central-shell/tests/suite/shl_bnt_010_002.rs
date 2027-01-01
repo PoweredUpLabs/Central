@@ -14,9 +14,8 @@ pub fn shl_bnt_010_002_bento_canvas_routes_bento_slots() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralShell::new().expect("shell window");
+        let window = new_bento_shell();
         let dash = window.global::<central_shell::ShlBnt>();
-        central_shell::dashboard::refresh_routed_slots(&dash);
         dash.set_open(true);
         window
             .window()
@@ -72,3 +71,4 @@ pub fn shl_bnt_010_002_bento_canvas_routes_bento_slots() {
 }
 
 include!("support/dewey_select.rs");
+include!("support/shl_bnt_window.rs");

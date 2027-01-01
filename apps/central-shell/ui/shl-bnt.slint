@@ -35,26 +35,10 @@ export global ShlBnt {
     in-out property <string> routed-slot-3: "file-backup";
     in-out property <string> routed-slot-4: "";
     in-out property <string> routed-order: "quick-capture,today-schedule,storage-health,file-backup";
+    in-out property <length> bento-default-min-height: 168px;
+    in-out property <length> today-min-height: 632px;
     callback commit-capture(string);
     callback refresh-routes();
-
-    public pure function bento-span(rows: int) -> length {
-        (rows * 64 - 8) * 1px;
-    }
-
-    public pure function kind-at(index: int) -> string {
-        if index == 0 {
-            "quick-capture"
-        } else if index == 1 {
-            "today-schedule"
-        } else if index == 2 {
-            "pinned-objects"
-        } else if index == 3 {
-            "storage-health"
-        } else {
-            "file-backup"
-        }
-    }
 
     public pure function kind-live(kind: string) -> bool {
         kind != "pinned-objects" || self.pin-to-enabled
@@ -135,21 +119,70 @@ export global ShlBnt {
     public pure function added-label() -> string {
         "added:\{self.extra-slots}"
     }
+
+    public pure function today-position() -> int {
+        if self.rotated-kind(0) == "today-schedule" {
+            0
+        } else if self.rotated-kind(1) == "today-schedule" {
+            1
+        } else if self.rotated-kind(2) == "today-schedule" {
+            2
+        } else {
+            3
+        }
+    }
+
+    public pure function is-other-slot(pos: int) -> bool {
+        pos != self.today-position()
+            && self.rotated-kind(pos) != ""
+            && self.kind-live(self.rotated-kind(pos))
+    }
+
+    public pure function other-slot-index(pos: int) -> int {
+        if !self.is-other-slot(pos) {
+            -1
+        } else if pos == 0 {
+            0
+        } else if pos == 1 {
+            (self.is-other-slot(0) ? 1 : 0)
+        } else if pos == 2 {
+            (self.is-other-slot(0) ? 1 : 0) + (self.is-other-slot(1) ? 1 : 0)
+        } else {
+            (self.is-other-slot(0) ? 1 : 0) + (self.is-other-slot(1) ? 1 : 0) + (self.is-other-slot(2) ? 1 : 0)
+        }
+    }
+
+    public pure function other-slot-count() -> int {
+        (self.is-other-slot(0) ? 1 : 0) + (self.is-other-slot(1) ? 1 : 0) + (self.is-other-slot(2) ? 1 : 0) + (self.is-other-slot(3) ? 1 : 0)
+    }
+
+    public pure function in-left-column(pos: int, columns: int) -> bool {
+        columns == 3
+            && self.other-slot-index(pos) >= 0
+            && self.other-slot-index(pos) < (self.other-slot-count() + 1) / 2
+    }
+
+    public pure function in-right-column(pos: int, columns: int) -> bool {
+        columns == 3
+            && self.other-slot-index(pos) >= 0
+            && self.other-slot-index(pos) >= (self.other-slot-count() + 1) / 2
+    }
 }
 
 component ToolButton inherits Rectangle {
     in property <string> label;
     in property <string> access-name;
     in property <string> status: "";
+    in property <bool> primary: false;
     in property <color> button-fill: CentralTokens.color-bg-surface-card;
     callback pressed();
     height: 32px;
     horizontal-stretch: 1;
     min-width: 0px;
     border-radius: CentralTokens.radius-sm;
-    background: button-fill;
+    background: primary ? button-fill : transparent;
     border-width: 1px;
-    border-color: CentralTokens.color-border-subtle;
+    border-color: primary ? CentralTokens.color-border-subtle : CentralTokens.color-border-strong;
 
     Text {
         text: label;
@@ -183,13 +216,12 @@ component BentoChrome inherits Rectangle {
     accessible-role: text;
     accessible-label: dewey;
     accessible-value: status-text;
-    min-height: ShlBnt.bento-span(5);
+    min-height: ShlBnt.bento-default-min-height;
     horizontal-stretch: 1;
     background: CentralTokens.color-bg-surface-card;
     border-radius: CentralTokens.radius-lg;
-    border-width: 1px;
-    border-color: CentralTokens.color-border-subtle;
-    clip: true;
+    border-width: 0px;
+    clip: false;
 
     VerticalLayout {
         spacing: 0px;
@@ -298,6 +330,8 @@ component QuickCaptureCard inherits BentoChrome {
 
 component TodayScheduleCard inherits BentoChrome {
     in property <[UiObjectCard]> entries;
+    min-height: ShlBnt.today-min-height;
+    clip: false;
     dewey: "SHL.BNT.310.102.DSK";
     card-title: "Today";
     eyebrow: "Schedule";
@@ -317,8 +351,7 @@ component TodayScheduleCard inherits BentoChrome {
         font-size: CentralTokens.font-body-sm;
     }
 
-    for card in entries : Rectangle {
-        visible: true;
+    for card in entries : TouchArea {
         height: 28px;
         accessible-role: list-item;
         accessible-label: "SHL.BNT.310.102.DSK";
@@ -522,8 +555,7 @@ component AddedSlot inherits Rectangle {
     horizontal-stretch: 1;
     background: CentralTokens.color-bg-surface-elevated;
     border-radius: CentralTokens.radius-md;
-    border-width: 1px;
-    border-color: CentralTokens.color-border-strong;
+    border-width: 0px;
     accessible-role: text;
     accessible-label: "SHL.BNT.110.203.DSK";
     accessible-value: "added-slot-\{n}";
@@ -545,17 +577,15 @@ component RoutedSlot inherits Rectangle {
     in property <[UiObjectCard]> schedule-entries;
     in property <[UiObjectCard]> pinned-entries;
     horizontal-stretch: 1;
+    vertical-stretch: 0;
     min-height: 0px;
     property <string> kind: ShlBnt.rotated-kind(position);
     visible: kind != "" && ShlBnt.kind-live(kind);
 
     VerticalLayout {
+        alignment: start;
         if kind == "quick-capture" : QuickCaptureCard {}
         if kind == "today-schedule" : TodayScheduleCard { entries: schedule-entries; }
-        if kind == "today-schedule" && !ShlBnt.pin-to-enabled : Rectangle {
-            vertical-stretch: 1;
-            min-height: ShlBnt.bento-span(5);
-        }
         if kind == "pinned-objects" && ShlBnt.pin-to-enabled : PinnedObjectsCard { entries: pinned-entries; }
         if kind == "storage-health" : StorageHealthCard {}
         if kind == "file-backup" : FileBackupCard {}
@@ -565,7 +595,7 @@ component RoutedSlot inherits Rectangle {
 export component ShlBntDashboard inherits Rectangle {
     visible: ShlBnt.open;
     background: CentralTokens.color-surface-background;
-    clip: true;
+    clip: false;
 
     in property <string> space-name: "Personal Space";
     in property <string> space-id: "space-personal-vault";
@@ -643,6 +673,7 @@ export component ShlBntDashboard inherits Rectangle {
                 label: "+ Add bento";
                 access-name: "SHL.BNT.110.203.DSK";
                 status: ShlBnt.added-label();
+                primary: true;
                 button-fill: CentralTokens.color-accent-primary;
                 pressed => {
                     if ShlBnt.extra-slots < 3 {
@@ -667,9 +698,8 @@ export component ShlBntDashboard inherits Rectangle {
                 label: "Command Center";
                 access-name: "SHL.BNT.240.101.DSK";
                 status: ShlBnt.command-label(ShlBnt.scope == "command_center", space-count);
-                button-fill: ShlBnt.scope == "command_center"
-                    ? CentralTokens.color-accent-primary
-                    : CentralTokens.color-bg-surface-card;
+                primary: ShlBnt.scope == "command_center";
+                button-fill: CentralTokens.color-accent-primary;
                 pressed => {
                     ShlBnt.scope = "command_center";
                 }
@@ -678,9 +708,8 @@ export component ShlBntDashboard inherits Rectangle {
                 label: "Space Overview";
                 access-name: "SHL.BNT.240.102.DSK";
                 status: ShlBnt.space-label(ShlBnt.scope == "space_overview", space-id, space-name);
-                button-fill: ShlBnt.scope == "space_overview"
-                    ? CentralTokens.color-label-teal
-                    : CentralTokens.color-bg-surface-card;
+                primary: ShlBnt.scope == "space_overview";
+                button-fill: CentralTokens.color-label-teal;
                 pressed => {
                     // What the rail's Overview row did: the only way in now.
                     ShlBnt.scope = "space_overview";
@@ -732,20 +761,17 @@ export component ShlBntDashboard inherits Rectangle {
                 access-name: "SHL.BNT.110.202.DSK";
                 status: "set:move-later";
                 pressed => {
-                    ShlBnt.rotation = ShlBnt.rotation >= 4 ? 0 : ShlBnt.rotation + 1;
+                    ShlBnt.rotation = ShlBnt.pin-to-enabled
+                        ? (ShlBnt.rotation >= 4 ? 0 : ShlBnt.rotation + 1)
+                        : (ShlBnt.rotation >= 3 ? 0 : ShlBnt.rotation + 1);
                     ShlBnt.refresh-routes();
                 }
             }
         }
 
-        bento := Rectangle {
+        bento-scroll := Flickable {
             vertical-stretch: 1;
-            horizontal-stretch: 0;
-            accessible-role: text;
-            accessible-label: "SHL.BNT.010.002.DSK";
-            // Rails follow the same 760px collapse as the shell. The 56px chrome is
-            // the editor padding (spacing-md twice) plus this dashboard's padding
-            // (spacing-lg twice), so the track matches the canvas that actually fits.
+            content-width: self.width;
             property <length> dock-span: root.shell-width < 760px || root.dock-hidden
                 ? 0px
                 : CentralTokens.layout-dock-width;
@@ -755,70 +781,138 @@ export component ShlBntDashboard inherits Rectangle {
             property <length> frame-chrome: CentralTokens.spacing-md + CentralTokens.spacing-md + CentralTokens.spacing-lg + CentralTokens.spacing-lg;
             property <length> track: root.shell-width - self.dock-span - self.space-span - self.frame-chrome;
             width: track;
-            clip: true;
-            property <int> clamped-extra: ShlBnt.extra-slots < 0 ? 0 : (ShlBnt.extra-slots > 3 ? 3 : ShlBnt.extra-slots);
-            property <int> columns: (ShlBnt.customize && ShlBnt.layout-columns > 0)
-                ? ShlBnt.layout-columns
-                : (self.width < 700px ? 1 : (self.width < 1000px ? 2 : 3));
-            property <int> slot-total: ShlBnt.visible-builtin-slots() + clamped-extra;
-            accessible-value: "cols:\{columns}|slots:\{slot-total}|order:\{ShlBnt.order-list()}";
+            content-height: max(self.height, bento-inner.preferred-height);
 
-            VerticalLayout {
+            bento-inner := VerticalLayout {
+                width: parent.width;
                 spacing: CentralTokens.spacing-sm;
-                Text {
-                    text: "\{columns} columns · \{slot-total} slots";
-                    color: CentralTokens.color-text-muted;
-                    font-size: CentralTokens.font-caption;
-                }
+                alignment: start;
 
-                if columns == 1 : VerticalLayout {
-                    spacing: CentralTokens.spacing-sm;
-                    RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                    RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                    RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                    RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                    if ShlBnt.pin-to-enabled : RoutedSlot { position: 4; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                }
-                if columns == 2 : VerticalLayout {
-                    spacing: CentralTokens.spacing-sm;
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
-                        alignment: stretch;
-                        RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                        RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                    }
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
-                        alignment: stretch;
-                        RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                        RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                    }
-                    if ShlBnt.pin-to-enabled : HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
-                        alignment: stretch;
-                        RoutedSlot { position: 4; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                    }
-                }
-                if columns == 3 : VerticalLayout {
-                    spacing: CentralTokens.spacing-sm;
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
-                        alignment: stretch;
-                        RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                        RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                        RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                    }
-                    HorizontalLayout {
-                        spacing: CentralTokens.spacing-sm;
-                        alignment: stretch;
-                        RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                        if ShlBnt.pin-to-enabled : RoutedSlot { position: 4; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
-                    }
-                }
+                bento := Rectangle {
+                    horizontal-stretch: 1;
+                    accessible-role: text;
+                    accessible-label: "SHL.BNT.010.002.DSK";
+                    clip: false;
+                    property <int> clamped-extra: ShlBnt.extra-slots < 0 ? 0 : (ShlBnt.extra-slots > 3 ? 3 : ShlBnt.extra-slots);
+                    property <int> columns: (ShlBnt.customize && ShlBnt.layout-columns > 0)
+                        ? ShlBnt.layout-columns
+                        : (bento-scroll.width < 700px ? 1 : (bento-scroll.width < 1000px ? 2 : 3));
+                    property <int> slot-total: ShlBnt.visible-builtin-slots() + clamped-extra;
+                    accessible-value: "cols:\{columns}|slots:\{slot-total}|order:\{ShlBnt.order-list()}";
 
-                if ShlBnt.extra-slots >= 1 : AddedSlot { n: 1; }
-                if ShlBnt.extra-slots >= 2 : AddedSlot { n: 2; }
-                if ShlBnt.extra-slots >= 3 : AddedSlot { n: 3; }
+                    VerticalLayout {
+                        spacing: CentralTokens.spacing-sm;
+                        alignment: start;
+                        Text {
+                            text: "\{columns} columns · \{slot-total} slots";
+                            color: CentralTokens.color-text-muted;
+                            font-size: CentralTokens.font-caption;
+                        }
+
+                        if columns == 1 : VerticalLayout {
+                            spacing: CentralTokens.spacing-sm;
+                            alignment: start;
+                            RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                            RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                            RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                            RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                            if ShlBnt.pin-to-enabled : RoutedSlot { position: 4; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                        }
+                        if columns == 2 && !ShlBnt.pin-to-enabled : HorizontalLayout {
+                            spacing: CentralTokens.spacing-sm;
+                            alignment: start;
+                            VerticalLayout {
+                                alignment: start;
+                                spacing: CentralTokens.spacing-sm;
+                                if ShlBnt.is-other-slot(0) : RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                if ShlBnt.is-other-slot(1) : RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                if ShlBnt.is-other-slot(2) : RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                if ShlBnt.is-other-slot(3) : RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                            }
+                            VerticalLayout {
+                                alignment: start;
+                                spacing: CentralTokens.spacing-sm;
+                                RoutedSlot {
+                                    position: ShlBnt.today-position();
+                                    schedule-entries: schedule-objects;
+                                    pinned-entries: pinned-objects;
+                                }
+                            }
+                        }
+                        if columns == 2 && ShlBnt.pin-to-enabled : VerticalLayout {
+                            spacing: CentralTokens.spacing-sm;
+                            HorizontalLayout {
+                                spacing: CentralTokens.spacing-sm;
+                                alignment: stretch;
+                                RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                            }
+                            HorizontalLayout {
+                                spacing: CentralTokens.spacing-sm;
+                                alignment: stretch;
+                                RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                            }
+                            HorizontalLayout {
+                                spacing: CentralTokens.spacing-sm;
+                                alignment: stretch;
+                                RoutedSlot { position: 4; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                            }
+                        }
+                        if columns == 3 && !ShlBnt.pin-to-enabled : HorizontalLayout {
+                            spacing: CentralTokens.spacing-sm;
+                            alignment: start;
+                            VerticalLayout {
+                                alignment: start;
+                                spacing: CentralTokens.spacing-sm;
+                                horizontal-stretch: 1;
+                                if ShlBnt.in-left-column(0, columns) : RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                if ShlBnt.in-left-column(1, columns) : RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                if ShlBnt.in-left-column(2, columns) : RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                if ShlBnt.in-left-column(3, columns) : RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                            }
+                            VerticalLayout {
+                                alignment: start;
+                                spacing: CentralTokens.spacing-sm;
+                                horizontal-stretch: 1;
+                                RoutedSlot {
+                                    position: ShlBnt.today-position();
+                                    schedule-entries: schedule-objects;
+                                    pinned-entries: pinned-objects;
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: start;
+                                spacing: CentralTokens.spacing-sm;
+                                horizontal-stretch: 1;
+                                if ShlBnt.in-right-column(0, columns) : RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                if ShlBnt.in-right-column(1, columns) : RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                if ShlBnt.in-right-column(2, columns) : RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                if ShlBnt.in-right-column(3, columns) : RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                            }
+                        }
+                        if columns == 3 && ShlBnt.pin-to-enabled : VerticalLayout {
+                            spacing: CentralTokens.spacing-sm;
+                            HorizontalLayout {
+                                spacing: CentralTokens.spacing-sm;
+                                alignment: stretch;
+                                RoutedSlot { position: 0; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                RoutedSlot { position: 1; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                RoutedSlot { position: 2; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                            }
+                            HorizontalLayout {
+                                spacing: CentralTokens.spacing-sm;
+                                alignment: stretch;
+                                RoutedSlot { position: 3; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                                RoutedSlot { position: 4; schedule-entries: schedule-objects; pinned-entries: pinned-objects; }
+                            }
+                        }
+
+                        if ShlBnt.extra-slots >= 1 : AddedSlot { n: 1; }
+                        if ShlBnt.extra-slots >= 2 : AddedSlot { n: 2; }
+                        if ShlBnt.extra-slots >= 3 : AddedSlot { n: 3; }
+                    }
+                }
             }
         }
     }

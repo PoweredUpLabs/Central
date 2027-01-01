@@ -30,7 +30,7 @@ pub fn shl_bnt_310_103_pinned_objects_card() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralShell::new().expect("shell window");
+        let window = new_bento_shell();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let dash = window.global::<central_shell::ShlBnt>();
         dash.set_pin_to_enabled(true);
@@ -72,3 +72,4 @@ pub fn shl_bnt_310_103_pinned_objects_card() {
 }
 
 include!("support/dewey_select.rs");
+include!("support/shl_bnt_window.rs");
