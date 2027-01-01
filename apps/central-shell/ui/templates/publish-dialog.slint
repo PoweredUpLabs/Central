@@ -1,0 +1,214 @@
+// Publish template to marketplace (`CVS.SCM.220.201.DSK`, Figma `4481:117570`).
+import { CentralTokens } from "../design-tokens.slint";
+import { CentralUiBridge } from "../shell-bridge.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { Chip, ChipColor } from "../components/chip.slint";
+import { Avatar, AvatarSize } from "../components/avatar.slint";
+import { EntryField } from "../components/entry-field.slint";
+
+export component TemplatePublishDialog inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    background: #00000080;
+    TouchArea { }
+
+    function close() {
+        CentralUiBridge.template_publish_dialog_open = false;
+        CentralUiBridge.template_publish_cancel();
+    }
+
+    Rectangle {
+        width: 560px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        height: body.preferred-height;
+        background: CentralTokens.color-surface;
+        border-radius: CentralTokens.radius-xl;
+        drop-shadow-blur: 10px;
+        drop-shadow-offset-y: 6px;
+        drop-shadow-color: #00000026;
+        clip: true;
+        accessible-role: groupbox;
+        accessible-label: "CVS.SCM.220.201.DSK";
+        accessible-value: "publish-marketplace";
+
+        body := VerticalLayout {
+            padding: CentralTokens.spacing-xl;
+            spacing: CentralTokens.spacing-md;
+
+            Text {
+                text: "Publish template to marketplace";
+                color: CentralTokens.color-on-surface;
+                font-size: 24px;
+                font-weight: 400;
+            }
+
+            Text {
+                text: "Name";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-label;
+            }
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-md;
+                alignment: center;
+                Avatar {
+                    initials: CentralUiBridge.template_publish_avatar_initial;
+                    size: AvatarSize.large;
+                }
+                EntryField {
+                    horizontal-stretch: 1;
+                    placeholder: "Template name";
+                    text <=> CentralUiBridge.template_publish_name;
+                    error: "";
+                    code: "CVS.SCM.220.201.DSK";
+                }
+            }
+
+            VerticalLayout {
+                spacing: CentralTokens.spacing-sm;
+                Text {
+                    text: "Tags";
+                    color: CentralTokens.color-on-surface-muted;
+                    font-size: CentralTokens.font-label;
+                }
+                Rectangle {
+                    min-height: 94px;
+                    background: CentralTokens.color-surface-highlight;
+                    border-width: 1px;
+                    border-color: CentralTokens.color-on-surface-muted;
+                    border-radius: CentralTokens.radius-lg;
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: CentralTokens.spacing-xs;
+                        HorizontalLayout {
+                            spacing: CentralTokens.spacing-xs;
+                            for tag in CentralUiBridge.template_publish_selected_tags : Chip {
+                                label: tag;
+                                selected: true;
+                                removable: true;
+                                removed => {
+                                    CentralUiBridge.template_publish_remove_selected_tag(tag);
+                                }
+                            }
+                        }
+                        EntryField {
+                            width: parent.width;
+                            placeholder: "Add or search tags";
+                            text <=> CentralUiBridge.template_publish_tag_draft;
+                            error: "";
+                            code: "CVS.SCM.220.201.DSK";
+                        }
+                    }
+                }
+                Rectangle {
+                    background: CentralTokens.color-surface-highlight;
+                    border-radius: CentralTokens.radius-lg;
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: CentralTokens.spacing-xs;
+                        Text {
+                            text: "Suggested tags";
+                            color: CentralTokens.color-on-surface-variant;
+                            font-size: CentralTokens.font-caption;
+                        }
+                        HorizontalLayout {
+                            spacing: CentralTokens.spacing-xs;
+                            for suggested in CentralUiBridge.template_publish_suggested_tags : Chip {
+                                label: suggested;
+                                tone: ChipColor.purple;
+                                clicked => {
+                                    CentralUiBridge.template_publish_add_suggested_tag(suggested);
+                                }
+                            }
+                        }
+                        if CentralUiBridge.template_publish_tag_draft != "" : Rectangle {
+                            height: 24px;
+                            background: transparent;
+                            Text {
+                                text: "Create tag '" + CentralUiBridge.template_publish_tag_draft + "'";
+                                color: CentralTokens.color-accent-text-accent;
+                                font-size: CentralTokens.font-body-md;
+                            }
+                            TouchArea {
+                                clicked => {
+                                    CentralUiBridge.template_publish_create_tag_from_draft();
+                                }
+                            }
+                        }
+                    }
+                }
+                Text {
+                    text: "Pick a tag or create your own";
+                    color: CentralTokens.color-on-surface-variant;
+                    font-size: CentralTokens.font-caption;
+                    wrap: word-wrap;
+                }
+            }
+
+            Text {
+                text: "Description";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-label;
+            }
+            EntryField {
+                horizontal-stretch: 1;
+                placeholder: "Describe this template for the marketplace";
+                text <=> CentralUiBridge.template_publish_description;
+                error: "";
+                code: "CVS.SCM.220.201.DSK";
+            }
+
+            VerticalLayout {
+                spacing: CentralTokens.spacing-xs;
+                Text {
+                    text: "Preview";
+                    color: CentralTokens.color-on-surface-muted;
+                    font-size: CentralTokens.font-label;
+                }
+                Rectangle {
+                    width: 140px;
+                    height: 116px;
+                    background: CentralTokens.color-surface-highlight;
+                    border-radius: CentralTokens.radius-md;
+                    VerticalLayout {
+                        padding: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-xs;
+                        Text {
+                            text: CentralUiBridge.template_publish_name;
+                            color: CentralTokens.color-on-surface;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 700;
+                            wrap: word-wrap;
+                        }
+                        Text {
+                            text: CentralUiBridge.template_publish_description == ""
+                                ? "Marketplace template"
+                                : CentralUiBridge.template_publish_description;
+                            color: CentralTokens.color-on-surface-variant;
+                            font-size: 11px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                alignment: end;
+                spacing: CentralTokens.spacing-sm;
+                Button {
+                    label: "Cancel";
+                    style: ButtonStyle.outline;
+                    code: "CVS.SCM.220.201.DSK";
+                    value: "publish-cancel";
+                    clicked => { root.close(); }
+                }
+                Button {
+                    label: "Publish";
+                    code: "CVS.SCM.220.201.DSK";
+                    value: "publish-submit";
+                    clicked => { CentralUiBridge.template_publish_submit(); }
+                }
+            }
+        }
+    }
+}

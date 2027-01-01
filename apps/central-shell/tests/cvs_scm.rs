@@ -23,6 +23,8 @@ mod cvs_scm_210_203;
 mod cvs_scm_210_203_catalog;
 #[path = "suite/cvs_scm_220_201.rs"]
 mod cvs_scm_220_201;
+#[path = "suite/cvs_scm_220_201_share.rs"]
+mod cvs_scm_220_201_share;
 #[path = "suite/cvs_scm_220_202.rs"]
 mod cvs_scm_220_202;
 #[path = "suite/cvs_scm_220_203.rs"]
@@ -193,6 +195,15 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_scm_220_201", "cvs_scm_220_201_template_block_tree_editor") => {
             cvs_scm_220_201::cvs_scm_220_201_template_block_tree_editor()
         }
+        ("cvs_scm_220_201", "cvs_scm_220_201_share_marketplace_hidden_when_disabled") => {
+            cvs_scm_220_201_share::cvs_scm_220_201_share_marketplace_hidden_when_disabled()
+        }
+        ("cvs_scm_220_201", "cvs_scm_220_201_share_coming_soon_notices") => {
+            cvs_scm_220_201_share::cvs_scm_220_201_share_coming_soon_notices()
+        }
+        ("cvs_scm_220_201", "cvs_scm_220_201_share_marketplace_notices_when_enabled") => {
+            cvs_scm_220_201_share::cvs_scm_220_201_share_marketplace_notices_when_enabled()
+        }
         ("cvs_scm_220_202", "cvs_scm_220_202_apply_template_to_new_object") => {
             cvs_scm_220_202::cvs_scm_220_202_apply_template_to_new_object()
         }
@@ -316,6 +327,18 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_scm_220_201",
         "cvs_scm_220_201_template_block_tree_editor",
+    ),
+    (
+        "cvs_scm_220_201",
+        "cvs_scm_220_201_share_marketplace_hidden_when_disabled",
+    ),
+    (
+        "cvs_scm_220_201",
+        "cvs_scm_220_201_share_coming_soon_notices",
+    ),
+    (
+        "cvs_scm_220_201",
+        "cvs_scm_220_201_share_marketplace_notices_when_enabled",
     ),
     (
         "cvs_scm_220_202",
