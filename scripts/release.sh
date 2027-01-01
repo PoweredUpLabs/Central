@@ -492,7 +492,10 @@ step_deb_assemble() {
     "$REPO_ROOT/packaging/debian/control.in" >"$root/DEBIAN/control"
   printf '\n' >>"$root/DEBIAN/control"
   if [[ -z "${SOURCE_DATE_EPOCH:-}" ]]; then
-    SOURCE_DATE_EPOCH="$(deb_source_date_epoch)" || exit 1
+    if ! SOURCE_DATE_EPOCH="$(deb_source_date_epoch)"; then
+      rm -rf "$root"
+      exit 1
+    fi
   fi
   export SOURCE_DATE_EPOCH
   dpkg-deb --root-owner-group --build "$root" "$DEB_OUT/${DEB_INSTALL}"
@@ -540,7 +543,11 @@ step_deb() {
   chmod +x "$REPO_ROOT/packaging/debian/container-build.sh"
   local deb_commit sde deb_jobs
   deb_commit="$TARGET"
-  sde="$(deb_source_date_epoch)" || exit 1
+  if [[ -n "${SOURCE_DATE_EPOCH:-}" ]]; then
+    sde="$SOURCE_DATE_EPOCH"
+  else
+    sde="$(deb_source_date_epoch)" || exit 1
+  fi
   deb_jobs="${CARGO_BUILD_JOBS:-2}"
   note "deb: building inside ubuntu:22.04 via ${engine} (memory=6g, jobs=${deb_jobs})"
   "$engine" run --rm --memory=6g \
