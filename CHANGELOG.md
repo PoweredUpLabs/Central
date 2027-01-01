@@ -14,6 +14,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- **Release script** (open, `fix/release-script-nits`): fix listing GitHub release assets, omit the .deb from release notes with `--no-deb`, and stop falling back to the current time for `SOURCE_DATE_EPOCH`.
 - **New space flow** on the home page (`SHL.DOK.410.201`, `SHL.SET.010.002`, #1136): Figma-aligned details dialog (400px), template picker step (608px, with Browse marketplace row), and new-vault kind page; outlined Cancel, accent Create, borderless cards.
 - **Testing** (`DEV.OPS.020.202.BLD`, #1180): GitHub Actions for checks and releases is deprecated in favour of local, RAM-limited checks on Deandra and Cara; website publishing stays enabled. `dev_ops_020_202` now checks that workflows start only by hand (`workflow_dispatch`), and the docs describe local-only checks.
 - **Home Page** rail section menus, item context and catalog search overlays, Settings **New** menu, property format menu, and home type query views (`SHL.RAL.410.105`, `CVS.BLK.430.105/106`, `SHL.RAL.230.003/004`, `SHL.RAL.420.205`, `CVS.SCM.420.101`, `CVS.QRY.210.101`; #1138, `cursor/home-rail-query-overlays-7a88`).
