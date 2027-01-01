@@ -77,27 +77,24 @@ export component TemplateShareDropdown inherits Rectangle {
 
         VerticalLayout {
             spacing: CentralTokens.spacing-sm;
-            if CentralUiBridge.active_shared_with_rows.length == 0 : VerticalLayout {
-                spacing: CentralTokens.spacing-sm;
-                TemplateShareeRow {
-                    name: CentralUiBridge.vault_owner_display_name != ""
-                        ? CentralUiBridge.vault_owner_display_name + " (you)"
-                        : CentralUiBridge.profile_username;
-                    initials: CentralUiBridge.space_initial(CentralUiBridge.vault_owner_display_name != ""
-                        ? CentralUiBridge.vault_owner_display_name
-                        : CentralUiBridge.profile_username);
-                    role: "Owner";
-                }
-                Text {
-                    text: "Not shared with anyone else yet.";
-                    color: CentralTokens.color-on-surface-variant;
-                    font-size: CentralTokens.font-body-md;
-                }
+            TemplateShareeRow {
+                name: CentralUiBridge.vault_owner_display_name != ""
+                    ? CentralUiBridge.vault_owner_display_name + " (you)"
+                    : CentralUiBridge.profile_username;
+                initials: CentralUiBridge.space_initial(CentralUiBridge.vault_owner_display_name != ""
+                    ? CentralUiBridge.vault_owner_display_name
+                    : CentralUiBridge.profile_username);
+                role: "Owner";
+            }
+            if CentralUiBridge.active_shared_with_rows.length == 0 : Text {
+                text: "Not shared with anyone else yet.";
+                color: CentralTokens.color-on-surface-variant;
+                font-size: CentralTokens.font-body-md;
             }
             for row in CentralUiBridge.active_shared_with_rows : TemplateShareeRow {
                 name: row.label;
                 initials: CentralUiBridge.space_initial(row.label);
-                role: row.via != "" ? row.via : row.kind;
+                role: row.switchable && !row.on ? "Off" : "Via " + row.via;
             }
         }
 
@@ -134,7 +131,7 @@ export component TemplateShareDropdown inherits Rectangle {
             }
         }
 
-        if !CentralUiBridge.marketplace_enabled : Button {
+        if !CentralUiBridge.marketplace_enabled && !CentralUiBridge.central_network_joined : Button {
             width: 100%;
             label: "Join Central Network";
             code: "CVS.SCM.220.201.DSK";

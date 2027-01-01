@@ -5,7 +5,7 @@ mod sprint7;
 
 use central_shell::UiObjectCard;
 use slint::{ComponentHandle, SharedString};
-use sprint7::{accessible_value, click_label, dewey_select, drive_shell, wait_until};
+use sprint7::{accessible_value, click_label, dewey_select, drive_shell, find_label, wait_until};
 
 fn template_object_card() -> UiObjectCard {
     UiObjectCard {
@@ -45,7 +45,8 @@ pub fn cvs_scm_220_201_share_marketplace_hidden_when_disabled() {
             prime_template_share_window(window);
             let bridge = window.global::<central_shell::CentralUiBridge>();
             bridge.set_marketplace_enabled(false);
-            bridge.set_template_marketplace_published(false);
+            // Published, so the hidden Update / Unpublish checks mean something.
+            bridge.set_template_marketplace_published(true);
         },
         |window| async move {
             let code = "CVS.SCM.220.201.DSK";
@@ -76,6 +77,18 @@ pub fn cvs_scm_220_201_share_marketplace_hidden_when_disabled() {
             let bridge = window.global::<central_shell::CentralUiBridge>();
             if !bridge.get_template_join_network_open() {
                 return Err("Join Central Network entry should open the join dialog".to_string());
+            }
+            // Sharing popover also opens while the rail keeps the editing type sidebar.
+            bridge.set_template_join_network_open(false);
+            bridge.set_right_sidebar_mode("edit-type".into());
+            bridge.set_template_share_open(true);
+            wait_until(|| find_label(&window, &format!("{code}@open-sharing#button")).is_ok())
+                .await;
+            click_label(&window, &format!("{code}@open-sharing#button")).await?;
+            if !wait_until(|| find_label(&window, "SHL.RAL.440.401.DSK@open#groupbox").is_ok())
+                .await
+            {
+                return Err("Open sharing and permissions should show the popover".to_string());
             }
             Ok(())
         },

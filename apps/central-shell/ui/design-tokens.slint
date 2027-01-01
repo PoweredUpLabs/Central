@@ -60,8 +60,9 @@ export global CentralTokens {
     // in-out so Settings appearance can restyle the shell at runtime.
     in-out property <color> color-accent-primary: #6E0ACD;    // Default user accent
     out property <color> color-on-accent: #FFFFFF;              // on-fill on accent primary
-    // Switch track on filled accent (≥3:1 vs accent-bg-default).
-    out property <color> color-on-accent-track-off: color-on-accent.with-alpha(0.5);
+    // Switch and button edges on filled accent: the border is ≥3:1 vs accent-bg-default,
+    // and the off track stays dim so the white knob is ≥3:1 on it.
+    out property <color> color-on-accent-track-off: color-on-accent.with-alpha(0.25);
     out property <color> color-on-accent-track-border: color-on-accent.with-alpha(0.65);
     // Accent at 16% opacity (callout blocks, soft highlights). Follows a runtime accent change.
     out property <color> color-accent-primary-soft: color-accent-primary.with-alpha(0.16);

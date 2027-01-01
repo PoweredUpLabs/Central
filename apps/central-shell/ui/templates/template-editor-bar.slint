@@ -49,6 +49,7 @@ export component TemplateEditorBar inherits Rectangle {
         Button {
             label: "Set as default";
             style: ButtonStyle.text-on-accent;
+            on-accent-surface: true;
             code: "CVS.SCM.220.201.DSK";
             value: "template-set-default";
             clicked => { CentralUiBridge.template_banner_set_default(); }
@@ -57,6 +58,7 @@ export component TemplateEditorBar inherits Rectangle {
         Button {
             label: "Share";
             style: ButtonStyle.outline;
+            on-accent-surface: true;
             code: "CVS.SCM.220.201.DSK";
             value: "template-share-toggle";
             clicked => {
@@ -67,6 +69,7 @@ export component TemplateEditorBar inherits Rectangle {
         Button {
             label: "Done";
             style: ButtonStyle.outline;
+            on-accent-surface: true;
             code: "CVS.SCM.220.201.DSK";
             value: "template-banner-done";
             clicked => { CentralUiBridge.template_banner_done(); }

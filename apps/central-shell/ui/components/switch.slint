@@ -24,7 +24,7 @@ export component Switch inherits Rectangle {
                 : CentralTokens.color-bg-surface-active));
     border-width: root.outline-shown && root.enabled ? 2px : (root.checked && !root.on-accent-surface ? 0px : 1px);
     border-color: root.outline-shown && root.enabled
-        ? CentralTokens.color-border-focus
+        ? (root.on-accent-surface ? CentralTokens.color-on-accent : CentralTokens.color-border-focus)
         : (root.on-accent-surface
             ? CentralTokens.color-on-accent-track-border
             : CentralTokens.color-outline-subtle);
