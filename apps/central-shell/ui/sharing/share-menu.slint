@@ -254,6 +254,8 @@ component PermissionCellCheckbox inherits Rectangle {
         checked: root.checked;
         enabled: root.enabled;
         toggled(on) => {
+            // Not wired yet: put the box back so it never shows an unsaved change.
+            self.checked = root.checked;
             if root.enabled {
                 root.changed(on);
             }
@@ -298,6 +300,10 @@ export component SharePermissionsModal inherits Rectangle {
     accessible-role: groupbox;
     accessible-label: "SHL.SHR.410.101.DSK";
     accessible-value: "permissions";
+
+    TouchArea {
+        // Stops background clicks from reaching the scrim and closing the dialog.
+    }
 
     VerticalLayout {
         padding: 24px;
@@ -463,6 +469,7 @@ export component SharePermissionsModal inherits Rectangle {
                                 y: (parent.height - self.height) / 2;
                                 checked: subject.can_publish;
                                 enabled: !subject.is_owner;
+                                toggled(_) => { self.checked = subject.can_publish; }
                             }
                             if !subject.is_owner : TouchArea {
                                 clicked => { CentralUiBridge.share_permission_matrix_change(); }
@@ -566,6 +573,7 @@ export component SharePermissionsModal inherits Rectangle {
             code: "SHL.TOP.140.401.DSK";
             value: "grant";
             label: "Share with " + CentralUiBridge.share_target_space;
+            enabled: CentralUiBridge.active_object.id != "";
             clicked => {
                 CentralUiBridge.share_trigger_label = "ucan:"
                     + CentralUiBridge.active_object.id + "->" + CentralUiBridge.share_target_space;
@@ -627,6 +635,10 @@ export component ShareSetPermissionsDialog inherits Rectangle {
     accessible-role: groupbox;
     accessible-label: "SHL.SHR.410.101.DSK";
     accessible-value: "set-permissions";
+
+    TouchArea {
+        // Stops background clicks from reaching the scrim and closing the dialog.
+    }
 
     VerticalLayout {
         padding: 16px;
@@ -785,6 +797,10 @@ export component SharePublishWebDialog inherits Rectangle {
     accessible-label: "SHL.SHR.410.101.DSK";
     accessible-value: "publish-web";
 
+    TouchArea {
+        // Stops background clicks from reaching the scrim and closing the dialog.
+    }
+
     VerticalLayout {
         padding: 16px;
         spacing: CentralTokens.spacing-md;
@@ -822,6 +838,10 @@ export component ShareMarketplacePublishDialog inherits Rectangle {
     accessible-role: groupbox;
     accessible-label: "SHL.SHR.410.101.DSK";
     accessible-value: "marketplace-publish";
+
+    TouchArea {
+        // Stops background clicks from reaching the scrim and closing the dialog.
+    }
 
     VerticalLayout {
         padding: 16px;

@@ -417,6 +417,7 @@ export global CentralUiBridge {
     ];
 
     public function share-close-all() {
+        self.share_flow_notice_open = false;
         self.share_context_open = false;
         self.share_overlay = "";
     }
