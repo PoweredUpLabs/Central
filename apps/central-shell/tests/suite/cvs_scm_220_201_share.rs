@@ -49,17 +49,28 @@ pub fn cvs_scm_220_201_share_marketplace_hidden_when_disabled() {
         },
         |window| async move {
             let code = "CVS.SCM.220.201.DSK";
-            for value in [
-                "publish-marketplace",
-                "marketplace-update",
-                "marketplace-unpublish",
-            ] {
-                let hidden = dewey_select(&window, &format!("{code}@{value}#button"));
-                if !hidden.is_empty() {
-                    return Err(format!(
-                        "{value} should be hidden when marketplace_enabled is false"
-                    ));
-                }
+            let hidden_publish =
+                dewey_select(&window, &format!("{code}@publish-marketplace#button"));
+            if !hidden_publish.is_empty() {
+                return Err(
+                    "Publish to marketplace should be hidden when marketplace_enabled is false"
+                        .to_string(),
+                );
+            }
+            let published_row = dewey_select(&window, &format!("{code}@marketplace-update#button"));
+            if !published_row.is_empty() {
+                return Err(
+                    "marketplace Update should be hidden when marketplace_enabled is false"
+                        .to_string(),
+                );
+            }
+            let unpublish_row =
+                dewey_select(&window, &format!("{code}@marketplace-unpublish#button"));
+            if !unpublish_row.is_empty() {
+                return Err(
+                    "marketplace Unpublish should be hidden when marketplace_enabled is false"
+                        .to_string(),
+                );
             }
             click_label(&window, &format!("{code}@join-central-network#button")).await?;
             let bridge = window.global::<central_shell::CentralUiBridge>();

@@ -60,6 +60,9 @@ export global CentralTokens {
     // in-out so Settings appearance can restyle the shell at runtime.
     in-out property <color> color-accent-primary: #6E0ACD;    // Default user accent
     out property <color> color-on-accent: #FFFFFF;              // on-fill on accent primary
+    // Switch track on filled accent (≥3:1 vs accent-bg-default).
+    out property <color> color-on-accent-track-off: color-on-accent.with-alpha(0.5);
+    out property <color> color-on-accent-track-border: color-on-accent.with-alpha(0.65);
     // Accent at 16% opacity (callout blocks, soft highlights). Follows a runtime accent change.
     out property <color> color-accent-primary-soft: color-accent-primary.with-alpha(0.16);
     // Figma `accent/bg-default`, `text-on-filled`, `border-outline`, `text-accent`: filled and

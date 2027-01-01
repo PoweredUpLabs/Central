@@ -16,7 +16,9 @@ export component Switch inherits Rectangle {
     background: !root.enabled
         ? CentralTokens.color-bg-disabled
         : (root.on-accent-surface
-            ? (root.checked ? #FFFFFF : #FFFFFF59)
+            ? (root.checked
+                ? CentralTokens.color-on-accent
+                : CentralTokens.color-on-accent-track-off)
             : (root.checked
                 ? CentralTokens.color-accent-bg-default
                 : CentralTokens.color-bg-surface-active));
@@ -24,7 +26,7 @@ export component Switch inherits Rectangle {
     border-color: root.outline-shown && root.enabled
         ? CentralTokens.color-border-focus
         : (root.on-accent-surface
-            ? #FFFFFF80
+            ? CentralTokens.color-on-accent-track-border
             : CentralTokens.color-outline-subtle);
     forward-focus: keys;
     accessible-role: checkbox;

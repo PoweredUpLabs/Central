@@ -14,7 +14,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
-- **Template share nits** (#1137 follow-up): real vault ID and share empty state (no sample people); Join Central Network in Share when marketplace is off; permissions popover from type editor; banner contrast; type editor closes on template open; publish name from template title; legacy `system/template` banner; share tests (`CVS.SCM.220.201.DSK`).
+- **Template share nits** (#1187, #1137 follow-up): real vault/share data; Join in Share when marketplace off; permissions popover from type editor; banner switch tokens; hide full-screen type editor (keep type draft) and close space settings on template open; publish name tracks renames; legacy template lock; `shl_ral_330` / `cvs_scm_220_201_share` tests.
 - **Buttons** (#1185): the Delete and Cancel buttons in the property edit sidebar have a 1px `CentralTokens.color-border-strong` outline; Cancel was previously borderless (`type-edit-sidebar.slint`, `CVS.SCM.230.210.DSK`, `SHL.RAL.260.001.DSK`).
 - Border Rule C (#1184): borderless invoice slash embed card at rest; privacy filter chips borderless (selected fill only); task title checkbox 1px resting border (`tol-bil.slint`, `settings-privacy.slint`, `cvs-blk.slint`).
 - **Release script** (#1183): fix listing GitHub release assets, omit the .deb from release notes with `--no-deb`, and stop falling back to the current time for `SOURCE_DATE_EPOCH`; the deprecated release workflow's .deb job installs git and sets that timestamp.

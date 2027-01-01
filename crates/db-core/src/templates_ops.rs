@@ -83,6 +83,21 @@ pub struct ObjectChromeFields {
 }
 
 impl VaultManager {
+    /// Hidden-collection template or legacy `system/template` object.
+    fn template_doc(&self, template_id: &str) -> Result<ObjectDoc, VaultError> {
+        if let Ok(doc) = self.template_object(template_id) {
+            return Ok(doc);
+        }
+        let doc = self
+            .get_object(template_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(template_id.to_string()))?;
+        if doc.object_type == ObjectType::Template {
+            Ok(doc)
+        } else {
+            Err(VaultError::ObjectNotFound(template_id.to_string()))
+        }
+    }
+
     /// `CVS.BLK.400.301` — lock prevents template body / label edits until unlocked.
     pub fn set_template_locked(
         &self,
@@ -94,7 +109,7 @@ impl VaultManager {
                 "blank start is not an editable template".into(),
             ));
         }
-        let _ = self.template_object(template_id)?;
+        let _ = self.template_doc(template_id)?;
         self.set_typed_property(
             template_id,
             TEMPLATE_LOCKED_KEY,
@@ -104,7 +119,7 @@ impl VaultManager {
     }
 
     pub fn template_is_locked(&self, template_id: &str) -> Result<bool, VaultError> {
-        let doc = self.template_object(template_id)?;
+        let doc = self.template_doc(template_id)?;
         Ok(bool_of(&doc, TEMPLATE_LOCKED_KEY))
     }
 

@@ -733,8 +733,11 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         bridge.set_active_object_template_locked(snapshot.active_object_template_locked);
         if snapshot.active_object_is_type_template {
             bridge.set_template_editing_target_display(SharedString::from(card.type_name.as_str()));
-            if object_changed {
-                let title = card.title.as_str();
+            let title = card.title.as_str();
+            let publish_sync = object_changed
+                || (!bridge.get_template_publish_dialog_open()
+                    && bridge.get_template_publish_name().as_str() != title);
+            if publish_sync {
                 bridge.set_template_publish_name(SharedString::from(title));
                 let initial = title
                     .chars()
