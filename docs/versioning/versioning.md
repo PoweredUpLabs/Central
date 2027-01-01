@@ -148,7 +148,7 @@ version the build is heading for, so a quick build reads as "on the way to 0.0.2
 | **minor** | New features, backward compatible |
 | **patch** | Fixes only |
 
-- The app's own version is **`0.0.2`** (Powerline's choice, 2026-12-03). The
+- The app's own version is **`0.1.0`** (Powerline's choice, 2026-12-31). The
   Cargo workspace (`Cargo.toml`, `version.workspace`), `central --version` and
   the status bar report it. Release names keep the date stamp (§1), so build
   `v26.12.03b3` shows `0.0.2` inside the app.
