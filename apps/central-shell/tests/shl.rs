@@ -177,6 +177,8 @@ mod shl_set_220_101;
 mod shl_set_220_201;
 #[path = "suite/shl_set_230_201.rs"]
 mod shl_set_230_201;
+#[path = "suite/shl_shr_410_101.rs"]
+mod shl_shr_410_101;
 #[path = "suite/shl_spc_260_301.rs"]
 mod shl_spc_260_301;
 #[path = "suite/shl_text_input_appends.rs"]
@@ -807,6 +809,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_top_140_401", "shl_top_140_401_share_ucan_trigger") => {
             shl_top_140_401::shl_top_140_401_share_ucan_trigger()
         }
+        ("shl_shr_410_101", "shl_shr_410_101_marketplace_hidden_when_disabled") => {
+            shl_shr_410_101::shl_shr_410_101_marketplace_hidden_when_disabled()
+        }
         (
             "shl_top_160_101",
             "shl_top_160_101_long_running_work_shows_progress_and_can_be_cancelled",
@@ -1325,6 +1330,10 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("shl_top_140_202", "shl_top_140_202_sync_the_open_space_now"),
     ("shl_top_140_401", "shl_top_140_401_share_ucan_trigger"),
+    (
+        "shl_shr_410_101",
+        "shl_shr_410_101_marketplace_hidden_when_disabled",
+    ),
     (
         "shl_top_160_101",
         "shl_top_160_101_long_running_work_shows_progress_and_can_be_cancelled",

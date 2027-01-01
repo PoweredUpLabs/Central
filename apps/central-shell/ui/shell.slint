@@ -66,6 +66,7 @@ import { RightSideRailProperties } from "rail/right-side-rail.slint";
 import { VersionHistoryPanel } from "editor/version-history.slint";
 import { RightSidebar } from "rsb/right-sidebar.slint";
 import { SharedWithPopover } from "rsb/shared-with.slint";
+import { ShareFlowLayer } from "sharing/share-menu.slint";
 import { ImportExportSurface, ImportExportBridge } from "import-export.slint";
 export { ImportExportHost, ImportExportBridge } from "import-export.slint";
 import { SettingsApiSurface, SettingsApiBridge, SettingsApiKeyRow } from "settings-api.slint";
@@ -1298,6 +1299,12 @@ export component CentralShell inherits Window {
         edited(q) => { CentralUiBridge.find_edited(q); }
         step(d) => { CentralUiBridge.find_step(d); }
         closed => { CentralUiBridge.find_open = false; }
+    }
+
+    // SHL.SHR.410.101 — Share menu B and object-sharing overlays (#1135).
+    if CentralUiBridge.share_context_open || CentralUiBridge.share_overlay != "" : ShareFlowLayer {
+        menu-anchor-x: zone-topbar.absolute-position.x + zone-topbar.width - 24px;
+        menu-anchor-y: CentralTokens.layout-topbar-height + 8px;
     }
 
     // SHL.TTL.410.103 — recently opened, under its top bar button.
