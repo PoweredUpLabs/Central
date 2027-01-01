@@ -13,6 +13,10 @@ FILE_STAMP="${FILE_STAMP:-${CENTRAL_RELEASE_STAMP:-}}"
 export DEBIAN_FRONTEND=noninteractive
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target/deb-ubuntu2204}"
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
+export RELEASE_BUILD_STAMP="${RELEASE_BUILD_STAMP:-${BUILD_STAMP:-}}"
+export RELEASE_CHANNEL="${RELEASE_CHANNEL:-staging}"
+
+DEB_STAMP="${STAMP:-${FILE_STAMP}}"
 
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
@@ -38,4 +42,4 @@ CENTRAL_RELEASE_STAMP="${FILE_STAMP}" RUSTUP_NO_UPDATE=1 \
   cargo build --release --locked -p central-shell
 
 export RELEASE_DEB_BINARY="${REPO_ROOT}/${CARGO_TARGET_DIR}/release/central-shell"
-exec "${REPO_ROOT}/scripts/release.sh" deb "${FILE_STAMP}"
+exec "${REPO_ROOT}/scripts/release.sh" deb "${DEB_STAMP}"

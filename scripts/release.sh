@@ -176,6 +176,8 @@ ARCH_OUT="$OUT/arch"                               # Arch / Omarchy: tarball, bi
 DEB_OUT="$OUT/debian"                              # Debian/Ubuntu: .deb package (ubuntu:22.04 build)
 DEB_INSTALL="central-${FILE_STAMP}-amd64.deb"
 DEB_CARGO_TARGET_DIR="${DEB_CARGO_TARGET_DIR:-target/deb-ubuntu2204}"
+# Pinned 2026-12-31 (docker.io/library/ubuntu:22.04).
+DEB_UBUNTU2204_IMAGE="ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f"
 WIN_OUT="$OUT/windows"                             # Windows 11: NSIS installer, portable zip, smoke exe
 TARBALL_DIR="central-${VER}-x86_64-linux"
 TARBALL="${TARBALL_DIR}.tar.gz"                    # name inside the tarball (makepkg source only)
@@ -493,13 +495,16 @@ step_deb() {
   "$engine" run --rm --memory=6g \
     -v "${REPO_ROOT}:/work:Z" \
     -w /work \
+    -e "STAMP=${STAMP}" \
     -e "FILE_STAMP=${FILE_STAMP}" \
     -e "CENTRAL_RELEASE_STAMP=${FILE_STAMP}" \
     -e "RELEASE_COMMIT=${deb_commit}" \
+    -e "RELEASE_BUILD_STAMP=${BUILD_STAMP}" \
+    -e "RELEASE_CHANNEL=${CHANNEL}" \
     -e "SOURCE_DATE_EPOCH=${sde}" \
     -e "CARGO_BUILD_JOBS=2" \
     -e "CARGO_TARGET_DIR=${DEB_CARGO_TARGET_DIR}" \
-    ubuntu:22.04 \
+    "${DEB_UBUNTU2204_IMAGE}" \
     bash packaging/debian/container-build.sh
 }
 

@@ -6,8 +6,13 @@ produce `releases/<stamp>/debian/central-<stamp>-amd64.deb`.
 ## Rationale
 
 Arch/Omarchy builds link against a newer **glibc** than Ubuntu 22.04 LTS ships. The
-`.deb` is compiled inside **`ubuntu:22.04`** (via `podman` or `docker`, or natively in
-that container in CI) so the binary runs on Debian/Ubuntu with glibc 2.35.
+`.deb` is compiled inside **`ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f`**
+(via `podman` or `docker`, or natively in that image in CI) so the binary runs on Debian/Ubuntu
+with glibc 2.35.
+
+**Container user:** rootful `docker` often leaves `target/deb-ubuntu2204/` and
+`releases/<stamp>/debian/` owned by root on the bind mount. Prefer **podman** (rootless maps
+your uid), or pass `docker run --user "$(id -u):$(id -g)"` when your setup supports it.
 
 Cargo uses an isolated tree: `target/deb-ubuntu2204/` (never the host Arch `target/release/`).
 Follow RAM limits in [`docs/testing/local-checks.md`](../../docs/testing/local-checks.md):
@@ -32,6 +37,8 @@ Follow RAM limits in [`docs/testing/local-checks.md`](../../docs/testing/local-c
 - `@DEB_VERSION@` — app SemVer from the workspace `Cargo.toml`
 - `@FILE_STAMP@` — release batch stamp (e.g. `v26.12.31b1`)
 - `@INSTALLED_SIZE@` — installed payload size in kB
+
+**Maintainer:** `Powered Up Labs <powereduplabs@gmail.com>` (`control.in`).
 
 Runtime **Depends** mirror the Arch `central-desktop-bin` runtime libraries (Wayland, EGL,
 xkbcommon, glibc ≥ 2.35) plus Ubuntu packages matching `.github/workflows/linux-release.yml`.

@@ -117,7 +117,7 @@ jobs:
   deb:
     name: Debian/Ubuntu .deb package
     runs-on: ubuntu-latest
-    container: ubuntu:22.04
+    container: ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
     env:
       RELEASE_COMMIT: ${{ github.sha }}
       CARGO_BUILD_JOBS: "2"
@@ -143,10 +143,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Build .deb package
-        run: |
-          export RELEASE_COMMIT="${GITHUB_SHA}"
-          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct "${GITHUB_SHA}")"
-          scripts/release.sh deb "$STAMP"
+        run: scripts/release.sh deb "$STAMP"
 
       - uses: actions/upload-artifact@v4
         with:
