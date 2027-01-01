@@ -15,10 +15,12 @@ pub fn cvs_blk_420_101_status_value_picker_opens() {
             is_public: true,
             options: ModelRc::from(Rc::new(VecModel::from(vec![
                 central_shell::UiPropertyOption {
+                    id: "opt-backlog".into(),
                     name: "Backlog".into(),
                     color: "gray".into(),
                 },
                 central_shell::UiPropertyOption {
+                    id: "opt-done".into(),
                     name: "Done".into(),
                     color: "green".into(),
                 },
@@ -30,20 +32,11 @@ pub fn cvs_blk_420_101_status_value_picker_opens() {
         if cell.len() != 1 {
             *slot.borrow_mut() = format!("expected 1 status value cell, found {}", cell.len());
         } else {
-            cell[0]
-                .single_click(PointerEventButton::Left)
-                .await;
-            let picker = by_label(&window, "CVS.BLK.420.101.DSK");
+            cell[0].single_click(PointerEventButton::Left).await;
+            let picker = by_label(&window, "CVS.BLK.420.101.DSK@status:popover");
             if picker.len() != 1 {
-                *slot.borrow_mut() = format!(
-                    "expected status value picker, found {}",
-                    picker.len()
-                );
-            } else if picker[0].accessible_value().as_deref() != Some("status:popover") {
-                *slot.borrow_mut() = format!(
-                    "picker value {:?}",
-                    picker[0].accessible_value()
-                );
+                *slot.borrow_mut() =
+                    format!("expected status value picker, found {}", picker.len());
             }
         }
         let _ = slint::quit_event_loop();

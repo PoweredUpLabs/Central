@@ -1375,6 +1375,7 @@ export component CentralShell inherits Window {
         height: 100%;
         z: 68;
         background: #00000040;
+        // dewey-exempt: backdrop — click outside closes template share
         TouchArea {
             clicked => { CentralUiBridge.template_share_open = false; }
         }

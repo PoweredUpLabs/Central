@@ -1,7 +1,6 @@
 //! Dewey test `shl_cfl_410_501_conflict_pick_winner_card`.
 
 use db_core::{ManagedDoc, ObjectType, PropertyValue, Visibility};
-use i_slint_backend_testing::ElementHandle;
 
 include!("../harness.rs");
 
@@ -85,8 +84,12 @@ pub fn shl_cfl_410_501_conflict_pick_winner_card() {
         click_id(&window, "AgtConflictCard::later-btn").await;
         assert_value(&window, "SHL.CFL.410.501.DSK", "later|");
         assert!(
-            ElementHandle::find_by_element_id(&window, "AgtConflictCard::pick-branch-0").count()
-                == 0,
+            i_slint_backend_testing::ElementHandle::find_by_element_id(
+                &window,
+                "AgtConflictCard::pick-branch-0",
+            )
+            .next()
+            .is_none(),
             "conflict card should hide after Later"
         );
 

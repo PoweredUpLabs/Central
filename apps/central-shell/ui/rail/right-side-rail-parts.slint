@@ -117,6 +117,7 @@ export component AddPropertyCard inherits Rectangle {
 
     border-radius: 12px;
 
+    // dewey-exempt: backdrop — click outside dismisses the property-format menu
     if root.picking : TouchArea {
         width: parent.width;
         height: parent.height;

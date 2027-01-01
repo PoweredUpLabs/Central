@@ -76,6 +76,15 @@ export component AgtWorkspaceHost inherits Window {
                 font-weight: 700;
             }
             if AgtBridge.conflict-open : AgtConflictCard { }
+            // Test reachability for conflict state when the card is hidden (Later / idle).
+            Rectangle {
+                width: 1px;
+                height: 21px;
+                opacity: 0;
+                accessible-role: text;
+                accessible-label: "SHL.CFL.410.501.DSK";
+                accessible-value: AgtBridge.conflict-value();
+            }
             AgtCommandCenter {
                 vertical-stretch: 1;
             }

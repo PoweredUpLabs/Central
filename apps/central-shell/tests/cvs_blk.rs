@@ -5,6 +5,8 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
+#[path = "suite/cvs_blk_010_001_layout_full_width_gutter.rs"]
+mod cvs_blk_010_001_layout_full_width_gutter;
 #[path = "suite/cvs_blk_010_001_object_editor_scroll_container.rs"]
 mod cvs_blk_010_001_object_editor_scroll_container;
 #[path = "suite/cvs_blk_110_201_editable_object_title.rs"]
@@ -23,10 +25,6 @@ mod cvs_blk_120_101_properties_header;
 mod cvs_blk_120_201_inline_property_value;
 #[path = "suite/cvs_blk_120_202_add_property_popover.rs"]
 mod cvs_blk_120_202_add_property_popover;
-#[path = "suite/cvs_blk_420_101_status_value_picker.rs"]
-mod cvs_blk_420_101_status_value_picker;
-#[path = "suite/cvs_blk_010_001_layout_full_width_gutter.rs"]
-mod cvs_blk_010_001_layout_full_width_gutter;
 #[path = "suite/cvs_blk_120_401_property_privacy_lock.rs"]
 mod cvs_blk_120_401_property_privacy_lock;
 #[path = "suite/cvs_blk_140_003.rs"]
@@ -91,6 +89,8 @@ mod cvs_blk_400_301;
 mod cvs_blk_400_302;
 #[path = "suite/cvs_blk_410_208.rs"]
 mod cvs_blk_410_208;
+#[path = "suite/cvs_blk_420_101_status_value_picker.rs"]
+mod cvs_blk_420_101_status_value_picker;
 #[path = "suite/cvs_blk_object_page_anytype_layout.rs"]
 mod cvs_blk_object_page_anytype_layout;
 #[path = "suite/cvs_blk_select_value_popover.rs"]
