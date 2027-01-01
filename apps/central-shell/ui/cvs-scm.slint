@@ -271,15 +271,23 @@ export component SchemaWorkspace inherits Rectangle {
         SchemaUiBridge.add_option_popover_open = false;
     }
 
-    // The Property options panel closes when you leave the page it was opened on.
+    // The Property options panel starts closed and only opens when someone asks for it. It closes
+    // when you leave the page or open an object, and never resurfaces after its editor closes.
     property <string> options-panel-page: SchemaUiBridge.catalog_open + "|"
         + (SchemaUiBridge.space_settings_open ? SchemaUiBridge.space_settings_page : "") + "|"
         + (SchemaUiBridge.type_page_open ? "type" : "") + "|"
-        + (SchemaUiBridge.members_page_open ? "members" : "");
+        + (SchemaUiBridge.members_page_open ? "members" : "") + "|"
+        + CentralUiBridge.active_object.id;
     property <bool> option-editor-up: SchemaUiBridge.option_editor_open;
+    property <bool> property-editor-up: SchemaUiBridge.property_editor_open;
     changed options-panel-page => { root.close-options-panel(); }
     changed option-editor-up => {
         if !self.option-editor-up {
+            root.close-options-panel();
+        }
+    }
+    changed property-editor-up => {
+        if !self.property-editor-up {
             root.close-options-panel();
         }
     }
