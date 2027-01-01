@@ -920,6 +920,7 @@ export component CentralShell inherits Window {
                     SchemaUiBridge.edit-type-beside(CentralUiBridge.active_object_type_id);
                 }
                 add-property-open <=> CentralUiBridge.add_property_popover_open;
+                type-picking <=> CentralUiBridge.add_property_format_picking;
                 new-prop-name <=> CentralUiBridge.new_prop_name;
                 new-prop-type <=> CentralUiBridge.new_prop_type;
                 update-property(obj-id, key, prop-type, value, is-public) => {
@@ -1216,6 +1217,18 @@ export component CentralShell inherits Window {
         query <=> root.settings_catalog_search;
         add-row(id) => { SchemaUiBridge.edit-property(id); }
         close => { root.settings_catalog_search = ""; }
+    }
+
+    if CentralUiBridge.add_property_popover_open && CentralUiBridge.add_property_format_picking : Rectangle {
+        z: 84;
+        width: 100%;
+        height: 100%;
+        // dewey-exempt: dismiss add-property format menu on outside click
+        TouchArea {
+            clicked => {
+                CentralUiBridge.add_property_format_picking = false;
+            }
+        }
     }
 
     if root.settings_new_menu_open : Rectangle {

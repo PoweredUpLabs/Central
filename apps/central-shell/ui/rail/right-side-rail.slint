@@ -10,6 +10,7 @@ import { UiObjectCard, UiProperty } from "../models.slint";
 import { PropertyLabel, PropertyRow, CentralGlyphs } from "../primitives.slint";
 import { SharedWithSidebarRow } from "../rsb/shared-with.slint";
 import { RightSideRailHeader, CaretRow, AddLocalButton, AddPropertyCard } from "right-side-rail-parts.slint";
+import { SchemaUiBridge } from "../cvs-scm.slint";
 import { TypePanelFocus } from "../rsb/type-panel-parts.slint";
 
 // The property rows of one group, with their edits forwarded.
@@ -315,7 +316,10 @@ export component RightSideRailProperties inherits Rectangle {
                     if root.local-open && !root.add-property-open : HorizontalLayout {
                         alignment: start;
                         AddLocalButton {
-                            clicked => { root.add-property-open = true; }
+                            clicked => {
+                                SchemaUiBridge.refresh-add-property-picker();
+                                root.add-property-open = true;
+                            }
                         }
                     }
                     if root.add-property-open : AddPropertyCard {

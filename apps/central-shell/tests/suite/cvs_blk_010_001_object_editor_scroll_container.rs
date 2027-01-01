@@ -8,7 +8,7 @@ pub fn cvs_blk_010_001_object_editor_scroll_container() {
     let slot = failure.clone();
     slint::spawn_local(async move {
         let window = open_editor(vec![], vec![block("b0", 0, "Hi")]);
-        let found = by_label(&window, "CVS.BLK.010.001.DSK");
+        let found = by_label(&window, "CVS.BLK.010.001.DSK@scroll");
         if found.len() != 1 {
             *slot.borrow_mut() = format!("expected 1 scroll container, found {}", found.len());
         } else if found[0].accessible_value().as_deref() != Some("scroll") {

@@ -11,10 +11,24 @@ pub fn cvs_blk_010_001_layout_full_width_gutter() {
         let bridge = window.global::<central_shell::CentralUiBridge>();
         bridge.set_editor_layout_width(100.0);
         bridge.set_editor_full_width(true);
-        let layout = by_label(&window, "CVS.BLK.010.001.DSK@layout:full|header-inset:64");
+        let layout = by_label(&window, "CVS.BLK.010.001.DSK@layout:full*");
         if layout.len() != 1 {
             *slot.borrow_mut() = format!("expected layout group, found {}", layout.len());
         } else {
+            let value = layout[0].accessible_value().unwrap_or_default().to_string();
+            let inset = value
+                .split("header-inset:")
+                .nth(1)
+                .and_then(|part| part.split('|').next())
+                .and_then(|n| n.parse::<f32>().ok());
+            let Some(inset) = inset else {
+                *slot.borrow_mut() = format!("layout value missing header-inset: {value}");
+                let _ = slint::quit_event_loop();
+                return;
+            };
+            if (inset - 64.0).abs() > 0.5 {
+                *slot.borrow_mut() = format!("expected header-inset 64, got {inset} ({value})");
+            }
             let icon = by_label(&window, "CVS.BLK.110.202.DSK");
             let block = by_label(&window, "CVS.BLK.210.301.DSK");
             if icon.len() != 1 || block.len() != 1 {

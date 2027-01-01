@@ -129,6 +129,12 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         project(window, vault)
     });
     on_unit!(window, vault, on_refresh_content_model, project);
+    on_unit!(
+        window,
+        vault,
+        on_refresh_add_property_picker,
+        refresh_add_property_picker
+    );
     crate::schema_catalog::wire_catalog(window, &vault);
     wire_edit_sidebars(window, &vault);
 
@@ -2098,6 +2104,35 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
             });
         });
     }
+}
+
+fn refresh_add_property_picker(
+    window: &CentralShell,
+    vault: &VaultManager,
+) -> Result<(), VaultError> {
+    let shell = window.global::<crate::CentralUiBridge>();
+    let obj_space = shell.get_active_object().space_id.to_string();
+    let space_id = if !obj_space.is_empty() {
+        obj_space
+    } else {
+        active_space(window)
+    };
+    window
+        .global::<SchemaUiBridge>()
+        .set_picker_properties(model_rows(
+            vault
+                .property_objects(&space_id)?
+                .into_iter()
+                .map(|doc| UiTypePropertyRow {
+                    id: SharedString::from(doc.id.as_str()),
+                    key: SharedString::from(property_key_of(&doc).unwrap_or_default()),
+                    name: SharedString::from(property_name_of(&doc)),
+                    format: SharedString::from(format_token(&property_format_of(&doc))),
+                    section: SharedString::from("picker"),
+                })
+                .collect(),
+        ));
+    Ok(())
 }
 
 fn refresh_type_edit_property_picker(window: &CentralShell, vault: &VaultManager) {

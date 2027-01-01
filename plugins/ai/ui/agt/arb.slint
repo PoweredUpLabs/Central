@@ -6,8 +6,9 @@ import { AgtBridge } from "bridge.slint";
 export component AgtConflictCard inherits Rectangle {
     background: CentralTokens.color-surface;
     border-radius: CentralTokens.radius-lg;
-    accessible-role: list;
-    accessible-description: "SHL.CFL.410.501.DSK";
+    accessible-role: groupbox;
+    accessible-label: "SHL.CFL.410.501.DSK";
+    accessible-value: AgtBridge.conflict-value();
 
     VerticalLayout {
         padding-top: CentralTokens.spacing-md;

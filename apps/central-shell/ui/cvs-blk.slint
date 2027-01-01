@@ -276,8 +276,8 @@ export component ObjectPageEditor inherits Flickable {
                     accessible-role: groupbox;
                     accessible-label: "CVS.BLK.010.001.DSK";
                     accessible-value: root.layout-full-width
-                        ? "layout:full|header-inset:64"
-                        : "layout:normal|header-inset:64";
+                        ? "layout:full|header-inset:" + (root.layout-edge-inset / 1px)
+                        : "layout:normal|header-inset:" + (root.layout-edge-inset / 1px);
 
                     // Left: icon beside the title. Centre and right headers stack them.
                     title-row := Rectangle {

@@ -184,6 +184,8 @@ export global SchemaUiBridge {
     callback open-content-model();
     callback open-property-catalog();
     callback refresh-content-model();
+    // SHL.RAL.270.002 — fill picker_properties for the add-property card from the open object's space.
+    callback refresh-add-property-picker();
     callback new-type();
     callback new-property();
     callback edit-type(string);
