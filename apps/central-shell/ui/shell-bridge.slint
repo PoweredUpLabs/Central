@@ -327,6 +327,10 @@ export global CentralUiBridge {
     in-out property <[string]> template_publish_selected_tags: ["Productivity", "Journal", "Planning"];
     in-out property <[string]> template_publish_suggested_tags: ["CRM", "Diary", "Finance", "Reading", "Travel", "Health"];
     in-out property <string> template_publish_avatar_initial: "W";
+    /// Display name for the template’s `target_type` (e.g. “Note”).
+    in-out property <string> template_editing_target_display: "Note";
+    in-out property <bool> template_flow_notice_open: false;
+    in-out property <string> template_flow_notice_text: "";
 
     callback template_share_request_marketplace();
     callback template_share_open_permissions();
@@ -337,6 +341,10 @@ export global CentralUiBridge {
     callback central_network_username_changed(/* username */ string);
     callback central_network_join_submit();
     callback central_network_join_cancel();
+    callback template_flow_notice_dismiss();
+    callback template_publish_add_suggested_tag(/* tag */ string);
+    callback template_publish_remove_selected_tag(/* tag */ string);
+    callback template_publish_create_tag_from_draft();
 
     // Sprint 19 — sidebar bentos, account favorites, conversation, type bundles.
     in-out property <string> s19_sidebar_mode: "bentos";

@@ -7,8 +7,6 @@ import { CentralUiBridge } from "../shell-bridge.slint";
 import { Button, ButtonStyle } from "../components/button.slint";
 import { Chip, ChipColor } from "../components/chip.slint";
 import { Avatar, AvatarSize } from "../components/avatar.slint";
-import { TemplatePublishDialog } from "publish-dialog.slint";
-import { TemplateJoinCentralNetworkDialog } from "join-central-network-dialog.slint";
 import { EntryField } from "../components/entry-field.slint";
 
 component TemplateShareeRow inherits Rectangle {
@@ -88,7 +86,7 @@ export component TemplateShareDropdown inherits Rectangle {
 
         EntryField {
             horizontal-stretch: 1;
-            placeholder: "Add people, spaces, or emails";
+            placeholder: "Add a person or Space";
             text <=> CentralUiBridge.template_share_invite;
             error: "";
             code: "CVS.SCM.220.201.DSK";
@@ -130,42 +128,6 @@ export component TemplateShareDropdown inherits Rectangle {
             }
         }
 
-        if CentralUiBridge.template_marketplace_published : HorizontalLayout {
-            spacing: CentralTokens.spacing-sm;
-            alignment: center;
-            Chip {
-                label: "Published";
-                tone: ChipColor.green;
-                enabled: false;
-            }
-            Text {
-                text: "|";
-                color: CentralTokens.color-on-surface-muted;
-                font-size: CentralTokens.font-body-md;
-                vertical-alignment: center;
-            }
-            Button {
-                label: "Update";
-                style: ButtonStyle.text-neutral;
-                code: "CVS.SCM.220.201.DSK";
-                value: "marketplace-update";
-                clicked => { CentralUiBridge.template_publish_update(); }
-            }
-            Text {
-                text: "|";
-                color: CentralTokens.color-on-surface-muted;
-                font-size: CentralTokens.font-body-md;
-                vertical-alignment: center;
-            }
-            Button {
-                label: "Unpublish";
-                style: ButtonStyle.text-neutral;
-                code: "CVS.SCM.220.201.DSK";
-                value: "marketplace-unpublish";
-                clicked => { CentralUiBridge.template_publish_unpublish(); }
-            }
-        }
-
         HorizontalLayout {
             spacing: CentralTokens.spacing-sm;
             alignment: center;
@@ -178,8 +140,44 @@ export component TemplateShareDropdown inherits Rectangle {
             }
             Chip {
                 label: "Coming soon";
-                tone: ChipColor.gray;
+                tone: ChipColor.purple;
                 enabled: false;
+            }
+        }
+
+        if CentralUiBridge.template_marketplace_published : HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            alignment: center;
+            Chip {
+                label: "Published";
+                tone: ChipColor.purple;
+                enabled: false;
+            }
+            Text {
+                text: "|";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-body-md;
+                vertical-alignment: center;
+            }
+            Button {
+                label: "Update";
+                style: ButtonStyle.filled;
+                code: "CVS.SCM.220.201.DSK";
+                value: "marketplace-update";
+                clicked => { CentralUiBridge.template_publish_update(); }
+            }
+            Text {
+                text: "|";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-body-md;
+                vertical-alignment: center;
+            }
+            Button {
+                label: "Unpublish";
+                style: ButtonStyle.muted;
+                code: "CVS.SCM.220.201.DSK";
+                value: "marketplace-unpublish";
+                clicked => { CentralUiBridge.template_publish_unpublish(); }
             }
         }
 
@@ -214,17 +212,6 @@ export component TemplateEditor inherits Rectangle {
             color: CentralTokens.color-text-primary;
             font-size: CentralTokens.font-body-sm;
             font-weight: 700;
-        }
-
-        HorizontalLayout {
-            alignment: end;
-            Button {
-                label: CentralUiBridge.template_share_open ? "Close share" : "Share";
-                style: CentralUiBridge.template_share_open ? ButtonStyle.outline : ButtonStyle.filled;
-                code: "CVS.SCM.220.201.DSK";
-                value: "template-share-toggle";
-                clicked => { CentralUiBridge.template_share_open = !CentralUiBridge.template_share_open; }
-            }
         }
 
         Text {
@@ -520,12 +507,4 @@ export component TemplateEditor inherits Rectangle {
             }
         }
     }
-
-    if CentralUiBridge.template_share_open : TemplateShareDropdown {
-        x: parent.width - self.width;
-        y: 0px;
-    }
-
-    if CentralUiBridge.template_publish_dialog_open : TemplatePublishDialog { }
-    if CentralUiBridge.template_join_network_open : TemplateJoinCentralNetworkDialog { }
 }

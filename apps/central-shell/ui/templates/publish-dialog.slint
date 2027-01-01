@@ -84,10 +84,10 @@ export component TemplatePublishDialog inherits Rectangle {
                             spacing: CentralTokens.spacing-xs;
                             for tag in CentralUiBridge.template_publish_selected_tags : Chip {
                                 label: tag;
-                                tone: ChipColor.gray;
+                                selected: true;
                                 removable: true;
                                 removed => {
-                                    // Handled from Rust; tap still exposes the chip for tests.
+                                    CentralUiBridge.template_publish_remove_selected_tag(tag);
                                 }
                             }
                         }
@@ -107,7 +107,7 @@ export component TemplatePublishDialog inherits Rectangle {
                         padding: 10px;
                         spacing: CentralTokens.spacing-xs;
                         Text {
-                            text: "Suggestions";
+                            text: "Suggested tags";
                             color: CentralTokens.color-on-surface-variant;
                             font-size: CentralTokens.font-caption;
                         }
@@ -115,19 +115,30 @@ export component TemplatePublishDialog inherits Rectangle {
                             spacing: CentralTokens.spacing-xs;
                             for suggested in CentralUiBridge.template_publish_suggested_tags : Chip {
                                 label: suggested;
-                                tone: ChipColor.gray;
-                                clicked => { }
+                                tone: ChipColor.purple;
+                                clicked => {
+                                    CentralUiBridge.template_publish_add_suggested_tag(suggested);
+                                }
                             }
                         }
-                        if CentralUiBridge.template_publish_tag_draft != "" : Text {
-                            text: "Create tag '" + CentralUiBridge.template_publish_tag_draft + "'";
-                            color: CentralTokens.color-accent-text-accent;
-                            font-size: CentralTokens.font-body-md;
+                        if CentralUiBridge.template_publish_tag_draft != "" : Rectangle {
+                            height: 24px;
+                            background: transparent;
+                            Text {
+                                text: "Create tag '" + CentralUiBridge.template_publish_tag_draft + "'";
+                                color: CentralTokens.color-accent-text-accent;
+                                font-size: CentralTokens.font-body-md;
+                            }
+                            TouchArea {
+                                clicked => {
+                                    CentralUiBridge.template_publish_create_tag_from_draft();
+                                }
+                            }
                         }
                     }
                 }
                 Text {
-                    text: "Add tags so others can find your template in the marketplace.";
+                    text: "Pick a tag or create your own";
                     color: CentralTokens.color-on-surface-variant;
                     font-size: CentralTokens.font-caption;
                     wrap: word-wrap;

@@ -28,6 +28,7 @@ mod sidebar_ui;
 mod sprint15;
 mod sprint17;
 mod sprint23;
+mod template_marketplace_ui;
 mod templates_ui;
 mod tol_clc;
 mod tol_tools;
@@ -718,6 +719,33 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             bridge.set_active_shared_with_popover_open(false);
         }
         bridge.set_active_object(to_slint_card(card));
+        if card.type_key == "system/template" {
+            let target_key = snapshot
+                .active_object_properties
+                .iter()
+                .find(|prop| prop.key == "target_type")
+                .map(|prop| prop.value.as_str())
+                .unwrap_or("note");
+            let target_display = snapshot
+                .ui_object_types
+                .iter()
+                .find(|t| t.key == target_key)
+                .map(|t| t.name.as_str())
+                .unwrap_or(target_key);
+            bridge.set_template_editing_target_display(SharedString::from(target_display));
+            let title = card.title.as_str();
+            bridge.set_template_publish_name(SharedString::from(title));
+            let initial = title
+                .chars()
+                .find(|c| c.is_alphanumeric())
+                .map(|c| c.to_uppercase().collect::<String>())
+                .unwrap_or_else(|| "T".to_string());
+            bridge.set_template_publish_avatar_initial(SharedString::from(initial.as_str()));
+        } else {
+            bridge.set_template_share_open(false);
+            bridge.set_template_publish_dialog_open(false);
+            bridge.set_template_join_network_open(false);
+        }
     }
     let slint_props = to_slint_properties(&snapshot.active_object_properties);
     bridge.set_active_object_hidden_properties(sync_rows(
@@ -1739,6 +1767,7 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     });
     object_chrome_ui::wire_object_chrome_ui(window, ui_handle.intent_tx.clone());
     templates_ui::wire_templates_ui(window, ui_handle.intent_tx.clone());
+    template_marketplace_ui::wire_template_marketplace_ui(window);
     views_ui::wire_views_ui(window, ui_handle.intent_tx.clone());
     sidebar_ui::wire_sidebar_ui(window, ui_handle.intent_tx.clone());
 
