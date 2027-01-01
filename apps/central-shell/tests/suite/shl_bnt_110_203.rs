@@ -1,6 +1,6 @@
 //! Dewey: `SHL.BNT.110.203.DSK` — Add Bento toolbar.
 
-use central_shell::dashboard::{format_added_bentos, format_dashboard_route};
+use central_shell::dashboard::{format_added_bentos, format_dashboard_route, refresh_routed_slots};
 use slint::platform::PointerEventButton;
 use slint::ComponentHandle;
 
@@ -23,6 +23,7 @@ pub fn shl_bnt_110_203_add_bento_toolbar() {
         );
 
         add[0].single_click(PointerEventButton::Left).await;
+        refresh_routed_slots(&window.global::<central_shell::ShlBnt>());
         assert_eq!(
             add[0].accessible_value().as_deref(),
             Some(format_added_bentos(1).as_str())

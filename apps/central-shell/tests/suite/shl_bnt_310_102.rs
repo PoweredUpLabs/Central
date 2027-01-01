@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use central_shell::dashboard::format_schedule_items;
+use central_shell::dashboard::{bento_span_px, format_schedule_items};
 use slint::{ComponentHandle, ModelRc, VecModel};
 
 fn entry(title: &str, minute: i32) -> central_shell::UiObjectCard {
@@ -35,7 +35,9 @@ pub fn shl_bnt_310_102_today_schedule_card() {
             entry("Standup", 540),
             entry("Deep work", 780),
         ]))));
-        window.global::<central_shell::ShlBnt>().set_open(true);
+        let dash = window.global::<central_shell::ShlBnt>();
+        central_shell::dashboard::refresh_routed_slots(&dash);
+        dash.set_open(true);
         window
             .window()
             .set_size(slint::LogicalSize::new(1680.0, 920.0));
@@ -45,8 +47,9 @@ pub fn shl_bnt_310_102_today_schedule_card() {
         assert_eq!(card.len(), 1);
         assert_eq!(
             card[0].accessible_value().as_deref(),
-            Some(format_schedule_items(2).as_str())
+            Some(format!("{}|rows:10", format_schedule_items(2)).as_str())
         );
+        assert_eq!(bento_span_px(10), 632, "bento grid span(10) matches Figma");
 
         let standup = dewey_select(&window, "SHL.BNT.310.102.DSK@Standup|540");
         let deep = dewey_select(&window, "SHL.BNT.310.102.DSK@Deep work|780");

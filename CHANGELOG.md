@@ -3,6 +3,8 @@
 All notable changes to Central are recorded here, newest first. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+- CNTRL-F-008: Hide the Pinned bento on Home and Space Overview while pin-to is paused (#1150); Today grows to a 10-row span so the grid closes up (Figma 1762:4 / 1762:1431).
+
 - Build stamps (`vYY.MM.DDbX`) and the public SemVer line are defined in
   [`docs/versioning/versioning.md`](docs/versioning/versioning.md).
 - UI kit component versions have their own log:

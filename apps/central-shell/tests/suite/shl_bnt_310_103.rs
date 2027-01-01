@@ -33,6 +33,8 @@ pub fn shl_bnt_310_103_pinned_objects_card() {
         let window = central_shell::CentralShell::new().expect("shell window");
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let dash = window.global::<central_shell::ShlBnt>();
+        dash.set_pin_to_enabled(true);
+        central_shell::dashboard::refresh_routed_slots(&dash);
         bridge.set_recent_objects(ModelRc::from(Rc::new(VecModel::from(vec![
             pin("pin-a", "Vault notes"),
             pin("pin-b", "Sprint board"),

@@ -41,6 +41,7 @@ pub fn shl_bnt_110_202_customize_dashboard_layout() {
         click(&window, "SHL.BNT.110.202.DSK@set:move-later")
             .single_click(PointerEventButton::Left)
             .await;
+        central_shell::dashboard::refresh_routed_slots(&dash);
 
         assert_eq!(
             customize.accessible_value().as_deref(),
@@ -63,7 +64,8 @@ pub fn shl_bnt_110_202_customize_dashboard_layout() {
         central_shell::dashboard::wire_dashboard(&first, vault.clone());
         let controls = first.global::<central_shell::ShlBnt>();
         controls.set_layout_columns(2);
-        controls.set_rotation(3);
+        // Rotation 1 stays distinct while `pinned-objects` is hidden (#1150).
+        controls.set_rotation(1);
         controls.set_extra_slots(1);
         let saved = vault
             .lock()
@@ -76,7 +78,7 @@ pub fn shl_bnt_110_202_customize_dashboard_layout() {
         central_shell::dashboard::wire_dashboard(&second, vault);
         let controls = second.global::<central_shell::ShlBnt>();
         assert_eq!(controls.get_layout_columns(), 2);
-        assert_eq!(controls.get_rotation(), 3);
+        assert_eq!(controls.get_rotation(), 1);
         assert_eq!(controls.get_extra_slots(), 1);
 
         slint::quit_event_loop().unwrap();
