@@ -1703,6 +1703,7 @@ fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<Stri
 /// SHL.RAL.330.101 — open a template in Zone 4; the right sidebar keeps the editing
 /// type sidebar. Called with the vault unlocked: opening an object reads it.
 fn open_template(window: &CentralShell, template_id: &str) {
+    close_type_editor(window);
     let shell = window.global::<crate::CentralUiBridge>();
     let mode = shell.get_right_sidebar_mode();
     shell.invoke_open_object(SharedString::from(template_id));

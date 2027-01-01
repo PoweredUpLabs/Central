@@ -8,6 +8,8 @@ export enum ButtonStyle {
     muted,
     text,
     text-neutral,
+    /// Text on a filled accent surface (e.g. the template banner).
+    text-on-accent,
 }
 
 export component Button inherits Rectangle {
@@ -77,7 +79,9 @@ export component Button inherits Rectangle {
                     ? (root.toggled ? CentralTokens.color-accent-text-on-filled : CentralTokens.color-accent-text-accent)
                     : (root.style == ButtonStyle.text
                         ? CentralTokens.color-accent-text-accent
-                        : CentralTokens.color-on-surface))));
+                        : (root.style == ButtonStyle.text-on-accent
+                            ? CentralTokens.color-accent-text-on-filled
+                            : CentralTokens.color-on-surface)))));
 
     keys := FocusScope {
         enabled: root.enabled;

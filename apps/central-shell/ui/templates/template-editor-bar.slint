@@ -40,6 +40,7 @@ export component TemplateEditorBar inherits Rectangle {
                 vertical-alignment: center;
             }
             Switch {
+                on-accent-surface: true;
                 checked: CentralUiBridge.active_object_template_locked;
                 toggled(locked) => { CentralUiBridge.template_banner_lock_toggled(locked); }
             }
@@ -47,7 +48,7 @@ export component TemplateEditorBar inherits Rectangle {
 
         Button {
             label: "Set as default";
-            style: ButtonStyle.text-neutral;
+            style: ButtonStyle.text-on-accent;
             code: "CVS.SCM.220.201.DSK";
             value: "template-set-default";
             clicked => { CentralUiBridge.template_banner_set_default(); }

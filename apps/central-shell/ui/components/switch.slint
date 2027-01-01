@@ -5,6 +5,8 @@ import { CentralTokens } from "../design-tokens.slint";
 export component Switch inherits Rectangle {
     in-out property <bool> checked: false;
     in property <bool> enabled: true;
+    /// When true, off/on track colours contrast with a filled accent background.
+    in property <bool> on-accent-surface: false;
     callback toggled(bool);
     out property <bool> outline-shown;
 
@@ -13,11 +15,17 @@ export component Switch inherits Rectangle {
     border-radius: CentralTokens.radius-full;
     background: !root.enabled
         ? CentralTokens.color-bg-disabled
-        : (root.checked ? CentralTokens.color-accent-bg-default : CentralTokens.color-bg-surface-active);
-    border-width: root.outline-shown && root.enabled ? 2px : (root.checked ? 0px : 1px);
+        : (root.on-accent-surface
+            ? (root.checked ? #FFFFFF : #FFFFFF59)
+            : (root.checked
+                ? CentralTokens.color-accent-bg-default
+                : CentralTokens.color-bg-surface-active));
+    border-width: root.outline-shown && root.enabled ? 2px : (root.checked && !root.on-accent-surface ? 0px : 1px);
     border-color: root.outline-shown && root.enabled
         ? CentralTokens.color-border-focus
-        : CentralTokens.color-outline-subtle;
+        : (root.on-accent-surface
+            ? #FFFFFF80
+            : CentralTokens.color-outline-subtle);
     forward-focus: keys;
     accessible-role: checkbox;
     accessible-label: "SHL.ENT.011.021.DSK";
@@ -56,9 +64,11 @@ export component Switch inherits Rectangle {
         width: root.checked ? 24px : 20px;
         height: root.checked ? 24px : 20px;
         border-radius: CentralTokens.radius-full;
-        background: root.enabled
-            ? CentralTokens.color-accent-text-on-filled
-            : CentralTokens.color-text-disabled;
+        background: !root.enabled
+            ? CentralTokens.color-text-disabled
+            : (root.on-accent-surface && root.checked
+                ? CentralTokens.color-accent-bg-default
+                : CentralTokens.color-accent-text-on-filled);
     }
 
     touch := TouchArea {

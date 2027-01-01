@@ -390,18 +390,20 @@ export global CentralUiBridge {
     in-out property <bool> template_join_returning: false;
     in-out property <bool> central_network_joined: false;
     in-out property <string> central_network_username: "";
-    in-out property <string> central_network_vault_id: "vlt_7F3A…C91E";
+    in-out property <string> central_network_vault_id: "";
+    /// Vault owner display name for template share empty states.
+    in-out property <string> vault_owner_display_name: "";
     in-out property <string> central_network_username_draft: "";
     /// `available` | `taken` | `invalid` | empty when idle.
     in-out property <string> central_network_username_status: "";
     in-out property <bool> central_network_terms_accepted: false;
     in-out property <string> template_share_invite: "";
-    in-out property <string> template_publish_name: "Weekly review";
+    in-out property <string> template_publish_name: "";
     in-out property <string> template_publish_description: "";
     in-out property <string> template_publish_tag_draft: "";
     in-out property <[string]> template_publish_selected_tags: ["Productivity", "Journal", "Planning"];
     in-out property <[string]> template_publish_suggested_tags: ["CRM", "Diary", "Finance", "Reading", "Travel", "Health"];
-    in-out property <string> template_publish_avatar_initial: "W";
+    in-out property <string> template_publish_avatar_initial: "";
     /// Display name for the template’s `target_type` (e.g. “Note”).
     in-out property <string> template_editing_target_display: "Note";
     in-out property <bool> active_object_is_type_template: false;

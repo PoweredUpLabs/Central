@@ -45,23 +45,26 @@ pub fn cvs_scm_220_201_share_marketplace_hidden_when_disabled() {
             prime_template_share_window(window);
             let bridge = window.global::<central_shell::CentralUiBridge>();
             bridge.set_marketplace_enabled(false);
-            bridge.set_template_marketplace_published(true);
+            bridge.set_template_marketplace_published(false);
         },
         |window| async move {
-            let hidden = dewey_select(&window, "CVS.SCM.220.201.DSK@publish-marketplace#button");
-            if !hidden.is_empty() {
-                return Err(
-                    "Publish to marketplace should be hidden when marketplace_enabled is false"
-                        .to_string(),
-                );
+            let code = "CVS.SCM.220.201.DSK";
+            for value in [
+                "publish-marketplace",
+                "marketplace-update",
+                "marketplace-unpublish",
+            ] {
+                let hidden = dewey_select(&window, &format!("{code}@{value}#button"));
+                if !hidden.is_empty() {
+                    return Err(format!(
+                        "{value} should be hidden when marketplace_enabled is false"
+                    ));
+                }
             }
-            let published_row =
-                dewey_select(&window, "CVS.SCM.220.201.DSK@marketplace-update#button");
-            if !published_row.is_empty() {
-                return Err(
-                    "marketplace Update should be hidden when marketplace_enabled is false"
-                        .to_string(),
-                );
+            click_label(&window, &format!("{code}@join-central-network#button")).await?;
+            let bridge = window.global::<central_shell::CentralUiBridge>();
+            if !bridge.get_template_join_network_open() {
+                return Err("Join Central Network entry should open the join dialog".to_string());
             }
             Ok(())
         },
@@ -80,8 +83,9 @@ pub fn cvs_scm_220_201_share_coming_soon_notices() {
         },
         |window| async move {
             let notice_key = "CVS.SCM.220.201.DSK@template-flow-notice:*";
+            let code = "CVS.SCM.220.201.DSK";
+            click_label(&window, &format!("{code}@join-central-network#button")).await?;
             let bridge = window.global::<central_shell::CentralUiBridge>();
-            bridge.set_template_join_network_open(true);
             bridge.set_central_network_terms_accepted(true);
             bridge.set_central_network_username_draft("powerline".into());
             bridge.set_central_network_username_status("available".into());
