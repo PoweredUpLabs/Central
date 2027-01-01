@@ -1,0 +1,537 @@
+// Collapsible space-rail sections (order from `SidebarUiBridge.section_slots`).
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { CentralUiBridge } from "../shell-bridge.slint";
+import { PluginUiBridge } from "../plugin-slots.slint";
+import { SidebarUiBridge } from "sidebar-bridge.slint";
+import { IconButton, NavRow, RowIcon, RailSection, EmptyNote } from "rows.slint";
+import { SectionArrow } from "../rail/rail-parts.slint";
+import { SectionMenuBody, ItemContextMenuBody, AddToCollectionMenuBody } from "section-menu.slint";
+import { SchemaUiBridge } from "../cvs-scm.slint";
+import { StrikeTitle } from "../strike-title.slint";
+import { BentoBoard } from "bento-board.slint";
+import { TypeLook } from "type-look.slint";
+import { SettingsUiBridge } from "../settings/vault.slint";
+
+// SHL.RAL.410.105 — Favorites / Recent section menu (list vs bentos) until rail-parts can pass `favorites-recent`.
+component FavoritesRecentSection inherits VerticalLayout {
+    in property <string> title;
+    in property <string> dewey;
+    in property <string> summary-value: "";
+    in-out property <bool> open: true;
+    in-out property <bool> show-as-bentos: false;
+    callback menu-hide();
+    callback menu-manage();
+
+    spacing: 0px;
+    padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
+
+    property <int> hovered-buttons: 0;
+    property <bool> hot: heading-touch.has-hover || root.hovered-buttons > 0;
+
+    HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 4px;
+        height: 24px;
+        spacing: CentralTokens.spacing-2xs;
+
+        Rectangle {
+            horizontal-stretch: 1;
+            border-radius: CentralTokens.radius-xs;
+            background: heading-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-2xs;
+                SectionArrow { expanded: root.open; }
+                Text {
+                    text: root.title;
+                    color: CentralTokens.color-on-surface-variant;
+                    font-size: CentralTokens.font-label;
+                    font-weight: 500;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    accessible-role: text;
+                    accessible-label: root.dewey;
+                    accessible-value: root.summary-value;
+                }
+            }
+            heading-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: root.dewey;
+                accessible-value: "toggle";
+                accessible-expandable: true;
+                accessible-expanded: root.open;
+                clicked => { root.open = !root.open; }
+            }
+        }
+
+        IconButton {
+            icon: CentralIcons.more-horiz;
+            icon-size: 16px;
+            dewey: "SHL.RAL.410.105.DSK";
+            value: "button";
+            opacity: root.hot ? 1.0 : 0.0;
+            changed hovered => { root.hovered-buttons += self.hovered ? 1 : -1; }
+            clicked => { menu.show(); }
+
+            property <bool> locked: SettingsUiBridge.pin_locked;
+            changed locked => { menu.close(); }
+
+            menu := PopupWindow {
+                x: self.width - 240px;
+                y: parent.height + 2px;
+                width: 240px;
+                height: menu-body.height;
+                close-policy: close-on-click-outside;
+                menu-body := SectionMenuBody {
+                    favorites-recent: true;
+                    show-as-bentos: root.show-as-bentos;
+                    hide-section => { menu.close(); root.menu-hide(); }
+                    manage-sections => { menu.close(); root.menu-manage(); }
+                    pick-list-layout => { root.show-as-bentos = false; menu.close(); }
+                    pick-bentos-layout => { root.show-as-bentos = true; menu.close(); }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        clip: true;
+        height: root.open ? body.preferred-height : 0px;
+        body := VerticalLayout {
+            width: parent.width;
+            padding-top: CentralTokens.spacing-2xs;
+            spacing: 2px;
+            @children
+        }
+    }
+}
+
+export component RailBentoSections inherits VerticalLayout {
+    // Each section keeps its own foot, so an empty slot adds no gap. The foot is
+    // the library rail's section gap (spacing-md) plus the bento's 4px top and bottom.
+    spacing: 0px;
+    padding-top: CentralTokens.spacing-xs;
+    property <string> item-context-id: "";
+    property <bool> item-context-add-open: false;
+
+    // SHL.RAL.210.011 — Pinned: objects pinned at the rail's root, as plain rows above the
+    // sections (Figma space-bento/pinned).
+    // Favorites are separate. The Saved views section stays hidden.
+    VerticalLayout {
+        spacing: 1px;
+        padding-bottom: CentralUiBridge.space_pinned.length > 0 ? CentralTokens.spacing-md : 0px;
+
+        for pin in CentralUiBridge.space_pinned : NavRow {
+            icon: CentralIcons.page;
+            label: pin.title;
+            done: pin.done;
+            dewey: "SHL.RAL.210.011.DSK";
+            value: "open:" + pin.id;
+            lead: 4px;
+            selected: CentralUiBridge.active_view_mode == "object_editor"
+                && CentralUiBridge.active_object.id == pin.id;
+            clicked => {
+                CentralUiBridge.active_view_mode = "object_editor";
+                CentralUiBridge.open_object(pin.id);
+            }
+        }
+    }
+
+    for slot in SidebarUiBridge.section_slots : VerticalLayout {
+        visible: slot.visible;
+        spacing: 0px;
+        if slot.id == "favorites" : VerticalLayout {
+            spacing: 0px;
+                        fav-section := FavoritesRecentSection {
+                            title: "Favorites";
+                            dewey: "SHL.RAL.210.003.DSK";
+                            summary-value: CentralUiBridge.space_favorites_summary;
+                            menu-hide => { SidebarUiBridge.set-section-hidden("favorites", true); }
+                            menu-manage => { SidebarUiBridge.toggle-bentos-edit(); }
+
+                            if CentralUiBridge.space_favorites.length == 0 && CentralUiBridge.s19_favorites.length == 0 : EmptyNote {
+                                text: "Star an object to keep it here";
+                            }
+
+                            for fav in CentralUiBridge.space_favorites : NavRow {
+                                icon: CentralIcons.star;
+                                label: fav.title;
+                                done: fav.done;
+                                dewey: "SHL.RAL.210.003.DSK";
+                                value: "open:" + fav.id;
+                                clicked => {
+                                    CentralUiBridge.active_view_mode = "object_editor";
+                                    CentralUiBridge.open_object(fav.id);
+                                }
+                            }
+
+                            // Account favorites tree, synced across devices (separate from space pins).
+                            Rectangle {
+                                height: account-tree.preferred-height;
+                                accessible-role: text;
+                                accessible-label: "SHL.DOK.230.201.DSK";
+                                accessible-value: CentralUiBridge.s19_favorites_value;
+
+                                account-tree := VerticalLayout {
+                                    spacing: 1px;
+                                    for node in CentralUiBridge.s19_favorites : NavRow {
+                                        icon: node.detail == "folder" ? CentralIcons.chevron-down : CentralIcons.page;
+                                        label: node.title;
+                                        lead: node.detail == "folder" ? 22px : 34px;
+                                    }
+                                }
+                            }
+                        }
+
+        }
+        if slot.id == "types" : VerticalLayout {
+            spacing: 0px;
+                        RailSection {
+                            padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
+                            title: "Types";
+                            dewey: "SHL.RAL.210.002.DSK";
+                            menu-dewey: "SHL.RAL.410.103.DSK";
+                            menu-types: true;
+                            menu-hide => { SidebarUiBridge.set-section-hidden("types", true); }
+                            menu-manage => { SidebarUiBridge.toggle-bentos-edit(); }
+                            menu-new-type => {
+                                CentralUiBridge.new_type_name = "";
+                                CentralUiBridge.new_type_props_csv = "Status, Priority, Notes";
+                                CentralUiBridge.new_type_modal_open = true;
+                            }
+                            menu-edit-types => { SchemaUiBridge.open-content-model(); }
+                            value: CentralUiBridge.space_type_counts;
+                            aside: SidebarUiBridge.show_empty_types ? "Hide empty" : "Show empty";
+                            aside-dewey: "SHL.RAL.210.102.DSK";
+                            aside-value: SidebarUiBridge.types_digest;
+                            aside-clicked => {
+                                SidebarUiBridge.toggle-show-empty-types();
+                            }
+                            can-add: true;
+                            add-dewey: "SHL.RAL.430.002.DSK";
+                            add-value: CentralUiBridge.new_type_modal_open ? "open" : "closed";
+                            add => {
+                                CentralUiBridge.new_type_name = "";
+                                CentralUiBridge.new_type_props_csv = "Status, Priority, Notes";
+                                CentralUiBridge.new_type_modal_open = true;
+                            }
+
+                            Rectangle {
+                                height: 0px;
+                                accessible-role: text;
+                                accessible-label: "SHL.RAL.210.102.DSK@show";
+                                accessible-value: SidebarUiBridge.types_digest;
+                            }
+
+                            for kind in CentralUiBridge.object_types : NavRow {
+                                icon: TypeLook.icon(kind.key);
+                                label: TypeLook.label(kind.key, kind.plural_name);
+                                dewey: "SHL.RAL.210.205.DSK";
+                                value: kind.key;
+                                selected: kind.key == CentralUiBridge.selected_type_key
+                                    && CentralUiBridge.active_view_mode == "query_view";
+                                clicked => {
+                                    CentralUiBridge.selected_type_key = kind.key;
+                                    CentralUiBridge.selected_type_name = kind.name;
+                                    CentralUiBridge.selected_type_plural = kind.plural_name;
+                                    CentralUiBridge.active_view_mode = "query_view";
+                                    if CentralUiBridge.active_view_tab == "shared_data" {
+                                        CentralUiBridge.active_view_tab = "table";
+                                    }
+                                    CentralUiBridge.select_type_set(kind.key);
+                                }
+                            }
+
+                            // CVS.SCM.010.001 — every type and its properties, from the sidebar as in
+                            // Anytype (was a floating "Types" button over the canvas).
+                            NavRow {
+                                icon: CentralIcons.rail-type-library;
+                                label: "Type library";
+                                dewey: "CVS.SCM.010.001.DSK";
+                                value: "open";
+                                selected: SchemaUiBridge.space_settings_open
+                && SchemaUiBridge.space_settings_page == "object_types";
+                                clicked => {
+                                    SchemaUiBridge.open-content-model();
+                                }
+                            }
+
+                            // Optional type bundle from the marketplace (Meetings).
+                            NavRow {
+                                icon: CentralIcons.extension;
+                                label: CentralUiBridge.s19_bundle_installed ? "Meetings types added" : "Add Meetings types";
+                                dewey: "CVS.SCM.250.201.DSK";
+                                value: CentralUiBridge.s19_bundle_value;
+                                tint: CentralTokens.color-text-muted;
+                                clicked => {
+                                    CentralUiBridge.install_type_bundle("bundle-meetings");
+                                }
+                            }
+
+                        }
+
+        }
+        for plugin-section in PluginUiBridge.space-sections : VerticalLayout {
+            visible: plugin-section.section-id == slot.id;
+            spacing: 0px;
+            RailSection {
+                padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
+                title: plugin-section.title;
+                dewey: plugin-section.header-dewey;
+                value: plugin-section.summary;
+                can-add: true;
+                add-dewey: plugin-section.add-dewey;
+                add-value: plugin-section.create-open ? "open" : "closed";
+                add => {
+                    PluginUiBridge.toggle-space-section-create(plugin-section.plugin-id, plugin-section.section-id);
+                }
+
+                if plugin-section.rows.length == 0 && !plugin-section.create-open : EmptyNote {
+                    text: "No agents in this space";
+                }
+
+                for row in plugin-section.rows : NavRow {
+                    icon: CentralIcons.person;
+                    label: row.title;
+                    meta: row.detail;
+                    dewey: plugin-section.row-dewey;
+                    value: row.object-id;
+                    selected: plugin-section.active-row-id == row.object-id;
+                    clicked => {
+                        PluginUiBridge.open-space-section-row(plugin-section.plugin-id, plugin-section.section-id, row.object-id);
+                    }
+                }
+
+                if plugin-section.create-open : HorizontalLayout {
+                    spacing: CentralTokens.spacing-xs;
+                    padding-top: CentralTokens.spacing-2xs;
+                    Rectangle {
+                        height: 28px;
+                        horizontal-stretch: 1;
+                        border-radius: CentralTokens.radius-sm;
+                        background: CentralTokens.color-bg-canvas;
+                        border-width: 1px;
+                        border-color: CentralTokens.color-border-focus;
+                        HorizontalLayout {
+                            padding-left: CentralTokens.spacing-sm;
+                            padding-right: CentralTokens.spacing-sm;
+                            TextInput {
+                                accessible-label: plugin-section.add-dewey;
+                                accessible-value: "name";
+                                horizontal-stretch: 1;
+                                text <=> plugin-section.new-name;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                                accepted => {
+                                    if plugin-section.new-name != "" {
+                                        PluginUiBridge.create-space-section-row(plugin-section.plugin-id, plugin-section.section-id, plugin-section.new-name);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        width: 48px;
+                        height: 28px;
+                        border-radius: CentralTokens.radius-sm;
+                        background: create-space-row.has-hover
+                            ? CentralTokens.color-bg-surface-active
+                            : CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Add";
+                            color: CentralTokens.color-text-primary;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        create-space-row := TouchArea {
+                            accessible-role: button;
+                            accessible-label: plugin-section.add-dewey;
+                            accessible-value: "create";
+                            clicked => {
+                                if plugin-section.new-name != "" {
+                                    PluginUiBridge.create-space-section-row(plugin-section.plugin-id, plugin-section.section-id, plugin-section.new-name);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if slot.id == "saved_views" && SidebarUiBridge.show_saved_views_section : VerticalLayout {
+            spacing: 0px;
+                        RailSection {
+                            padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
+                            title: "Saved views";
+                            dewey: "SHL.RAL.210.004.DSK";
+                            menu-dewey: "SHL.RAL.410.104.DSK";
+                            menu-hide => { SidebarUiBridge.set-section-hidden("saved_views", true); }
+                            menu-manage => { SidebarUiBridge.toggle-bentos-edit(); }
+                            value: "section";
+
+                            if CentralUiBridge.space_saved_views.length == 0 : EmptyNote {
+                                text: "No saved views";
+                                accessible-role: text;
+                                accessible-label: "SHL.RAL.210.004.DSK";
+                                accessible-value: CentralUiBridge.space_saved_views_summary;
+                            }
+                            for saved in CentralUiBridge.space_saved_views : NavRow {
+                                icon: CentralIcons.widgets;
+                                label: saved.title;
+                                meta: saved.detail;
+                                dewey: "SHL.RAL.210.004.DSK";
+                                value: saved.id;
+                                selected: CentralUiBridge.active_saved_view_id == saved.id;
+                                clicked => {
+                                    CentralUiBridge.active_saved_view_id = saved.id;
+                                    CentralUiBridge.active_view_mode = "query_view";
+                                    CentralUiBridge.active_view_tab = saved.detail;
+                                    CentralUiBridge.open_saved_view(saved.id);
+                                }
+                            }
+                        }
+
+        }
+        if slot.id == "tools" : VerticalLayout {
+            spacing: 0px;
+                        RailSection {
+                            padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm;
+                            title: "Tools";
+                            dewey: "SHL.RAL.210.005.DSK";
+                            menu-dewey: "SHL.RAL.410.104.DSK";
+                            menu-hide => { SidebarUiBridge.set-section-hidden("tools", true); }
+                            menu-manage => { SidebarUiBridge.toggle-bentos-edit(); }
+                            value: "section";
+
+                            if CentralUiBridge.space_tools.length == 0 : EmptyNote {
+                                text: "No installed tools";
+                                accessible-role: text;
+                                accessible-label: "SHL.RAL.210.005.DSK";
+                                accessible-value: CentralUiBridge.space_tools_summary;
+                            }
+                            for tool in CentralUiBridge.space_tools : NavRow {
+                                icon: CentralIcons.extension;
+                                label: tool.title;
+                                meta: tool.detail;
+                                dewey: "SHL.RAL.210.005.DSK";
+                                value: tool.id;
+                                selected: CentralUiBridge.active_tool_id == tool.id;
+                                clicked => {
+                                    CentralUiBridge.active_tool_id = tool.id;
+                                    CentralUiBridge.active_view_mode = "tool";
+                                    CentralUiBridge.open_tool(tool.id);
+                                }
+                            }
+                        }
+
+        }
+        if slot.id == "recent" : VerticalLayout {
+            spacing: 0px;
+
+            recent-section := FavoritesRecentSection {
+                title: "Recent";
+                dewey: "SHL.RAL.210.006.DSK";
+                menu-hide => { SidebarUiBridge.set-section-hidden("recent", true); }
+                menu-manage => { SidebarUiBridge.toggle-bentos-edit(); }
+
+                if CentralUiBridge.recent_objects.length == 0 : EmptyNote {
+                    text: "No objects yet";
+                }
+                for item in CentralUiBridge.recent_objects : Rectangle {
+                    height: 28px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralUiBridge.active_view_mode == "object_editor"
+                        && CentralUiBridge.active_object.id == item.id
+                        ? CentralTokens.color-bg-surface-active
+                        : (recent-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
+
+                    HorizontalLayout {
+                        padding-left: 22px;
+                        padding-right: CentralTokens.spacing-2xs;
+                        spacing: 12px;
+                        RowIcon {
+                            source: CentralIcons.rail-description;
+                            size: 20px;
+                            tint: CentralTokens.color-on-surface;
+                        }
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            StrikeTitle {
+                                width: 100%;
+                                height: 100%;
+                                text: item.title;
+                                done: item.is_done;
+                                text-color: CentralTokens.color-on-surface;
+                                font-size: CentralTokens.font-body-md;
+                                font-weight: 400;
+                            }
+                            recent-touch := TouchArea {
+                                accessible-role: button;
+                                accessible-label: "SHL.RAL.210.006.DSK";
+                                accessible-value: "open:" + item.id;
+                                clicked => { CentralUiBridge.open_object(item.id); }
+                            }
+                        }
+                        IconButton {
+                            icon: CentralIcons.star;
+                            dewey: "SHL.RAL.210.003.DSK";
+                            value: "pin:" + item.id;
+                            clicked => {
+                                SidebarUiBridge.toggle-pin(item.id);
+                                CentralUiBridge.toggle_favorite(item.id);
+                            }
+                        }
+                        IconButton {
+                            icon: CentralIcons.more-horiz;
+                            dewey: "CVS.BLK.430.105.DSK";
+                            value: "menu:" + item.id;
+                            clicked => {
+                                root.item-context-id = item.id;
+                                root.item-context-add-open = false;
+                                item-context-popup.show();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if slot.id == "bentos" : VerticalLayout {
+            spacing: 0px;
+            BentoBoard { padding-bottom: CentralTokens.spacing-md + CentralTokens.spacing-sm; }
+        }
+    }
+
+    item-context-popup := PopupWindow {
+        x: 200px;
+        y: 420px;
+        width: root.item-context-add-open ? 240px : 260px;
+        height: root.item-context-add-open ? add-collection-menu.height : item-context-menu.height;
+        close-policy: close-on-click-outside;
+        item-context-menu := ItemContextMenuBody {
+            visible: !root.item-context-add-open;
+            object-id: root.item-context-id;
+            favorite => {
+                SidebarUiBridge.toggle-favorite(root.item-context-id);
+                CentralUiBridge.toggle_favorite(root.item-context-id);
+                item-context-popup.close();
+            }
+            open-add-collection => { root.item-context-add-open = true; }
+            close-menu => {
+                item-context-popup.close();
+                root.item-context-id = "";
+                root.item-context-add-open = false;
+            }
+        }
+        add-collection-menu := AddToCollectionMenuBody {
+            visible: root.item-context-add-open;
+            object-id: root.item-context-id;
+            back => { root.item-context-add-open = false; }
+            pick(_id) => {
+                item-context-popup.close();
+                root.item-context-id = "";
+                root.item-context-add-open = false;
+            }
+        }
+    }
+}

@@ -1,5 +1,8 @@
 //! Sprint 35 acceptance: ENG.VLT.310.*.COR
 
+#[path = "support/saved_key.rs"]
+mod saved_key;
+
 use automerge::{AutoCommit, ReadDoc, ScalarValue, Value};
 use db_core::{ObjectQuery, ObjectType, PropertyValue, QueryCapability, VaultManager};
 use rusqlite::Connection;
@@ -11,7 +14,7 @@ fn open_vault() -> (tempfile::TempDir, VaultManager) {
     (dir, vault)
 }
 
-/// Dewey: `ENG.VLT.390.201.COR` (recoded from `ENG.VLT.310.201.COR`, which is the Agent type)
+/// Dewey: `ENG.VLT.390.201.COR` (recoded from `ENG.VLT.310.201.COR`, which was then the Agent type)
 #[test]
 fn eng_vlt_390_201_property_write_appends_a_change() {
     let (_dir, vault) = open_vault();
@@ -20,7 +23,7 @@ fn eng_vlt_390_201_property_write_appends_a_change() {
         .create_object(space, ObjectType::Task, "Write path", None)
         .unwrap();
     let heads_before = vault.object_heads(&doc.id).unwrap();
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     let before: i64 = conn
         .query_row(
             "SELECT COUNT(*) FROM changes WHERE object_id = ?1",
@@ -45,7 +48,7 @@ fn eng_vlt_390_201_property_write_appends_a_change() {
     assert_ne!(heads_before, heads_after);
 }
 
-/// Dewey: `ENG.VLT.390.203.COR` (recoded from `ENG.VLT.310.202.COR`, which is the Audio type)
+/// Dewey: `ENG.VLT.390.203.COR` (recoded from `ENG.VLT.310.202.COR`, which was then the Audio type)
 #[test]
 fn eng_vlt_390_203_heads_readable_without_loading_document() {
     let (_dir, vault) = open_vault();
@@ -64,7 +67,7 @@ fn eng_vlt_390_203_heads_readable_without_loading_document() {
         .unwrap();
 
     let heads = vault.object_heads(&doc.id).unwrap();
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     let doc_bytes: Vec<u8> = conn
         .query_row(
             "SELECT doc FROM snapshots WHERE object_id = ?1",
@@ -81,7 +84,7 @@ fn eng_vlt_390_203_heads_readable_without_loading_document() {
     assert_eq!(a, b);
 }
 
-/// Dewey: `ENG.VLT.390.204.COR` (recoded from `ENG.VLT.310.203.COR`, which is the Book type)
+/// Dewey: `ENG.VLT.390.204.COR` (recoded from `ENG.VLT.310.203.COR`, which was then the Book type)
 #[test]
 fn eng_vlt_390_204_values_are_native_in_the_document() {
     let (_dir, vault) = open_vault();
@@ -93,7 +96,7 @@ fn eng_vlt_390_204_values_are_native_in_the_document() {
         .set_object_property(&doc.id, "priority_score", "number", "42.5", true)
         .unwrap();
 
-    let conn = Connection::open(vault.data_dir().join("vault.sqlite")).unwrap();
+    let conn = vault.open_db_connection().unwrap();
     let doc_bytes: Vec<u8> = conn
         .query_row(
             "SELECT doc FROM snapshots WHERE object_id = ?1",
@@ -122,20 +125,14 @@ fn secrets_path(data_dir: &std::path::Path) -> std::path::PathBuf {
     std::path::PathBuf::from(p)
 }
 
-/// Dewey: `ENG.VLT.390.205.COR` (recoded from `ENG.VLT.310.204.COR`, which is the Bookmark type)
+/// Dewey: `ENG.VLT.390.205.COR` (recoded from `ENG.VLT.310.204.COR`, which was then the Bookmark type)
 #[test]
 fn eng_vlt_390_205_two_replicas_converge() {
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
 
-    // Same identity on both replicas (sibling sealed secret store).
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    std::fs::create_dir_all(dir_b.path()).unwrap();
-    std::fs::copy(secrets_path(dir_a.path()), secrets_path(dir_b.path())).unwrap();
-    drop(vault_a);
-
-    let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    let vault_b = VaultManager::init_or_load(dir_b.path()).unwrap();
+    let vault_b = saved_key::open_second_device(&vault_a, dir_b.path());
     assert_eq!(vault_a.public_key_hex(), vault_b.public_key_hex());
 
     let space = "space-personal-vault";
@@ -208,18 +205,13 @@ fn eng_vlt_390_205_two_replicas_converge() {
     ));
 }
 
-/// Dewey: `ENG.VLT.390.206.COR` (recoded from `ENG.VLT.310.205.COR`, which is the Collection type)
+/// Dewey: `ENG.VLT.390.206.COR` (recoded from `ENG.VLT.310.205.COR`, which was then the Collection type)
 #[test]
 fn eng_vlt_390_206_history_survives_150_edits() {
     let dir_a = tempdir().unwrap();
     let dir_b = tempdir().unwrap();
     let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    std::fs::create_dir_all(dir_b.path()).unwrap();
-    std::fs::copy(secrets_path(dir_a.path()), secrets_path(dir_b.path())).unwrap();
-    drop(vault_a);
-
-    let vault_a = VaultManager::init_or_load(dir_a.path()).unwrap();
-    let vault_b = VaultManager::init_or_load(dir_b.path()).unwrap();
+    let vault_b = saved_key::open_second_device(&vault_a, dir_b.path());
     let space = "space-personal-vault";
     let doc = vault_a
         .create_object_with_id("obj-hist", space, ObjectType::Note, "Hist", None)
@@ -254,7 +246,7 @@ fn eng_vlt_390_206_history_survives_150_edits() {
     assert_eq!(a.public_properties.get("n"), b.public_properties.get("n"));
 }
 
-/// Dewey: `ENG.VLT.390.207.COR` (recoded from `ENG.VLT.310.206.COR`, which is the Company type)
+/// Dewey: `ENG.VLT.390.207.COR` (recoded from `ENG.VLT.310.206.COR`, which was then the Company type)
 #[test]
 fn eng_vlt_390_207_malformed_identity_is_an_error() {
     let dir = tempdir().unwrap();

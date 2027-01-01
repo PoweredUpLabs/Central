@@ -1,14 +1,18 @@
 # Screen inventory
 
-> Every screen in the Figma file **Central — Screens & Workflows (Dewey v4)**,
-> page 1 Production. Links open the frame. Built 2026-12-03 (America/Denver).
+> Every screen in **Central — Screens & Workflows (Dewey v4)**
+> (<https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu>). Active builds live under
+> **`--- Screens`** (`154:45763`): Vault Entry `154:45767`, Home Page `264:41266`,
+> Object & Block Editor `1100:15042`, Views `1112:15041`. Frame links below are from
+> the 2026-12-03 Production draw (now migrated or mirrored on **`--- Screens`**; legacy
+> copies on **`References`** `154:27755` under **`--- Powerline's World`**). Built 2026-12-03 (America/Denver).
 
-Every screen uses the shell parts from page 3, which carry their own IDs:
+Shell chrome uses Team Library instances; shell parts carry their own IDs:
 
-- **Channel sidebar** (was Channels rail) `shell-channels-rail`: SHL.CHN.110.201 (Command Center), 120.201 (Pepper HQ), 210.101 / 210.201 (Spaces), 220.101 (Community Hubs), 410.201 (New Space). The Settings row is `UNCODED`.
-- **Space sidebar** `shell-space-sidebar`: SHL.SPC.110.201, 210.101, 210.201, 220.101, 220.201, 230.101, 230.102, 230.103, 240.201.
-- **Topbar** `shell-topbar`: SHL.TOP.110.101 (breadcrumb), 110.102 (back/forward), 120.101 (search), 130.201 (New), 140.101 (sync), 140.401 (Share), 150.201 (Ask Pepper).
-- **Co-Pilot drawer** `copilot-drawer`: AGT.DRW.210.501.
+- **Channel sidebar** (was Channels rail) `shell-channels-rail`: SHL.DOK.110.201 (Command Center), 120.201 (Agent CC), 210.101 / 210.201 (Spaces), 220.101 (Community Hubs), 410.201 (New Space). The Settings row is `UNCODED`.
+- **Space sidebar** `shell-space-sidebar`: SHL.RAL.210.009, 210.101, 210.201, 220.101, 220.201, 230.101, 230.102, 230.103, 240.201.
+- **Topbar** `shell-topbar`: SHL.TOP.110.101 (breadcrumb), 110.102 (back/forward), 120.101 (search), 130.201 (New), 140.101 (sync), 140.401 (Share), 150.201 (Ask Central Agent).
+- **Co-Pilot drawer** `copilot-drawer`: AGT.CMD.210.501.
 
 Codes in the last column sit on regions inside the screen (all `.DSK` unless shown).
 
@@ -16,19 +20,19 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
-| `CVS.DSH.210.101.DSK` | Global Command Center | CVS.DSH.110.201, 310.101–104 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=5-2) |
-| `CVS.DSH.220.101.DSK` | Space Overview dashboard | CVS.DSH.010.001, 110.201–202, 310.101, 310.103; tool widgets TOL.LDG/BIL/TIM/VOT .310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-220) |
-| `SHL.SPC.260.101.DSK` | All Objects | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-590) |
-| `SHL.CHN.240.101.DSK` | Notification inbox | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-888) |
+| `SHL.BNT.240.101.DSK` | Global Command Center | SHL.BNT.110.203, 310.101–104 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=5-2) |
+| `SHL.BNT.240.102.DSK` | Space Overview dashboard | SHL.BNT.010.002, 110.202–203, 310.101, 310.103; tool bentos APP.LDG/BIL/TIM/VOT .310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-220) |
+| `CVS.QRY.210.101.DSK` | All Objects (`all-objects-page`) | — | [open](https://www.figma.com/design/NBPi6LZ9HKe2En69WBqo7N?node-id=993-20861) (was `SHL.SPC.260.101`; S&W `1234:8733`) |
+| `SHL.DOK.240.101.DSK` | Notification inbox | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-888) |
 
 ## 2 · Object editor
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
 | `CVS.BLK.010.001.DSK` | Object editor | Editor body: CVS.BLK.110.201–203, 120.101, 120.201–202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1021) |
-| `CVS.BLK.210.303.DSK` | Slash menu | Editor body, plus TOL.BIL.350.201 (`/invoice`) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1318) |
-| `SHL.RSB.210.101.DSK` (was `CVS.BLK.130.101.DSK`) | Properties and backlinks | Editor body, plus CVS.BLK.150.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1641) |
-| `CVS.BLK.410.001.DSK` | Object menu | Editor body, plus CVS.BLK.160.101, CVS.SHR.410.401, SHL.HST.040.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1980) |
+| `CVS.BLK.210.303.DSK` | Slash menu | Editor body, plus PLG.INV.350.201 (`/invoice`) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1318) |
+| `SHL.RAL.270.001.DSK` (was `CVS.BLK.130.101.DSK`) | Properties and backlinks | Editor body, plus CVS.BLK.150.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1641) |
+| `CVS.BLK.410.001.DSK` | Object menu | Editor body, plus CVS.BLK.160.101, CVS.SHR.410.401, SHL.ENT.040.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-1980) |
 | `CVS.BLK.400.201.DSK` | New object: type, then template | Editor body, plus CVS.SCM.400.101–102 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2306) |
 | `CVS.BLK.160.101.DSK` | Version history | Editor body | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=9-2670) |
 
@@ -49,7 +53,7 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
 | `CVS.SCM.210.203.DSK` | Type library | CVS.SCM.210.201 (New type) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4116) |
-| `SHL.RSB.220.101.DSK` | Editing type sidebar (was `CVS.SCM.410.101`, retired) | CVS.SCM.210.202, 410.201, SHL.RSB.330.101, 330.201, 330.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4400) |
+| `SHL.RAL.250.001.DSK` | Editing type sidebar (was `CVS.SCM.410.101`, retired) | CVS.SCM.210.202, 410.201, SHL.RAL.330.101, 330.201, 330.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4400) |
 | `CVS.SCM.230.101.DSK` | Property library | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4691) |
 | `CVS.SCM.220.201.DSK` | Template editor | CVS.SCM.220.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-4979) |
 
@@ -57,10 +61,10 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
-| `AGT.CMD.210.201.DSK` | Pepper HQ (multi-agent center) | AGT.CMD.210.202, 210.203, 310.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5231) |
-| `AGT.OBJ.210.501.DSK` | Space agent chat | AGT.OBJ.110.401–404 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5425) |
-| `AGT.DRW.010.001.DSK` | Co-Pilot drawer on an object | CVS.BLK.010.001 (the object behind it) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5711) |
-| `AGT.ARB.410.501.DSK` | Conflict arbiter | CVS.BLK.010.001 (the object behind it) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-6001) |
+| `AGT.CMD.210.201.DSK` | Agent CC (multi-agent center) | AGT.CMD.210.202, 210.203, 310.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5231) |
+| `AGT.PRF.210.501.DSK` | Space agent chat | AGT.PRF.110.401–404 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5425) |
+| `AGT.CMD.010.001.DSK` | Co-Pilot drawer on an object | CVS.BLK.010.001 (the object behind it) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-5711) |
+| `SHL.CFL.410.501.DSK` | Conflict arbiter | CVS.BLK.010.001 (the object behind it) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-6001) |
 | `AGT.CMD.310.201.DSK` | Local model manager | AGT.RTR.210.201.COR | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=12-6254) |
 
 ## 6 · Sharing, Spaces and Bin
@@ -69,14 +73,15 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 |---|---|---|---|
 | `CVS.SHR.210.101.DSK` | Shared data | CVS.SHR.210.102, 210.103, 210.401 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-5888) |
 | `CVS.SHR.220.201.DSK` | Members | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-6194) |
-| `SHL.CHN.410.201.DSK` | New Space modal | SHL.CHN.410.203 (sandbox) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-6464) |
-| `SHL.SPC.240.201.DSK` | Bin | SHL.SPC.240.202, 240.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-6618) |
+| `SHL.DOK.410.201.DSK` | New Space modal | SHL.DOK.410.203 (sandbox) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-6464) |
+| `SHL.RAL.240.001.DSK` | Bin | SHL.RAL.240.202, 240.203 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-6618) |
 
 ## 7 · Marketplace and Settings
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
-| `MKT.STR.010.001.DSK` | Marketplace overlay | MKT.STR.110.101, THB/TPK/TTL/TPL .210.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-6924) |
+| `EXT.MKT.010.001.DSK` | Marketplace overlay | EXT.MKT.110.101; type tabs HUB · PCK · TMP (deferred) · PLG · TOL (TTL→TOL reinstated 2026-12-12) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-6924) |
+| `EXT.MGR.010.001.DSK` | Extension hub (list and details) | `.110.101` search, `.120.201` header, `.220.101` side rail list, `.410.101` remove dialog, `.910.101` nothing installed | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=4313-1584) |
 | `UNCODED` | Settings · Appearance | SHL.SET.210.201, 210.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-7140) |
 | `UNCODED` | Settings · Identity and vault | SHL.SET.220.101, 220.201, 220.202, 230.201, 240.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=13-7307) |
 
@@ -84,16 +89,16 @@ Codes in the last column sit on regions inside the screen (all `.DSK` unless sho
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
-| `TOL.LDG.210.201.DSK` | Ledger (double-entry) | TOL.LDG.220.201, 310.101; TOL.BIL.310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7038) |
-| `TOL.BIL.210.201.DSK` | Invoice board | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7350) |
-| `TOL.TIM.210.201.DSK` | Time auto-scheduler | TOL.TIM.350.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7619) |
-| `TOL.VOT.210.201.DSK` | Voting roadmap board | TOL.VOT.310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7889) |
+| `APP.LDG.210.201.DSK` | Ledger (double-entry) | APP.LDG.220.201, 310.101; PLG.INV.310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7038) |
+| `PLG.INV.210.201.DSK` | Invoice board | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7350) |
+| `PLG.TPO.210.201.DSK` | Time auto-scheduler | PLG.TPO.350.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7619) |
+| `TOL.POL.210.201.DSK` | Voting roadmap board | TOL.POL.310.101 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-7889) |
 
 ## 9 · Mobile
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
-| `SHL.HST.020.001.MOB` | Mobile bottom navigation (390×844) | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-8164) |
+| `SHL.ENT.020.001.MOB` | Mobile bottom navigation (390×844) | — | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=15-8164) |
 
 ## 10 · Workflows
 
@@ -101,22 +106,22 @@ Twelve flow boards in the [Workflows section](https://www.figma.com/design/6VXAV
 
 | Flow | IDs in order |
 |---|---|
-| First launch | CVS.DSH.210.101 → SHL.CHN.410.201 → SHL.CHN.410.203 → CVS.DSH.220.101 |
-| New Space | SHL.CHN.410.201 → SHL.CHN.210.201 → CVS.SHR.220.201 |
-| Create a type, then objects, then views | CVS.SCM.210.203 → 210.201 → SHL.RSB.220.101 / CVS.SCM.410.201 / 210.202 → 230.101 → CVS.QRY.210.201 → 220.201 |
+| First launch | SHL.BNT.240.101 → SHL.DOK.410.201 → SHL.DOK.410.203 → SHL.BNT.240.102 |
+| New Space | SHL.DOK.410.201 → SHL.DOK.210.201 → CVS.SHR.220.201 |
+| Create a type, then objects, then views | CVS.SCM.210.203 → 210.201 → SHL.RAL.250.001 / CVS.SCM.410.201 / 210.202 → 230.101 → CVS.QRY.210.201 → 220.201 |
 | Create an object: type, then template | SHL.TOP.130.201 → CVS.BLK.400.201 → CVS.SCM.220.201 / 220.202 → CVS.BLK.010.001 |
-| Edit an object | CVS.BLK.010.001 → 210.303 → SHL.RSB.210.101 → CVS.BLK.410.001 → 160.101 |
+| Edit an object | CVS.BLK.010.001 → 210.303 → SHL.RAL.270.001 → CVS.BLK.410.001 → 160.101 |
 | Share, then revoke | SHL.TOP.140.401 → CVS.SHR.220.201 → 210.101 → 210.102 / 210.103 → 210.401 |
-| Ask Pepper three ways | SHL.TOP.150.201 + AGT.DRW.010.001 · SHL.SPC.210.201 + AGT.OBJ.210.501 · SHL.CHN.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
-| Dashboards and widgets | CVS.DSH.210.101 → 220.101 → TOL.LDG.310.101 / TOL.BIL.310.101 |
-| Install from the marketplace | MKT.STR.010.001 → MKT.TPL.110.101 → MKT.TPL.210.201 → SHL.SPC.230.103 → TOL.LDG.210.201 |
-| Conflict resolution | SHL.TOP.140.101 → AGT.ARB.410.501 → CVS.BLK.010.001 |
-| Delete, restore or purge | CVS.BLK.410.001 → SHL.SPC.240.201 → 240.202 / 240.203 |
+| Ask Central Agent three ways | SHL.TOP.150.201 + AGT.CMD.010.001 · SHL.RAL.210.203 + AGT.PRF.210.501 · SHL.DOK.120.201 + AGT.CMD.210.201–203 · AGT.CMD.310.201 + AGT.RTR.210.201.COR |
+| Dashboards and bentos | SHL.BNT.240.101 → 240.102 → APP.LDG.310.101 / PLG.INV.310.101 |
+| Install from the marketplace | EXT.MKT.010.001 → EXT.MKT.113.101 → EXT.MKT.213.201 → SHL.RAL.210.005 → APP.LDG.210.201 |
+| Conflict resolution | SHL.TOP.140.101 → SHL.CFL.410.501 → CVS.BLK.010.001 |
+| Delete, restore or purge | CVS.BLK.410.001 → SHL.RAL.240.001 → 240.202 / 240.203 |
 | Settings and the vault | Settings (UNCODED) → SHL.SET.210.201 / 210.202 → 220.101 / 220.202 → 230.201 / 240.101 → 220.201 |
 
-## 11 · Vault and settings (Dev / Staging)
+## 11 · Vault and settings (`1 ∙ Vault Entry`)
 
-Drawn on the Dev / Staging page on 2026-12-03, in three sections: vault setup and unlock, Security and the app lock, and all Settings pages. They replace the two `UNCODED` Settings rows in section 7 once reviewed.
+Drawn 2026-12-03 (originally Dev / Staging; now built under **`--- Screens` → `1 ∙ Vault Entry`**, `154:45767`) in three sections: vault setup and unlock, Security and the app lock, and all Settings pages. They replace the two `UNCODED` Settings rows in section 7 once reviewed.
 
 | Screen ID | Screen | Also inside | Figma |
 |---|---|---|---|
@@ -124,6 +129,7 @@ Drawn on the Dev / Staging page on 2026-12-03, in three sections: vault setup an
 | `SHL.SET.020.001.DSK` | Vault · Your vault key | SHL.ONB.010.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=22-8015) |
 | `SHL.SET.030.001.DSK` | Vault · Make it yours | SHL.SET.220.204, 240.202, 240.203 (not built) | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=23-7994) |
 | `SHL.SET.040.001.DSK` | Vault · Setting up your vault | SHL.ONB.010.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=23-8047) |
+| `SHL.SET.040.002.DSK` | Vault · Vault is ready | SHL.ONB.010.201 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=207-21525) |
 | `SHL.SET.050.001.DSK` | Vault · Open your vault with its key | SHL.ONB.010.202 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=24-8017) |
 | `SHL.SET.060.001.DSK` | Vault · Unlock with PIN | SHL.SET.250.202, 250.303 | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=24-8094) |
 | `SHL.SET.060.002.DSK` | Vault · Unlock with password | `SHL.SET.250.202`, `SHL.SET.250.305` | [open](https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu?node-id=41-10069) |
@@ -144,4 +150,4 @@ Flows on that page: "Vault · first run" (010 → 020 → 030 → 040), "Vault �
 
 ## Not drawn yet
 
-Matrix view, mind-map view and range timeline, PLG setup screens, and mobile screens beyond SHL.HST.020.001. See [`findings.md`](findings.md).
+Matrix view, mind-map view and range timeline, PLG setup screens, and mobile screens beyond SHL.ENT.020.001. See [`findings.md`](findings.md).

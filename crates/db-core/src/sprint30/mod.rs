@@ -3,7 +3,7 @@
 //! Extends the existing settings stack and top-bar search. Sprint 2 keeps
 //! appearance, rail collapse, identity display, and vault wipe. Object lists
 //! go through [`VaultManager::query_objects`]. Local keys authorize the same
-//! object, view, chat, and widget actions the shell can, only in granted spaces.
+//! object, view, chat, and bento actions the shell can, only in granted spaces.
 //! The app PIN lives in the OS key store facade. System shortcuts stay fixed.
 
 mod keystore;
@@ -30,7 +30,7 @@ use search::{fuller_search as run_fuller_search, seed_search_corpus};
 
 const PERSONAL: &str = "space-personal-vault";
 const PROFILE_ID: &str = "profile-self";
-const APP_VERSION_CURRENT: &str = "0.0.2";
+const APP_VERSION_CURRENT: &str = env!("CARGO_PKG_VERSION");
 const APP_VERSION_AVAILABLE: &str = "0.2.0";
 
 /// One settings-and-search session backed by a vault plus host-local prefs.
@@ -183,7 +183,7 @@ impl Sprint30Session {
             "SHL.SET.800.801.DSK" => Ok(self.language.label()),
             "SHL.TOP.120.105.DSK" => Ok(self.search_label()),
             "SHL.SET.230.202.DSK" => Ok(if self.last_key_actions.is_empty() {
-                "object:|view:|chat:|widget:|other:|spaces:".into()
+                "object:|view:|chat:|bento:|other:|spaces:".into()
             } else {
                 self.last_key_actions.clone()
             }),
@@ -249,7 +249,7 @@ impl Sprint30Session {
         self.vault.create_object_with_id(
             PROFILE_ID,
             PERSONAL,
-            ObjectType::Custom("profile".into()),
+            ObjectType::Profile,
             &self.display_name,
             None,
         )?;
@@ -626,11 +626,10 @@ impl Sprint30Session {
             perform_shell_action(&self.vault, key, &self.alpha_id, ShellActionKind::Object)?;
         let view = perform_shell_action(&self.vault, key, &self.alpha_id, ShellActionKind::View)?;
         let chat = perform_shell_action(&self.vault, key, &self.alpha_id, ShellActionKind::Chat)?;
-        let widget =
-            perform_shell_action(&self.vault, key, &self.alpha_id, ShellActionKind::Widget)?;
+        let bento = perform_shell_action(&self.vault, key, &self.alpha_id, ShellActionKind::Bento)?;
         let other = perform_shell_action(&self.vault, key, &self.beta_id, ShellActionKind::Object)?;
         Ok(format!(
-            "object:{object}|view:{view}|chat:{chat}|widget:{widget}|other:{other}|spaces:{}",
+            "object:{object}|view:{view}|chat:{chat}|bento:{bento}|other:{other}|spaces:{}",
             self.alpha_name
         ))
     }

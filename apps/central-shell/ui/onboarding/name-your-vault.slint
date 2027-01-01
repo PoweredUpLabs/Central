@@ -1,0 +1,38 @@
+// Vault entry · Name your vault.
+// Made from Figma: Central — Screens & Workflows, frame 207:21168.
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+import { EntryField } from "../components/entry-field.slint";
+
+export component NameYourVaultScreen inherits EntryPage {
+    screen-code: "SHL.SET.030.001.DSK";
+    in-out property <string> vault-name;
+    in-out property <string> name-error;
+    callback next();
+
+    title: "Name your vault";
+    content-top: 404px;
+
+    Rectangle {
+        height: 92px;
+        field := EntryField {
+            y: 0;
+            placeholder: "Vault name";
+            code: "Vault name";
+            text <=> root.vault-name;
+            error: root.name-error;
+            init => { self.focus(); }
+            edited => { root.name-error = ""; }
+            accepted => { root.next(); }
+        }
+        HorizontalLayout {
+            y: 56px;
+            height: 36px;
+            alignment: center;
+            EntryButton {
+                label: "Continue";
+                code: "Continue";
+                clicked => { root.next(); }
+            }
+        }
+    }
+}

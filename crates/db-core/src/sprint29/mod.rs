@@ -1,7 +1,7 @@
 //! Sprint 29 — navigation, session, and chat.
 //!
 //! Device-local session, tabs, and recently-opened live under the host directory.
-//! Space objects, pins, widgets, and chat go through [`VaultManager::query_objects`].
+//! Space objects, pins, bentos, and chat go through [`VaultManager::query_objects`].
 //! The sandbox space stays separate from spaces the user creates. Object discussion
 //! stays apart from the Space conversation.
 
@@ -47,7 +47,7 @@ pub struct Sprint29Session {
     pub(crate) dock_badge: i64,
     pub(crate) member_favorites_step: usize,
     pub(crate) cleanup_step: usize,
-    pub(crate) widget_step: usize,
+    pub(crate) bento_step: usize,
     pub(crate) layout_step: usize,
     pub(crate) tree_icons_hidden: bool,
     pub(crate) recent_scope: RecentScope,
@@ -71,6 +71,8 @@ pub(crate) enum RecentScope {
     SpaceEdited,
     MemberEdited,
 }
+
+use crate::store::side_file::{read_side_file, write_side_file};
 
 impl RecentScope {
     pub(crate) fn as_str(self) -> &'static str {
@@ -130,7 +132,7 @@ impl Sprint29Session {
             dock_badge: 0,
             member_favorites_step: 0,
             cleanup_step: 0,
-            widget_step: 0,
+            bento_step: 0,
             layout_step: 0,
             tree_icons_hidden: false,
             recent_scope: RecentScope::DeviceOpened,
@@ -152,24 +154,24 @@ impl Sprint29Session {
     /// Accessible value for a Dewey id.
     pub fn label(&self, dewey: &str) -> Result<String, VaultError> {
         match dewey {
-            "SHL.HST.010.004.WEB" => self.browser_shell_label(),
-            "SHL.HST.040.201.DSK" => self.session_restore_label(),
-            "SHL.HST.040.202.DSK" => self.object_tabs_label(),
-            "SHL.HST.040.203.DSK" => self.side_by_side_label(),
-            "SHL.HST.060.001.MOB" => self.tablet_layout_label(),
-            "SHL.CHN.210.202.DSK" => self.channel_pins_label(),
-            "SHL.CHN.240.101.DSK" => self.notifications_label(),
-            "SHL.CHN.250.101.DSK" => self.contact_book_label(),
-            "SHL.CHN.410.203.DSK" => self.sandbox_label(),
-            "SHL.SPC.220.203.DSK" => self.empty_sections_label(),
-            "SHL.SPC.230.104.DSK" => self.member_favorites_label(),
-            "SHL.SPC.240.205.DSK" => self.cleanup_label(),
-            "SHL.SPC.250.204.DSK" => self.widget_from_object_label(),
-            "SHL.SPC.250.205.DSK" => self.widget_layout_label(),
-            "SHL.SPC.250.206.DSK" => self.tree_icons_label(),
-            "SHL.SPC.260.101.DSK" => self.all_objects_label(),
-            "SHL.SPC.260.202.DSK" => self.recently_label(),
-            "SHL.SPC.270.101.DSK" => self.three_pane_label(),
+            "SHL.ENT.010.004.WEB" => self.browser_shell_label(),
+            "SHL.ENT.040.201.DSK" => self.session_restore_label(),
+            "SHL.ENT.040.202.DSK" => self.object_tabs_label(),
+            "SHL.ENT.040.203.DSK" => self.side_by_side_label(),
+            "SHL.ENT.060.001.MOB" => self.tablet_layout_label(),
+            "SHL.DOK.210.202.DSK" => self.channel_pins_label(),
+            "SHL.DOK.240.101.DSK" => self.notifications_label(),
+            "SHL.DOK.250.101.DSK" => self.contact_book_label(),
+            "SHL.DOK.410.203.DSK" => self.sandbox_label(),
+            "SHL.RAL.210.102.DSK" => self.empty_sections_label(),
+            "SHL.RAL.210.008.DSK" => self.member_favorites_label(),
+            "SHL.RAL.240.101.DSK" => self.cleanup_label(),
+            "SHL.RAL.350.204.DSK" => self.bento_from_object_label(),
+            "SHL.RAL.350.205.DSK" => self.bento_layout_label(),
+            "SHL.RAL.350.206.DSK" => self.tree_icons_label(),
+            "CVS.QRY.210.101.DSK" => self.all_objects_label(),
+            "SHL.RAL.210.006.DSK" => self.recently_label(),
+            "SHL.RAL.020.101.DSK" => self.three_pane_label(),
             "CVS.BLK.260.207.DSK" => self.chat_actions_label(),
             "CVS.BLK.290.201.DSK" => self.object_discussion_label(),
             other => Err(VaultError::InvalidInput(format!(
@@ -181,24 +183,24 @@ impl Sprint29Session {
     /// Advances the control for `dewey` by one step.
     pub fn act(&mut self, dewey: &str) -> Result<(), VaultError> {
         match dewey {
-            "SHL.HST.010.004.WEB" => self.act_browser_shell(),
-            "SHL.HST.040.201.DSK" => self.act_session_restore(),
-            "SHL.HST.040.202.DSK" => self.act_object_tabs(),
-            "SHL.HST.040.203.DSK" => self.act_side_by_side(),
-            "SHL.HST.060.001.MOB" => self.act_tablet_layout(),
-            "SHL.CHN.210.202.DSK" => self.act_channel_pins(),
-            "SHL.CHN.240.101.DSK" => self.act_notifications(),
-            "SHL.CHN.250.101.DSK" => Ok(()),
-            "SHL.CHN.410.203.DSK" => self.act_sandbox(),
-            "SHL.SPC.220.203.DSK" => self.act_empty_sections(),
-            "SHL.SPC.230.104.DSK" => self.act_member_favorites(),
-            "SHL.SPC.240.205.DSK" => self.act_cleanup(),
-            "SHL.SPC.250.204.DSK" => self.act_widget_from_object(),
-            "SHL.SPC.250.205.DSK" => self.act_widget_layout(),
-            "SHL.SPC.250.206.DSK" => self.act_tree_icons(),
-            "SHL.SPC.260.101.DSK" => Ok(()),
-            "SHL.SPC.260.202.DSK" => self.act_recently(),
-            "SHL.SPC.270.101.DSK" => self.act_three_pane(),
+            "SHL.ENT.010.004.WEB" => self.act_browser_shell(),
+            "SHL.ENT.040.201.DSK" => self.act_session_restore(),
+            "SHL.ENT.040.202.DSK" => self.act_object_tabs(),
+            "SHL.ENT.040.203.DSK" => self.act_side_by_side(),
+            "SHL.ENT.060.001.MOB" => self.act_tablet_layout(),
+            "SHL.DOK.210.202.DSK" => self.act_channel_pins(),
+            "SHL.DOK.240.101.DSK" => self.act_notifications(),
+            "SHL.DOK.250.101.DSK" => Ok(()),
+            "SHL.DOK.410.203.DSK" => self.act_sandbox(),
+            "SHL.RAL.210.102.DSK" => self.act_empty_sections(),
+            "SHL.RAL.210.008.DSK" => self.act_member_favorites(),
+            "SHL.RAL.240.101.DSK" => self.act_cleanup(),
+            "SHL.RAL.350.204.DSK" => self.act_bento_from_object(),
+            "SHL.RAL.350.205.DSK" => self.act_bento_layout(),
+            "SHL.RAL.350.206.DSK" => self.act_tree_icons(),
+            "CVS.QRY.210.101.DSK" => Ok(()),
+            "SHL.RAL.210.006.DSK" => self.act_recently(),
+            "SHL.RAL.020.101.DSK" => self.act_three_pane(),
             "CVS.BLK.260.207.DSK" => self.act_chat_actions(),
             "CVS.BLK.290.201.DSK" => self.act_object_discussion(),
             other => Err(VaultError::InvalidInput(format!(
@@ -304,7 +306,12 @@ impl Sprint29Session {
         };
         let raw = serde_json::to_string_pretty(&file)
             .map_err(|err| VaultError::InvalidInput(err.to_string()))?;
-        fs::write(self.session_path(), raw)?;
+        write_side_file(
+            self.vault.side_key().as_ref(),
+            "state-json",
+            &self.session_path(),
+            raw.as_bytes(),
+        )?;
         Ok(())
     }
 
@@ -313,9 +320,10 @@ impl Sprint29Session {
         if !path.exists() {
             return Ok(());
         }
-        let raw = fs::read_to_string(&path)?;
-        let file: DeviceSessionFile =
-            serde_json::from_str(&raw).map_err(|err| VaultError::InvalidInput(err.to_string()))?;
+        let raw = read_side_file(self.vault.side_key().as_ref(), "state-json", &path)?
+            .unwrap_or_default();
+        let file: DeviceSessionFile = serde_json::from_slice(&raw)
+            .map_err(|err| VaultError::InvalidInput(err.to_string()))?;
         self.last_space = file.last_space;
         self.scroll_y = file.scroll_y;
         self.restore_home_last = file.home_opens_last;
@@ -335,10 +343,13 @@ impl Sprint29Session {
         if let Some(first) = self.tabs.first() {
             self.active_object = first.id.clone();
         }
-        fs::write(
-            self.recently_opened_path(),
+        write_side_file(
+            self.vault.side_key().as_ref(),
+            "state-json",
+            &self.recently_opened_path(),
             serde_json::to_string_pretty(&file.recently_opened)
-                .map_err(|err| VaultError::InvalidInput(err.to_string()))?,
+                .map_err(|err| VaultError::InvalidInput(err.to_string()))?
+                .as_bytes(),
         )?;
         Ok(())
     }
@@ -348,9 +359,10 @@ impl Sprint29Session {
         if !path.exists() {
             return Vec::new();
         }
-        fs::read_to_string(&path)
+        read_side_file(self.vault.side_key().as_ref(), "state-json", &path)
             .ok()
-            .and_then(|raw| serde_json::from_str(&raw).ok())
+            .flatten()
+            .and_then(|raw| serde_json::from_slice(&raw).ok())
             .unwrap_or_default()
     }
 
@@ -360,10 +372,13 @@ impl Sprint29Session {
         list.retain(|id| id != object_id);
         list.insert(0, object_id.to_string());
         list.truncate(20);
-        fs::write(
-            self.recently_opened_path(),
+        write_side_file(
+            self.vault.side_key().as_ref(),
+            "state-json",
+            &self.recently_opened_path(),
             serde_json::to_string_pretty(&list)
-                .map_err(|err| VaultError::InvalidInput(err.to_string()))?,
+                .map_err(|err| VaultError::InvalidInput(err.to_string()))?
+                .as_bytes(),
         )?;
         Ok(())
     }
@@ -413,24 +428,24 @@ mod tests {
     use super::*;
 
     pub(super) const ALL: &[&str] = &[
-        "SHL.HST.010.004.WEB",
-        "SHL.HST.040.201.DSK",
-        "SHL.HST.040.202.DSK",
-        "SHL.HST.040.203.DSK",
-        "SHL.HST.060.001.MOB",
-        "SHL.CHN.210.202.DSK",
-        "SHL.CHN.240.101.DSK",
-        "SHL.CHN.250.101.DSK",
-        "SHL.CHN.410.203.DSK",
-        "SHL.SPC.220.203.DSK",
-        "SHL.SPC.230.104.DSK",
-        "SHL.SPC.240.205.DSK",
-        "SHL.SPC.250.204.DSK",
-        "SHL.SPC.250.205.DSK",
-        "SHL.SPC.250.206.DSK",
-        "SHL.SPC.260.101.DSK",
-        "SHL.SPC.260.202.DSK",
-        "SHL.SPC.270.101.DSK",
+        "SHL.ENT.010.004.WEB",
+        "SHL.ENT.040.201.DSK",
+        "SHL.ENT.040.202.DSK",
+        "SHL.ENT.040.203.DSK",
+        "SHL.ENT.060.001.MOB",
+        "SHL.DOK.210.202.DSK",
+        "SHL.DOK.240.101.DSK",
+        "SHL.DOK.250.101.DSK",
+        "SHL.DOK.410.203.DSK",
+        "SHL.RAL.210.102.DSK",
+        "SHL.RAL.210.008.DSK",
+        "SHL.RAL.240.101.DSK",
+        "SHL.RAL.350.204.DSK",
+        "SHL.RAL.350.205.DSK",
+        "SHL.RAL.350.206.DSK",
+        "CVS.QRY.210.101.DSK",
+        "SHL.RAL.210.006.DSK",
+        "SHL.RAL.020.101.DSK",
         "CVS.BLK.260.207.DSK",
         "CVS.BLK.290.201.DSK",
     ];

@@ -1,0 +1,84 @@
+// Central — Team Library `switch` component (`SHL.ENT.011.021.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `670:20250`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component Switch inherits Rectangle {
+    in-out property <bool> checked: false;
+    in property <bool> enabled: true;
+    /// When true, off/on track colours contrast with a filled accent background.
+    in property <bool> on-accent-surface: false;
+    callback toggled(bool);
+    out property <bool> outline-shown;
+
+    width: 52px;
+    height: 32px;
+    border-radius: CentralTokens.radius-full;
+    background: !root.enabled
+        ? CentralTokens.color-bg-disabled
+        : (root.on-accent-surface
+            ? (root.checked
+                ? CentralTokens.color-on-accent
+                : CentralTokens.color-on-accent-track-off)
+            : (root.checked
+                ? CentralTokens.color-accent-bg-default
+                : CentralTokens.color-bg-surface-active));
+    border-width: root.outline-shown && root.enabled ? 2px : (root.checked && !root.on-accent-surface ? 0px : 1px);
+    border-color: root.outline-shown && root.enabled
+        ? (root.on-accent-surface ? CentralTokens.color-on-accent : CentralTokens.color-border-focus)
+        : (root.on-accent-surface
+            ? CentralTokens.color-on-accent-track-border
+            : CentralTokens.color-outline-subtle);
+    forward-focus: keys;
+    accessible-role: checkbox;
+    accessible-label: "SHL.ENT.011.021.DSK";
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+
+    keys := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.outline-shown = reason == FocusReason.tab-navigation;
+        }
+        focus-lost(reason) => {
+            root.outline-shown = false;
+        }
+        key-pressed(event) => {
+            root.outline-shown = true;
+            if event.text == " " || event.text == Key.Return {
+                root.checked = !root.checked;
+                root.toggled(root.checked);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    Rectangle {
+        x: root.checked ? parent.width - self.width - 4px : 4px;
+        y: (parent.height - self.height) / 2;
+        width: root.checked ? 24px : 20px;
+        height: root.checked ? 24px : 20px;
+        border-radius: CentralTokens.radius-full;
+        background: !root.enabled
+            ? CentralTokens.color-text-disabled
+            : (root.on-accent-surface && root.checked
+                ? CentralTokens.color-accent-bg-default
+                : CentralTokens.color-accent-text-on-filled);
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}

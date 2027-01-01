@@ -3,14 +3,28 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use db_core::host_state::state_dir;
+use db_core::key_choice::{check_no_other_vault, open_secret_store};
+use db_core::profile::{check_name, check_profile_picture, MAX_PROFILE_PICTURE_BYTES};
+use db_core::vault_creation::{
+    check_not_unfinished_vault, create_vault, is_unfinished_vault, CreateStep, NewVault,
+};
+use db_core::vault_location::{
+    check_new_vault_folder, move_vault, save_vault_dir, saved_vault_dir,
+};
+use db_core::vault_name::ACCOUNT_SETTINGS_ID;
 use db_core::{
     ObjectType, PropertyValue, QueryCapability, VaultError, VaultManager, ACCOUNT_SPACE_ID,
 };
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
-use vault_keys::{pin_verifier, store_account_phrase, Phrase, SealedFileStore, SecretStore};
+use vault_keys::{
+    host_device_secrets_path, legacy_sibling_secrets_path, pin_verifier, PartitionedSecretStore,
+    Phrase, SecretStore,
+};
 
-const ACCOUNT_SETTINGS_ID: &str = "account-settings";
+/// Shown for a vault that has no name, or that is not open.
+pub const NEUTRAL_VAULT_NAME: &str = "My Vault";
 
 /// Default loopback port for the local API (matches `local_api::DEFAULT_PORT`).
 pub const LOCAL_API_DEFAULT_PORT: u16 = 47231;
@@ -25,8 +39,6 @@ const PIN_VERIFIER_SECRET: &str = "central.app.pin.verifier";
 const LOCK_KIND_SECRET: &str = "central.app.lock.kind";
 /// Shortest app-lock password (SHL.SET.250.305).
 pub const MIN_LOCK_PASSWORD_CHARS: usize = 8;
-const LOCAL_SECRETS_PASSPHRASE: &str = "central-local-v1";
-
 /// SHL.SET.250.304 — shortest auto-lock the app accepts. Anything shorter (the old
 /// settings button set 1 second) locks the app constantly while someone is using it.
 pub const MIN_AUTO_LOCK_SECS: u64 = 60;
@@ -92,6 +104,36 @@ pub enum SettingsIntent {
     SetLocalOnly {
         confirmed: bool,
     },
+    /// Closes the local-only question without changing anything (SHL.SET.240.203).
+    CancelLocalOnly,
+    /// The vault's own name (CNTRL-F-167). Before the vault exists it is kept and saved
+    /// when the vault is made; the same goes for the display name, picture and local-only.
+    SetVaultName {
+        name: String,
+    },
+    /// Owner's name on the profile (SHL.SET.220.204).
+    SetDisplayName {
+        name: String,
+    },
+    /// Owner's picture, read from a PNG, JPEG or WebP file (SHL.SET.220.204).
+    SetProfilePicture {
+        path: PathBuf,
+    },
+    ClearProfilePicture,
+    /// Whether the vault about to be created saves its key on this device. On unless set
+    /// (CNTRL-F-167).
+    SetSaveKey {
+        save: bool,
+    },
+    /// Where the vault about to be created goes (SHL.SET.240.202).
+    ChooseVaultFolder {
+        path: PathBuf,
+    },
+    /// Moves the open vault (SHL.SET.240.202). Returns the vault at its new folder; the
+    /// caller must switch to it, because the old handle stops taking writes.
+    MoveVaultFolder {
+        path: PathBuf,
+    },
     ListDevices,
     RevokeDevice {
         device_pub: String,
@@ -108,6 +150,12 @@ pub enum SettingsIntent {
         password: String,
     },
     ClearPin,
+    /// Clears a forgotten PIN or password only when `words` matches the open vault's
+    /// recovery phrase (`SHL.SET.250.303`, `SHL.SET.250.305`). Leaves the vault and
+    /// its saved key unchanged so the user can immediately set a new PIN or password.
+    ResetLockWithKey {
+        words: String,
+    },
     Unlock {
         pin: String,
     },
@@ -145,10 +193,48 @@ pub struct DeviceRow {
     pub is_this_device: bool,
 }
 
+/// Setup answers given before the vault exists, saved once it does.
+#[derive(Clone, PartialEq, Default)]
+struct VaultSetup {
+    vault_name: Option<String>,
+    display_name: Option<String>,
+    picture: Option<Vec<u8>>,
+    network_mode: Option<NetworkMode>,
+    node_config: Option<String>,
+}
+
+impl std::fmt::Debug for VaultSetup {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("VaultSetup")
+            .field("vault_name", &self.vault_name)
+            .field("display_name", &self.display_name)
+            .field("picture_bytes", &self.picture.as_ref().map(Vec::len))
+            .field("network_mode", &self.network_mode)
+            .field(
+                "node_config_bytes",
+                &self.node_config.as_ref().map(String::len),
+            )
+            .finish()
+    }
+}
+
 /// Mutable settings surface state (PIN lock, phrase reveal, network confirm).
 #[derive(Debug, Clone, PartialEq)]
 pub struct SettingsState {
     pub data_dir: PathBuf,
+    /// Folder used when none was chosen; the saved location is kept beside it. `None`
+    /// (from [`SettingsState::new`]) means the folder can't be chosen or changed.
+    pub default_data_dir: Option<PathBuf>,
+    /// Vault name, empty when it has none or its key was not accepted yet. Screens show
+    /// [`SettingsState::shown_vault_name`].
+    pub vault_name: String,
+    pub display_name: String,
+    /// Content id of the saved picture; bytes come from `VaultManager::owner_picture_bytes`.
+    pub profile_picture: Option<String>,
+    /// While creating: the "save the key on this device" switch. After that: whether the
+    /// open vault's key is saved.
+    pub save_key: bool,
+    setup: VaultSetup,
     pub pending_phrase: Option<String>,
     pub phrase_ack_required: bool,
     pub phrase_revealed: Option<String>,
@@ -184,6 +270,12 @@ impl SettingsState {
         let vault_ready = vault_exists(&data_dir);
         Self {
             data_dir,
+            default_data_dir: None,
+            vault_name: String::new(),
+            display_name: String::new(),
+            profile_picture: None,
+            save_key: true,
+            setup: VaultSetup::default(),
             pending_phrase: None,
             phrase_ack_required: false,
             phrase_revealed: None,
@@ -209,6 +301,39 @@ impl SettingsState {
             local_api_port: LOCAL_API_DEFAULT_PORT,
         }
     }
+
+    /// State for the vault at its saved location, or `default_dir` when none was saved
+    /// (SHL.SET.240.202). Fails when the saved folder is missing: show that, don't offer
+    /// to create a vault.
+    pub fn at_saved_location(default_dir: impl Into<PathBuf>) -> Result<Self, SettingsError> {
+        let default_dir = default_dir.into();
+        let mut state = Self::new(saved_vault_dir(&default_dir)?);
+        state.default_data_dir = Some(default_dir);
+        Ok(state)
+    }
+
+    /// The name for "Verifying your key" and "Open vault": the opened vault's own name, or
+    /// [`NEUTRAL_VAULT_NAME`] until its key was accepted (CNTRL-F-274).
+    pub fn shown_vault_name(&self) -> &str {
+        if self.vault_name.is_empty() {
+            NEUTRAL_VAULT_NAME
+        } else {
+            &self.vault_name
+        }
+    }
+
+    /// Local-only is saved, but nothing enforces it yet: `db-sync` never reads the saved
+    /// mode. Screens must not say the vault syncs only locally while this is false
+    /// (SHL.SET.240.203).
+    pub fn local_only_enforced(&self) -> bool {
+        false
+    }
+
+    fn folder_root(&self) -> Result<&Path, SettingsError> {
+        self.default_data_dir
+            .as_deref()
+            .ok_or_else(|| SettingsError::Message("the vault folder can't be changed here".into()))
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -225,20 +350,15 @@ impl From<vault_keys::KeyError> for SettingsError {
     }
 }
 
-/// True when a vault database or sealed secrets store already exists at `data_dir`.
+/// True when a vault database or legacy secrets store already exists at `data_dir`. A vault
+/// whose creation never finished doesn't count.
 pub fn vault_exists(data_dir: &Path) -> bool {
-    data_dir.join("vault.sqlite").exists() || secrets_path(data_dir).exists()
+    (data_dir.join("vault.sqlite").exists() && !is_unfinished_vault(data_dir))
+        || legacy_sibling_secrets_path(data_dir).exists()
 }
 
-fn secrets_path(data_dir: &Path) -> PathBuf {
-    let mut p = data_dir.as_os_str().to_os_string();
-    p.push(".secrets");
-    PathBuf::from(p)
-}
-
-fn open_store(data_dir: &Path) -> Result<SealedFileStore, SettingsError> {
-    SealedFileStore::open(secrets_path(data_dir), LOCAL_SECRETS_PASSPHRASE)
-        .map_err(|e| SettingsError::Message(e.to_string()))
+fn open_store(data_dir: &Path) -> Result<PartitionedSecretStore, SettingsError> {
+    Ok(open_secret_store(data_dir, None)?)
 }
 
 fn truncate_pub(hex_key: &str) -> String {
@@ -248,7 +368,7 @@ fn truncate_pub(hex_key: &str) -> String {
     format!("{}…{}", &hex_key[..8], &hex_key[hex_key.len() - 8..])
 }
 
-fn ensure_account_settings(vault: &VaultManager) -> Result<(), SettingsError> {
+pub(crate) fn ensure_account_settings(vault: &VaultManager) -> Result<(), SettingsError> {
     if vault.get_object(ACCOUNT_SETTINGS_ID)?.is_none() {
         vault.create_object_with_id(
             ACCOUNT_SETTINGS_ID,
@@ -363,9 +483,61 @@ fn load_devices(vault: &VaultManager, state: &mut SettingsState) -> Result<(), S
     Ok(())
 }
 
+/// Keeps the vault key saved on this device only under the new PIN or password. A key
+/// that is not saved on this device has nothing to protect. While the key is already
+/// protected, it is in the open vault's memory and is wrapped again under the new secret.
+fn protect_saved_key(
+    store: &PartitionedSecretStore,
+    vault: Option<&VaultManager>,
+    secret: &str,
+) -> Result<(), SettingsError> {
+    let fail = |why: String| {
+        SettingsError::Message(format!(
+            "Your lock is on, but Central couldn't protect the vault key with it: {why}"
+        ))
+    };
+    // The open vault keeps the key in memory from here on: the saved copy goes under the lock.
+    if let Some(vault) = vault {
+        vault.hold_key_in_memory(&vault.recovery_phrase_words()?)?;
+    }
+    if store.vault_key_is_protected().unwrap_or(false) {
+        let vault = vault.ok_or_else(|| fail("the vault is not open".into()))?;
+        let words = vault.recovery_phrase_words()?;
+        store
+            .put(vault_keys::ACCOUNT_PHRASE_SECRET_NAME, words.as_bytes())
+            .map_err(|e| fail(e.to_string()))?;
+    }
+    match store.protect_vault_key(secret) {
+        Ok(()) | Err(vault_keys::KeyError::NotFound) => Ok(()),
+        Err(err) => Err(fail(err.to_string())),
+    }
+}
+
+/// Saves the vault key plain again when the lock is turned off. A key that is not
+/// protected is left as it is.
+fn release_key_protection(
+    state: &SettingsState,
+    vault: Option<&VaultManager>,
+) -> Result<(), SettingsError> {
+    let store = open_store(&state.data_dir)?;
+    if !store.vault_key_is_protected().unwrap_or(false) {
+        return Ok(());
+    }
+    let vault = vault.ok_or_else(|| {
+        SettingsError::Message(
+            "Open the vault to turn the lock off: its key is under the lock.".into(),
+        )
+    })?;
+    let words = vault.recovery_phrase_words()?;
+    store
+        .put(vault_keys::ACCOUNT_PHRASE_SECRET_NAME, words.as_bytes())
+        .map_err(|e| SettingsError::Message(e.to_string()))
+}
+
 /// Store the app-lock verifier (Argon2id, never the secret itself) and its kind.
 fn store_lock_secret(
     state: &mut SettingsState,
+    vault: Option<&VaultManager>,
     secret: &str,
     kind: &str,
 ) -> Result<(), SettingsError> {
@@ -386,10 +558,10 @@ fn store_lock_secret(
     state.pin_locked = false;
     state.lock_kind = kind.into();
     state.idle_ms = 0;
-    Ok(())
+    protect_saved_key(&store, vault, secret)
 }
 
-fn read_lock_kind(store: &SealedFileStore) -> Result<String, SettingsError> {
+fn read_lock_kind(store: &PartitionedSecretStore) -> Result<String, SettingsError> {
     let kind = store
         .get(LOCK_KIND_SECRET)
         .map_err(|e| SettingsError::Message(e.to_string()))?;
@@ -400,7 +572,9 @@ fn read_lock_kind(store: &SealedFileStore) -> Result<String, SettingsError> {
 }
 
 fn refresh_pin_flags(data_dir: &Path, state: &mut SettingsState) -> Result<(), SettingsError> {
-    if !secrets_path(data_dir).exists() {
+    let host = state_dir(data_dir)?;
+    if !host_device_secrets_path(&host).exists() && !legacy_sibling_secrets_path(data_dir).exists()
+    {
         state.pin_set = false;
         return Ok(());
     }
@@ -411,6 +585,36 @@ fn refresh_pin_flags(data_dir: &Path, state: &mut SettingsState) -> Result<(), S
         .is_some();
     state.lock_kind = read_lock_kind(&store)?;
     Ok(())
+}
+
+/// Puts the app lock as it stands when the app opens: locked when a PIN or password is set.
+/// A lock that cannot be read counts as set, so a fault never opens the app.
+pub fn lock_for_startup(state: &mut SettingsState) {
+    let data_dir = state.data_dir.clone();
+    if let Err(err) = refresh_pin_flags(&data_dir, state) {
+        state.pin_set = true;
+        state.last_error = err.to_string();
+    }
+    state.pin_locked = state.pin_set;
+    // The owner already typed the PIN or password to open the vault: not twice.
+    if UNLOCKED_AT_LAUNCH.swap(false, std::sync::atomic::Ordering::SeqCst) {
+        state.pin_locked = false;
+    }
+}
+
+static UNLOCKED_AT_LAUNCH: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+
+/// Call once the vault was opened with the owner's PIN or password at launch.
+pub fn mark_unlocked_at_launch() {
+    UNLOCKED_AT_LAUNCH.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Whether `words` are the open vault's key. Spacing between the words does not matter.
+pub fn is_vault_key(vault: &VaultManager, words: &str) -> Result<bool, SettingsError> {
+    let expected = vault.recovery_phrase_words()?;
+    let entered = words.split_whitespace();
+    Ok(words.split_whitespace().next().is_some() && entered.eq(expected.split_whitespace()))
 }
 
 /// Load settings projection from an open vault into `state`.
@@ -433,6 +637,9 @@ pub fn refresh_from_vault(
         }
     }
     read_account_settings(vault, state)?;
+    state.save_key = vault.vault_key_saved();
+    state.vault_name = vault.vault_name()?.unwrap_or_default();
+    read_profile(vault, state)?;
     load_devices(vault, state)?;
     refresh_pin_flags(vault.data_dir(), state)?;
     if state.pin_set && !state.pin_locked {
@@ -450,6 +657,129 @@ fn write_network_mode(vault: &VaultManager, mode: NetworkMode) -> Result<(), Set
         PropertyValue::Text(mode.as_str().into()),
         true,
     )?;
+    Ok(())
+}
+
+fn read_profile(vault: &VaultManager, state: &mut SettingsState) -> Result<(), SettingsError> {
+    let profile = vault.owner_profile()?;
+    state.display_name = profile.display_name;
+    state.profile_picture = profile.picture.map(|cid| cid.to_string());
+    Ok(())
+}
+
+/// Saves the mode, or keeps it for the vault about to be created.
+fn save_network_mode(
+    vault: Option<&VaultManager>,
+    state: &mut SettingsState,
+    mode: NetworkMode,
+) -> Result<(), SettingsError> {
+    match vault {
+        Some(vault) => write_network_mode(vault, mode)?,
+        None if state.vault_ready => {
+            return Err(SettingsError::Message("vault not open".into()));
+        }
+        None => state.setup.network_mode = Some(mode),
+    }
+    state.network_mode = mode;
+    Ok(())
+}
+
+/// The open vault, or `None` while one is being set up.
+fn vault_or_setup<'a>(
+    vault: Option<&'a VaultManager>,
+    state: &SettingsState,
+) -> Result<Option<&'a VaultManager>, SettingsError> {
+    if vault.is_none() && state.vault_ready {
+        return Err(SettingsError::Message("vault not open".into()));
+    }
+    Ok(vault)
+}
+
+fn read_picture(path: &Path) -> Result<Vec<u8>, SettingsError> {
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .and_then(|file| {
+            // One byte over the limit is enough to refuse a file of any size.
+            file.take(MAX_PROFILE_PICTURE_BYTES as u64 + 1)
+                .read_to_end(&mut bytes)
+        })
+        .map_err(|err| SettingsError::Message(format!("Central can't read that picture: {err}")))?;
+    check_profile_picture(&bytes)?;
+    Ok(bytes)
+}
+
+/// Makes the vault from the key that was shown, the setup answers and `fill`. On an error
+/// nothing is left of it, and the same key and answers can be tried again.
+pub(crate) fn make_vault(
+    state: &mut SettingsState,
+    fill: impl FnOnce(&VaultManager) -> Result<(), SettingsError>,
+    at: &dyn Fn(CreateStep) -> Result<(), SettingsError>,
+) -> Result<VaultManager, SettingsError> {
+    let words = state
+        .pending_phrase
+        .as_deref()
+        .ok_or_else(|| SettingsError::Message("Show the vault key first.".into()))?;
+    let phrase = Phrase::parse(words)?;
+    let setup = &state.setup;
+    let created = create_vault(
+        &NewVault {
+            vault_dir: &state.data_dir,
+            default_dir: state.default_data_dir.as_deref(),
+            phrase: &phrase,
+            save_key: state.save_key,
+        },
+        |vault| {
+            save_setup(vault, setup)?;
+            fill(vault)
+        },
+        at,
+    )?;
+    state.setup = VaultSetup::default();
+    state.pending_phrase = None;
+    state.phrase_ack_required = false;
+    state.vault_ready = true;
+    // The vault is made whatever happens here, so the caller must get it.
+    if let Err(err) = refresh_from_vault(&created, state) {
+        state.last_error = err.to_string();
+    }
+    // Fresh create should not start locked.
+    state.pin_locked = false;
+    Ok(created)
+}
+
+/// Saves the folder and the setup answers for a restored vault. Safe to repeat: the answers
+/// are dropped only once all of them are saved.
+fn finish_setup(vault: &VaultManager, state: &mut SettingsState) -> Result<(), SettingsError> {
+    if let Some(default_dir) = &state.default_data_dir {
+        if saved_vault_dir(default_dir).ok().as_ref() != Some(&state.data_dir) {
+            save_vault_dir(default_dir, &state.data_dir)?;
+        }
+    }
+    save_setup(vault, &state.setup)?;
+    state.setup = VaultSetup::default();
+    Ok(())
+}
+
+fn save_setup(vault: &VaultManager, setup: &VaultSetup) -> Result<(), SettingsError> {
+    if let Some(name) = &setup.vault_name {
+        ensure_account_settings(vault)?;
+        vault.set_vault_name(name)?;
+    }
+    if let Some(name) = &setup.display_name {
+        vault.set_owner_display_name(name)?;
+    }
+    if let Some(picture) = &setup.picture {
+        vault.set_owner_picture(picture)?;
+    }
+    if let Some(mode) = setup.network_mode {
+        // A server file imported and then left for another network is not kept.
+        if let (NetworkMode::SelfHosted, Some(toml)) = (mode, &setup.node_config) {
+            ensure_account_settings(vault)?;
+            write_node_config(vault, toml)?;
+        }
+        write_network_mode(vault, mode)?;
+    }
     Ok(())
 }
 
@@ -495,7 +825,7 @@ fn find_device_id(vault: &VaultManager, device_pub: &str) -> Result<Option<Strin
     Ok(None)
 }
 
-/// Apply a settings intent. Returns a newly created vault for create/restore.
+/// Apply a settings intent. Returns the vault to switch to after create, restore or move.
 pub fn apply_settings_intent(
     vault: Option<&VaultManager>,
     state: &mut SettingsState,
@@ -506,37 +836,24 @@ pub fn apply_settings_intent(
         SettingsIntent::CreateVault { phrase_ack } => {
             if state.pending_phrase.is_none() {
                 let phrase = Phrase::generate();
+                // Before the new key is shown, not after it was written down.
+                check_no_other_vault(&state.data_dir, &phrase)?;
                 state.pending_phrase = Some(phrase.words());
                 state.phrase_ack_required = true;
             }
             if !*phrase_ack {
                 return Ok(None);
             }
-            let words = state
-                .pending_phrase
-                .clone()
-                .ok_or_else(|| SettingsError::Message("no pending phrase".into()))?;
-            let phrase = Phrase::parse(&words)?;
-            std::fs::create_dir_all(&state.data_dir)
-                .map_err(|e| SettingsError::Message(e.to_string()))?;
-            let store = open_store(&state.data_dir)?;
-            store_account_phrase(&store, &phrase)?;
-            let created = VaultManager::init_with_phrase(&state.data_dir, &phrase, &store)?;
-            state.pending_phrase = None;
-            state.phrase_ack_required = false;
-            state.vault_ready = true;
-            refresh_from_vault(&created, state)?;
-            // Fresh create should not start locked.
-            state.pin_locked = false;
-            Ok(Some(created))
+            make_vault(state, |_| Ok(()), &|_| Ok(())).map(Some)
         }
         SettingsIntent::RestoreVault { words } => {
             let phrase = Phrase::parse(words)?;
             std::fs::create_dir_all(&state.data_dir)
                 .map_err(|e| SettingsError::Message(e.to_string()))?;
-            let store = open_store(&state.data_dir)?;
-            store_account_phrase(&store, &phrase)?;
+            // Saves the key unless this device was told not to when the vault was created.
+            let store = open_secret_store(&state.data_dir, Some(&phrase))?;
             let created = VaultManager::init_with_phrase(&state.data_dir, &phrase, &store)?;
+            finish_setup(&created, state)?;
             state.vault_ready = true;
             refresh_from_vault(&created, state)?;
             state.pin_locked = false;
@@ -567,7 +884,7 @@ pub fn apply_settings_intent(
             Ok(None)
         }
         SettingsIntent::SetNetworkMode { mode } => {
-            let vault = vault.ok_or_else(|| SettingsError::Message("vault not open".into()))?;
+            let vault = vault_or_setup(vault, state)?;
             if *mode == NetworkMode::LocalOnly && !state.local_only_confirm_pending {
                 // Require confirmation path via SetLocalOnly.
                 state.local_only_confirm_pending = true;
@@ -576,21 +893,24 @@ pub fn apply_settings_intent(
             if *mode != NetworkMode::LocalOnly {
                 state.local_only_confirm_pending = false;
             }
-            state.network_mode = *mode;
-            write_network_mode(vault, *mode)?;
+            save_network_mode(vault, state, *mode)?;
             Ok(None)
         }
         SettingsIntent::ImportNodeConfig { toml } => {
-            let vault = vault.ok_or_else(|| SettingsError::Message("vault not open".into()))?;
+            let vault = vault_or_setup(vault, state)?;
             validate_node_config_toml(toml)?;
+            if let Some(vault) = vault {
+                write_node_config(vault, toml)?;
+            } else {
+                // Before the vault exists, the file is saved with it.
+                state.setup.node_config = Some(toml.clone());
+            }
             state.node_config_toml = toml.clone();
-            state.network_mode = NetworkMode::SelfHosted;
-            write_node_config(vault, toml)?;
-            write_network_mode(vault, NetworkMode::SelfHosted)?;
+            save_network_mode(vault, state, NetworkMode::SelfHosted)?;
             Ok(None)
         }
         SettingsIntent::SetLocalOnly { confirmed } => {
-            let vault = vault.ok_or_else(|| SettingsError::Message("vault not open".into()))?;
+            let vault = vault_or_setup(vault, state)?;
             if !*confirmed {
                 state.local_only_confirm_pending = true;
                 return Ok(None);
@@ -599,10 +919,88 @@ pub fn apply_settings_intent(
                 state.local_only_confirm_pending = true;
                 return Ok(None);
             }
+            save_network_mode(vault, state, NetworkMode::LocalOnly)?;
             state.local_only_confirm_pending = false;
-            state.network_mode = NetworkMode::LocalOnly;
-            write_network_mode(vault, NetworkMode::LocalOnly)?;
             Ok(None)
+        }
+        SettingsIntent::CancelLocalOnly => {
+            state.local_only_confirm_pending = false;
+            Ok(None)
+        }
+        SettingsIntent::SetVaultName { name } => {
+            let name = check_name(name)?.to_string();
+            match vault_or_setup(vault, state)? {
+                Some(vault) => {
+                    ensure_account_settings(vault)?;
+                    vault.set_vault_name(&name)?;
+                }
+                None => state.setup.vault_name = Some(name.clone()),
+            }
+            state.vault_name = name;
+            Ok(None)
+        }
+        SettingsIntent::SetDisplayName { name } => {
+            let name = check_name(name)?.to_string();
+            match vault_or_setup(vault, state)? {
+                Some(vault) => vault.set_owner_display_name(&name)?,
+                None => state.setup.display_name = Some(name.clone()),
+            }
+            state.display_name = name;
+            Ok(None)
+        }
+        SettingsIntent::SetProfilePicture { path } => {
+            let vault = vault_or_setup(vault, state)?;
+            let bytes = read_picture(path)?;
+            match vault {
+                Some(vault) => {
+                    state.profile_picture = Some(vault.set_owner_picture(&bytes)?.to_string());
+                }
+                None => state.setup.picture = Some(bytes),
+            }
+            Ok(None)
+        }
+        SettingsIntent::ClearProfilePicture => {
+            if let Some(vault) = vault_or_setup(vault, state)? {
+                vault.clear_owner_picture()?;
+            }
+            state.setup.picture = None;
+            state.profile_picture = None;
+            Ok(None)
+        }
+        SettingsIntent::SetSaveKey { save } => {
+            if vault.is_some() || state.vault_ready {
+                return Err(SettingsError::Message(
+                    "Saving the key is chosen when a vault is created.".into(),
+                ));
+            }
+            state.save_key = *save;
+            Ok(None)
+        }
+        SettingsIntent::ChooseVaultFolder { path } => {
+            if vault.is_some() || state.vault_ready {
+                return Err(SettingsError::Message(
+                    "The vault already exists. Move it instead.".into(),
+                ));
+            }
+            let default_dir = state.folder_root()?;
+            check_not_unfinished_vault(path)?;
+            if path != default_dir {
+                check_new_vault_folder(default_dir, path)?;
+            }
+            state.data_dir = path.clone();
+            Ok(None)
+        }
+        SettingsIntent::MoveVaultFolder { path } => {
+            let vault = vault.ok_or_else(|| SettingsError::Message("vault not open".into()))?;
+            let moved = move_vault(vault, path, state.folder_root()?)?;
+            let pin_locked = state.pin_locked;
+            state.data_dir = path.clone();
+            // The vault has moved whatever happens here, so the caller must get it.
+            if let Err(err) = refresh_from_vault(&moved, state) {
+                state.last_error = err.to_string();
+            }
+            state.pin_locked = pin_locked;
+            Ok(Some(moved))
         }
         SettingsIntent::ListDevices => {
             let vault = vault.ok_or_else(|| SettingsError::Message("vault not open".into()))?;
@@ -642,7 +1040,7 @@ pub fn apply_settings_intent(
                     "PIN must be at least 4 digits".into(),
                 ));
             }
-            store_lock_secret(state, pin, "pin")?;
+            store_lock_secret(state, vault, pin, "pin")?;
             Ok(None)
         }
         SettingsIntent::SetPassword { password } => {
@@ -651,10 +1049,11 @@ pub fn apply_settings_intent(
                     "Password must be at least {MIN_LOCK_PASSWORD_CHARS} characters"
                 )));
             }
-            store_lock_secret(state, password, "password")?;
+            store_lock_secret(state, vault, password, "password")?;
             Ok(None)
         }
         SettingsIntent::ClearPin => {
+            release_key_protection(state, vault)?;
             let store = open_store(&state.data_dir)?;
             let _ = store.delete(PIN_SALT_SECRET);
             let _ = store.delete(PIN_VERIFIER_SECRET);
@@ -662,6 +1061,22 @@ pub fn apply_settings_intent(
             state.pin_set = false;
             state.pin_locked = false;
             state.lock_kind = "pin".into();
+            Ok(None)
+        }
+        SettingsIntent::ResetLockWithKey { words } => {
+            let vault = vault.ok_or_else(|| SettingsError::Message("vault not open".into()))?;
+            if !is_vault_key(vault, words)? {
+                return Err(SettingsError::Message("incorrect vault key".into()));
+            }
+            release_key_protection(state, Some(vault))?;
+            let store = open_store(&state.data_dir)?;
+            let _ = store.delete(PIN_SALT_SECRET);
+            let _ = store.delete(PIN_VERIFIER_SECRET);
+            let _ = store.delete(LOCK_KIND_SECRET);
+            state.pin_set = false;
+            state.pin_locked = false;
+            state.lock_kind = "pin".into();
+            state.idle_ms = 0;
             Ok(None)
         }
         SettingsIntent::Unlock { pin } => {

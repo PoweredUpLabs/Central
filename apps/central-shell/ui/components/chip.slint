@@ -1,0 +1,150 @@
+// Central — Team Library `chip` component (`SHL.ENT.011.036.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `243:425`.
+// Rounded square (8px radius), not a pill.
+import { CentralTokens } from "../design-tokens.slint";
+
+export enum ChipColor {
+    default,
+    red,
+    orange,
+    amber,
+    yellow,
+    green,
+    teal,
+    blue,
+    indigo,
+    purple,
+    pink,
+    gray,
+}
+
+export component Chip inherits Rectangle {
+    in property <string> label: "Label";
+    in property <ChipColor> tone: ChipColor.default;
+    in property <bool> removable: false;
+    in property <bool> selected: false;
+    in property <bool> enabled: true;
+    callback clicked();
+    callback removed();
+    out property <bool> outline-shown;
+
+    property <color> tone-bg: root.tone == ChipColor.red ? CentralTokens.color-tag-red-bg
+        : root.tone == ChipColor.orange ? CentralTokens.color-tag-orange-bg
+        : root.tone == ChipColor.amber ? CentralTokens.color-tag-amber-bg
+        : root.tone == ChipColor.yellow ? CentralTokens.color-tag-yellow-bg
+        : root.tone == ChipColor.green ? CentralTokens.color-tag-green-bg
+        : root.tone == ChipColor.teal ? CentralTokens.color-tag-teal-bg
+        : root.tone == ChipColor.blue ? CentralTokens.color-tag-blue-bg
+        : root.tone == ChipColor.indigo ? CentralTokens.color-tag-indigo-bg
+        : root.tone == ChipColor.purple ? CentralTokens.color-tag-violet-bg
+        : root.tone == ChipColor.pink ? CentralTokens.color-tag-pink-bg
+        : root.tone == ChipColor.gray ? CentralTokens.color-bg-surface-elevated
+        : CentralTokens.color-bg-surface-elevated;
+
+    property <color> tone-fg: root.tone == ChipColor.red ? CentralTokens.color-tag-red-fg
+        : root.tone == ChipColor.orange ? CentralTokens.color-tag-orange-fg
+        : root.tone == ChipColor.amber ? CentralTokens.color-tag-amber-fg
+        : root.tone == ChipColor.yellow ? CentralTokens.color-tag-yellow-fg
+        : root.tone == ChipColor.green ? CentralTokens.color-tag-green-fg
+        : root.tone == ChipColor.teal ? CentralTokens.color-tag-teal-fg
+        : root.tone == ChipColor.blue ? CentralTokens.color-tag-blue-fg
+        : root.tone == ChipColor.indigo ? CentralTokens.color-tag-indigo-fg
+        : root.tone == ChipColor.purple ? CentralTokens.color-tag-violet-fg
+        : root.tone == ChipColor.pink ? CentralTokens.color-tag-pink-fg
+        : root.tone == ChipColor.gray ? CentralTokens.color-on-surface-variant
+        : CentralTokens.color-on-surface;
+
+    height: 28px;
+    width: row.preferred-width;
+    border-radius: CentralTokens.radius-md;
+    background: !root.enabled
+        ? CentralTokens.color-bg-disabled
+        : (root.selected
+            ? CentralTokens.color-accent-bg-muted
+            : (touch.has-hover ? CentralTokens.color-bg-surface-active : root.tone-bg));
+    border-width: root.outline-shown && root.enabled ? 2px : 0px;
+    border-color: root.outline-shown && root.enabled
+        ? CentralTokens.color-border-focus
+        : CentralTokens.color-accent-border-outline;
+    forward-focus: keys;
+    accessible-role: button;
+    accessible-label: "SHL.ENT.011.036.DSK";
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.clicked();
+        }
+    }
+
+    keys := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.outline-shown = reason == FocusReason.tab-navigation;
+        }
+        focus-lost(reason) => {
+            root.outline-shown = false;
+        }
+        key-pressed(event) => {
+            root.outline-shown = true;
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            if root.removable && (event.text == Key.Delete || event.text == Key.Backspace) {
+                root.removed();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    row := HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: root.removable ? CentralTokens.spacing-xs : CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        alignment: center;
+
+        Text {
+            text: root.label;
+            color: root.enabled ? root.tone-fg : CentralTokens.color-text-disabled;
+            font-size: CentralTokens.font-label;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+
+        if root.removable : Rectangle {
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-full;
+            background: rm.has-hover && root.enabled ? CentralTokens.color-bg-surface-active : transparent;
+
+            Text {
+                text: "×";
+                color: root.enabled ? root.tone-fg : CentralTokens.color-text-disabled;
+                font-size: CentralTokens.font-label;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            rm := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: root.enabled ? pointer : default;
+                accessible-role: button;
+                accessible-label: "SHL.ENT.011.036.DSK";
+                accessible-value: "remove";
+                clicked => {
+                    root.removed();
+                }
+            }
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            root.clicked();
+        }
+    }
+}

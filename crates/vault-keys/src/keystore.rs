@@ -14,13 +14,34 @@ use crate::phrase::Phrase;
 use crate::seal::{open, seal, KeyError};
 
 #[cfg(target_os = "linux")]
+use crate::profile::check_os_entry;
+#[cfg(target_os = "linux")]
 use secret_service::{EncryptionType, SecretService};
 
 /// Secret-store name for the recovery phrase (reveal-only path).
 pub const ACCOUNT_PHRASE_SECRET_NAME: &str = "central.account.phrase";
 
-const APP_ATTR: &str = "central";
+/// Name Central saves its secrets under in every OS store (`keyring` service, Secret
+/// Service `app` attribute).
+pub const OS_STORE_SERVICE: &str = "central";
+
+/// Label of a secret in the Linux keyring, as Passwords and Keys lists it.
+pub fn secret_service_label(name: &str) -> String {
+    format!("{OS_STORE_SERVICE}:{name}")
+}
+
 const FILE_STORE_AAD: &[u8] = b"central/sealed-file-store/v1";
+/// Passphrase for the legacy sibling `{vault_dir}.secrets` store (pre CNTRL-F-080).
+pub const LEGACY_SIBLING_SECRETS_PASSPHRASE: &str = "central-local-v1";
+
+/// Secret names migrated from the legacy sibling store into host device secrets.
+pub const LEGACY_DEVICE_SECRET_NAME: &str = "central.device.secret";
+pub const LEGACY_DEVICE_CERT_NAME: &str = "central.device.cert";
+pub const LEGACY_HOST_PIN_SECRET_NAMES: &[&str] = &[
+    "central.app.pin.salt",
+    "central.app.pin.verifier",
+    "central.app.lock.kind",
+];
 const PIN_PARAMS_M_KIB: u32 = 19 * 1024;
 const PIN_PARAMS_T: u32 = 2;
 const PIN_PARAMS_P: u32 = 1;
@@ -92,8 +113,28 @@ impl SecretServiceStore {
     #[cfg(target_os = "linux")]
     fn block_on<F, T>(fut: F) -> Result<T, KeyError>
     where
-        F: std::future::Future<Output = Result<T, KeyError>>,
+        F: std::future::Future<Output = Result<T, KeyError>> + Send + 'static,
+        T: Send + 'static,
     {
+        if tokio::runtime::Handle::try_current().is_ok() {
+            let (tx, rx) = std::sync::mpsc::sync_channel(1);
+            std::thread::spawn(move || {
+                let rt = match tokio::runtime::Builder::new_current_thread()
+                    .enable_all()
+                    .build()
+                {
+                    Ok(rt) => rt,
+                    Err(e) => {
+                        let _ = tx.send(Err(KeyError::Store(e.to_string())));
+                        return;
+                    }
+                };
+                let _ = tx.send(rt.block_on(fut));
+            });
+            return rx
+                .recv()
+                .map_err(|_| KeyError::Store("Secret Service worker dropped".into()))?;
+        }
         let rt = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
@@ -111,6 +152,7 @@ impl Default for SecretServiceStore {
 #[cfg(target_os = "linux")]
 impl SecretStore for SecretServiceStore {
     fn put(&self, name: &str, secret: &[u8]) -> Result<(), KeyError> {
+        check_os_entry(name)?;
         let name = name.to_string();
         let secret = secret.to_vec();
         Self::block_on(async move {
@@ -122,7 +164,7 @@ impl SecretStore for SecretServiceStore {
                 .await
                 .map_err(|e| KeyError::Store(e.to_string()))?;
             let mut attrs = HashMap::new();
-            attrs.insert("app", APP_ATTR);
+            attrs.insert("app", OS_STORE_SERVICE);
             attrs.insert("name", name.as_str());
             if let Ok(items) = collection.search_items(attrs.clone()).await {
                 for item in items {
@@ -131,7 +173,7 @@ impl SecretStore for SecretServiceStore {
             }
             collection
                 .create_item(
-                    &format!("central:{name}"),
+                    &secret_service_label(&name),
                     attrs,
                     &secret,
                     true,
@@ -144,6 +186,7 @@ impl SecretStore for SecretServiceStore {
     }
 
     fn get(&self, name: &str) -> Result<Option<Vec<u8>>, KeyError> {
+        check_os_entry(name)?;
         let name = name.to_string();
         Self::block_on(async move {
             let ss = SecretService::connect(EncryptionType::Dh)
@@ -154,7 +197,7 @@ impl SecretStore for SecretServiceStore {
                 .await
                 .map_err(|e| KeyError::Store(e.to_string()))?;
             let mut attrs = HashMap::new();
-            attrs.insert("app", APP_ATTR);
+            attrs.insert("app", OS_STORE_SERVICE);
             attrs.insert("name", name.as_str());
             let items = collection
                 .search_items(attrs)
@@ -172,6 +215,7 @@ impl SecretStore for SecretServiceStore {
     }
 
     fn delete(&self, name: &str) -> Result<(), KeyError> {
+        check_os_entry(name)?;
         let name = name.to_string();
         Self::block_on(async move {
             let ss = SecretService::connect(EncryptionType::Dh)
@@ -182,7 +226,7 @@ impl SecretStore for SecretServiceStore {
                 .await
                 .map_err(|e| KeyError::Store(e.to_string()))?;
             let mut attrs = HashMap::new();
-            attrs.insert("app", APP_ATTR);
+            attrs.insert("app", OS_STORE_SERVICE);
             attrs.insert("name", name.as_str());
             let items = collection
                 .search_items(attrs)
@@ -234,6 +278,11 @@ pub struct SealedFileStore {
 }
 
 impl SealedFileStore {
+    /// On-disk path of this store (host-local only; never under vault data).
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
     /// Open or create a sealed file at `path`, deriving the file key from `passphrase`.
     pub fn open(path: impl AsRef<Path>, passphrase: &str) -> Result<Self, KeyError> {
         if passphrase.is_empty() {
@@ -273,6 +322,21 @@ impl SealedFileStore {
             store.persist()?;
             Ok(store)
         }
+    }
+
+    /// Opens a file sealed under `old`, then seals it again under `new` with a fresh salt.
+    /// Used to move a file off a passphrase that is built into the app.
+    pub fn open_rekeyed(path: impl AsRef<Path>, old: &str, new: &str) -> Result<Self, KeyError> {
+        let mut store = Self::open(path, old)?;
+        if new.is_empty() {
+            return Err(KeyError::Store("passphrase required".into()));
+        }
+        let mut salt = [0u8; 16];
+        rand::rngs::OsRng.fill_bytes(&mut salt);
+        store.key = file_key_from_passphrase(new, &salt)?;
+        store.salt = salt;
+        store.persist()?;
+        Ok(store)
     }
 
     fn persist(&self) -> Result<(), KeyError> {
@@ -382,7 +446,7 @@ pub fn store_account_phrase(store: &dyn SecretStore, phrase: &Phrase) -> Result<
     store.put(ACCOUNT_PHRASE_SECRET_NAME, phrase.words().as_bytes())
 }
 
-/// Explicit reveal of the stored recovery phrase (only recovery path).
+/// Read the vault key from the local OS credential store (settings reveal / copy only).
 pub fn reveal_account_phrase(store: &dyn SecretStore) -> Result<Phrase, KeyError> {
     let bytes = store
         .get(ACCOUNT_PHRASE_SECRET_NAME)?

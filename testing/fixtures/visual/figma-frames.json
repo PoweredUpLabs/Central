@@ -1,0 +1,16 @@
+{
+  "file_key": "6VXAVTK9pJc1hTw0nyKvhu",
+  "file_name": "Central — Screens & Workflows",
+  "screens": {
+    "main_shell": {
+      "desktop_2560x1440": { "node_id": "", "scale": 1, "width": 2560, "height": 1440 },
+      "ultrawide_3440x1440": { "node_id": "", "scale": 1, "width": 3440, "height": 1440 },
+      "phone_390x844_at3x": { "node_id": "", "scale": 3, "width": 390, "height": 844 }
+    },
+    "object_editor_right_side_rail": {
+      "desktop_2560x1440": { "node_id": "", "scale": 1, "width": 2560, "height": 1440 },
+      "ultrawide_3440x1440": { "node_id": "", "scale": 1, "width": 3440, "height": 1440 },
+      "phone_390x844_at3x": { "node_id": "", "scale": 3, "width": 390, "height": 844 }
+    }
+  }
+}

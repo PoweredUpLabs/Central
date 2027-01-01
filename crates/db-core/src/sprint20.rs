@@ -1,6 +1,7 @@
 //! Sprint 20 vault behavior: Central seed library, readable history, portable
 //! Space folders, UCAN members, local API keys, and relay pointer updates.
 
+use crate::store::side_file::write_side_file;
 use crate::types::{
     Blake3Hash, FilterPredicate, HeaderPosition, LocalApiKey, LocalApiKeyAccess,
     ObjectChangeRevision, ObjectDoc, ObjectLayout, ObjectType, ObjectTypeCategory,
@@ -397,7 +398,8 @@ impl VaultManager {
                 doc.space_id = space.space_id.clone();
                 let safe_am_id = doc.id.replace(['/', '\\'], "_");
                 let am_path = automerge_dir.join(format!("{safe_am_id}.am"));
-                fs::write(am_path, &doc.automerge_bytes)?;
+                let key = self.side_key();
+                write_side_file(key.as_ref(), "automerge", &am_path, &doc.automerge_bytes)?;
                 self.indexer.upsert_object(&doc)?;
             }
         }
@@ -426,7 +428,7 @@ impl VaultManager {
     }
 
     /// Issues a UCAN capability for a new Space member.
-    /// Dewey: `CVS.SHR.220.201.DSK`.
+    /// Dewey: `ENG.MBR.220.201.COR`.
     pub fn invite_space_member(
         &self,
         space_id: &str,
@@ -481,6 +483,7 @@ impl VaultManager {
         };
         let _ = self.indexer.upsert_space_member(&member);
         self.persist_space_member(&member)?;
+        self.ensure_member_profile(space_id, display_name, audience_pubkey)?;
         self.reconcile_access_ledger()?;
         Ok(member)
     }

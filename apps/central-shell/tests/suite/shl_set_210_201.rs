@@ -11,9 +11,10 @@ pub fn shl_set_210_201_appearance_accent_theme() {
         let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        let opener: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralShell::open-settings").collect();
-        opener[0].single_click(PointerEventButton::Left).await;
+        window
+            .global::<central_shell::CentralUiBridge>()
+            .set_settings_modal_open(true);
+        slint::platform::update_timers_and_animations();
         ElementHandle::find_by_accessible_label(&window, "SHL.SET.070.003.DSK-nav")
             .next()
             .expect("settings page Appearance")
@@ -25,7 +26,7 @@ pub fn shl_set_210_201_appearance_accent_theme() {
         assert_eq!(accent.len(), 1);
         assert_eq!(
             accent[0].accessible_value().as_deref(),
-            Some("blue|#3B82F6")
+            Some("violet|#6E0ACD")
         );
 
         // One swatch per accent; the chosen one is checked.
@@ -36,15 +37,15 @@ pub fn shl_set_210_201_appearance_accent_theme() {
             .iter()
             .map(|s| s.accessible_value().unwrap_or_default().to_string())
             .collect();
-        assert_eq!(names, ["blue", "violet", "teal", "rose"]);
+        assert_eq!(names, ["violet", "blue", "teal", "rose"]);
         assert_eq!(swatches[0].accessible_checked(), Some(true));
 
         swatches[1].single_click(PointerEventButton::Left).await;
         assert_eq!(
             accent[0].accessible_value().as_deref(),
-            Some("violet|#8B5CF6")
+            Some("blue|#3B82F6")
         );
-        assert_eq!(bridge.get_accent_theme().as_str(), "violet");
+        assert_eq!(bridge.get_accent_theme().as_str(), "blue");
         assert_eq!(swatches[1].accessible_checked(), Some(true));
         assert_eq!(swatches[0].accessible_checked(), Some(false));
 

@@ -1,0 +1,78 @@
+// Purple template banner (`CVS.SCM.220.201.DSK`, Figma `template-editor-bar`).
+import { CentralTokens } from "../design-tokens.slint";
+import { CentralUiBridge } from "../shell-bridge.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { Switch } from "../components/switch.slint";
+
+export component TemplateEditorBar inherits Rectangle {
+    in property <string> target-type-name: "Note";
+    height: 48px;
+    width: 100%;
+    background: CentralTokens.color-accent-bg-default;
+    accessible-role: groupbox;
+    accessible-label: "CVS.SCM.220.201.DSK";
+    accessible-value: "template-editor-banner";
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-md;
+        padding-right: CentralTokens.spacing-md;
+        padding-top: CentralTokens.spacing-xs;
+        padding-bottom: CentralTokens.spacing-xs;
+        spacing: CentralTokens.spacing-sm;
+        alignment: center;
+
+        Text {
+            text: "You are editing a template of " + root.target-type-name;
+            color: CentralTokens.color-accent-text-on-filled;
+            font-size: CentralTokens.font-label;
+            font-weight: 500;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            alignment: center;
+            Text {
+                text: CentralUiBridge.active_object_template_locked ? "Locked" : "Unlocked";
+                color: CentralTokens.color-accent-text-on-filled;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+            Switch {
+                on-accent-surface: true;
+                checked: CentralUiBridge.active_object_template_locked;
+                toggled(locked) => { CentralUiBridge.template_banner_lock_toggled(locked); }
+            }
+        }
+
+        Button {
+            label: "Set as default";
+            style: ButtonStyle.text-on-accent;
+            on-accent-surface: true;
+            code: "CVS.SCM.220.201.DSK";
+            value: "template-set-default";
+            clicked => { CentralUiBridge.template_banner_set_default(); }
+        }
+
+        Button {
+            label: "Share";
+            style: ButtonStyle.outline;
+            on-accent-surface: true;
+            code: "CVS.SCM.220.201.DSK";
+            value: "template-share-toggle";
+            clicked => {
+                CentralUiBridge.template_share_open = !CentralUiBridge.template_share_open;
+            }
+        }
+
+        Button {
+            label: "Done";
+            style: ButtonStyle.outline;
+            on-accent-surface: true;
+            code: "CVS.SCM.220.201.DSK";
+            value: "template-banner-done";
+            clicked => { CentralUiBridge.template_banner_done(); }
+        }
+    }
+}

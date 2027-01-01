@@ -1,23 +1,24 @@
-//! `ShellHost`: the shell's side of the plugin [`Host`] (`ENG.XRT.010.201.COR`), and the plugin
+//! `ShellHost`: the shell's side of the plugin [`Host`] (`ENG.EXH.010.201.COR`), and the plugin
 //! worker thread (#213 decision 13).
 //!
 //! The registry in `central-plugin-sdk` checks each plugin's permissions first, so every call
 //! here is already allowed. Setting, secret and panel ids arrive qualified as
 //! `<plugin-id>/<key>`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 
 use central_plugin_sdk::{
     registry::PluginHost,
     serde_json::{self, json, Value},
-    ContributedGrantee, Host, HostError, ObjectQuery, ObjectSnapshot, RegisteredMcpTool, Seam,
-    SettingValue,
+    ContributedGrantee, ContributedProperty, ContributedType, Host, HostError, ObjectQuery,
+    ObjectSnapshot, RegisteredMcpTool, Seam, SettingValue,
 };
 use db_core::{
-    GrantAccess, GrantScope, Grantee, GranteeKind, ObjectDoc, ObjectType, PropertyValue,
-    QueryCapability, Tier, VaultManager,
+    parse_layout, parse_property_format, register_plugin_types, unregister_plugin_types,
+    ContributedPropertySpec, ContributedTypeSpec, GrantAccess, GrantScope, Grantee, GranteeKind,
+    ObjectDoc, ObjectType, PropertyValue, QueryCapability, Tier, VaultManager,
 };
 use installed_surfaces::{open_connector_secret, seal_connector_secret, SealedSecret};
 use vault_keys::SecretStore;
@@ -44,14 +45,21 @@ type Listener = Arc<dyn Fn(UiRequest) + Send + Sync>;
 /// An OS secret store plugins' secrets go to instead of the vault.
 pub type OsSecretStore = Arc<dyn SecretStore + Send + Sync>;
 
-/// The OS secret store for this platform: Secret Service on Linux. Other platforms have none
-/// yet and keep the vault seal (#159 tech debt).
+/// The OS secret store for this platform (plugin secrets, not the vault key). `None` outside
+/// the app, so tests never reach the real one.
 pub fn os_secret_store() -> Option<OsSecretStore> {
-    #[cfg(target_os = "linux")]
-    {
-        Some(Arc::new(vault_keys::SecretServiceStore::new()))
+    if !vault_keys::real_profile_in_use() {
+        return None;
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(windows)]
+    {
+        return Some(Arc::new(vault_keys::WindowsCredentialStore::new()));
+    }
+    #[cfg(all(target_os = "linux", not(windows)))]
+    {
+        return Some(Arc::new(vault_keys::SecretServiceStore::new()));
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
     {
         None
     }
@@ -70,6 +78,12 @@ pub struct ShellHost {
     prefs: Arc<Mutex<PluginPrefs>>,
     listener: Mutex<Option<Listener>>,
     secrets: Mutex<Option<OsSecretStore>>,
+    /// Keys of plugin properties registered as private (#141): stored in
+    /// `private_properties` so core strips them on grantee reads.
+    private_keys: Mutex<BTreeSet<String>>,
+    /// Those same keys by the plugin and type they belong to, so the plugin that keeps them
+    /// can read them back.
+    own_private: Mutex<BTreeMap<(String, String), Vec<String>>>,
 }
 
 impl ShellHost {
@@ -79,6 +93,8 @@ impl ShellHost {
             prefs,
             listener: Mutex::new(None),
             secrets: Mutex::new(None),
+            private_keys: Mutex::new(BTreeSet::new()),
+            own_private: Mutex::new(BTreeMap::new()),
         }
     }
 
@@ -133,7 +149,7 @@ impl ShellHost {
         *self.vault.lock().expect("plugin vault") = Some(vault);
     }
 
-    /// The connected vault, if any (`MKT.TPK.210.203.DSK` checks a plugin's packs in it).
+    /// The connected vault, if any (`EXT.MKT.212.203.DSK` checks a plugin's packs in it).
     pub fn connected_vault(&self) -> Option<Arc<Mutex<VaultManager>>> {
         self.vault.lock().expect("plugin vault").clone()
     }
@@ -150,6 +166,42 @@ impl ShellHost {
             .ok_or(HostError::Unsupported)
     }
 
+    fn is_public(&self, key: &str) -> bool {
+        self.private_keys
+            .lock()
+            .map(|keys| !keys.contains(key))
+            .unwrap_or(true)
+    }
+
+    /// A plugin reads back the private properties it registered itself, such as the tool
+    /// calls Undo needs. Every other private property stays out of its reads.
+    fn add_own_private(
+        &self,
+        vault: &VaultManager,
+        plugin_id: &str,
+        rows: &mut [ObjectSnapshot],
+    ) -> Result<(), HostError> {
+        let own = self
+            .own_private
+            .lock()
+            .map(|own| own.clone())
+            .unwrap_or_default();
+        for row in rows.iter_mut() {
+            let Some(keys) = own.get(&(plugin_id.to_string(), row.type_key.clone())) else {
+                continue;
+            };
+            let Some(doc) = vault.get_object(&row.id).map_err(backend)? else {
+                continue;
+            };
+            for key in keys {
+                if let Some(value) = doc.private_properties.get(key) {
+                    row.properties.insert(key.clone(), property_to_json(value));
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn with_vault<T>(
         &self,
         f: impl FnOnce(&VaultManager) -> Result<T, HostError>,
@@ -163,6 +215,30 @@ impl ShellHost {
         let listener = self.listener.lock().expect("plugin listener").clone();
         if let Some(listener) = listener {
             listener(request);
+        }
+    }
+
+    /// Vault-backed settings any plugin may read as `central/<key>`.
+    fn central_vault_setting(&self, key: &str) -> Option<SettingValue> {
+        match key {
+            "account_public_hex" => self
+                .with_vault(|vault| Ok(SettingValue::Text(vault.public_key_hex().to_string())))
+                .ok(),
+            "node_config_toml" => self
+                .with_vault(|vault| {
+                    let Some(doc) = vault.get_object("account-settings").map_err(backend)? else {
+                        return Ok(SettingValue::Text(String::new()));
+                    };
+                    let toml = doc
+                        .public_properties
+                        .get("node_config")
+                        .and_then(PropertyValue::as_text)
+                        .unwrap_or("")
+                        .to_string();
+                    Ok(SettingValue::Text(toml))
+                })
+                .ok(),
+            _ => None,
         }
     }
 }
@@ -236,7 +312,9 @@ impl Host for ShellHost {
     ) -> Result<Vec<ObjectSnapshot>, HostError> {
         self.with_vault(|vault| {
             let cap = plugin_capability(vault, plugin_id)?;
-            query_with_capability(vault, q, &cap)
+            let mut rows = query_with_capability(vault, q, &cap)?;
+            self.add_own_private(vault, plugin_id, &mut rows)?;
+            Ok(rows)
         })
     }
 
@@ -257,7 +335,7 @@ impl Host for ShellHost {
                 .map_err(backend)?;
             for (key, value) in &props {
                 vault
-                    .set_property_value(&doc.id, key, value_to_property(value), true)
+                    .set_property_value(&doc.id, key, value_to_property(value), self.is_public(key))
                     .map_err(backend)?;
             }
             Ok(doc.id)
@@ -272,9 +350,21 @@ impl Host for ShellHost {
         self.with_vault(|vault| {
             for (key, value) in &props {
                 vault
-                    .set_property_value(object_id, key, value_to_property(value), true)
+                    .set_property_value(
+                        object_id,
+                        key,
+                        value_to_property(value),
+                        self.is_public(key),
+                    )
                     .map_err(backend)?;
             }
+            Ok(())
+        })
+    }
+
+    fn move_to_bin(&self, object_id: &str) -> Result<(), HostError> {
+        self.with_vault(|vault| {
+            vault.move_object_to_bin(object_id).map_err(backend)?;
             Ok(())
         })
     }
@@ -302,11 +392,14 @@ impl Host for ShellHost {
     }
 
     fn setting(&self, key: &str) -> Option<SettingValue> {
-        let (plugin, key) = split(key).ok()?;
+        let (plugin, subkey) = split(key).ok()?;
+        if plugin == "central" {
+            return self.central_vault_setting(subkey);
+        }
         self.prefs
             .lock()
             .expect("plugin prefs")
-            .setting(plugin, key)
+            .setting(plugin, subkey)
             .cloned()
     }
 
@@ -432,6 +525,71 @@ impl Host for ShellHost {
                 .any(|g| g.is_active()))
         })
     }
+
+    fn register_types(
+        &self,
+        plugin_id: &str,
+        types: &[ContributedType],
+        properties: &[ContributedProperty],
+    ) -> Result<(), HostError> {
+        if let Ok(mut keys) = self.private_keys.lock() {
+            keys.extend(
+                properties
+                    .iter()
+                    .filter(|p| p.private)
+                    .map(|p| p.key.clone()),
+            );
+        }
+        if let Ok(mut own) = self.own_private.lock() {
+            for ty in types {
+                let keys: Vec<String> = properties
+                    .iter()
+                    .filter(|p| p.private && ty.property_keys.contains(&p.key))
+                    .map(|p| p.key.clone())
+                    .collect();
+                if !keys.is_empty() {
+                    own.insert((plugin_id.to_string(), ty.key.clone()), keys);
+                }
+            }
+        }
+        self.with_vault(|vault| {
+            let types: Vec<ContributedTypeSpec> = types
+                .iter()
+                .map(|ty| ContributedTypeSpec {
+                    key: ty.key.clone(),
+                    name: ty.name.clone(),
+                    plural: ty.plural.clone(),
+                    icon: ty.icon.clone(),
+                    layout: parse_layout(&ty.layout),
+                    property_keys: ty.property_keys.clone(),
+                })
+                .collect();
+            let properties: Vec<ContributedPropertySpec> = properties
+                .iter()
+                .map(|prop| {
+                    let type_keys: Vec<String> = types
+                        .iter()
+                        .filter(|t| t.property_keys.iter().any(|k| k == &prop.key))
+                        .map(|t| t.key.clone())
+                        .collect();
+                    ContributedPropertySpec {
+                        key: prop.key.clone(),
+                        name: prop.name.clone(),
+                        format: parse_property_format(&prop.format),
+                        options: prop.options.clone(),
+                        type_keys,
+                    }
+                })
+                .collect();
+            register_plugin_types(vault, plugin_id, &types, &properties).map_err(backend)
+        })
+    }
+
+    fn unregister_types(&self, plugin_id: &str, type_keys: &[String]) -> Result<(), HostError> {
+        self.with_vault(|vault| {
+            unregister_plugin_types(vault, plugin_id, type_keys).map_err(backend)
+        })
+    }
 }
 
 fn secret_prop(key: &str) -> String {
@@ -460,7 +618,7 @@ fn object_type(key: &str) -> ObjectType {
     ObjectType::from_canonical_name(key).unwrap_or_else(|| ObjectType::Custom(key.to_string()))
 }
 
-/// Public properties only: plugins never see private ones.
+/// Public properties only: plugins never see private ones but their own (`add_own_private`).
 fn snapshot(doc: &ObjectDoc) -> ObjectSnapshot {
     let mut snap = ObjectSnapshot::new(
         doc.id.clone(),
@@ -503,7 +661,8 @@ fn value_to_property(value: &Value) -> PropertyValue {
         Value::Bool(b) => PropertyValue::Boolean(*b),
         Value::Number(n) => PropertyValue::Number(n.as_f64().unwrap_or(0.0)),
         Value::String(s) => PropertyValue::Text(s.clone()),
-        Value::Array(items) => PropertyValue::MultiSelect(
+        // Any other list, such as a run's tool calls, is kept whole as JSON text below.
+        Value::Array(items) if items.iter().all(Value::is_string) => PropertyValue::MultiSelect(
             items
                 .iter()
                 .filter_map(|v| v.as_str().map(str::to_string))

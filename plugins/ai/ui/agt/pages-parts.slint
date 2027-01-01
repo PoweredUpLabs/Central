@@ -1,0 +1,662 @@
+// The parts of the agent pages (CNTRL-F-020, #948), each from its Team Library component:
+// page header `1584:1418`, card `1584:1578`, waiting row `1584:1504`, agent row `1584:1555`,
+// message `1584:1456`, composer `1584:1457`, approval card `1253:194`.
+import { CentralTokens, CentralIcons } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { Button, ButtonStyle } from "../../../../apps/central-shell/ui/components/button.slint";
+import { Chip, ChipColor } from "../../../../apps/central-shell/ui/components/chip.slint";
+import { Avatar } from "../../../../apps/central-shell/ui/components/avatar.slint";
+import { Pressable, MenuOption, MenuBox } from "../../../../apps/central-shell/ui/rsb/type-panel-parts.slint";
+import {
+    AgentPagesBridge, AgentTone, AgentPageRow, AgentWaitingRow, AgentStepRow, AgentModelRow,
+    AgentGrantRow, AgentMessageRow,
+} from "pages-bridge.slint";
+
+export global AgentIcons {
+    out property <image> history: @image-url("../../../../apps/central-shell/ui/icons/history-outlined.svg");
+    out property <image> undo: @image-url("../../../../apps/central-shell/ui/icons/undo-outlined.svg");
+    out property <image> edit: @image-url("../../../../apps/central-shell/ui/icons/edit-outlined.svg");
+    out property <image> send: @image-url("../../../../apps/central-shell/ui/icons/send-outlined.svg");
+    out property <image> outside: @image-url("../../../../apps/central-shell/ui/icons/public-outlined.svg");
+    out property <image> note: @image-url("../../../../apps/central-shell/ui/icons/description-outlined.svg");
+    out property <image> close: @image-url("../../../../apps/central-shell/ui/icons/close-outlined.svg");
+    out property <image> back: @image-url("../../../../apps/central-shell/ui/icons/arrow-back-outlined.svg");
+}
+
+export component Body inherits Text {
+    color: CentralTokens.color-text-primary;
+    font-size: CentralTokens.font-body-md;
+}
+
+export component Muted inherits Text {
+    color: CentralTokens.color-text-secondary;
+    font-size: CentralTokens.font-label;
+}
+
+export component Heading inherits Text {
+    color: CentralTokens.color-text-primary;
+    font-size: CentralTokens.font-body-lg;
+    font-weight: 500;
+}
+
+// Keeps a chip, an avatar or a button at its own height in a taller row.
+export component Mid inherits VerticalLayout {
+    alignment: center;
+    horizontal-stretch: 0;
+    @children
+}
+
+// The chip that says where an agent, a task or a run stands.
+export component ToneChip inherits Chip {
+    in property <AgentTone> state;
+    tone: root.state == AgentTone.ready || root.state == AgentTone.done ? ChipColor.green
+        : root.state == AgentTone.running ? ChipColor.blue
+        : root.state == AgentTone.waiting ? ChipColor.orange
+        : root.state == AgentTone.failed ? ChipColor.red
+        : ChipColor.gray;
+}
+
+// Two lines of text, cut off at the end when there is no room.
+export component TwoLines inherits VerticalLayout {
+    in property <string> name;
+    in property <string> detail;
+    in property <length> detail-size: CentralTokens.font-label;
+    horizontal-stretch: 1;
+    alignment: center;
+    spacing: 2px;
+    Body {
+        text: root.name;
+        font-weight: 500;
+        overflow: elide;
+    }
+    if root.detail != "" : Muted {
+        text: root.detail;
+        font-size: root.detail-size;
+        overflow: elide;
+    }
+}
+
+// Page header (AGT.CMD.110.203).
+export component PageHeader inherits VerticalLayout {
+    in property <string> title;
+    in property <string> detail;
+    in property <string> code: "AGT.CMD.110.203.DSK";
+    spacing: 12px;
+
+    HorizontalLayout {
+        spacing: 12px;
+        accessible-role: groupbox;
+        accessible-label: root.code;
+        accessible-value: root.title;
+        accessible-description: root.detail;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 4px;
+            Body {
+                text: root.title;
+                font-size: CentralTokens.font-hero-title;
+                overflow: elide;
+            }
+            if root.detail != "" : Muted {
+                text: root.detail;
+                font-size: CentralTokens.font-body-md;
+                wrap: word-wrap;
+            }
+        }
+        Mid {
+            HorizontalLayout {
+                spacing: 8px;
+                @children
+            }
+        }
+    }
+}
+
+export component StopAllButton inherits Button {
+    label: "Stop all";
+    style: ButtonStyle.outline;
+    has-icon: true;
+    icon: AgentIcons.close;
+    code: "AGT.CMD.110.201.DSK";
+    clicked => { AgentPagesBridge.stop-all(); }
+}
+
+// Card (AGT.CMD.310.107): a heading that opens its page, then rows.
+export component PageCard inherits Rectangle {
+    in property <string> heading;
+    in property <string> code;
+    in property <bool> opens: false;
+    in property <length> gap: 16px;
+    callback open();
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-surface-elevated;
+    accessible-role: groupbox;
+    accessible-label: root.code;
+    accessible-value: root.heading;
+    VerticalLayout {
+        padding: 16px;
+        spacing: root.gap;
+        alignment: start;
+        if root.heading != "" : Pressable {
+            height: 20px;
+            ring-gap: 6px;
+            enabled: root.opens;
+            code: root.code;
+            value: "open";
+            description: root.heading;
+            clicked => { root.open(); }
+            HorizontalLayout {
+                Heading {
+                    text: root.heading;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                if root.opens : Mid {
+                    Image {
+                        width: 16px;
+                        height: 16px;
+                        source: CentralIcons.chevron-right;
+                        colorize: CentralTokens.color-text-secondary;
+                    }
+                }
+            }
+        }
+        @children
+    }
+}
+
+// A line in a home card: an agent, a background task or a saved procedure.
+export component CardRow inherits Pressable {
+    in property <AgentPageRow> entry;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    height: 38px;
+    ring-gap: 6px;
+    value: root.entry.id;
+    description: root.entry.name + "|" + root.entry.detail + "|" + root.entry.status;
+    HorizontalLayout {
+        spacing: 12px;
+        if root.has-icon : Mid {
+            Image {
+                width: 20px;
+                height: 20px;
+                source: root.icon;
+                colorize: CentralTokens.color-text-primary;
+            }
+        }
+        if !root.has-icon : Mid {
+            Avatar { initials: root.entry.initials; }
+        }
+        TwoLines {
+            name: root.entry.name;
+            detail: root.entry.detail;
+        }
+        if root.entry.status != "" : Mid {
+            ToneChip {
+                label: root.entry.status;
+                state: root.entry.tone;
+            }
+        }
+    }
+}
+
+// The two answers to a waiting call. A call says which one it answers in its value.
+export component AnswerButtons inherits HorizontalLayout {
+    in property <string> id;
+    spacing: 8px;
+    alignment: start;
+    Mid {
+        Button {
+            label: "Allow once";
+            code: "AGT.PRF.310.201.DSK";
+            value: "allow|" + root.id;
+            clicked => { AgentPagesBridge.answer(root.id, true); }
+        }
+    }
+    Mid {
+        Button {
+            label: "Decline";
+            style: ButtonStyle.outline;
+            code: "AGT.PRF.310.201.DSK";
+            value: "decline|" + root.id;
+            clicked => { AgentPagesBridge.answer(root.id, false); }
+        }
+    }
+}
+
+// Waiting on you row (AGT.CMD.310.104).
+export component WaitingRow inherits Rectangle {
+    in property <AgentWaitingRow> request;
+    in property <bool> narrow: false;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-surface-elevated;
+    accessible-role: list-item;
+    accessible-label: "AGT.CMD.310.104.DSK";
+    accessible-value: root.request.id;
+    accessible-description: root.request.agent + "|" + root.request.action + "|" + root.request.tool;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 12px;
+            Mid {
+                Avatar { initials: root.request.initials; }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 4px;
+                Muted {
+                    text: root.request.when == "" ? root.request.agent : root.request.agent + " · " + root.request.when;
+                    overflow: elide;
+                }
+                Body {
+                    text: root.request.action;
+                    font-weight: 500;
+                    wrap: word-wrap;
+                }
+                Muted {
+                    text: root.request.tool;
+                    overflow: elide;
+                }
+            }
+            if !root.narrow : AnswerButtons { id: root.request.id; }
+        }
+        if root.narrow : AnswerButtons { id: root.request.id; }
+    }
+}
+
+// Agent row on the Stop all page (AGT.CMD.310.105).
+export component RunningRow inherits Pressable {
+    in property <AgentPageRow> entry;
+    height: 76px;
+    code: "AGT.CMD.310.105.DSK";
+    value: root.entry.id;
+    description: root.entry.name + "|" + root.entry.detail + "|" + root.entry.status;
+    border-radius: CentralTokens.radius-lg;
+    background: root.hovered ? CentralTokens.color-surface-highlight : CentralTokens.color-surface-elevated;
+    HorizontalLayout {
+        padding: 16px;
+        spacing: 12px;
+        Mid {
+            Avatar { initials: root.entry.initials; }
+        }
+        TwoLines {
+            spacing: 4px;
+            name: root.entry.name;
+            detail: root.entry.detail;
+            detail-size: CentralTokens.font-body-md;
+        }
+        Mid {
+            ToneChip {
+                label: root.entry.status;
+                state: root.entry.tone;
+            }
+        }
+    }
+}
+
+// One step of a run (AGT.CMD.310.106).
+export component StepRow inherits HorizontalLayout {
+    in property <AgentStepRow> step;
+    spacing: 12px;
+    accessible-role: list-item;
+    accessible-label: "AGT.CMD.310.106.DSK";
+    accessible-value: root.step.title;
+    accessible-description: root.step.detail + "|" + (root.step.can-undo ? "Can undo" : "Can’t undo");
+    Mid {
+        Image {
+            width: 20px;
+            height: 20px;
+            source: root.step.icon == "edit" ? AgentIcons.edit
+                : root.step.icon == "language" ? AgentIcons.outside
+                : AgentIcons.note;
+            colorize: CentralTokens.color-text-primary;
+        }
+    }
+    TwoLines {
+        name: root.step.title;
+        detail: root.step.detail;
+    }
+    Mid {
+        Chip {
+            label: root.step.can-undo ? "Can undo" : "Can’t undo";
+            tone: root.step.can-undo ? ChipColor.blue : ChipColor.gray;
+        }
+    }
+}
+
+// Model row (AGT.CMD.310.202).
+export component ModelRow inherits Rectangle {
+    in property <AgentModelRow> model;
+    height: 70px;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-surface-elevated;
+    accessible-role: list-item;
+    accessible-label: "AGT.CMD.310.202.DSK";
+    accessible-value: root.model.id;
+    accessible-description: root.model.name + "|" + root.model.detail + (root.model.active ? "|Active" : "");
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 12px;
+        TwoLines {
+            name: root.model.name;
+            detail: root.model.detail;
+        }
+        if root.model.active : Mid {
+            Chip {
+                label: "Active";
+                tone: ChipColor.green;
+            }
+        }
+        if !root.model.active && root.model.can-use : Mid {
+            Button {
+                label: "Use";
+                style: ButtonStyle.outline;
+                code: "AGT.CMD.310.202.DSK";
+                value: "use|" + root.model.id;
+                clicked => { AgentPagesBridge.use-model(root.model.id); }
+            }
+        }
+    }
+}
+
+// Tool permission row (AGT.PRF.310.202): a menu of the choices this tool may have, or a
+// locked chip. A rule can only get stricter, so the looser choices aren't in the menu.
+export component GrantRow inherits VerticalLayout {
+    in property <AgentGrantRow> grant;
+    property <bool> open;
+    pure function name(key: string) -> string {
+        return key == "allow" ? "Allow" : key == "ask" ? "Ask" : "Never";
+    }
+    spacing: 8px;
+    HorizontalLayout {
+        spacing: 12px;
+        TwoLines {
+            name: root.grant.title;
+            detail: root.grant.detail;
+        }
+        if root.grant.choices.length <= 1 : Mid {
+            Chip {
+                label: "Never · locked";
+                tone: ChipColor.red;
+                accessible-label: "AGT.PRF.310.202.DSK";
+                accessible-value: "locked|" + root.grant.tool;
+            }
+        }
+        if root.grant.choices.length > 1 : Mid {
+            head := Pressable {
+                width: 140px;
+                height: 36px;
+                border-radius: CentralTokens.radius-md;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-strong;
+                background: self.hovered ? CentralTokens.color-surface-highlight : transparent;
+                code: "AGT.PRF.310.202.DSK";
+                value: "menu:" + root.grant.tool;
+                description: root.name(root.grant.grant);
+                clicked => { root.open = !root.open; }
+                dismissed => { root.open = false; }
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 8px;
+                    Body {
+                        horizontal-stretch: 1;
+                        text: root.name(root.grant.grant);
+                        vertical-alignment: center;
+                    }
+                    Mid {
+                        Image {
+                            width: 20px;
+                            height: 20px;
+                            source: CentralIcons.rail-arrow-down;
+                            colorize: CentralTokens.color-text-primary;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if root.open && root.grant.choices.length > 1 : HorizontalLayout {
+        alignment: end;
+        MenuBox {
+            width: 140px;
+            background: CentralTokens.color-surface-highlight;
+            for choice in root.grant.choices : MenuOption {
+                label: root.name(choice);
+                selected: choice == root.grant.grant;
+                code: "AGT.PRF.310.202.DSK";
+                value: choice + "|" + root.grant.tool;
+                clicked => {
+                    root.open = false;
+                    AgentPagesBridge.set-grant(root.grant.tool, choice);
+                }
+                dismissed => { root.open = false; }
+            }
+        }
+    }
+}
+
+// One chat bubble (AGT.PRF.210.505); borderless, accent/tint on the right, surface/elevated on the left.
+export component ChatBubble inherits Rectangle {
+    in property <AgentMessageRow> message;
+    in property <bool> mine;
+    in property <bool> first-in-group;
+    in property <bool> last-in-group;
+    in property <length> max-bubble-width;
+    property <length> bubble-radius: 20px;
+    property <length> tail-radius: CentralTokens.radius-xs;
+    background: root.mine ? CentralTokens.color-accent-bg-muted : CentralTokens.color-surface-elevated;
+    accessible-role: list-item;
+    accessible-label: "AGT.PRF.210.505.DSK";
+    accessible-value: root.message.author;
+    accessible-description: root.message.body;
+    min-width: 48px;
+    max-width: root.max-bubble-width;
+    border-top-left-radius: root.bubble-radius;
+    border-top-right-radius: root.bubble-radius;
+    border-bottom-left-radius: root.mine ? root.bubble-radius : (root.last-in-group ? root.tail-radius : root.bubble-radius);
+    border-bottom-right-radius: root.mine ? (root.last-in-group ? root.tail-radius : root.bubble-radius) : root.bubble-radius;
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        Body {
+            text: root.message.body;
+            font-size: CentralTokens.font-body-md;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// Google Messages–style groups: sender above on the left, stamp below the group.
+export component MessageList inherits VerticalLayout {
+    in property <[AgentMessageRow]> messages;
+    in property <length> lane-width;
+    spacing: 12px;
+
+    pure function same-group(a: AgentMessageRow, b: AgentMessageRow) -> bool {
+        return a.mine == b.mine && (a.mine || a.author == b.author);
+    }
+
+    property <length> bubble-cap: root.lane-width > 0px ? root.lane-width * 0.85 : 765px;
+
+    for message[i] in root.messages : VerticalLayout {
+        spacing: 4px;
+        property <bool> group-start: i == 0 || !root.same-group(root.messages[i - 1], message);
+        property <bool> group-end: i == root.messages.length - 1 || !root.same-group(message, root.messages[i + 1]);
+        property <bool> show-header: group-start && !message.mine;
+        alignment: message.mine ? end : start;
+        if show-header : HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            if message.author == AgentPagesBridge.agent-name : Mid {
+                Avatar { initials: AgentPagesBridge.agent-initials; }
+            }
+            Muted {
+                text: message.author;
+                font-size: CentralTokens.font-label;
+                vertical-alignment: center;
+            }
+        }
+        VerticalLayout {
+            spacing: 3px;
+            alignment: message.mine ? end : start;
+            ChatBubble {
+                message: message;
+                mine: message.mine;
+                first-in-group: group-start;
+                last-in-group: group-end;
+                max-bubble-width: root.bubble-cap;
+            }
+        }
+    }
+}
+
+component FactRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> text;
+    in property <length> label-width: 120px;
+    spacing: 12px;
+    Muted {
+        width: root.label-width;
+        text: root.label;
+        font-size: CentralTokens.font-body-md;
+        wrap: word-wrap;
+    }
+    Body {
+        horizontal-stretch: 1;
+        text: root.text;
+        wrap: word-wrap;
+    }
+}
+
+// Approval card in a chat (AGT.PRF.310.201).
+export component ApprovalCard inherits Rectangle {
+    in property <AgentWaitingRow> request;
+    in property <bool> narrow: false;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-surface-elevated;
+    accessible-role: groupbox;
+    accessible-label: "AGT.PRF.310.201.DSK";
+    accessible-value: root.request.id;
+    accessible-description: root.request.action;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 12px;
+            Mid {
+                Image {
+                    width: 20px;
+                    height: 20px;
+                    source: root.request.outside ? AgentIcons.outside : AgentIcons.edit;
+                    colorize: CentralTokens.color-text-primary;
+                }
+            }
+            Heading {
+                horizontal-stretch: 1;
+                text: root.request.ask;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+            if root.request.outside && !root.narrow : Mid {
+                Chip {
+                    label: "Outside Central";
+                    tone: ChipColor.orange;
+                }
+            }
+        }
+        FactRow {
+            label-width: root.narrow ? 72px : 120px;
+            label: "Tool";
+            text: root.request.tool;
+        }
+        if root.request.target != "" : FactRow {
+            label-width: root.narrow ? 72px : 120px;
+            label: "Target";
+            text: root.request.target;
+        }
+        FactRow {
+            label-width: root.narrow ? 72px : 120px;
+            label: "What it will do";
+            text: root.request.effect;
+        }
+        if root.request.outside : Muted {
+            text: "This happens outside Central, so it can’t be undone here.";
+            wrap: word-wrap;
+        }
+        AnswerButtons { id: root.request.id; }
+    }
+}
+
+// The library's 40px icon button, with this page's code on it.
+export component IconPress inherits Pressable {
+    in property <image> icon;
+    width: 40px;
+    height: 40px;
+    border-radius: CentralTokens.radius-full;
+    background: root.hovered ? CentralTokens.color-accent-bg-muted : transparent;
+    Image {
+        width: 20px;
+        height: 20px;
+        source: root.icon;
+        colorize: root.enabled ? CentralTokens.color-on-surface : CentralTokens.color-text-disabled;
+    }
+}
+
+// Composer (AGT.PRF.210.504).
+export component Composer inherits HorizontalLayout {
+    in property <string> placeholder;
+    in property <bool> enabled: true;
+    spacing: 12px;
+
+    function submit() {
+        if root.enabled && field.text != "" {
+            AgentPagesBridge.send(field.text);
+            field.text = "";
+        }
+    }
+
+    Rectangle {
+        horizontal-stretch: 1;
+        height: 40px;
+        border-radius: CentralTokens.radius-lg;
+        border-width: field.has-focus ? 2px : 1px;
+        border-color: field.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-strong;
+        background: CentralTokens.color-surface;
+        clip: true;
+        if field.text == "" : Text {
+            x: 12px;
+            width: parent.width - 24px;
+            height: parent.height;
+            text: root.placeholder;
+            color: CentralTokens.color-on-surface-muted;
+            font-size: CentralTokens.font-body-lg;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        field := TextInput {
+            x: 12px;
+            width: parent.width - 24px;
+            height: parent.height;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-lg;
+            vertical-alignment: center;
+            single-line: true;
+            accessible-role: text-input;
+            accessible-label: "AGT.PRF.210.504.DSK";
+            accessible-value: self.text;
+            accessible-placeholder-text: root.placeholder;
+            accepted => { root.submit(); }
+        }
+    }
+    IconPress {
+        icon: AgentIcons.send;
+        code: "AGT.PRF.210.504.DSK";
+        value: "send";
+        enabled: root.enabled && field.text != "";
+        clicked => { root.submit(); }
+    }
+}

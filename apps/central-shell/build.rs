@@ -19,15 +19,36 @@ fn main() {
     let config = slint_build::CompilerConfiguration::new()
         .with_style("fluent-dark".into())
         .with_debug_info(emit_debug)
-        .embed_resources(slint_build::EmbedResourcesKind::EmbedFiles);
+        .embed_resources(slint_build::EmbedResourcesKind::EmbedFiles)
+        .with_library_paths(std::collections::HashMap::from([(
+            "ai".to_string(),
+            ai_ui_dir(),
+        )]));
 
     println!("cargo:rerun-if-changed=assets/fonts/JetBrainsMonoNerdFont-Regular.ttf");
+    println!("cargo:rerun-if-changed=assets/fonts/Inter-VariableFont.ttf");
+    println!("cargo:rerun-if-changed=assets/fonts/Roboto-VariableFont.ttf");
     println!("cargo:rerun-if-changed=ui/central-fonts.slint");
 
     slint_build::compile_with_config("ui/central.slint", config)
         .expect("failed to compile ui/central.slint");
 
     embed_windows_resources(&batch);
+}
+
+/// The agent pages the shell shows on its canvas (#948). They live in the AI plugin; a shell
+/// built without it gets an empty stand-in, so no agent UI is compiled in.
+fn ai_ui_dir() -> std::path::PathBuf {
+    let shell =
+        std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
+    if std::env::var_os("CARGO_FEATURE_PLUGIN_AI").is_none() {
+        return shell.join("ui-without-ai");
+    }
+    let repo = shell
+        .ancestors()
+        .nth(2)
+        .expect("the shell sits in apps/ of the repo");
+    repo.join("plugins/ai/ui/agt/shell-host")
 }
 
 /// CNTRL-F-001 decision 6: icon and VERSIONINFO in `Central.exe`.

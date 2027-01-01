@@ -36,6 +36,7 @@ storage-cas.workspace = true
 db-sync.workspace = true
 vault-keys.workspace = true
 hw-solana-nfc.workspace = true
+ureq = { version = "2.12", features = ["json"] }
 
 [dev-dependencies]
 tempfile.workspace = true

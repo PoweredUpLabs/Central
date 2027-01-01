@@ -16,17 +16,25 @@
 pub mod access;
 pub mod catalog;
 pub mod crdt;
+pub mod daily_notes;
+pub mod host_state;
 pub mod indexer;
 pub mod io;
+pub mod key_choice;
+pub mod layout_width;
 pub mod library;
 pub mod model;
 pub mod note_header;
+pub mod plugin_registration;
+pub mod profile;
 pub mod query_collection;
 pub mod release_stamp;
 pub mod schema;
 pub mod schema_objects;
 pub mod schema_tier;
 pub mod search;
+pub mod signed_out;
+pub mod space_setup;
 pub mod sprint20;
 pub mod sprint22;
 pub mod sprint24;
@@ -38,11 +46,17 @@ pub mod sprint29;
 pub mod sprint30;
 pub mod sprint31;
 pub mod sprint32;
+pub mod starter_templates;
 pub mod store;
 pub mod surfaces;
+pub mod team_access;
 pub mod templates_ops;
 pub mod types;
+pub mod ui_preferences;
 pub mod vault;
+pub mod vault_creation;
+pub mod vault_location;
+pub mod vault_name;
 
 pub use access::{
     AccessDecision, AccessEvent, AccessGrant, AccessGroupBy, AccessLogFilter, AccessPage,
@@ -60,13 +74,17 @@ pub use io::{
 pub use model::{
     canonical_task_status, canonical_task_status_owned, display_property_key, doc_property,
     doc_status, is_hidden_task_property, object_is_done, status_storage_aliases, status_values_eq,
-    CardSize, Condition, DateObject, FileObjectMeta, FilterTree, FilterValue, RelativeDate,
-    SortRule as ViewSortRule, Summary, ViewColumn, ViewContext, ViewDef, ViewGroup, ViewLayout,
-    ViewResult, DUE_DATE_KEY, DUE_DATE_LEGACY_KEY, STATUS_BEFORE_DONE_KEY, TASK_STATUS_BACKLOG,
-    TASK_STATUS_DESIGN, TASK_STATUS_DONE, TASK_STATUS_IN_PROGRESS, TASK_STATUS_OPTIONS,
-    TASK_STATUS_TODO,
+    CalendarSpan, CardSize, Condition, DateObject, FileObjectMeta, FilterTree, FilterValue,
+    RelativeDate, SortRule as ViewSortRule, Summary, TimelineScale, ViewColumn, ViewContext,
+    ViewDef, ViewGroup, ViewLayout, ViewResult, DUE_DATE_KEY, DUE_DATE_LEGACY_KEY,
+    STATUS_BEFORE_DONE_KEY, TASK_STATUS_BACKLOG, TASK_STATUS_DESIGN, TASK_STATUS_DONE,
+    TASK_STATUS_IN_PROGRESS, TASK_STATUS_OPTIONS, TASK_STATUS_TODO,
 };
-pub use model::{property_format_of, property_format_slug};
+pub use model::{is_day_value, property_format_of, property_format_slug, timed_value_ms};
+pub use plugin_registration::{
+    parse_layout, parse_property_format, register_plugin_types, unregister_plugin_types,
+    ContributedPropertySpec, ContributedTypeSpec,
+};
 pub use query_collection::{
     utc_day_millis, CalendarDayGroup, DeviceDisplay, InlineBlockKind, InlineBlockRows, LinkEdge,
     LinkGraph, ObjectLinkPanel, QueryEvaluation, QuerySource, SavedViewRecord,
@@ -78,6 +96,7 @@ pub use schema::{
     builtin_schemas, SchemaRegistry, SchemaValidationError,
 };
 pub use search::{SearchHit as FtsSearchHit, SearchOpts};
+pub use space_setup::{ChannelType, TeamSize};
 pub use sprint20::CENTRAL_SPACE_FOLDER_FORMAT;
 pub use sprint22::ViewCreateDefaults;
 pub use sprint24::{
@@ -105,6 +124,7 @@ pub use sprint32::{
     NumberCellFocus, ObjectEditOp, ReadingOrderDocument, ReadingOrderTable, ReadingOrderView,
     RecurrenceRule, ReminderData, SpaceBackupSchedule, SpaceTransferMode,
 };
+pub use starter_templates::StarterTemplate;
 pub use store::{
     deterministic_crash_schedule, heads_digest, random_crash_schedule, restore_backup,
     scheduled_backup, scheduled_backup_open, set_abort_after_change, set_fail_disk_full,
@@ -113,27 +133,31 @@ pub use store::{
     ACCOUNT_SPACE_ID, BACKUP_MANIFEST_VERSION, MANIFEST_FILE,
 };
 pub use surfaces::{
-    sidebar_widget_section_title, FavoriteNode, SidebarWidget, SidebarWidgetKind,
-    ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID, SIDEBAR_WIDGET_SECTION_IDS,
+    sidebar_bento_section_title, FavoriteNode, SidebarBento, SidebarBentoKind,
+    ACCOUNT_FAVORITES_SPACE, MEETINGS_BUNDLE_ID, SIDEBAR_BENTO_SECTION_IDS,
+};
+pub use team_access::{
+    check_invite_emails, CommunitySettings, CommunityType, JoinOutcome, PendingInvite, SpaceRole,
+    TeamPermission, TeamPermissions, WaitingMember,
 };
 pub use templates_ops::{
     Cover, ObjectChromeFields, Prefill, FULL_WIDTH_KEY, TEMPLATE_LOCKED_KEY,
     TEMPLATE_SWITCH_OPEN_KEY,
 };
 pub use types::{
-    AgentProperties, AiTier, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling,
-    DisplayFormat, ExtensionCapabilityManifest, FilterOperator, FilterPredicate, HeaderPosition,
-    InferenceRoutePreference, JoinedCommunityHub, LegacyViewMode, LibraryPropertyDraft,
-    LocalApiAuditEntry, LocalApiKey, LocalApiKeyAccess, LocalApiKeyGrant, ObjectChangeRevision,
-    ObjectDoc, ObjectId, ObjectLayout, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig,
-    PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind,
-    PropertyLibraryRecord, PropertyScope, PropertySection, PropertyUsage, PropertyUsageRow,
-    PropertyValue, QueryCapability, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill,
-    ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember,
-    TemplateSchema, TemplateStamp, TypeLibraryRecord, TypeSchema, UcanMemberCapability,
-    ViewProperties, Visibility, LOCAL_API_SCOPES, SCOPE_OBJECTS_READ, SCOPE_OBJECTS_WRITE,
-    SCOPE_PRIVATE_READ, SCOPE_TASKS_WRITE, SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY,
-    SYSTEM_ROLE_KEY, TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
+    AiTier, BinEntry, Blake3Hash, ChannelPreferences, CollectionFiling, DisplayFormat,
+    ExtensionCapabilityManifest, FilterOperator, FilterPredicate, HeaderPosition,
+    JoinedCommunityHub, LegacyViewMode, LibraryPropertyDraft, LocalApiAuditEntry, LocalApiKey,
+    LocalApiKeyAccess, LocalApiKeyGrant, ObjectChangeRevision, ObjectDoc, ObjectId, ObjectLayout,
+    ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest, PropertiesViewMode,
+    PropertyDefinition, PropertyFormat, PropertyKind, PropertyLibraryRecord, PropertyScope,
+    PropertySection, PropertyUsage, PropertyUsageRow, PropertyValue, QueryCapability,
+    RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant, SidebarViewMode,
+    SortOrder, SortRule, SpaceConfig, SpaceId, SpaceMember, TemplateSchema, TemplateStamp,
+    TypeLibraryRecord, TypeSchema, UcanMemberCapability, ViewProperties, Visibility,
+    LOCAL_API_SCOPES, SCOPE_OBJECTS_READ, SCOPE_OBJECTS_WRITE, SCOPE_PRIVATE_READ,
+    SCOPE_TASKS_WRITE, SOURCE_TEMPLATE_ID_KEY, SOURCE_TEMPLATE_VERSION_KEY, SYSTEM_ROLE_KEY,
+    TEMPLATE_COLLECTION_ROLE, TEMPLATE_VERSION_KEY,
 };
 pub use vault::{
     derive_ucan_root_cid, format_date_ms, format_deep_link, local_today_ymd, parse_date_input,
@@ -196,7 +220,7 @@ mod tests {
         let mut node_a = ManagedDoc::new(
             "person-alice",
             "space-shared",
-            ObjectType::Person,
+            ObjectType::Profile,
             Visibility::SharedSpace,
         )
         .unwrap()
@@ -796,7 +820,7 @@ mod tests {
         let space_id = "space-personal-vault";
 
         let doc = vault
-            .create_object(space_id, ObjectType::Person, "Ada", None)
+            .create_object(space_id, ObjectType::Profile, "Ada", None)
             .unwrap();
         vault
             .set_object_property(&doc.id, "phone", "text", "+1-555-0100", false)
@@ -805,7 +829,7 @@ mod tests {
         let rows = vault
             .query_objects(
                 space_id,
-                Some(&ObjectType::Person),
+                Some(&ObjectType::Profile),
                 &[],
                 Some(&QueryCapability::owner()),
             )
@@ -846,7 +870,7 @@ mod tests {
         let space_id = "space-personal-vault";
 
         let doc = vault
-            .create_object(space_id, ObjectType::Person, "Grace", None)
+            .create_object(space_id, ObjectType::Profile, "Grace", None)
             .unwrap();
         vault
             .set_object_property(&doc.id, "phone", "text", "+1-555-0199", false)
@@ -861,7 +885,7 @@ mod tests {
             allowed_object_ids: None,
         };
         let rows = vault
-            .query_objects(space_id, Some(&ObjectType::Person), &[], Some(&scoped))
+            .query_objects(space_id, Some(&ObjectType::Profile), &[], Some(&scoped))
             .unwrap();
         assert_eq!(rows.len(), 1);
         assert!(rows[0].private_properties.is_empty());

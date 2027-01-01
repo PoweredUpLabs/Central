@@ -1,0 +1,161 @@
+// Vault entry · Enter your vault key, with "Key not recognized" and the way to
+// "Recover your vault key". Made from Figma: Central — Screens & Workflows, frames 206:17292,
+// 206:17522 and 206:17393.
+import { CentralTokens } from "../design-tokens.slint";
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+import { Scrim } from "../components/scrim.slint";
+import { VaultKeyField } from "../components/vault-key-field.slint";
+import { KeyRecoveryUiBridge, RecoverKeyScreen } from "recover-key.slint";
+
+export component EnterYourKeyScreen inherits Rectangle {
+    in-out property <string> words;
+    in-out property <bool> revealed;
+    in property <image> blur-preview;
+    // Why the key was not accepted. Empty until it is tried.
+    in property <string> error;
+    in property <string> account;
+    // The lock screen's "forgot" route has no Preferences.
+    in property <bool> show-settings: true;
+    callback edited(string);
+    callback submit();
+    callback back();
+    property <bool> lost-open;
+    property <bool> recover-open;
+
+    function see-steps() {
+        KeyRecoveryUiBridge.load();
+        root.lost-open = false;
+        root.recover-open = true;
+    }
+
+    accessible-role: groupbox;
+    accessible-label: "SHL.SET.050.001.DSK";
+
+    // Not kept under the recovery screen, so Tab can't reach it from there.
+    if !root.recover-open : EntryPage {
+        width: 100%;
+        height: 100%;
+        title: "Enter your 12-word vault key";
+        content-top: 370px;
+        show-settings: root.show-settings;
+        column-width: min(940px, root.width - 32px);
+        back => { root.back(); }
+
+        VerticalLayout {
+            // The error line takes the place of the gap below the field.
+            VerticalLayout {
+                VaultKeyField {
+                    height: 56px;
+                    code: "SHL.ONB.010.202.DSK-input";
+                    text <=> root.words;
+                    revealed <=> root.revealed;
+                    blur-preview: root.blur-preview;
+                    placeholder: "Type or paste your 12 words";
+                    error: root.error != "";
+                    hide-copy-when-empty: true;
+                    edited(words) => { root.edited(words); }
+                    init => { self.focus-input(); }
+                }
+                Text {
+                    min-height: 16px;
+                    text: root.error;
+                    color: CentralTokens.color-status-danger-revoke;
+                    font-family: "Roboto";
+                    font-size: CentralTokens.font-body-sm;
+                    letter-spacing: 0.4px;
+                    wrap: word-wrap;
+                }
+            }
+            HorizontalLayout {
+                alignment: center;
+                EntryButton {
+                    label: "Enter my Vault";
+                    code: "SHL.ONB.010.202.DSK-restore";
+                    value: root.account;
+                    enabled: root.words != "";
+                    clicked => { root.submit(); }
+                }
+            }
+            Rectangle { height: 16px; }
+            HorizontalLayout {
+                alignment: center;
+                EntryButton {
+                    label: "I've lost my vault key";
+                    code: "SHL.SET.050.001.DSK-lost";
+                    outlined: true;
+                    clicked => { root.lost-open = true; }
+                }
+            }
+        }
+    }
+
+    if root.lost-open : Rectangle {
+        Scrim {
+            open: true;
+            dismissed => { root.lost-open = false; }
+        }
+        FocusScope {
+            width: 0;
+            init => { self.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    root.lost-open = false;
+                    return accept;
+                }
+                if (event.text == Key.Return) {
+                    root.see-steps();
+                    return accept;
+                }
+                return reject;
+            }
+        }
+        Rectangle {
+            width: min(312px, root.width - 32px);
+            height: content.preferred-height;
+            x: (root.width - self.width) / 2;
+            y: (root.height - self.height) / 2;
+            background: CentralTokens.color-surface;
+            border-radius: CentralTokens.radius-lg;
+            drop-shadow-blur: 12px;
+            drop-shadow-offset-y: 4px;
+            drop-shadow-color: CentralTokens.color-bg-canvas.with-alpha(0.3);
+            accessible-role: groupbox;
+            accessible-label: "SHL.SET.410.005.DSK";
+            TouchArea { }
+
+            content := VerticalLayout {
+                padding: 24px;
+                spacing: 16px;
+                Text {
+                    text: "Recover your vault key";
+                    color: CentralTokens.color-text-primary;
+                    font-family: "Roboto";
+                    font-size: 24px;
+                    wrap: word-wrap;
+                }
+                Text {
+                    text: "If you set up key saving on this device, your vault key should be in the place the next screen shows.\n\nIf it isn't there, we can't recover it.";
+                    color: CentralTokens.color-text-secondary;
+                    font-family: "Roboto";
+                    font-size: CentralTokens.font-body-md;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    EntryButton {
+                        label: "See the steps";
+                        code: "SHL.SET.410.005.DSK-steps";
+                        clicked => { root.see-steps(); }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.recover-open : RecoverKeyScreen {
+        width: 100%;
+        height: 100%;
+        show-settings: root.show-settings;
+        close => { root.recover-open = false; }
+    }
+}

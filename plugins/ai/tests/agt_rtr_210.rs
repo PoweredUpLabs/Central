@@ -223,10 +223,9 @@ async fn agt_rtr_210_202_openai_compat_mock_http() {
     let base = format!("http://{addr}/v1");
     let adapter = OpenAiCompatAdapter::new(&base, None, "m", AuthHeaderStyle::Bearer);
     let request = ProviderRequest {
-        messages: vec![central_plugin_ai::agent::provider::ChatMessage {
-            role: "user".into(),
-            content: "ping".into(),
-        }],
+        messages: vec![central_plugin_ai::agent::provider::ChatMessage::user(
+            "ping",
+        )],
         tools: None,
     };
     let events = tokio::task::spawn_blocking(move || adapter.start(request).unwrap().collect())
@@ -235,4 +234,93 @@ async fn agt_rtr_210_202_openai_compat_mock_http() {
     assert!(events
         .iter()
         .any(|e| matches!(e, ProviderEvent::TextDelta(s) if s == "stream")));
+}
+
+/// Dewey: `AGT.RTR.210.504.COR`
+#[test]
+#[cfg(unix)]
+fn agt_rtr_210_504_one_shot_cli_returns_stdout_and_times_out() {
+    use central_plugin_ai::agent::oneshot::{OneShotCli, DEFAULT_TIMEOUT};
+    use central_plugin_ai::agent::provider::ChatMessage;
+    use std::time::{Duration, Instant};
+
+    fn ask(text: &str) -> ProviderRequest {
+        ProviderRequest {
+            messages: vec![
+                ChatMessage::user("earlier question"),
+                ChatMessage::new("assistant", "earlier answer"),
+                ChatMessage::user(text),
+            ],
+            // Tools offered by the caller are ignored: one-shot CLIs never call tools.
+            tools: Some(vec![json!({"name": "create_object"})]),
+        }
+    }
+
+    // `{prompt}` is one argument, never parsed by a shell.
+    let cli = OneShotCli::from_template("echo {prompt}").expect("template");
+    assert_eq!(cli.timeout(), DEFAULT_TIMEOUT);
+    assert_eq!(DEFAULT_TIMEOUT, Duration::from_secs(120));
+    assert_eq!(cli.wire(), ProviderWire::OneShotCli);
+    assert!(!cli.capabilities().tools);
+    let events = cli
+        .start(ask("hi; rm -rf / $(whoami)"))
+        .expect("start")
+        .collect();
+    assert!(
+        matches!(&events[..], [ProviderEvent::TextDelta(t), ProviderEvent::Done { .. }] if t == "hi; rm -rf / $(whoami)"),
+        "{events:?}"
+    );
+    assert!(!events
+        .iter()
+        .any(|e| matches!(e, ProviderEvent::ToolCall { .. })));
+
+    // No `{prompt}`: the prompt goes to stdin.
+    let stdin_cli = OneShotCli::from_template("cat").expect("template");
+    let events = stdin_cli.start(ask("from stdin")).expect("start").collect();
+    assert!(
+        matches!(&events[..], [ProviderEvent::TextDelta(t), ProviderEvent::Done { .. }] if t == "from stdin"),
+        "{events:?}"
+    );
+
+    // A failing CLI reports its first stderr line.
+    let failing = OneShotCli::from_template("ls /central-no-such-dir-{prompt}").expect("template");
+    let events = failing.start(ask("x")).expect("start").collect();
+    assert!(
+        matches!(&events[..], [ProviderEvent::Error(e)] if e.contains("exited with an error")),
+        "{events:?}"
+    );
+
+    // Too slow: killed at the timeout and reported.
+    let slow = OneShotCli::from_template("sleep {prompt}")
+        .expect("template")
+        .with_timeout(Duration::from_millis(300));
+    let start = Instant::now();
+    let events = slow.start(ask("30")).expect("start").collect();
+    assert!(start.elapsed() < Duration::from_secs(3), "stopped in time");
+    assert!(
+        matches!(&events[..], [ProviderEvent::Error(e)] if e.contains("took longer")),
+        "{events:?}"
+    );
+
+    // Cancel from another thread stops the run.
+    let slow = std::sync::Arc::new(OneShotCli::from_template("sleep {prompt}").expect("template"));
+    let canceller = std::sync::Arc::clone(&slow);
+    let handle = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(200));
+        canceller.cancel();
+    });
+    let start = Instant::now();
+    let events = slow.start(ask("30")).expect("start").collect();
+    handle.join().expect("join");
+    assert!(
+        start.elapsed() < Duration::from_secs(3),
+        "cancelled in time"
+    );
+    assert!(
+        matches!(&events[..], [ProviderEvent::Cancelled]),
+        "{events:?}"
+    );
+
+    // An empty template is refused.
+    assert!(OneShotCli::from_template("   ").is_err());
 }

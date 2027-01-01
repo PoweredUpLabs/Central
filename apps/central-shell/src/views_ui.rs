@@ -1,12 +1,14 @@
 //! Sprint 43/47 — wire `ViewsUiBridge` ↔ `UiIntent::Views`.
 
 use crate::{
-    CentralShell, UiCalendarDayCell, UiGraphEdge, UiGraphNode, UiGraphType, UiViewCard,
-    UiViewsKanbanColumn, ViewsUiBridge,
+    CentralShell, UiCalendarDayCell, UiCardTag, UiDateProperty, UiGraphEdge, UiGraphNode,
+    UiGraphType, UiGridCell, UiGridChip, UiGridHeader, UiGridProperty, UiGridRow, UiScheduleItem,
+    UiTimelineRow, UiTimelineTick, UiViewCard, UiViewRow, UiViewsKanbanColumn, ViewsUiBridge,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::BTreeMap;
 use std::rc::Rc;
+use ui_bridge::views::grid::GridTable;
 use ui_bridge::views::{
     apply_views_intent, BatchMode, CardSize, CoverFit, ListStyle, ViewsIntent, ViewsSession,
 };
@@ -43,6 +45,65 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
     bridge.set_kanban_cover(SharedString::from(session.kanban_cover.as_str()));
     bridge.set_calendar_date_property(SharedString::from(session.calendar_date_property.as_str()));
     bridge.set_calendar_month(SharedString::from(session.calendar_month.as_str()));
+    bridge.set_schedule_day(SharedString::from(session.schedule_day.as_str()));
+    bridge.set_schedule_day_label(SharedString::from(
+        chrono::NaiveDate::parse_from_str(&session.schedule_day, "%Y-%m-%d")
+            .map(|day| day.format("%A %-d %B %Y").to_string())
+            .unwrap_or_default(),
+    ));
+    let items = |list: &[ui_bridge::views::ScheduleItem]| {
+        let clock = |minute: i32| format!("{:02}:{:02}", minute / 60, minute % 60);
+        ModelRc::new(VecModel::from(
+            list.iter()
+                .map(|item| UiScheduleItem {
+                    id: item.id.as_str().into(),
+                    title: item.title.as_str().into(),
+                    done: item.done,
+                    start_minute: item.start,
+                    end_minute: item.end,
+                    time: format!("{}-{}", clock(item.start), clock(item.end)).into(),
+                    column: item.column,
+                    columns: item.columns,
+                })
+                .collect::<Vec<_>>(),
+        ))
+    };
+    bridge.set_schedule_notice(SharedString::from(session.schedule_notice.as_str()));
+    bridge.set_schedule_blocks(items(&session.schedule_blocks));
+    bridge.set_schedule_all_day(items(&session.schedule_all_day));
+    bridge.set_schedule_unscheduled(items(&session.schedule_unscheduled));
+    bridge.set_schedule_now_minute(session.schedule_now_minute.unwrap_or(-1));
+    bridge.set_end_property(session.end_property.as_str().into());
+    bridge.set_date_properties(ModelRc::new(VecModel::from(
+        session
+            .date_properties
+            .iter()
+            .map(|(key, name)| UiDateProperty {
+                key: key.as_str().into(),
+                name: name.as_str().into(),
+            })
+            .collect::<Vec<_>>(),
+    )));
+    bridge.set_timeline_group(session.timeline_group.as_str().into());
+    bridge.set_group_properties(ModelRc::new(VecModel::from(
+        session
+            .group_properties
+            .iter()
+            .map(|(key, name)| UiDateProperty {
+                key: key.as_str().into(),
+                name: name.as_str().into(),
+            })
+            .collect::<Vec<_>>(),
+    )));
+    bridge.set_timeline_days(session.timeline_days.max(1) as i32);
+    bridge.set_window_truncated(session.window_truncated);
+    publish_timeline(&bridge, session);
+    bridge.set_calendar_span(SharedString::from(session.calendar_span.as_str()));
+    bridge.set_calendar_month_label(SharedString::from(if session.calendar_span == "week" {
+        week_label(&session.calendar_anchor)
+    } else {
+        month_label(&session.calendar_month)
+    }));
     bridge.set_calendar_open_day(SharedString::from(session.calendar_open_day.as_str()));
     bridge.set_calendar_day_ids_csv(SharedString::from(session.calendar_day_ids_csv.as_str()));
     bridge
@@ -81,15 +142,15 @@ pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
         &session.selected_ids,
         &done,
     );
+    publish_grid(&bridge, session, &rows);
     bridge.set_rows(ModelRc::new(VecModel::from(rows)));
-
-    let kanban = parse_kanban_columns(&session.groups_json, &done);
-    bridge.set_kanban_columns(ModelRc::new(VecModel::from(kanban)));
 
     let mut cards = parse_cards(&session.cards_json);
     for card in &mut cards {
         card.done = done.iter().any(|id| id == card.id.as_str());
     }
+    let kanban = parse_kanban_columns(&session.groups_json, &done, &cards);
+    bridge.set_kanban_columns(ModelRc::new(VecModel::from(kanban)));
     let has_cover = cards.iter().any(|c| c.has_cover);
     bridge.set_gallery_has_any_cover(has_cover);
     bridge.set_cards(ModelRc::new(VecModel::from(cards)));
@@ -460,20 +521,19 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
         });
     });
 
-    {
-        let weak = window.as_weak();
-        bridge.on_toggle_column_wrap(move |_property_key| {
-            let _ = weak.upgrade();
-            // Wrap is a display preference; column JSON stays vault-backed via SetColumns.
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_column_align(move |property_key, align| {
+            let owner = owner_of(&weak);
+            let view_id = active_of(&weak);
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetColumnAlign {
+                owner_id: owner,
+                view_id,
+                property_key: property_key.to_string(),
+                align: align.to_string(),
+            }));
         });
-    }
-
-    {
-        let weak = window.as_weak();
-        bridge.on_set_column_date_format(move |_property_key, _format| {
-            let _ = weak.upgrade();
-        });
-    }
+    });
 
     bind(window, &intent_tx, |b, tx, _win| {
         b.on_search_in_view(move |text| {
@@ -739,6 +799,18 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
         });
     });
 
+    bind(window, &intent_tx, |b, tx, _| {
+        b.on_set_card_done(move |object_id, done| {
+            let _ = tx.try_send(UiIntent::UpdateObjectProperty {
+                object_id: object_id.to_string(),
+                prop_key: "done".into(),
+                prop_type: "checkbox".into(),
+                value: done.to_string(),
+                is_public: false,
+            });
+        });
+    });
+
     bind(window, &intent_tx, |b, tx, _win| {
         b.on_move_kanban_card(move |object_id, group, index| {
             let _ = tx.try_send(UiIntent::Views(ViewsIntent::MoveKanbanCard {
@@ -787,6 +859,144 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
                 view_id,
                 day,
             }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_calendar_span(move |span| {
+            let span = match span.as_str() {
+                "week" => db_core::CalendarSpan::Week,
+                _ => db_core::CalendarSpan::Month,
+            };
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetCalendarSpan {
+                owner_id: owner_of(&weak),
+                view_id: active_of(&weak),
+                span,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_show_calendar_month(move |delta| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::ShowCalendarMonth { delta }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_step_schedule(move |delta| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::StepSchedule { delta }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_tick_schedule(move || {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::TickSchedule));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_date_binding(move |which, property| {
+            let property = Some(property.to_string());
+            let (start, end) = if which == "start" {
+                (property, None)
+            } else {
+                (None, property)
+            };
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetDateBinding {
+                owner_id: owner_of(&weak),
+                view_id: active_of(&weak),
+                start,
+                end,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_timeline_scale(move |scale| {
+            let scale = match scale.as_str() {
+                "day" => db_core::TimelineScale::Day,
+                "month" => db_core::TimelineScale::Month,
+                "quarter" => db_core::TimelineScale::Quarter,
+                _ => db_core::TimelineScale::Week,
+            };
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetTimelineScale {
+                owner_id: owner_of(&weak),
+                view_id: active_of(&weak),
+                scale,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_step_timeline(move |delta| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::StepTimeline { delta }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_date_span(move |object_id, day_offset| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::DateSpan {
+                object_id: object_id.to_string(),
+                day_offset,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_set_timeline_group(move |property| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetTimelineGroup {
+                owner_id: owner_of(&weak),
+                view_id: active_of(&weak),
+                group_by: property.to_string(),
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_move_span(move |object_id, start_days, end_days| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::MoveSpan {
+                object_id: object_id.to_string(),
+                start_days,
+                end_days,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_create_block(move |start_minute, end_minute| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::CreateBlock {
+                start_minute,
+                end_minute,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_drop_on_hours(move |object_id, minute| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::DropOnHours {
+                object_id: object_id.to_string(),
+                minute,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_move_block(move |object_id, start_minutes, end_minutes| {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::MoveBlock {
+                object_id: object_id.to_string(),
+                start_minutes,
+                end_minutes,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, _win| {
+        b.on_close_calendar_day(move || {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::CloseCalendarDay));
         });
     });
 
@@ -1001,11 +1211,76 @@ fn parse_columns(columns_json: &str, summaries_json: &str) -> Vec<crate::UiGridC
                 width: col.width as i32,
                 summary: SharedString::from(format!("{:?}", col.summary).to_ascii_lowercase()),
                 summary_text: SharedString::from(summary_text.as_str()),
-                wrap: false,
-                date_format: SharedString::from("absolute"),
             }
         })
         .collect()
+}
+
+/// The Grid's headers, cells and property switches, matched to the rows by id.
+fn publish_grid(bridge: &ViewsUiBridge, session: &ViewsSession, rows: &[UiViewRow]) {
+    let table: GridTable = serde_json::from_str(&session.grid_json).unwrap_or_default();
+    let cells: BTreeMap<&str, &ui_bridge::views::grid::GridRow> =
+        table.rows.iter().map(|r| (r.id.as_str(), r)).collect();
+    let grid_rows: Vec<UiGridRow> = rows
+        .iter()
+        .map(|row| UiGridRow {
+            cells: ModelRc::new(VecModel::from(
+                cells
+                    .get(row.id.as_str())
+                    .map(|r| r.cells.iter().map(grid_cell).collect::<Vec<_>>())
+                    .unwrap_or_default(),
+            )),
+        })
+        .collect();
+    bridge.set_selected_count(rows.iter().filter(|r| r.selected).count() as i32);
+    bridge.set_grid_rows(ModelRc::new(VecModel::from(grid_rows)));
+    bridge.set_grid_has_summary(table.columns.iter().any(|c| c.summary != "none"));
+    bridge.set_grid_name_width(table.name_width as i32);
+    bridge.set_grid_columns(ModelRc::new(VecModel::from(
+        table
+            .columns
+            .iter()
+            .map(|c| UiGridHeader {
+                key: c.key.as_str().into(),
+                name: c.name.as_str().into(),
+                format: c.format.as_str().into(),
+                width: c.width as i32,
+                align: c.align.as_str().into(),
+                summary: c.summary.as_str().into(),
+                summary_text: c.summary_text.as_str().into(),
+            })
+            .collect::<Vec<_>>(),
+    )));
+    bridge.set_grid_properties(ModelRc::new(VecModel::from(
+        table
+            .properties
+            .iter()
+            .map(|p| UiGridProperty {
+                key: p.key.as_str().into(),
+                name: p.name.as_str().into(),
+                format: p.format.as_str().into(),
+                visible: p.visible,
+            })
+            .collect::<Vec<_>>(),
+    )));
+}
+
+fn grid_cell(cell: &ui_bridge::views::grid::GridCell) -> UiGridCell {
+    UiGridCell {
+        key: cell.key.as_str().into(),
+        kind: cell.kind.as_str().into(),
+        text: cell.text.as_str().into(),
+        chips: ModelRc::new(VecModel::from(
+            cell.chips
+                .iter()
+                .map(|chip| UiGridChip {
+                    name: chip.name.as_str().into(),
+                    color: chip.color.as_str().into(),
+                })
+                .collect::<Vec<_>>(),
+        )),
+        checked: cell.checked,
+    }
 }
 
 fn parse_column_defs(columns_json: &str) -> Vec<db_core::ViewColumn> {
@@ -1165,7 +1440,11 @@ pub fn apply_and_publish(
     publish_views_session(window, session);
 }
 
-fn parse_kanban_columns(groups_json: &str, done: &[String]) -> Vec<UiViewsKanbanColumn> {
+fn parse_kanban_columns(
+    groups_json: &str,
+    done: &[String],
+    details: &[UiViewCard],
+) -> Vec<UiViewsKanbanColumn> {
     let Ok(values) = serde_json::from_str::<Vec<serde_json::Value>>(groups_json) else {
         return Vec::new();
     };
@@ -1205,6 +1484,16 @@ fn parse_kanban_columns(groups_json: &str, done: &[String]) -> Vec<UiViewsKanban
                     done: done.iter().any(|d| d == id),
                 })
                 .collect::<Vec<_>>();
+            let shown = id_list
+                .iter()
+                .map(|id| {
+                    details
+                        .iter()
+                        .find(|card| card.id.as_str() == id)
+                        .cloned()
+                        .unwrap_or_default()
+                })
+                .collect::<Vec<_>>();
             let ids = id_list.join(",");
             let titles = title_list.join(",");
             Some(UiViewsKanbanColumn {
@@ -1214,6 +1503,7 @@ fn parse_kanban_columns(groups_json: &str, done: &[String]) -> Vec<UiViewsKanban
                 ids_csv: SharedString::from(ids),
                 titles_csv: SharedString::from(titles),
                 cards: ModelRc::new(VecModel::from(cards)),
+                details: ModelRc::new(VecModel::from(shown)),
             })
         })
         .collect()
@@ -1250,6 +1540,35 @@ fn parse_cards(cards_json: &str) -> Vec<UiViewCard> {
                         .or_else(|| v.get("due"))
                         .and_then(|t| t.as_str())
                         .unwrap_or(""),
+                ),
+                due_label: SharedString::from(
+                    v.get("due_label").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+                overdue: v.get("overdue").and_then(|t| t.as_bool()).unwrap_or(false),
+                priority_color: SharedString::from(
+                    v.get("priority_color")
+                        .and_then(|t| t.as_str())
+                        .unwrap_or(""),
+                ),
+                assignee: SharedString::from(
+                    v.get("assignee").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+                project: SharedString::from(
+                    v.get("project").and_then(|t| t.as_str()).unwrap_or(""),
+                ),
+                tags: ModelRc::new(VecModel::from(
+                    v.get("tags")
+                        .and_then(|t| t.as_array())
+                        .into_iter()
+                        .flatten()
+                        .map(|tag| UiCardTag {
+                            name: SharedString::from(tag["name"].as_str().unwrap_or("")),
+                            color: SharedString::from(tag["color"].as_str().unwrap_or("")),
+                        })
+                        .collect::<Vec<_>>(),
+                )),
+                cover_color: SharedString::from(
+                    v.get("cover_color").and_then(|t| t.as_str()).unwrap_or(""),
                 ),
                 inline_a: SharedString::from(
                     v.get("inline_a").and_then(|t| t.as_str()).unwrap_or(""),
@@ -1378,59 +1697,212 @@ pub fn toggled_graph_filter(current_csv: &str, all_types: &[String], key: &str) 
 /// The type filter value that matches no type.
 const GRAPH_FILTER_NONE: &str = "none";
 
+/// Every day of the weeks (Sunday first) that cover the shown month.
 fn parse_calendar_days(session: &ViewsSession) -> Vec<UiCalendarDayCell> {
-    // Build a compact month strip from groups_json calendar keys + draft day.
-    let mut days: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    use chrono::{Datelike, Days, Months, NaiveDate};
+    let mut items: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     if let Ok(groups) = serde_json::from_str::<Vec<serde_json::Value>>(&session.groups_json) {
         for g in groups {
             let Some(key) = g.get("key").and_then(|k| k.as_str()) else {
                 continue;
             };
-            if key.len() != 10 || key.as_bytes().get(4) != Some(&b'-') {
-                continue;
-            }
-            let count = g
-                .get("ids")
-                .and_then(|i| i.as_array())
-                .map(|a| a.len())
-                .unwrap_or(0);
-            let ids = g
-                .get("ids")
-                .and_then(|i| i.as_array())
-                .cloned()
-                .unwrap_or_default()
-                .into_iter()
-                .filter_map(|x| x.as_str().map(str::to_string))
-                .collect::<Vec<_>>()
-                .join(",");
-            days.insert(key.to_string(), (count, ids));
+            let strings = |field: &str| {
+                g.get(field)
+                    .and_then(|v| v.as_array())
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|x| x.as_str().map(str::to_string))
+                    .collect::<Vec<_>>()
+            };
+            items.insert(
+                key.to_string(),
+                strings("ids").into_iter().zip(strings("titles")).collect(),
+            );
         }
     }
-    if days.is_empty() {
-        let seed = if session.calendar_open_day.is_empty() {
-            format!("{}-15", session.calendar_month)
-        } else {
-            session.calendar_open_day.clone()
-        };
-        if seed.len() == 10 {
-            days.insert(seed, (0, String::new()));
-        }
-        // Ensure the draft day exists for create/open tests.
-        if !session.calendar_month.is_empty() {
-            for day in [1u32, 8, 15, 22] {
-                let key = format!("{}-{:02}", session.calendar_month, day);
-                days.entry(key).or_insert((0, String::new()));
+    let week = session.calendar_span == "week";
+    let Ok(first) =
+        NaiveDate::parse_from_str(&format!("{}-01", session.calendar_month), "%Y-%m-%d")
+    else {
+        return Vec::new();
+    };
+    let next = first.checked_add_months(Months::new(1)).unwrap_or(first);
+    let done: std::collections::HashSet<&str> = session.done_ids_csv.split(',').collect();
+    let today = chrono::Local::now().date_naive();
+    // A week starts on Monday, like the date picker; the month grid starts on Sunday.
+    let mut date = match week_start(&session.calendar_anchor) {
+        Some(monday) if week => monday,
+        _ => first
+            .checked_sub_days(Days::new(u64::from(first.weekday().num_days_from_sunday())))
+            .unwrap_or(first),
+    };
+    let mut cells = Vec::new();
+    while if week {
+        cells.len() < 7
+    } else {
+        date < next || cells.len() % 7 != 0
+    } {
+        let day = date.format("%Y-%m-%d").to_string();
+        let mut on_day = items.get(&day).cloned().unwrap_or_default();
+        if week {
+            // Timed items first, by time, with the time shown.
+            let time = |id: &str| session.calendar_times.get(id);
+            on_day.sort_by_key(|(id, _)| (time(id).is_none(), time(id).cloned()));
+            for (id, title) in &mut on_day {
+                if let Some(at) = time(id) {
+                    *title = format!("{at} {title}");
+                }
             }
         }
-    }
-    days.into_iter()
-        .map(|(day, (count, ids))| UiCalendarDayCell {
-            label: SharedString::from(day.get(8..).unwrap_or(day.as_str())),
+        let ids = on_day.iter().map(|i| i.0.as_str()).collect::<Vec<_>>();
+        cells.push(UiCalendarDayCell {
+            label: SharedString::from(date.day().to_string()),
+            count: on_day.len() as i32,
+            ids_csv: SharedString::from(ids.join(",")),
+            items: ModelRc::new(VecModel::from(
+                on_day
+                    .iter()
+                    .map(|(id, title)| UiViewRow {
+                        id: SharedString::from(id.as_str()),
+                        title: SharedString::from(title.as_str()),
+                        selected: false,
+                        done: done.contains(id.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            in_month: week || (date >= first && date < next),
+            today: date == today,
             day: SharedString::from(day),
-            count: count as i32,
-            ids_csv: SharedString::from(ids),
+        });
+        let Some(following) = date.succ_opt() else {
+            break;
+        };
+        date = following;
+    }
+    cells
+}
+
+/// Place the Timeline's header marks, bars and today line across its range.
+fn publish_timeline(bridge: &ViewsUiBridge, session: &ViewsSession) {
+    use chrono::{Datelike, NaiveDate};
+    bridge.set_timeline_scale(session.timeline_scale.as_str().into());
+    bridge.set_timeline_from(session.timeline_from.as_str().into());
+    let parse = |day: &str| NaiveDate::parse_from_str(day, "%Y-%m-%d").ok();
+    let days = session.timeline_days.max(1);
+    let Some(from) = parse(&session.timeline_from) else {
+        return;
+    };
+    let place = |day: NaiveDate| (day - from).num_days() as f32 / days as f32;
+    let range: Vec<NaiveDate> = from
+        .iter_days()
+        .take(days.unsigned_abs() as usize)
+        .collect();
+    let last = range.last().copied().unwrap_or(from);
+    bridge.set_timeline_label(
+        format!(
+            "{} – {}",
+            from.format("%-d %b %Y"),
+            last.format("%-d %b %Y")
+        )
+        .into(),
+    );
+    let ticks: Vec<UiTimelineTick> = range
+        .iter()
+        .filter_map(|day| {
+            let label = match session.timeline_scale.as_str() {
+                "day" => day.format("%-d").to_string(),
+                "week" if day.weekday() == chrono::Weekday::Mon => day.format("%-d %b").to_string(),
+                "month" if day.day() == 1 => day.format("%b").to_string(),
+                "quarter" if day.day() == 1 && day.month0() % 3 == 0 => {
+                    format!("Q{} {}", day.month0() / 3 + 1, day.year())
+                }
+                _ => return None,
+            };
+            Some(UiTimelineTick {
+                at: place(*day),
+                label: label.into(),
+            })
         })
-        .collect()
+        .collect();
+    bridge.set_timeline_ticks(ModelRc::new(VecModel::from(ticks)));
+    let rows = |list: &[ui_bridge::views::TimelineRow]| {
+        ModelRc::new(VecModel::from(
+            list.iter()
+                .map(|row| {
+                    // The end day is inclusive; bars are clipped to the range.
+                    let from_at = parse(&row.start).map(place).unwrap_or(0.0);
+                    let to_at = parse(&row.end)
+                        .map(|d| place(d) + 1.0 / days as f32)
+                        .unwrap_or(0.0);
+                    UiTimelineRow {
+                        id: row.id.as_str().into(),
+                        title: row.title.as_str().into(),
+                        done: row.done,
+                        from: from_at.clamp(0.0, 1.0),
+                        to: to_at.clamp(0.0, 1.0),
+                        span: format!("{}..{}", row.start, row.end).into(),
+                        header: false,
+                    }
+                })
+                .collect::<Vec<_>>(),
+        ))
+    };
+    // A name row goes in front of each lane.
+    let mut lanes = Vec::new();
+    let mut last_lane = "";
+    for (row, ui) in session
+        .timeline_rows
+        .iter()
+        .zip(rows(&session.timeline_rows).iter())
+    {
+        if !row.lane.is_empty() && row.lane != last_lane {
+            last_lane = &row.lane;
+            lanes.push(UiTimelineRow {
+                title: row.lane.as_str().into(),
+                header: true,
+                ..UiTimelineRow::default()
+            });
+        }
+        lanes.push(ui);
+    }
+    bridge.set_timeline_rows(ModelRc::new(VecModel::from(lanes)));
+    bridge.set_timeline_undated(rows(&session.timeline_undated));
+    let today = chrono::Local::now().date_naive();
+    let today = place(today);
+    bridge.set_timeline_today(if (0.0..1.0).contains(&today) {
+        today
+    } else {
+        -1.0
+    });
+}
+
+/// The Monday of the week holding `day`.
+fn week_start(day: &str) -> Option<chrono::NaiveDate> {
+    use chrono::{Datelike, Days, NaiveDate};
+    let day = NaiveDate::parse_from_str(day, "%Y-%m-%d").ok()?;
+    day.checked_sub_days(Days::new(u64::from(day.weekday().num_days_from_monday())))
+}
+
+/// "28 Dec 2026 – 3 Jan 2027" for the week holding `day`.
+fn week_label(day: &str) -> String {
+    let Some(monday) = week_start(day) else {
+        return String::new();
+    };
+    let sunday = monday
+        .checked_add_days(chrono::Days::new(6))
+        .unwrap_or(monday);
+    format!(
+        "{} – {}",
+        monday.format("%-d %b %Y"),
+        sunday.format("%-d %b %Y")
+    )
+}
+
+/// "December 2026" from `2026-12`.
+fn month_label(month: &str) -> String {
+    chrono::NaiveDate::parse_from_str(&format!("{month}-01"), "%Y-%m-%d")
+        .map(|d| d.format("%B %Y").to_string())
+        .unwrap_or_default()
 }
 
 #[allow(dead_code)]

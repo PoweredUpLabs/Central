@@ -151,7 +151,7 @@ mod tests {
     #[test]
     fn round_trip() {
         let doc = CanonicalIssueBody {
-            dewey_codes: vec!["ENG.VLT.310.232.COR".into(), "SHL.CHN.010.001.DSK".into()],
+            dewey_codes: vec!["ENG.VLT.310.112.COR".into(), "SHL.DOK.010.001.DSK".into()],
             cntrl_id: Some("CNTRL-F-008".into()),
             narrative: "Create notes and wire type library.".into(),
             cursor_task_key: Some("CT-114".into()),
@@ -165,7 +165,7 @@ mod tests {
 
     #[test]
     fn footer_prefers_cntrl_id() {
-        let body = "## Dewey\nENG.OPS.020.202.BLD\n\n## Work item\nCNTRL-T-001\n\nNotes.\n\ncentral-cursor-task: CNTRL-T-001\n";
+        let body = "## Dewey\nDEV.OPS.020.202.BLD\n\n## Work item\nCNTRL-T-001\n\nNotes.\n\ncentral-cursor-task: CNTRL-T-001\n";
         let parsed = parse_issue_body(body);
         assert_eq!(parsed.cntrl_id.as_deref(), Some("CNTRL-T-001"));
         assert_eq!(parsed.cursor_task_key.as_deref(), Some("CNTRL-T-001"));

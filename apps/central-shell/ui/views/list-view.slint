@@ -35,7 +35,7 @@ export component ListView inherits VerticalLayout {
                     padding-right: 8px;
                     Text {
                         text: style;
-                        color: CentralTokens.color-text-primary;
+                        color: ViewsUiBridge.list_style == style ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
                         font-size: 10px;
                         font-weight: ViewsUiBridge.list_style == style ? 700 : 400;
                         vertical-alignment: center;
@@ -62,8 +62,8 @@ export component ListView inherits VerticalLayout {
         accessible-value: ViewsUiBridge.list_style + "|" + ViewsUiBridge.total;
 
         VerticalLayout {
-            padding: CentralTokens.spacing-sm;
-            spacing: CentralTokens.spacing-xs;
+            padding: 0px;
+            spacing: 2px;
 
             if ViewsUiBridge.empty : Rectangle {
                 height: 64px;
@@ -83,16 +83,16 @@ export component ListView inherits VerticalLayout {
             }
 
             for card in ViewsUiBridge.cards : Rectangle {
-                height: ViewsUiBridge.list_style == "regular" ? 56px : 32px;
+                height: ViewsUiBridge.list_style == "regular" ? 56px : 36px;
                 background: CentralTokens.color-bg-surface-elevated;
-                border-radius: CentralTokens.radius-xs;
+                border-radius: 6px;
                 border-width: 1px;
                 border-color: CentralTokens.color-border-subtle;
 
                 HorizontalLayout {
-                    padding-left: CentralTokens.spacing-sm;
-                    padding-right: CentralTokens.spacing-sm;
-                    spacing: CentralTokens.spacing-sm;
+                    padding-left: 8px;
+                    padding-right: 8px;
+                    spacing: 8px;
                     alignment: stretch;
 
                     if card.show_icon : Text {

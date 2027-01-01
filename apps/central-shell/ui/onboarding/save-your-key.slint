@@ -1,0 +1,53 @@
+// Vault entry · Save your vault key.
+// Made from Figma: Central — Screens & Workflows, frame 207:21434.
+import { CentralTokens } from "../design-tokens.slint";
+import { CheckboxLabel } from "../components/checkbox-label.slint";
+import { EntrySwitchRow } from "../components/entry-choices.slint";
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+
+export component SaveYourKeyScreen inherits EntryPage {
+    screen-code: "SHL.SET.020.002.DSK";
+    in-out property <bool> saved;
+    in-out property <bool> save-key: true;
+    // False on a computer with no system keychain: a saved key is only a file then.
+    in property <bool> keychain: true;
+    callback next();
+
+    title: "Save your vault key";
+    content-top: 368px;
+
+    VerticalLayout {
+        spacing: 16px;
+        CheckboxLabel {
+            label: "I've saved my vault key";
+            checked <=> root.saved;
+        }
+        EntrySwitchRow {
+            label: root.keychain ? "Save my vault key on this device" : "Protect my vault key with a password or PIN";
+            code: "SHL.SET.020.002.DSK-save";
+            checked <=> root.save-key;
+        }
+        if !root.keychain: HorizontalLayout {
+            // Lines up with the row's label.
+            padding-left: 12px;
+            Text {
+                text: "No secure key store on this computer, so Central will protect your key with a password or PIN instead. That is less secure and not how Central normally works. Update this computer’s system or hardware to use a secure key store.";
+                color: CentralTokens.color-on-surface-variant;
+                font-family: "Roboto";
+                font-size: CentralTokens.font-body-md;
+                letter-spacing: 0.25px;
+                wrap: word-wrap;
+            }
+        }
+        HorizontalLayout {
+            padding-top: 24px;
+            alignment: center;
+            EntryButton {
+                label: "Continue";
+                code: "Continue";
+                enabled: root.saved;
+                clicked => { root.next(); }
+            }
+        }
+    }
+}

@@ -32,7 +32,7 @@ optdepends=(
   'xdg-desktop-portal-hyprland: native file dialogs under Hyprland/Omarchy'
   'xdg-desktop-portal-gtk: fallback portal implementation'
 )
-makedepends=('git' 'rust' 'cargo' 'pkgconf')
+makedepends=('git' 'rust' 'cargo' 'pkgconf' 'perl' 'make')
 provides=('central-desktop' 'central')
 conflicts=('central-desktop' 'central')
 options=('!lto' '!debug')

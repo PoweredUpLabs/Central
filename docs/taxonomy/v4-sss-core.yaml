@@ -1,13 +1,15 @@
-# Dewey v4 — Core UI SSS matrix (SHL, CVS, AGT, MKT)
+# Segment label: CCC (component); key stays SSS (locked)
+# Dewey v4 — Core UI SSS matrix (SHL, CVS, AGT, EXT)
 # LOCKED with LLL.MMM.SSS.FFF.PPP grammar — see dewey.md.
 schemaVersion: 4
 segment: SSS
-appliesToLayers: [SHL, CVS, AGT, MKT]
+# SHL Shell, CVS Canvas, AGT Agent, EXT Extensions
+appliesToLayers: [SHL, CVS, AGT, EXT]
 ranges:
   - { from: 0, to: 99, role: "Region frame & router" }
   - { from: 100, to: 199, role: "Headers, pins & toolbars" }
   - { from: 200, to: 299, role: "Primary canvas / lists / grids" }
-  - { from: 300, to: 399, role: "Cards, widgets, rows & leaf items" }
+  - { from: 300, to: 399, role: "Cards, bentos, rows & leaf items" }
   - { from: 400, to: 499, role: "Modals, popovers & pickers" }
   - { from: 500, to: 599, role: "Reserved — a11y / i18n chrome" }
   - { from: 600, to: 699, role: "Reserved — UI performance instrumentation" }

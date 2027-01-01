@@ -1,0 +1,109 @@
+// Central — Team Library `checkbox-label` component (`SHL.ENT.011.141.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `690:54`.
+import { CentralIcons, CentralTokens } from "../design-tokens.slint";
+
+export component CheckboxLabel inherits Rectangle {
+    in property <string> label: "Label";
+    in-out property <bool> checked: false;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+    out property <bool> outline-shown;
+
+    height: 48px;
+    background: transparent;
+    forward-focus: keys;
+    accessible-role: checkbox;
+    accessible-label: "SHL.ENT.011.141.DSK";
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+
+    keys := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.outline-shown = reason == FocusReason.tab-navigation;
+        }
+        focus-lost(reason) => {
+            root.outline-shown = false;
+        }
+        key-pressed(event) => {
+            root.outline-shown = true;
+            if event.text == " " || event.text == Key.Return {
+                root.checked = !root.checked;
+                root.toggled(root.checked);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    row := HorizontalLayout {
+        padding-right: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        // 48×48px checkbox hit area per Figma `690:42` / `690:49`
+        Rectangle {
+            width: 48px;
+            height: 48px;
+            background: transparent;
+
+            // State-layer (40×40px circle) for hover and keyboard focus
+            Rectangle {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: 40px;
+                height: 40px;
+                border-radius: CentralTokens.radius-full;
+                background: touch.has-hover && root.enabled ? CentralTokens.color-bg-surface-elevated : transparent;
+                border-width: root.outline-shown && root.enabled ? 2px : 0px;
+                border-color: CentralTokens.color-border-focus;
+
+                // Checkbox box (18×18px, 4px radius)
+                Rectangle {
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: 18px;
+                    height: 18px;
+                    border-radius: CentralTokens.radius-xs;
+                    background: !root.checked
+                        ? transparent
+                        : (root.enabled ? CentralTokens.color-accent-bg-default : CentralTokens.color-bg-disabled);
+                    border-width: root.checked ? 0px : 1px;
+                    border-color: root.enabled ? CentralTokens.color-on-surface-muted : CentralTokens.color-text-disabled;
+
+                    if root.checked : Image {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        width: 14px;
+                        height: 14px;
+                        source: CentralIcons.check;
+                        colorize: root.enabled ? CentralTokens.color-accent-text-on-filled : CentralTokens.color-text-disabled;
+                    }
+                }
+            }
+        }
+
+        if root.label != "" : Text {
+            text: root.label;
+            color: root.enabled ? CentralTokens.color-on-surface : CentralTokens.color-text-disabled;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}

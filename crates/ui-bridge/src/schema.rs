@@ -2,7 +2,7 @@
 
 use db_core::{
     model::{property_format_slug, type_name},
-    PropertyFormat, PropertySection, PropertyValue, VaultError, VaultManager,
+    PropertyFormat, PropertySection, PropertyValue, QueryCapability, VaultError, VaultManager,
 };
 use serde::{Deserialize, Serialize};
 
@@ -49,6 +49,9 @@ pub enum SchemaIntent {
         type_id: String,
         property_id: String,
         section: PropertySection,
+        /// Insert position; `None` appends (legacy attach behaviour).
+        #[serde(default)]
+        index: Option<u32>,
     },
     RemovePropertyFromType {
         type_id: String,
@@ -72,9 +75,9 @@ pub enum SchemaIntent {
         type_id: String,
         template_id: Option<String>,
     },
-    /// The Layout widget's four settings for a type (`SHL.RSB.320.201`-`204`). Applies
+    /// The Layout panel's four settings for a type (`SHL.RAL.320.206`-`204`). Applies
     /// to every object of the type; an object with its own layout keeps it. The
-    /// Description switch (`SHL.RSB.320.205`) saves on its own.
+    /// Description switch (`SHL.RAL.320.205`) saves on its own.
     SetTypeLayout {
         type_id: String,
         layout: db_core::ObjectLayout,
@@ -82,7 +85,7 @@ pub enum SchemaIntent {
         properties_view: db_core::PropertiesViewMode,
         full_width: bool,
     },
-    /// Type name and plural (`SHL.RSB.310.201`). `None` leaves that one alone. Renaming
+    /// Type name and plural (`SHL.RAL.310.201`). `None` leaves that one alone. Renaming
     /// changes the name, never the key; a System type refuses a new name. The plural
     /// is written after the name, since a rename resets it to the name plus "s".
     UpdateTypeNames {
@@ -90,7 +93,7 @@ pub enum SchemaIntent {
         name: Option<String>,
         plural: Option<String>,
     },
-    /// The Description switch (`SHL.RSB.320.205`) as an intent, so Cancel can undo it.
+    /// The Description switch (`SHL.RAL.320.205`) as an intent, so Cancel can undo it.
     SetTypeDescriptionVisible {
         type_id: String,
         visible: bool,
@@ -175,7 +178,8 @@ pub fn apply_schema_intent(vault: &VaultManager, intent: &SchemaIntent) -> Resul
             type_id,
             property_id,
             section,
-        } => vault.attach_property_to_type_section(type_id, property_id, *section),
+            index,
+        } => vault.attach_property_to_type_section(type_id, property_id, *section, *index),
         SchemaIntent::RemovePropertyFromType {
             type_id,
             property_id,
@@ -251,7 +255,7 @@ fn slug_key(name: &str) -> String {
     }
 }
 
-/// One content-model row for types or properties.
+/// One Types & Properties catalog row for types or properties.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SchemaListRow {
     pub id: String,
@@ -320,11 +324,14 @@ pub fn content_model_property_rows(
     space_id: &str,
 ) -> Result<Vec<SchemaListRow>, VaultError> {
     let mut rows = Vec::new();
+    let types = vault.type_objects(space_id)?;
+    let objects = vault.query_objects(space_id, None, &[], Some(&QueryCapability::owner()))?;
     for record in vault.list_library_properties(space_id, true)? {
         if vault.property_is_hidden_key(space_id, &record.key) {
             continue;
         }
-        let usage = vault.property_usage(&record.property_id)?;
+        let usage =
+            VaultManager::property_usage_among(&record.property_id, &record.key, &types, &objects);
         let type_names: Vec<String> = usage
             .type_ids
             .iter()

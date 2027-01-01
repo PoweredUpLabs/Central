@@ -77,7 +77,7 @@ fn home_dir(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
 pub enum HostOs {
     /// XDG Base Directory layout (Linux, Omarchy, other Unix).
     Unix,
-    /// Windows known folders (`SHL.HST.030.002.WIN`).
+    /// Windows known folders (`SHL.ENT.030.002.WIN`).
     Windows,
 }
 
@@ -114,7 +114,7 @@ pub fn app_dirs_for(os: HostOs, env: &dyn Fn(&str) -> Option<String>) -> AppDirs
     }
 }
 
-/// `SHL.HST.030.002.WIN`: vault root in the roaming profile (`%APPDATA%\Central`, the
+/// `SHL.ENT.030.002.WIN`: vault root in the roaming profile (`%APPDATA%\Central`, the
 /// existing vault location); config, state and cache in the local profile
 /// (`%LOCALAPPDATA%\Central\config`, `\state`, `\cache`); no runtime dir.
 ///
@@ -425,9 +425,9 @@ pub fn save_file_via_portal(default_name: &str) -> Option<PathBuf> {
 // ---------------------------------------------------------------------------
 
 /// Central dark brand defaults used when theme following is off or the file is invalid.
-pub const CENTRAL_DARK_BG: &str = "#09090B";
+pub const CENTRAL_DARK_BG: &str = "#121214";
 pub const CENTRAL_DARK_FG: &str = "#F4F4F6";
-pub const CENTRAL_DARK_ACCENT: &str = "#3B82F6";
+pub const CENTRAL_DARK_ACCENT: &str = "#6E0ACD";
 
 /// Relative path under `$HOME` / `$XDG_CONFIG_HOME` parent for the active Omarchy theme.
 pub const OMARCHY_THEME_REL: &str = "omarchy/current/theme/colors.toml";

@@ -1,45 +1,65 @@
-// SHL.RSB.220 — Editing type sidebar (#203, CNTRL-F-039).
+// SHL.RAL.250 — Editing type panel (#203, #731).
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `2368:45983`.
 //
-//   SHL.RSB.220.101.DSK  sidebar frame (value lists widget slots)
-//   SHL.RSB.220.201.DSK  Cancel and Save (values `cancel`, `save`; × is `close`)
-//   SHL.RSB.310.201.DSK  type name and plural (description `name`, `plural`, `icon`)
-// Slots for Layout (#204), Templates (#205), and Properties (#206) are filled by
-// sibling widgets under `ui/rsb/` when those issues land.
+//   SHL.RAL.250.001.DSK  panel frame (value lists panel slots)
+//   SHL.RAL.250.207.DSK  Cancel and Save (values `cancel`, `save`)
+//   SHL.RAL.250.208.DSK  Delete type
+//   SHL.RAL.310.201.DSK  type name and plural (description `name`, `plural`, `icon`)
+//   SHL.RAL.310.202.DSK  icon choices
+// The title row stays put; the sections under it scroll.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
-import { SettingRow, LayoutWidget } from "./layout-widget.slint";
-import { TemplatesWidget } from "./templates-widget.slint";
-import { UiTemplateCard } from "../models.slint";
-import {
-    SidebarFrame,
-    NameField,
-    DraftButton,
-    LockNote,
-    SectionTitle,
-    UiPreviewProperty,
-} from "../schema/type-edit-sidebar.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { Scrollbar } from "../components/scrollbar.slint";
+import { LayoutPanel } from "./layout-panel.slint";
+import { TemplatesPanel } from "./templates-panel.slint";
+import { PropertiesPanel } from "./properties-panel.slint";
+import { PanelField, PanelIconButton, TypePanelFocus } from "./type-panel-parts.slint";
+import { UiTypePropertyRow, UiTemplateCard } from "../models.slint";
+import { LockNote, UiPreviewProperty } from "../schema/type-edit-sidebar.slint";
 
-/// SHL.RSB.220.101 — editing-type sidebar. Name and plural are a draft until
-/// Save; Cancel (or ×) drops it. A System type's name is read-only.
-export component TypeEditSidebar inherits SidebarFrame {
+/// SHL.RAL.250.001 — Editing type panel. Name and plural are a draft until
+/// Save; Cancel drops it. A System type's name is read-only.
+export component TypeEditSidebar inherits Rectangle {
     in property <string> type_id;
     in property <string> type_name;
     in property <string> plural_name;
+    // What the two fields hold now, saved or not.
+    out property <string> typed_name: name-field.value;
+    out property <string> typed_plural: plural-field.value;
     in property <string> icon_token: "extension";
     in property <bool> locked;
     in property <bool> is_default_type: false;
-    in property <string> error_message: "";
     in property <string> layout: "basic";
     in property <string> header_position: "left";
     in property <string> properties_view: "line";
     in property <bool> full_width;
     in property <[UiPreviewProperty]> header_properties;
-    // SHL.RSB.320.205 (proposed, #198) — Description under the title.
+    in property <string> properties_frame_value: "";
+    in property <[UiTypePropertyRow]> header_property_rows;
+    in property <[UiTypePropertyRow]> panel_property_rows;
+    in property <[UiTypePropertyRow]> hidden_property_rows;
+    in property <[UiTypePropertyRow]> found_property_rows;
+    in property <string> header_properties_value: "";
+    in property <string> panel_properties_value: "";
+    in property <string> hidden_properties_value: "";
+    in property <string> found_properties_value: "";
+    in property <bool> show_found_properties: true;
+    in property <string> property_drag_armed: "";
+    // Where the held row came from; the rows only need its id.
+    in property <string> property_drag_from: "";
+    callback add-type-property();
+    callback property-arm-drag(string, string);
+    callback property-drop-on(string, string, int);
+    callback property-menu-action(string, string);
+    callback found-property-add(string);
+    callback remove-type-property(string);
+    // SHL.RAL.320.205 — Description under the title.
     in property <bool> show_description: true;
     in-out property <bool> icon_picker_open: false;
-    // Why the last Save stopped, shown under the buttons.
+    // Why the last Save stopped, shown under the name.
     in property <string> error;
-    // SHL.RSB.330 — the type's templates; `default_template` is the draft pick.
+    // SHL.RAL.330 — the type's templates; `default_template` is the draft pick.
     in property <[UiTemplateCard]> templates;
     in property <string> template_ids;
     in property <string> default_template;
@@ -53,184 +73,267 @@ export component TypeEditSidebar inherits SidebarFrame {
     callback set-description-visible(bool);
     callback delete-type();
 
-    heading: root.locked ? "System type" : "Editing type";
-    dewey: "SHL.RSB.220.101.DSK";
-    value: "type:" + root.type_id + ";widgets:names,layout,templates,properties"
+    pure function icon-for(token: string) -> image {
+        token == "page" ? CentralIcons.page
+            : token == "check_box" ? CentralIcons.check-box
+            : token == "hub" ? CentralIcons.hub
+            : token == "star" ? CentralIcons.star
+            : token == "search" ? CentralIcons.search
+            : token == "person" ? CentralIcons.person
+            : token == "home" ? CentralIcons.home
+            : token == "settings" ? CentralIcons.settings
+            : CentralIcons.label
+    }
+
+    // Tighter buttons in the 256px rail. Set on change, since a plain binding
+    // would make the width depend on itself.
+    property <bool> narrow;
+    init => { root.narrow = root.width < 300px; }
+    changed width => { root.narrow = root.width < 300px; }
+
+    // Fills the right rail at either of its widths (320 or 256).
+    horizontal-stretch: 0;
+    preferred-width: 320px;
+    min-width: 0px;
+    max-width: 320px;
+    background: CentralTokens.color-surface;
+    border-radius: CentralTokens.radius-lg;
+    accessible-role: groupbox;
+    accessible-label: "SHL.RAL.250.001.DSK";
+    accessible-value: "type:" + root.type_id + ";panels:names,layout,templates,properties"
         + (root.locked ? ";locked" : "");
-    close-dewey: "SHL.RSB.220.201.DSK";
-    close => { root.cancel(); }
 
-    HorizontalLayout {
-        spacing: CentralTokens.spacing-sm;
-        DraftButton {
-            text: "Cancel";
-            action: "cancel";
-            clicked => { root.cancel(); }
-        }
-        Rectangle { horizontal-stretch: 1; }
-        DraftButton {
-            text: "Save";
-            action: "save";
-            primary: true;
-            enabled: name-field.value != "";
-            clicked => { root.save(name-field.value, plural-field.value); }
+    // Clicks on the panel stay in it.
+    TouchArea { }
+
+    // Tab brings the control it lands on into view.
+    property <int> focus-moves: TypePanelFocus.moves;
+    changed focus-moves => {
+        if body.height > 0px {
+            root.reveal(TypePanelFocus.y - body.absolute-position.y, TypePanelFocus.height);
         }
     }
-
-    if root.error != "" : Text {
-        text: root.error;
-        color: CentralTokens.color-label-red;
-        font-size: CentralTokens.font-caption;
-        wrap: word-wrap;
+    function reveal(top: length, height: length) {
+        if top < 0px {
+            body.content-y = min(0px, body.content-y - top + 8px);
+        } else if top + height > body.height {
+            body.content-y -= top + height + 8px - body.height;
+        }
     }
 
-    if root.locked : LockNote {
-        text: "This is a System type. Its name and layout are locked; its plural can change.";
-    }
+    VerticalLayout {
+        padding-top: 1px;
 
-    SettingRow {
-        title: "Name";
         HorizontalLayout {
-            spacing: CentralTokens.spacing-xs;
-            if !root.locked : Rectangle {
-                width: 32px;
-                height: 32px;
-                border-radius: CentralTokens.radius-sm;
-                background: icon-touch.has-hover
-                    ? CentralTokens.color-bg-surface-active
-                    : CentralTokens.color-bg-canvas;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
-                Image {
-                    source: root.icon_token == "page" ? CentralIcons.page
-                        : (root.icon_token == "check_box" ? CentralIcons.check-box
-                        : (root.icon_token == "hub" ? CentralIcons.hub
-                        : (root.icon_token == "star" ? CentralIcons.star
-                        : (root.icon_token == "search" ? CentralIcons.search
-                        : (root.icon_token == "person" ? CentralIcons.person
-                        : (root.icon_token == "home" ? CentralIcons.home
-                        : (root.icon_token == "settings" ? CentralIcons.settings
-                        : CentralIcons.label)))))));
-                    width: 16px;
-                    height: 16px;
-                    colorize: CentralTokens.color-text-secondary;
-                }
-                icon-touch := TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.RSB.310.201.DSK";
-                    accessible-description: "icon";
-                    accessible-value: root.icon_token;
-                    clicked => { root.icon_picker_open = !root.icon_picker_open; }
+            height: 48px;
+            padding-left: 12px;
+            padding-right: 12px;
+            spacing: 8px;
+            Text {
+                horizontal-stretch: 1;
+                text: root.locked ? "System type" : "Editing type";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-lg;
+                font-weight: 500;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            VerticalLayout {
+                alignment: center;
+                Button {
+                    height: 32px;
+                    padding-x: root.narrow ? 11px : 16px;
+                    label: "Cancel";
+                    style: ButtonStyle.outline;
+                    code: "SHL.RAL.250.207.DSK";
+                    value: "cancel";
+                    clicked => { root.cancel(); }
                 }
             }
-            name-field := NameField {
-                horizontal-stretch: 1;
-                text: root.type_name;
-                locked: root.locked;
-                dewey: "SHL.RSB.310.201.DSK";
-                part: "name";
+            VerticalLayout {
+                alignment: center;
+                Button {
+                    height: 32px;
+                    padding-x: root.narrow ? 11px : 16px;
+                    label: "Save";
+                    enabled: name-field.value != "";
+                    code: "SHL.RAL.250.207.DSK";
+                    value: "save";
+                    clicked => { root.save(name-field.value, plural-field.value); }
+                }
             }
         }
-        if !root.locked && root.icon_picker_open : HorizontalLayout {
-            spacing: 4px;
-            for tok in ["page", "check_box", "hub", "star", "search", "person", "home", "label"] : Rectangle {
-                width: 28px;
-                height: 28px;
-                border-radius: CentralTokens.radius-xs;
-                background: root.icon_token == tok
-                    ? CentralTokens.color-bg-surface-active
-                    : CentralTokens.color-bg-canvas;
-                Text {
-                    text: tok == "page" ? "Pg" : (tok == "check_box" ? "Tk" : (tok == "hub" ? "Hb" : (tok == "star" ? "St" : (tok == "search" ? "Sr" : (tok == "person" ? "Pr" : (tok == "home" ? "Hm" : "Lb"))))));
-                    color: CentralTokens.color-text-secondary;
-                    font-size: 10px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
+
+        Rectangle {
+            vertical-stretch: 1;
+            min-height: 0px;
+
+            body := Flickable {
+                // A mouse drag moves property rows; the wheel still scrolls.
+                mouse-drag-pan-enabled: false;
+                content-height: max(self.height, sections.preferred-height);
+                changed content-y => {
+                    root.scrolled = true;
+                    bar-timer.restart();
                 }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.RSB.310.202.DSK";
-                    accessible-value: "pick|" + tok;
-                    clicked => {
-                        root.set-icon(tok);
-                        root.icon_picker_open = false;
+
+                sections := VerticalLayout {
+                    alignment: start;
+                    padding: 24px;
+                    padding-top: 16px;
+                    spacing: 40px;
+
+                    VerticalLayout {
+                        spacing: 8px;
+                        if root.locked : VerticalLayout {
+                            padding-bottom: 16px;
+                            LockNote {
+                                text: "This is a System type. Its name and layout are locked; its plural can change.";
+                            }
+                        }
+                        Rectangle {
+                            height: name-field.preferred-height;
+                            name-field := PanelField {
+                                label: "TYPE NAME";
+                                placeholder: "Type name";
+                                text: root.type_name;
+                                locked: root.locked;
+                                code: "SHL.RAL.310.201.DSK";
+                                part: "name";
+                                end-space: root.locked ? 0px : 28px;
+                                if !root.locked : PanelIconButton {
+                                    x: parent.width - 34px;
+                                    icon: root.icon-for(root.icon_token);
+                                    filled: root.icon_picker_open;
+                                    code: "SHL.RAL.310.201.DSK";
+                                    description: "icon";
+                                    value: root.icon_token;
+                                    clicked => { root.icon_picker_open = !root.icon_picker_open; }
+                                    dismissed => { root.icon_picker_open = false; }
+                                }
+                            }
+                            // Sits in the gap to the next field, so nothing moves.
+                            if root.error != "" : Text {
+                                y: parent.height + 2px;
+                                width: parent.width;
+                                height: 28px;
+                                text: root.error;
+                                color: CentralTokens.color-label-red;
+                                font-size: CentralTokens.font-caption;
+                                wrap: word-wrap;
+                                overflow: elide;
+                            }
+                        }
+                        if !root.locked && root.icon_picker_open : HorizontalLayout {
+                            alignment: start;
+                            spacing: 4px;
+                            for tok in ["page", "check_box", "hub", "star", "search", "person", "home", "label"] : PanelIconButton {
+                                icon: root.icon-for(tok);
+                                filled: root.icon_token == tok;
+                                code: "SHL.RAL.310.202.DSK";
+                                value: "pick|" + tok;
+                                description: tok;
+                                clicked => {
+                                    root.set-icon(tok);
+                                    root.icon_picker_open = false;
+                                }
+                                dismissed => { root.icon_picker_open = false; }
+                            }
+                        }
+                    }
+
+                    plural-field := PanelField {
+                        label: "TYPE PLURAL NAME";
+                        placeholder: "Plural name";
+                        text: root.plural_name;
+                        code: "SHL.RAL.310.201.DSK";
+                        part: "plural";
+                    }
+
+                    LayoutPanel {
+                        locked: root.locked;
+                        layout: root.layout;
+                        header_position: root.header_position;
+                        properties_view: root.properties_view;
+                        full_width: root.full_width;
+                        show_description: root.show_description;
+                        set-layout(l, h, v, f) => { root.set-layout(l, h, v, f); }
+                        set-description-visible(on) => { root.set-description-visible(on); }
+                    }
+
+                    TemplatesPanel {
+                        templates: root.templates;
+                        template-ids: root.template_ids;
+                        default-template: root.default_template;
+                        add => { root.add-template(); }
+                        open(id) => { root.open-template(id); }
+                        set-default(id) => { root.set-default-template(id); }
+                    }
+
+                    PropertiesPanel {
+                        frame-value: root.properties_frame_value;
+                        header_rows: root.header_property_rows;
+                        panel_rows: root.panel_property_rows;
+                        hidden_rows: root.hidden_property_rows;
+                        found_rows: root.found_property_rows;
+                        header_value: root.header_properties_value;
+                        panel_value: root.panel_properties_value;
+                        hidden_value: root.hidden_properties_value;
+                        found_value: root.found_properties_value;
+                        show_found: root.show_found_properties;
+                        drag-armed-id: root.property_drag_armed;
+                        add-property => { root.add-type-property(); }
+                        arm-drag(id, section) => { root.property-arm-drag(id, section); }
+                        drop-on(id, section, index) => { root.property-drop-on(id, section, index); }
+                        menu-action(id, action) => { root.property-menu-action(id, action); }
+                        found-add(key) => { root.found-property-add(key); }
+                        remove-property(id) => { root.remove-type-property(id); }
+                    }
+
+                    // User types only; off for the space's default type.
+                    if !root.locked : VerticalLayout {
+                        spacing: 8px;
+                        HorizontalLayout {
+                            alignment: start;
+                            Button {
+                                height: 32px;
+                                padding-x: 16px;
+                                label: "Delete type";
+                                style: ButtonStyle.outline;
+                                enabled: !root.is_default_type;
+                                code: "SHL.RAL.250.208.DSK";
+                                value: root.is_default_type ? "disabled:default" : "delete";
+                                clicked => { root.delete-type(); }
+                            }
+                        }
+                        if root.is_default_type : Text {
+                            text: "This is the space's default type. Pick another default to delete it.";
+                            color: CentralTokens.color-on-surface-muted;
+                            font-size: CentralTokens.font-caption;
+                            wrap: word-wrap;
+                        }
                     }
                 }
             }
+
+            if body.content-height > body.height : Scrollbar {
+                x: parent.width - self.width - 1px;
+                height: parent.height;
+                scrolling: root.scrolled;
+                thumb-ratio: body.height / body.content-height;
+                scroll-position: -body.content-y / (body.content-height - body.height);
+            }
         }
     }
 
-    SettingRow {
-        title: "Plural name";
-        plural-field := NameField {
-            text: root.plural_name;
-            locked: false;
-            dewey: "SHL.RSB.310.201.DSK";
-            part: "plural";
-        }
-    }
-
-    // #204 — Layout widget slot
-    LayoutWidget {
-        locked: root.locked;
-        layout: root.layout;
-        header_position: root.header_position;
-        properties_view: root.properties_view;
-        full_width: root.full_width;
-        show_description: root.show_description;
-        set-layout(l, h, v, f) => { root.set-layout(l, h, v, f); }
-        set-description-visible(on) => { root.set-description-visible(on); }
-    }
-
-    // #205 — Templates widget slot
-    TemplatesWidget {
-        templates: root.templates;
-        template-ids: root.template_ids;
-        default-template: root.default_template;
-        add => { root.add-template(); }
-        open(id) => { root.open-template(id); }
-        set-default(id) => { root.set-default-template(id); }
-    }
-
-    // #206 — Properties widget slot (placeholder list until the full widget lands)
-    SectionTitle { text: "Header properties"; }
-    VerticalLayout {
-        spacing: 2px;
-        accessible-role: list;
-        accessible-label: "SHL.RSB.340.101.DSK";
-        accessible-value: root.header_properties.length;
-        for prop in root.header_properties : Text {
-            text: prop.name + "  ·  " + prop.format;
-            color: CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-caption;
-        }
-    }
-
-    // SHL.RSB.220.202 — Delete type (User types only; disabled for the Space default type).
-    if !root.locked : Rectangle {
-        height: 32px;
-        border-radius: CentralTokens.radius-sm;
-        background: del-touch.has-hover && !root.is_default_type
-            ? CentralTokens.color-bg-surface-active
-            : CentralTokens.color-bg-canvas;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
-        Text {
-            text: root.is_default_type ? "Default type (pick another to delete)" : "Delete type";
-            color: root.is_default_type
-                ? CentralTokens.color-text-muted
-                : CentralTokens.color-label-red;
-            font-size: CentralTokens.font-caption;
-            font-weight: 600;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-        del-touch := TouchArea {
-            enabled: !root.is_default_type;
-            accessible-role: button;
-            accessible-label: "SHL.RSB.220.202.DSK";
-            accessible-value: root.is_default_type ? "disabled:default" : "delete";
-            clicked => { root.delete-type(); }
+    // The scrollbar shows while the panel moves, and for a moment after.
+    property <bool> scrolled;
+    bar-timer := Timer {
+        interval: 800ms;
+        running: false;
+        triggered => {
+            root.scrolled = false;
+            self.stop();
         }
     }
 }

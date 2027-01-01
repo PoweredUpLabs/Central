@@ -1,4 +1,4 @@
-// Shared shell bridge. The window and the widgets sidebar both import this global.
+// Shared shell bridge. The window and the space rail both import this global.
 import { CentralTokens } from "design-tokens.slint";
 import { CentralFonts } from "central-fonts.slint";
 import {
@@ -19,28 +19,32 @@ import {
     UiSharedWithPopoverRow,
 } from "models.slint";
 import { UiSearchHit } from "topbar/search-palette.slint";
+import { SlashMenuRow } from "editor/slash-menu.slint";
+
+export { SlashMenuRow }
 
 export global CentralUiBridge {
+    // CVS.BLK.180.201 — the slash menu's rows for what has been typed.
+    pure callback slash-rows-for(string) -> [SlashMenuRow];
     // ------------------------------------------------------------------------
     // STEP 2 & 3: Reactive Space, Type & Navigation Models
     // ------------------------------------------------------------------------
     in-out property <[UiSpace]> spaces: [];
     in-out property <string> active_space_id: "space-personal-vault";
-    in-out property <string> active_space_name: "Personal Vault";
+    in-out property <string> active_space_name: "Personal Space";
     in-out property <bool> active_space_is_private: true;
     in-out property <string> space_filter_query: "";
     in-out property <bool> space_switcher_open: false;
     in-out property <string> profile_username: "ed25519:local";
     in-out property <string> vault_public_key: "";
-    in-out property <string> accent_theme: "blue";
-    in-out property <string> accent_hex: "#3B82F6";
-    in-out property <string> surface_token_strip: "#09090B|#111114|#1C1C21";
-    // Channel sidebar (Zone 1): collapsed = slim 64px icon rail; hidden = 0px.
-    in-out property <bool> channels_rail_collapsed: false;
-    in-out property <bool> channels_rail_hidden: false;
-    in-out property <string> channels_active_pin: "";
+    in-out property <string> accent_theme: "violet";
+    in-out property <string> accent_hex: "#6E0ACD";
+    in-out property <string> surface_token_strip: "#121214|#18181B|#18181B";
+    // Dock (Zone 1): collapsed = slim 64px icon rail; hidden = 0px.
+    in-out property <bool> dock_hidden: false;
+    in-out property <string> dock_active_pin: "";
     in-out property <[UiCommunityHub]> community_hubs: [];
-    // Widgets sidebar (Zone 2): collapsed = hidden (0px).
+    // Space rail (Zone 2): collapsed = hidden (0px).
     in-out property <bool> space_sidebar_collapsed: false;
     in-out property <string> mobile_nav_tab: "home";
     in-out property <bool> fonts_loaded: false;
@@ -50,10 +54,10 @@ export global CentralUiBridge {
     in-out property <bool> confirm_wipe_open: false;
 
     public function apply-accent(theme: string) {
-        if theme == "violet" {
-            self.accent_theme = "violet";
-            self.accent_hex = "#8B5CF6";
-            CentralTokens.color-accent-primary = #8B5CF6;
+        if theme == "blue" {
+            self.accent_theme = "blue";
+            self.accent_hex = "#3B82F6";
+            CentralTokens.color-accent-primary = #3B82F6;
         } else if theme == "teal" {
             self.accent_theme = "teal";
             self.accent_hex = "#14B8A6";
@@ -63,38 +67,31 @@ export global CentralUiBridge {
             self.accent_hex = "#F43F5E";
             CentralTokens.color-accent-primary = #F43F5E;
         } else {
-            self.accent_theme = "blue";
-            self.accent_hex = "#3B82F6";
-            CentralTokens.color-accent-primary = #3B82F6;
+            self.accent_theme = "violet";
+            self.accent_hex = "#6E0ACD";
+            CentralTokens.color-accent-primary = #6E0ACD;
         }
     }
 
     public function cycle-accent() {
-        if self.accent_theme == "blue" {
-            self.apply-accent("violet");
-        } else if self.accent_theme == "violet" {
+        if self.accent_theme == "violet" {
+            self.apply-accent("blue");
+        } else if self.accent_theme == "blue" {
             self.apply-accent("teal");
         } else if self.accent_theme == "teal" {
             self.apply-accent("rose");
         } else {
-            self.apply-accent("blue");
+            self.apply-accent("violet");
         }
     }
 
-    // Top-left channel sidebar toggle: 200px -> 64px -> 0px -> 200px.
-    public function cycle-channel-sidebar() {
-        if self.channels_rail_hidden {
-            self.channels_rail_hidden = false;
-            self.channels_rail_collapsed = false;
-        } else if self.channels_rail_collapsed {
-            self.channels_rail_hidden = true;
-        } else {
-            self.channels_rail_collapsed = true;
-        }
+    // The top bar's dock toggle: shown <-> hidden.
+    public function cycle-dock() {
+        self.dock_hidden = !self.dock_hidden;
     }
 
-    // Top-left widgets sidebar toggle: 200px <-> 0px.
-    // SHL.RSB.110.301 — the object page's Properties button and Ctrl+Shift+R. Closes the
+    // Top-left space rail toggle: 200px <-> 0px.
+    // SHL.ENT.011.203 — the top bar toggle and Ctrl+Shift+R. Closes the
     // right sidebar from any mode; opens it in Properties mode.
     public function toggle-right-sidebar() {
         if (self.object_properties_open || self.version_history_open) {
@@ -106,20 +103,8 @@ export global CentralUiBridge {
         self.right_sidebar_mode = "properties";
     }
 
-    public function toggle-widgets-sidebar() {
+    public function toggle-space-rail() {
         self.space_sidebar_collapsed = !self.space_sidebar_collapsed;
-    }
-
-    public function cycle-rails() {
-        self.channels_rail_hidden = false;
-        if !self.channels_rail_collapsed {
-            self.channels_rail_collapsed = true;
-        } else if !self.space_sidebar_collapsed {
-            self.space_sidebar_collapsed = true;
-        } else {
-            self.channels_rail_collapsed = false;
-            self.space_sidebar_collapsed = false;
-        }
     }
 
     public function cycle-font() {
@@ -127,7 +112,7 @@ export global CentralUiBridge {
             self.ui_font_family = CentralFonts.ui-family;
             self.fonts_loaded = true;
         } else if self.ui_font_family == CentralFonts.ui-family {
-            self.ui_font_family = "monospace";
+            self.ui_font_family = CentralFonts.code-family;
         } else {
             self.ui_font_family = CentralFonts.ui-family;
         }
@@ -139,10 +124,9 @@ export global CentralUiBridge {
     in-out property <string> selected_type_key: "task";
     in-out property <string> selected_type_name: "Task";
     in-out property <string> selected_type_plural: "Tasks";
-    in-out property <[UiNavLink]> space_agents: [];
-    in-out property <string> space_agents_summary: "0";
     in-out property <[UiNavLink]> space_favorites: [];
     in-out property <string> space_favorites_summary: "0";
+    in-out property <[UiNavLink]> space_pinned: [];
     in-out property <[UiNavLink]> space_saved_views: [];
     in-out property <string> space_saved_views_summary: "0";
     in-out property <[UiNavLink]> space_tools: [];
@@ -150,21 +134,94 @@ export global CentralUiBridge {
     in-out property <[UiNavLink]> space_bin: [];
     in-out property <string> space_bin_summary: "0";
     in-out property <string> space_type_counts: "";
-    in-out property <string> agent_chat_id: "";
     in-out property <string> active_tool_id: "";
     in-out property <string> active_saved_view_id: "";
-    in-out property <bool> new_agent_popover_open: false;
-    in-out property <string> new_agent_name: "";
-
     // Pinned / Recent objects in current space
     in-out property <[UiObjectCard]> recent_objects: [];
+    // SHL.TTL.115.101 object tab strip: the recent objects minus the tabs the user closed.
+    in-out property <[UiObjectCard]> object_tabs: [];
+    in-out property <[string]> closed_tab_ids: [];
+    callback close_tab(string);
 
     // ------------------------------------------------------------------------
     // STEP 3: Modals ("+ New Space", "+ New Type", Quick Type Picker, Settings)
     // ------------------------------------------------------------------------
     in-out property <bool> new_space_modal_open: false;
+    // `details` (4481:117405) or `templates` (4481:117435).
+    in-out property <string> new_space_step: "details";
+    // Full-page kind picker for a new vault (4481:117432).
+    in-out property <bool> new_space_vault_kind_open: false;
+    in-out property <int> new_space_kind_index: -1;
+    // When true (default), details Create space opens the template picker (4481:117435) before vault create.
+    in-out property <bool> new_space_template_step_enabled: true;
+    in-out property <string> new_space_template_query: "";
+    in-out property <string> new_space_selected_template_id: "blank-default";
+    in-out property <[UiTemplateCard]> new_space_template_cards: [
+        { id: "blank-default", name: "Blank · default", target_type: "space", block_preview: "" },
+        { id: "meeting-notes", name: "Meeting notes", target_type: "space", block_preview: "" },
+        { id: "weekly-review", name: "Weekly review", target_type: "space", block_preview: "" },
+    ];
     in-out property <string> new_space_name: "";
     in-out property <bool> new_space_private: true;
+
+    public function open-new-space() {
+        self.new_space_name = "";
+        self.new_space_private = true;
+        self.new_space_step = "details";
+        self.new_space_template_query = "";
+        self.new_space_selected_template_id = "blank-default";
+        self.new_space_vault_kind_open = false;
+        self.new_space_modal_open = true;
+    }
+
+    public function cancel-new-space() {
+        self.new_space_modal_open = false;
+        self.new_space_step = "details";
+    }
+
+    public function browse-marketplace-from-new-space() {
+        self.cancel-new-space();
+        self.extension_library_open = true;
+    }
+
+    public function try-advance-new-space() {
+        if self.new_space_name == "" {
+            return;
+        }
+        if self.new_space_template_step_enabled && self.new_space_step == "details" {
+            self.new_space_step = "templates";
+            return;
+        }
+        self.create_space(self.new_space_name, self.new_space_private);
+        self.new_space_modal_open = false;
+        self.new_space_step = "details";
+    }
+
+    public function finalize-new-space() {
+        if self.new_space_name == "" {
+            return;
+        }
+        if self.new_space_selected_template_id != "" {
+            self.apply_template(self.new_space_selected_template_id);
+        }
+        self.create_space(self.new_space_name, self.new_space_private);
+        self.new_space_modal_open = false;
+        self.new_space_step = "details";
+    }
+
+    public function open-new-vault-space-kind() {
+        self.new_space_kind_index = 1;
+        self.new_space_vault_kind_open = true;
+        self.new_space_modal_open = false;
+    }
+
+    public function continue-new-vault-space() {
+        if self.new_space_kind_index < 0 {
+            return;
+        }
+        self.new_space_vault_kind_open = false;
+        self.open-new-space();
+    }
 
     in-out property <bool> new_type_modal_open: false;
     in-out property <string> new_type_name: "";
@@ -183,15 +240,27 @@ export global CentralUiBridge {
     in-out property <string> active_view_tab: "table";
     in-out property <string> breadcrumb_trail: "Personal Vault / Tasks";
     // SHL.TOP.110.101 — the trail split for display: earlier crumbs muted, the last one bright.
-    in-out property <string> breadcrumb_parent: "Personal Vault";
+    in-out property <string> breadcrumb_parent: "Personal Space";
     in-out property <string> breadcrumb_current: "Tasks";
-    in-out property <string> sync_status_label: "Iroh QUIC · 1 Peer";
-    in-out property <string> sync_tone: "synced";
+    in-out property <string> sync_status_label: "Offline Local Vault";
+    in-out property <string> sync_tone: "offline";
     in-out property <string> search_query: "";
     in-out property <string> search_results_label: "";
     in-out property <string> search_hit_id: "";
     in-out property <[UiSearchHit]> search_hits: [];
     in-out property <bool> search_palette_open: false;
+    // CVS.BLK.440.101 — Ctrl+F find in the open object. Rust counts the matches.
+    in-out property <bool> find_open: false;
+    in-out property <string> find_query: "";
+    in-out property <int> find_count: 0;
+    in-out property <int> find_index: 0;
+    in-out property <string> find_active_block_id: "";
+    callback find_edited(/* query */ string);
+    callback find_step(/* delta */ int);
+    // SHL.STM.410.001 — opened from the Dock's apps grid.
+    in-out property <bool> start_menu_open: false;
+    // SHL.RAL.001 — the right side rail's width, kept while the app runs.
+    in-out property <length> right_rail_width: 320px;
     // CVS.BLK.140.002 — the open task's Done property.
     in-out property <bool> active_object_done: false;
     // CVS.BLK.140.005 — today's date for the calendar (set from the host clock).
@@ -230,12 +299,13 @@ export global CentralUiBridge {
         thumbnail_bytes: 0,
     };
     in-out property <[UiProperty]> active_object_properties: [];
+    in-out property <[UiProperty]> active_object_hidden_properties: [];
     in-out property <bool> active_shared_with_popover_open: false;
     in-out property <[UiSharedWithPopoverRow]> active_shared_with_rows: [];
-    // SHL.RSB.210.101 Properties sidebar: row keys, Type first ("type,tag,status"),
+    // SHL.RAL.270.001 Properties sidebar: row keys, Type first ("type,tag,status"),
     // and the active object's type object id for the Edit type button.
     in-out property <string> active_object_property_rows: "type";
-    // SHL.RSB.210.202 — the Local section's keys, comma-separated.
+    // SHL.RAL.270.002 — the Local section's keys, comma-separated.
     in-out property <string> active_object_local_rows: "";
     in-out property <string> active_object_type_id: "";
     in-out property <[UiObjectCard]> active_object_links: [];
@@ -256,7 +326,8 @@ export global CentralUiBridge {
 
     // "+ Add Property" Popover State
     in-out property <bool> add_property_popover_open: false;
-    // SHL.RSB.010.001 — Zone 5 right sidebar beside the object page. Open while
+    in-out property <bool> add_property_format_picking: false;
+    // SHL.RAL.040.001 — Zone 5 right sidebar beside the object page. Open while
     // `object_properties_open` (or version history) is set; `right_sidebar_mode`
     // picks its panel: "properties" or "edit-type". Version history shows as
     // "history" mode while `version_history_open`.
@@ -309,9 +380,59 @@ export global CentralUiBridge {
     in-out property <string> selected_template_id: "";
     in-out property <[UiTemplateCard]> templates: [];
 
-    // Sprint 19 — sidebar widgets, account favorites, conversation, type bundles.
-    in-out property <string> s19_sidebar_mode: "widgets";
-    in-out property <[UiNavLink]> s19_widgets: [];
+    // Template share, marketplace publish, and Central Network (#1137, `CVS.SCM.220.201.DSK`).
+    /// Flip to `true` when Central Network marketplace ships (hidden for 0.1.0).
+    in-out property <bool> marketplace_enabled: false;
+    in-out property <bool> template_share_open: false;
+    in-out property <bool> template_marketplace_published: false;
+    in-out property <bool> template_publish_dialog_open: false;
+    in-out property <bool> template_join_network_open: false;
+    /// When true the join dialog title is **Connect to Central Network** (returning user).
+    in-out property <bool> template_join_returning: false;
+    in-out property <bool> central_network_joined: false;
+    in-out property <string> central_network_username: "";
+    in-out property <string> central_network_vault_id: "";
+    /// Vault owner display name for template share empty states.
+    in-out property <string> vault_owner_display_name: "";
+    in-out property <string> central_network_username_draft: "";
+    /// `available` | `taken` | `invalid` | empty when idle.
+    in-out property <string> central_network_username_status: "";
+    in-out property <bool> central_network_terms_accepted: false;
+    in-out property <string> template_share_invite: "";
+    in-out property <string> template_publish_name: "";
+    in-out property <string> template_publish_description: "";
+    in-out property <string> template_publish_tag_draft: "";
+    in-out property <[string]> template_publish_selected_tags: [];
+    in-out property <[string]> template_publish_suggested_tags: ["CRM", "Diary", "Finance", "Reading", "Travel", "Health"];
+    in-out property <string> template_publish_avatar_initial: "";
+    /// Display name for the template’s `target_type` (e.g. “Note”).
+    in-out property <string> template_editing_target_display: "Note";
+    in-out property <bool> active_object_is_type_template: false;
+    in-out property <bool> active_object_template_locked: false;
+    in-out property <bool> template_flow_notice_open: false;
+    in-out property <string> template_flow_notice_text: "";
+
+    callback template_share_request_marketplace();
+    callback template_share_invite_submit();
+    callback template_share_open_permissions();
+    callback template_publish_submit();
+    callback template_publish_cancel();
+    callback template_publish_unpublish();
+    callback template_publish_update();
+    callback central_network_username_changed(/* username */ string);
+    callback central_network_join_submit();
+    callback central_network_join_cancel();
+    callback template_flow_notice_dismiss();
+    callback template_publish_add_suggested_tag(/* tag */ string);
+    callback template_publish_remove_selected_tag(/* tag */ string);
+    callback template_publish_create_tag_from_draft();
+    callback template_banner_lock_toggled(/* locked */ bool);
+    callback template_banner_set_default();
+    callback template_banner_done();
+
+    // Sprint 19 — sidebar bentos, account favorites, conversation, type bundles.
+    in-out property <string> s19_sidebar_mode: "bentos";
+    in-out property <[UiNavLink]> s19_bentos: [];
     in-out property <string> s19_opened: "ready:";
     in-out property <[UiNavLink]> s19_favorites: [];
     in-out property <string> s19_favorites_value: "space-pins:";
@@ -341,8 +462,6 @@ export global CentralUiBridge {
     callback select_type_set(/* type_key */ string);
     callback create_custom_type(/* name */ string, /* default_props_csv */ string);
     callback open_space_overview();
-    callback open_agent(/* agent_id */ string);
-    callback create_agent(/* name */ string);
     callback open_saved_view(/* view_id */ string);
     callback open_tool(/* tool_id */ string);
     callback toggle_favorite(/* object_id */ string);
@@ -363,7 +482,7 @@ export global CentralUiBridge {
     // CVS.BLK.120.201.DSK select popover: add an option and give the object that value.
     callback create_select_option(/* obj_id */ string, /* prop_key */ string, /* name */ string, /* is_public */ bool);
     callback toggle_property_visibility(/* obj_id */ string, /* prop_key */ string);
-    // SHL.RSB.210.202 — a Local row's "Add to type".
+    // SHL.RAL.270.002 — a Local row's "Add to type".
     callback move_property_to_type(/* obj_id */ string, /* prop_key */ string);
     callback add_property_to_object(/* obj_id */ string, /* prop_name */ string, /* prop_type */ string, /* value */ string, /* is_public */ bool, /* save_to_schema */ bool);
 
@@ -378,10 +497,14 @@ export global CentralUiBridge {
     callback editor_intent(/* action */ string, /* arg1 */ string, /* arg2 */ string, /* arg3 */ string);
     in-out property <bool> marks_toolbar_open: false;
     in-out property <string> editor_description: "";
-    // SHL.RSB.320 — the open object's header, set by its type's Layout widget.
+    // SHL.RAL.320 — the open object's header, set by its type's Layout panel.
     in-out property <string> editor_header_position: "left";
     in-out property <string> editor_properties_view: "line";
     in-out property <bool> editor_full_width: false;
+    // CVS.BLK.430.104 — the page width chosen with the layout width slider, 60 to 100.
+    // 0 means nobody has moved it, so the type's Normal / Full width setting applies.
+    in-out property <float> editor_layout_width: 0;
+    callback save_layout_width(/* percent */ float);
     // ENG.VLT.320.220 — false when the active object's type hides Description
     // (CNTRL-F-035); the stored value is kept.
     in-out property <bool> editor_description_visible: true;
@@ -418,7 +541,7 @@ export global CentralUiBridge {
     callback apply_template(/* template_id */ string);
     callback select_template(/* template_id */ string);
     callback set_sidebar_mode(/* mode */ string);
-    callback open_sidebar_widget(/* widget_id */ string);
+    callback open_sidebar_bento(/* bento_id */ string);
     callback open_space_conversation();
     callback mark_conversation_read();
     callback install_type_bundle(/* bundle_id */ string);

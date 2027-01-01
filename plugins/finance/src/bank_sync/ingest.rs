@@ -1,7 +1,7 @@
 //! Feed items to ledger objects (`PLG.BNK.610.201.DSK`), moved here from Central's core
 //! (`conn-banking-sync`, `installed-surfaces::banking`) and fixed:
 //!
-//! - Each bank account becomes a BudgetAccount (`TOL.LDG` schema) with path
+//! - Each bank account becomes a BudgetAccount (`APP.LDG` schema) with path
 //!   `Assets:<Org>:<Account>`, or `Liabilities:` for cards and loans.
 //! - The sign decides the entry (the old code took `abs()` and booked everything as spending):
 //!   an outflow debits `Expenses:Uncategorized` and credits the account; an inflow debits the
@@ -78,10 +78,15 @@ pub fn ingest(
     let mut report = IngestReport::default();
 
     let mut accounts = keyed(host, ACCOUNT_TYPE).map_err(store)?;
+    let mapped = mapped_paths(host).map_err(store)?;
     let mut paths: BTreeMap<String, String> = BTreeMap::new();
     for account in &fetch.accounts {
         let key = account_key(provider, &account.id);
-        let path = account_path(account);
+        // A path the user picked in Map bank accounts (`PLG.BNK.410.401.DSK`) wins.
+        let path = mapped
+            .get(&key)
+            .cloned()
+            .unwrap_or_else(|| account_path(account));
         let kind = match account.class {
             AccountClass::Asset => "asset",
             AccountClass::Liability => "liability",
@@ -174,6 +179,26 @@ fn transaction_props(item: &FeedItem, path: &str) -> BTreeMap<String, Value> {
 
 fn props<const N: usize>(pairs: [(&str, Value); N]) -> BTreeMap<String, Value> {
     pairs.into_iter().map(|(k, v)| (k.to_string(), v)).collect()
+}
+
+/// `surface_key` → the `mapped_path` the user picked, for bank accounts that have one.
+fn mapped_paths(
+    host: &dyn Host,
+) -> Result<BTreeMap<String, String>, central_plugin_sdk::HostError> {
+    Ok(host
+        .query(&ObjectQuery::of_type(ACCOUNT_TYPE))?
+        .into_iter()
+        .filter_map(|o| {
+            let key = o.properties.get("surface_key")?.as_str()?.to_string();
+            let path = o
+                .properties
+                .get("mapped_path")?
+                .as_str()?
+                .trim()
+                .to_string();
+            (key.starts_with("plg.bnk.") && !path.is_empty()).then_some((key, path))
+        })
+        .collect())
 }
 
 /// `surface_key` → object id for every object of a type this plugin made.

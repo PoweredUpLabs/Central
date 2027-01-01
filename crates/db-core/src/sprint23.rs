@@ -29,7 +29,7 @@ const KEY_LINKS: &str = "s23_links";
 const KEY_LINK_INDEX: &str = "s23_link_index";
 const KEY_LINK_OPEN: &str = "s23_link_open";
 const KEY_FOCUS_OBJECT: &str = "s23_focus_object";
-const KEY_WIDGET: &str = "s23_widget_type";
+const KEY_BENTO: &str = "s23_bento_type";
 const KEY_JOURNAL_CREATED: &str = "s23_journal_created";
 const KEY_BIN_ACTION: &str = "s23_bin_action";
 const KEY_BIN_IDS: &str = "s23_bin_ids";
@@ -241,7 +241,7 @@ pub struct SpaceProfile {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SpaceHome {
-    Widgets,
+    Bentos,
     Graph,
     Object(String),
 }
@@ -346,7 +346,7 @@ pub struct TypeSurface {
     pub position: i64,
 }
 
-struct WidgetRow {
+struct BentoRow {
     id: String,
     type_key: String,
     #[allow(dead_code)]
@@ -648,7 +648,7 @@ impl VaultManager {
                 self.resolve_object_link(kind, &id, None, capability, Some(ObjectType::File))
             }
             DeepLinkKind::Member => {
-                self.resolve_object_link(kind, &id, None, capability, Some(ObjectType::Person))
+                self.resolve_object_link(kind, &id, None, capability, Some(ObjectType::Profile))
             }
             DeepLinkKind::Block => {
                 let block_id = extra.unwrap_or_default();
@@ -992,19 +992,19 @@ impl VaultManager {
 
     pub fn cycle_space_home(&self, space_id: &str) -> Result<(), VaultError> {
         let next = match self.space_home(space_id)? {
-            SpaceHome::Widgets => SpaceHome::Graph,
+            SpaceHome::Bentos => SpaceHome::Graph,
             SpaceHome::Graph => match self.first_home_object(space_id)? {
                 Some(object_id) => SpaceHome::Object(object_id),
-                None => SpaceHome::Widgets,
+                None => SpaceHome::Bentos,
             },
-            SpaceHome::Object(_) => SpaceHome::Widgets,
+            SpaceHome::Object(_) => SpaceHome::Bentos,
         };
         self.set_space_home(space_id, &next)
     }
 
     pub fn home_line(&self, space_id: &str) -> Result<String, VaultError> {
         let line = match self.space_home(space_id)? {
-            SpaceHome::Widgets => "home:widgets".to_string(),
+            SpaceHome::Bentos => "home:bentos".to_string(),
             SpaceHome::Graph => "home:graph".to_string(),
             SpaceHome::Object(object_id) => {
                 let title = self
@@ -1017,7 +1017,7 @@ impl VaultManager {
         Ok(line)
     }
 
-    pub(super) fn ensure_type_widget(
+    pub(super) fn ensure_type_bento(
         &self,
         space_id: &str,
         layout: &ObjectTypeLayoutConfig,
@@ -1027,7 +1027,7 @@ impl VaultManager {
         let existing: Option<String> = sql(self
             .conn()
             .query_row(
-                "SELECT widget_id FROM sprint23_widgets WHERE space_id = ?1 AND type_key = ?2",
+                "SELECT bento_id FROM sprint23_bentos WHERE space_id = ?1 AND type_key = ?2",
                 params![space_id, type_key],
                 |row| row.get(0),
             )
@@ -1036,25 +1036,25 @@ impl VaultManager {
             return Ok(());
         }
         let position: i64 = sql(self.conn().query_row(
-            "SELECT COALESCE(MAX(position), -1) + 1 FROM sprint23_widgets WHERE space_id = ?1",
+            "SELECT COALESCE(MAX(position), -1) + 1 FROM sprint23_bentos WHERE space_id = ?1",
             params![space_id],
             |row| row.get(0),
         ))?;
-        let widget_id = format!("widget-{type_key}");
+        let bento_id = format!("bento-{type_key}");
         sql(self.conn().execute(
-            "INSERT INTO sprint23_widgets
-                (space_id, widget_id, type_key, position, hidden, removed, row_cap)
+            "INSERT INTO sprint23_bentos
+                (space_id, bento_id, type_key, position, hidden, removed, row_cap)
              VALUES (?1, ?2, ?3, ?4, 0, 0, 3)",
-            params![space_id, widget_id, type_key, position],
+            params![space_id, bento_id, type_key, position],
         ))?;
         Ok(())
     }
 
-    pub fn focus_widget(&self, space_id: &str, type_key: &str) -> Result<(), VaultError> {
-        self.put_state(space_id, KEY_WIDGET, type_key)
+    pub fn focus_bento(&self, space_id: &str, type_key: &str) -> Result<(), VaultError> {
+        self.put_state(space_id, KEY_BENTO, type_key)
     }
 
-    pub fn set_widget_cap(
+    pub fn set_bento_cap(
         &self,
         space_id: &str,
         type_key: &str,
@@ -1062,20 +1062,20 @@ impl VaultManager {
     ) -> Result<(), VaultError> {
         self.ensure_schema()?;
         sql(self.conn().execute(
-            "UPDATE sprint23_widgets SET row_cap = ?1 WHERE space_id = ?2 AND type_key = ?3",
+            "UPDATE sprint23_bentos SET row_cap = ?1 WHERE space_id = ?2 AND type_key = ?3",
             params![i64::from(cap), space_id, type_key],
         ))?;
         Ok(())
     }
 
-    pub fn cycle_widget(&self, space_id: &str) -> Result<(), VaultError> {
-        let type_key = self.state(space_id, KEY_WIDGET)?;
-        let Some(widget) = self.widget_by_type(space_id, &type_key)? else {
+    pub fn cycle_bento(&self, space_id: &str) -> Result<(), VaultError> {
+        let type_key = self.state(space_id, KEY_BENTO)?;
+        let Some(bento) = self.bento_by_type(space_id, &type_key)? else {
             return Ok(());
         };
-        let (hidden, removed) = if widget.removed {
-            (widget.hidden, true)
-        } else if widget.hidden {
+        let (hidden, removed) = if bento.removed {
+            (bento.hidden, true)
+        } else if bento.hidden {
             (true, true)
         } else {
             (true, false)
@@ -1083,17 +1083,17 @@ impl VaultManager {
         let hidden_flag = if hidden { 1 } else { 0 };
         let removed_flag = if removed { 1 } else { 0 };
         sql(self.conn().execute(
-            "UPDATE sprint23_widgets SET hidden = ?1, removed = ?2
-             WHERE space_id = ?3 AND widget_id = ?4",
-            params![hidden_flag, removed_flag, space_id, widget.id],
+            "UPDATE sprint23_bentos SET hidden = ?1, removed = ?2
+             WHERE space_id = ?3 AND bento_id = ?4",
+            params![hidden_flag, removed_flag, space_id, bento.id],
         ))?;
         Ok(())
     }
 
-    pub fn widget_line(&self, space_id: &str) -> Result<String, VaultError> {
-        let type_key = self.state(space_id, KEY_WIDGET)?;
+    pub fn bento_line(&self, space_id: &str) -> Result<String, VaultError> {
+        let type_key = self.state(space_id, KEY_BENTO)?;
         if type_key.is_empty() {
-            return Ok("type:|widget:none|rows:|cap:0|type-remains:no".to_string());
+            return Ok("type:|bento:none|rows:|cap:0|type-remains:no".to_string());
         }
         let object_type = self.resolve_type_from_key(space_id, &type_key);
         let layout = self.indexer.get_type_layout(space_id, &object_type)?;
@@ -1102,31 +1102,31 @@ impl VaultManager {
             .as_ref()
             .map(|item| item.singular_name.clone())
             .unwrap_or_else(|| type_key.clone());
-        let Some(widget) = self.widget_by_type(space_id, &type_key)? else {
+        let Some(bento) = self.bento_by_type(space_id, &type_key)? else {
             return Ok(format!(
-                "type:{name}|widget:none|rows:|cap:0|type-remains:{remains}"
+                "type:{name}|bento:none|rows:|cap:0|type-remains:{remains}"
             ));
         };
-        let state = if widget.removed {
+        let state = if bento.removed {
             "removed"
-        } else if widget.hidden {
+        } else if bento.hidden {
             "hidden"
         } else {
             "visible"
         };
         let rows = if state == "visible" {
-            self.capped_titles(space_id, &object_type, widget.row_cap)?
+            self.capped_titles(space_id, &object_type, bento.row_cap)?
                 .join(",")
         } else {
             String::new()
         };
         Ok(format!(
-            "type:{name}|widget:{state}|rows:{rows}|cap:{}|type-remains:{remains}",
-            widget.row_cap
+            "type:{name}|bento:{state}|rows:{rows}|cap:{}|type-remains:{remains}",
+            bento.row_cap
         ))
     }
 
-    pub fn move_widget_before(
+    pub fn move_bento_before(
         &self,
         space_id: &str,
         source_id: &str,
@@ -1135,8 +1135,8 @@ impl VaultManager {
         if source_id == target_id {
             return Ok(());
         }
-        let visible = self.visible_widgets(space_id)?;
-        let mut ids: Vec<String> = visible.into_iter().map(|widget| widget.id).collect();
+        let visible = self.visible_bentos(space_id)?;
+        let mut ids: Vec<String> = visible.into_iter().map(|bento| bento.id).collect();
         if !ids.iter().any(|id| id == source_id) || !ids.iter().any(|id| id == target_id) {
             return Ok(());
         }
@@ -1148,7 +1148,7 @@ impl VaultManager {
         ids.insert(insert_at, source_id.to_string());
         for (index, id) in ids.iter().enumerate() {
             sql(self.conn().execute(
-                "UPDATE sprint23_widgets SET position = ?1 WHERE space_id = ?2 AND widget_id = ?3",
+                "UPDATE sprint23_bentos SET position = ?1 WHERE space_id = ?2 AND bento_id = ?3",
                 params![index as i64, space_id, id],
             ))?;
         }
@@ -1157,18 +1157,18 @@ impl VaultManager {
 
     pub fn sidebar_entries(&self, space_id: &str) -> Result<Vec<Sprint23Entry>, VaultError> {
         let mut entries = Vec::new();
-        for widget in self.visible_widgets(space_id)? {
-            let object_type = self.resolve_type_from_key(space_id, &widget.type_key);
+        for bento in self.visible_bentos(space_id)? {
+            let object_type = self.resolve_type_from_key(space_id, &bento.type_key);
             let name = self
                 .indexer
                 .get_type_layout(space_id, &object_type)?
                 .map(|layout| layout.singular_name)
-                .unwrap_or_else(|| widget.type_key.clone());
+                .unwrap_or_else(|| bento.type_key.clone());
             entries.push(Sprint23Entry {
-                key: widget.id,
+                key: bento.id,
                 title: name,
-                kind: "widget".to_string(),
-                meta: widget.type_key,
+                kind: "bento".to_string(),
+                meta: bento.type_key,
             });
         }
         Ok(entries)
@@ -1564,7 +1564,29 @@ impl VaultManager {
         Ok(format!("space:{}|typed:|deleted:no", profile.name))
     }
 
+    /// Carries the table saved before bentos were renamed over to its new name.
+    fn rename_old_bento_table(&self) -> Result<(), VaultError> {
+        let has = |table: &str| {
+            sql(self.conn().query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?1",
+                params![table],
+                |row| row.get::<_, i64>(0),
+            ))
+            .map(|count| count > 0)
+        };
+        if has("sprint23_widgets")? && !has("sprint23_bentos")? {
+            sql(self.conn().execute_batch(
+                "BEGIN;
+                 ALTER TABLE sprint23_widgets RENAME TO sprint23_bentos;
+                 ALTER TABLE sprint23_bentos RENAME COLUMN widget_id TO bento_id;
+                 COMMIT;",
+            ))?;
+        }
+        Ok(())
+    }
+
     fn ensure_schema(&self) -> Result<(), VaultError> {
+        self.rename_old_bento_table()?;
         sql(self.conn().execute_batch(
             "
             CREATE TABLE IF NOT EXISTS sprint23_blocks (
@@ -1605,15 +1627,15 @@ impl VaultManager {
                 device_id TEXT PRIMARY KEY,
                 owner_pubkey TEXT NOT NULL
             );
-            CREATE TABLE IF NOT EXISTS sprint23_widgets (
+            CREATE TABLE IF NOT EXISTS sprint23_bentos (
                 space_id TEXT NOT NULL,
-                widget_id TEXT NOT NULL,
+                bento_id TEXT NOT NULL,
                 type_key TEXT NOT NULL,
                 position INTEGER NOT NULL,
                 hidden INTEGER NOT NULL,
                 removed INTEGER NOT NULL,
                 row_cap INTEGER NOT NULL,
-                PRIMARY KEY (space_id, widget_id)
+                PRIMARY KEY (space_id, bento_id)
             );
             CREATE TABLE IF NOT EXISTS sprint23_wiki (
                 space_id TEXT NOT NULL,
@@ -1642,7 +1664,12 @@ impl VaultManager {
         self.indexer.connection()
     }
 
-    fn put_state(&self, space_id: &str, key: &str, value: &str) -> Result<(), VaultError> {
+    pub(crate) fn put_state(
+        &self,
+        space_id: &str,
+        key: &str,
+        value: &str,
+    ) -> Result<(), VaultError> {
         self.ensure_schema()?;
         sql(self.conn().execute(
             "INSERT INTO space_chrome_state (space_id, state_key, state_value)
@@ -1653,7 +1680,7 @@ impl VaultManager {
         Ok(())
     }
 
-    fn state(&self, space_id: &str, key: &str) -> Result<String, VaultError> {
+    pub(crate) fn state(&self, space_id: &str, key: &str) -> Result<String, VaultError> {
         self.ensure_schema()?;
         let value = sql(self
             .conn()
@@ -1716,6 +1743,7 @@ impl VaultManager {
 
     fn remove_space(&self, space_id: &str) -> Result<(), VaultError> {
         let ids = self.object_ids(space_id)?;
+        self.rename_old_bento_table()?;
         // Side tables may already be dropped (sprint 38 schema objects / sprint 39 views).
         for (table, statement) in [
             (
@@ -1731,8 +1759,8 @@ impl VaultManager {
                 "DELETE FROM sprint23_jobs WHERE space_id = ?1",
             ),
             (
-                "sprint23_widgets",
-                "DELETE FROM sprint23_widgets WHERE space_id = ?1",
+                "sprint23_bentos",
+                "DELETE FROM sprint23_bentos WHERE space_id = ?1",
             ),
             (
                 "sprint23_wiki",
@@ -1931,13 +1959,13 @@ impl VaultManager {
         }
         match raw.as_str() {
             "graph" => Ok(SpaceHome::Graph),
-            _ => Ok(SpaceHome::Widgets),
+            _ => Ok(SpaceHome::Bentos),
         }
     }
 
     fn set_space_home(&self, space_id: &str, home: &SpaceHome) -> Result<(), VaultError> {
         let raw = match home {
-            SpaceHome::Widgets => "widgets".to_string(),
+            SpaceHome::Bentos => "bentos".to_string(),
             SpaceHome::Graph => "graph".to_string(),
             SpaceHome::Object(object_id) => format!("object:{object_id}"),
         };
@@ -1961,20 +1989,20 @@ impl VaultManager {
         Ok(docs.into_iter().next().map(|doc| doc.id))
     }
 
-    fn widget_by_type(
+    fn bento_by_type(
         &self,
         space_id: &str,
         type_key: &str,
-    ) -> Result<Option<WidgetRow>, VaultError> {
+    ) -> Result<Option<BentoRow>, VaultError> {
         self.ensure_schema()?;
         let row = sql(self
             .conn()
             .query_row(
-                "SELECT widget_id, type_key, position, hidden, removed, row_cap
-                 FROM sprint23_widgets WHERE space_id = ?1 AND type_key = ?2",
+                "SELECT bento_id, type_key, position, hidden, removed, row_cap
+                 FROM sprint23_bentos WHERE space_id = ?1 AND type_key = ?2",
                 params![space_id, type_key],
                 |record| {
-                    Ok(WidgetRow {
+                    Ok(BentoRow {
                         id: record.get(0)?,
                         type_key: record.get(1)?,
                         position: record.get(2)?,
@@ -1988,16 +2016,16 @@ impl VaultManager {
         Ok(row)
     }
 
-    fn visible_widgets(&self, space_id: &str) -> Result<Vec<WidgetRow>, VaultError> {
+    fn visible_bentos(&self, space_id: &str) -> Result<Vec<BentoRow>, VaultError> {
         self.ensure_schema()?;
         let mut stmt = sql(self.conn().prepare(
-            "SELECT widget_id, type_key, position, hidden, removed, row_cap
-             FROM sprint23_widgets
+            "SELECT bento_id, type_key, position, hidden, removed, row_cap
+             FROM sprint23_bentos
              WHERE space_id = ?1 AND hidden = 0 AND removed = 0
              ORDER BY position ASC, type_key ASC",
         ))?;
         let rows = sql(stmt.query_map(params![space_id], |record| {
-            Ok(WidgetRow {
+            Ok(BentoRow {
                 id: record.get(0)?,
                 type_key: record.get(1)?,
                 position: record.get(2)?,
@@ -2006,11 +2034,11 @@ impl VaultManager {
                 row_cap: record.get(5)?,
             })
         }))?;
-        let mut widgets = Vec::new();
+        let mut bentos = Vec::new();
         for row in rows {
-            widgets.push(sql(row)?);
+            bentos.push(sql(row)?);
         }
-        Ok(widgets)
+        Ok(bentos)
     }
 
     fn capped_titles(
@@ -2093,12 +2121,8 @@ impl VaultManager {
     }
 
     fn find_journal(&self, space_id: &str, date: &str) -> Result<Option<ObjectDoc>, VaultError> {
-        let docs = self.query_objects(
-            space_id,
-            Some(&ObjectType::Page),
-            &[],
-            Some(&QueryCapability::owner()),
-        )?;
+        // Any type: reopening the vault turns a Page into a Note.
+        let docs = self.query_objects(space_id, None, &[], Some(&QueryCapability::owner()))?;
         Ok(docs.into_iter().find(|doc| {
             doc.public_properties
                 .get("journal_date")
@@ -2278,5 +2302,41 @@ fn compact_without(nodes: &mut [WikiNode], source_id: &str) {
         if let Some(node) = nodes.iter_mut().find(|node| &node.id == id) {
             node.position = index as i64;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_table_saved_before_the_rename_keeps_its_rows() {
+        let dir = tempfile::tempdir().expect("vault dir");
+        let vault = VaultManager::init_or_load(dir.path()).expect("vault");
+        vault
+            .conn()
+            .execute_batch(
+                "DROP TABLE IF EXISTS sprint23_bentos;
+                 CREATE TABLE sprint23_widgets (
+                     space_id TEXT NOT NULL,
+                     widget_id TEXT NOT NULL,
+                     type_key TEXT NOT NULL,
+                     position INTEGER NOT NULL,
+                     hidden INTEGER NOT NULL,
+                     removed INTEGER NOT NULL,
+                     row_cap INTEGER NOT NULL,
+                     PRIMARY KEY (space_id, widget_id)
+                 );
+                 INSERT INTO sprint23_widgets
+                 VALUES ('space', 'widget-note', 'note', 0, 0, 0, 3);",
+            )
+            .expect("old table");
+
+        let saved = vault
+            .bento_by_type("space", "note")
+            .expect("read")
+            .expect("row");
+        assert_eq!(saved.id, "widget-note");
+        assert_eq!(saved.row_cap, 3);
     }
 }

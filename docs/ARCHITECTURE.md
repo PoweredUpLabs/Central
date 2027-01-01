@@ -26,7 +26,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 * **`Type`:** Schema definition defining required/optional properties, which types its object properties may link to, and a default **Layout** (`ObjectLayout`: how objects of that type open; UI label "Layout").
 * **`View`:** A saved visual query object (`system/view`) with a **Layout** (`ViewLayout`: Grid, List, Gallery, Kanban, Calendar, Graph; Schedule and Timeline when shipped) plus filter AST predicates, sorting, and grouping rules. Older saved views still carry a legacy `layout_mode` slug; `ViewLayout::from_legacy_slug` maps it onto `ViewLayout`. Plugin canvases such as ledger and receipt inspectors are not view layouts.
 * **`Space`:** A cryptographically isolated vault partition governed by UCAN capability tokens. Fresh vaults seed a private **Personal Vault** Space; users create additional Spaces/channels as needed.
-* **`Agent`:** A first-class object (`system/agent`) holding system prompts, model routing preferences (local vs. cloud), temperature, MCP tool grants, scoped memory Space IDs, and links to active conversation thread objects. Opening an Agent object opens a chat with its context; objects and other agents can query it directly. **Pepper** is the built-in agent runtime.
+* **`Agent`:** A first-class object (`system/agent`) holding system prompts, model routing preferences (local vs. cloud), temperature, MCP tool grants, scoped memory Space IDs, and links to active conversation thread objects. Opening an Agent object opens a chat with its context; objects and other agents can query it directly. **Central agent** is the built-in agent runtime.
 * **`Tool`:** A discrete, executable capability (compiled to `.wasm` or native IPC binary) exposed to the user UI and the AI Agent via Model Context Protocol (MCP) schemas.
 * **`Connector`:** A sandboxed data bridge (e.g., Gmail, Google Calendar, bank feeds, Stripe) that ingests external APIs into local Objects using locally encrypted OAuth/API tokens.
 * **`Template`:** A pre-configured block tree and property set (`system/template`) for cloning new objects.
@@ -34,9 +34,9 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 
 ### 2. Built-in Object Types (`crates/db-core/src/schema/`)
 
-> The catalog of built-in types and properties, and which are **required** (locked), **default** (ship, deletable) or **pack** (installable), is [`docs/content-model/types.md`](docs/content-model/types.md) and [`docs/content-model/properties.md`](docs/content-model/properties.md). Where this section and the catalog differ, the catalog wins.
+> The **Types & Properties** catalog (repo paths [`docs/types-and-properties/`](docs/types-and-properties/types.md)) lists built-in types and properties and which are **required** (locked), **default** (ship, deletable) or **pack** (installable). Where this section and the catalog differ, the catalog wins.
 
-* **Core PKM & Productivity:** `Person` (Contact), `Task`, `Note` (polymorphic block tree), `Project`, `TimeBlock` (calendar schedule), `MediaFile` (CAS hash wrapper).
+* **Core PKM & Productivity:** `Profile` (a person or a bot), `Task`, `Note` (polymorphic block tree), `Project`, `TimeBlock` (calendar schedule), `MediaFile` (CAS hash wrapper).
 * **Financial:** `Transaction` (double-entry ledger record), `Invoice`, `Receipt`.
 * **Community & Events (optional packs):** `User` (profile; may hold NTAG424 tag UUID), `EventTicket`, `ShowLog`, `VotingTopic`.
 * **System Primitives:** `Agent`, `View`, `Template`, `Connector`, `Pack`, `ShareGrant`.
@@ -49,13 +49,13 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 * **Typed Property Values:** `Text`, `Number`, `Boolean`, `DateTime`, `Select`, `MultiSelect`, `Object(ObjectId)` (one linked object), `Objects(Vec<ObjectId>)`, `CidAttachment(Blake3Hash)`, `MultiValueConflict(Vec<PropertyValue>)`.
 * **Visibility:** Space and object visibility use `Private` | `SharedSpace` | `Public` (not legacy `admin`/`member` audience strings).
 * **Object-level sharing:** Cross-space and public sharing is driven by property visibility plus `ShareGrant` records (object_id, source_space, target_space, shared_properties, ucan_token_cid) with 1-click revocation. **No fixed pack or Type allowlist** — any object may be shared when the owner grants it (N4 = A).
-* **Access ledger (#218):** `crates/db-core/src/access` keeps one row per grant (`access_grants`): who can reach what, as a person, a Space, an AI (with its tier: Local, Private remote, Public remote), a connector, a plugin or the public (a published page or a public Space). Rows are rebuilt from share grants, members, local API keys and publishing; `access_exclusions` leaves single objects out of a wider grant, and `access_log` is an append-only audit trail of every grant, switch-off, exclusion, restore and refused attempt. The permissions query (`VaultManager::access_query`, owner only) filters and groups the ledger. Private properties follow `PrivateRule`: never for people, Spaces and the public, always for plugins, and a switch for Local and Private remote AIs and connectors. The computed System property **Shared with** (`ENG.VLT.320.287`) reads the ledger and is never stored. Every non-owner read checks the object itself, not only its Space. The only page over it is Settings › Privacy & sharing (`SHL.SET.070.012.DSK`); switching a grant off stops new access but can't remove copies already sent.
-* **CRDT Conflict Preservation:** Never use destructive Last-Write-Wins on concurrent scalar edits. Preserve both branches in `MultiValueConflict` and notify **Pepper** so the user can merge or pick a winner.
+* **Access ledger (#218):** `crates/db-core/src/access` keeps one row per grant (`access_grants`): who can reach what, as a person, a Space, an AI (with its tier: Local, Private remote, Public remote), a connector, a plugin or the public (a published page or a public Space). Rows are rebuilt from share grants, members, local API keys and publishing; `access_exclusions` leaves single objects out of a wider grant, and `access_log` is an append-only audit trail of every grant, switch-off, exclusion, restore and refused attempt. The permissions query (`VaultManager::access_query`, owner only) filters and groups the ledger. Private properties follow `PrivateRule`: never for people, Spaces and the public, always for plugins, and a switch for Local and Private remote AIs and connectors. The computed System property **Shared with** (`ENG.VLT.320.289`) reads the ledger and is never stored. Every non-owner read checks the object itself, not only its Space. The only page over it is Settings › Privacy & sharing (`SHL.SET.070.012.DSK`); switching a grant off stops new access but can't remove copies already sent.
+* **CRDT Conflict Preservation:** Never use destructive Last-Write-Wins on concurrent scalar edits. Preserve both branches in `MultiValueConflict` and notify **Central agent** so the user can merge or pick a winner.
 
 ### 4. Color system (UI)
 
 * Surfaces and chrome: Central's own tokens in `design-tokens.slint`.
-* **Components and icons:** Central's own library, designed in Figma, implemented in Slint, and reused for the WebAssembly web app. No Google Material Design or other third-party kit (see `docs/rules/design-system.md`).
+* **Components and icons:** Central's own library, designed in Figma, implemented in Slint, and reused for the WebAssembly web app. Shell UI uses Material Symbols Outlined SVGs only; no Material 3 / Material You component kit or other parallel UI kit (see `docs/rules/design-system.md`).
 * **Accent:** user-selectable (settings / pages).
 * **Basic palette (≥10 colors):** available for property tags, cards, Kanban columns, and other quick labels.
 
@@ -69,7 +69,7 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
    * Generate a `<20KB` JPEG/WebP thumbnail on ingestion.
    * Sync CID + thumbnail; fetch full blobs on-demand over `iroh` P2P.
 2. **Automated CRDT Compaction (`crates/db-core`):** Squash Automerge history after 100 mutations (or on close/milestone).
-3. **Scalar Quantized Vector Store (`crates/memory-vector`):** 768-d `f32` → `i8` embeddings; Space-scoped similarity search.
+3. **Scalar Quantized Vector Store (`plugins/ai/src/memory`):** 768-d `f32` → `i8` embeddings; Space-scoped similarity search (optional AI plugin).
 
 ---
 
@@ -78,11 +78,13 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 | Layer | Choice |
 |-------|--------|
 | CRDT documents | **Automerge** (Rust) |
-| Relational index / views | **SQLite WAL** via **`rusqlite`** (`bundled`) — all query/indexer code is Rust |
+| Relational index / views | **SQLite WAL** via **`rusqlite`**, encrypted with **SQLCipher** — all query/indexer code is Rust |
 | Blobs | BLAKE3 CAS (`storage-cas`) |
 | Sync / ACL | Iroh + Ed25519 + UCAN (`db-sync`) |
 
-`rusqlite` is the Rust crate that talks to SQLite (C engine compiled in with `bundled`). Application logic, schemas, and migrations stay in Rust. Do not introduce Node/TS database layers or a second CRDT hub (Yjs).
+`rusqlite` is the Rust crate that talks to SQLite (SQLCipher and OpenSSL are compiled in with `bundled-sqlcipher-vendored-openssl`, so building needs `perl` and `make`). Application logic, schemas, and migrations stay in Rust. Do not introduce Node/TS database layers or a second CRDT hub (Yjs).
+
+**At rest (CNTRL-B-027):** all vault data is stored encrypted, and only the vault key opens it. A new vault's `vault.sqlite` (tables, search index, WAL) is a SQLCipher database whose key is derived from the vault key. `vault.header` holds the account's public key and nothing else. A vault made earlier is encrypted when it next opens (`store/encrypt_existing.rs`): copy, check, keep an encrypted backup beside the vault, then rename over the plaintext. Side files are being sealed in the same work. Everything sealed outside the database (files, change payloads, key files) uses `vault-keys`' `seal`: XAES-256-GCM, a per-message AES-256-GCM key, so devices sharing a key can't repeat a nonce. Data sealed earlier with XChaCha20-Poly1305 still opens.
 
 ---
 
@@ -103,13 +105,12 @@ Every entity in Central is an independent, cryptographically signed CRDT documen
 │   ├── db-core/                       # Automerge, rusqlite WAL indexer, VaultManager
 │   ├── storage-cas/
 │   ├── db-sync/
-│   ├── memory-vector/
-│   ├── agent-pepper/
 │   ├── ext-runtime/
 │   ├── editor-block/
 │   └── ui-bridge/
 │
 ├── extensions/                        # Tools, connectors, hardware IPC
+├── plugins/                           # Optional native plugins (e.g. `ai` — Central agent, vector memory, voice)
 └── packs/                             # Marketplace pack manifests
 ```
 

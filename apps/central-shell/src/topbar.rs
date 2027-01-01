@@ -9,7 +9,7 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use tokio::sync::mpsc;
 use ui_bridge::{apply_search_intent, SearchIntent, SearchPaletteState, SyncPillStatus, UiIntent};
 
-use crate::{CentralShell, CentralUiBridge, UiObjectCard, UiSearchHit};
+use crate::{CentralShell, CentralUiBridge, TitleMenuBridge, UiObjectCard, UiSearchHit};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TopbarDocument {
@@ -142,6 +142,45 @@ fn push_model(docs: &mut Vec<TopbarDocument>, model: ModelRc<UiObjectCard>) {
 struct HitMeta {
     type_name: String,
     done: bool,
+    /// When the object was last edited (ms), and the date header it lists under.
+    edited: i64,
+    group: String,
+}
+
+/// The date header for an object edited at `edited` (ms), seen at `now`.
+fn date_group(edited: i64, now: i64) -> &'static str {
+    const DAY: i64 = 86_400_000;
+    match now / DAY - edited / DAY {
+        ..=0 => "Edited today",
+        1..=7 => "Previous 7 days",
+        8..=30 => "Previous 30 days",
+        _ => "Older",
+    }
+}
+
+/// Date headers for the recent list, newest first. Filtered by the chosen type.
+fn group_recents(
+    vault: &VaultManager,
+    type_filter: &str,
+    hits: Vec<ui_bridge::PaletteHit>,
+    names: Vec<HitMeta>,
+) -> (Vec<ui_bridge::PaletteHit>, Vec<HitMeta>) {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as i64);
+    let mut rows = Vec::new();
+    for (hit, mut meta) in hits.into_iter().zip(names) {
+        if let Ok(Some(doc)) = vault.get_object(&hit.object_id) {
+            if !type_filter.is_empty() && doc.object_type.canonical_name() != type_filter {
+                continue;
+            }
+            meta.edited = doc.updated_at;
+            meta.group = date_group(doc.updated_at, now).into();
+        }
+        rows.push((hit, meta));
+    }
+    rows.sort_by_key(|(_, meta)| std::cmp::Reverse(meta.edited));
+    rows.into_iter().unzip()
 }
 
 /// Type name and done state for each hit.
@@ -160,6 +199,7 @@ fn hit_type_names(vault: &VaultManager, state: &SearchPaletteState) -> Vec<HitMe
                 return HitMeta {
                     type_name: name.clone(),
                     done,
+                    ..HitMeta::default()
                 };
             }
             let name = vault
@@ -172,6 +212,7 @@ fn hit_type_names(vault: &VaultManager, state: &SearchPaletteState) -> Vec<HitMe
             HitMeta {
                 type_name: name,
                 done,
+                ..HitMeta::default()
             }
         })
         .collect()
@@ -201,6 +242,11 @@ fn publish_palette(window: &CentralShell, state: &SearchPaletteState, meta: &[Hi
                 meta.get(idx).map(|m| m.type_name.as_str()).unwrap_or(""),
             ),
             done: meta.get(idx).is_some_and(|m| m.done),
+            // Only the first row under a header carries it.
+            group: SharedString::from(match meta.get(idx) {
+                Some(m) if idx == 0 || meta[idx - 1].group != m.group => m.group.as_str(),
+                _ => "",
+            }),
             selected: idx == state.selected,
         })
         .collect();
@@ -257,6 +303,7 @@ fn recent_hits(bridge: &CentralUiBridge) -> (Vec<ui_bridge::PaletteHit>, Vec<Hit
         names.push(HitMeta {
             type_name: row.type_name.to_string(),
             done: row.is_done,
+            ..HitMeta::default()
         });
     }
     (hits, names)
@@ -394,13 +441,63 @@ fn refresh_palette(
         }
     };
     if state.query.trim().is_empty() {
-        let (hits, recent_names) = recent_hits(&bridge);
+        let (mut hits, mut recent_names) = recent_hits(&bridge);
+        let filter = state.filter_type.clone();
+        if let Some((h, n)) = with_search_vault(vault, |vault| {
+            group_recents(vault, &filter, hits.clone(), recent_names.clone())
+        }) {
+            (hits, recent_names) = (h, n);
+        }
         state.hits = hits;
         state.selected = 0;
         publish_palette(window, &state, &recent_names);
         return;
     }
+    let mut names = names;
+    push_command_hits(&mut state, &mut names);
     publish_palette(window, &state, &names);
+}
+
+thread_local! {
+    /// Installed plugins' Ctrl+K commands: `(plugin id, command id, title)`.
+    static PALETTE_COMMANDS: RefCell<Vec<(String, String, String)>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Sets the plugin commands the Ctrl+K window offers (CNTRL-F-050: "Connect a bank").
+/// Call on the Slint UI thread whenever installed plugins change.
+pub fn set_palette_commands(commands: Vec<(String, String, String)>) {
+    PALETTE_COMMANDS.with(|slot| *slot.borrow_mut() = commands);
+}
+
+/// Adds a row for each plugin command whose title has the query in it. Its id is
+/// `cmd:<plugin-id>/<command-id>`, which the window runs instead of opening an object.
+fn push_command_hits(state: &mut SearchPaletteState, names: &mut Vec<HitMeta>) {
+    let needle = state.query.trim().to_lowercase();
+    if needle.is_empty() {
+        return;
+    }
+    names.resize(state.hits.len(), HitMeta::default());
+    PALETTE_COMMANDS.with(|slot| {
+        for (plugin, command, title) in slot.borrow().iter() {
+            if !title.to_lowercase().contains(&needle) {
+                continue;
+            }
+            state.hits.push(ui_bridge::PaletteHit {
+                object_id: format!("cmd:{plugin}/{command}"),
+                title: title.clone(),
+                snippet: String::new(),
+                block_id: None,
+                space_id: String::new(),
+                score: 0.0,
+                is_title_hit: true,
+            });
+            names.push(HitMeta {
+                type_name: "Command".into(),
+                done: false,
+                ..HitMeta::default()
+            });
+        }
+    });
 }
 
 fn encode(place: &NavPlace) -> String {
@@ -476,6 +573,14 @@ pub fn set_breadcrumb(bridge: &CentralUiBridge, trail: &str) {
     bridge.set_breadcrumb_trail(SharedString::from(trail));
     bridge.set_breadcrumb_parent(SharedString::from(parent));
     bridge.set_breadcrumb_current(SharedString::from(current));
+}
+
+/// Joins crumb labels; an object with no title yet reads "Untitled".
+pub fn breadcrumb_trail<'a>(labels: impl Iterator<Item = &'a str>) -> String {
+    labels
+        .map(|l| if l.trim().is_empty() { "Untitled" } else { l })
+        .collect::<Vec<_>>()
+        .join(" / ")
 }
 
 /// Splits "A / B / C" into ("A / B", "C"); a single crumb has no parent.
@@ -585,6 +690,61 @@ pub fn install_topbar_with_vault(
     intents: Option<mpsc::Sender<UiIntent>>,
     vault: Option<Rc<VaultManager>>,
 ) {
+    crate::find_ui::install_find(window);
+
+    // SHL.TTL.115.101 — close an object tab. Closing the open object's tab opens the
+    // tab that took its place, or goes back to the list when none is left.
+    let weak = window.as_weak();
+    window.global::<CentralUiBridge>().on_close_tab(move |id| {
+        let Some(win) = weak.upgrade() else {
+            return;
+        };
+        let bridge = win.global::<CentralUiBridge>();
+        let tabs: Vec<_> = bridge.get_object_tabs().iter().collect();
+        let Some(at) = tabs.iter().position(|tab| tab.id == id) else {
+            return;
+        };
+        let mut closed: Vec<_> = bridge.get_closed_tab_ids().iter().collect();
+        closed.push(id.clone());
+        bridge.set_closed_tab_ids(ModelRc::new(VecModel::from(closed)));
+        let mut left = tabs;
+        left.remove(at);
+        let neighbour = left
+            .get(at)
+            .or_else(|| left.last())
+            .map(|tab| tab.id.clone());
+        bridge.set_object_tabs(ModelRc::new(VecModel::from(left)));
+        if bridge.get_active_object().id != id {
+            return;
+        }
+        match neighbour {
+            Some(next) if bridge.get_active_view_mode() == "object_editor" => {
+                bridge.invoke_open_object(next);
+            }
+            _ => bridge.set_active_view_mode("query_view".into()),
+        }
+    });
+
+    // Previous / next object tab, wrapping round.
+    let weak = window.as_weak();
+    window.global::<TitleMenuBridge>().on_step(move |delta| {
+        let Some(win) = weak.upgrade() else {
+            return;
+        };
+        let bridge = win.global::<CentralUiBridge>();
+        let tabs = bridge.get_object_tabs();
+        let count = tabs.row_count() as i32;
+        if count == 0 {
+            return;
+        }
+        let active = bridge.get_active_object().id;
+        let at = (0..count).find(|i| tabs.row_data(*i as usize).is_some_and(|t| t.id == active));
+        let next = at.map_or(0, |i| (i + delta).rem_euclid(count));
+        if let Some(tab) = tabs.row_data(next as usize) {
+            bridge.invoke_open_object(tab.id);
+        }
+    });
+
     let bridge = window.global::<CentralUiBridge>();
     let palette = Rc::new(RefCell::new(SearchPaletteState {
         sync_status: SyncPillStatus::Synced,
@@ -715,6 +875,39 @@ mod tests {
             space_id: "space-personal-vault".to_string(),
             title: title.to_string(),
         }
+    }
+
+    /// CNTRL-F-050: installed plugins' commands show as Ctrl+K rows with a `cmd:` id.
+    #[test]
+    fn palette_lists_plugin_commands_matching_the_query() {
+        set_palette_commands(vec![
+            (
+                "central-plugin-finance".into(),
+                "bank.connect-a-bank".into(),
+                "Connect a bank".into(),
+            ),
+            (
+                "central-plugin-finance".into(),
+                "bank.connections".into(),
+                "Connected banks".into(),
+            ),
+        ]);
+        let mut state = SearchPaletteState {
+            query: "connect a".into(),
+            ..SearchPaletteState::default()
+        };
+        let mut names = Vec::new();
+        push_command_hits(&mut state, &mut names);
+        assert_eq!(state.hits.len(), 1);
+        assert_eq!(
+            state.hits[0].object_id,
+            "cmd:central-plugin-finance/bank.connect-a-bank"
+        );
+        assert_eq!(names[0].type_name, "Command");
+        state.query = " ".into();
+        push_command_hits(&mut state, &mut names);
+        assert_eq!(state.hits.len(), 1);
+        set_palette_commands(Vec::new());
     }
 
     /// Command words + title fallback used when no vault is wired.

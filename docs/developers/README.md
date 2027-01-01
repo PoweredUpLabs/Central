@@ -1,6 +1,6 @@
 # Central developer guide
 
-> **Dewey:** `ENG.OPS.060.101.BLD` *(proposed)* · **Work item:** `CNTRL-T-027` (#210)
+> **Dewey:** `DEV.OPS.060.101.BLD` · **Work item:** `CNTRL-T-027` (#210)
 >
 > This guide explains how Central fits together, so you can build tools, plugins
 > or packs for it, or work on the code base. It is not a full SDK. It points to
@@ -9,11 +9,11 @@
 
 ## 1. Vision
 
-Central is one local hub for everything. It replaces the outside apps its owner
-uses today (Anytype, Actual Budget, HubSpot, QuickBooks, invoicing tools, a mail
-client, a calendar and Blocks) with one app and one vault on hardware you own.
-Claude is the main agent on its dashboard, and the whole thing can run in one
-Docker container.
+Central is one local hub for everything you run on hardware you own: notes, tasks,
+people, money, mail, calendar and more in one app and one vault. It is also an
+open-source platform other developers can build their next apps on. With the
+optional AI plugin (#187), an agent such as Claude can run its dashboard. The
+whole stack can run in one Docker container.
 
 ## 2. Philosophy
 
@@ -40,8 +40,8 @@ Central is local first and you own all your data. Nothing outside gets in unless
 | Index and queries | SQLite (`rusqlite`) | `crates/db-core` |
 | Files and media | BLAKE3 content-addressed storage | `crates/storage-cas` |
 | Sync and sharing | iroh P2P, UCAN capability tokens | `crates/db-sync` |
-| Plugins | Wasm (wasmtime) or native IPC host | `crates/ext-runtime` |
-| Local API | Loopback HTTP and in-process MCP | `crates/local-api` |
+| Plugins | `central-plugin-sdk`, compiled-in plugin crates; Wasm host (`crates/ext-runtime`) later | `crates/plugin-sdk`, `plugins/` |
+| Local API | Loopback HTTP (MCP tools ship with the AI plugin) | `crates/local-api` |
 | Server | Headless axum node for a NAS or Docker | `apps/server-node`, `Dockerfile` |
 
 The full stack, data model and guardrails are in
@@ -53,15 +53,16 @@ The full stack, data model and guardrails are in
 
 | Folder | What it holds | Dewey layer |
 |---|---|---|
-| `apps/central-shell` | The desktop app: Slint UI (`ui/`) and the Rust that drives it (`src/`) | `SHL`, `CVS`, `AGT`, `MKT` |
+| `apps/central-shell` | The desktop app: Slint UI (`ui/`) and the Rust that drives it (`src/`) | `SHL`, `CVS`, `AGT`, `EXT` (Extensions) |
 | `crates/ui-bridge` | Turns vault data into Slint models | `SHL`, `CVS` |
 | `crates/db-core` | Vault, objects, types, properties, queries | `ENG.VLT` |
-| `crates/db-sync`, `storage-cas`, `memory-vector`, `ext-runtime` | Sync, files, vectors, plugin host | `ENG.SYN`, `ENG.CAS`, `ENG.VEC`, `ENG.XRT` |
+| `crates/plugin-sdk` | Plugin SDK and host registry | `ENG.EXH` (Extension Host) |
+| `crates/db-sync`, `storage-cas`, `memory-vector`, `ext-runtime` | Sync, files, vectors, plugin host (Wasm later) | `ENG.SYN`, `ENG.CAS`, `ENG.VEC`, `ENG.XRT` |
 | `crates/editor-block` | Block editor model | `CVS.BLK` |
-| `crates/agent-pepper`, `voice-*` | AI agent and voice (moving to the AI plugin crate, #187) | `AGT` |
-| `extensions/` | Tools (`tool-*`), connectors (`conn-*`), hardware bridges (`hw-*`) | `TOL`, `PLG` |
+| `plugins/` | First-party plugin crates (`ai`, `finance`, …), one crate each | `PLG`, `AGT` |
+| `extensions/` | Legacy tools and connectors (moving to `plugins/`) | `TOL`, `PLG` |
 | `packs/` | Installable packs of types, views and templates | `PCK` |
-| `docs/` | Governance, catalog, roadmap and tests ([`docs/README.md`](../README.md)) | `ENG.OPS` |
+| `docs/` | Governance, catalog, roadmap and tests ([`docs/README.md`](../README.md)) | `DEV.OPS` |
 
 `docs/taxonomy/v4-modules.yaml` gives the `localPath` for each module that has one.
 
@@ -69,17 +70,17 @@ The full stack, data model and guardrails are in
 
 | Zone | Module |
 |---|---|
-| Zone 1, channel sidebar (200 / 64 / 0 px) | `SHL.CHN` |
-| Zone 2, widgets sidebar (200 / 0 px) | `SHL.SPC` |
+| Zone 1, channel sidebar (200 / 64 / 0 px) | `SHL.DOK` |
+| Zone 2, space rail (200 / 0 px) | `SHL.RAL` |
 | Zone 3, top bar | `SHL.TOP` |
 | Zone 4, main canvas (dashboards, editor, views, types) | `CVS.*` |
-| Right sidebar (properties, edit type) | `SHL.RSB` *(proposed, #198)* |
-| Pepper drawer | `AGT.DRW` |
+| Right sidebar (properties, edit type) | `SHL.RAL` |
 
 ### Types and properties
 
-The built-in catalog is [`docs/content-model/types.md`](../content-model/types.md)
-and [`properties.md`](../content-model/properties.md). Change a type or property
+The built-in catalog is [`docs/catalog/types.md`](../catalog/types.md),
+[`docs/catalog/properties.md`](../catalog/properties.md), and
+[`docs/catalog/templates.md`](../catalog/templates.md). Change a type or property
 there in the same PR as the code.
 
 ## 5. Dewey codes
@@ -94,8 +95,9 @@ Every part of Central has an address: `LLL.MMM.SSS.FFF.PPP`, for example
 - `PPP` is the platform (`DSK` desktop shell, `COR` shared core).
 
 The rules are in [`docs/taxonomy/dewey.md`](../taxonomy/dewey.md).
-New codes go to [`dewey-proposed.md`](../taxonomy/dewey-proposed.md) and need the
-owner's OK.
+When you first use a new code, add it to `dewey.md` and `v4-modules.yaml` in the
+same PR. New GUI codes also go on the screens page in the **Screens & Workflows**
+Figma file.
 
 ### Find code by its Dewey code
 
@@ -124,27 +126,23 @@ git grep "CVS.BLK.140.003"
 
 ## 7. Building a tool, plugin or pack
 
-| You want to add | Put it in | Layer |
+| You want to add | Put it in | Read |
 |---|---|---|
-| An in-app tool (a timer, ledger, calculator) | `extensions/tool-*` | `TOL` |
-| A bridge to an outside service | `extensions/conn-*` | `PLG` |
-| Hardware support | `extensions/hw-*` | `PLG` |
-| Types, views and templates for a use case | `packs/pack-*` | `PCK` |
-| Anything AI | the AI plugin crate (#187) | `AGT` |
+| A plugin of any kind (tool, connector, hardware bridge, panel, AI) | `plugins/<name>` (first party) or your own repo (community), with `plugin.toml` | [`crates/plugin-sdk/README.md`](../../crates/plugin-sdk/README.md) |
+| Types and properties for a use case | `packs/<pack-id>/type-pack.json` | [`packs/pack-media-library/type-pack.json`](../../packs/pack-media-library/type-pack.json) |
+| Types a plugin needs | `[requires] packs` in `plugin.toml` | #217 |
+| Core behavior | `crates/` (keep it light) | [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) |
 
-Plugins run in the Wasm or IPC host (`crates/ext-runtime`) and only get the
-access they are granted. Register a new module code in `v4-modules.yaml` when you
-publish it.
+Trust tier and category are manifest fields in `plugin.toml`, never folders.
+Plugins reach the vault only through the SDK `Host` and the permission check (#218).
+Code still in `extensions/` is moving to `plugins/` (#213). The full plugin walkthrough
+(`docs/developers/plugins.md`) is not written yet; #213 owns that doc.
 
 ## 8. How work flows
 
 Issues move through the GitHub project board:
 
-**Backlog → Design → To do → In progress → Done**
-
-- **Backlog:** a rough draft.
-- **Design:** done criteria, deliverables and design decisions are written down.
-- **To do:** fully defined, blockers checked, ready for anyone to pick up.
+**Backlog → Design → To Do → Doing → Done** (use **Canceled** for dropped work).
 
 Stage meanings: [`docs/issue-tracking/status-vocabulary.md`](../issue-tracking/status-vocabulary.md).
 Work item IDs (`CNTRL-F`, `CNTRL-B`, `CNTRL-T`): [`docs/taxonomy/work-item-ids.md`](../taxonomy/work-item-ids.md).
@@ -157,9 +155,9 @@ Work item IDs (`CNTRL-F`, `CNTRL-B`, `CNTRL-T`): [`docs/taxonomy/work-item-ids.m
 
 ### Local checks
 
-GitHub Actions is off. Run the checks on your own machine and paste each summary
-line in the PR. The commands are in
-[`docs/testing/local-checks.md`](../testing/local-checks.md).
+Run the checks on your own machine and paste each summary line in the PR. See
+[`docs/testing/local-checks.md`](../testing/local-checks.md) and
+[`AGENTS.md`](../../AGENTS.md) (section 5) for what to run.
 
 ## 9. Where to start
 

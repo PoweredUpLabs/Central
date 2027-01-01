@@ -1,4 +1,4 @@
-//! Dewey: `PLG.AIX.630.104.COR` — OpenAI-compatible HTTP text-to-speech.
+//! Dewey: `AGT.VCE.630.104.COR` — OpenAI-compatible HTTP text-to-speech.
 //!
 //! `POST /v1/audio/speech` with JSON body; decodes MP3 via symphonia.
 

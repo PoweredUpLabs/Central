@@ -24,6 +24,13 @@ impl VaultManager {
         self.crypto().and_then(|c| c.space_keys_for(space_id))
     }
 
+    /// Central Network vault ID for this open vault (`ENG.NET.110.201.COR`).
+    pub fn central_network_vault_id(&self) -> Result<String, VaultError> {
+        self.crypto()
+            .map(|c| c.central_network_vault_id())
+            .ok_or_else(|| VaultError::InvalidInput("vault has no crypto state".into()))
+    }
+
     /// Account verifying key bytes (32).
     pub fn account_public_bytes(&self) -> Result<[u8; 32], VaultError> {
         self.crypto()
@@ -55,12 +62,10 @@ impl VaultManager {
         {
             return Ok(notice);
         }
-        let path = crate::store::account::default_secrets_path(&self.data_dir);
-        let store = vault_keys::SealedFileStore::open(
-            &path,
-            crate::store::account::LOCAL_SECRETS_PASSPHRASE,
-        )
-        .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        if let Some(phrase) = self.session_phrase() {
+            return Ok(phrase.words());
+        }
+        let store = crate::key_choice::open_secret_store(&self.data_dir, None)?;
         let phrase = vault_keys::reveal_account_phrase(&store)
             .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         Ok(phrase.words())
@@ -263,6 +268,46 @@ impl VaultManager {
             out.push((oid, heads_digest(&heads)));
         }
         Ok(out)
+    }
+
+    /// Seals change payloads written with the old cipher again with AES-256-GCM.
+    /// Each payload is opened first and replaced in one transaction; a payload that
+    /// can't be opened (its Space key isn't here yet) is left as it is.
+    pub(crate) fn reseal_legacy_payloads(&self) -> Result<usize, VaultError> {
+        let Some(crypto) = self.crypto() else {
+            return Ok(0);
+        };
+        let conn = self.indexer.connection();
+        let map = |e: rusqlite::Error| VaultError::InvalidInput(e.to_string());
+        let rows: Vec<(Vec<u8>, String, String, Vec<u8>)> = {
+            let mut stmt = conn
+                .prepare("SELECT hash, space_id, object_id, payload FROM changes WHERE substr(payload, 1, 4) = X'43343253'")
+                .map_err(map)?;
+            let rows = stmt
+                .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+                .map_err(map)?;
+            rows.collect::<Result<_, _>>().map_err(map)?
+        };
+        let mut done = 0;
+        let tx = conn.unchecked_transaction().map_err(map)?;
+        for (hash, space_id, object_id, payload) in rows {
+            let Some(read) = crypto.read_key_for_space(&space_id) else {
+                continue;
+            };
+            let Ok(Some(new)) =
+                crate::store::seal::reseal_legacy_payload(&read, &space_id, &object_id, &payload)
+            else {
+                continue;
+            };
+            tx.execute(
+                "UPDATE changes SET payload = ?1 WHERE hash = ?2",
+                rusqlite::params![new, hash],
+            )
+            .map_err(map)?;
+            done += 1;
+        }
+        tx.commit().map_err(map)?;
+        Ok(done)
     }
 
     pub(crate) fn seal_payload_for_record(

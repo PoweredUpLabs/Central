@@ -1,4 +1,4 @@
-// Central Time — TOL.TIM schema, TimelineView scheduler, billable bento, topbar pill.
+// Central Time — PLG.TPO schema, TimelineView scheduler, billable bento, topbar pill.
 
 import { CentralTokens } from "design-tokens.slint";
 
@@ -15,55 +15,6 @@ export global TolTimState {
     callback schedule-gap();
 }
 
-export component TolTimTimerPill inherits Rectangle {
-    width: 96px;
-    // Same quiet pill as the top bar's sync state: 23px, no border.
-    height: 23px;
-    border-radius: CentralTokens.radius-full;
-    background: CentralTokens.color-bg-surface-card;
-
-    HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-xs;
-        alignment: center;
-
-        Rectangle {
-            width: 6px;
-            height: 6px;
-            border-radius: 3px;
-            y: (parent.height - self.height) / 2;
-            background: TolTimState.timer-running
-                ? CentralTokens.color-accent-success
-                : CentralTokens.color-text-muted;
-        }
-
-        Text {
-            text: TolTimState.timer-label;
-            color: CentralTokens.color-text-secondary;
-            font-size: 11px;
-            vertical-alignment: center;
-        }
-    }
-
-    Timer {
-        interval: 1s;
-        running: TolTimState.timer-running;
-        triggered => {
-            TolTimState.tick-timer();
-        }
-    }
-
-    TouchArea {
-        accessible-role: button;
-        accessible-label: "TOL.TIM.350.201.DSK";
-        accessible-value: TolTimState.timer-running ? "running" : "stopped";
-        clicked => {
-            TolTimState.toggle-timer();
-        }
-    }
-}
-
 export component TolTimSchemaCard inherits Rectangle {
     background: CentralTokens.color-bg-surface-card;
     border-radius: CentralTokens.radius-lg;
@@ -77,7 +28,7 @@ export component TolTimSchemaCard inherits Rectangle {
 
         Text {
             text: "Central Time";
-            color: CentralTokens.color-accent-primary;
+            color: CentralTokens.color-accent-text-accent;
             font-size: CentralTokens.font-caption;
             font-weight: 700;
         }
@@ -108,7 +59,7 @@ export component TolTimSchemaCard inherits Rectangle {
 
             Text {
                 text: "Inject schema";
-                color: CentralTokens.color-text-primary;
+                color: CentralTokens.color-on-accent;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 horizontal-alignment: center;
@@ -117,7 +68,7 @@ export component TolTimSchemaCard inherits Rectangle {
 
             TouchArea {
                 accessible-role: button;
-                accessible-label: "TOL.TIM.110.201.DSK";
+                accessible-label: "PLG.TPO.110.201.DSK";
                 accessible-value: TolTimState.schema-status;
                 clicked => {
                     TolTimState.inject-schema();
@@ -174,7 +125,9 @@ export component TolTimBillableBento inherits Rectangle {
 
             Text {
                 text: TolTimState.timer-running ? "Stop timer" : "Start timer";
-                color: CentralTokens.color-text-primary;
+                color: TolTimState.timer-running
+                    ? CentralTokens.color-text-primary
+                    : CentralTokens.color-on-accent;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 horizontal-alignment: center;
@@ -183,7 +136,7 @@ export component TolTimBillableBento inherits Rectangle {
 
             TouchArea {
                 accessible-role: button;
-                accessible-label: "TOL.TIM.310.101.DSK";
+                accessible-label: "PLG.TPO.310.101.DSK";
                 accessible-value: TolTimState.timer-running ? "billable:running" : "billable:stopped";
                 clicked => {
                     TolTimState.toggle-timer();
@@ -225,7 +178,7 @@ export component TolTimSchedulerMount inherits Rectangle {
 
             Text {
                 text: TolTimState.schedule-status == "idle" ? "Schedule into timeline" : "Scheduled";
-                color: CentralTokens.color-text-primary;
+                color: CentralTokens.color-on-accent;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 horizontal-alignment: center;
@@ -234,7 +187,7 @@ export component TolTimSchedulerMount inherits Rectangle {
 
             TouchArea {
                 accessible-role: button;
-                accessible-label: "TOL.TIM.210.201.DSK";
+                accessible-label: "PLG.TPO.210.201.DSK";
                 accessible-value: TolTimState.schedule-status;
                 clicked => {
                     TolTimState.schedule-gap();

@@ -98,7 +98,7 @@ impl MountedInvoiceBoard {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UnpaidInvoicesWidget {
+pub struct UnpaidInvoicesBento {
     pub count: u32,
     pub total_cents: i64,
     pub amount_label: String,
@@ -106,7 +106,7 @@ pub struct UnpaidInvoicesWidget {
     pub invoice_numbers: Vec<String>,
 }
 
-impl UnpaidInvoicesWidget {
+impl UnpaidInvoicesBento {
     pub fn accessible_value(&self) -> String {
         format!("count:{}|total:{}", self.count, self.total_cents)
     }
@@ -128,7 +128,7 @@ pub fn mount_invoice_preview(space_id: &str, invoices: &[ObjectDoc]) -> MountedI
     }
 }
 
-pub fn unpaid_invoices(invoices: &[ObjectDoc]) -> UnpaidInvoicesWidget {
+pub fn unpaid_invoices(invoices: &[ObjectDoc]) -> UnpaidInvoicesBento {
     let unpaid: Vec<InvoiceBoardRow> = invoice_rows(invoices)
         .into_iter()
         .filter(|row| row.unpaid)
@@ -137,7 +137,7 @@ pub fn unpaid_invoices(invoices: &[ObjectDoc]) -> UnpaidInvoicesWidget {
         .iter()
         .fold(0_i64, |sum, row| sum.saturating_add(row.total_cents));
     let count = u32::try_from(unpaid.len()).unwrap_or(u32::MAX);
-    UnpaidInvoicesWidget {
+    UnpaidInvoicesBento {
         count,
         total_cents,
         amount_label: format_cents(total_cents),

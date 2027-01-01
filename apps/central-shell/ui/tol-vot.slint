@@ -1,4 +1,4 @@
-// Central voting — TOL.VOT schema, roadmap board, and top active poll.
+// Central voting — TOL.POL schema, roadmap board, and top active poll.
 
 import { CentralTokens } from "design-tokens.slint";
 
@@ -70,7 +70,7 @@ export component TolVotSchemaCard inherits Rectangle {
 
             TouchArea {
                 accessible-role: button;
-                accessible-label: "TOL.VOT.110.201.DSK";
+                accessible-label: "TOL.POL.110.201.DSK";
                 accessible-value: TolVotState.schema-status;
                 clicked => {
                     TolVotState.inject-schema();
@@ -184,7 +184,7 @@ export component TolVotBoard inherits Rectangle {
 
             TouchArea {
                 accessible-role: button;
-                accessible-label: "TOL.VOT.210.201.DSK";
+                accessible-label: "TOL.POL.210.201.DSK";
                 accessible-value: "mounted:" + TolVotState.board-topic + "@" + TolVotState.board-stage;
                 clicked => {
                     TolVotState.advance-topic();
@@ -255,7 +255,7 @@ export component TolVotPollsCard inherits Rectangle {
 
             TouchArea {
                 accessible-role: button;
-                accessible-label: "TOL.VOT.310.101.DSK";
+                accessible-label: "TOL.POL.310.101.DSK";
                 accessible-value: TolVotState.poll-status;
                 clicked => {
                     TolVotState.upvote-top-poll();

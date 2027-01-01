@@ -1,0 +1,306 @@
+// Sprint 51 — sidebar bentos: board or compact links, add from the open object,
+// change a bento's layout, and a drop zone for blocks or objects.
+// Laid out like Anytype's widget area: a muted section heading with actions and flat rows.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { SidebarUiBridge } from "sidebar-bridge.slint";
+import { IconButton, NavRow, RailSection, EmptyNote } from "rows.slint";
+
+// One line of the appearance menu: a layout choice, or Remove.
+component AppearanceRow inherits Rectangle {
+    in property <string> text;
+    in property <string> value;
+    in property <bool> radio: true;
+    in property <bool> chosen;
+    callback activated();
+
+    height: 32px;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.has-hover || focus.has-focus ? CentralTokens.color-bg-surface-active : transparent;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-sm;
+        if root.radio : Rectangle {
+            width: 14px;
+            height: 14px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-full;
+            border-width: root.chosen ? 4px : 1px;
+            border-color: root.chosen ? CentralTokens.color-accent-primary : CentralTokens.color-text-secondary;
+        }
+        if !root.radio : Image {
+            source: CentralIcons.delete;
+            width: 16px;
+            height: 16px;
+            y: (parent.height - self.height) / 2;
+            colorize: CentralTokens.color-text-secondary;
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: root.text;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+        }
+    }
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: "SHL.BNT.410.101.DSK";
+        accessible-value: root.value;
+        accessible-checked: root.chosen;
+        accessible-action-default => { root.activated(); }
+        clicked => { root.activated(); }
+    }
+    focus := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == " " {
+                root.activated();
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
+export component BentoBoard inherits RailSection {
+    // SHL.BNT.410.101 — the bento whose appearance menu is open.
+    property <string> menu-for: "";
+    title: "Bentos";
+    dewey: "SHL.RAL.350.201.DSK";
+    value: SidebarUiBridge.bento_kinds_digest;
+    aside: SidebarUiBridge.sidebar_mode == "compact_links" ? "List" : "Board";
+    aside-dewey: "SHL.RAL.350.101.DSK";
+    aside-value: SidebarUiBridge.sidebar_mode;
+    aside-clicked => {
+        if SidebarUiBridge.sidebar_mode == "compact_links" {
+            SidebarUiBridge.set-sidebar-mode("bentos");
+        } else {
+            SidebarUiBridge.set-sidebar-mode("compact_links");
+        }
+    }
+    can-add: true;
+    add-dewey: "SHL.RAL.350.204.DSK";
+    add-value: SidebarUiBridge.opened_bento;
+    add => {
+        SidebarUiBridge.bento-from-open();
+    }
+
+    if SidebarUiBridge.bentos.length == 0 : EmptyNote {
+        text: "Add the open object with +";
+    }
+
+    for bento[index] in SidebarUiBridge.bentos : VerticalLayout {
+      Rectangle {
+        height: 28px;
+        border-radius: CentralTokens.radius-sm;
+        background: SidebarUiBridge.opened_bento == bento.id
+            ? CentralTokens.color-bg-surface-active
+            : (bento-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
+
+        HorizontalLayout {
+            padding-left: 22px;
+            padding-right: CentralTokens.spacing-2xs;
+            spacing: CentralTokens.spacing-xs;
+
+            if SidebarUiBridge.bentos_edit_open : Text {
+                text: "⋮⋮";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+
+            Text {
+                text: bento.title;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+
+            if !SidebarUiBridge.bentos_edit_open && SidebarUiBridge.sidebar_mode != "compact_links" : Text {
+                text: bento.kind;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+
+            // Room for the "…" button laid over the row's right end.
+            Rectangle { width: 24px; }
+
+            if SidebarUiBridge.bentos_edit_open : IconButton {
+                icon: CentralIcons.delete;
+                dewey: "SHL.RAL.350.201.DSK";
+                value: "remove:" + bento.id;
+                clicked => {
+                    SidebarUiBridge.remove-bento(bento.id);
+                }
+            }
+        }
+
+        bento-touch := TouchArea {
+            accessible-role: button;
+            accessible-label: "SHL.RAL.350.201.DSK";
+            accessible-value: SidebarUiBridge.bentos_edit_open
+                ? "row:" + bento.title
+                : (SidebarUiBridge.opened_bento == bento.id ? "open:" + bento.id : bento.id);
+            pointer-event(event) => {
+                if event.button == PointerEventButton.right && event.kind == PointerEventKind.down {
+                    root.menu-for = bento.id;
+                }
+            }
+            clicked => {
+                if SidebarUiBridge.bentos_edit_open {
+                    if SidebarUiBridge.bento_drag_armed >= 0
+                        && SidebarUiBridge.bento_drag_armed != index {
+                        SidebarUiBridge.move-sidebar-bento(
+                            SidebarUiBridge.bentos[SidebarUiBridge.bento_drag_armed].id,
+                            bento.id,
+                        );
+                        SidebarUiBridge.bento_drag_armed = -1;
+                    } else {
+                        SidebarUiBridge.bento_drag_armed = index;
+                    }
+                } else {
+                    SidebarUiBridge.open-bento(bento.id);
+                }
+            }
+        }
+
+        // "…" (or right-click on the row) opens the appearance menu.
+        Rectangle {
+            x: parent.width - self.width - (SidebarUiBridge.bentos_edit_open ? 32px : 0px);
+            width: 24px;
+            border-radius: CentralTokens.radius-xs;
+            Text {
+                text: "…";
+                color: more.has-hover || more-focus.has-focus ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            more := TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.BNT.410.101.DSK";
+                accessible-value: "more:" + bento.id;
+                accessible-action-default => { root.menu-for = root.menu-for == bento.id ? "" : bento.id; }
+                clicked => { root.menu-for = root.menu-for == bento.id ? "" : bento.id; }
+            }
+            more-focus := FocusScope {
+                width: 0px;
+                key-pressed(event) => {
+                    if event.text == Key.Return || event.text == " " {
+                        root.menu-for = root.menu-for == bento.id ? "" : bento.id;
+                        return accept;
+                    }
+                    reject
+                }
+            }
+        }
+      }
+      if root.menu-for == bento.id : Rectangle {
+        height: options.preferred-height;
+        background: CentralTokens.color-bg-surface-card;
+        border-radius: CentralTokens.radius-md;
+        options := VerticalLayout {
+            padding: CentralTokens.spacing-xs;
+            AppearanceRow {
+                text: "Link";
+                value: "layout:link";
+                chosen: bento.kind == "single_link";
+                activated => {
+                    SidebarUiBridge.set-bento-layout(bento.id, "link");
+                    root.menu-for = "";
+                }
+            }
+            AppearanceRow {
+                text: "Tree";
+                value: "layout:tree";
+                chosen: bento.kind == "tree";
+                activated => {
+                    SidebarUiBridge.set-bento-layout(bento.id, "tree");
+                    root.menu-for = "";
+                }
+            }
+            AppearanceRow {
+                text: "List";
+                value: "layout:list";
+                chosen: bento.kind == "short_list";
+                activated => {
+                    SidebarUiBridge.set-bento-layout(bento.id, "list");
+                    root.menu-for = "";
+                }
+            }
+            AppearanceRow {
+                text: "Compact list";
+                value: "layout:compact_list";
+                chosen: bento.kind == "compact_list";
+                activated => {
+                    SidebarUiBridge.set-bento-layout(bento.id, "compact_list");
+                    root.menu-for = "";
+                }
+            }
+            AppearanceRow {
+                text: "Type view";
+                value: "layout:type_default";
+                chosen: bento.kind == "type_default";
+                activated => {
+                    SidebarUiBridge.set-bento-layout(bento.id, "type_default");
+                    root.menu-for = "";
+                }
+            }
+            Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
+            AppearanceRow {
+                radio: false;
+                text: "Remove bento";
+                value: "remove:" + bento.id;
+                activated => {
+                    SidebarUiBridge.remove-bento(bento.id);
+                    root.menu-for = "";
+                }
+            }
+        }
+      }
+    }
+
+    if SidebarUiBridge.bentos.length > 0 : NavRow {
+        has-icon: false;
+        label: "Change layout";
+        dewey: "SHL.RAL.350.205.DSK";
+        value: SidebarUiBridge.opened_bento == ""
+            ? "layout:calendar|choices:board,gallery"
+            : SidebarUiBridge.opened_bento;
+        tint: CentralTokens.color-text-muted;
+        clicked => {
+            SidebarUiBridge.cycle-bento-layout(SidebarUiBridge.bentos[0].id);
+        }
+    }
+
+    // Drop zone: blocks dragged from the editor, or an object, become a bento.
+    Rectangle {
+        height: 32px;
+        border-radius: CentralTokens.radius-sm;
+        border-width: 1px;
+        border-color: drop-touch.has-hover ? CentralTokens.color-border-strong : CentralTokens.color-border-subtle;
+        Text {
+            text: "Drop here to add a bento";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        drop-touch := TouchArea {
+            accessible-role: button;
+            accessible-label: "SHL.RAL.350.204.DSK@drop";
+            accessible-value: SidebarUiBridge.drop_block_ids != "" ? SidebarUiBridge.drop_digest : SidebarUiBridge.opened_bento;
+            clicked => {
+                if SidebarUiBridge.drop_block_ids != "" {
+                    SidebarUiBridge.drop-blocks(SidebarUiBridge.drop_target_id, SidebarUiBridge.drop_block_ids);
+                } else {
+                    SidebarUiBridge.bento-from-drop(SidebarUiBridge.drop_target_id);
+                }
+            }
+        }
+    }
+}

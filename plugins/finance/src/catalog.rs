@@ -115,7 +115,11 @@ mod tests {
         assert!(plaid.allows_host("sandbox.plaid.com"));
         assert!(plaid.allows_host("production.plaid.com"));
         assert!(!plaid.allows_host("bridge.simplefin.org"));
-        assert_eq!(manifest.contributes.panels, ["bank.connect"]);
+        assert_eq!(manifest.contributes.panels, ["bank.connect", "bank.setup"]);
+        assert_eq!(
+            manifest.contributes.commands,
+            ["bank.connect-a-bank", "bank.connections"]
+        );
         assert!(manifest.permissions.secrets);
         for host in &manifest.permissions.network {
             assert!(

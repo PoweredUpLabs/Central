@@ -1,0 +1,127 @@
+// SHL.RAL.330 — Templates panel in the editing-type sidebar (#205, #731).
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `2368:45983`.
+//
+// The type's templates as cards. Codes:
+//   SHL.RAL.330.101.DSK  template cards (list value `cards:<ids>;default:<id>`;
+//                        a card's value is its template id, a click opens it)
+//   SHL.RAL.330.201.DSK  plus adds a template
+//   SHL.RAL.330.202.DSK  set the default template (value is the template id);
+//                        the pick waits for the sidebar's Save
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { UiTemplateCard } from "../models.slint";
+import { Pressable, PanelIconButton, SectionHead } from "./type-panel-parts.slint";
+
+component TemplateCard inherits Rectangle {
+    in property <UiTemplateCard> card;
+    in property <bool> is-default;
+    callback open();
+    callback make-default();
+
+    height: 108px;
+
+    body := Pressable {
+        border-radius: 10px;
+        background: self.hovered ? CentralTokens.color-surface-highlight : CentralTokens.color-surface-elevated;
+        border-width: root.is-default ? 1px : 0px;
+        border-color: CentralTokens.color-accent-bg-default;
+        code: "SHL.RAL.330.101.DSK";
+        value: root.card.id;
+        description: root.card.name + (root.card.block_preview == "" ? "" : "\n" + root.card.block_preview);
+        clicked => { root.open(); }
+
+        VerticalLayout {
+            padding: 12px;
+            padding-left: 10px;
+            padding-right: 10px;
+            spacing: 6px;
+            alignment: start;
+            HorizontalLayout {
+                alignment: center;
+                Image {
+                    width: 22px;
+                    height: 22px;
+                    source: CentralIcons.rail-description;
+                    colorize: CentralTokens.color-text-primary;
+                }
+            }
+            Text {
+                text: root.card.name;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-label;
+                font-weight: 500;
+                horizontal-alignment: center;
+                overflow: elide;
+            }
+            Text {
+                text: root.card.block_preview == "" ? "Starts empty" : root.card.block_preview;
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 500;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+                overflow: elide;
+                max-height: 28px;
+            }
+        }
+    }
+
+    // Shows on hover or Tab; the default card has its accent border instead.
+    if !root.is-default : star := PanelIconButton {
+        x: parent.width - self.width - 4px;
+        y: 4px;
+        opacity: body.hovered || body.ring || self.hovered || self.ring ? 1 : 0;
+        icon: CentralIcons.star-outlined;
+        code: "SHL.RAL.330.202.DSK";
+        value: root.card.id;
+        description: "Use \{root.card.name} for new objects";
+        clicked => { root.make-default(); }
+    }
+}
+
+/// SHL.RAL.330 — Templates panel. Adding or opening a template acts at once; the
+/// default pick (`default-template`) is part of the sidebar's draft.
+export component TemplatesPanel inherits VerticalLayout {
+    in property <[UiTemplateCard]> templates;
+    // Comma-separated ids in card order, for the list's value.
+    in property <string> template-ids;
+    in property <string> default-template;
+    callback add();
+    callback open(/* template id */ string);
+    callback set-default(/* template id */ string);
+
+    spacing: 10px;
+
+    SectionHead {
+        title: "TEMPLATES";
+        code: "SHL.RAL.330.201.DSK";
+        value: "add";
+        description: "Add template";
+        add => { root.add(); }
+    }
+
+    grid := Rectangle {
+        property <length> card-width: (self.width - 10px) / 2;
+        height: root.templates.length == 0 ? 16px
+            : ceil(root.templates.length / 2) * 118px - 10px;
+        accessible-role: list;
+        accessible-label: "SHL.RAL.330.101.DSK";
+        accessible-value: "cards:" + root.template-ids + ";default:" + root.default-template;
+
+        for card[i] in root.templates : TemplateCard {
+            x: mod(i, 2) * (grid.card-width + 10px);
+            y: floor(i / 2) * 118px;
+            width: grid.card-width;
+            card: card;
+            is-default: card.id == root.default-template;
+            open => { root.open(card.id); }
+            make-default => { root.set-default(card.id); }
+        }
+        if root.templates.length == 0 : Text {
+            x: 0;
+            text: "No templates yet. Press + to add one.";
+            color: CentralTokens.color-on-surface-muted;
+            font-size: CentralTokens.font-caption;
+        }
+    }
+}

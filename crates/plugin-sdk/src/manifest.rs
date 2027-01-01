@@ -1,5 +1,5 @@
 //! `plugin.toml`: the plugin manifest, trust tier, category and SDK compatibility
-//! (`ENG.XRT.010.101.COR`, `ENG.XRT.010.102.COR`, `ENG.XRT.010.401.COR`).
+//! (`ENG.EXH.010.101.COR`, `ENG.EXH.010.102.COR`, `ENG.EXH.010.401.COR`).
 
 use std::collections::BTreeSet;
 
@@ -34,7 +34,7 @@ pub struct PluginInfo {
     pub tier: Tier,
     pub category: Category,
     pub summary: String,
-    /// Lucide icon name.
+    /// Material Symbols glyph name for the shell icon picker.
     pub icon: String,
     pub authors: Vec<String>,
     pub license: String,
@@ -165,6 +165,9 @@ pub struct Contributes {
     pub channel_pins: Vec<String>,
     pub settings_pages: Vec<String>,
     pub mcp_tools: Vec<String>,
+    pub types: Vec<String>,
+    pub type_properties: Vec<String>,
+    pub space_sections: Vec<String>,
 }
 
 /// The `[requires]` table.
@@ -173,7 +176,7 @@ pub struct Contributes {
 pub struct Requires {
     /// Type pack ids the plugin needs in the Space, lowercase kebab case
     /// (`pack-freelance-ops`). Installing the plugin offers to install any that are
-    /// missing first (`MKT.TPK.210.203.DSK`).
+    /// missing first (`EXT.MKT.212.203.DSK`).
     pub packs: Vec<String>,
 }
 
@@ -316,6 +319,9 @@ impl Manifest {
             channel_pins: c.opt_list("channel_pins")?,
             settings_pages: c.opt_list("settings_pages")?,
             mcp_tools: c.opt_list("mcp_tools")?,
+            types: c.opt_list("types")?,
+            type_properties: c.opt_list("type_properties")?,
+            space_sections: c.opt_list("space_sections")?,
         };
         c.finish(&[
             "panels",
@@ -325,6 +331,9 @@ impl Manifest {
             "channel_pins",
             "settings_pages",
             "mcp_tools",
+            "types",
+            "type_properties",
+            "space_sections",
         ]);
         check_duplicates(&contributes)?;
 

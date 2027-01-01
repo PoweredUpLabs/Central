@@ -20,6 +20,8 @@
 # Single steps (also used for split-host builds and promotion):
 #   scripts/release.sh build   v26.12.11b1 [--with-ai]
 #   scripts/release.sh package v26.12.11b1
+#   scripts/release.sh deb     v26.12.11b1   # .deb in ubuntu:22.04 (or assemble only when RELEASE_DEB_BINARY is set)
+#   RELEASE_COMMIT=<40-char SHA> overrides the commit stamped into releases (default: git HEAD).
 #   scripts/release.sh windows v26.12.11b1 [--with-ai]
 #   scripts/release.sh verify  v26.12.11b1
 #   scripts/release.sh draft   v26.12.11b1 [--force]
@@ -42,6 +44,59 @@ usage() {
 
 die() { echo "release: $*" >&2; exit 1; }
 note() { echo "release: $*" >&2; }
+
+is_git_sha() {
+  [[ "$1" =~ ^[0-9a-fA-F]{40}$ ]]
+}
+
+resolve_target_commit() {
+  local candidate="${RELEASE_TARGET:-${RELEASE_COMMIT:-${GITHUB_SHA:-}}}"
+  if [[ -n "$candidate" ]]; then
+    is_git_sha "$candidate" || die "RELEASE_COMMIT/RELEASE_TARGET must be a 40-character git SHA (got '${candidate}')"
+    echo "$candidate"
+    return 0
+  fi
+  if command -v git >/dev/null 2>&1 && git rev-parse HEAD >/dev/null 2>&1; then
+    git rev-parse HEAD
+    return 0
+  fi
+  die "set RELEASE_COMMIT, RELEASE_TARGET, or GITHUB_SHA when git is unavailable (e.g. ubuntu:22.04 .deb container)"
+}
+
+# Asset basenames listed on the draft (SHA256SUMS first, else GitHub Release assets).
+release_asset_names() {
+  if [[ -f "$OUT/SHA256SUMS" ]]; then
+    awk '{ n = $2; sub(/^\*/, "", n); print n }' "$OUT/SHA256SUMS"
+    return 0
+  fi
+  if command -v gh >/dev/null 2>&1; then
+    gh release view "$GH_TAG" --json assets --jq '.assets[].name' 2>/dev/null || true
+  fi
+}
+
+release_includes_deb_asset() {
+  if [[ "${NO_DEB:-0}" == 1 ]]; then
+    return 1
+  fi
+  release_asset_names | grep -Fxq "$DEB_INSTALL"
+}
+
+# Reproducible timestamp for .deb packaging; never substitute the current time.
+deb_source_date_epoch() {
+  local epoch
+  if command -v git >/dev/null 2>&1; then
+    if epoch="$(git -C "$REPO_ROOT" log -1 --format=%ct "$TARGET" -- 2>/dev/null)" && [[ "$epoch" =~ ^[0-9]+$ ]]; then
+      echo "$epoch"
+      return 0
+    fi
+    if epoch="$(git -C "$REPO_ROOT" log -1 --format=%ct HEAD -- 2>/dev/null)" && [[ "$epoch" =~ ^[0-9]+$ ]]; then
+      note "deb: warning: cannot read timestamp for commit $TARGET; using HEAD's commit timestamp"
+      echo "$epoch"
+      return 0
+    fi
+  fi
+  die "deb: cannot determine SOURCE_DATE_EPOCH for commit $TARGET; no git commit timestamp is available"
+}
 
 gh_auth_ok() {
   command -v gh >/dev/null 2>&1 || return 1
@@ -92,7 +147,7 @@ esac
 
 STEP=all
 case "${1:-}" in
-  build|package|windows|verify|draft|upload|promote) STEP="$1"; shift ;;
+  build|package|deb|windows|verify|draft|upload|promote) STEP="$1"; shift ;;
   -h|--help|"") usage 0 ;;
 esac
 
@@ -102,11 +157,12 @@ if [[ "$STEP" == "promote" ]]; then
   CHANNEL="production"
 fi
 BUILD_STAMP="${RELEASE_BUILD_STAMP:-}"
-FORCE=0; NO_PKG=0; NO_WINDOWS=0; NO_UPLOAD=0; DRY_RUN=0; WITH_AI=0
+FORCE=0; NO_PKG=0; NO_DEB=0; NO_WINDOWS=0; NO_UPLOAD=0; DRY_RUN=0; WITH_AI=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --force) FORCE=1; shift ;;
     --no-pkg) NO_PKG=1; shift ;;
+    --no-deb) NO_DEB=1; shift ;;
     --no-windows) NO_WINDOWS=1; shift ;;
     --no-upload) NO_UPLOAD=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
@@ -126,10 +182,19 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+cargo_release_dir() {
+  local base="target"
+  if [[ -n "${CARGO_TARGET_DIR:-}" ]]; then
+    base="${CARGO_TARGET_DIR}"
+  fi
+  echo "${REPO_ROOT}/${base}/release"
+}
+
 release_stamp_bin() {
   local ext=""
   [[ $HOST_IS_WINDOWS -eq 1 ]] && ext=".exe"
-  local bin="$REPO_ROOT/target/release/release-stamp${ext}"
+  local bin
+  bin="$(cargo_release_dir)/release-stamp${ext}"
   if [[ ! -x "$bin" && ! -f "$bin" ]]; then
     note "building release-stamp validator"
     RUSTUP_NO_UPDATE=1 cargo build -q --release --locked -p db-core --bin release-stamp
@@ -160,8 +225,13 @@ fi
 # One folder per platform under $OUT, matching packaging/<platform>/ (packaging/README.md).
 # GitHub Releases hold a flat list of files, so the folders are local only; the
 # release notes group the files by the same platforms.
-PLATFORMS=(arch windows macos android ios docker web)
+PLATFORMS=(arch debian windows macos android ios docker web)
 ARCH_OUT="$OUT/arch"                               # Arch / Omarchy: tarball, binary, pacman package
+DEB_OUT="$OUT/debian"                              # Debian/Ubuntu: .deb package (ubuntu:22.04 build)
+DEB_INSTALL="central-${FILE_STAMP}-amd64.deb"
+DEB_CARGO_TARGET_DIR="${DEB_CARGO_TARGET_DIR:-target/deb-ubuntu2204}"
+# Pinned 2026-12-31 (docker.io/library/ubuntu:22.04).
+DEB_UBUNTU2204_IMAGE="ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f"
 WIN_OUT="$OUT/windows"                             # Windows 11: NSIS installer, portable zip, smoke exe
 TARBALL_DIR="central-${VER}-x86_64-linux"
 TARBALL="${TARBALL_DIR}.tar.gz"                    # name inside the tarball (makepkg source only)
@@ -175,7 +245,7 @@ WIN_PORTABLE="Central-${FILE_STAMP}-PORTABLE-win11-x64.zip"
 WIN_SMOKE="Central-${FILE_STAMP}-SMOKE-win11-x64.exe"
 WIN_AI_PORTABLE="Central-${FILE_STAMP}-PORTABLE-win11-x64-ai.zip"
 WIN_AI_SMOKE="Central-${FILE_STAMP}-SMOKE-win11-x64-ai.exe"
-TARGET="${RELEASE_TARGET:-${GITHUB_SHA:-$(git rev-parse HEAD)}}"
+TARGET="$(resolve_target_commit)"
 APP_VERSION="$(awk -F'"' '/^version = / { print $2; exit }' "$REPO_ROOT/Cargo.toml")"
 APP_NAME="Central"
 PACMAN_PKGNAME="central-desktop"
@@ -370,7 +440,133 @@ step_package() {
   note "packaged $ARCH_OUT/${ARCH_INSTALL}"
 }
 
-# Windows 11 release files (CNTRL-F-001 decisions 3, 4, 5, 12; ENG.OPS.100.101/102.BLD).
+detect_container_engine() {
+  if command -v podman >/dev/null 2>&1; then
+    echo podman
+    return 0
+  fi
+  if command -v docker >/dev/null 2>&1; then
+    echo docker
+    return 0
+  fi
+  return 1
+}
+
+deb_build_env_native() {
+  [[ -f /etc/os-release ]] || return 1
+  grep -qi '^ID=ubuntu$' /etc/os-release || return 1
+  grep -qE 'VERSION_ID="22\.04"' /etc/os-release
+}
+
+# Assemble central-<stamp>-amd64.deb from a already-built linux binary (ubuntu:22.04 glibc).
+step_deb_assemble() {
+  local binary="${1:?}"
+  [[ -f "$binary" ]] || die "deb: missing binary at $binary"
+  command -v dpkg-deb >/dev/null 2>&1 || die "deb: dpkg-deb not found"
+  mkdir -p "$DEB_OUT"
+  local root
+  root="$(mktemp -d)"
+  mkdir -p \
+    "$root/DEBIAN" \
+    "$root/usr/bin" \
+    "$root/usr/share/applications" \
+    "$root/usr/share/icons/hicolor/scalable/apps" \
+    "$root/usr/share/icons/hicolor/256x256/apps" \
+    "$root/usr/share/doc/central-desktop"
+  install -m755 "$binary" "$root/usr/bin/central"
+  if command -v strip >/dev/null 2>&1; then
+    strip "$root/usr/bin/central" 2>/dev/null || true
+  fi
+  install -m644 "$REPO_ROOT/packaging/linux/central.desktop" "$root/usr/share/applications/central.desktop"
+  install -m644 "$REPO_ROOT/packaging/linux/icons/central.svg" \
+    "$root/usr/share/icons/hicolor/scalable/apps/central.svg"
+  install -m644 "$REPO_ROOT/packaging/linux/icons/central-256.png" \
+    "$root/usr/share/icons/hicolor/256x256/apps/central.png"
+  install -m644 "$REPO_ROOT/LICENSE" "$root/usr/share/doc/central-desktop/copyright"
+  chmod 0755 "$root"
+  local installed_kb
+  installed_kb="$(du -sk "$root" | awk '{ print $1 }')"
+  sed -e "s/@DEB_VERSION@/${APP_VERSION}/g" \
+    -e "s/@FILE_STAMP@/${FILE_STAMP}/g" \
+    -e "s/@INSTALLED_SIZE@/${installed_kb}/g" \
+    "$REPO_ROOT/packaging/debian/control.in" >"$root/DEBIAN/control"
+  printf '\n' >>"$root/DEBIAN/control"
+  if [[ -z "${SOURCE_DATE_EPOCH:-}" ]]; then
+    if ! SOURCE_DATE_EPOCH="$(deb_source_date_epoch)"; then
+      rm -rf "$root"
+      exit 1
+    fi
+  fi
+  export SOURCE_DATE_EPOCH
+  dpkg-deb --root-owner-group --build "$root" "$DEB_OUT/${DEB_INSTALL}"
+  rm -rf "$root"
+  record_commit
+  make_platform_dirs
+  note "packaged $DEB_OUT/${DEB_INSTALL}"
+}
+
+deb_cargo_env() {
+  export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$DEB_CARGO_TARGET_DIR}"
+  export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
+}
+
+deb_build_binaries() {
+  deb_cargo_env
+  mkdir -p "$REPO_ROOT/$DEB_CARGO_TARGET_DIR"
+  note "deb: building release-stamp and central-shell in ${CARGO_TARGET_DIR} (jobs=${CARGO_BUILD_JOBS})"
+  RUSTUP_NO_UPDATE=1 cargo build --release --locked -p db-core --bin release-stamp
+  CENTRAL_RELEASE_STAMP="${FILE_STAMP}" RUSTUP_NO_UPDATE=1 \
+    cargo build --release --locked -p central-shell
+  echo "$(cargo_release_dir)/central-shell"
+}
+
+step_deb_build_native() {
+  deb_build_env_native || die "deb: native build only supported on Ubuntu 22.04"
+  local built
+  built="$(deb_build_binaries)"
+  step_deb_assemble "$built"
+}
+
+# Debian/Ubuntu .deb: compile in ubuntu:22.04 for glibc 2.35 (decision 0.1.0 Linux ship list).
+step_deb() {
+  if [[ -n "${RELEASE_DEB_BINARY:-}" ]]; then
+    step_deb_assemble "$RELEASE_DEB_BINARY"
+    return 0
+  fi
+  if deb_build_env_native; then
+    step_deb_build_native
+    return 0
+  fi
+  local engine
+  engine="$(detect_container_engine)" \
+    || die "deb: podman or docker required to build on ubuntu:22.04 (Arch glibc is too new for Ubuntu .deb)"
+  chmod +x "$REPO_ROOT/packaging/debian/container-build.sh"
+  local deb_commit sde deb_jobs
+  deb_commit="$TARGET"
+  if [[ -n "${SOURCE_DATE_EPOCH:-}" ]]; then
+    sde="$SOURCE_DATE_EPOCH"
+  else
+    sde="$(deb_source_date_epoch)" || exit 1
+  fi
+  deb_jobs="${CARGO_BUILD_JOBS:-2}"
+  note "deb: building inside ubuntu:22.04 via ${engine} (memory=6g, jobs=${deb_jobs})"
+  "$engine" run --rm --memory=6g \
+    -v "${REPO_ROOT}:/work:Z" \
+    -w /work \
+    -e "STAMP=${STAMP}" \
+    -e "FILE_STAMP=${FILE_STAMP}" \
+    -e "CENTRAL_RELEASE_STAMP=${FILE_STAMP}" \
+    -e "RELEASE_COMMIT=${deb_commit}" \
+    -e "RELEASE_BUILD_STAMP=${BUILD_STAMP}" \
+    -e "RELEASE_CHANNEL=${CHANNEL}" \
+    -e "SOURCE_DATE_EPOCH=${sde}" \
+    -e "CARGO_BUILD_JOBS=${deb_jobs}" \
+    -e "CARGO_TARGET_DIR=${DEB_CARGO_TARGET_DIR}" \
+    "${DEB_UBUNTU2204_IMAGE}" \
+    bash packaging/debian/container-build.sh
+}
+
+# Windows 11 release files (CNTRL-F-001 decisions 3, 4, 5, 12; DEV.OPS.100.101/102.BLD).
 # Builds natively in Git Bash on Windows, or cross-compiles with cargo-xwin on Linux.
 # Both paths call makensis on packaging/windows/central.nsi and bsdtar for the zip.
 step_windows() {
@@ -539,6 +735,9 @@ assets() {
   do
     [[ -f "$f" ]] && echo "$f"
   done
+  if [[ $NO_DEB -eq 0 && -f "$DEB_OUT/$DEB_INSTALL" ]]; then
+    echo "$DEB_OUT/$DEB_INSTALL"
+  fi
   return 0
 }
 
@@ -552,7 +751,7 @@ write_checksums() {
   done
 }
 
-# Automated verification step (ENG.QAH.050.101.BLD). Non-zero exit on any failure.
+# Automated verification step (DEV.TST.050.101.BLD). Non-zero exit on any failure.
 step_verify() {
   local files f failures=0
   mapfile -t files < <(assets)
@@ -610,6 +809,25 @@ step_verify() {
         failures=$((failures + 1))
       else
         note "OK: $ARCH_SMOKE is stripped"
+      fi
+    fi
+  fi
+
+  if [[ -f "$DEB_OUT/$DEB_INSTALL" ]]; then
+    note "verify: checking Debian package $DEB_INSTALL"
+    if ! command -v dpkg-deb >/dev/null 2>&1; then
+      note "FAIL: dpkg-deb not found; cannot inspect $DEB_INSTALL"
+      failures=$((failures + 1))
+    else
+      if ! dpkg-deb --info "$DEB_OUT/$DEB_INSTALL" | grep -Fq ' Package: central-desktop'; then
+        note "FAIL: $DEB_INSTALL control Package is not central-desktop"
+        failures=$((failures + 1))
+      fi
+      if ! dpkg-deb --contents "$DEB_OUT/$DEB_INSTALL" | grep -q './usr/bin/central$'; then
+        note "FAIL: $DEB_INSTALL does not install usr/bin/central"
+        failures=$((failures + 1))
+      else
+        note "OK: $DEB_INSTALL contains usr/bin/central"
       fi
     fi
   fi
@@ -749,7 +967,11 @@ write_notes() {
 
 "
   fi
-  local ai_rows=""
+  local deb_row="" ai_rows=""
+  if release_includes_deb_asset; then
+    deb_row="| Debian / Ubuntu | \`${DEB_INSTALL}\` | **INSTALL** — \`central-desktop\` (.deb, ubuntu:22.04 glibc) |
+"
+  fi
   if [[ -f "$WIN_OUT/$WIN_AI_PORTABLE" || -f "$ARCH_OUT/$ARCH_AI_PORTABLE" ]]; then
     ai_rows="| Windows (AI) | \`${WIN_AI_PORTABLE}\` | **PORTABLE** zip with AI plugin |
 | Windows (AI) | \`${WIN_AI_SMOKE}\` | **SMOKE** exe with AI plugin |
@@ -772,7 +994,7 @@ Built $(date -u +%Y-%m-%dT%H:%MZ). Draft until someone presses Publish; publishi
 | Arch / Omarchy | \`${ARCH_INSTALL}\` | **INSTALL** — \`${PACMAN_PKGNAME}\` |
 | Arch / Omarchy | \`${ARCH_PORTABLE}\` | **PORTABLE** tarball |
 | Arch / Omarchy | \`${ARCH_SMOKE}\` | **SMOKE** binary |
-${ai_rows}| macOS | none yet | see \`packaging/macos/\` |
+${deb_row}${ai_rows}| macOS | none yet | see \`packaging/macos/\` |
 | Android | none yet | see \`packaging/android/\` |
 | iOS | none yet | see \`packaging/ios/\` |
 | Docker | none yet | see \`packaging/docker/\` |
@@ -865,7 +1087,7 @@ step_upload() {
   note "upload: updated ${GH_TAG} with unified SHA256SUMS and notes"
 }
 
-# Production promotion (CNTRL-F-001 decisions 13 & 14; ENG.OPS.100.201.BLD).
+# Production promotion (CNTRL-F-001 decisions 13 & 14; DEV.OPS.100.201.BLD).
 # Copies a smoke-tested batch byte-for-byte into the production SemVer draft; never rebuilds.
 step_promote() {
   [[ -n "$BUILD_STAMP" ]] || die "promote requires --build-stamp <vYY.MM.DDbN>"
@@ -902,14 +1124,19 @@ step_promote() {
   note "promote: verified smoke binary -> ${got_ver}"
 
   rm -rf "$OUT"
-  mkdir -p "$ARCH_OUT" "$WIN_OUT"
+  mkdir -p "$ARCH_OUT" "$DEB_OUT" "$WIN_OUT"
   local f base new_name dest_dir promoted_files=()
   : > "$OUT/SHA256SUMS"
   for f in $(find "$src_dir" -maxdepth 1 -type f ! -name SHA256SUMS ! -name NOTES.md -printf '%f\n' | sort); do
     base="$f"
     new_name="${base/Central-${batch}-/Central-${FILE_STAMP}-}"
-    if [[ "$new_name" == *"-win11-"* ]]; then
+    if [[ "$base" == "central-${batch}-amd64.deb" ]]; then
+      new_name="central-${FILE_STAMP}-amd64.deb"
+      dest_dir="$DEB_OUT"
+    elif [[ "$new_name" == *"-win11-"* ]]; then
       dest_dir="$WIN_OUT"
+    elif [[ "$new_name" == *"-amd64.deb" ]]; then
+      dest_dir="$DEB_OUT"
     else
       dest_dir="$ARCH_OUT"
     fi
@@ -955,6 +1182,7 @@ step_promote() {
 case "$STEP" in
   build) step_build ;;
   package) step_package ;;
+  deb) step_deb ;;
   windows)
     step_windows
     maybe_upload_after_windows
@@ -966,6 +1194,7 @@ case "$STEP" in
   all)
     step_build
     if [[ $NO_PKG -eq 1 ]]; then note "skipping pacman package (--no-pkg)"; else step_package; fi
+    if [[ $NO_DEB -eq 1 ]]; then note "skipping Debian package (--no-deb)"; else step_deb; fi
     if [[ $NO_WINDOWS -eq 1 ]]; then note "skipping Windows build (--no-windows)"; else step_windows; fi
     step_verify
     if [[ $DRY_RUN -eq 1 ]]; then

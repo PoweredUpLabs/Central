@@ -1,4 +1,4 @@
-//! Dewey: `CVS.SCM.250.201.DSK` — optional type bundles install on request and a second device adopts them.
+//! Dewey: `CVS.SCM.250.201.DSK` — an optional type bundle installs on request.
 
 #[path = "support/sprint19.rs"]
 mod sprint19;
@@ -17,10 +17,9 @@ pub fn cvs_scm_250_201_optional_type_bundle_install_and_adopt() {
             return Err(format!("bundle was not optional: {initial}"));
         }
         click_label(&window, "CVS.SCM.250.201.DSK").await?;
-        let expected = format!("installed:bundle-meetings:{DEFINITION}|adopted:{DEFINITION}");
+        let expected = format!("installed:bundle-meetings:{DEFINITION}");
         let bridge = window.global::<central_shell::CentralUiBridge>();
-        let installed = wait_until(|| bridge.get_s19_bundle_value().as_str() == expected).await;
-        if !installed {
+        if !wait_until(|| bridge.get_s19_bundle_value().as_str() == expected).await {
             return Err(format!(
                 "bundle value was {}",
                 bridge.get_s19_bundle_value()

@@ -1,0 +1,79 @@
+// Vault entry · Your vault key.
+// Made from Figma: Central — Screens & Workflows, frame 207:21337.
+import { CentralTokens } from "../design-tokens.slint";
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+import { VaultKeyField } from "../components/vault-key-field.slint";
+
+export component YourKeyScreen inherits EntryPage {
+    screen-code: "SHL.SET.020.001.DSK";
+    in-out property <string> recovery-phrase;
+    in property <image> blur-preview;
+    in-out property <bool> revealed;
+    in property <bool> copied;
+    in property <string> error;
+    callback key-copied();
+    callback next();
+
+    title: "Your vault key";
+    content-top: 370px;
+    // The key is one line: the field is as wide as the longest key needs.
+    column-width: 940px;
+
+    VerticalLayout {
+        spacing: 16px;
+        // Powerline's wording. Figma body/medium on text/secondary, one 20px row a line.
+        VerticalLayout {
+            for line in [
+                "This is your vault key. Central never sends it to us, so we can’t recover it for you.",
+                "Anyone who has it can open your vault.",
+                "Copy it and keep it somewhere safe.",
+            ]: Text {
+                text: line;
+                min-height: 20px;
+                color: CentralTokens.color-on-surface-variant;
+                font-family: "Roboto";
+                font-size: CentralTokens.font-body-md;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+        field := VaultKeyField {
+            height: 56px;
+            code: "SHL.ONB.010.201.DSK-phrase";
+            text <=> root.recovery-phrase;
+            read-only: true;
+            blur-preview: root.blur-preview;
+            revealed <=> root.revealed;
+            copied => { root.key-copied(); }
+        }
+        HorizontalLayout {
+            height: 38px;
+            alignment: center;
+            EntryButton {
+                label: root.copied ? "Copied" : "Copy vault key";
+                code: "Copy vault key";
+                outlined: true;
+                clicked => { field.copy-to-clipboard(); }
+            }
+        }
+        if root.error != "": Text {
+            text: root.error;
+            color: CentralTokens.color-status-danger-revoke;
+            font-family: "Roboto";
+            font-size: CentralTokens.font-label;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            height: 36px;
+            alignment: center;
+            EntryButton {
+                label: "Continue";
+                code: "Continue";
+                enabled: root.recovery-phrase != "";
+                clicked => { root.next(); }
+            }
+        }
+    }
+}

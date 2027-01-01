@@ -57,8 +57,20 @@ mod cvs_qry_220_203;
 mod cvs_qry_220_204;
 #[path = "suite/cvs_qry_220_301.rs"]
 mod cvs_qry_220_301;
+#[path = "suite/cvs_qry_230_101.rs"]
+mod cvs_qry_230_101;
+#[path = "suite/cvs_qry_230_102.rs"]
+mod cvs_qry_230_102;
 #[path = "suite/cvs_qry_230_201.rs"]
 mod cvs_qry_230_201;
+#[path = "suite/cvs_qry_230_202.rs"]
+mod cvs_qry_230_202;
+#[path = "suite/cvs_qry_230_301.rs"]
+mod cvs_qry_230_301;
+#[path = "suite/cvs_qry_230_302.rs"]
+mod cvs_qry_230_302;
+#[path = "suite/cvs_qry_230_901.rs"]
+mod cvs_qry_230_901;
 #[path = "suite/cvs_qry_240_101.rs"]
 mod cvs_qry_240_101;
 #[path = "suite/cvs_qry_240_102.rs"]
@@ -93,8 +105,12 @@ mod cvs_qry_260_201;
 mod cvs_qry_260_202;
 #[path = "suite/cvs_qry_260_203.rs"]
 mod cvs_qry_260_203;
+#[path = "suite/cvs_qry_260_204.rs"]
+mod cvs_qry_260_204;
 #[path = "suite/cvs_qry_260_301.rs"]
 mod cvs_qry_260_301;
+#[path = "suite/cvs_qry_260_302.rs"]
+mod cvs_qry_260_302;
 #[path = "suite/cvs_qry_270_101.rs"]
 mod cvs_qry_270_101;
 #[path = "suite/cvs_qry_270_201.rs"]
@@ -107,10 +123,24 @@ mod cvs_qry_280_101;
 mod cvs_qry_280_201;
 #[path = "suite/cvs_qry_280_202.rs"]
 mod cvs_qry_280_202;
+#[path = "suite/cvs_qry_280_203.rs"]
+mod cvs_qry_280_203;
+#[path = "suite/cvs_qry_280_204.rs"]
+mod cvs_qry_280_204;
 #[path = "suite/cvs_qry_280_301.rs"]
 mod cvs_qry_280_301;
 #[path = "suite/cvs_qry_290_101.rs"]
 mod cvs_qry_290_101;
+#[path = "suite/cvs_qry_290_102.rs"]
+mod cvs_qry_290_102;
+#[path = "suite/cvs_qry_290_202.rs"]
+mod cvs_qry_290_202;
+#[path = "suite/cvs_qry_290_301.rs"]
+mod cvs_qry_290_301;
+#[path = "suite/cvs_qry_290_302.rs"]
+mod cvs_qry_290_302;
+#[path = "suite/cvs_qry_290_901.rs"]
+mod cvs_qry_290_901;
 #[path = "suite/cvs_qry_310_101.rs"]
 mod cvs_qry_310_101;
 #[path = "suite/cvs_qry_320_201.rs"]
@@ -233,6 +263,19 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_qry_220_203", "cvs_qry_220_203_board_hide_color_order") => cvs_qry_220_203::cvs_qry_220_203_board_hide_color_order(),
         ("cvs_qry_220_204", "cvs_qry_220_204_kanban_cards_show_object_cover") => cvs_qry_220_204::cvs_qry_220_204_kanban_cards_show_object_cover(),
         ("cvs_qry_220_301", "cvs_qry_220_301_kanban_hide_colour_restore") => cvs_qry_220_301::cvs_qry_220_301_kanban_hide_colour_restore(),
+        ("cvs_qry_230_102", "cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled") => cvs_qry_230_102::cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled(),
+        ("cvs_qry_230_202", "cvs_qry_230_202_drag_creates_a_block") => cvs_qry_230_202::cvs_qry_230_202_drag_creates_a_block(),
+        ("cvs_qry_230_301", "cvs_qry_230_301_drag_moves_resizes_and_places") => cvs_qry_230_301::cvs_qry_230_301_drag_moves_resizes_and_places(),
+        ("cvs_qry_230_302", "cvs_qry_230_302_step_days_and_now_line") => cvs_qry_230_302::cvs_qry_230_302_step_days_and_now_line(),
+        ("cvs_qry_230_901", "cvs_qry_230_901_empty_day_says_so") => cvs_qry_230_901::cvs_qry_230_901_empty_day_says_so(),
+        ("cvs_qry_280_203", "cvs_qry_280_203_timeline_shows_the_range") => cvs_qry_280_203::cvs_qry_280_203_timeline_shows_the_range(),
+        ("cvs_qry_280_204", "cvs_qry_280_204_bar_spans_the_dates") => cvs_qry_280_204::cvs_qry_280_204_bar_spans_the_dates(),
+        ("cvs_qry_290_102", "cvs_qry_290_102_undated_rows_sit_below") => cvs_qry_290_102::cvs_qry_290_102_undated_rows_sit_below(),
+        ("cvs_qry_290_202", "cvs_qry_290_202_date_an_undated_row") => cvs_qry_290_202::cvs_qry_290_202_date_an_undated_row(),
+        ("cvs_qry_290_302", "cvs_qry_290_302_scale_is_saved_and_today_returns") => cvs_qry_290_302::cvs_qry_290_302_scale_is_saved_and_today_returns(),
+        ("cvs_qry_290_901", "cvs_qry_290_901_empty_range_says_so") => cvs_qry_290_901::cvs_qry_290_901_empty_range_says_so(),
+        ("cvs_qry_230_101", "cvs_qry_230_101_start_and_end_are_saved_on_the_view") => cvs_qry_230_101::cvs_qry_230_101_start_and_end_are_saved_on_the_view(),
+        ("cvs_qry_290_301", "cvs_qry_290_301_move_and_resize_by_days") => cvs_qry_290_301::cvs_qry_290_301_move_and_resize_by_days(),
         ("cvs_qry_230_201", "cvs_qry_230_201_timeline_grid") => cvs_qry_230_201::cvs_qry_230_201_timeline_grid(),
         ("cvs_qry_240_101", "cvs_qry_240_101_gallery_grid") => cvs_qry_240_101::cvs_qry_240_101_gallery_grid(),
         ("cvs_qry_240_102", "cvs_qry_240_102_gallery_thumbnail_slot") => cvs_qry_240_102::cvs_qry_240_102_gallery_thumbnail_slot(),
@@ -248,6 +291,8 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_qry_250_206", "cvs_qry_250_206_list_rows_show_properties_beside_or_before_name") => cvs_qry_250_206::cvs_qry_250_206_list_rows_show_properties_beside_or_before_name(),
         ("cvs_qry_250_301", "cvs_qry_250_301_list_styles_switch") => cvs_qry_250_301::cvs_qry_250_301_list_styles_switch(),
         ("cvs_qry_260_102", "cvs_qry_260_102_open_calendar_day") => cvs_qry_260_102::cvs_qry_260_102_open_calendar_day(),
+        ("cvs_qry_260_204", "cvs_qry_260_204_week_lists_seven_days_with_times") => cvs_qry_260_204::cvs_qry_260_204_week_lists_seven_days_with_times(),
+        ("cvs_qry_260_302", "cvs_qry_260_302_switch_and_step_by_week") => cvs_qry_260_302::cvs_qry_260_302_switch_and_step_by_week(),
         ("cvs_qry_260_201", "cvs_qry_260_201_calendar_grouped_by_one_date_property") => cvs_qry_260_201::cvs_qry_260_201_calendar_grouped_by_one_date_property(),
         ("cvs_qry_260_202", "cvs_qry_260_202_drag_calendar_card_changes_date") => cvs_qry_260_202::cvs_qry_260_202_drag_calendar_card_changes_date(),
         ("cvs_qry_260_203", "cvs_qry_260_203_create_object_on_chosen_calendar_day") => cvs_qry_260_203::cvs_qry_260_203_create_object_on_chosen_calendar_day(),
@@ -332,6 +377,34 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_qry_220_301",
         "cvs_qry_220_301_kanban_hide_colour_restore",
     ),
+    (
+        "cvs_qry_230_102",
+        "cvs_qry_230_102_day_splits_timed_all_day_and_unscheduled",
+    ),
+    ("cvs_qry_230_202", "cvs_qry_230_202_drag_creates_a_block"),
+    (
+        "cvs_qry_230_301",
+        "cvs_qry_230_301_drag_moves_resizes_and_places",
+    ),
+    ("cvs_qry_230_302", "cvs_qry_230_302_step_days_and_now_line"),
+    ("cvs_qry_230_901", "cvs_qry_230_901_empty_day_says_so"),
+    (
+        "cvs_qry_280_203",
+        "cvs_qry_280_203_timeline_shows_the_range",
+    ),
+    ("cvs_qry_280_204", "cvs_qry_280_204_bar_spans_the_dates"),
+    ("cvs_qry_290_102", "cvs_qry_290_102_undated_rows_sit_below"),
+    ("cvs_qry_290_202", "cvs_qry_290_202_date_an_undated_row"),
+    (
+        "cvs_qry_290_302",
+        "cvs_qry_290_302_scale_is_saved_and_today_returns",
+    ),
+    ("cvs_qry_290_901", "cvs_qry_290_901_empty_range_says_so"),
+    (
+        "cvs_qry_230_101",
+        "cvs_qry_230_101_start_and_end_are_saved_on_the_view",
+    ),
+    ("cvs_qry_290_301", "cvs_qry_290_301_move_and_resize_by_days"),
     ("cvs_qry_230_201", "cvs_qry_230_201_timeline_grid"),
     ("cvs_qry_240_101", "cvs_qry_240_101_gallery_grid"),
     ("cvs_qry_240_102", "cvs_qry_240_102_gallery_thumbnail_slot"),
@@ -365,6 +438,11 @@ const TESTS: &[(&str, &str)] = &[
     ),
     ("cvs_qry_250_301", "cvs_qry_250_301_list_styles_switch"),
     ("cvs_qry_260_102", "cvs_qry_260_102_open_calendar_day"),
+    (
+        "cvs_qry_260_204",
+        "cvs_qry_260_204_week_lists_seven_days_with_times",
+    ),
+    ("cvs_qry_260_302", "cvs_qry_260_302_switch_and_step_by_week"),
     (
         "cvs_qry_260_201",
         "cvs_qry_260_201_calendar_grouped_by_one_date_property",

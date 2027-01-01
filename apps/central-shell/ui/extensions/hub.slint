@@ -1,0 +1,636 @@
+// EXT.MGR — Extension hub, layout 2 (list and details). Screens are on `--- Screens`
+// (`154:45763`); library parts `side-rail/extension-hub` (`2702:2966`), `extension-header`
+// (`2702:2967`) and `remove-extension-dialog` (`2702:2987`).
+// The rail replaces the Space sidebar while the hub is open; the page takes the canvas.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { CentralUiBridge } from "../shell-bridge.slint";
+import { PluginUiBridge } from "../plugin-slots.slint";
+import { SchemaUiBridge } from "../cvs-scm.slint";
+import { SettingsUiBridge } from "../settings/vault.slint";
+import { SettingsCard, SettingsRow, SettingsSelect } from "../settings/kit.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { Switch } from "../components/switch.slint";
+import { SearchBar } from "../components/search-bar.slint";
+import { Scrim } from "../components/scrim.slint";
+import { ExtensionHubBridge, ExtDetail, ExtRow, ExtField, ExtLine } from "bridge.slint";
+
+global ExtIcons {
+    public pure function of(name: string) -> image {
+        if name == "tool" { CentralIcons.schedule }
+        else if name == "pack" { CentralIcons.layers }
+        else if name == "hub" { CentralIcons.group }
+        else if name == "central-plugin-ai" { CentralIcons.smart-toy }
+        else { CentralIcons.extension }
+    }
+}
+
+// An icon button in the rail header.
+component HeaderIcon inherits Rectangle {
+    in property <image> icon;
+    in property <string> value;
+    callback clicked();
+
+    width: 32px;
+    height: 32px;
+    border-radius: CentralTokens.radius-sm;
+    background: touch.has-hover || keys.has-focus ? CentralTokens.color-bg-surface-elevated : transparent;
+
+    Image {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 20px;
+        height: 20px;
+        source: root.icon;
+        colorize: CentralTokens.color-text-primary;
+    }
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == " " {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        accessible-role: button;
+        accessible-label: "EXT.MGR.220.101.DSK";
+        accessible-value: root.value;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+}
+
+component RailRow inherits Rectangle {
+    in property <ExtRow> entry;
+    property <bool> selected: ExtensionHubBridge.detail.id == root.entry.id;
+
+    function pick() {
+        ExtensionHubBridge.picked = true;
+        ExtensionHubBridge.select(root.entry.id);
+    }
+
+    height: 30px;
+    border-radius: CentralTokens.radius-sm;
+    background: root.selected
+        ? CentralTokens.color-bg-surface-active
+        : (touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent);
+    border-width: keys.has-focus ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        Image {
+            y: (parent.height - self.height) / 2;
+            width: 18px;
+            height: 18px;
+            source: ExtIcons.of(root.entry.icon);
+            colorize: CentralTokens.color-text-primary;
+        }
+        Text {
+            horizontal-stretch: 1;
+            text: root.entry.name;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == " " {
+                root.pick();
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        accessible-role: tab;
+        accessible-label: "EXT.MGR.220.101.DSK";
+        accessible-value: root.entry.id;
+        accessible-description: root.entry.name;
+        accessible-checked: root.selected;
+        accessible-action-default => { root.pick(); }
+        clicked => { root.pick(); }
+    }
+}
+
+// `side-rail/extension-hub`: back, search, the installed items by kind, Get new.
+export component ExtensionHubRail inherits Rectangle {
+    Flickable {
+        width: 100%;
+        height: 100%;
+        content-width: root.width;
+        content-height: list.preferred-height;
+
+        list := VerticalLayout {
+            width: parent.width;
+            alignment: start;
+            padding: CentralTokens.spacing-sm;
+            spacing: 2px;
+
+            HorizontalLayout {
+                height: 40px;
+                spacing: CentralTokens.spacing-xs;
+                HeaderIcon {
+                    y: (parent.height - self.height) / 2;
+                    icon: CentralIcons.arrow-back;
+                    value: "back";
+                    clicked => { ExtensionHubBridge.open = false; }
+                }
+                Text {
+                    horizontal-stretch: 1;
+                    text: "Extensions";
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-md;
+                    font-weight: 500;
+                    vertical-alignment: center;
+                }
+                HeaderIcon {
+                    y: (parent.height - self.height) / 2;
+                    icon: CentralIcons.find-close;
+                    value: "close";
+                    clicked => { ExtensionHubBridge.open = false; }
+                }
+            }
+
+            search := Rectangle {
+                height: 40px;
+                accessible-role: groupbox;
+                accessible-label: "EXT.MGR.110.101.DSK";
+                accessible-value: ExtensionHubBridge.query;
+                SearchBar {
+                    width: parent.width;
+                    placeholder: "Search installed";
+                    text: ExtensionHubBridge.query;
+                    edited(query) => { ExtensionHubBridge.search(query); }
+                }
+            }
+
+            for row in ExtensionHubBridge.rows : VerticalLayout {
+                if row.id == "" : Rectangle {
+                    height: 28px;
+                    Text {
+                        x: 10px;
+                        y: parent.height - self.height - 4px;
+                        text: row.header;
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 500;
+                    }
+                }
+                if row.id != "" : RailRow { entry: row; }
+            }
+
+            if ExtensionHubBridge.total > 0 && ExtensionHubBridge.rows.length == 0 : Text {
+                text: "Nothing installed matches.";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+
+            HorizontalLayout {
+                alignment: start;
+                padding-top: CentralTokens.spacing-sm;
+                Button {
+                    label: "Get new";
+                    style: ButtonStyle.outline;
+                    has-icon: true;
+                    icon: CentralIcons.add;
+                    code: "EXT.MGR.220.101.DSK";
+                    value: "get-new";
+                    clicked => { CentralUiBridge.extension_library_open = true; }
+                }
+            }
+        }
+    }
+}
+
+component FieldRow inherits SettingsRow {
+    in property <ExtField> field;
+    in property <string> plugin;
+
+    title: root.field.label;
+    description: root.field.help;
+
+    if root.field.kind == "toggle" : Rectangle {
+        width: 52px;
+        height: 32px;
+        accessible-role: checkbox;
+        accessible-label: "EXT.MGR.010.001.DSK";
+        accessible-value: "field:" + root.field.key;
+        accessible-checkable: true;
+        accessible-checked: root.field.on;
+        accessible-action-default => {
+            ExtensionHubBridge.set-toggle(root.plugin, root.field.page, root.field.key, !root.field.on);
+        }
+        Switch {
+            checked: root.field.on;
+            toggled(on) => {
+                ExtensionHubBridge.set-toggle(root.plugin, root.field.page, root.field.key, on);
+            }
+        }
+    }
+    if root.field.kind == "select" : SettingsSelect {
+        code: "EXT.MGR.010.001.DSK";
+        options: root.field.options;
+        selected: root.field.selected;
+        picked(i) => {
+            ExtensionHubBridge.set-choice(root.plugin, root.field.page, root.field.key, root.field.options[i]);
+        }
+    }
+    if root.field.kind == "text" || root.field.kind == "number" || root.field.kind == "secret" : Rectangle {
+        width: 200px;
+        height: 36px;
+        border-radius: CentralTokens.radius-md;
+        border-width: input.has-focus ? 2px : 1px;
+        border-color: input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-strong;
+
+        if input.text == "" : Text {
+            x: CentralTokens.spacing-sm;
+            width: parent.width - 2 * self.x;
+            height: parent.height;
+            text: root.field.kind == "secret"
+                ? (root.field.on ? "Saved. Type to replace" : "Not set")
+                : root.field.label;
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        input := TextInput {
+            x: CentralTokens.spacing-sm;
+            width: parent.width - 2 * self.x;
+            height: parent.height;
+            text: root.field.text;
+            input-type: root.field.kind == "secret" ? InputType.password
+                : root.field.kind == "number" ? InputType.decimal
+                : InputType.text;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+            single-line: true;
+            accessible-role: text-input;
+            accessible-label: "EXT.MGR.010.001.DSK";
+            accessible-value: "field:" + root.field.key;
+            // Enter saves; an empty secret clears it.
+            accepted => {
+                ExtensionHubBridge.set-text(root.plugin, root.field.page, root.field.key, self.text);
+                if root.field.kind == "secret" { self.text = ""; }
+            }
+        }
+    }
+}
+
+// Master on/off in `extension-header` (`EXT.MGR.120.201`).
+component HeaderPowerSwitch inherits Rectangle {
+    in property <ExtDetail> detail;
+
+    width: 52px;
+    height: 32px;
+
+    if root.detail.sections.length > 0 : Rectangle {
+        width: parent.width;
+        height: parent.height;
+        for field[i] in root.detail.sections[0].fields : Rectangle {
+            width: field.kind == "toggle" && i == 0 ? parent.width : 0px;
+            height: field.kind == "toggle" && i == 0 ? parent.height : 0px;
+            clip: true;
+            if field.kind == "toggle" && i == 0 : Switch {
+                checked: field.on;
+                toggled(on) => {
+                    ExtensionHubBridge.set-toggle(root.detail.target, field.page, field.key, on);
+                }
+            }
+        }
+        if root.detail.sections[0].fields.length == 0
+            || root.detail.sections[0].fields[0].kind != "toggle" : Switch {
+            checked: true;
+            enabled: false;
+        }
+    }
+    if root.detail.sections.length == 0 : Switch {
+        checked: true;
+        enabled: false;
+    }
+}
+
+component LineRow inherits SettingsRow {
+    in property <ExtLine> line;
+    in property <string> plugin;
+
+    function press() {
+        if root.line.action-kind == "command" {
+            PluginUiBridge.run-plugin-command(root.plugin, root.line.action-id);
+        } else if root.line.action-kind == "updates" {
+            SettingsUiBridge.settings_tab = "updates";
+            ExtensionHubBridge.open = false;
+            CentralUiBridge.settings_modal_open = true;
+        } else if root.line.action-kind == "open-type" {
+            ExtensionHubBridge.open = false;
+            CentralUiBridge.selected_type_key = root.line.action-id;
+            CentralUiBridge.selected_type_name = root.line.action-name;
+            CentralUiBridge.selected_type_plural = root.line.action-plural;
+            CentralUiBridge.active_view_mode = "query_view";
+            if CentralUiBridge.active_view_tab == "shared_data" {
+                CentralUiBridge.active_view_tab = "table";
+            }
+            CentralUiBridge.select_type_set(root.line.action-id);
+        }
+    }
+
+    title: root.line.title;
+    description: root.line.detail;
+
+    if root.line.action != "" : Button {
+        label: root.line.action;
+        style: ButtonStyle.outline;
+        code: "EXT.MGR.010.001.DSK";
+        value: root.line.action-kind + ":" + root.line.action-id;
+        clicked => { root.press(); }
+    }
+}
+
+// `extension-header` and the item's settings cards.
+component DetailColumn inherits VerticalLayout {
+    property <ExtDetail> detail: ExtensionHubBridge.detail;
+
+    alignment: start;
+    spacing: CentralTokens.spacing-lg;
+
+    header := HorizontalLayout {
+        spacing: CentralTokens.spacing-md;
+        accessible-role: groupbox;
+        accessible-label: "EXT.MGR.120.201.DSK";
+        accessible-value: root.detail.name;
+        accessible-description: root.detail.byline;
+
+        // Library `icon-tile` (`SHL.ENT.011.098.DSK`), 48px, violet.
+        Rectangle {
+            width: 48px;
+            height: 48px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-md;
+            background: CentralTokens.color-tag-violet-bg;
+            Image {
+                width: 28px;
+                height: 28px;
+                source: ExtIcons.of(root.detail.icon);
+                colorize: CentralTokens.color-tag-violet-fg;
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Text {
+                text: root.detail.name;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h1;
+                font-weight: 700;
+                overflow: elide;
+            }
+            Text {
+                text: root.detail.byline;
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                wrap: word-wrap;
+            }
+        }
+        if root.detail.removable || root.detail.icon != "hub" : HorizontalLayout {
+            y: (parent.height - self.height) / 2;
+            spacing: CentralTokens.spacing-sm;
+            alignment: center;
+            if root.detail.removable : Button {
+                label: root.detail.icon == "hub" ? "Leave" : "Remove";
+                style: ButtonStyle.outline;
+                code: "EXT.MGR.120.201.DSK";
+                value: root.detail.icon == "hub" ? "leave" : "remove";
+                clicked => { ExtensionHubBridge.confirm-remove = true; }
+            }
+            if root.detail.icon != "hub" : HeaderPowerSwitch {
+                detail: root.detail;
+            }
+        }
+    }
+
+    if ExtensionHubBridge.status != "" : Text {
+        text: ExtensionHubBridge.status;
+        color: CentralTokens.color-accent-warning;
+        font-size: CentralTokens.font-body-sm;
+        wrap: word-wrap;
+    }
+
+    for section in root.detail.sections : VerticalLayout {
+        spacing: CentralTokens.spacing-sm;
+        Text {
+            text: section.title;
+            color: CentralTokens.color-text-primary;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 500;
+        }
+        SettingsCard {
+            for field[i] in section.fields : FieldRow {
+                field: field;
+                plugin: root.detail.target;
+                divider: i > 0;
+            }
+            for line[i] in section.lines : LineRow {
+                line: line;
+                plugin: root.detail.target;
+                divider: i > 0 || section.fields.length > 0;
+            }
+        }
+    }
+}
+
+// The canvas side of the hub. `compact`: the rail is hidden, so the list shows here.
+export component ExtensionHubPage inherits Rectangle {
+    in property <bool> compact;
+    property <bool> show-list: root.compact && !ExtensionHubBridge.picked;
+
+    background: CentralTokens.color-surface-background;
+    accessible-role: text;
+    accessible-label: "EXT.MGR.010.001.DSK";
+    accessible-value: ExtensionHubBridge.detail.id;
+
+    // Nothing under the page takes clicks while it is open.
+    // dewey-exempt: blocks the canvas behind the page
+    TouchArea { }
+
+    if root.show-list && ExtensionHubBridge.total > 0 : ExtensionHubRail {
+        width: 100%;
+        height: 100%;
+    }
+
+    if !root.show-list && ExtensionHubBridge.total > 0 : Flickable {
+        width: 100%;
+        height: 100%;
+        content-height: body.preferred-height;
+
+        body := VerticalLayout {
+            width: parent.width;
+            alignment: start;
+            padding-top: 36px;
+            padding-bottom: 36px;
+            padding-left: max(CentralTokens.spacing-md, (parent.width - 560px) / 2);
+            padding-right: max(CentralTokens.spacing-md, (parent.width - 560px) / 2);
+            spacing: CentralTokens.spacing-md;
+
+            if root.compact : HorizontalLayout {
+                alignment: start;
+                Button {
+                    label: "All extensions";
+                    style: ButtonStyle.text-neutral;
+                    has-icon: true;
+                    icon: CentralIcons.arrow-back;
+                    code: "EXT.MGR.220.101.DSK";
+                    value: "list";
+                    clicked => { ExtensionHubBridge.picked = false; }
+                }
+            }
+            DetailColumn { }
+        }
+    }
+
+    // EXT.MGR.910.101 — nothing installed.
+    if ExtensionHubBridge.loaded && ExtensionHubBridge.total == 0 : Rectangle {
+        accessible-role: groupbox;
+        accessible-label: "EXT.MGR.910.101.DSK";
+        accessible-value: "Nothing installed yet";
+
+        VerticalLayout {
+            alignment: center;
+            padding: CentralTokens.spacing-lg;
+            spacing: CentralTokens.spacing-md;
+
+            HorizontalLayout {
+                alignment: center;
+                Image {
+                    width: 40px;
+                    height: 40px;
+                    source: CentralIcons.widgets;
+                    colorize: CentralTokens.color-text-primary;
+                }
+            }
+            Text {
+                text: "Nothing installed yet";
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h3;
+                font-weight: 500;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+            Text {
+                text: "Extensions you add from the Marketplace show up here.";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-md;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                alignment: center;
+                Button {
+                    label: "Get new";
+                    code: "EXT.MGR.910.101.DSK";
+                    value: "get-new";
+                    clicked => { CentralUiBridge.extension_library_open = true; }
+                }
+            }
+        }
+    }
+}
+
+// EXT.MGR.410.101 — `remove-extension-dialog`.
+export component RemoveExtensionDialog inherits Rectangle {
+    width: 100%;
+    height: 100%;
+    property <bool> leaving: ExtensionHubBridge.detail.icon == "hub";
+
+    function cancel() { ExtensionHubBridge.confirm-remove = false; }
+
+    init => { keys.focus(); }
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.cancel();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    // A click outside closes it.
+    Scrim {
+        width: 100%;
+        height: 100%;
+        open: true;
+        dismissed => { root.cancel(); }
+    }
+
+    card := Rectangle {
+        width: min(400px, root.width - 32px);
+        height: content.preferred-height;
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        background: CentralTokens.color-surface;
+        border-radius: CentralTokens.radius-md;
+        accessible-role: groupbox;
+        accessible-label: "EXT.MGR.410.101.DSK";
+        accessible-value: root.leaving
+            ? "Leave " + ExtensionHubBridge.detail.name + "?"
+            : ExtensionHubBridge.detail.remove-title;
+        accessible-description: ExtensionHubBridge.detail.remove-body;
+
+        // Clicks on the card stay in the card.
+        // dewey-exempt: keeps clicks off the backdrop
+        TouchArea { }
+
+        content := VerticalLayout {
+            width: parent.width;
+            padding: CentralTokens.spacing-lg;
+            spacing: CentralTokens.spacing-md;
+
+            Text {
+                text: root.leaving
+                    ? "Leave " + ExtensionHubBridge.detail.name + "?"
+                    : ExtensionHubBridge.detail.remove-title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-h2;
+                wrap: word-wrap;
+            }
+            Text {
+                text: ExtensionHubBridge.detail.remove-body;
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-body-sm;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: CentralTokens.spacing-sm;
+                Button {
+                    label: "Cancel";
+                    style: ButtonStyle.outline;
+                    code: "EXT.MGR.410.101.DSK";
+                    value: "cancel";
+                    clicked => { root.cancel(); }
+                }
+                Button {
+                    label: root.leaving ? "Leave" : "Remove";
+                    code: "EXT.MGR.410.101.DSK";
+                    value: "confirm";
+                    clicked => {
+                        ExtensionHubBridge.confirm-remove = false;
+                        ExtensionHubBridge.remove(ExtensionHubBridge.detail.id);
+                    }
+                }
+            }
+        }
+    }
+}

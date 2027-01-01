@@ -1,0 +1,67 @@
+// No secure key store warning (SHL.ENT.410.104.DSK). Shows on the Save your vault key
+// step when this computer has no key store. Figma frame 4060:5012.
+import { CentralTokens } from "../design-tokens.slint";
+import { EntryButton } from "../components/entry-chrome.slint";
+
+export component NoKeyStoreDialog inherits Rectangle {
+    callback back();
+    callback accept();
+
+    width: 100%;
+    height: 100%;
+    background: #00000080;
+    // Swallow clicks behind the dialog.
+    TouchArea { }
+
+    Rectangle {
+        width: 360px;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        height: body.preferred-height;
+        background: CentralTokens.color-surface;
+        border-radius: CentralTokens.radius-lg;
+        drop-shadow-blur: 10px;
+        drop-shadow-offset-y: 6px;
+        drop-shadow-color: #00000026;
+        accessible-role: groupbox;
+        accessible-label: "SHL.ENT.410.104.DSK";
+
+        body := VerticalLayout {
+            padding: CentralTokens.spacing-xl;
+            spacing: CentralTokens.spacing-lg;
+
+            Text {
+                text: "No secure key store on this computer";
+                color: CentralTokens.color-on-surface;
+                font-family: "Roboto";
+                font-size: 24px;
+                font-weight: 400;
+                wrap: word-wrap;
+                accessible-role: text;
+            }
+            Text {
+                text: "This computer can’t keep your vault key in a secure key store, so Central will protect it with a password or PIN instead. That is less secure and not how Central normally works. Update this computer’s system or hardware to use a secure key store.";
+                color: CentralTokens.color-on-surface-variant;
+                font-family: "Roboto";
+                font-size: CentralTokens.font-body-md;
+                letter-spacing: 0.25px;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: CentralTokens.spacing-sm;
+                EntryButton {
+                    label: "Back";
+                    code: "SHL.ENT.410.104.DSK-back";
+                    outlined: true;
+                    clicked => { root.back(); }
+                }
+                EntryButton {
+                    label: "Use a password or PIN";
+                    code: "SHL.ENT.410.104.DSK-accept";
+                    clicked => { root.accept(); }
+                }
+            }
+        }
+    }
+}

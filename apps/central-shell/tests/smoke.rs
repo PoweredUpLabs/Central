@@ -5,8 +5,10 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
-#[path = "suite/eng_qah_020.rs"]
-mod eng_qah_020;
+#[path = "suite/dev_tst_020.rs"]
+mod dev_tst_020;
+#[path = "suite/screen_reach.rs"]
+mod screen_reach;
 #[path = "suite/shell_ui_smoke.rs"]
 mod shell_ui_smoke;
 
@@ -94,31 +96,39 @@ fn main() -> ExitCode {
 
 fn dispatch(module: &str, test: &str) {
     match (module, test) {
-        ("eng_qah_020", "eng_qah_020_201_shell_tests_link_into_grouped_binaries") => {
-            eng_qah_020::eng_qah_020_201_shell_tests_link_into_grouped_binaries()
+        ("dev_tst_020", "dev_tst_020_201_shell_tests_link_into_grouped_binaries") => {
+            dev_tst_020::dev_tst_020_201_shell_tests_link_into_grouped_binaries()
         }
-        ("eng_qah_020", "eng_qah_020_202_engine_job_excludes_shell") => {
-            eng_qah_020::eng_qah_020_202_engine_job_excludes_shell()
+        ("dev_tst_020", "dev_tst_020_202_engine_job_excludes_shell") => {
+            dev_tst_020::dev_tst_020_202_engine_job_excludes_shell()
         }
-        ("eng_qah_020", "eng_qah_020_101_proof_surface_report") => {
-            eng_qah_020::eng_qah_020_101_proof_surface_report()
+        ("dev_tst_020", "dev_tst_020_101_proof_surface_report") => {
+            dev_tst_020::dev_tst_020_101_proof_surface_report()
         }
-        ("shell_ui_smoke", "eng_qah_010_101_slint_ui_smoke_harness_opens_settings") => {
-            shell_ui_smoke::eng_qah_010_101_slint_ui_smoke_harness_opens_settings()
+        ("shell_ui_smoke", "dev_tst_010_101_slint_ui_smoke_harness_opens_settings") => {
+            shell_ui_smoke::dev_tst_010_101_slint_ui_smoke_harness_opens_settings()
+        }
+        ("screen_reach", "every_component_can_be_shown_by_the_app") => {
+            screen_reach::every_component_can_be_shown_by_the_app()
+        }
+        ("screen_reach", "a_screen_only_a_demo_opens_is_reported") => {
+            screen_reach::a_screen_only_a_demo_opens_is_reported()
         }
         other => panic!("unhandled test {other:?}"),
     }
 }
 
 const TESTS: &[(&str, &str)] = &[
+    ("screen_reach", "every_component_can_be_shown_by_the_app"),
+    ("screen_reach", "a_screen_only_a_demo_opens_is_reported"),
     (
-        "eng_qah_020",
-        "eng_qah_020_201_shell_tests_link_into_grouped_binaries",
+        "dev_tst_020",
+        "dev_tst_020_201_shell_tests_link_into_grouped_binaries",
     ),
-    ("eng_qah_020", "eng_qah_020_202_engine_job_excludes_shell"),
-    ("eng_qah_020", "eng_qah_020_101_proof_surface_report"),
+    ("dev_tst_020", "dev_tst_020_202_engine_job_excludes_shell"),
+    ("dev_tst_020", "dev_tst_020_101_proof_surface_report"),
     (
         "shell_ui_smoke",
-        "eng_qah_010_101_slint_ui_smoke_harness_opens_settings",
+        "dev_tst_010_101_slint_ui_smoke_harness_opens_settings",
     ),
 ];

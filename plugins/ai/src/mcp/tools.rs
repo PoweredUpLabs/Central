@@ -1,8 +1,9 @@
 //! Tool calls over the shared `*_for_key` helpers in `local-api`, so MCP and
 //! HTTP return the same rows for the same key.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
+use central_plugin_sdk::RegisteredMcpTool;
 use db_core::{LocalApiKey, VaultManager};
 use local_api::routes;
 use serde_json::{json, Value};
@@ -110,11 +111,50 @@ pub fn call(vault: &VaultManager, key: &LocalApiKey, def: &ToolDef, args: &Value
         "append_note" => {
             routes::append_note_for_key(vault, key, s(args, "object_id"), s(args, "text"))
         }
+        "delegate" => {
+            let space = s(args, "space_id");
+            let target = s(args, "target_agent_id");
+            let title = s(args, "title");
+            let body = s(args, "body");
+            if target.is_empty() {
+                return Err(bad("target_agent_id is required"));
+            }
+            if title.trim().is_empty() {
+                return Err(bad("title is required"));
+            }
+            let created = routes::create_task_for_key(vault, key, space, title, None, Some(false))?;
+            let task_id = created
+                .get("object_id")
+                .or_else(|| created.get("id"))
+                .and_then(Value::as_str)
+                .ok_or_else(|| bad("create_task returned no id"))?;
+            let mut map: BTreeMap<String, Value> = BTreeMap::new();
+            map.insert("task_agent".into(), json!(target));
+            map.insert("status".into(), json!("To do"));
+            if !body.is_empty() {
+                map.insert("description".into(), json!(body));
+            }
+            routes::update_properties_for_key(vault, key, task_id, &map)?;
+            Ok(json!({ "task_id": task_id }))
+        }
         other => Err(bad(format!("unknown tool: {other}"))),
     }
 }
 
-/// `tools/list` result.
-pub fn list() -> Value {
-    json!({ "tools": schema::TOOLS.iter().map(ToolDef::list_entry).collect::<Vec<_>>() })
+/// `tools/list` result: built-ins first, then plugin registry tools.
+pub fn list(registry: &[RegisteredMcpTool]) -> Value {
+    let builtin_names: HashSet<&str> = schema::TOOLS.iter().map(|t| t.name).collect();
+    let mut tools: Vec<Value> = schema::TOOLS.iter().map(ToolDef::list_entry).collect();
+    for reg in registry {
+        if builtin_names.contains(reg.qualified.as_str()) {
+            tracing::warn!(
+                qualified = %reg.qualified,
+                plugin = %reg.plugin_id,
+                "registry MCP tool name collides with a built-in; skipping"
+            );
+            continue;
+        }
+        tools.push(schema::registry_list_entry(reg));
+    }
+    json!({ "tools": tools })
 }

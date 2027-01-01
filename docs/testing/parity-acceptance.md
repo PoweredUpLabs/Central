@@ -23,4 +23,4 @@ device was unavailable on the agent host.
 
 Automated coverage for the same capabilities lives in the workspace Rust suite
 (`cargo test --workspace`). This document is the human Omarchy path required by
-`SHL.HST.097.202.LNX`.
+`SHL.ENT.097.202.LNX`.

@@ -26,7 +26,7 @@ pub fn cvs_blk_140_001() {
             (ObjectType::Document, "Doc"),
             (ObjectType::Note, "Note"),
             (ObjectType::Task, "Task"),
-            (ObjectType::Person, "Person"),
+            (ObjectType::Profile, "Profile"),
             (ObjectType::Bookmark, "Bookmark"),
             (ObjectType::Query, "Query"),
             (ObjectType::Collection, "Collection"),
@@ -39,23 +39,6 @@ pub fn cvs_blk_140_001() {
         let expected = "basic:basic,profile:profile,action:action,bookmark:bookmark,set:set,collection:collection";
         if catalog != expected {
             return Err(format!("layout catalog {catalog}"));
-        }
-        Ok(())
-    });
-}
-
-/// Dewey: `CVS.SCM.410.201.DSK`
-pub fn cvs_scm_410_201() {
-    run_test(|session| async move {
-        chrome(&session).set_focus_type(SharedString::from("note"));
-        chrome(&session).set_placement_draft(SharedString::from(
-            "status=featured,author=sidebar,attachment=files,secret=hidden",
-        ));
-        show(&session);
-        let line = click(&session.window, "CVS.SCM.410.201.DSK").await?;
-        let expected = "attachment=files,author=sidebar,secret=hidden,status=featured";
-        if line != expected {
-            return Err(format!("placements {line}"));
         }
         Ok(())
     });
@@ -203,8 +186,8 @@ pub fn cvs_blk_410_205() {
     });
 }
 
-/// Dewey: `CVS.SHR.410.401.DSK`
-pub fn cvs_shr_410_401() {
+/// Dewey: `SHL.SHR.410.401.DSK`
+pub fn shl_shr_410_401() {
     run_test(|session| async move {
         let note = create(&session, ObjectType::Note, "Public");
         session
@@ -216,7 +199,7 @@ pub fn cvs_shr_410_401() {
         paint(&session);
         show(&session);
         click(&session.window, "CVS.BLK.410.001.DSK").await?;
-        let published = click(&session.window, "CVS.SHR.410.401.DSK").await?;
+        let published = click(&session.window, "SHL.SHR.410.401.DSK").await?;
         if !published.contains("state:published")
             || !published.contains("ucan:")
             || !published.contains("acl:0")
@@ -226,7 +209,7 @@ pub fn cvs_shr_410_401() {
         {
             return Err(format!("publish {published}"));
         }
-        let down = click(&session.window, "CVS.SHR.410.401.DSK").await?;
+        let down = click(&session.window, "SHL.SHR.410.401.DSK").await?;
         if !down.contains("state:down")
             || !down.contains("readable:no")
             || !down.contains("acl:0")

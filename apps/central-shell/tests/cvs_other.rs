@@ -5,60 +5,64 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
-#[path = "suite/cvs_dsh_010_001.rs"]
-mod cvs_dsh_010_001;
-#[path = "suite/cvs_dsh_110_201.rs"]
-mod cvs_dsh_110_201;
-#[path = "suite/cvs_dsh_110_202.rs"]
-mod cvs_dsh_110_202;
-#[path = "suite/cvs_dsh_210_101.rs"]
-mod cvs_dsh_210_101;
-#[path = "suite/cvs_dsh_220_101.rs"]
-mod cvs_dsh_220_101;
-#[path = "suite/cvs_dsh_310_101.rs"]
-mod cvs_dsh_310_101;
-#[path = "suite/cvs_dsh_310_102.rs"]
-mod cvs_dsh_310_102;
-#[path = "suite/cvs_dsh_310_103.rs"]
-mod cvs_dsh_310_103;
-#[path = "suite/cvs_dsh_310_104.rs"]
-mod cvs_dsh_310_104;
-#[path = "suite/cvs_dsh_310_105.rs"]
-mod cvs_dsh_310_105;
-#[path = "suite/cvs_shr_110_101.rs"]
-mod cvs_shr_110_101;
-#[path = "suite/cvs_shr_110_102.rs"]
-mod cvs_shr_110_102;
-#[path = "suite/cvs_shr_210_101.rs"]
-mod cvs_shr_210_101;
-#[path = "suite/cvs_shr_210_102.rs"]
-mod cvs_shr_210_102;
-#[path = "suite/cvs_shr_210_103.rs"]
-mod cvs_shr_210_103;
-#[path = "suite/cvs_shr_210_401.rs"]
-mod cvs_shr_210_401;
-#[path = "suite/cvs_shr_220_201.rs"]
-mod cvs_shr_220_201;
-#[path = "suite/cvs_shr_220_202.rs"]
-mod cvs_shr_220_202;
-#[path = "suite/cvs_shr_230_202.rs"]
-mod cvs_shr_230_202;
-#[path = "suite/cvs_shr_250_101.rs"]
-mod cvs_shr_250_101;
-#[path = "suite/cvs_shr_250_401.rs"]
-mod cvs_shr_250_401;
-#[path = "suite/cvs_shr_270_101.rs"]
-mod cvs_shr_270_101;
-#[path = "suite/cvs_shr_420_401.rs"]
-mod cvs_shr_420_401;
-#[path = "suite/cvs_shr_910_101.rs"]
-mod cvs_shr_910_101;
+#[path = "suite/eng_mbr_220_201.rs"]
+mod eng_mbr_220_201;
+#[path = "suite/eng_mbr_220_202.rs"]
+mod eng_mbr_220_202;
+#[path = "suite/eng_mbr_230_202.rs"]
+mod eng_mbr_230_202;
+#[path = "suite/shl_bnt_010_002.rs"]
+mod shl_bnt_010_002;
+#[path = "suite/shl_bnt_110_202.rs"]
+mod shl_bnt_110_202;
+#[path = "suite/shl_bnt_110_203.rs"]
+mod shl_bnt_110_203;
+#[path = "suite/shl_bnt_240_101.rs"]
+mod shl_bnt_240_101;
+#[path = "suite/shl_bnt_240_102.rs"]
+mod shl_bnt_240_102;
+#[path = "suite/shl_bnt_310_101.rs"]
+mod shl_bnt_310_101;
+#[path = "suite/shl_bnt_310_102.rs"]
+mod shl_bnt_310_102;
+#[path = "suite/shl_bnt_310_103.rs"]
+mod shl_bnt_310_103;
+#[path = "suite/shl_bnt_310_104.rs"]
+mod shl_bnt_310_104;
+#[path = "suite/shl_bnt_310_105.rs"]
+mod shl_bnt_310_105;
 #[path = "suite/shl_io_010.rs"]
 mod shl_io_010;
 #[path = "suite/shl_set_230_203.rs"]
 mod shl_set_230_203;
 #[path = "suite/shl_set_230_301.rs"]
 mod shl_set_230_301;
+#[path = "suite/shl_set_420_001.rs"]
+mod shl_set_420_001;
+#[path = "suite/shl_set_420_201.rs"]
+mod shl_set_420_201;
+#[path = "suite/shl_shr_110_101.rs"]
+mod shl_shr_110_101;
+#[path = "suite/shl_shr_110_102.rs"]
+mod shl_shr_110_102;
+#[path = "suite/shl_shr_210_101.rs"]
+mod shl_shr_210_101;
+#[path = "suite/shl_shr_210_102.rs"]
+mod shl_shr_210_102;
+#[path = "suite/shl_shr_210_103.rs"]
+mod shl_shr_210_103;
+#[path = "suite/shl_shr_210_401.rs"]
+mod shl_shr_210_401;
+#[path = "suite/shl_shr_250_101.rs"]
+mod shl_shr_250_101;
+#[path = "suite/shl_shr_250_401.rs"]
+mod shl_shr_250_401;
+#[path = "suite/shl_shr_270_101.rs"]
+mod shl_shr_270_101;
+#[path = "suite/shl_shr_420_401.rs"]
+mod shl_shr_420_401;
+#[path = "suite/shl_shr_910_101.rs"]
+mod shl_shr_910_101;
 
 use std::process::{Command, ExitCode};
 
@@ -144,77 +148,83 @@ fn main() -> ExitCode {
 
 fn dispatch(module: &str, test: &str) {
     match (module, test) {
-        ("cvs_dsh_010_001", "cvs_dsh_010_001_bento_canvas_routes_widget_slots") => {
-            cvs_dsh_010_001::cvs_dsh_010_001_bento_canvas_routes_widget_slots()
+        ("shl_bnt_010_002", "shl_bnt_010_002_bento_canvas_routes_bento_slots") => {
+            shl_bnt_010_002::shl_bnt_010_002_bento_canvas_routes_bento_slots()
         }
-        ("cvs_dsh_110_201", "cvs_dsh_110_201_add_widget_toolbar") => {
-            cvs_dsh_110_201::cvs_dsh_110_201_add_widget_toolbar()
+        ("shl_bnt_110_203", "shl_bnt_110_203_add_bento_toolbar") => {
+            shl_bnt_110_203::shl_bnt_110_203_add_bento_toolbar()
         }
-        ("cvs_dsh_110_202", "cvs_dsh_110_202_customize_dashboard_layout") => {
-            cvs_dsh_110_202::cvs_dsh_110_202_customize_dashboard_layout()
+        ("shl_bnt_110_202", "shl_bnt_110_202_customize_dashboard_layout") => {
+            shl_bnt_110_202::shl_bnt_110_202_customize_dashboard_layout()
         }
-        ("cvs_dsh_210_101", "cvs_dsh_210_101_global_command_center_view") => {
-            cvs_dsh_210_101::cvs_dsh_210_101_global_command_center_view()
+        ("shl_bnt_240_101", "shl_bnt_240_101_global_command_center_view") => {
+            shl_bnt_240_101::shl_bnt_240_101_global_command_center_view()
         }
-        ("cvs_dsh_220_101", "cvs_dsh_220_101_space_overview_dashboard_view") => {
-            cvs_dsh_220_101::cvs_dsh_220_101_space_overview_dashboard_view()
+        ("shl_bnt_240_102", "shl_bnt_240_102_space_overview_dashboard_view") => {
+            shl_bnt_240_102::shl_bnt_240_102_space_overview_dashboard_view()
         }
-        ("cvs_dsh_310_101", "cvs_dsh_310_101_quick_capture_card") => {
-            cvs_dsh_310_101::cvs_dsh_310_101_quick_capture_card()
+        ("shl_bnt_310_101", "shl_bnt_310_101_quick_capture_card") => {
+            shl_bnt_310_101::shl_bnt_310_101_quick_capture_card()
         }
-        ("cvs_dsh_310_102", "cvs_dsh_310_102_today_schedule_card") => {
-            cvs_dsh_310_102::cvs_dsh_310_102_today_schedule_card()
+        ("shl_bnt_310_102", "shl_bnt_310_102_today_schedule_card") => {
+            shl_bnt_310_102::shl_bnt_310_102_today_schedule_card()
         }
-        ("cvs_dsh_310_103", "cvs_dsh_310_103_pinned_objects_card") => {
-            cvs_dsh_310_103::cvs_dsh_310_103_pinned_objects_card()
+        ("shl_bnt_310_103", "shl_bnt_310_103_pinned_objects_card") => {
+            shl_bnt_310_103::shl_bnt_310_103_pinned_objects_card()
         }
-        ("cvs_dsh_310_104", "cvs_dsh_310_104_storage_health_card") => {
-            cvs_dsh_310_104::cvs_dsh_310_104_storage_health_card()
+        ("shl_bnt_310_104", "shl_bnt_310_104_storage_health_card") => {
+            shl_bnt_310_104::shl_bnt_310_104_storage_health_card()
         }
-        ("cvs_dsh_310_105", "cvs_dsh_310_105_file_backup_widget_counts") => {
-            cvs_dsh_310_105::cvs_dsh_310_105_file_backup_widget_counts()
+        ("shl_bnt_310_105", "shl_bnt_310_105_file_backup_bento_counts") => {
+            shl_bnt_310_105::shl_bnt_310_105_file_backup_bento_counts()
         }
-        ("cvs_shr_110_101", "cvs_shr_110_101_chip_counts_filter_by_kind") => {
-            cvs_shr_110_101::cvs_shr_110_101_chip_counts_filter_by_kind()
+        ("shl_set_420_001", "shl_set_420_001_setup_modal_opens_from_ctrl_k") => {
+            shl_set_420_001::shl_set_420_001_setup_modal_opens_from_ctrl_k()
         }
-        ("cvs_shr_110_102", "cvs_shr_110_102_grantee_cards") => {
-            cvs_shr_110_102::cvs_shr_110_102_grantee_cards()
+        ("shl_set_420_201", "shl_set_420_201_footer_moves_steps_and_closes") => {
+            shl_set_420_201::shl_set_420_201_footer_moves_steps_and_closes()
         }
-        ("cvs_shr_250_101", "cvs_shr_250_101_grantee_detail_opens") => {
-            cvs_shr_250_101::cvs_shr_250_101_grantee_detail_opens()
+        ("shl_shr_110_101", "shl_shr_110_101_chip_counts_filter_by_kind") => {
+            shl_shr_110_101::shl_shr_110_101_chip_counts_filter_by_kind()
         }
-        ("cvs_shr_250_401", "cvs_shr_250_401_detail_switches") => {
-            cvs_shr_250_401::cvs_shr_250_401_detail_switches()
+        ("shl_shr_110_102", "shl_shr_110_102_grantee_cards") => {
+            shl_shr_110_102::shl_shr_110_102_grantee_cards()
         }
-        ("cvs_shr_270_101", "cvs_shr_270_101_activity_lists_changes") => {
-            cvs_shr_270_101::cvs_shr_270_101_activity_lists_changes()
+        ("shl_shr_250_101", "shl_shr_250_101_grantee_detail_opens") => {
+            shl_shr_250_101::shl_shr_250_101_grantee_detail_opens()
         }
-        ("cvs_shr_420_401", "cvs_shr_420_401_confirm_before_big_switch_off") => {
-            cvs_shr_420_401::cvs_shr_420_401_confirm_before_big_switch_off()
+        ("shl_shr_250_401", "shl_shr_250_401_detail_switches") => {
+            shl_shr_250_401::shl_shr_250_401_detail_switches()
         }
-        ("cvs_shr_910_101", "cvs_shr_910_101_empty_state") => {
-            cvs_shr_910_101::cvs_shr_910_101_empty_state()
+        ("shl_shr_270_101", "shl_shr_270_101_activity_lists_changes") => {
+            shl_shr_270_101::shl_shr_270_101_activity_lists_changes()
         }
-        ("cvs_shr_210_101", "cvs_shr_210_101_outbound_shared_objects_table") => {
-            cvs_shr_210_101::cvs_shr_210_101_outbound_shared_objects_table()
+        ("shl_shr_420_401", "shl_shr_420_401_confirm_before_big_switch_off") => {
+            shl_shr_420_401::shl_shr_420_401_confirm_before_big_switch_off()
         }
-        ("cvs_shr_210_102", "cvs_shr_210_102_inbound_shared_objects_table") => {
-            cvs_shr_210_102::cvs_shr_210_102_inbound_shared_objects_table()
+        ("shl_shr_910_101", "shl_shr_910_101_empty_state") => {
+            shl_shr_910_101::shl_shr_910_101_empty_state()
         }
-        ("cvs_shr_210_103", "cvs_shr_210_103_group_grants_by_space") => {
-            cvs_shr_210_103::cvs_shr_210_103_group_grants_by_space()
+        ("shl_shr_210_101", "shl_shr_210_101_outbound_shared_objects_table") => {
+            shl_shr_210_101::shl_shr_210_101_outbound_shared_objects_table()
         }
-        ("cvs_shr_210_401", "cvs_shr_210_401_one_click_revoke_share") => {
-            cvs_shr_210_401::cvs_shr_210_401_one_click_revoke_share()
+        ("shl_shr_210_102", "shl_shr_210_102_inbound_shared_objects_table") => {
+            shl_shr_210_102::shl_shr_210_102_inbound_shared_objects_table()
         }
-        ("cvs_shr_220_201", "cvs_shr_220_201_members_invite_and_leave_are_ucan_capabilities") => {
-            cvs_shr_220_201::cvs_shr_220_201_members_invite_and_leave_are_ucan_capabilities()
+        ("shl_shr_210_103", "shl_shr_210_103_group_grants_by_space") => {
+            shl_shr_210_103::shl_shr_210_103_group_grants_by_space()
         }
-        ("cvs_shr_220_202", "cvs_shr_220_202_holder_hands_space_root_to_member") => {
-            cvs_shr_220_202::cvs_shr_220_202_holder_hands_space_root_to_member()
+        ("shl_shr_210_401", "shl_shr_210_401_one_click_revoke_share") => {
+            shl_shr_210_401::shl_shr_210_401_one_click_revoke_share()
         }
-        ("cvs_shr_230_202", "cvs_shr_230_202_removal_offers_export_then_drops_open_access") => {
-            cvs_shr_230_202::cvs_shr_230_202_removal_offers_export_then_drops_open_access()
+        ("eng_mbr_220_201", "eng_mbr_220_201_members_invite_and_leave_are_ucan_capabilities") => {
+            eng_mbr_220_201::eng_mbr_220_201_members_invite_and_leave_are_ucan_capabilities()
+        }
+        ("eng_mbr_220_202", "eng_mbr_220_202_holder_hands_space_root_to_member") => {
+            eng_mbr_220_202::eng_mbr_220_202_holder_hands_space_root_to_member()
+        }
+        ("eng_mbr_230_202", "eng_mbr_230_202_removal_offers_export_then_drops_open_access") => {
+            eng_mbr_230_202::eng_mbr_230_202_removal_offers_export_then_drops_open_access()
         }
         ("shl_io_010", "shl_io_010_201_import_summary_ui") => {
             shl_io_010::shl_io_010_201_import_summary_ui()
@@ -234,64 +244,72 @@ fn dispatch(module: &str, test: &str) {
 
 const TESTS: &[(&str, &str)] = &[
     (
-        "cvs_dsh_010_001",
-        "cvs_dsh_010_001_bento_canvas_routes_widget_slots",
-    ),
-    ("cvs_dsh_110_201", "cvs_dsh_110_201_add_widget_toolbar"),
-    (
-        "cvs_dsh_110_202",
-        "cvs_dsh_110_202_customize_dashboard_layout",
+        "shl_set_420_001",
+        "shl_set_420_001_setup_modal_opens_from_ctrl_k",
     ),
     (
-        "cvs_dsh_210_101",
-        "cvs_dsh_210_101_global_command_center_view",
+        "shl_set_420_201",
+        "shl_set_420_201_footer_moves_steps_and_closes",
     ),
     (
-        "cvs_dsh_220_101",
-        "cvs_dsh_220_101_space_overview_dashboard_view",
+        "shl_bnt_010_002",
+        "shl_bnt_010_002_bento_canvas_routes_bento_slots",
     ),
-    ("cvs_dsh_310_101", "cvs_dsh_310_101_quick_capture_card"),
-    ("cvs_dsh_310_102", "cvs_dsh_310_102_today_schedule_card"),
-    ("cvs_dsh_310_103", "cvs_dsh_310_103_pinned_objects_card"),
-    ("cvs_dsh_310_104", "cvs_dsh_310_104_storage_health_card"),
+    ("shl_bnt_110_203", "shl_bnt_110_203_add_bento_toolbar"),
     (
-        "cvs_dsh_310_105",
-        "cvs_dsh_310_105_file_backup_widget_counts",
+        "shl_bnt_110_202",
+        "shl_bnt_110_202_customize_dashboard_layout",
     ),
     (
-        "cvs_shr_110_101",
-        "cvs_shr_110_101_chip_counts_filter_by_kind",
-    ),
-    ("cvs_shr_110_102", "cvs_shr_110_102_grantee_cards"),
-    ("cvs_shr_250_101", "cvs_shr_250_101_grantee_detail_opens"),
-    ("cvs_shr_250_401", "cvs_shr_250_401_detail_switches"),
-    ("cvs_shr_270_101", "cvs_shr_270_101_activity_lists_changes"),
-    (
-        "cvs_shr_420_401",
-        "cvs_shr_420_401_confirm_before_big_switch_off",
-    ),
-    ("cvs_shr_910_101", "cvs_shr_910_101_empty_state"),
-    (
-        "cvs_shr_210_101",
-        "cvs_shr_210_101_outbound_shared_objects_table",
+        "shl_bnt_240_101",
+        "shl_bnt_240_101_global_command_center_view",
     ),
     (
-        "cvs_shr_210_102",
-        "cvs_shr_210_102_inbound_shared_objects_table",
+        "shl_bnt_240_102",
+        "shl_bnt_240_102_space_overview_dashboard_view",
     ),
-    ("cvs_shr_210_103", "cvs_shr_210_103_group_grants_by_space"),
-    ("cvs_shr_210_401", "cvs_shr_210_401_one_click_revoke_share"),
+    ("shl_bnt_310_101", "shl_bnt_310_101_quick_capture_card"),
+    ("shl_bnt_310_102", "shl_bnt_310_102_today_schedule_card"),
+    ("shl_bnt_310_103", "shl_bnt_310_103_pinned_objects_card"),
+    ("shl_bnt_310_104", "shl_bnt_310_104_storage_health_card"),
     (
-        "cvs_shr_220_201",
-        "cvs_shr_220_201_members_invite_and_leave_are_ucan_capabilities",
-    ),
-    (
-        "cvs_shr_220_202",
-        "cvs_shr_220_202_holder_hands_space_root_to_member",
+        "shl_bnt_310_105",
+        "shl_bnt_310_105_file_backup_bento_counts",
     ),
     (
-        "cvs_shr_230_202",
-        "cvs_shr_230_202_removal_offers_export_then_drops_open_access",
+        "shl_shr_110_101",
+        "shl_shr_110_101_chip_counts_filter_by_kind",
+    ),
+    ("shl_shr_110_102", "shl_shr_110_102_grantee_cards"),
+    ("shl_shr_250_101", "shl_shr_250_101_grantee_detail_opens"),
+    ("shl_shr_250_401", "shl_shr_250_401_detail_switches"),
+    ("shl_shr_270_101", "shl_shr_270_101_activity_lists_changes"),
+    (
+        "shl_shr_420_401",
+        "shl_shr_420_401_confirm_before_big_switch_off",
+    ),
+    ("shl_shr_910_101", "shl_shr_910_101_empty_state"),
+    (
+        "shl_shr_210_101",
+        "shl_shr_210_101_outbound_shared_objects_table",
+    ),
+    (
+        "shl_shr_210_102",
+        "shl_shr_210_102_inbound_shared_objects_table",
+    ),
+    ("shl_shr_210_103", "shl_shr_210_103_group_grants_by_space"),
+    ("shl_shr_210_401", "shl_shr_210_401_one_click_revoke_share"),
+    (
+        "eng_mbr_220_201",
+        "eng_mbr_220_201_members_invite_and_leave_are_ucan_capabilities",
+    ),
+    (
+        "eng_mbr_220_202",
+        "eng_mbr_220_202_holder_hands_space_root_to_member",
+    ),
+    (
+        "eng_mbr_230_202",
+        "eng_mbr_230_202_removal_offers_export_then_drops_open_access",
     ),
     ("shl_io_010", "shl_io_010_201_import_summary_ui"),
     ("shl_io_010", "shl_io_010_202_export_scope_ui"),

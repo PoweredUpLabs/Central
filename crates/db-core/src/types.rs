@@ -132,7 +132,10 @@ pub enum ObjectTypeCategory {
 #[serde(rename_all = "snake_case")]
 pub enum ObjectType {
     // Core PKM & Productivity
-    Person,
+    /// Any actor, a person or a bot (`ENG.VLT.310.109.COR`); the `kind` property
+    /// says which. Older data and code called it `person`, `human` or `contact`.
+    #[serde(alias = "person", alias = "human", alias = "contact")]
+    Profile,
     Task,
     Note,
     Project,
@@ -140,13 +143,12 @@ pub enum ObjectType {
     MediaFile,
     // Anytype Custom "My Types" (Screenshot 03)
     Book,
-    Company,
+    Organization,
     Document,
     Efforts,
     Errand,
     Expense,
     Goal,
-    Human,
     Items,
     Movie,
     Recipe,
@@ -188,22 +190,43 @@ pub enum ObjectType {
 }
 
 impl ObjectType {
+    /// Type keys that mean Profile: its own and the older names for it.
+    pub fn is_profile_key(key: &str) -> bool {
+        matches!(key, "profile" | "person" | "human" | "contact")
+    }
+
+    /// A type key as it is written today.
+    pub fn current_key(key: &str) -> &str {
+        if Self::is_profile_key(key) {
+            "profile"
+        } else {
+            key
+        }
+    }
+
+    /// A custom type that only spells Profile another way is Profile.
+    pub fn folded(self) -> Self {
+        match self {
+            Self::Custom(name) if Self::is_profile_key(&name) => Self::Profile,
+            other => other,
+        }
+    }
+
     pub fn canonical_name(&self) -> &str {
         match self {
-            Self::Person => "person",
+            Self::Profile => "profile",
             Self::Task => "task",
             Self::Note => "note",
             Self::Project => "project",
             Self::TimeBlock => "time_block",
             Self::MediaFile => "media_file",
             Self::Book => "book",
-            Self::Company => "company",
+            Self::Organization => "organization",
             Self::Document => "document",
             Self::Efforts => "efforts",
             Self::Errand => "errand",
             Self::Expense => "expense",
             Self::Goal => "goal",
-            Self::Human => "human",
             Self::Items => "items",
             Self::Movie => "movie",
             Self::Recipe => "recipe",
@@ -238,20 +261,19 @@ impl ObjectType {
 
     pub fn display_name(&self) -> &str {
         match self {
-            Self::Person => "Person",
+            Self::Profile => "Profile",
             Self::Task => "Task",
             Self::Note => "Note",
             Self::Project => "Project",
             Self::TimeBlock => "TimeBlock",
             Self::MediaFile => "MediaFile",
             Self::Book => "Book",
-            Self::Company => "Company",
+            Self::Organization => "Organization",
             Self::Document => "Document",
             Self::Efforts => "Efforts",
             Self::Errand => "Errand",
             Self::Expense => "Expense",
             Self::Goal => "Goal",
-            Self::Human => "Human",
             Self::Items => "Items",
             Self::Movie => "Movie",
             Self::Recipe => "Recipe",
@@ -286,11 +308,10 @@ impl ObjectType {
 
     pub fn plural_name(&self) -> String {
         match self {
-            Self::Company => "Companies".to_string(),
+            Self::Organization => "Organizations".to_string(),
             Self::Efforts => "Efforts".to_string(),
             Self::Items => "Items".to_string(),
             Self::Query => "Queries".to_string(),
-            Self::Person => "People".to_string(),
             other => format!("{}s", other.display_name()),
         }
     }
@@ -303,7 +324,7 @@ impl ObjectType {
             "done" | "due_date" | "assignee" => matches!(self, Self::Task),
             "tag" => matches!(self, Self::Note | Self::Task | Self::Project),
             "linked_projects" => matches!(self, Self::Task | Self::Note),
-            "email" | "phone" => matches!(self, Self::Person),
+            "email" | "phone" => matches!(self, Self::Profile),
             "source" => matches!(self, Self::Bookmark),
             "routing_preference" | "temperature" | "system_prompt" => {
                 matches!(self, Self::Agent)
@@ -315,20 +336,19 @@ impl ObjectType {
     /// Inverse of [`Self::canonical_name`] for built-in kinds (not `custom/…` wire keys).
     pub fn from_canonical_name(key: &str) -> Option<Self> {
         Some(match key {
-            "person" => Self::Person,
+            "profile" | "person" | "human" | "contact" => Self::Profile,
             "task" => Self::Task,
             "note" => Self::Note,
             "project" => Self::Project,
             "time_block" => Self::TimeBlock,
             "media_file" => Self::MediaFile,
             "book" => Self::Book,
-            "company" => Self::Company,
+            "organization" | "company" => Self::Organization,
             "document" => Self::Document,
             "efforts" => Self::Efforts,
             "errand" => Self::Errand,
             "expense" => Self::Expense,
             "goal" => Self::Goal,
-            "human" => Self::Human,
             "items" => Self::Items,
             "movie" => Self::Movie,
             "recipe" => Self::Recipe,
@@ -705,29 +725,6 @@ pub struct ViewProperties {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum InferenceRoutePreference {
-    LocalOnly,
-    CloudOnly,
-    HybridLocalFirst,
-    HybridCloudFirst,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct AgentProperties {
-    pub agent_id: ObjectId,
-    pub name: String,
-    pub system_prompt: String,
-    pub routing_preference: InferenceRoutePreference,
-    pub local_model_id: String,
-    pub cloud_model_id: String,
-    pub temperature: f32,
-    pub mcp_tool_grants: Vec<String>,
-    pub scoped_spaces: Vec<SpaceId>,
-    pub active_thread_ids: Vec<ObjectId>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
 pub enum PropertyKind {
     Text,
     Number,
@@ -754,25 +751,27 @@ pub struct PropertyDefinition {
 // Anytype 1:1 Content Model, Channel Preferences, & Property Registry Types
 // ============================================================================
 
-/// Anytype Sidebar View mode (`Widgets` vs `Compact Links` from Screenshot 01 & 02).
+/// Anytype Sidebar View mode (`Bentos` vs `Compact Links` from Screenshot 01 & 02).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SidebarViewMode {
-    Widgets,
+    #[serde(alias = "widgets")]
+    Bentos,
     CompactLinks,
 }
 
 impl SidebarViewMode {
     pub fn as_token(&self) -> &'static str {
         match self {
-            Self::Widgets => "widgets",
+            Self::Bentos => "bentos",
             Self::CompactLinks => "compact_links",
         }
     }
 
     pub fn from_token(token: &str) -> Option<Self> {
         match token {
-            "widgets" => Some(Self::Widgets),
+            // "widgets" is the name saved before bentos were renamed.
+            "bentos" | "widgets" => Some(Self::Bentos),
             "compact_links" => Some(Self::CompactLinks),
             _ => None,
         }
@@ -972,7 +971,7 @@ impl ObjectTypeLayoutConfig {
         let category = object_type.category();
         let layout = match object_type {
             ObjectType::Task | ObjectType::Errand => ObjectLayout::Task,
-            ObjectType::Person | ObjectType::Human | ObjectType::Company | ObjectType::User => {
+            ObjectType::Profile | ObjectType::Organization | ObjectType::User => {
                 ObjectLayout::Profile
             }
             ObjectType::Bookmark => ObjectLayout::Bookmark,
@@ -1027,10 +1026,10 @@ pub struct ChannelPreferences {
     pub homepage_object_id: ObjectId,
     pub homepage_object_title: String,
     pub sidebar_view_mode: SidebarViewMode,
-    /// Collapsible widget-rail sections (`favorites`, `types`, …), in display order.
+    /// Collapsible bento-rail sections (`favorites`, `types`, …), in display order.
     #[serde(default)]
     pub sidebar_section_order: Vec<String>,
-    /// Section ids hidden from the widgets rail until restored in Edit widgets.
+    /// Section ids hidden from the space rail until restored in Edit bentos.
     #[serde(default)]
     pub sidebar_section_hidden: Vec<String>,
     pub default_object_type: ObjectType,

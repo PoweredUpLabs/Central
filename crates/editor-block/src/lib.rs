@@ -396,6 +396,38 @@ impl BlockTreeStateMachine {
         self.len() == 0
     }
 
+    /// `CVS.SCM.400.103` — start this document from a template's blocks: everything here is
+    /// replaced with copies of `template`'s blocks. A template with no text changes nothing.
+    pub fn start_from(&mut self, template: &mut Self) -> Result<(), BlockEditorError> {
+        let _ = migrate_flat_blocks(&mut template.doc);
+        let source = template.block_doc();
+        if source.outline().map_or(true, |blocks| blocks.is_empty()) {
+            return Ok(());
+        }
+        let copies = self
+            .block_doc()
+            .replace_with_copy_of(&source)
+            .map_err(|err| BlockEditorError::UnsupportedAction {
+                action: format!("start from a template: {err}"),
+            })?;
+        for index in (0..self.len()).rev() {
+            self.doc.delete(&self.blocks_list_id, index)?;
+        }
+        for block in template.blocks()? {
+            let Some(copy) = copies.get(&BlockId(block.id.clone())) else {
+                continue;
+            };
+            let index = self.len();
+            let map_id = self
+                .doc
+                .insert_object(&self.blocks_list_id, index, ObjType::Map)?;
+            let block = BlockNode::with_id(copy.0.clone(), block.kind);
+            self.write_block_to_map(&map_id, &block)?;
+        }
+        self.mutation_count += 1;
+        Ok(())
+    }
+
     pub fn append_block(&mut self, block: BlockNode) -> Result<usize, BlockEditorError> {
         let idx = self.len();
         self.insert_block(idx, block)?;
@@ -616,9 +648,18 @@ impl BlockTreeStateMachine {
             return Ok(None);
         };
         let existing = &current_blocks[idx];
+        let existing_kind = existing.kind.clone();
         let new_kind = apply_editor_text(&existing.kind, raw_text);
         let updated = BlockNode::with_id(existing.id.clone(), new_kind);
-        self.update_block(idx, updated.clone())?;
+        if legacy_kind_to_v2(&existing_kind) == legacy_kind_to_v2(&updated.kind) {
+            // `update_block` would copy the flat list's kind onto the body; the
+            // text alone is mirrored below.
+            let map_id = self.get_block_obj_id(idx)?;
+            self.write_block_to_map(&map_id, &updated)?;
+            self.mutation_count += 1;
+        } else {
+            self.update_block(idx, updated.clone())?;
+        }
 
         // Delegate character-level text to BlockDoc when the body tree exists.
         if let Ok(true) = BlockDoc::new(&mut self.doc).has_body() {
@@ -630,8 +671,14 @@ impl BlockTreeStateMachine {
                     if views.iter().any(|v| v.id.as_str() == block_id) {
                         let text = updated.kind.text_content().unwrap_or("");
                         let _ = body.replace_text_minimal(&id, text);
+                        // Only when the typing itself changed the kind (a shortcut). The
+                        // body may hold a kind picked from the slash or block menu that
+                        // the flat list never learnt, and typing must not undo it.
+                        let was = legacy_kind_to_v2(&existing_kind);
                         if let Some(v2) = legacy_kind_to_v2(&updated.kind) {
-                            let _ = body.turn_into(&id, v2);
+                            if was != Some(v2) {
+                                let _ = body.turn_into(&id, v2);
+                            }
                         }
                     }
                 }
@@ -907,5 +954,55 @@ mod tests {
         let saved = editor.to_automerge_bytes();
         let restored = BlockTreeStateMachine::from_automerge_bytes(&saved).unwrap();
         assert_eq!(restored.blocks().unwrap(), blocks);
+    }
+
+    #[test]
+    fn cvs_scm_400_103_starts_from_a_templates_blocks() {
+        let mut template = BlockTreeStateMachine::new();
+        template
+            .append_block(BlockNode::with_id(
+                "t1",
+                BlockKind::Heading {
+                    level: 1,
+                    text: "Agenda".into(),
+                },
+            ))
+            .unwrap();
+        // The editor's Enter key adds blocks to the body tree only.
+        let first = BlockId::from("t1");
+        let (second, _) = template.block_doc().split(&first, 6).unwrap();
+        template
+            .block_doc()
+            .replace_text_minimal(&second, "Notes")
+            .unwrap();
+        template
+            .block_doc()
+            .set_mark(&second, 0..5, "bold", Some("true"))
+            .unwrap();
+
+        let mut note = BlockTreeStateMachine::new();
+        note.append_block(BlockNode::with_id(
+            "n1",
+            BlockKind::Paragraph {
+                text: String::new(),
+            },
+        ))
+        .unwrap();
+        note.start_from(&mut template).unwrap();
+
+        let mut saved = BlockTreeStateMachine::from_automerge_bytes(&note.to_automerge_bytes())
+            .expect("the copy loads again");
+        let outline = saved.block_doc().outline().unwrap();
+        let texts: Vec<_> = outline.iter().map(|block| block.text.as_str()).collect();
+        assert_eq!(texts, ["Agenda", "Notes"]);
+        assert_eq!(outline[0].kind, BlockKindV2::Heading1);
+        assert_eq!(outline[1].marks[0].name, "bold");
+        // Copies carry their own ids, and the flat list follows the same ones.
+        assert_ne!(outline[0].id.as_str(), "t1");
+        assert_eq!(saved.blocks().unwrap()[0].id, outline[0].id.0);
+
+        // An empty template leaves what is there.
+        note.start_from(&mut BlockTreeStateMachine::new()).unwrap();
+        assert_eq!(note.blocks().unwrap().len(), 1);
     }
 }

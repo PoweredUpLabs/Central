@@ -1,5 +1,6 @@
 # Dewey AA — area segment (Central-adapted)
 # SUPERSEDED for new work by v4-layers.yaml + v4-modules.yaml — see dewey.md.
+# v4 LLL layers (incl. APP Applications): v4-layers.yaml
 # Source grammar: upstream grounded-rules codes/AREA_CODES.yaml
 schemaVersion: 1
 areas:
@@ -12,11 +13,11 @@ areas:
   - code: AU
     name: Auth / device identity / Ed25519
   - code: MK
-    name: Marketplace / Packs / Extension Library
+    name: Extensions / Marketplace / Packs
   - code: DV
     name: DevOps / CI / release
   - code: AG
-    name: Agent tools (Pepper / MCP)
+    name: Agent tools (Central agent / MCP)
     note: "Former GR area MC for agent tools. Platform delivery stays PP.MC."
   - code: NF
     name: NFC / crypto tags

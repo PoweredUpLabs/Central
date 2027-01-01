@@ -1,0 +1,353 @@
+// The parts of the Editing type panel (SHL.RAL.250.001), from the Team Library
+// `right-side-rail/editing-type` (`6VXAVTK9pJc1hTw0nyKvhu`, node `2368:45983`):
+// section head, text field, dropdown row and menu option. Every part takes a click
+// or the keyboard (Tab, then Space or Enter), and scrolls into view on Tab.
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+
+/// Where Tab last landed, so the scrolling panel can bring it into view.
+export global TypePanelFocus {
+    in-out property <length> y;
+    in-out property <length> height;
+    // Goes up by one each time, so landing twice at one place still counts.
+    in-out property <int> moves;
+
+    public function at(y: length, height: length) {
+        self.y = y;
+        self.height = height;
+        self.moves += 1;
+    }
+}
+
+/// Anything that can be pressed in the panel.
+export component Pressable inherits Rectangle {
+    in property <string> code;
+    in property <string> value;
+    in property <string> description;
+    in property <bool> enabled: true;
+    in property <MouseCursor> cursor: MouseCursor.pointer;
+    // Room between the content and the focus ring, for rows with no inset of their own.
+    in property <length> ring-gap: 0px;
+    out property <bool> hovered: touch.has-hover && root.enabled;
+    out property <bool> ring;
+    // The last press came from the keyboard.
+    out property <bool> by-key;
+    // The pointer is held down and has moved: a drag, not a click.
+    out property <bool> dragging;
+    callback clicked();
+    callback dismissed();
+    // For drag handles: where the pointer is in the window while dragging, and
+    // the release that ends the drag.
+    callback drag-moved(length);
+    callback drag-ended(length);
+
+    // Takes the keyboard; the ring shows only when the keyboard brought it here.
+    public function grab(show-ring: bool) {
+        keys.focus();
+        root.ring = show-ring;
+    }
+
+    border-radius: CentralTokens.radius-sm;
+    accessible-role: button;
+    accessible-label: root.code;
+    accessible-value: root.value;
+    accessible-description: root.description;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.clicked();
+        }
+    }
+
+    keys := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.ring = reason == FocusReason.tab-navigation;
+            if root.ring {
+                TypePanelFocus.at(root.absolute-position.y, root.height);
+            }
+        }
+        focus-lost(reason) => {
+            root.ring = false;
+        }
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.by-key = true;
+                root.clicked();
+                return accept;
+            }
+            if event.text == Key.Escape {
+                root.dismissed();
+            }
+            reject
+        }
+    }
+
+    @children
+
+    // The focus ring sits over the content, so it never moves it.
+    if root.ring : Rectangle {
+        x: -root.ring-gap;
+        width: parent.width + 2 * root.ring-gap;
+        border-radius: root.border-radius;
+        border-width: 2px;
+        border-color: CentralTokens.color-border-focus;
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? root.cursor : MouseCursor.default;
+        moved => {
+            if self.pressed && (root.dragging || abs((self.mouse-y - self.pressed-y) / 1px) > 4) {
+                root.dragging = true;
+                root.drag-moved(self.absolute-position.y + self.mouse-y);
+            }
+        }
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down {
+                root.dragging = false;
+            } else if root.dragging && (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) {
+                root.drag-ended(self.absolute-position.y + self.mouse-y);
+            }
+        }
+        clicked => {
+            if root.dragging {
+                return;
+            }
+            root.by-key = false;
+            root.grab(false);
+            root.clicked();
+        }
+    }
+}
+
+export component SectionLabel inherits Text {
+    height: 16px;
+    color: CentralTokens.color-on-surface-muted;
+    font-size: CentralTokens.font-label;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    vertical-alignment: center;
+}
+
+/// A 16px icon button at the end of a section head or row.
+export component PanelIconButton inherits Pressable {
+    in property <image> icon;
+    in property <length> icon-size: 16px;
+    in property <bool> filled;
+
+    width: 24px;
+    height: 24px;
+    background: root.hovered || root.filled ? CentralTokens.color-surface-highlight : transparent;
+    Image {
+        width: root.icon-size;
+        height: root.icon-size;
+        source: root.icon;
+        colorize: CentralTokens.color-text-primary;
+    }
+}
+
+/// A section head with a plus.
+export component SectionHead inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> code;
+    in property <string> value;
+    in property <string> description;
+    callback add();
+
+    height: 16px;
+    SectionLabel {
+        horizontal-stretch: 1;
+        text: root.title;
+    }
+    Rectangle {
+        width: 16px;
+        PanelIconButton {
+            icon: CentralIcons.add;
+            code: root.code;
+            value: root.value;
+            description: root.description;
+            clicked => { root.add(); }
+        }
+    }
+}
+
+/// text-field: a label over a 40px box. A child sits at the end of the box.
+export component PanelField inherits VerticalLayout {
+    in property <string> label;
+    in property <string> text;
+    in property <string> placeholder;
+    in property <bool> locked;
+    in property <string> code;
+    // Which field this is, for tests and screen readers (`name`, `plural`).
+    in property <string> part;
+    in property <length> end-space: 0px;
+    out property <string> value: input.text;
+    callback accepted();
+
+    padding: 0px;
+    spacing: 6px;
+
+    SectionLabel { text: root.label; }
+    Rectangle {
+        height: 40px;
+        border-radius: CentralTokens.radius-lg;
+        border-width: input.has-focus ? 2px : 1px;
+        border-color: input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-outline-subtle;
+
+        if input.text == "" : Text {
+            x: 13px;
+            width: parent.width - 26px - root.end-space;
+            text: root.placeholder;
+            color: CentralTokens.color-on-surface-muted;
+            font-size: CentralTokens.font-body-lg;
+            vertical-alignment: center;
+            overflow: elide;
+            accessible-role: none;
+        }
+        input := TextInput {
+            x: 13px;
+            width: parent.width - 26px - root.end-space;
+            height: parent.height;
+            text: root.text;
+            read-only: root.locked;
+            single-line: true;
+            color: root.locked ? CentralTokens.color-on-surface-muted : CentralTokens.color-text-primary;
+            selection-background-color: CentralTokens.color-accent-bg-default;
+            selection-foreground-color: CentralTokens.color-accent-text-on-filled;
+            font-size: CentralTokens.font-body-lg;
+            vertical-alignment: center;
+            accessible-role: text-input;
+            accessible-label: root.code;
+            accessible-value: self.text;
+            accessible-description: root.part;
+            accessible-placeholder-text: root.placeholder;
+            accessible-read-only: root.locked;
+            accepted => { root.accepted(); }
+            changed has-focus => {
+                if self.has-focus {
+                    TypePanelFocus.at(self.absolute-position.y, self.height);
+                }
+            }
+        }
+        @children
+    }
+}
+
+export struct PanelOption {
+    key: string,
+    label: string,
+}
+
+/// One line of an open menu.
+export component MenuOption inherits Pressable {
+    in property <string> label;
+    in property <bool> selected;
+    in property <bool> danger;
+
+    height: 32px;
+    background: root.hovered ? CentralTokens.color-surface-highlight : transparent;
+    Text {
+        x: 8px;
+        width: parent.width - 34px;
+        height: parent.height;
+        text: root.label;
+        color: root.danger ? CentralTokens.color-label-red : CentralTokens.color-text-primary;
+        font-size: CentralTokens.font-body-md;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    if root.selected : Image {
+        x: parent.width - 24px;
+        width: 16px;
+        height: 16px;
+        source: CentralIcons.check;
+        colorize: CentralTokens.color-accent-text-accent;
+    }
+}
+
+/// The box an open menu's lines sit in.
+export component MenuBox inherits Rectangle {
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-surface-elevated;
+    VerticalLayout {
+        padding: 4px;
+        @children
+    }
+}
+
+/// A setting's name, its value and a caret; pressing it opens the choices below.
+/// The row's value is `menu:<key>`, a choice's is its key (`|selected` on the current one).
+export component SelectRow inherits VerticalLayout {
+    in property <string> title;
+    in property <string> code;
+    in property <string> current;
+    in property <string> current-label;
+    in property <[PanelOption]> options;
+    in property <bool> enabled: true;
+    in property <string> row-value: "menu:" + root.current;
+    in property <bool> open;
+    callback toggle();
+    callback picked(/* key */ string);
+
+    head := Pressable {
+        ring-gap: 6px;
+        height: 30px;
+        code: root.code;
+        value: root.row-value;
+        description: root.title;
+        enabled: root.enabled;
+        clicked => { root.toggle(); }
+        dismissed => {
+            if root.open {
+                root.toggle();
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 8px;
+            Text {
+                horizontal-stretch: 1;
+                text: root.title;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 500;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            Text {
+                text: root.current-label;
+                color: root.enabled ? CentralTokens.color-on-surface-variant : CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-body-md;
+                vertical-alignment: center;
+            }
+            VerticalLayout {
+                width: 12px;
+                alignment: center;
+                Image {
+                    width: 12px;
+                    height: 12px;
+                    source: root.enabled ? CentralIcons.rail-chevron-down : CentralIcons.lock;
+                    colorize: root.enabled ? CentralTokens.color-text-primary : CentralTokens.color-on-surface-muted;
+                }
+            }
+        }
+    }
+    if root.open && root.enabled : MenuBox {
+        for option in root.options : pick := MenuOption {
+            label: option.label;
+            selected: option.key == root.current;
+            code: root.code;
+            value: option.key + (option.key == root.current ? "|selected" : "");
+            clicked => {
+                head.grab(self.by-key);
+                root.picked(option.key);
+                root.toggle();
+            }
+            dismissed => {
+                head.grab(true);
+                root.toggle();
+            }
+        }
+    }
+}

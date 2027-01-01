@@ -3,8 +3,8 @@
 // Removal history, then a Content model section with Object types and Properties.
 //
 // Codes (proposed, flagged to the owner):
-//   SHL.SPC.120.201.DSK  settings button beside the space name
-//   SHL.SET.080.001.DSK  space settings window
+//   SHL.RAL.120.201.DSK  settings button beside the space name
+//   SHL.SET.070.016.DSK  Types & Properties page, this window (was SHL.SET.080.001)
 //   SHL.SET.080.101.DSK  nav row (value = page)
 //   CVS.SCM.210.110.DSK  Object types page: User types first, then System (locked)
 //   CVS.SCM.230.110.DSK  Properties page: User properties first, then System (locked)
@@ -63,6 +63,34 @@ component ModelRow inherits Rectangle {
             }
         }
         if root.is-type : Rectangle {
+            width: 48px;
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: view-touch.has-hover
+                ? CentralTokens.color-bg-surface-active
+                : CentralTokens.color-bg-surface-elevated;
+            Text {
+                text: "Open";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            view-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.SCM.010.003.DSK";
+                accessible-value: "open:" + root.item.id;
+                clicked => {
+                    SchemaUiBridge.selected_type_id = root.item.id;
+                    SchemaUiBridge.selected_type_name = root.item.name;
+                    SchemaUiBridge.selected_type_key = root.item.id;
+                    SchemaUiBridge.type_page_open = true;
+                    SchemaUiBridge.space_settings_open = false;
+                }
+            }
+        }
+        if root.is-type : Rectangle {
             width: 44px;
             height: 28px;
             border-radius: CentralTokens.radius-xs;
@@ -79,7 +107,7 @@ component ModelRow inherits Rectangle {
             }
             edit-touch := TouchArea {
                 accessible-role: button;
-                accessible-label: "SHL.RSB.220.101.DSK";
+                accessible-label: "SHL.RAL.250.001.DSK";
                 accessible-value: "edit:" + root.item.id;
                 clicked => { root.open(root.item.id); }
             }
@@ -114,7 +142,7 @@ component Placeholder inherits VerticalLayout {
     }
 }
 
-component ModelList inherits VerticalLayout {
+export component ModelList inherits VerticalLayout {
     in property <string> title;
     in property <[UiContentModelRow]> rows;
     in property <bool> is-type;
@@ -136,7 +164,7 @@ component ModelList inherits VerticalLayout {
             background: CentralTokens.color-accent-primary;
             Text {
                 text: root.new-label;
-                color: CentralTokens.color-text-primary;
+                color: CentralTokens.color-on-accent;
                 font-size: CentralTokens.font-body-sm;
                 font-weight: 600;
                 horizontal-alignment: center;
@@ -176,7 +204,7 @@ export component SpaceSettingsWindow inherits Rectangle {
     height: 100%;
     background: #000000A8;
     accessible-role: groupbox;
-    accessible-label: "SHL.SET.080.001.DSK";
+    accessible-label: "SHL.SET.070.016.DSK";
     accessible-value: SchemaUiBridge.space_settings_page;
 
     TouchArea {
@@ -221,7 +249,9 @@ export component SpaceSettingsWindow inherits Rectangle {
                         { id: "remote_storage", label: "Remote storage", icon: CentralIcons.sync },
                         { id: "bin", label: "Bin", icon: CentralIcons.line-trash },
                         { id: "removal_history", label: "Removal history", icon: CentralIcons.schedule },
+                        { id: "members", label: "Members", icon: CentralIcons.person },
                     ] : NavRow {
+                        lead: 12px;
                         icon: p.icon;
                         label: p.label;
                         dewey: "SHL.SET.080.101.DSK";
@@ -232,10 +262,15 @@ export component SpaceSettingsWindow inherits Rectangle {
                             if p.id == "bin" {
                                 SidebarUiBridge.open-bin();
                             }
+                            if p.id == "members" {
+                                SchemaUiBridge.members_page_open = true;
+                                SchemaUiBridge.space_settings_open = false;
+                            }
                         }
                     }
                     GroupTitle { text: "Content model"; }
                     NavRow {
+                        lead: 12px;
                         icon: CentralIcons.label;
                         label: "Object types";
                         dewey: "SHL.SET.080.101.DSK";
@@ -247,6 +282,7 @@ export component SpaceSettingsWindow inherits Rectangle {
                         }
                     }
                     NavRow {
+                        lead: 12px;
                         icon: CentralIcons.tune;
                         label: "Properties";
                         dewey: "SHL.SET.080.101.DSK";

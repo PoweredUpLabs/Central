@@ -20,12 +20,12 @@ When working in this repository, prefer:
 |---------|------|
 | Product architecture | [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) |
 | Dewey / catalog | [`docs/taxonomy/`](../taxonomy/) |
-| Built-in types & properties | [`docs/content-model/types.md`](../content-model/types.md), [`docs/content-model/properties.md`](../content-model/properties.md) |
+| Types & Properties (paths `docs/types-and-properties/`) | [`docs/types-and-properties/types.md`](../types-and-properties/types.md), [`docs/types-and-properties/properties.md`](../types-and-properties/properties.md) |
 | Versioning | [`docs/versioning/versioning.md`](../versioning/versioning.md) |
 | Feature / incident templates | [`docs/templates/`](../templates/) |
 | Win11 Slint shell | `apps/central-shell/` |
 | Vault / Objects / Spaces | `crates/db-core/` |
-| Pepper AI | `crates/agent-pepper/` |
+| Central agent | `plugins/ai/src/agent/central_agent.rs` |
 | Packs | `packs/` |
 | Extensions / connectors | `extensions/` |
 
@@ -33,15 +33,15 @@ When working in this repository, prefer:
 
 - Default git branch is **`main`** (forge: `PoweredUpLabs/Central`). Product name is **Central** only.
 - Application and host code in this monorepo is **Rust** (Cargo workspaces, `resolver = "2"`). Do not introduce Node, Electron, Flutter, or WebView2 product runtimes.
-- Presentation is **Slint** (`apps/central-shell`) with Central's own components and icons, designed in Figma and reused for the WebAssembly web app; tokens live in `apps/central-shell/ui/design-tokens.slint`. Do not add Material Design or a second UI kit (see `docs/rules/design-system.md`).
+- Presentation is **Slint** (`apps/central-shell`) with Central's own components and icons, designed in Figma and reused for the WebAssembly web app; tokens live in `apps/central-shell/ui/design-tokens.slint`. Shell icons may use Material Symbols Outlined; do not add Material 3 / Material You or a second UI kit (see `docs/rules/design-system.md`).
 - **Public Web & Self-Hosted Publishing (Unified Rust SSR):** Public-facing web surfaces (including `PoweredUpLabs/powereduplabs-website` and self-hosted Central web publishing) use **pure-Rust SSR (`Axum` + `Askama`)** backed by shared Rust domain crates (`pul-core`), emitting semantic HTML5, **JSON-LD**, `/sitemap.xml`, and `/llms.txt` for Google SEO and LLM/AI crawlers. Central dark tokens stay unified via a single canonical `tokens.json` (`build.rs` codegen → `design-tokens.slint` + `tokens.css`). Slint Wasm is reserved strictly for optional interactive demo islands, never as a canvas-only replacement for crawlable web content.
-- **Types and properties:** before a feature, issue or pull request adds, changes or depends on an object type or property, check [`docs/content-model/`](../content-model/types.md) and update the matching row in the same change. Each entry is **required** (locked), **default** (ships, deletable and renamable) or **pack** (installable, not in core). New entries default to `pack`; keep the core install light.
+- **Types & Properties:** before a feature, issue or pull request adds, changes or depends on an object type or property, check [`docs/types-and-properties/`](../types-and-properties/types.md) (now Types & Properties in UI copy) and update the matching row in the same change. Each entry is **required** (locked), **default** (ships, deletable and renamable) or **pack** (installable, not in core). New entries default to `pack`; keep the core install light.
 - Everything is an **Object** in a **Space**, typed by **Type**, projected through **Views**, bundled via **Packs**, extended via **Tools** / **Connectors**, mediated by **UCAN** share grants — see `docs/ARCHITECTURE.md`.
 - Topology: **one vault, one shell, many Spaces/channels**.
 - **Work tracking:** Central development work is tracked in the **Central project management** app in the owner's **Powerline** main workspace. Any item an agent adds there must be created from the **New task** template and carry the **Central** tag, so it is logged with the rest of Central's work.
 - **Properties, not relations.** Properties and relations are one concept, and Central calls it a **property** everywhere: code, UI text, Dewey titles, docs and Figma. A property that links to other objects is an **object property** (`PropertyFormat::Objects`, `PropertyValue::Object` / `Objects`, UI type `"object"`). Do not add new names with "relation" in them; the word survives only where older vaults are read (serde aliases, migration 3500, legacy format tokens).
 - **Cross-space / public sharing (N4 = A):** **no fixed pack or Type allowlist**. Any object may be shared via object-level `ShareGrant` + property visibility (`private_properties` / `public_properties`). Do not hard-block Types for sharing.
-- **Pepper** is a first-class `system/agent` object (`crates/agent-pepper`). Local-first routing preferences stay user-supplied; never commit API keys.
+- **Central agent** is a first-class `system/agent` object (`plugins/ai/src/agent/central_agent.rs`). Local-first routing preferences stay user-supplied; never commit API keys.
 - **NFC** gates must use NTAG424 **challenge-response**; UID-only auth is forbidden.
 - Installable **Packs** and **extensions** should stand alone against an empty hub/vault where practical; optional cross-pack facts require an explicit user grant (adapted marketplace isolation rule).
 - **License (N5 = A):** stay **MIT**. White-label / BSL commercial packaging is out of scope for the Grounded Rules import — do not add a white-label catalog row.

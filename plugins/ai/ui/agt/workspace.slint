@@ -2,14 +2,14 @@ import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.s
 import { CentralFonts } from "../../../../apps/central-shell/ui/central-fonts.slint";
 import { AgtBridge } from "bridge.slint";
 import { AgtCommandCenter } from "cmd.slint";
-import { AgtObjectView } from "obj.slint";
+import { AgtProfileView } from "prf.slint";
 import { AgtCentralTalkDrawer } from "drw.slint";
 import { AgtConflictCard } from "arb.slint";
 
 export { AgtBridge }
 
 export component AgtWorkspaceHost inherits Window {
-    title: "Central — Pepper";
+    title: "Central — Central Agent";
     preferred-width: 1440px;
     preferred-height: 1080px;
     min-width: 1100px;
@@ -34,19 +34,53 @@ export component AgtWorkspaceHost inherits Window {
                     font-weight: 700;
                 }
                 Text {
-                    text: "Pepper HQ";
-                    color: CentralTokens.color-accent-pepper-ai;
+                    text: "Agents Central";
+                    color: CentralTokens.color-accent-agent-ai;
                     font-size: CentralTokens.font-body-sm;
+                    vertical-alignment: center;
+                }
+                Text {
+                    text: AgtBridge.safety-line;
+                    color: CentralTokens.color-text-muted;
+                    font-size: CentralTokens.font-caption;
                     vertical-alignment: center;
                     horizontal-stretch: 1;
                 }
+                stop-all-btn := Rectangle {
+                    width: 112px;
+                    height: 34px;
+                    border-radius: CentralTokens.radius-sm;
+                    background: CentralTokens.color-status-danger-revoke;
+                    accessible-role: button;
+                    accessible-label: "AGT.CMD.110.201.DSK";
+                    accessible-value: AgtBridge.stop-all-value();
+                    Text {
+                        text: "Stop all";
+                        color: CentralTokens.color-text-primary;
+                        font-size: CentralTokens.font-caption;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                    TouchArea {
+                        clicked => {
+                            AgtBridge.invoke-stop-all();
+                        }
+                    }
+                }
             }
-            AgtConflictCard { }
+            if AgtBridge.safety-banner != "": Text {
+                text: AgtBridge.safety-banner;
+                color: CentralTokens.color-accent-warning;
+                font-size: CentralTokens.font-caption;
+                font-weight: 700;
+            }
+            if AgtBridge.conflict-open : AgtConflictCard { }
             AgtCommandCenter {
                 vertical-stretch: 1;
             }
         }
-        AgtObjectView {
+        AgtProfileView {
             width: 420px;
         }
         AgtCentralTalkDrawer { }
@@ -54,7 +88,7 @@ export component AgtWorkspaceHost inherits Window {
 }
 
 export component AgtCentralTalkHost inherits Window {
-    title: "Central — Ask Pepper";
+    title: "Central — Ask Central Agent";
     preferred-width: 380px;
     preferred-height: 720px;
     min-width: 320px;

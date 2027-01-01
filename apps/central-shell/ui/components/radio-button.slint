@@ -1,0 +1,106 @@
+// Central — Team Library `radio-buttons` component (`SHL.ENT.011.032.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `686:27015`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component RadioButton inherits Rectangle {
+    in property <string> label: "Option";
+    in-out property <bool> selected: false;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+    out property <bool> outline-shown;
+
+    height: 48px;
+    border-radius: CentralTokens.radius-full;
+    background: transparent;
+    forward-focus: keys;
+    accessible-role: radio-button;
+    accessible-label: "SHL.ENT.011.032.DSK";
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.toggled(true);
+        }
+    }
+
+    keys := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.outline-shown = reason == FocusReason.tab-navigation;
+        }
+        focus-lost(reason) => {
+            root.outline-shown = false;
+        }
+        key-pressed(event) => {
+            root.outline-shown = true;
+            if event.text == " " || event.text == Key.Return {
+                root.toggled(true);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    row := HorizontalLayout {
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        // Container (52px wide per Figma `243:243` / `686:27010`)
+        Rectangle {
+            width: 52px;
+            height: 48px;
+            background: transparent;
+
+            // State-layer (40×40px circle) for hover and keyboard focus
+            Rectangle {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: 40px;
+                height: 40px;
+                border-radius: CentralTokens.radius-full;
+                background: touch.has-hover && root.enabled ? CentralTokens.color-bg-surface-elevated : transparent;
+                border-width: root.outline-shown && root.enabled ? 2px : 0px;
+                border-color: CentralTokens.color-border-focus;
+
+                // Radio icon (20×20px outer ring + 10×10px inner dot)
+                Rectangle {
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    border-width: 2px;
+                    border-color: !root.enabled
+                        ? CentralTokens.color-text-disabled
+                        : (root.selected ? CentralTokens.color-accent-bg-default : CentralTokens.color-on-surface-variant);
+
+                    if root.selected : Rectangle {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        width: 10px;
+                        height: 10px;
+                        border-radius: 5px;
+                        background: root.enabled ? CentralTokens.color-accent-bg-default : CentralTokens.color-text-disabled;
+                    }
+                }
+            }
+        }
+
+        if root.label != "" : Text {
+            text: root.label;
+            color: root.enabled ? CentralTokens.color-on-surface : CentralTokens.color-text-disabled;
+            font-size: CentralTokens.font-body-sm;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            root.toggled(true);
+        }
+    }
+}

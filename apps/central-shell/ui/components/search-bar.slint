@@ -1,0 +1,79 @@
+// Central — Team Library `search-bar` component (`SHL.ENT.011.014.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `243:86`.
+import { CentralIcons, CentralTokens } from "../design-tokens.slint";
+
+export enum SearchBarStyle {
+    plain,
+    accent-outline,
+    query,
+}
+
+export component SearchBar inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder: "Search…";
+    in property <SearchBarStyle> style: SearchBarStyle.plain;
+    in property <bool> enabled: true;
+    callback edited(string);
+    callback accepted(string);
+
+    width: 320px;
+    height: 40px;
+    border-radius: root.style == SearchBarStyle.query ? CentralTokens.radius-full : CentralTokens.radius-md;
+    background: root.enabled ? CentralTokens.color-surface : CentralTokens.color-bg-disabled;
+    border-width: input.has-focus && root.enabled ? 2px : 1px;
+    border-color: input.has-focus && root.enabled
+        ? CentralTokens.color-border-focus
+        : (root.style == SearchBarStyle.accent-outline
+            ? CentralTokens.color-accent-border-outline
+            : CentralTokens.color-outline-subtle);
+    forward-focus: input;
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-md;
+        padding-right: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+
+        Image {
+            y: (parent.height - self.height) / 2;
+            width: 18px;
+            height: 18px;
+            source: CentralIcons.search;
+            colorize: input.has-focus ? CentralTokens.color-on-surface : CentralTokens.color-on-surface-muted;
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            background: transparent;
+
+            if root.text == "" && root.placeholder != "" : Text {
+                width: parent.width;
+                height: parent.height;
+                text: root.placeholder;
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-body-md;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            input := TextInput {
+                width: parent.width;
+                height: parent.height;
+                text <=> root.text;
+                enabled: root.enabled;
+                accessible-role: text-input;
+                accessible-label: "SHL.ENT.011.014.DSK";
+                accessible-enabled: root.enabled;
+                color: root.enabled ? CentralTokens.color-on-surface : CentralTokens.color-text-disabled;
+                font-size: CentralTokens.font-body-md;
+                vertical-alignment: center;
+                single-line: true;
+                edited => {
+                    root.edited(self.text);
+                }
+                accepted => {
+                    root.accepted(self.text);
+                }
+            }
+        }
+    }
+}

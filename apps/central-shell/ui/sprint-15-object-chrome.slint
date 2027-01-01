@@ -1,3 +1,5 @@
+// Object chrome & Object Menu (`CVS.BLK.430.101.DSK`).
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1100:16365` (`object-menu` `1100:16686`, `260×625px`).
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { TemplatePicker, TemplatesUiBridge } from "templates/picker.slint";
 import { TemplateEditor } from "templates/editor.slint";
@@ -188,7 +190,7 @@ export component Sprint15ObjectChrome inherits Rectangle {
             Text {
                 x: CentralTokens.spacing-sm;
                 text: "Apply header chrome";
-                color: CentralTokens.color-text-primary;
+                color: CentralTokens.color-on-accent;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 vertical-alignment: center;
@@ -245,30 +247,11 @@ export component Sprint15ObjectChrome inherits Rectangle {
         Rectangle {
             height: 32px;
             border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-rail-inner;
-            Text {
-                x: CentralTokens.spacing-sm;
-                text: "Property placement";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.SCM.410.201.DSK";
-                accessible-value: Sprint15Chrome.placements;
-                clicked => { Sprint15Chrome.assign-zones(); }
-            }
-        }
-
-        Rectangle {
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
             background: CentralTokens.color-accent-primary;
             Text {
                 x: CentralTokens.spacing-sm;
                 text: "Object menu";
-                color: CentralTokens.color-text-primary;
+                color: CentralTokens.color-on-accent;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 vertical-alignment: center;
@@ -370,7 +353,7 @@ export component Sprint15ObjectChrome inherits Rectangle {
             }
             TouchArea {
                 accessible-role: button;
-                accessible-label: "CVS.SHR.410.401.DSK";
+                accessible-label: "SHL.SHR.410.401.DSK";
                 accessible-value: Sprint15Chrome.publish-proof;
                 clicked => { Sprint15Chrome.publish(); }
             }

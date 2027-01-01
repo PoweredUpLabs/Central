@@ -10,8 +10,8 @@ Central uses **four orthogonal tracks**. Do not mix them.
 |-------|------------------|--------|
 | **Release / batch** | Implementation sessions, `/NF` work; every quick test build | `vYY.MM.DD` / `vYY.MM.DDbX` |
 | **App version** | The version the app itself reports (status bar, Settings, `central --version`) | SemVer `MAJOR.MINOR.PATCH` (§1b) |
-| **UI kit** | Shared Figma page 3 components ↔ Slint kit parts | Semver (`MAJOR.MINOR.PATCH`) |
-| **Dewey feature ID** | Product address only — **not versioned** | Immutable `LLL.MMM.SSS.FFF.PPP[-III]` |
+| **UI kit** | Team Library GUI components ↔ Slint kit parts | Semver (`MAJOR.MINOR.PATCH`) |
+| **Dewey feature ID** | Product address only — **not versioned** | Immutable `LLL.MMM.CCC.III.PPP[-NNN]` |
 
 ## 0. The two numbers on every build
 
@@ -91,6 +91,12 @@ Linux (Arch / Omarchy) release files:
 | Portable tarball (contains `central`, `central.desktop`, `icons/central.svg`, `icons/central-256.png`, `LICENSE`) | `Central-<stamp>-PORTABLE-tarball.tar.gz` |
 | Smoke-test binary (no install) | `Central-<stamp>-SMOKE-binary` |
 
+Debian / Ubuntu release files (binary built on **ubuntu:22.04** for glibc 2.35 compatibility):
+
+| Artifact | Name |
+| --- | --- |
+| `.deb` package (`central-desktop`) | `central-<stamp>-amd64.deb` |
+
 The Arch Linux / Omarchy packages live under [`packaging/arch/`](../../packaging/arch/) (`central-desktop`, `central-desktop-bin`, `central-desktop-git`). Decision D9: pacman package `central-desktop`, binary and Wayland app id `central`. Inside a pacman build the version is `epoch:YY.MM.DDbX-1` with **`epoch=1`**
 (see §1b). A promoted production release copies the tested batch's pacman package
 byte-for-byte, so it keeps its batch `pkgver` (`1:YY.MM.DDbX-1`) rather than
@@ -142,7 +148,7 @@ version the build is heading for, so a quick build reads as "on the way to 0.0.2
 | **minor** | New features, backward compatible |
 | **patch** | Fixes only |
 
-- The app's own version is **`0.0.2`** (Powerline's choice, 2026-12-03). The
+- The app's own version is **`0.1.0`** (Powerline's choice, 2026-12-31). The
   Cargo workspace (`Cargo.toml`, `version.workspace`), `central --version` and
   the status bar report it. Release names keep the date stamp (§1), so build
   `v26.12.03b3` shows `0.0.2` inside the app.
@@ -235,7 +241,7 @@ kit_components:
 
 ## 3. Shared UI kit semver
 
-One semver covers **Figma page 3** reusable GUI components and the matching
+One semver covers **Team Library** reusable GUI components and the matching
 **Slint** kit pieces (tokens, shared controls under `apps/central-shell/ui/`,
 and future extracted kit modules).
 
@@ -243,7 +249,7 @@ and future extracted kit modules).
 |---|---|
 | **Current kit version** | **`0.1.0`** (seeded; no prior kit semver existed) |
 | **Changelog** | [`ui-kit-changelog.md`](ui-kit-changelog.md) |
-| **Figma** | Page 3 = reusable components; page 2 = Staging; page 1 = Production (see §4) |
+| **Figma** | Components in **Central — Team Library**; screens in **Screens & Workflows** `--- Screens` (see §4) |
 
 ### Bump rules
 
@@ -251,13 +257,13 @@ and future extracted kit modules).
 |------|------|
 | **patch** | Color, type, or spacing only — **no** layout move |
 | **minor** | New component or new variant |
-| **major** | Rename, removal, or **layout-contract** change; every Production / feature screen that uses the component must be **reviewed on Figma Staging** before Production is updated |
+| **major** | Rename, removal, or **layout-contract** change; every **`--- Screens`** frame that uses the component must be **reviewed in Figma** before release |
 
 Rules:
 
 - Bump the **kit** version, not Dewey IDs.
-- Slint and Figma page 3 stay on the **same** kit semver; do not let them drift.
-- A major bump is incomplete until Staging review of dependent screens is done
+- Slint and the Team Library kit stay on the **same** kit semver; do not let them drift.
+- A major bump is incomplete until dependent **`--- Screens`** frames are reviewed
   (use `kit_components` on Dewey rows when present to find them).
 
 ### Per-component changelog
@@ -271,32 +277,43 @@ Each entry:
 2. **What changed** (one short note).
 3. **Kit version** after the change (`0.1.0`, `0.2.0`, `1.0.0`, …).
 
-Slugs are the join key between Figma page 3 component names, changelog rows,
+Slugs are the join key between Team Library component names, changelog rows,
 optional Dewey `kit_components`, and Slint identifiers / file names where practical.
 
 ---
 
 ## 4. Design-change flow (Figma ↔ kit)
 
-Wireframe file layout (locked preference):
+**Screens & Workflows** file layout (restructured 2026-12-26, file `6VXAVTK9pJc1hTw0nyKvhu`):
 
-| Page | Role |
-|------|------|
-| **1 — Production** | Mono wireframe + flows + GUI pages; Dewey-coded feature frames |
-| **2 — Dev / Staging** | 1:1 detached copy for experiments; promote by replacing matching Production frames when accepted |
-| **3 — Components** | Reusable GUI kit (semver’d with Slint) |
+| Page | Node | Role |
+|------|------|------|
+| **`--- Screens`** | `154:45763` | **Canonical** active screen & wireframe builds (Dewey-coded frames) |
+| `1 ∙ Vault Entry` | `154:45767` | Vault login, setup, settings vault surfaces |
+| `2 ∙ Home Page` | `264:41266` | Home, dashboards, inbox |
+| `3 ∙ Object & Block Editor` | `1100:15042` | Object editor, blocks, rail |
+| `4 ∙ Views` | `1112:15041` | Query / view sets |
+| **`--- Apps`** | `234:17620` | In-app product surfaces (e.g. Agent Hub) |
+| `Agent Hub` | `234:17237` | Agent Hub screens (`AGT.*`) |
+| **`--- Powerline's World`** | `167:17237` | Owner reference section |
+| **`References`** | `154:27755` | **Archive only** (formerly `3 · Development`; 27 merged Production frames) — do not build new screens |
+| *Deleted* **`2 · Staging`** | `1:2` | Gone from file |
+| *Deleted* **`1 · Production`** / Archive · 1 · Production (merged) | `55:9349` | Gone from file |
+| *Deleted* **`· Dev`** | `158:17242` | Gone from file |
+
+Reusable GUI kit pieces live in **Central — Team Library** (semver’d with Slint per §3).
 
 **Flow:**
 
-1. **Experiment** by duplicating the component (or screen) on **page 2 Staging**.
+1. **Change kit atoms** in the **Team Library** (duplicate or branch a variant in Figma if needed).
 2. When the change is **accepted**:
-   - Update the **page 3** component definition.
+   - Update the Team Library component definition.
    - **Bump** the UI kit semver (patch / minor / major per §3).
    - Append a per-component changelog row (slug + note + kit version).
    - Port the accepted look into the matching **Slint** kit / shell pieces in the same bump.
-3. **Replace Production (page 1) frames only if layout changed** (layout-contract /
+3. **Touch `--- Screens` frames only if layout changed** (layout-contract /
    major, or any accepted layout move). Pure color/type/spacing patch may leave
-   Production frames as-is when instances inherit from page 3.
+   screen frames as-is when instances inherit from the library.
 4. Dewey feature status is unchanged by a kit bump alone — still requires
    **passing Rust test + review** to leave the roadmap.
 

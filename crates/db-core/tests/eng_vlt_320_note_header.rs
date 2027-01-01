@@ -296,10 +296,10 @@ fn eng_vlt_320_280_type_property_moves_survive_restart() {
         let library = prop_id(&vault, "library");
         let parent = prop_id(&vault, ZETTELKASTEN_UP_KEY);
         vault
-            .attach_property_to_type_section(&note_type, &library, PropertySection::Hidden)
+            .attach_property_to_type_section(&note_type, &library, PropertySection::Hidden, None)
             .unwrap();
         vault
-            .attach_property_to_type_section(&note_type, &parent, PropertySection::Panel)
+            .attach_property_to_type_section(&note_type, &parent, PropertySection::Panel, None)
             .unwrap();
         (note_type, library)
     };

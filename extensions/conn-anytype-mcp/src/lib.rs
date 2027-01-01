@@ -406,7 +406,7 @@ impl AnytypeLocalClient {
                 icon: "icon-space-powerline".to_string(),
                 is_pinned: true,
                 homepage_object_id: "obj-home".to_string(),
-                sidebar_view_mode: SidebarViewMode::Widgets,
+                sidebar_view_mode: SidebarViewMode::Bentos,
                 default_object_type: "note".to_string(),
             });
 
@@ -578,13 +578,13 @@ impl AnytypeLocalClient {
 pub fn map_anytype_type_key(type_key: &str) -> ObjectType {
     match type_key.to_lowercase().as_str() {
         "book" | "ot-book" => ObjectType::Book,
-        "company" | "ot-company" => ObjectType::Company,
+        "organization" | "company" | "ot-company" => ObjectType::Organization,
         "document" | "ot-document" => ObjectType::Document,
         "efforts" | "ot-efforts" => ObjectType::Efforts,
         "errand" | "ot-errand" => ObjectType::Errand,
         "expense" | "ot-expense" => ObjectType::Expense,
         "goal" | "ot-goal" => ObjectType::Goal,
-        "human" | "ot-human" => ObjectType::Human,
+        "human" | "ot-human" | "person" | "contact" | "profile" => ObjectType::Profile,
         "items" | "ot-items" => ObjectType::Items,
         "movie" | "ot-movie" => ObjectType::Movie,
         "note" | "ot-note" => ObjectType::Note,
@@ -598,7 +598,6 @@ pub fn map_anytype_type_key(type_key: &str) -> ObjectType {
         "page" | "ot-page" => ObjectType::Page,
         "query" | "ot-query" | "set" => ObjectType::Query,
         "video" | "ot-video" => ObjectType::Video,
-        "person" => ObjectType::Person,
         "project" => ObjectType::Project,
         other => ObjectType::Custom(other.to_string()),
     }
@@ -623,7 +622,7 @@ pub fn capability_manifest() -> ExtensionCapabilityManifest {
             ObjectType::Note,
             ObjectType::Task,
             ObjectType::Book,
-            ObjectType::Human,
+            ObjectType::Profile,
             ObjectType::Items,
         ],
         allowed_domains: vec!["127.0.0.1:31009".to_string()],
@@ -669,7 +668,7 @@ impl MockAnytypeServerState {
                 icon: "icon-nebula-powerline".to_string(),
                 is_pinned: true,
                 homepage_object_id: "obj-home".to_string(),
-                sidebar_view_mode: SidebarViewMode::Widgets,
+                sidebar_view_mode: SidebarViewMode::Bentos,
                 default_object_type: "note".to_string(),
             },
             AnytypeSpaceDto {
@@ -679,7 +678,7 @@ impl MockAnytypeServerState {
                 icon: "icon-community-blue".to_string(),
                 is_pinned: true,
                 homepage_object_id: "obj-community-home".to_string(),
-                sidebar_view_mode: SidebarViewMode::Widgets,
+                sidebar_view_mode: SidebarViewMode::Bentos,
                 default_object_type: "page".to_string(),
             },
             AnytypeSpaceDto {
@@ -699,7 +698,7 @@ impl MockAnytypeServerState {
                 icon: "icon-eaccess-purple".to_string(),
                 is_pinned: true,
                 homepage_object_id: "obj-eaccess-home".to_string(),
-                sidebar_view_mode: SidebarViewMode::Widgets,
+                sidebar_view_mode: SidebarViewMode::Bentos,
                 default_object_type: "note".to_string(),
             },
         ];
@@ -817,7 +816,7 @@ impl MockAnytypeServerState {
                 updated_at: 1_747_872_000_000,
                 properties: home_props,
                 markdown_body: Some(
-                    "# Home\nBento widgets: Getting Started, Encounters, Tasks, Debts, Clients, Pricing, Vault, Items, Music".to_string(),
+                    "# Home\nBentos: Getting Started, Encounters, Tasks, Debts, Clients, Pricing, Vault, Items, Music".to_string(),
                 ),
             },
             AnytypeObjectDto {
@@ -1142,7 +1141,7 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(prefs.space_name, "Powerline");
-        assert_eq!(prefs.sidebar_view_mode, SidebarViewMode::Widgets);
+        assert_eq!(prefs.sidebar_view_mode, SidebarViewMode::Bentos);
         assert_eq!(prefs.default_object_type, ObjectType::Note);
 
         let book_layout = indexer

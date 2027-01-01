@@ -5,10 +5,8 @@ export component AgtCentralTalkDrawer inherits Rectangle {
     width: AgtBridge.drawer-open ? CentralTokens.layout-inspector-drawer-width : 56px;
     clip: true;
     background: CentralTokens.color-bg-rail-outer;
-    border-width: 1px;
-    border-color: CentralTokens.color-border-subtle;
     accessible-role: button;
-    accessible-label: "AGT.DRW.010.001.DSK";
+    accessible-label: "AGT.CMD.010.001.DSK";
     accessible-value: AgtBridge.drawer-open ? "open" : "collapsed";
 
     function voice-border-color() -> color {
@@ -22,7 +20,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
             return CentralTokens.color-accent-warning;
         }
         if AgtBridge.voice-state == "speaking" {
-            return CentralTokens.color-accent-pepper-ai;
+            return CentralTokens.color-accent-agent-ai;
         }
         CentralTokens.color-border-subtle
     }
@@ -55,8 +53,8 @@ export component AgtCentralTalkDrawer inherits Rectangle {
             border-radius: CentralTokens.radius-sm;
             background: CentralTokens.color-bg-surface-card;
             Text {
-                text: AgtBridge.drawer-open ? "Collapse" : "Pepper";
-                color: CentralTokens.color-accent-pepper-ai;
+                text: AgtBridge.drawer-open ? "Collapse" : "Central agent";
+                color: CentralTokens.color-accent-agent-ai;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 horizontal-alignment: center;
@@ -86,10 +84,8 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                     height: 22px;
                     border-radius: CentralTokens.radius-sm;
                     background: CentralTokens.color-bg-canvas;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
                     accessible-role: text;
-                    accessible-label: "AGT.DRW.110.101.DSK";
+                    accessible-label: "PLG.CHT.110.101.DSK";
                     accessible-value: AgtBridge.voice-focus-label;
                     Text {
                         text: AgtBridge.voice-focus-label;
@@ -100,14 +96,12 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                     }
                 }
             }
-            central-talk-chat := Rectangle {
+                central-talk-chat := Rectangle {
                 vertical-stretch: 1;
                 border-radius: CentralTokens.radius-lg;
                 background: CentralTokens.color-bg-surface-card;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
                 accessible-role: list;
-                accessible-label: "AGT.DRW.210.501.DSK";
+                accessible-label: "AGT.CMD.210.501.DSK";
                 accessible-value: AgtBridge.central-talk-value();
                 VerticalLayout {
                     padding: CentralTokens.spacing-md;
@@ -120,7 +114,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                             spacing: CentralTokens.spacing-xs;
                             Text {
                                 text: "Grounded on " + AgtBridge.context-type-name;
-                                color: CentralTokens.color-accent-pepper-ai;
+                                color: CentralTokens.color-accent-agent-ai;
                                 font-size: CentralTokens.font-caption;
                                 font-weight: 700;
                             }
@@ -153,7 +147,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                     }
                     voice-loop := Rectangle {
                         accessible-role: region;
-                        accessible-label: "AGT.DRW.210.502.DSK";
+                        accessible-label: "PLG.CHT.210.502.DSK";
                         accessible-value: AgtBridge.voice-bar-value;
                         VerticalLayout {
                             spacing: CentralTokens.spacing-xs;
@@ -166,14 +160,14 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                                     ? CentralTokens.color-bg-canvas
                                     : CentralTokens.color-accent-primary-soft;
                                 accessible-role: region;
-                                accessible-label: "AGT.DRW.150.301.DSK";
+                                accessible-label: "PLG.CHT.150.301.DSK";
                                 accessible-value: AgtBridge.voice-bar-value;
                                 HorizontalLayout {
                                     padding: CentralTokens.spacing-sm;
                                     spacing: CentralTokens.spacing-sm;
                                     Text {
                                         text: AgtBridge.voice-state == "listening" ? "●" : "○";
-                                        color: CentralTokens.color-accent-primary;
+                                        color: CentralTokens.color-accent-text-accent;
                                         font-size: CentralTokens.font-body-sm;
                                         vertical-alignment: center;
                                     }
@@ -206,7 +200,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                                         }
                                         TouchArea {
                                             accessible-role: button;
-                                            accessible-label: "AGT.DRW.150.301.DSK";
+                                            accessible-label: "PLG.CHT.150.301.DSK";
                                             accessible-value: "mute";
                                             clicked => { AgtBridge.voice-mute-toggle(); }
                                         }
@@ -225,7 +219,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                                         }
                                         TouchArea {
                                             accessible-role: button;
-                                            accessible-label: "AGT.DRW.150.301.DSK";
+                                            accessible-label: "PLG.CHT.150.301.DSK";
                                             accessible-value: "stop";
                                             clicked => { AgtBridge.voice-stop(); }
                                         }
@@ -234,7 +228,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                                         width: 72px;
                                         height: 28px;
                                         border-radius: CentralTokens.radius-sm;
-                                        background: CentralTokens.color-accent-pepper-ai;
+                                        background: CentralTokens.color-accent-agent-ai;
                                         Text {
                                             text: "Interrupt";
                                             color: CentralTokens.color-text-primary;
@@ -245,7 +239,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                                         }
                                         TouchArea {
                                             accessible-role: button;
-                                            accessible-label: "AGT.DRW.150.301.DSK";
+                                            accessible-label: "PLG.CHT.150.301.DSK";
                                             accessible-value: "interrupt";
                                             clicked => { AgtBridge.voice-interrupt(); }
                                         }
@@ -267,7 +261,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                             width: 64px;
                             height: 32px;
                             border-radius: CentralTokens.radius-sm;
-                            background: CentralTokens.color-accent-pepper-ai;
+                            background: CentralTokens.color-accent-agent-ai;
                             Text {
                                 text: "Send";
                                 color: CentralTokens.color-text-primary;

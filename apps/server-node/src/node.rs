@@ -9,6 +9,7 @@ use iroh::{Endpoint, RelayMode};
 use tokio::sync::RwLock;
 use tokio::task::JoinHandle;
 
+use crate::agent_ask::{bridge_node_desktop, AGENT_ASK_ALPN};
 use crate::auth::NodeAuth;
 use crate::blobs::{handle_blob_stream, NodeBlobStore, BLOB_ALPN};
 use crate::store::{NodeStore, Usage};
@@ -42,13 +43,16 @@ impl Node {
         let auth = Arc::new(NodeAuth::load_or_create(&config.data_dir)?);
         let blobs = Arc::new(NodeBlobStore::new(Arc::clone(&store)));
 
-        let endpoint = Endpoint::builder()
-            .relay_mode(RelayMode::Disabled)
-            .discovery_local_network()
-            .alpns(vec![sync_alpn().to_vec(), BLOB_ALPN.to_vec()])
-            .bind()
-            .await
-            .map_err(|e| NodeError::Sync(e.to_string()))?;
+        let endpoint =
+            db_sync::apply_bind_policy(Endpoint::builder().relay_mode(RelayMode::Disabled))
+                .alpns(vec![
+                    sync_alpn().to_vec(),
+                    BLOB_ALPN.to_vec(),
+                    AGENT_ASK_ALPN.to_vec(),
+                ])
+                .bind()
+                .await
+                .map_err(|e| NodeError::Sync(e.to_string()))?;
 
         let cas_dir = config.data_dir.join("cas");
         let cas_store = storage_cas::BlobStore::new(&cas_dir)
@@ -56,6 +60,7 @@ impl Node {
             .map_err(|e| NodeError::Store(e.to_string()))?;
 
         let mut http_state = ServerNodeState::new(cas_store);
+        let agent_ask = Arc::clone(&http_state.agent_ask);
         http_state.node_store = Some(Arc::clone(&store));
         http_state.node_auth = Some(Arc::clone(&auth));
         http_state.started_at = Some(Instant::now());
@@ -82,6 +87,7 @@ impl Node {
         let accept_store = Arc::clone(&store);
         let accept_auth = Arc::clone(&auth);
         let accept_blobs = Arc::clone(&blobs);
+        let accept_agent_ask = Arc::clone(&agent_ask);
         let ep = endpoint.clone();
         let shutdown_accept = Arc::clone(&shutdown);
         let accept_task = tokio::spawn(async move {
@@ -103,6 +109,7 @@ impl Node {
                 let store = Arc::clone(&accept_store);
                 let auth = Arc::clone(&accept_auth);
                 let blobs = Arc::clone(&accept_blobs);
+                let agent_ask = Arc::clone(&accept_agent_ask);
                 tokio::spawn(async move {
                     if let Ok(conn) = incoming.await {
                         let alpn = conn.alpn().unwrap_or_default();
@@ -117,6 +124,13 @@ impl Node {
                                     handle_blob_stream(&store, &auth, &blobs, &mut send, &mut recv)
                                         .await;
                                 let _ = send.finish();
+                            }
+                        } else if alpn.as_slice() == AGENT_ASK_ALPN {
+                            if let Ok((send, recv)) = conn.accept_bi().await {
+                                let relay = Arc::clone(&agent_ask);
+                                tokio::spawn(async move {
+                                    let _ = bridge_node_desktop(&relay, send, recv).await;
+                                });
                             }
                         }
                         conn.closed().await;

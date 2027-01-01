@@ -1,0 +1,143 @@
+// Vault entry · Add login security: an optional PIN or password, over "Vault is ready".
+// Made from Figma: Central — Screens & Workflows, frames 792:18495 and 794:18949
+// (Team Library `lock-central-dialog`).
+import { CentralTokens } from "../design-tokens.slint";
+import { EntryButton } from "../components/entry-chrome.slint";
+import { EntryChoices } from "../components/entry-choices.slint";
+import { EntryField } from "../components/entry-field.slint";
+import { Scrim } from "../components/scrim.slint";
+
+export component AddLoginSecurity inherits Rectangle {
+    // Why the lock can't be turned on. Shown under the second field.
+    in-out property <string> error;
+    // `password` is false for a PIN.
+    callback turn-on(bool, string, string);
+    callback not-now();
+    // Escape, or a click outside the dialog: back to "Vault is ready".
+    callback back();
+
+    property <int> kind: 0;
+    property <bool> password: root.kind == 1;
+    property <string> secret;
+    property <string> again;
+
+    function submit() {
+        if root.secret != "" && root.again != "" {
+            root.turn-on(root.password, root.secret, root.again);
+        }
+    }
+
+    Scrim {
+        open: true;
+        dismissed => { root.back(); }
+    }
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.back();
+                return accept;
+            }
+            reject
+        }
+
+        Flickable {
+            content-width: self.width;
+            content-height: max(self.height, dialog.height + 2 * CentralTokens.spacing-md);
+
+            dialog := Rectangle {
+                width: min(480px, root.width - 2 * CentralTokens.spacing-md);
+                height: content.preferred-height;
+                x: (root.width - self.width) / 2;
+                y: max(CentralTokens.spacing-md, (root.height - self.height) / 2);
+                background: CentralTokens.color-surface;
+                border-radius: CentralTokens.radius-lg;
+                drop-shadow-blur: 12px;
+                drop-shadow-offset-y: 4px;
+                drop-shadow-color: CentralTokens.color-bg-canvas.with-alpha(0.3);
+                accessible-role: groupbox;
+                accessible-label: "SHL.SET.060.003.DSK";
+                // Clicks inside the dialog stay here.
+                TouchArea { }
+
+                content := VerticalLayout {
+                    padding: 24px;
+                    spacing: CentralTokens.spacing-lg;
+                    Text {
+                        text: "Add login security";
+                        color: CentralTokens.color-text-primary;
+                        font-family: "Roboto";
+                        font-size: 24px;
+                        wrap: word-wrap;
+                    }
+                    Text {
+                        text: "Optional. Central asks for it when it reopens or restarts. Without it, you stay signed in.";
+                        color: CentralTokens.color-text-secondary;
+                        font-family: "Roboto";
+                        font-size: CentralTokens.font-body-md;
+                        wrap: word-wrap;
+                    }
+                    EntryChoices {
+                        options: ["PIN", "Password"];
+                        code: "SHL.SET.060.003.DSK-kind";
+                        gap: 0px;
+                        selected <=> root.kind;
+                        picked => {
+                            root.secret = "";
+                            root.again = "";
+                            root.error = "";
+                        }
+                    }
+                    Rectangle {
+                        height: 40px;
+                        EntryField {
+                            y: 0;
+                            placeholder: root.password ? "New password" : "New PIN";
+                            code: "SHL.SET.060.003.DSK-new";
+                            input-type: InputType.password;
+                            text <=> root.secret;
+                            init => { self.focus(); }
+                            edited => { root.error = ""; }
+                            accepted => { again-field.focus(); }
+                        }
+                    }
+                    Rectangle {
+                        // The error line needs its own room, so the buttons don't cover it.
+                        height: root.error == "" ? 40px : 60px;
+                        again-field := EntryField {
+                            y: 0;
+                            placeholder: "Enter it again";
+                            code: "SHL.SET.060.003.DSK-again";
+                            input-type: InputType.password;
+                            text <=> root.again;
+                            error: root.error;
+                            edited => { root.error = ""; }
+                            accepted => { root.submit(); }
+                        }
+                    }
+                    HorizontalLayout {
+                        alignment: end;
+                        spacing: CentralTokens.spacing-sm;
+                        VerticalLayout {
+                            alignment: center;
+                            EntryButton {
+                                label: "Not now";
+                                code: "SHL.SET.060.003.DSK-not-now";
+                                outlined: true;
+                                clicked => { root.not-now(); }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            EntryButton {
+                                label: "Turn on";
+                                code: "SHL.SET.060.003.DSK-turn-on";
+                                enabled: root.secret != "" && root.again != "";
+                                clicked => { root.submit(); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

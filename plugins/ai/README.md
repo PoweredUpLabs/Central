@@ -1,6 +1,6 @@
 # central-plugin-ai
 
-Optional AI plugin: Pepper HQ UI, Central Talk drawer, and the relocated voice stack (`plugins/ai/src/voice/`).
+Optional AI plugin: Agent CC UI, Central Talk drawer, and the relocated voice stack (`plugins/ai/src/voice/`).
 
 ## Build
 
@@ -27,9 +27,9 @@ cargo build -p central-shell --features plugin-ai,mic
 ## Tests
 
 ```bash
-SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-plugin-ai --test agt -- agt_drw_110_101 agt_drw_110_101_focus_audio_badge
-SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-plugin-ai --test agt -- agt_drw_150_301 agt_drw_150_301_voice_control_bar
-SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-plugin-ai --test agt -- agt_drw_210_502 agt_drw_210_502_voice_turn_loop_ui
+SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-plugin-ai --test agt -- plg_cht_110_101 plg_cht_110_101_focus_audio_badge
+SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-plugin-ai --test agt -- plg_cht_150_301 plg_cht_150_301_voice_control_bar
+SLINT_EMIT_DEBUG_INFO=1 cargo test -p central-plugin-ai --test agt -- plg_cht_210_502 plg_cht_210_502_voice_turn_loop_ui
 cargo test -p central-plugin-ai --test voice_app
 ```
 

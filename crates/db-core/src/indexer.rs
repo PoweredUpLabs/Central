@@ -1,3 +1,4 @@
+use crate::store::at_rest::{self, DbKey};
 use crate::types::{
     BinEntry, ChannelPreferences, CollectionFiling, FilterOperator, FilterPredicate,
     JoinedCommunityHub, LegacyViewMode, LocalApiKey, LocalApiKeyAccess, ObjectChangeRevision,
@@ -47,9 +48,21 @@ pub struct SqliteIndexer {
 }
 
 impl SqliteIndexer {
+    /// Opens a database that isn't encrypted. Vaults use [`Self::open_keyed`].
     pub fn open(path: impl AsRef<Path>) -> Result<Self, IndexerError> {
-        let path = path.as_ref();
+        Self::open_with_key(path.as_ref(), None)
+    }
+
+    /// Opens a vault database, encrypted with `key` when it is new or already encrypted.
+    pub(crate) fn open_keyed(path: &Path, key: &DbKey) -> Result<Self, IndexerError> {
+        Self::open_with_key(path, at_rest::needs_key(path).then_some(key))
+    }
+
+    fn open_with_key(path: &Path, key: Option<&DbKey>) -> Result<Self, IndexerError> {
         let conn = Connection::open(path)?;
+        if let Some(key) = key {
+            key.apply(&conn)?;
+        }
         let indexer = Self { conn };
         indexer.initialize_connection()?;
         let vault_dir = path.parent();
@@ -297,7 +310,7 @@ impl SqliteIndexer {
         space_id: &str,
         object_type: &ObjectType,
     ) -> Result<u32, IndexerError> {
-        let type_json = serde_json::to_string(object_type)?;
+        let type_json = serde_json::to_string(&object_type.clone().folded())?;
         let count: i64 = self.conn.query_row(
             "SELECT COUNT(*) FROM objects o
              WHERE o.space_id = ?1 AND o.object_type = ?2 AND COALESCE(json_extract(o.public_props_json, '$.archived.value'), 0) != 1",
@@ -313,7 +326,7 @@ impl SqliteIndexer {
         filter_type: Option<&ObjectType>,
     ) -> Result<Vec<ObjectDoc>, IndexerError> {
         if let Some(target_type) = filter_type {
-            let type_json = serde_json::to_string(target_type)?;
+            let type_json = serde_json::to_string(&target_type.clone().folded())?;
             let mut stmt = self.conn.prepare_cached(
                 "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
                         o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
@@ -840,7 +853,7 @@ impl SqliteIndexer {
                 .get("is_system")
                 .and_then(PropertyValue::as_bool)
                 .unwrap_or(false);
-            let object_type = if is_system {
+            let object_type = if is_system || ObjectType::is_profile_key(&key) {
                 ObjectType::from_canonical_name(&key).unwrap_or(ObjectType::Custom(key))
             } else {
                 ObjectType::Custom(key)
@@ -948,7 +961,20 @@ impl SqliteIndexer {
             .prepare("SELECT preferences_json FROM channel_preferences WHERE space_id = ?1")?;
         let raw_opt: Option<String> = stmt.query_row(params![space_id], |r| r.get(0)).optional()?;
         match raw_opt {
-            Some(json) => Ok(Some(serde_json::from_str(&json)?)),
+            Some(json) => {
+                let mut prefs: ChannelPreferences = serde_json::from_str(&json)?;
+                // The rail section saved as "widgets" is now "bentos".
+                for id in prefs
+                    .sidebar_section_order
+                    .iter_mut()
+                    .chain(prefs.sidebar_section_hidden.iter_mut())
+                {
+                    if id == "widgets" {
+                        *id = "bentos".to_string();
+                    }
+                }
+                Ok(Some(prefs))
+            }
             None => Ok(None),
         }
     }
@@ -1190,7 +1216,7 @@ impl SqliteIndexer {
         let started = Instant::now();
 
         let mut docs = if let Some(target_type) = &view.target_type {
-            let type_json = serde_json::to_string(target_type)?;
+            let type_json = serde_json::to_string(&target_type.clone().folded())?;
             let mut stmt = self.conn.prepare_cached(
                 "SELECT o.id, o.space_id, o.object_type, o.visibility, o.public_props_json, o.private_props_json,
                         o.author_pubkey, o.signature, o.created_at, o.updated_at, o.automerge_bytes
@@ -1533,7 +1559,9 @@ impl SqliteIndexer {
         let public_str: String = row.get(4)?;
         let private_str: String = row.get(5)?;
 
-        let object_type: ObjectType = serde_json::from_str(&type_str).unwrap_or(ObjectType::Note);
+        let object_type = serde_json::from_str::<ObjectType>(&type_str)
+            .map(ObjectType::folded)
+            .unwrap_or(ObjectType::Note);
         let visibility: Visibility = serde_json::from_str(&vis_str).unwrap_or(Visibility::Private);
         let public_properties: BTreeMap<String, PropertyValue> =
             serde_json::from_str(&public_str).unwrap_or_default();

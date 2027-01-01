@@ -1,6 +1,7 @@
 // Sprint 57 — template picker: blank start + labeled templates for a type.
 
 import { CentralTokens } from "../design-tokens.slint";
+import { UiTemplateCard } from "../models.slint";
 
 export struct UiTemplatePickerRow {
     id: string,
@@ -37,6 +38,11 @@ export global TemplatesUiBridge {
     in-out property <bool> picker_open: false;
     in-out property <bool> editor_open: false;
     in-out property <[UiTemplatePickerRow]> picker_rows: [];
+    // Every type's templates, for the new object dialog and the inline picker.
+    in-out property <[UiTemplateCard]> type_templates: [];
+    // CVS.SCM.400.101 — the open object while it is new and empty, and its type; "" otherwise.
+    in-out property <string> inline_object_id: "";
+    in-out property <string> inline_type_key: "";
 
     callback refresh-picker();
     callback pick-template(/* template_id */ string);
@@ -52,6 +58,10 @@ export global TemplatesUiBridge {
     callback apply-chrome();
     callback open-picker();
     callback open-editor();
+    // The inline picker's cards: the type's templates, then Blank, filtered by name.
+    pure callback cards-for(/* templates */ [UiTemplateCard], /* type_key */ string, /* query */ string) -> [UiTemplateCard];
+    callback start-from(/* object_id */ string, /* template_id */ string);
+    callback new-for-type(/* type_key */ string);
 }
 
 export component TemplatePicker inherits Rectangle {
@@ -146,7 +156,7 @@ export component TemplatePicker inherits Rectangle {
             background: CentralTokens.color-accent-primary;
             Text {
                 text: "Refresh picker";
-                color: CentralTokens.color-text-primary;
+                color: CentralTokens.color-on-accent;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 horizontal-alignment: center;

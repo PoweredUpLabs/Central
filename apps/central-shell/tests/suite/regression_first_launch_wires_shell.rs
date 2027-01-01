@@ -47,7 +47,8 @@ pub fn regression_first_launch_wires_shell_without_restart() {
         .expect("tokio");
     let _runtime_guard = runtime.enter();
 
-    let data_dir = dir.path().to_path_buf();
+    let data_dir = dir.path().join("vault");
+    let folder = dir.path().join("picked");
     let failure = Rc::new(RefCell::new(String::new()));
     let slot = failure.clone();
     slint::spawn_local(async move {
@@ -65,15 +66,30 @@ pub fn regression_first_launch_wires_shell_without_restart() {
                 return Err("main window has spaces before any vault exists".into());
             }
 
-            onboarding.invoke_create_vault();
+            // The vault entry steps for "Just me", as the buttons call them.
+            onboarding.invoke_start_new();
+            onboarding.set_space_row(0);
+            onboarding.invoke_step_next();
+            onboarding.invoke_step_skip();
+            onboarding.invoke_step_next();
+            onboarding.invoke_step_next();
+            onboarding.set_vault_name("Home".into());
+            onboarding.invoke_step_next();
+            onboarding.set_folder_path(folder.display().to_string().into());
+            onboarding.invoke_step_next();
+            onboarding.invoke_step_next();
             onboarding.set_phrase_ack(true);
+            onboarding.invoke_step_next();
+            if onboarding.get_step() != "setup" {
+                return Err(format!("entry stopped at {}", onboarding.get_step()));
+            }
             onboarding.invoke_confirm_phrase();
             let err = onboarding.get_last_error().to_string();
             if !err.is_empty() {
                 return Err(format!("create vault failed: {err}"));
             }
-            if onboarding.get_onboarding_open() {
-                return Err("onboarding still open after confirming the phrase".into());
+            if onboarding.get_step() != "vault-ready" {
+                return Err("\"Vault is ready\" should follow confirming the phrase".into());
             }
             // The main window has live vault data without a restart.
             if bridge.get_spaces().row_count() == 0 {

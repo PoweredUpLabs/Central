@@ -1,5 +1,5 @@
-//! First-party plugin list and the shell's plugin registry (`ENG.XRT.010.201.COR`,
-//! `ENG.OPS.080.101.BLD`).
+//! First-party plugin list and the shell's plugin registry (`ENG.EXH.010.201.COR`,
+//! `DEV.OPS.080.101.BLD`).
 //!
 //! Each first-party plugin is one crate under `plugins/`, one Cargo feature `plugin-<name>` and
 //! one line in [`first_party`]. Which plugins are installed, and their settings, live in
@@ -174,6 +174,9 @@ impl PluginRuntime {
             if let Err(e) = self.sync_plugin_grants(&id, true) {
                 tracing::warn!("plugin {id} grants not synced: {e}");
             }
+            if let Err(e) = self.host.refresh_type_registration(&id) {
+                tracing::warn!("plugin {id} types not synced: {e}");
+            }
         }
     }
 
@@ -317,11 +320,16 @@ fn bind_ai_voice_host(_host: &PluginHost, _plugin_id: &str) {}
 static RUNTIME: OnceLock<PluginRuntime> = OnceLock::new();
 
 /// The app's plugin runtime, started on first use with the first-party plugins and the
-/// config directory from `XDG_CONFIG_HOME`.
+/// config directory from `XDG_CONFIG_HOME`. Outside the app (tests), the config directory is an
+/// empty temporary one.
 pub fn runtime() -> &'static PluginRuntime {
     RUNTIME.get_or_init(|| {
-        let dirs = crate::app_dirs(&|key| std::env::var(key).ok());
-        PluginRuntime::start_with(&dirs.config, first_party(), os_secret_store())
+        let config = if vault_keys::real_profile_in_use() {
+            crate::app_dirs(&|key| std::env::var(key).ok()).config
+        } else {
+            vault_keys::isolated_profile_dir().join("config")
+        };
+        PluginRuntime::start_with(&config, first_party(), os_secret_store())
     })
 }
 
@@ -337,10 +345,24 @@ mod tests {
 
     const HELLO: &str = "central-plugin-hello";
 
+    /// `CNTRL-B-009`: a test never gets the person's own plugin settings or secrets.
+    #[test]
+    fn cntrl_b_009_runtime_is_isolated_outside_the_app() {
+        assert!(os_secret_store().is_none());
+        let isolated = vault_keys::isolated_profile_dir();
+        assert!(isolated.starts_with(std::env::temp_dir()));
+        assert!(runtime().prefs_path.starts_with(&isolated));
+    }
+
     #[test]
     fn install_and_settings_survive_a_restart() {
         let dir = tempfile::tempdir().unwrap();
+        // Install and uninstall sync plugin grants, which needs an open vault.
+        let vault = Arc::new(Mutex::new(
+            VaultManager::init_or_load(&dir.path().join("vault")).unwrap(),
+        ));
         let rt = PluginRuntime::start(dir.path(), hello());
+        rt.connect_vault(vault.clone());
         let entry = &rt.host().catalog()[0];
         assert_eq!(entry.id, HELLO);
         assert_eq!(entry.tier.key(), "central-verified");
@@ -359,6 +381,7 @@ mod tests {
         assert!(body.contains("Howdy"), "{body}");
 
         let again = PluginRuntime::start(dir.path(), hello());
+        again.connect_vault(vault.clone());
         assert!(again.host().is_installed(HELLO));
         let out = again
             .host()

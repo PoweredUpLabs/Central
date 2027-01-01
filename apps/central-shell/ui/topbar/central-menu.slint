@@ -1,0 +1,65 @@
+// Central menu (`#694`, `CNTRL-F-373`).
+// Source: Team Library `NBPi6LZ9HKe2En69WBqo7N` node `313:401`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component CentralMenu inherits Rectangle {
+    in-out property <bool> open: false;
+    callback new-window();
+    callback settings();
+    callback shortcuts();
+    callback check-updates();
+    callback lock-vault();
+    callback quit();
+
+    width: 240px;
+    height: root.open ? menu-col.preferred-height : 0px;
+    visible: root.open;
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-bg-surface-elevated;
+    border-width: 1px;
+    border-color: CentralTokens.color-border-subtle;
+    accessible-role: list;
+    accessible-label: "SHL.TTL.410.101.DSK";
+
+    menu-col := VerticalLayout {
+        padding: CentralTokens.spacing-xs;
+        spacing: 2px;
+
+        for item[idx] in [
+            "New window",
+            "Settings",
+            "Keyboard shortcuts",
+            "Check for updates",
+            "Lock Central",
+            "Quit Central",
+        ] : Rectangle {
+            height: 30px;
+            border-radius: CentralTokens.radius-sm;
+            background: ta.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+            Text {
+                x: CentralTokens.spacing-sm;
+                text: item;
+                color: idx == 5 ? CentralTokens.color-label-red : CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+            }
+
+            ta := TouchArea {
+                mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: "SHL.TTL.410.101.DSK";
+                accessible-value: item;
+                clicked => {
+                    if idx == 0 { root.new-window(); }
+                    if idx == 1 { root.settings(); }
+                    if idx == 2 { root.shortcuts(); }
+                    if idx == 3 { root.check-updates(); }
+                    if idx == 4 { root.lock-vault(); }
+                    if idx == 5 { root.quit(); }
+                    root.open = false;
+                }
+            }
+        }
+    }
+}

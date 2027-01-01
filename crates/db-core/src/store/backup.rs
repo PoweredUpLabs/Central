@@ -11,8 +11,8 @@ use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
 use crate::store::account::{self, copy_vault_secrets, default_secrets_path};
+use crate::store::at_rest;
 use crate::store::crash::{checkpoint_wal, map_io};
-use crate::store::lock::VaultLock;
 use crate::vault::{VaultError, VaultManager};
 
 /// Manifest written beside every scheduled vault backup.
@@ -33,23 +33,15 @@ pub const MANIFEST_FILE: &str = "manifest.toml";
 /// [`scheduled_backup_open`]. This path acquires the exclusive lock itself and
 /// therefore fails if the vault is already open in-process.
 pub fn scheduled_backup(vault_dir: &Path, dest_dir: &Path) -> Result<BackupManifest, VaultError> {
-    let _lock = VaultLock::acquire(vault_dir)?;
-    let db_path = vault_dir.join("vault.sqlite");
-    if !db_path.exists() {
+    if !vault_dir.join("vault.sqlite").exists() {
         return Err(VaultError::InvalidInput(format!(
             "no vault.sqlite at {}",
             vault_dir.display()
         )));
     }
-    let conn = Connection::open(&db_path)
-        .map_err(|e| VaultError::InvalidInput(format!("open vault for backup: {e}")))?;
-    conn.execute_batch("PRAGMA journal_mode = WAL;")
-        .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
-    checkpoint_wal(&conn)?;
-    let account_public_key = read_account_pubkey_fallback(vault_dir, &conn)?;
-    let object_count = count_objects(&conn)?;
-    drop(conn);
-    write_backup_tree(vault_dir, dest_dir, None, &account_public_key, object_count)
+    // The database is encrypted: only opening the vault, with its key, can read it.
+    let vault = VaultManager::init_or_load(vault_dir)?;
+    scheduled_backup_open(&vault, dest_dir)
 }
 
 /// Whole-vault backup while a [`VaultManager`] already holds the lock.
@@ -64,7 +56,7 @@ pub fn scheduled_backup_open(
     write_backup_tree(
         vault.data_dir(),
         dest_dir,
-        Some(conn),
+        conn,
         &account_public_key,
         object_count,
     )
@@ -73,7 +65,7 @@ pub fn scheduled_backup_open(
 fn write_backup_tree(
     vault_dir: &Path,
     dest_dir: &Path,
-    open_conn: Option<&Connection>,
+    conn: &Connection,
     account_public_key: &str,
     object_count: u64,
 ) -> Result<BackupManifest, VaultError> {
@@ -88,14 +80,7 @@ fn write_backup_tree(
     }
     fs::create_dir_all(dest_dir).map_err(map_io)?;
 
-    let dest_db = dest_dir.join("vault.sqlite");
-    if let Some(conn) = open_conn {
-        vacuum_into(conn, &dest_db)?;
-    } else {
-        let src = Connection::open(vault_dir.join("vault.sqlite"))
-            .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
-        vacuum_into(&src, &dest_db)?;
-    }
+    vacuum_into(conn, &dest_dir.join("vault.sqlite"))?;
 
     // Copy supporting trees (skip live sqlite / lock / wal — vacuum already consistent).
     let am = vault_dir.join("automerge");
@@ -110,6 +95,7 @@ fn write_backup_tree(
         "automerge_actor.json",
         "owner-device-props.json",
         "frontier.json",
+        crate::store::at_rest::HEADER_FILE,
     ] {
         let from = vault_dir.join(name);
         if from.is_file() {
@@ -171,6 +157,17 @@ pub fn restore_backup(backup_dir: &Path, dest_dir: &Path) -> Result<(), VaultErr
     // Do not keep the lock file from a backup copy.
     let _ = fs::remove_file(dest_dir.join("central.lock"));
 
+    // Compare against the backup contents, not against what opening may migrate in.
+    let verify_conn = at_rest::open_database(dest_dir)?;
+    let count = count_objects(&verify_conn)?;
+    if count != manifest.object_count {
+        return Err(VaultError::InvalidInput(format!(
+            "restored object count {count} != manifest {}",
+            manifest.object_count
+        )));
+    }
+    drop(verify_conn);
+
     // Verify by opening and running integrity.
     let vault = VaultManager::init_or_load(dest_dir)?;
     let report = vault.check_integrity()?;
@@ -178,13 +175,6 @@ pub fn restore_backup(backup_dir: &Path, dest_dir: &Path) -> Result<(), VaultErr
         return Err(VaultError::InvalidInput(format!(
             "restored vault failed integrity: {}",
             report.sqlite_message
-        )));
-    }
-    let count = count_objects(vault.indexer.connection())?;
-    if count != manifest.object_count {
-        return Err(VaultError::InvalidInput(format!(
-            "restored object count {count} != manifest {}",
-            manifest.object_count
         )));
     }
     drop(vault);
@@ -214,30 +204,6 @@ fn count_objects(conn: &Connection) -> Result<u64, VaultError> {
         .query_row("SELECT COUNT(*) FROM objects", [], |row| row.get(0))
         .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
     Ok(n as u64)
-}
-
-fn read_account_pubkey_fallback(vault_dir: &Path, conn: &Connection) -> Result<String, VaultError> {
-    // Prefer account space owner when present.
-    if let Ok(pk) = conn.query_row(
-        "SELECT owner_pubkey FROM spaces WHERE space_id = ?1 LIMIT 1",
-        [account::ACCOUNT_SPACE_ID],
-        |row| row.get::<_, String>(0),
-    ) {
-        if !pk.is_empty() {
-            return Ok(pk);
-        }
-    }
-    if let Ok(pk) = conn.query_row(
-        "SELECT owner_pubkey FROM spaces ORDER BY space_id LIMIT 1",
-        [],
-        |row| row.get::<_, String>(0),
-    ) {
-        return Ok(pk);
-    }
-    let _ = vault_dir;
-    Err(VaultError::InvalidInput(
-        "cannot determine account public key for backup manifest".into(),
-    ))
 }
 
 fn copy_dir_recursive(src: &Path, dest: &Path) -> Result<(), VaultError> {

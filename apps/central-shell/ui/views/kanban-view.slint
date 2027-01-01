@@ -1,7 +1,130 @@
-// Sprint 47 — kanban layout body (`CVS.QRY.220.*.DSK`).
-import { CentralTokens } from "../design-tokens.slint";
-import { ViewsUiBridge } from "views-bridge.slint";
+// Kanban view (`CVS.QRY.220.201.DSK`) — kanban layout body.
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1112:16022`.
+import { CentralIcons, CentralTokens } from "../design-tokens.slint";
+import { ViewsUiBridge, UiViewRow, UiViewCard } from "views-bridge.slint";
 import { StrikeTitle } from "../strike-title.slint";
+import { CentralGlyphs } from "../primitives.slint";
+import { Checkbox, CheckboxSize } from "../components/checkbox.slint";
+import { Avatar, AvatarSize } from "../components/avatar.slint";
+
+// `CVS.QRY.220.205.DSK` — one task card (Figma "task card" in frame `1112:16022`).
+component BoardCard inherits Rectangle {
+    in property <UiViewRow> item;
+    in property <UiViewCard> detail;
+    property <bool> has-properties: root.detail.due_label != "" || root.detail.priority != "";
+    property <bool> has-footer: root.detail.assignee != "" || root.detail.project != "";
+
+    background: CentralTokens.color-surface-background;
+    border-radius: CentralTokens.radius-md;
+    border-width: keys.has-focus ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    accessible-role: list-item;
+    accessible-label: "CVS.QRY.220.205.DSK";
+    accessible-value: root.item.id;
+    accessible-action-default => { ViewsUiBridge.open_beside(root.item.id); }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                ViewsUiBridge.open_beside(root.item.id);
+                return accept;
+            }
+            reject
+        }
+    }
+
+    // Under the content, so the Done box keeps its own clicks.
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { ViewsUiBridge.open_beside(root.item.id); }
+    }
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            height: 20px;
+            VerticalLayout {
+                alignment: center;
+                Checkbox {
+                    size: CheckboxSize.compact;
+                    checked: root.item.done;
+                    toggled(done) => { ViewsUiBridge.set_card_done(root.item.id, done); }
+                }
+            }
+            StrikeTitle {
+                text: root.item.title;
+                done: root.item.done;
+                font-size: CentralTokens.font-body-md;
+                font-weight: 500;
+            }
+        }
+
+        if root.has-properties : HorizontalLayout {
+            alignment: start;
+            spacing: CentralTokens.spacing-xs;
+            height: 23px;
+            if root.detail.due_label != "" : HorizontalLayout {
+                spacing: CentralTokens.spacing-2xs;
+                VerticalLayout {
+                    alignment: center;
+                    Image {
+                        source: CentralIcons.event;
+                        colorize: CentralTokens.color-on-surface;
+                        width: 14px;
+                        height: 14px;
+                    }
+                }
+                Text {
+                    text: root.detail.overdue ? root.detail.due_label + ", overdue" : root.detail.due_label;
+                    color: root.detail.overdue ? CentralTokens.color-label-red : CentralTokens.color-on-surface-muted;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 500;
+                    vertical-alignment: center;
+                    accessible-role: text;
+                    accessible-value: self.text;
+                }
+            }
+            if root.detail.priority != "" : Rectangle {
+                border-radius: CentralTokens.radius-md;
+                background: CentralGlyphs.token-bg(root.detail.priority_color);
+                accessible-role: text;
+                accessible-value: root.detail.priority;
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-md;
+                    padding-right: CentralTokens.spacing-md;
+                    Text {
+                        text: root.detail.priority;
+                        color: CentralGlyphs.token-fg(root.detail.priority_color);
+                        font-size: CentralTokens.font-label;
+                        font-weight: 500;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+
+        if root.has-footer : HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            height: 20px;
+            if root.detail.assignee != "" : Avatar {
+                initials: root.detail.assignee;
+                size: AvatarSize.small;
+            }
+            Text {
+                text: root.detail.project;
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-caption;
+                font-weight: 500;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                overflow: elide;
+            }
+        }
+    }
+}
 
 export component KanbanView inherits VerticalLayout {
     spacing: CentralTokens.spacing-xs;
@@ -111,7 +234,7 @@ export component KanbanView inherits VerticalLayout {
                 background: CentralTokens.color-accent-primary;
                 Text {
                     text: "Move";
-                    color: CentralTokens.color-text-primary;
+                    color: CentralTokens.color-on-accent;
                     font-size: 10px;
                     font-weight: 700;
                     horizontal-alignment: center;
@@ -134,7 +257,7 @@ export component KanbanView inherits VerticalLayout {
     }
 
     HorizontalLayout {
-        spacing: CentralTokens.spacing-sm;
+        spacing: 12px;
         vertical-stretch: 1;
         accessible-role: list;
         accessible-label: "CVS.QRY.220.201.DSK";
@@ -143,7 +266,7 @@ export component KanbanView inherits VerticalLayout {
         for col in ViewsUiBridge.kanban_columns : Rectangle {
             visible: !col.hidden;
             horizontal-stretch: 1;
-            min-width: 140px;
+            min-width: 272px;
             background: CentralTokens.color-bg-rail-outer;
             border-radius: CentralTokens.radius-md;
             border-width: 2px;
@@ -153,8 +276,8 @@ export component KanbanView inherits VerticalLayout {
             accessible-value: col.key;
 
             VerticalLayout {
-                padding: CentralTokens.spacing-sm;
-                spacing: CentralTokens.spacing-xs;
+                padding: 8px;
+                spacing: 8px;
 
                 Text {
                     text: col.key;
@@ -170,25 +293,9 @@ export component KanbanView inherits VerticalLayout {
                 }
 
                 // A card per object, like Anytype's board.
-                for card in col.cards : Rectangle {
-                    height: 28px;
-                    background: CentralTokens.color-bg-surface-card;
-                    border-radius: CentralTokens.radius-sm;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
-                    accessible-role: list-item;
-                    accessible-label: "CVS.QRY.220.205.DSK";
-                    accessible-value: card.id;
-                    HorizontalLayout {
-                        padding-left: CentralTokens.spacing-sm;
-                        padding-right: CentralTokens.spacing-sm;
-                        StrikeTitle {
-                            text: card.title;
-                            done: card.done;
-                            font-size: CentralTokens.font-caption;
-                            font-weight: 600;
-                        }
-                    }
+                for card[index] in col.cards : BoardCard {
+                    item: card;
+                    detail: col.details[index];
                 }
 
                 Rectangle {

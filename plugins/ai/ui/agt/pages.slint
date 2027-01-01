@@ -1,0 +1,441 @@
+// The agent pages (CNTRL-F-020, #948), from Screens & Workflows: home `1272:4`, Waiting on
+// you `1253:967`, Stop all `1253:1397`, run `1253:1810`, local models `1272:1686`, tool
+// grants `1253:2225`, agent chat `1272:820` and `1253:194`, chat beside an object `1272:1219`.
+// The shell gives them the canvas and the right rail and nothing else.
+import { CentralTokens, CentralIcons } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { Button, ButtonStyle } from "../../../../apps/central-shell/ui/components/button.slint";
+import { Chip, ChipColor } from "../../../../apps/central-shell/ui/components/chip.slint";
+import { Avatar } from "../../../../apps/central-shell/ui/components/avatar.slint";
+import { AgentPagesBridge, AgentTone, AgentWaitingRow } from "pages-bridge.slint";
+import {
+    AgentIcons, Body, Muted, Heading, Mid, ToneChip, TwoLines, PageHeader, StopAllButton, PageCard,
+    CardRow, AnswerButtons, WaitingRow, RunningRow, StepRow, ModelRow, GrantRow, MessageList,
+    ApprovalCard, Composer, IconPress,
+} from "pages-parts.slint";
+
+component Notice inherits Rectangle {
+    border-radius: CentralTokens.radius-md;
+    background: CentralTokens.color-surface-elevated;
+    accessible-role: text;
+    accessible-label: "AGT.CMD.210.201.DSK";
+    accessible-value: "notice|" + AgentPagesBridge.notice;
+    HorizontalLayout {
+        padding: 12px;
+        Body {
+            text: AgentPagesBridge.notice;
+            wrap: word-wrap;
+        }
+    }
+}
+
+component AgentsCard inherits PageCard {
+    heading: "Agents";
+    code: "AGT.CMD.310.101.DSK";
+    opens: true;
+    open => { AgentPagesBridge.open("running", ""); }
+    if AgentPagesBridge.agents.length == 0 : Muted {
+        text: "No agents yet. Add one from Agents in the Space.";
+        wrap: word-wrap;
+    }
+    for agent in AgentPagesBridge.agents : CardRow {
+        entry: agent;
+        code: "AGT.CMD.310.101.DSK";
+        clicked => { AgentPagesBridge.open("chat", agent.id); }
+    }
+}
+
+component TasksCard inherits PageCard {
+    heading: "Background tasks";
+    code: "AGT.CMD.210.202.DSK";
+    if AgentPagesBridge.tasks.length == 0 : Muted {
+        text: "Nothing has run in the background yet.";
+        wrap: word-wrap;
+    }
+    for task in AgentPagesBridge.tasks : CardRow {
+        entry: task;
+        has-icon: true;
+        icon: AgentIcons.history;
+        code: "AGT.CMD.210.202.DSK";
+        clicked => { AgentPagesBridge.open(task.id == "" ? "running" : "run", task.id); }
+    }
+}
+
+component WaitingCard inherits PageCard {
+    heading: "Waiting on you";
+    code: "AGT.CMD.310.102.DSK";
+    opens: true;
+    open => { AgentPagesBridge.open("waiting", ""); }
+    if AgentPagesBridge.waiting.length == 0 : Muted {
+        text: "Nothing needs your OK.";
+        wrap: word-wrap;
+    }
+    for item in AgentPagesBridge.waiting : VerticalLayout {
+        spacing: 8px;
+        TwoLines {
+            name: item.action;
+            detail: item.agent + (item.when == "" ? "" : " · " + item.when);
+        }
+        AnswerButtons { id: item.id; }
+    }
+}
+
+component MemoryCard inherits PageCard {
+    heading: "Procedural memory";
+    code: "AGT.CMD.210.203.DSK";
+    if AgentPagesBridge.memory.length == 0 : Muted {
+        text: "Notes tagged Procedure show here, for agents to follow.";
+        wrap: word-wrap;
+    }
+    for note in AgentPagesBridge.memory : CardRow {
+        entry: note;
+        has-icon: true;
+        icon: AgentIcons.note;
+        code: "AGT.CMD.210.203.DSK";
+        clicked => { AgentPagesBridge.open-memory(note.id); }
+    }
+}
+
+component HomePage inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 16px;
+    PageHeader {
+        title: "Agents Central";
+        detail: "Your agents, what they are doing, and what waits on you.";
+        code: "AGT.CMD.210.201.DSK";
+        Button {
+            label: "Local models";
+            style: ButtonStyle.outline;
+            code: "AGT.CMD.310.201.DSK";
+            value: "open";
+            clicked => { AgentPagesBridge.open("models", ""); }
+        }
+        StopAllButton { }
+    }
+    if AgentPagesBridge.notice != "" : Notice { }
+    if !root.narrow : HorizontalLayout {
+        spacing: 16px;
+        VerticalLayout {
+            width: (root.width - 16px) / 2;
+            alignment: start;
+            spacing: 16px;
+            AgentsCard { }
+            TasksCard { }
+        }
+        VerticalLayout {
+            width: (root.width - 16px) / 2;
+            alignment: start;
+            spacing: 16px;
+            WaitingCard { }
+            MemoryCard { }
+        }
+    }
+    if root.narrow : VerticalLayout {
+        spacing: 16px;
+        WaitingCard { }
+        AgentsCard { }
+        TasksCard { }
+        MemoryCard { }
+    }
+}
+
+component WaitingPage inherits VerticalLayout {
+    in property <bool> narrow;
+    property <int> count: AgentPagesBridge.waiting.length;
+    spacing: 16px;
+    PageHeader {
+        title: "Waiting on you";
+        code: "AGT.CMD.210.208.DSK";
+        detail: root.count == 0 ? "Nothing needs your OK."
+            : root.count == 1 ? "1 action needs your OK. Nothing runs until you answer."
+            : root.count + " actions need your OK. Nothing runs until you answer.";
+        StopAllButton { }
+    }
+    for item in AgentPagesBridge.waiting : WaitingRow {
+        request: item;
+        narrow: root.narrow;
+    }
+}
+
+component RunningPage inherits VerticalLayout {
+    spacing: 16px;
+    PageHeader {
+        title: "Agents Central";
+        detail: "Stop all ends every session and declines every waiting approval.";
+        StopAllButton { }
+    }
+    if AgentPagesBridge.notice != "" : Notice { }
+    Heading { text: "Running now"; }
+    if AgentPagesBridge.running.length == 0 : Muted {
+        text: "No agents yet.";
+    }
+    for agent in AgentPagesBridge.running : RunningRow {
+        entry: agent;
+        clicked => { AgentPagesBridge.open("chat", agent.id); }
+    }
+}
+
+component RunPage inherits VerticalLayout {
+    spacing: 16px;
+    PageHeader {
+        title: AgentPagesBridge.run-title;
+        detail: AgentPagesBridge.run-detail;
+        code: "AGT.CMD.210.205.DSK";
+        if AgentPagesBridge.run-status != "" : Mid {
+            ToneChip {
+                label: AgentPagesBridge.run-status;
+                state: AgentPagesBridge.run-tone;
+            }
+        }
+        if AgentPagesBridge.run-can-undo : Mid {
+            Button {
+                label: "Undo run";
+                style: ButtonStyle.outline;
+                has-icon: true;
+                icon: AgentIcons.undo;
+                code: "AGT.CMD.210.205.DSK";
+                value: "undo";
+                clicked => { AgentPagesBridge.undo-run(AgentPagesBridge.run-id); }
+            }
+        }
+    }
+    if AgentPagesBridge.notice != "" : Notice { }
+    PageCard {
+        code: "AGT.CMD.310.107.DSK";
+        if AgentPagesBridge.run-steps.length == 0 : Muted {
+            text: "This run only wrote a reply. It changed nothing.";
+            wrap: word-wrap;
+        }
+        for step in AgentPagesBridge.run-steps : StepRow { step: step; }
+    }
+    Muted {
+        text: "Undo puts back the old values and moves new objects to the Bin. Actions outside Central stay as they are.";
+        wrap: word-wrap;
+    }
+}
+
+component ModelsPage inherits VerticalLayout {
+    spacing: 16px;
+    PageHeader {
+        title: "Local models";
+        detail: "Model files (GGUF) stay on this device.";
+        code: "AGT.CMD.310.201.DSK";
+    }
+    if AgentPagesBridge.notice != "" : Notice { }
+    Heading { text: "On this device"; }
+    if AgentPagesBridge.loading : Muted { text: "Looking for local models…"; }
+    if !AgentPagesBridge.loading && AgentPagesBridge.models.length == 0 : Muted {
+        text: "No local model is running. Start Ollama, LM Studio or llama.cpp and it shows up here.";
+        wrap: word-wrap;
+    }
+    for model in AgentPagesBridge.models : ModelRow { model: model; }
+}
+
+component GrantsPage inherits VerticalLayout {
+    spacing: 16px;
+    PageHeader {
+        title: "Tool grants";
+        detail: "What " + AgentPagesBridge.agent-name + " may do. You can make a rule stricter, never looser than its default.";
+        code: "AGT.PRF.110.404.DSK";
+    }
+    if AgentPagesBridge.notice != "" : Notice { }
+    if AgentPagesBridge.grants.length == 0 : Muted { text: "No tools are connected yet."; }
+    for group in AgentPagesBridge.grants : VerticalLayout {
+        spacing: 16px;
+        Heading { text: group.title; }
+        PageCard {
+            code: "AGT.CMD.310.107.DSK";
+            for grant in group.rows : GrantRow { grant: grant; }
+        }
+    }
+}
+
+component Working inherits HorizontalLayout {
+    padding-left: 16px;
+    Muted {
+        text: AgentPagesBridge.agent-name + " is working on it…";
+        font-size: CentralTokens.font-body-md;
+    }
+}
+
+component ChatPage inherits VerticalLayout {
+    in property <bool> narrow;
+    in property <length> lane-width;
+    spacing: 16px;
+    PageHeader {
+        title: AgentPagesBridge.agent-name;
+        detail: AgentPagesBridge.agent-detail;
+        code: "AGT.PRF.210.501.DSK";
+        Mid {
+            Button {
+                label: "Tool grants";
+                style: ButtonStyle.text-neutral;
+                code: "AGT.PRF.110.404.DSK";
+                value: "open";
+                clicked => { AgentPagesBridge.open("grants", AgentPagesBridge.agent-id); }
+            }
+        }
+        Mid {
+            ToneChip {
+                label: AgentPagesBridge.agent-status;
+                state: AgentPagesBridge.agent-tone;
+            }
+        }
+    }
+    MessageList {
+        lane-width: root.lane-width;
+        messages: AgentPagesBridge.messages;
+    }
+    if AgentPagesBridge.replying : Working { }
+    for item in AgentPagesBridge.chat-waiting : ApprovalCard {
+        request: item;
+        narrow: root.narrow;
+    }
+    if AgentPagesBridge.notice != "" : Notice { }
+    Composer {
+        placeholder: "Message " + AgentPagesBridge.agent-name;
+        enabled: !AgentPagesBridge.replying;
+    }
+}
+
+// The canvas page: 900px wide at most, centred, and it scrolls when it is taller.
+export component AgentPagesHost inherits Rectangle {
+    // The shell sets the size, so the page never asks for one.
+    min-width: 0px;
+    preferred-width: 0px;
+    max-width: 10000px;
+    min-height: 0px;
+    preferred-height: 0px;
+    max-height: 10000px;
+    property <length> content-width: min(900px, root.width - 48px);
+    property <bool> narrow: root.content-width < 640px;
+    background: CentralTokens.color-surface-background;
+    accessible-role: groupbox;
+    accessible-label: "AGT.CMD.210.201.DSK";
+    accessible-value: "page|" + AgentPagesBridge.page;
+
+    // Clicks on the page stay on the page.
+    TouchArea { }
+
+    Timer {
+        interval: 1s;
+        running: AgentPagesBridge.page != "";
+        triggered => { AgentPagesBridge.tick(); }
+    }
+
+    scroll := Flickable {
+        x: 0px;
+        y: 0px;
+        width: root.width;
+        height: root.height;
+        viewport-width: root.width;
+        viewport-height: max(self.height, content.preferred-height);
+        content := VerticalLayout {
+            x: (root.width - root.content-width) / 2;
+            y: 0px;
+            width: root.content-width;
+            height: self.preferred-height;
+            padding-top: 36px;
+            padding-bottom: 40px;
+            alignment: start;
+            if AgentPagesBridge.page == "home" : HomePage { narrow: root.narrow; }
+            if AgentPagesBridge.page == "waiting" : WaitingPage { narrow: root.narrow; }
+            if AgentPagesBridge.page == "running" : RunningPage { }
+            if AgentPagesBridge.page == "run" : RunPage { }
+            if AgentPagesBridge.page == "models" : ModelsPage { }
+            if AgentPagesBridge.page == "grants" : GrantsPage { }
+            if AgentPagesBridge.page == "chat" : ChatPage { narrow: root.narrow; lane-width: root.content-width; }
+        }
+    }
+
+    // A chat stays at its newest line.
+    property <length> chat-height: content.preferred-height;
+    changed chat-height => {
+        if AgentPagesBridge.page == "chat" {
+            scroll.viewport-y = min(0px, scroll.height - max(scroll.height, content.preferred-height));
+        }
+    }
+    property <string> watched-page: AgentPagesBridge.page;
+    changed watched-page => {
+        if root.watched-page != "chat" {
+            scroll.viewport-y = 0px;
+        }
+    }
+}
+
+// The chat beside an open object (AGT.CMD.010.001), in the shell's right rail.
+export component AgentChatRail inherits Rectangle {
+    property <length> lane-width: max(0px, root.width - 24px);
+    accessible-role: groupbox;
+    accessible-label: "AGT.CMD.010.001.DSK";
+    accessible-value: AgentPagesBridge.agent-id;
+    clip: true;
+    TouchArea { }
+    Timer {
+        interval: 1s;
+        running: AgentPagesBridge.page == "";
+        triggered => { AgentPagesBridge.tick(); }
+    }
+    VerticalLayout {
+        padding-top: 12px;
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-bottom: 16px;
+        spacing: 12px;
+        HorizontalLayout {
+            height: 40px;
+            spacing: 12px;
+            Mid {
+                Avatar { initials: AgentPagesBridge.agent-initials; }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 2px;
+                Heading {
+                    text: AgentPagesBridge.agent-name;
+                    overflow: elide;
+                }
+                Muted {
+                    text: AgentPagesBridge.agent-detail;
+                    overflow: elide;
+                }
+            }
+            IconPress {
+                icon: AgentIcons.close;
+                code: "AGT.CMD.010.001.DSK";
+                value: "close";
+                clicked => { AgentPagesBridge.close-rail(); }
+            }
+        }
+        list := Flickable {
+            vertical-stretch: 1;
+            viewport-width: self.width;
+            viewport-height: max(self.height, messages.preferred-height);
+            property <length> chat-height: messages.preferred-height;
+            changed chat-height => {
+                self.viewport-y = min(0px, self.height - max(self.height, messages.preferred-height));
+            }
+            messages := VerticalLayout {
+                y: 0px;
+                width: parent.width;
+                height: self.preferred-height;
+                spacing: 12px;
+                alignment: start;
+                MessageList {
+                    lane-width: root.lane-width;
+                    messages: AgentPagesBridge.messages;
+                }
+                if AgentPagesBridge.replying : Working { }
+                for item in AgentPagesBridge.chat-waiting : ApprovalCard {
+                    request: item;
+                    narrow: true;
+                }
+                if AgentPagesBridge.notice != "" : Notice { }
+            }
+        }
+        Composer {
+            placeholder: "Ask about this note";
+            enabled: !AgentPagesBridge.replying;
+        }
+    }
+}

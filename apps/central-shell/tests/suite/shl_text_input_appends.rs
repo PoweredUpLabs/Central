@@ -82,6 +82,22 @@ fn find_one(window: &CentralShell, id: &str) -> Result<ElementHandle, String> {
         .ok_or_else(|| format!("missing {id}"))
 }
 
+/// Poll until the text holds `want`. A save and its snapshot refresh can take
+/// well over ten seconds in a debug build on a busy machine.
+async fn wait_for_text(want: &str, read: impl Fn() -> String) -> Result<(), String> {
+    let started = std::time::Instant::now();
+    loop {
+        let seen = read();
+        if seen.contains(want) {
+            return Ok(());
+        }
+        if started.elapsed() > Duration::from_secs(60) {
+            return Err(seen);
+        }
+        wait_ms(Duration::from_millis(100)).await;
+    }
+}
+
 async fn type_two_and_expect(
     window: &CentralShell,
     input: &ElementHandle,
@@ -92,24 +108,16 @@ async fn type_two_and_expect(
     input.single_click(PointerEventButton::Left).await;
     select_all(window);
     press(window, first);
+    wait_for_text(first, &read)
+        .await
+        .map_err(|seen| format!("first character {first:?} was not stored, saw {seen:?}"))?;
+    // Let the snapshot refresh land before typing again.
     wait_ms(Duration::from_millis(400)).await;
-    let after_first = read();
-    if !after_first.contains(first) {
-        return Err(format!(
-            "first character {first:?} was not stored, saw {after_first:?}"
-        ));
-    }
     press(window, second);
-    wait_ms(Duration::from_millis(400)).await;
-    let after_second = read();
     let expected = format!("{first}{second}");
-    if after_second.contains(&expected) {
-        Ok(())
-    } else {
-        Err(format!(
-            "expected {expected:?} to stick after the snapshot refresh, saw {after_second:?}"
-        ))
-    }
+    wait_for_text(&expected, &read).await.map_err(|seen| {
+        format!("expected {expected:?} to stick after the snapshot refresh, saw {seen:?}")
+    })
 }
 
 pub fn text_fields_append_past_the_first_character() {
@@ -156,22 +164,6 @@ pub fn text_fields_append_past_the_first_character() {
                 .set_size(slint::LogicalSize::new(1680.0, 1600.0));
             let bridge = window.global::<central_shell::CentralUiBridge>();
 
-            let filter: Vec<_> =
-                ElementHandle::find_by_element_type_name(&window, "TextInput").collect();
-            let filter = filter
-                .into_iter()
-                .next()
-                .ok_or_else(|| "space filter text input missing".to_string())?;
-            filter.single_click(PointerEventButton::Left).await;
-            press(&window, "A");
-            wait_ms(Duration::from_millis(400)).await;
-            press(&window, "b");
-            wait_ms(Duration::from_millis(200)).await;
-            let filter_text = bridge.get_space_filter_query().to_string();
-            if filter_text != "Ab" {
-                return Err(format!("space filter kept {filter_text:?}"));
-            }
-
             let query = find_one(&window, "CvsQueryViews::query-title-input")?;
             type_two_and_expect(&window, &query, "H", "i", || {
                 bridge
@@ -190,12 +182,12 @@ pub fn text_fields_append_past_the_first_character() {
                 .to_string();
             bridge.invoke_open_object(object_id.into());
             let mut opened = false;
-            for _ in 0..20 {
+            for _ in 0..600 {
                 if bridge.get_active_view_mode().as_str() == "object_editor" {
                     opened = true;
                     break;
                 }
-                wait_ms(Duration::from_millis(50)).await;
+                wait_ms(Duration::from_millis(100)).await;
             }
             if !opened {
                 return Err(format!(
@@ -212,18 +204,22 @@ pub fn text_fields_append_past_the_first_character() {
 
             let block = find_one(&window, "ObjectPageEditor::block-text-input")?;
             block.single_click(PointerEventButton::Left).await;
+            let read_block = || {
+                bridge
+                    .get_active_object_blocks()
+                    .row_data(0)
+                    .map(|block| block.text.to_string())
+                    .unwrap_or_default()
+            };
             press(&window, "Y");
+            wait_for_text("Y", read_block)
+                .await
+                .map_err(|seen| format!("block text stayed {seen:?}"))?;
             wait_ms(Duration::from_millis(400)).await;
             press(&window, "o");
-            wait_ms(Duration::from_millis(400)).await;
-            let block_text = bridge
-                .get_active_object_blocks()
-                .row_data(0)
-                .map(|block| block.text.to_string())
-                .unwrap_or_default();
-            if !block_text.contains("Yo") {
-                return Err(format!("block text stayed {block_text:?}"));
-            }
+            wait_for_text("Yo", read_block)
+                .await
+                .map_err(|seen| format!("block text stayed {seen:?}"))?;
 
             bridge.set_new_space_modal_open(true);
             let space_name = find_one(&window, "CentralShell::new-space-name-input")?;

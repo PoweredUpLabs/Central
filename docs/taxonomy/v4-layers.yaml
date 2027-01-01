@@ -10,11 +10,12 @@ layers:
     name: Core Canvas (Zone 4 modes)
     order: 2
   - code: AGT
-    name: Pepper AI & Agent Spaces
+    name: Central agent & Agent Spaces
     order: 3
-  - code: MKT
-    name: Marketplace Storefront UI
+  - code: EXT
+    name: Extensions (extension hub and marketplace)
     order: 4
+    note: "Storefront only; implementations live in APP/PLG/TOL/PCK/HUB/etc. Proposed tab modules in dewey-proposed.md."
   - code: TOL
     name: Installed Tools (in-shell)
     order: 5
@@ -23,12 +24,21 @@ layers:
     order: 6
     note: "First-party CRM/JRN; third-party pack MMM codes registered when published."
   - code: PLG
-    name: Installed Plugins (bridges)
+    name: Installed Plugins & Connectors (connectors are a plugin subtype)
     order: 7
+    note: "Connector-subtype: BNK, GML, GCL, NFC, MED, ATP; proposed GIT, BYK, VCE. PLG.CHT Central Talk = full plugin (proposed). AIX → AGT (retired 2.0.0, see dewey.md §9.3)."
   - code: HUB
-    name: Public Community Spaces / Hubs
+    name: Community hub & contributions (feeds Unified Library)
     order: 8
-    note: "HUB.CUS + third-party hub MMM codes registered when published. No brand hubs pre-seeded."
+    note: "HUB.CUS adopted; HUB.TMP/COM/SWS/PCK/LYT/TOL proposed in dewey-proposed.md (HUB.COM is a HUB module, not the COM layer). No COM layer."
+  - code: APP
+    name: Applications (dock & companions)
+    order: 9
+    note: "First-party AGT/SKL/TIM; third-party app MMM codes registered when published. Dewey 2.0.0: Ledger APP.LDG; AGT.* replaced APP.AGT."
   - code: ENG
     name: Headless Rust Engines & Ops
-    order: 9
+    order: 10
+  - code: DEV
+    name: Dev tooling (DevOps & docs, smoke tests)
+    order: 11
+    note: "Dewey 2.0.0: DEV.OPS (was DEV.OPS), DEV.TST (was DEV.TST)."

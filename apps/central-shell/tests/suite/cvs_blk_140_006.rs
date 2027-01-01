@@ -183,10 +183,17 @@ async fn set_views() -> Result<(), String> {
             status: "".into(),
             priority: "".into(),
             due: "".into(),
+            due_label: "".into(),
+            tags: Default::default(),
+            cover_color: "".into(),
             inline_a: "".into(),
             inline_b: "".into(),
             inline_c: "".into(),
             done,
+            overdue: Default::default(),
+            priority_color: Default::default(),
+            assignee: Default::default(),
+            project: Default::default(),
         };
         views.set_owner_id("set-tasks".into());
         views.set_rows(rows());
@@ -202,6 +209,7 @@ async fn set_views() -> Result<(), String> {
                 ids_csv: "task-open".into(),
                 titles_csv: OPEN.into(),
                 cards: ModelRc::from(Rc::new(VecModel::from(vec![row("task-open", OPEN, false)]))),
+                details: Default::default(),
             },
             central_shell::UiViewsKanbanColumn {
                 key: "Done".into(),
@@ -210,6 +218,7 @@ async fn set_views() -> Result<(), String> {
                 ids_csv: "task-done".into(),
                 titles_csv: DONE.into(),
                 cards: ModelRc::from(Rc::new(VecModel::from(vec![row("task-done", DONE, true)]))),
+                details: Default::default(),
             },
         ]))));
         views.set_calendar_open_day("2026-12-03".into());
@@ -247,7 +256,7 @@ async fn sidebar_dashboard_and_search() -> Result<(), String> {
         expect_struck(&window, "sidebar Favorites")?;
         bridge.set_space_favorites(ModelRc::default());
 
-        let dash = window.global::<central_shell::CvsDsh>();
+        let dash = window.global::<central_shell::ShlBnt>();
         bridge.set_recent_objects(tasks());
         dash.set_open(true);
         expect_struck(&window, "dashboard Pinned")?;
@@ -255,6 +264,7 @@ async fn sidebar_dashboard_and_search() -> Result<(), String> {
         bridge.set_recent_objects(ModelRc::default());
 
         let hit = |id: &str, title: &str, done: bool| central_shell::UiSearchHit {
+            group: Default::default(),
             object_id: id.into(),
             title: title.into(),
             snippet: "".into(),
@@ -305,6 +315,7 @@ pub fn cvs_qry_220_205_set_board_card_per_object() {
                 ids_csv: "".into(),
                 titles_csv: "".into(),
                 cards: ModelRc::from(Rc::new(VecModel::from(cards))),
+                details: Default::default(),
             };
         views.set_owner_id("set-tasks".into());
         views.set_layout("kanban".into());

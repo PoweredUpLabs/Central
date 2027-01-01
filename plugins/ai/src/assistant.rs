@@ -1,4 +1,4 @@
-//! Plugin-side assistant prefs and invited-space writes (`PLG.AIX.010.201`, `AGT.OBJ.210.503.DSK`).
+//! Plugin-side assistant prefs and invited-space writes (`AGT.RUN.010.201`, `AGT.PRF.210.503.DSK`).
 //!
 //! AI on/off lives in plugin settings (`ai_enabled`), not in the vault. On first activate,
 //! `sprint33_ai.json` in the vault data dir is read once and seeds that setting.
@@ -56,7 +56,7 @@ impl Default for LegacyAiPreference {
     }
 }
 
-/// Result of an invited-space create + bulk edit run (`AGT.OBJ.210.503.DSK`).
+/// Result of an invited-space create + bulk edit run (`AGT.PRF.210.503.DSK`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AssistantWriteResult {
     pub created_id: String,
@@ -67,14 +67,12 @@ pub struct AssistantWriteResult {
     pub space_id: String,
 }
 
-/// `PLG.AIX.010.201` — read legacy `sprint33_ai.json` once when plugin settings have no AI flag.
+/// `AGT.RUN.010.201` — read legacy `sprint33_ai.json` once when plugin settings have no AI flag.
 pub fn legacy_pref(vault: &VaultManager) -> Result<LegacyAiPreference, VaultError> {
-    let path = vault.data_dir().join(LEGACY_AI_PREF_FILE);
-    if !path.exists() {
+    let Some(raw) = vault.read_state_file(LEGACY_AI_PREF_FILE)? else {
         return Ok(LegacyAiPreference::default());
-    }
-    let raw = fs::read_to_string(path)?;
-    Ok(serde_json::from_str(&raw).unwrap_or_default())
+    };
+    Ok(serde_json::from_slice(&raw).unwrap_or_default())
 }
 
 /// Marks a Space as one the owner invited the assistant into.

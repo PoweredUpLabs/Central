@@ -1,0 +1,162 @@
+// Central — Team Library `tab` (`SHL.ENT.011.022.DSK`) and `tab-bar` (`SHL.ENT.011.037.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), nodes `106:350` & `106:421`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export component Tab inherits Rectangle {
+    in property <string> label: "Tab";
+    in property <bool> active: false;
+    in property <bool> closable: true;
+    callback clicked();
+    callback closed();
+    out property <bool> outline-shown;
+
+    width: 160px;
+    height: 28px;
+    border-radius: CentralTokens.radius-full;
+    background: root.active
+        ? CentralTokens.color-bg-surface-active
+        : (touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent);
+    border-width: root.outline-shown ? 1px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    forward-focus: keys;
+    accessible-role: tab;
+    accessible-label: "SHL.ENT.011.022.DSK";
+    accessible-action-default => {
+        root.clicked();
+    }
+
+    keys := FocusScope {
+        focus-gained(reason) => {
+            root.outline-shown = reason == FocusReason.tab-navigation;
+        }
+        focus-lost(reason) => {
+            root.outline-shown = false;
+        }
+        key-pressed(event) => {
+            root.outline-shown = true;
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            if root.closable && (event.text == Key.Delete || event.text == Key.Backspace) {
+                root.closed();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-md;
+        padding-right: CentralTokens.spacing-xs;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.label;
+            color: root.active ? CentralTokens.color-on-surface : CentralTokens.color-on-surface-variant;
+            font-size: CentralTokens.font-body-sm;
+            font-weight: root.active ? 500 : 400;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        if root.closable && touch.has-hover : Rectangle {
+            width: 20px;
+            height: 20px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-full;
+            background: close-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+            Text {
+                text: "×";
+                color: CentralTokens.color-on-surface;
+                font-size: CentralTokens.font-label;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            close-touch := TouchArea {
+                mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: "SHL.ENT.011.022.DSK";
+                accessible-value: "close";
+                clicked => {
+                    root.closed();
+                }
+            }
+        }
+    }
+
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component TabBar inherits Rectangle {
+    in property <[string]> tabs;
+    in property <int> active-index: 0;
+    in property <bool> show-new-tab: true;
+    callback tab-selected(int);
+    callback tab-closed(int);
+    callback new-tab();
+
+    property <bool> bar-shown: root.tabs.length > 1;
+
+    height: root.bar-shown ? 40px : 1px;
+    background: CentralTokens.color-surface;
+    visible: root.bar-shown;
+    accessible-role: tab-list;
+    accessible-label: "SHL.ENT.011.037.DSK";
+
+    bar-touch := TouchArea { }
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
+        alignment: start;
+
+        for title[index] in root.tabs : Tab {
+            y: (parent.height - self.height) / 2;
+            label: title;
+            active: index == root.active-index;
+            clicked => {
+                root.tab-selected(index);
+            }
+            closed => {
+                root.tab-closed(index);
+            }
+        }
+
+        if root.show-new-tab && bar-touch.has-hover : Rectangle {
+            width: 24px;
+            height: 24px;
+            y: (parent.height - self.height) / 2;
+            border-radius: CentralTokens.radius-full;
+            background: plus-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+
+            Text {
+                text: "+";
+                color: plus-touch.has-hover ? CentralTokens.color-on-surface : CentralTokens.color-on-surface-variant;
+                font-size: CentralTokens.font-body-md;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+
+            plus-touch := TouchArea {
+                mouse-cursor: pointer;
+                accessible-role: button;
+                accessible-label: "SHL.ENT.011.037.DSK";
+                accessible-value: "new-tab";
+                clicked => {
+                    root.new-tab();
+                }
+            }
+        }
+    }
+}

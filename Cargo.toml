@@ -6,8 +6,6 @@ members = [
     "crates/db-core",
     "crates/storage-cas",
     "crates/db-sync",
-    "crates/memory-vector",
-    "crates/agent-pepper",
     "crates/ext-runtime",
     "crates/editor-block",
     "crates/ui-bridge",
@@ -27,16 +25,14 @@ members = [
 ]
 
 [workspace.package]
-version = "0.0.2"
+version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-authors = ["Central contributors"]
-
 [workspace.dependencies]
 tokio = { version = "1.40", features = ["full"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-rusqlite = { version = "0.32.1", features = ["bundled"] }
+rusqlite = { version = "0.32.1", features = ["bundled-sqlcipher-vendored-openssl"] }
 automerge = "0.5.11"
 iroh = { version = "0.35.0", default-features = false, features = ["discovery-local-network"] }
 blake3 = { version = "1.5", features = ["serde"] }
@@ -46,9 +42,12 @@ bip39 = { version = "2.2", features = ["rand"] }
 hkdf = "0.12"
 sha2 = "0.10"
 chacha20poly1305 = "0.10"
+aes = "0.8"
+aes-gcm = "0.10"
 argon2 = "0.5"
 zeroize = { version = "1.8", features = ["derive"] }
 secret-service = { version = "5.0", features = ["rt-tokio-crypto-rust"] }
+keyring = { version = "3.6", default-features = false, features = ["apple-native", "linux-native", "windows-native"] }
 axum = { version = "0.7", features = ["ws", "json", "macros"] }
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.5", features = ["cors", "trace"] }
@@ -67,7 +66,7 @@ async-trait = "0.1"
 tempfile = "3.12"
 toml = "0.8"
 ureq = { version = "2.12", default-features = false, features = ["tls"] }
-slint = { version = "1.18.1", default-features = false, features = ["compat-1-2", "std", "backend-default", "renderer-femtovg", "renderer-software"] }
+slint = { version = "1.18.1", default-features = false, features = ["compat-1-2", "std", "backend-default", "renderer-femtovg", "renderer-software", "unstable-winit-030"] }
 slint-build = "1.18.1"
 # Must stay exact-pin-matched to `slint` (Slint testing backend is semver-unstable).
 i-slint-backend-testing = "=1.18.1"
@@ -75,9 +74,6 @@ i-slint-backend-testing = "=1.18.1"
 db-core = { path = "crates/db-core" }
 storage-cas = { path = "crates/storage-cas" }
 db-sync = { path = "crates/db-sync" }
-memory-vector = { path = "crates/memory-vector" }
-agent-pepper = { path = "crates/agent-pepper" }
-ext-runtime = { path = "crates/ext-runtime" }
 editor-block = { path = "crates/editor-block" }
 ui-bridge = { path = "crates/ui-bridge" }
 installed-surfaces = { path = "crates/installed-surfaces" }
@@ -109,7 +105,6 @@ tool-community-engine = { path = "extensions/tool-community-engine" }
 hw-solana-nfc = { path = "extensions/hw-solana-nfc" }
 hw-media-automation = { path = "extensions/hw-media-automation" }
 conn-anytype-mcp = { path = "extensions/conn-anytype-mcp" }
-conn-github-projects = { path = "extensions/conn-github-projects" }
 central-plugin-ai = { path = "plugins/ai" }
 
 [profile.test]
@@ -117,6 +112,11 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# Unoptimised SQLCipher makes every test that opens a vault crawl.
+[profile.dev.package.libsqlite3-sys]
+debug = false
+opt-level = 3
 
 # CNTRL-F-001 (#133): Slint compiles ui/central.slint into a ~36 MB generated Rust
 # module. On Windows MSVC (rustc 1.100.1), release opt-level = 3 aborts inside LLVM

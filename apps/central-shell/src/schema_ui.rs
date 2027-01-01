@@ -6,8 +6,8 @@ use std::sync::{Arc, Mutex};
 
 use db_core::{
     model::{
-        option_color, option_name, property_format_of, property_name_of, read_id_list_prop,
-        type_featured_properties, type_key_of, type_name, type_panel_properties,
+        option_color, option_name, property_format_of, property_key_of, property_name_of,
+        read_id_list_prop, type_featured_properties, type_key_of, type_name, type_panel_properties,
     },
     ObjectLayout, PropertyFormat, PropertySection, PropertyValue, QueryCapability, VaultError,
     VaultManager, BLANK_TEMPLATE_START, TEMPLATE_LABEL_KEY,
@@ -17,6 +17,7 @@ use ui_bridge::{
     apply_schema_intent, content_model_property_rows, content_model_type_rows, format_token,
     parse_format_token,
     type_draft::{apply_in_order, TypeDraft},
+    type_property_draft::TypePropertyDraft,
     SchemaIntent,
 };
 
@@ -25,7 +26,7 @@ use crate::{
     UiTemplateCard, UiTypePropertyRow,
 };
 
-fn active_space(window: &CentralShell) -> String {
+pub(crate) fn active_space(window: &CentralShell) -> String {
     let from_schema = window.global::<SchemaUiBridge>().get_space_id().to_string();
     let from_shell = window
         .global::<crate::CentralUiBridge>()
@@ -95,13 +96,41 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         tracing::warn!("schema ui project failed: {err}");
     }
 
+    // CVS.BLK.430.104 — the width chosen with the layout width slider outlasts a restart.
+    {
+        let shell = window.global::<crate::CentralUiBridge>();
+        match vault.lock().expect("schema vault").layout_width_percent() {
+            Ok(Some(percent)) => shell.set_editor_layout_width(percent),
+            Ok(None) => {}
+            Err(err) => tracing::warn!("layout width not loaded: {err}"),
+        }
+        let vault = vault.clone();
+        shell.on_save_layout_width(move |percent| {
+            if let Err(err) = vault
+                .lock()
+                .expect("schema vault")
+                .set_layout_width_percent(percent)
+            {
+                tracing::warn!("layout width not saved: {err}");
+            }
+        });
+    }
+
     on_unit!(window, vault, on_open_content_model, |window, vault| {
         let bridge = window.global::<SchemaUiBridge>();
-        bridge.set_space_settings_page(SharedString::from("object_types"));
-        bridge.set_space_settings_open(true);
+        bridge.set_space_settings_open(false);
+        bridge.set_catalog_open(SharedString::from(crate::schema_catalog::TYPES));
+        project(window, vault)
+    });
+    on_unit!(window, vault, on_open_property_catalog, |window, vault| {
+        let bridge = window.global::<SchemaUiBridge>();
+        bridge.set_space_settings_open(false);
+        bridge.set_catalog_open(SharedString::from(crate::schema_catalog::PROPERTIES));
         project(window, vault)
     });
     on_unit!(window, vault, on_refresh_content_model, project);
+    wire_add_property_picker(window, &vault);
+    crate::schema_catalog::wire_catalog(window, &vault);
     wire_edit_sidebars(window, &vault);
 
     on_unit!(window, vault, on_new_type, |window, vault| {
@@ -126,8 +155,11 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         bridge.set_selected_type_key(SharedString::from(actual_key));
         bridge.set_selected_type_name(SharedString::from(name));
         bridge.set_type_edit_id(SharedString::from(created.id.as_str()));
-        bridge.set_space_settings_page(SharedString::from("object_types"));
-        bridge.set_space_settings_open(true);
+        // From the catalog, closing the editor goes back to the catalog.
+        if bridge.get_catalog_open().is_empty() {
+            bridge.set_space_settings_page(SharedString::from("object_types"));
+            bridge.set_space_settings_open(true);
+        }
         project_type_editor(window, vault, &created)?;
         bridge.set_type_editor_open(true);
         project(window, vault)
@@ -139,6 +171,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         bridge.set_selected_property_id(SharedString::from(""));
         bridge.set_property_dialog_name(SharedString::from(""));
         bridge.set_property_dialog_format(SharedString::from("text"));
+        bridge.set_property_dialog_include_time(false);
         bridge.set_property_allowed_types(SharedString::from(""));
         bridge.set_property_dialog_open(true);
         Ok(())
@@ -166,6 +199,20 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
                     let vault = vault.lock().expect("schema vault");
                     if let Err(err) = open_property_editor(&window, &vault, &id) {
                         tracing::warn!("edit property: {err}");
+                    }
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_property_options(move |id| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    if let Err(err) = open_property_options(&window, &vault, &id) {
+                        tracing::warn!("property options: {err}");
                     }
                 }
             });
@@ -430,10 +477,13 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
             .on_attach_property(move |property_id, section| {
                 if let Some(window) = weak.upgrade() {
                     let vault = vault.lock().expect("schema vault");
-                    let type_id = window
-                        .global::<SchemaUiBridge>()
-                        .get_selected_type_id()
-                        .to_string();
+                    let bridge = window.global::<SchemaUiBridge>();
+                    if append_to_type_draft(&window, property_id.as_str()) {
+                        bridge.set_property_picker_open(false);
+                        let _ = project_type_property_draft(&window, &vault);
+                        return;
+                    }
+                    let type_id = bridge.get_selected_type_id().to_string();
                     let section = match section.as_str() {
                         "header" => PropertySection::Header,
                         "hidden" => PropertySection::Hidden,
@@ -445,6 +495,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
                             type_id,
                             property_id: property_id.into(),
                             section,
+                            index: None,
                         },
                     );
                     let _ = project(&window, &vault);
@@ -526,41 +577,13 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
                             type_id,
                             property_id: property_id.into(),
                             section,
+                            index: None,
                         },
                     );
                     let _ = project(&window, &vault);
                 }
             });
     }
-    {
-        let vault = vault.clone();
-        let weak = window.as_weak();
-        window
-            .global::<SchemaUiBridge>()
-            .on_set_default_template(move |template_id| {
-                if let Some(window) = weak.upgrade() {
-                    let vault = vault.lock().expect("schema vault");
-                    let type_id = window
-                        .global::<SchemaUiBridge>()
-                        .get_selected_type_id()
-                        .to_string();
-                    let _ = apply_schema_intent(
-                        &vault,
-                        &SchemaIntent::SetTypeDefaultTemplate {
-                            type_id,
-                            template_id: Some(template_id.to_string()),
-                        },
-                    );
-                    window
-                        .global::<SchemaUiBridge>()
-                        .set_collection_default_probe(SharedString::from(format!(
-                            "default:{template_id}"
-                        )));
-                    let _ = project(&window, &vault);
-                }
-            });
-    }
-
     on_unit!(window, vault, on_type_delete_keep, |window, vault| {
         let bridge = window.global::<SchemaUiBridge>();
         let id = bridge.get_type_delete_id().to_string();
@@ -771,6 +794,10 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
                 name,
             },
         )?;
+        if format == PropertyFormat::Date {
+            vault
+                .set_property_date_includes_time(&id, bridge.get_property_dialog_include_time())?;
+        }
         if matches!(format, PropertyFormat::Select | PropertyFormat::MultiSelect) {
             open_option_editor(window, vault, &id)?;
         }
@@ -811,15 +838,26 @@ fn save_property_dialog(window: &CentralShell, vault: &VaultManager) -> Result<(
             .find(|doc| property_name_of(doc) == name);
         let type_id = bridge.get_selected_type_id().to_string();
         if let Some(prop) = created {
+            if format == PropertyFormat::Date && bridge.get_property_dialog_include_time() {
+                vault.set_property_date_includes_time(&prop.id, true)?;
+            }
             if !type_id.is_empty() {
-                apply_schema_intent(
-                    vault,
-                    &SchemaIntent::AttachPropertyToType {
-                        type_id,
-                        property_id: prop.id.clone(),
-                        section: PropertySection::Panel,
-                    },
-                )?;
+                // While the type is being edited the new property waits for Save too.
+                if type_id == bridge.get_type_edit_id().as_str()
+                    && append_to_type_draft(window, &prop.id)
+                {
+                    project_type_property_draft(window, vault)?;
+                } else {
+                    apply_schema_intent(
+                        vault,
+                        &SchemaIntent::AttachPropertyToType {
+                            type_id,
+                            property_id: prop.id.clone(),
+                            section: PropertySection::Panel,
+                            index: None,
+                        },
+                    )?;
+                }
                 if matches!(format, PropertyFormat::Select | PropertyFormat::MultiSelect) {
                     open_option_editor(window, vault, &prop.id)?;
                 }
@@ -881,9 +919,161 @@ fn apply_formats_probe(window: &CentralShell, vault: &VaultManager) -> Result<()
 }
 
 thread_local! {
-    /// The type as it was when the editing type sidebar opened (`SHL.RSB.220.201`):
+    /// The type as it was when the editing type sidebar opened (`SHL.RAL.250.207`):
     /// Cancel puts its layout and Description switch back.
     static TYPE_DRAFT: std::cell::RefCell<Option<TypeDraft>> = const { std::cell::RefCell::new(None) };
+    /// Properties panel section lists (`SHL.RAL.340`), draft until Save.
+    static TYPE_PROPERTY_DRAFT: std::cell::RefCell<Option<TypePropertyDraft>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Put a property at the end of the open editing sidebar's Properties panel
+/// draft. The sidebar is open over the window or beside an object; false when it
+/// is neither, so the caller writes to the type itself.
+fn append_to_type_draft(window: &CentralShell, property_id: &str) -> bool {
+    let showing = window.global::<SchemaUiBridge>().get_type_editor_open()
+        || window
+            .global::<crate::CentralUiBridge>()
+            .get_right_sidebar_mode()
+            .as_str()
+            == "edit-type";
+    showing
+        && TYPE_PROPERTY_DRAFT.with(|slot| {
+            slot.borrow_mut()
+                .as_mut()
+                .map(|draft| draft.append_to_panel(property_id))
+                .is_some()
+        })
+}
+
+fn property_rows_from_ids(
+    vault: &VaultManager,
+    ids: &[String],
+    section: &str,
+) -> Vec<UiTypePropertyRow> {
+    ids.iter()
+        .filter_map(|id| {
+            let doc = vault.get_object(id).ok().flatten()?;
+            Some(UiTypePropertyRow {
+                id: SharedString::from(id.as_str()),
+                key: SharedString::from(property_key_of(&doc).unwrap_or_default()),
+                name: SharedString::from(property_name_of(&doc)),
+                format: SharedString::from(format_token(&property_format_of(&doc))),
+                section: SharedString::from(section),
+            })
+        })
+        .collect()
+}
+
+fn property_keys_csv(rows: &[UiTypePropertyRow]) -> String {
+    rows.iter()
+        .map(|row| row.key.as_str())
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+fn section_slug(section: PropertySection) -> &'static str {
+    match section {
+        PropertySection::Header => "header",
+        PropertySection::Panel => "panel",
+        PropertySection::Hidden => "hidden",
+    }
+}
+
+fn parse_type_edit_section(slug: &str) -> PropertySection {
+    match slug {
+        "header" => PropertySection::Header,
+        "hidden" => PropertySection::Hidden,
+        _ => PropertySection::Panel,
+    }
+}
+
+fn project_type_property_draft(
+    window: &CentralShell,
+    vault: &VaultManager,
+) -> Result<(), VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let type_id = bridge.get_type_edit_id().to_string();
+    if type_id.is_empty() {
+        return Ok(());
+    }
+    let draft = match TYPE_PROPERTY_DRAFT.with(|slot| slot.borrow().clone()) {
+        Some(draft) => draft,
+        None => TypePropertyDraft::load(vault, &type_id)?,
+    };
+    let header_rows = property_rows_from_ids(vault, &draft.header, "header");
+    let panel_rows = property_rows_from_ids(vault, &draft.panel, "panel");
+    let hidden_rows = property_rows_from_ids(vault, &draft.hidden, "hidden");
+    let doc = vault
+        .get_object(&type_id)?
+        .ok_or_else(|| VaultError::ObjectNotFound(type_id.clone()))?;
+    let type_key = type_key_of(&doc).unwrap_or_default();
+    let space_id = doc.space_id.clone();
+    let found_keys = vault.found_property_keys_for_type(&space_id, &type_key)?;
+    let found_rows: Vec<UiTypePropertyRow> = found_keys
+        .iter()
+        // One already added to the draft has left the list, saved or not.
+        .filter(|key| {
+            !matches!(
+                vault.property_object_by_key(&space_id, key),
+                Ok(Some(prop)) if draft.locate(&prop.id).is_some()
+            )
+        })
+        .map(|key| {
+            if let Ok(Some(prop)) = vault.property_object_by_key(&space_id, key) {
+                UiTypePropertyRow {
+                    id: SharedString::from(prop.id.as_str()),
+                    key: SharedString::from(key.as_str()),
+                    name: SharedString::from(property_name_of(&prop)),
+                    format: SharedString::from(format_token(&property_format_of(&prop))),
+                    section: SharedString::from("found"),
+                }
+            } else {
+                UiTypePropertyRow {
+                    id: SharedString::from(key.as_str()),
+                    key: SharedString::from(key.as_str()),
+                    name: SharedString::from(key.as_str()),
+                    format: SharedString::from("text"),
+                    section: SharedString::from("found"),
+                }
+            }
+        })
+        .collect();
+    let panel_value = format!(
+        "sections:header,panel,hidden{}",
+        if found_rows.is_empty() { "" } else { ",found" }
+    );
+    bridge.set_type_edit_properties_frame_value(SharedString::from(panel_value));
+    bridge.set_type_edit_header_property_rows(model_rows(header_rows.clone()));
+    bridge.set_type_edit_panel_property_rows(model_rows(panel_rows.clone()));
+    bridge.set_type_edit_hidden_property_rows(model_rows(hidden_rows.clone()));
+    bridge.set_type_edit_found_property_rows(model_rows(found_rows.clone()));
+    bridge.set_type_edit_header_properties_value(SharedString::from(format!(
+        "header:{}",
+        property_keys_csv(&header_rows)
+    )));
+    bridge.set_type_edit_panel_properties_value(SharedString::from(format!(
+        "panel:{}",
+        property_keys_csv(&panel_rows)
+    )));
+    bridge.set_type_edit_hidden_properties_value(SharedString::from(format!(
+        "hidden:{}",
+        property_keys_csv(&hidden_rows)
+    )));
+    bridge.set_type_edit_found_properties_value(SharedString::from(format!(
+        "found:{}",
+        property_keys_csv(&found_rows)
+    )));
+    bridge.set_type_edit_show_found_properties(!found_rows.is_empty());
+    let header_preview: Vec<UiPreviewProperty> = header_rows
+        .iter()
+        .map(|row| UiPreviewProperty {
+            name: row.name.clone(),
+            format: row.format.clone(),
+        })
+        .collect();
+    bridge.set_type_edit_header_properties(model_rows(header_preview));
+    Ok(())
 }
 
 /// Load the type into the editing type sidebar and keep a draft snapshot of it.
@@ -902,10 +1092,13 @@ fn load_type_editor(
     project_type_editor(window, vault, &doc)?;
     let draft = TypeDraft::load(vault, type_id)?;
     TYPE_DRAFT.with(|slot| *slot.borrow_mut() = Some(draft));
+    let prop_draft = TypePropertyDraft::load(vault, type_id)?;
+    TYPE_PROPERTY_DRAFT.with(|slot| *slot.borrow_mut() = Some(prop_draft));
+    project_type_property_draft(window, vault)?;
     Ok(())
 }
 
-/// SHL.RSB.220.101 — Edit from the Types panel or space settings: the editing type
+/// SHL.RAL.250.001 — Edit from the Types panel or space settings: the editing type
 /// sidebar with its layout preview, over the window.
 fn open_type_editor(
     window: &CentralShell,
@@ -917,7 +1110,7 @@ fn open_type_editor(
     Ok(())
 }
 
-/// SHL.RSB.220.101 — Edit type from the object properties sidebar: the same sidebar
+/// SHL.RAL.250.001 — Edit type from the object properties sidebar: the same sidebar
 /// in the right sidebar frame, in place of the properties sidebar.
 fn open_type_editor_beside(
     window: &CentralShell,
@@ -931,16 +1124,28 @@ fn open_type_editor_beside(
     Ok(())
 }
 
+/// Hide the full-screen Type Editor canvas only (`TypeEditorScreen`); keep the editing
+/// type sidebar and its drafts.
+fn hide_full_screen_type_editor(window: &CentralShell) {
+    window
+        .global::<SchemaUiBridge>()
+        .set_type_editor_open(false);
+}
+
 /// Close the editing type sidebar wherever it shows and drop the draft.
 fn close_type_editor(window: &CentralShell) {
     let bridge = window.global::<SchemaUiBridge>();
     bridge.set_type_editor_open(false);
+    bridge.set_type_leave_open(false);
     bridge.set_type_edit_error(SharedString::new());
     let shell = window.global::<crate::CentralUiBridge>();
     if shell.get_right_sidebar_mode().as_str() == "edit-type" {
         shell.set_right_sidebar_mode(SharedString::from("properties"));
     }
     TYPE_DRAFT.with(|slot| *slot.borrow_mut() = None);
+    TYPE_PROPERTY_DRAFT.with(|slot| *slot.borrow_mut() = None);
+    bridge.set_type_edit_property_drag_armed(SharedString::new());
+    bridge.set_type_edit_property_drag_from(SharedString::new());
 }
 
 /// Redraw the open object's header settings and type name when it is of `type_id`.
@@ -969,7 +1174,7 @@ fn refresh_open_object(
     Ok(())
 }
 
-/// SHL.RSB.220.201 Save: apply the names typed in the sidebar. On an error the
+/// SHL.RAL.250.207 Save: apply the names typed in the sidebar. On an error the
 /// message shows, the sidebar stays open and its fields keep what was typed.
 fn save_type_draft(
     window: &CentralShell,
@@ -987,6 +1192,9 @@ fn save_type_draft(
     let intents = match draft.save_intents(name, plural) {
         Ok(mut intents) => {
             intents.extend(draft.default_template_intent(&default_pick));
+            if let Some(prop_draft) = TYPE_PROPERTY_DRAFT.with(|slot| slot.borrow().clone()) {
+                intents.extend(prop_draft.save_intents(&id));
+            }
             intents
         }
         Err(message) => {
@@ -1006,18 +1214,73 @@ fn save_type_draft(
     project(window, vault)
 }
 
-/// SHL.RSB.220.201 Cancel (also × and a click outside): put back what the Layout
-/// widget and Description switch changed, and close.
+/// SHL.RAL.250.207 Cancel (also × and a click outside): put back what the Layout
+/// panel and Description switch changed, and close.
 fn cancel_type_draft(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let draft = TYPE_DRAFT.with(|slot| slot.borrow().clone());
     close_type_editor(window);
     if let Some(draft) = draft {
         apply_in_order(vault, &draft.revert_intents())?;
+        if let Some(mut prop_draft) = TYPE_PROPERTY_DRAFT.with(|slot| slot.borrow().clone()) {
+            prop_draft.revert();
+            TYPE_PROPERTY_DRAFT.with(|slot| *slot.borrow_mut() = Some(prop_draft));
+        }
         refresh_open_object(window, vault, &draft.type_id)?;
         if let Some(doc) = vault.get_object(&draft.type_id)? {
             project_type_editor(window, vault, &doc)?;
         }
     }
+    Ok(())
+}
+
+/// SHL.RAL.250.207 — leaving without Save or Cancel. Asks first when Save would
+/// change something, and otherwise closes as Cancel does.
+fn leave_type_draft(
+    window: &CentralShell,
+    vault: &VaultManager,
+    name: &str,
+    plural: &str,
+) -> Result<(), VaultError> {
+    let bridge = window.global::<SchemaUiBridge>();
+    let id = bridge.get_type_edit_id().to_string();
+    let default_pick = bridge.get_type_edit_default_template().to_string();
+    let properties_changed = TYPE_PROPERTY_DRAFT.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .is_some_and(|draft| !draft.save_intents(&id).is_empty())
+    });
+    let unsaved = match TYPE_DRAFT.with(|slot| slot.borrow().clone()) {
+        Some(draft) if draft.type_id == id => {
+            properties_changed || draft.is_dirty(vault, name, plural, &default_pick)?
+        }
+        _ => false,
+    };
+    if unsaved {
+        bridge.set_type_leave_open(true);
+        return Ok(());
+    }
+    cancel_type_draft(window, vault)
+}
+
+fn includes_time(vault: &VaultManager, doc: &db_core::ObjectDoc) -> Result<bool, VaultError> {
+    Ok(vault
+        .library_record_from_property_object(doc)?
+        .date_includes_time)
+}
+
+/// The Property options panel (`SHL.RAL.260.001`) for one property.
+fn open_property_options(
+    window: &CentralShell,
+    vault: &VaultManager,
+    property_id: &str,
+) -> Result<(), VaultError> {
+    let doc = vault
+        .get_object(property_id)?
+        .ok_or_else(|| VaultError::ObjectNotFound(property_id.into()))?;
+    let bridge = window.global::<SchemaUiBridge>();
+    bridge.set_property_edit_id(SharedString::from(property_id));
+    project_property_editor(window, vault, &doc)?;
+    bridge.set_property_editor_open(true);
     Ok(())
 }
 
@@ -1032,15 +1295,13 @@ fn open_property_editor(
     let bridge = window.global::<SchemaUiBridge>();
     // From space settings, open the property detail sidebar (CVS.SCM.230.101).
     if bridge.get_space_settings_open() {
-        bridge.set_property_edit_id(SharedString::from(property_id));
-        project_property_editor(window, vault, &doc)?;
-        bridge.set_property_editor_open(true);
-        return Ok(());
+        return open_property_options(window, vault, property_id);
     }
     bridge.set_editing_property(true);
     bridge.set_selected_property_id(SharedString::from(property_id));
     bridge.set_property_dialog_name(SharedString::from(property_name_of(&doc)));
     bridge.set_property_dialog_format(SharedString::from(format_token(&property_format_of(&doc))));
+    bridge.set_property_dialog_include_time(includes_time(vault, &doc)?);
     bridge.set_property_dialog_open(true);
     if matches!(
         property_format_of(&doc),
@@ -1084,12 +1345,13 @@ fn open_option_editor(
     Ok(())
 }
 
-fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
+pub(crate) fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError> {
     let space_id = active_space(window);
     let bridge = window.global::<SchemaUiBridge>();
     bridge.set_space_id(SharedString::from(space_id.as_str()));
     let type_rows = content_model_type_rows(vault, &space_id)?;
     let prop_rows = content_model_property_rows(vault, &space_id)?;
+    crate::schema_catalog::project_catalog(window, &type_rows, &prop_rows);
 
     let installed: Vec<String> = type_rows
         .iter()
@@ -1249,6 +1511,7 @@ fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError
                 let doc = vault.get_object(&id).ok().flatten()?;
                 Some(UiTypePropertyRow {
                     id: SharedString::from(doc.id.as_str()),
+                    key: SharedString::from(property_key_of(&doc).unwrap_or_default()),
                     name: SharedString::from(property_name_of(&doc)),
                     format: SharedString::from(format_token(&property_format_of(&doc))),
                     section: SharedString::from(section),
@@ -1285,6 +1548,7 @@ fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError
                     .filter(|doc| !attached.contains(&doc.id))
                     .map(|doc| UiTypePropertyRow {
                         id: SharedString::from(doc.id.as_str()),
+                        key: SharedString::from(property_key_of(&doc).unwrap_or_default()),
                         name: SharedString::from(property_name_of(&doc)),
                         format: SharedString::from(format_token(&property_format_of(&doc))),
                         section: SharedString::from("picker"),
@@ -1302,7 +1566,7 @@ fn project(window: &CentralShell, vault: &VaultManager) -> Result<(), VaultError
                         id: SharedString::from(doc.id.as_str()),
                         name: SharedString::from(doc.title()),
                         target_type: SharedString::from(type_key.as_str()),
-                        block_preview: SharedString::from(""),
+                        block_preview: SharedString::from(ui_bridge::template_card_preview(&doc)),
                     })
                     .collect(),
             ));
@@ -1315,8 +1579,8 @@ fn tier_locked(doc: &db_core::ObjectDoc) -> bool {
     db_core::schema_tier::schema_tier(doc) == Some(db_core::schema_tier::SchemaTier::System)
 }
 
-/// Save the Layout widget's settings for the type in the editing-type sidebar
-/// (`SHL.RSB.320.201`-`204`) and redraw the sidebar, its preview and, when it is of
+/// Save the Layout panel's settings for the type in the editing-type sidebar
+/// (`SHL.RAL.320.206`-`204`) and redraw the sidebar, its preview and, when it is of
 /// this type, the open object's header.
 fn save_type_layout(
     window: &CentralShell,
@@ -1375,25 +1639,17 @@ fn project_type_editor(
     bridge.set_type_edit_properties_view(SharedString::from(settings.properties_view.slug()));
     bridge.set_type_edit_full_width(settings.full_width);
     bridge.set_type_edit_description_visible(vault.type_description_visible(&doc.id)?);
-    let header: Vec<UiPreviewProperty> = type_featured_properties(doc)
-        .into_iter()
-        .filter_map(|id| vault.get_object(&id).ok().flatten())
-        .map(|prop| UiPreviewProperty {
-            name: SharedString::from(property_name_of(&prop)),
-            format: SharedString::from(format_token(&property_format_of(&prop))),
-        })
-        .collect();
-    bridge.set_type_edit_header_properties(model_rows(header));
     bridge.set_type_edit_default_template(SharedString::from(
         doc.public_properties
             .get("default_template_id")
             .and_then(PropertyValue::as_text)
             .unwrap_or_default(),
     ));
-    project_type_templates(window, vault, doc)
+    project_type_templates(window, vault, doc)?;
+    project_type_property_draft(window, vault)
 }
 
-/// SHL.RSB.330.101 — the Templates widget's cards: the type's templates in title
+/// SHL.RAL.330.101 — the Templates panel's cards: the type's templates in title
 /// order, each with the start of its body.
 fn project_type_templates(
     window: &CentralShell,
@@ -1420,7 +1676,7 @@ fn project_type_templates(
     Ok(())
 }
 
-/// SHL.RSB.330.201 — plus: a "New ‹type›" template, opened in Zone 4 while the
+/// SHL.RAL.330.201 — plus: a "New ‹type›" template, opened in Zone 4 while the
 /// editing type sidebar and its draft stay open. It is the default only when the
 /// type had no template yet.
 fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<String, VaultError> {
@@ -1438,7 +1694,7 @@ fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<Stri
     let made =
         vault.create_type_template(&space_id, &type_key, &title, Default::default(), first)?;
     if first {
-        // Made default at once: the draft and the widget start from it.
+        // Made default at once: the draft and the panel start from it.
         TYPE_DRAFT.with(|slot| {
             if let Some(draft) = slot.borrow_mut().as_mut() {
                 if draft.type_id == type_id {
@@ -1453,9 +1709,14 @@ fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<Stri
     Ok(made.id)
 }
 
-/// SHL.RSB.330.101 — open a template in Zone 4; the right sidebar keeps the editing
+/// SHL.RAL.330.101 — open a template in Zone 4; the right sidebar keeps the editing
 /// type sidebar. Called with the vault unlocked: opening an object reads it.
 fn open_template(window: &CentralShell, template_id: &str) {
+    hide_full_screen_type_editor(window);
+    let schema = window.global::<SchemaUiBridge>();
+    if schema.get_space_settings_open() {
+        schema.set_space_settings_open(false);
+    }
     let shell = window.global::<crate::CentralUiBridge>();
     let mode = shell.get_right_sidebar_mode();
     shell.invoke_open_object(SharedString::from(template_id));
@@ -1473,6 +1734,7 @@ fn project_property_editor(
     bridge.set_property_edit_error(SharedString::from(""));
     bridge.set_property_edit_name(SharedString::from(property_name_of(doc)));
     bridge.set_property_edit_format(SharedString::from(format_token(&format)));
+    bridge.set_property_edit_include_time(includes_time(vault, doc)?);
     bridge.set_property_edit_has_options(matches!(
         format,
         PropertyFormat::Select | PropertyFormat::MultiSelect
@@ -1556,6 +1818,14 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
     }
     {
         let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_leave(move |name, plural| {
+            with(&weak, &vault, |window, vault| {
+                leave_type_draft(window, vault, name.as_str(), plural.as_str())
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
         bridge.on_edit_type_beside(move |id| {
             with(&weak, &vault, |window, vault| {
                 open_type_editor_beside(window, vault, id.as_str())
@@ -1606,7 +1876,7 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
         });
     }
     {
-        // SHL.RSB.320.205 (proposed, #198) — Description switch. Applies to every
+        // SHL.RAL.320.205 (proposed, #198) — Description switch. Applies to every
         // object of the type; an open object of that type updates in place.
         let (weak, vault) = (window.as_weak(), vault.clone());
         bridge.on_type_edit_set_description_visible(move |visible| {
@@ -1632,6 +1902,18 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
                 let bridge = window.global::<SchemaUiBridge>();
                 let id = bridge.get_property_edit_id().to_string();
                 let doc = vault.rename_property_object(&id, name.as_str())?;
+                project_property_editor(window, vault, &doc)?;
+                project(window, vault)
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_property_edit_set_include_time(move |on| {
+            with(&weak, &vault, |window, vault| {
+                let bridge = window.global::<SchemaUiBridge>();
+                let id = bridge.get_property_edit_id().to_string();
+                let doc = vault.set_property_date_includes_time(&id, on)?;
                 project_property_editor(window, vault, &doc)?;
                 project(window, vault)
             });
@@ -1697,9 +1979,268 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
             }
         });
     }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_add_type_property(move || {
+            if let Some(window) = weak.upgrade() {
+                let vault = vault.lock().expect("schema vault");
+                refresh_type_edit_property_picker(&window, &vault);
+                window
+                    .global::<SchemaUiBridge>()
+                    .set_property_picker_open(true);
+            }
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_property_arm_drag(move |property_id, section| {
+            with(&weak, &vault, |window, _| {
+                let bridge = window.global::<SchemaUiBridge>();
+                bridge.set_type_edit_property_drag_armed(SharedString::from(property_id.as_str()));
+                bridge.set_type_edit_property_drag_from(SharedString::from(section.as_str()));
+                Ok(())
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_property_drop(move |property_id, section, index| {
+            with(&weak, &vault, |window, vault| {
+                TYPE_PROPERTY_DRAFT.with(|slot| {
+                    if let Some(draft) = slot.borrow_mut().as_mut() {
+                        draft.move_property(
+                            property_id.as_str(),
+                            parse_type_edit_section(section.as_str()),
+                            index as usize,
+                        );
+                    }
+                });
+                let bridge = window.global::<SchemaUiBridge>();
+                bridge.set_type_edit_property_drag_armed(SharedString::new());
+                bridge.set_type_edit_property_drag_from(SharedString::new());
+                project_type_property_draft(window, vault)
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_property_menu(move |property_id, action| {
+            with(&weak, &vault, |window, vault| {
+                TYPE_PROPERTY_DRAFT.with(|slot| {
+                    if let Some(draft) = slot.borrow_mut().as_mut() {
+                        match action.as_str() {
+                            "header" => {
+                                let at = draft.header.len();
+                                draft.move_property(
+                                    property_id.as_str(),
+                                    PropertySection::Header,
+                                    at,
+                                );
+                            }
+                            "panel" => {
+                                let at = draft.panel.len();
+                                draft.move_property(
+                                    property_id.as_str(),
+                                    PropertySection::Panel,
+                                    at,
+                                );
+                            }
+                            "hidden" => {
+                                let at = draft.hidden.len();
+                                draft.move_property(
+                                    property_id.as_str(),
+                                    PropertySection::Hidden,
+                                    at,
+                                );
+                            }
+                            "up" => draft.move_by_offset(property_id.as_str(), -1),
+                            "down" => draft.move_by_offset(property_id.as_str(), 1),
+                            "remove" => {
+                                draft.remove(vault, property_id.as_str());
+                            }
+                            _ => {}
+                        }
+                    }
+                });
+                project_type_property_draft(window, vault)
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_found_property_add(move |key| {
+            with(&weak, &vault, |window, vault| {
+                let bridge = window.global::<SchemaUiBridge>();
+                let type_id = bridge.get_type_edit_id().to_string();
+                let doc = vault
+                    .get_object(&type_id)?
+                    .ok_or_else(|| VaultError::ObjectNotFound(type_id.clone()))?;
+                let prop = match vault.property_object_by_key(&doc.space_id, key.as_str())? {
+                    Some(prop) => prop,
+                    None => {
+                        let mut name = key.to_string();
+                        if let Some(first) = name.get_mut(0..1) {
+                            first.make_ascii_uppercase();
+                        }
+                        vault.create_property_object(
+                            &doc.space_id,
+                            key.as_str(),
+                            &name,
+                            PropertyFormat::Text,
+                        )?
+                    }
+                };
+                TYPE_PROPERTY_DRAFT.with(|slot| {
+                    if let Some(draft) = slot.borrow_mut().as_mut() {
+                        draft.append_to_panel(&prop.id);
+                    }
+                });
+                project_type_property_draft(window, vault)
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_type_edit_remove_type_property(move |property_id| {
+            with(&weak, &vault, |window, vault| {
+                TYPE_PROPERTY_DRAFT.with(|slot| {
+                    if let Some(draft) = slot.borrow_mut().as_mut() {
+                        draft.remove(vault, property_id.as_str());
+                    }
+                });
+                project_type_property_draft(window, vault)
+            });
+        });
+    }
 }
 
-fn model_rows<T: Clone + 'static>(rows: Vec<T>) -> ModelRc<T> {
+/// SHL.RAL.270.002 — the rows of each section in the add-property card.
+const ADD_PICKER_ROWS: usize = 5;
+
+fn add_picker_space(window: &CentralShell) -> String {
+    let shell = window.global::<crate::CentralUiBridge>();
+    let obj_space = shell.get_active_object().space_id.to_string();
+    if obj_space.is_empty() {
+        active_space(window)
+    } else {
+        obj_space
+    }
+}
+
+fn wire_add_property_picker(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
+    let bridge = window.global::<SchemaUiBridge>();
+    let weak = window.as_weak();
+    let shared = vault.clone();
+    bridge.on_refresh_add_property_picker(move |query| {
+        let Some(window) = weak.upgrade() else {
+            return;
+        };
+        let vault = shared.lock().expect("schema vault");
+        if let Err(err) = refresh_add_property_picker(&window, &vault, &query) {
+            eprintln!("add-property picker: {err}");
+        }
+    });
+    let weak = window.as_weak();
+    let shared = vault.clone();
+    bridge.on_add_catalog_property(move |key| {
+        let Some(window) = weak.upgrade() else {
+            return;
+        };
+        let vault = shared.lock().expect("schema vault");
+        let space = add_picker_space(&window);
+        if let Err(err) = crate::schema_catalog::add_property(&vault, &space, &key) {
+            eprintln!("add from catalog: {err}");
+        }
+    });
+}
+
+fn refresh_add_property_picker(
+    window: &CentralShell,
+    vault: &VaultManager,
+    query: &str,
+) -> Result<(), VaultError> {
+    let needle = query.trim().to_lowercase();
+    let mut own = Vec::new();
+    let mut catalog = Vec::new();
+    let mut exact = (String::new(), String::new());
+    if !needle.is_empty() {
+        let space_id = add_picker_space(window);
+        let row = |id: &str, key: &str, name: &str, format: &PropertyFormat| UiTypePropertyRow {
+            id: SharedString::from(id),
+            key: SharedString::from(key),
+            name: SharedString::from(name),
+            format: SharedString::from(format_token(format)),
+            section: SharedString::from("picker"),
+        };
+        own = vault
+            .property_objects(&space_id)?
+            .into_iter()
+            .filter(|doc| property_name_of(doc).to_lowercase().contains(&needle))
+            .take(ADD_PICKER_ROWS)
+            .map(|doc| {
+                row(
+                    &doc.id,
+                    &property_key_of(&doc).unwrap_or_default(),
+                    &property_name_of(&doc),
+                    &property_format_of(&doc),
+                )
+            })
+            .collect();
+        for (key, name, format) in
+            crate::schema_catalog::catalog_suggestions(vault, &space_id, &needle)?
+                .into_iter()
+                .take(ADD_PICKER_ROWS)
+        {
+            if name.to_lowercase() == needle {
+                exact = (key.clone(), format_token(&format).to_string());
+            }
+            catalog.push(row(&key, &key, &name, &format));
+        }
+    }
+    let bridge = window.global::<SchemaUiBridge>();
+    bridge.set_add_picker_space(model_rows(own));
+    bridge.set_add_picker_catalog(model_rows(catalog));
+    bridge.set_add_picker_exact_key(exact.0.into());
+    bridge.set_add_picker_exact_format(exact.1.into());
+    Ok(())
+}
+
+fn refresh_type_edit_property_picker(window: &CentralShell, vault: &VaultManager) {
+    let bridge = window.global::<SchemaUiBridge>();
+    let type_id = bridge.get_type_edit_id().to_string();
+    let space_id = active_space(window);
+    let attached: std::collections::BTreeSet<String> = TYPE_PROPERTY_DRAFT.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .map(|d| {
+                d.header
+                    .iter()
+                    .chain(&d.panel)
+                    .chain(&d.hidden)
+                    .cloned()
+                    .collect()
+            })
+            .unwrap_or_default()
+    });
+    bridge.set_picker_properties(model_rows(
+        vault
+            .property_objects(&space_id)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|doc| !attached.contains(&doc.id))
+            .map(|doc| UiTypePropertyRow {
+                id: SharedString::from(doc.id.as_str()),
+                key: SharedString::from(property_key_of(&doc).unwrap_or_default()),
+                name: SharedString::from(property_name_of(&doc)),
+                format: SharedString::from(format_token(&property_format_of(&doc))),
+                section: SharedString::from("picker"),
+            })
+            .collect(),
+    ));
+    let _ = type_id;
+}
+
+pub(crate) fn model_rows<T: Clone + 'static>(rows: Vec<T>) -> ModelRc<T> {
     ModelRc::from(Rc::new(VecModel::from(rows)))
 }
 

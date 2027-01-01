@@ -1,5 +1,5 @@
 //! Dewey: `CVS.BLK.400.201.DSK` — New object, as in Anytype (Figma page 6, frame
-//! 55:9715): the top bar's New opens a 560px "Choose a type" card with one tab per
+//! 55:9715): the left rail's "New from template…" opens a 560px "Choose a type" card with one tab per
 //! type, then the template picker (`CVS.SCM.400.101.DSK`) with Blank first
 //! (`CVS.SCM.400.102.DSK`) and the type's templates, the default marked and picked.
 //! Create sends the chosen type and template; Cancel, Esc and a click outside close it.
@@ -65,11 +65,13 @@ pub fn cvs_blk_400_201_new_object_dialog() {
             object_type("invoice", "Invoice", ""),
             object_type("note", "Note", ""),
         ]))));
-        bridge.set_templates(ModelRc::from(Rc::new(VecModel::from(vec![
-            template("tpl-meeting", "Meeting notes", "page"),
-            template("tpl-weekly", "Weekly review", "page"),
-            template("tpl-bug", "Bug report", "task"),
-        ]))));
+        window
+            .global::<central_shell::TemplatesUiBridge>()
+            .set_type_templates(ModelRc::from(Rc::new(VecModel::from(vec![
+                template("tpl-meeting", "Meeting notes", "page"),
+                template("tpl-weekly", "Weekly review", "page"),
+                template("tpl-bug", "Bug report", "task"),
+            ]))));
         let sidebar = window.global::<central_shell::SidebarUiBridge>();
         sidebar.set_default_type_key("page".into());
         let created: Rc<RefCell<Vec<(String, String)>>> = Rc::default();
@@ -82,8 +84,10 @@ pub fn cvs_blk_400_201_new_object_dialog() {
         // Closed: no dialog, and the old strip never shows.
         assert!(dewey_select(&window, "CVS.BLK.400.201.DSK").is_empty());
 
-        // New in the top bar opens the dialog.
-        let new = one(&window, "SHL.TOP.130.201.DSK");
+        // "New from template…" in the left rail's create menu opens the dialog.
+        sidebar.set_create_menu_open(true);
+        slint::platform::update_timers_and_animations();
+        let new = one(&window, "CVS.BLK.400.201.DSK-open");
         new.single_click(PointerEventButton::Left).await;
         assert!(bridge.get_quick_new_object_open());
         assert!(texts(&window, "Create new object of type:").is_empty());
@@ -176,9 +180,8 @@ pub fn cvs_blk_400_201_new_object_dialog() {
         assert!(dewey_select(&window, "CVS.BLK.400.201.DSK").is_empty());
 
         // Reopened, it starts again on the default type; Blank creates an empty object.
-        one(&window, "SHL.TOP.130.201.DSK")
-            .single_click(PointerEventButton::Left)
-            .await;
+        bridge.set_quick_new_object_open(true);
+        slint::platform::update_timers_and_animations();
         let card = one(&window, "CVS.BLK.400.201.DSK#groupbox");
         assert_eq!(
             card.accessible_value().as_deref(),
@@ -197,9 +200,8 @@ pub fn cvs_blk_400_201_new_object_dialog() {
         );
 
         // Cancel closes without creating.
-        one(&window, "SHL.TOP.130.201.DSK")
-            .single_click(PointerEventButton::Left)
-            .await;
+        bridge.set_quick_new_object_open(true);
+        slint::platform::update_timers_and_animations();
         one(&window, "CVS.BLK.400.201.DSK@cancel")
             .single_click(PointerEventButton::Left)
             .await;
@@ -207,9 +209,8 @@ pub fn cvs_blk_400_201_new_object_dialog() {
         assert_eq!(created.borrow().len(), 2);
 
         // Esc closes it too.
-        one(&window, "SHL.TOP.130.201.DSK")
-            .single_click(PointerEventButton::Left)
-            .await;
+        bridge.set_quick_new_object_open(true);
+        slint::platform::update_timers_and_animations();
         assert!(bridge.get_quick_new_object_open());
         let esc = SharedString::from(Key::Escape);
         window

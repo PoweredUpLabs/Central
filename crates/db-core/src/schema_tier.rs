@@ -8,7 +8,7 @@
 //!
 //! `is_default` is a hidden backend flag on User types and properties that ship
 //! pre-installed in a new Space (Anytype's "pre-installed" model). It is never a
-//! third tier in the UI. Source of truth: `docs/content-model/types.md` and
+//! third tier in the UI. Source of truth: `docs/types-and-properties/types.md` and
 //! `properties.md` (class `system`).
 
 use crate::model::values::read_bool_prop;
@@ -28,7 +28,6 @@ pub const SYSTEM_TYPE_KEYS: &[&str] = &[
     "file",
     "image",
     "query",
-    "system/agent",
     "system/connector",
     "system/member",
     "system/option",
@@ -213,6 +212,7 @@ impl VaultManager {
             self.merge_legacy_property_aliases(space_id)?;
             self.ensure_system_property_objects(space_id)?;
             self.migrate_page_to_note(space_id)?;
+            self.fold_profile_types(space_id)?;
         }
         for doc in self.type_objects(space_id)? {
             let key = type_key_of(&doc).unwrap_or_default();
@@ -301,6 +301,43 @@ impl VaultManager {
             })?;
             let _ = self.uninstall_type(space_id, "page");
             let _ = self.move_object_to_bin(&page_id);
+        }
+        Ok(())
+    }
+
+    /// Older vaults can hold a "Person" or "Human" type object. One becomes the
+    /// Profile type; any other goes to the Bin. Their objects are already Profiles.
+    fn fold_profile_types(&self, space_id: &str) -> Result<(), VaultError> {
+        let (current, legacy): (Vec<_>, Vec<_>) = self
+            .type_objects(space_id)?
+            .into_iter()
+            .filter(|doc| type_key_of(doc).is_some_and(|key| ObjectType::is_profile_key(&key)))
+            .partition(|doc| type_key_of(doc).as_deref() == Some("profile"));
+        let mut have_profile = !current.is_empty();
+        for doc in legacy {
+            if have_profile {
+                self.move_object_to_bin(&doc.id)?;
+                continue;
+            }
+            have_profile = true;
+            let default_name = matches!(
+                crate::model::type_name(&doc).as_str(),
+                "Person" | "Human" | "Contact" | "Person / Contact"
+            );
+            self.apply_local(&doc.id, |managed| {
+                managed.set_property(false, "key", PropertyValue::Text("profile".into()))?;
+                // A name the user chose is left alone.
+                if default_name {
+                    for (key, value) in [
+                        ("name", "Profile"),
+                        ("title", "Profile"),
+                        ("plural_name", "Profiles"),
+                    ] {
+                        managed.set_property(false, key, PropertyValue::Text(value.into()))?;
+                    }
+                }
+                Ok(())
+            })?;
         }
         Ok(())
     }

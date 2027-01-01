@@ -1,6 +1,6 @@
-//! Catalog seed tests for Alpha built-in types (`ENG.VLT.310.2xx.COR`).
+//! Catalog seed tests for Alpha built-in types (`ENG.VLT.310`).
 //!
-//! One hand-written `#[test] fn` per Dewey ID (gate `ENG.OPS.020.102`).
+//! One hand-written `#[test] fn` per Dewey ID (gate `DEV.OPS.020.102`).
 
 use db_core::catalog::{type_seed_by_key, SeedClass};
 use db_core::model::{type_icon, type_is_hidden, type_layout_of, type_name, type_plural_name};
@@ -68,34 +68,34 @@ fn assert_seeded_type(key: &str, expected_code: &str) {
     }
 }
 
-/// Dewey: `ENG.VLT.310.205.COR`
+/// Dewey: `ENG.VLT.310.102.COR`
 #[test]
-fn eng_vlt_310_205_collection_type() {
-    assert_seeded_type("collection", "ENG.VLT.310.205.COR");
+fn eng_vlt_310_102_collection_type() {
+    assert_seeded_type("collection", "ENG.VLT.310.102.COR");
 }
 
-/// Dewey: `ENG.VLT.310.213.COR`
+/// Dewey: `ENG.VLT.310.105.COR`
 #[test]
-fn eng_vlt_310_213_file_type() {
-    assert_seeded_type("file", "ENG.VLT.310.213.COR");
+fn eng_vlt_310_105_file_type() {
+    assert_seeded_type("file", "ENG.VLT.310.105.COR");
 }
 
-/// Dewey: `ENG.VLT.310.215.COR`
+/// Dewey: `ENG.VLT.310.106.COR`
 #[test]
-fn eng_vlt_310_215_image_type() {
-    assert_seeded_type("image", "ENG.VLT.310.215.COR");
+fn eng_vlt_310_106_image_type() {
+    assert_seeded_type("image", "ENG.VLT.310.106.COR");
 }
 
-/// Dewey: `ENG.VLT.310.224.COR`
+/// Dewey: `ENG.VLT.310.203.COR`
 #[test]
-fn eng_vlt_310_224_project_type() {
-    assert_seeded_type("project", "ENG.VLT.310.224.COR");
+fn eng_vlt_310_203_project_type() {
+    assert_seeded_type("project", "ENG.VLT.310.203.COR");
 }
 
-/// Dewey: `ENG.VLT.310.225.COR`
+/// Dewey: `ENG.VLT.310.110.COR`
 #[test]
-fn eng_vlt_310_225_property_type() {
-    assert_seeded_type("system/property", "ENG.VLT.310.225.COR");
+fn eng_vlt_310_110_property_type() {
+    assert_seeded_type("system/property", "ENG.VLT.310.110.COR");
 }
 
 /// Dewey: `ENG.VLT.310.226.COR`
@@ -104,10 +104,10 @@ fn eng_vlt_310_226_property_option_type() {
     assert_seeded_type("system/option", "ENG.VLT.310.226.COR");
 }
 
-/// Dewey: `ENG.VLT.310.227.COR`
+/// Dewey: `ENG.VLT.310.111.COR`
 #[test]
-fn eng_vlt_310_227_query_type() {
-    assert_seeded_type("query", "ENG.VLT.310.227.COR");
+fn eng_vlt_310_111_query_type() {
+    assert_seeded_type("query", "ENG.VLT.310.111.COR");
 }
 
 /// Dewey: `ENG.VLT.310.233.COR`
@@ -116,34 +116,34 @@ fn eng_vlt_310_233_space_member_type() {
     assert_seeded_type("system/member", "ENG.VLT.310.233.COR");
 }
 
-/// Dewey: `ENG.VLT.310.234.COR`
+/// Dewey: `ENG.VLT.310.113.COR`
 #[test]
-fn eng_vlt_310_234_task_type() {
-    assert_seeded_type("task", "ENG.VLT.310.234.COR");
+fn eng_vlt_310_113_task_type() {
+    assert_seeded_type("task", "ENG.VLT.310.113.COR");
 }
 
-/// Dewey: `ENG.VLT.310.235.COR`
+/// Dewey: `ENG.VLT.310.114.COR`
 #[test]
-fn eng_vlt_310_235_template_type() {
-    assert_seeded_type("system/template", "ENG.VLT.310.235.COR");
+fn eng_vlt_310_114_template_type() {
+    assert_seeded_type("system/template", "ENG.VLT.310.114.COR");
 }
 
-/// Dewey: `ENG.VLT.310.238.COR`
+/// Dewey: `ENG.VLT.310.115.COR`
 #[test]
-fn eng_vlt_310_238_type_type() {
-    assert_seeded_type("system/type", "ENG.VLT.310.238.COR");
+fn eng_vlt_310_115_type_type() {
+    assert_seeded_type("system/type", "ENG.VLT.310.115.COR");
 }
 
-/// Dewey: `ENG.VLT.310.240.COR`
+/// Dewey: `ENG.VLT.310.117.COR`
 #[test]
-fn eng_vlt_310_240_view_type() {
-    assert_seeded_type("system/view", "ENG.VLT.310.240.COR");
+fn eng_vlt_310_117_view_type() {
+    assert_seeded_type("system/view", "ENG.VLT.310.117.COR");
 }
 
-/// Dewey: `ENG.VLT.310.219.COR`
+/// Dewey: `ENG.VLT.310.107.COR`
 #[test]
-fn eng_vlt_310_219_note_type() {
-    assert_seeded_type("note", "ENG.VLT.310.219.COR");
+fn eng_vlt_310_107_note_type() {
+    assert_seeded_type("note", "ENG.VLT.310.107.COR");
 
     let dir = tempfile::tempdir().expect("tempdir");
     let vault = VaultManager::init_or_load(dir.path()).expect("init_or_load");

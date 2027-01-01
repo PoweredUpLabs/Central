@@ -50,7 +50,14 @@ impl NodeConfig {
             .ok()
             .or_else(|| std::env::var("CENTRAL_BIND_ADDR").ok())
             .or(file.listen)
-            .unwrap_or_else(|| "0.0.0.0:8080".to_string());
+            .unwrap_or_else(|| {
+                // Dev and test builds (CENTRAL_BIND_LOOPBACK) stay on localhost.
+                if db_sync::loopback_only() {
+                    "127.0.0.1:8080".to_string()
+                } else {
+                    "0.0.0.0:8080".to_string()
+                }
+            });
         let listen: SocketAddr = listen_str
             .parse()
             .map_err(|e| NodeError::Config(format!("listen addr '{listen_str}': {e}")))?;

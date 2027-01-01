@@ -3,6 +3,8 @@
 //! - Sprint 38 (`ENG.VLT.330`): types, properties, options, and members as objects.
 //! - Sprint 39: views, links, dates, and files as objects.
 
+pub(crate) mod date_span;
+pub use date_span::{is_day_value, timed_value_ms};
 pub mod dates;
 pub mod file_object;
 pub mod links;
@@ -41,6 +43,6 @@ pub use values::{
     read_string_prop, write_id_list_prop, SYSTEM_PROPERTY_KEYS,
 };
 pub use view::{
-    CardSize, Condition, FilterTree, FilterValue, RelativeDate, SortRule, Summary, ViewColumn,
-    ViewContext, ViewDef, ViewGroup, ViewLayout, ViewResult,
+    CalendarSpan, CardSize, Condition, FilterTree, FilterValue, RelativeDate, SortRule, Summary,
+    TimelineScale, ViewColumn, ViewContext, ViewDef, ViewGroup, ViewLayout, ViewResult, ViewWindow,
 };

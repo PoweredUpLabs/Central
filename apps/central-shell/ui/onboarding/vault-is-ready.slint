@@ -1,0 +1,25 @@
+// Vault entry · Vault is ready.
+// Made from Figma: Central — Screens & Workflows, frame 207:21525. The frame draws Back,
+// but the vault is already made here and there is nothing to go back to.
+import { EntryButton, EntryPage } from "../components/entry-chrome.slint";
+
+export component VaultIsReadyScreen inherits EntryPage {
+    screen-code: "SHL.SET.040.002.DSK";
+    show-back: false;
+    // Preferences set up the vault to be made, so they end here.
+    show-settings: false;
+    in property <string> vault-name;
+    callback open-vault();
+
+    title: root.vault-name + " is ready";
+    content-top: 432px;
+
+    HorizontalLayout {
+        alignment: center;
+        EntryButton {
+            label: "Open vault";
+            code: "Open vault";
+            clicked => { root.open-vault(); }
+        }
+    }
+}

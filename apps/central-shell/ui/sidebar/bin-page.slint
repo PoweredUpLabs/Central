@@ -1,22 +1,134 @@
-// SHL.SPC.240.201 — Bin, as a page on the canvas like Anytype's (Figma page 6, frame
-// 55:10863): the title "Bin" with Empty bin on the right, a one-line note, then a table
-// of deleted objects (Object, Type, Deleted) where each row has Restore
-// (SHL.SPC.240.202) and Delete forever (SHL.SPC.240.203). Empty bin asks first, since
-// it can't be undone.
+// SHL.RAL.240.001 — the Bin, a page on the canvas (Screens & Workflows `6VXAVTK9pJc1hTw0nyKvhu`,
+// node `1234:8229`): the title, a toolbar (SHL.RAL.240.002) and a grid of deleted objects. Rows can
+// be ticked and restored or deleted together (SHL.RAL.240.204), or one at a time with Restore
+// (SHL.RAL.240.202) and Delete (SHL.RAL.240.203). With nothing ticked the toolbar offers Empty bin.
+// Deleting several asks first, since it can't be undone.
+//
+// Under the title sit the page's tabs, Bin and History (what was ever removed), as a library Button
+// Group (`components/button-group.slint`), and the shared view bar buttons (search, filter, sort) with the same menu pieces as the query views
+// (`views/view-menu.slint`). Rust arranges the rows from the bar (`bin_view.rs`).
+//
+// Not drawn yet, because the app has nothing behind it: the "Deleted by" column.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { Checkbox, CheckboxSize } from "../components/checkbox.slint";
+import { Chip, ChipColor } from "../components/chip.slint";
 import { SidebarUiBridge } from "sidebar-bridge.slint";
+import { ButtonGroup } from "../components/button-group.slint";
+import { BarIconButton, MenuCard, MenuHeading, MenuItem } from "../views/view-menu.slint";
+
+// A 32px pill from the toolbar: filled (Restore) or outlined in the danger colour (Delete).
+component BinPill inherits Rectangle {
+    in property <string> label;
+    in property <image> icon;
+    in property <bool> danger: false;
+    in property <string> dewey;
+    in property <string> value;
+    callback clicked();
+
+    height: 32px;
+    width: content.preferred-width;
+    border-radius: CentralTokens.radius-full;
+    background: root.danger
+        ? (touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent)
+        : (touch.has-hover ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-default);
+    border-width: keys.has-focus ? 2px : root.danger ? 1px : 0px;
+    border-color: keys.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-status-danger-revoke;
+    forward-focus: keys;
+    accessible-role: button;
+    accessible-label: root.dewey;
+    accessible-value: root.value;
+    accessible-action-default => { root.clicked(); }
+
+    content := HorizontalLayout {
+        padding-left: CentralTokens.spacing-lg;
+        padding-right: CentralTokens.spacing-lg;
+        spacing: CentralTokens.spacing-sm;
+        Image {
+            width: 20px;
+            height: 20px;
+            y: (parent.height - self.height) / 2;
+            source: root.icon;
+            colorize: caption.color;
+        }
+        caption := Text {
+            text: root.label;
+            font-size: CentralTokens.font-body-md;
+            font-weight: 500;
+            vertical-alignment: center;
+            color: root.danger ? CentralTokens.color-status-danger-revoke : CentralTokens.color-accent-text-on-filled;
+        }
+    }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Restore and Delete at the end of a row: words that light up under the pointer or focus.
+component RowAction inherits Rectangle {
+    in property <string> label;
+    in property <color> idle;
+    in property <color> lit;
+    in property <string> dewey;
+    in property <string> value;
+    callback clicked();
+
+    width: caption.preferred-width;
+    height: 24px;
+    border-width: keys.has-focus ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    border-radius: CentralTokens.radius-xs;
+    forward-focus: keys;
+    accessible-role: button;
+    accessible-label: root.dewey;
+    accessible-value: root.value;
+    accessible-action-default => { root.clicked(); }
+
+    caption := Text {
+        text: root.label;
+        font-size: CentralTokens.font-label;
+        font-weight: 500;
+        vertical-alignment: center;
+        color: touch.has-hover || keys.has-focus ? root.lit : root.idle;
+    }
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
 
 component BinButton inherits Rectangle {
     in property <string> label;
     in property <image> icon;
     in property <bool> has-icon: false;
-    // filled: a raised button (Restore); ghost: text only (Delete forever, Empty bin).
+    // filled: primary accent; outlined: secondary border; ghost: text only.
     in property <bool> filled: false;
+    in property <bool> outlined: false;
     in property <bool> danger: false;
     in property <string> dewey;
     in property <string> value;
     callback clicked();
+    public function take-focus() { keys.focus(); }
 
     height: root.filled ? 33px : 31px;
     width: content.preferred-width + 24px;
@@ -25,9 +137,12 @@ component BinButton inherits Rectangle {
         ? (touch.pressed ? CentralTokens.color-bg-surface-active
             : touch.has-hover ? CentralTokens.color-bg-surface-elevated
             : CentralTokens.color-bg-surface-card)
+        : root.outlined
+        ? (touch.has-hover ? CentralTokens.color-bg-surface-active : transparent)
         : (touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent);
-    border-width: root.filled ? 1px : 0px;
-    border-color: CentralTokens.color-border-strong;
+    border-width: keys.has-focus ? 2px : root.outlined ? 1px : 0px;
+    border-color: keys.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-strong;
+    forward-focus: keys;
 
     content := HorizontalLayout {
         x: 12px;
@@ -47,11 +162,20 @@ component BinButton inherits Rectangle {
             font-weight: root.filled ? 500 : 400;
             vertical-alignment: center;
             color: root.danger && touch.has-hover ? CentralTokens.color-status-danger-revoke
-                : root.filled || touch.has-hover ? CentralTokens.color-text-primary
+                : root.filled || root.outlined || touch.has-hover ? CentralTokens.color-text-primary
                 : CentralTokens.color-text-secondary;
         }
     }
 
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
     touch := TouchArea {
         accessible-role: button;
         accessible-label: root.dewey;
@@ -62,169 +186,476 @@ component BinButton inherits Rectangle {
 }
 
 component HeadCell inherits Text {
-    font-size: CentralTokens.font-caption;
+    font-size: CentralTokens.font-label;
+    font-weight: 500;
     color: CentralTokens.color-text-muted;
     vertical-alignment: center;
-    letter-spacing: 0.4px;
 }
 
 export component BinPage inherits Rectangle {
-    // Asks before Empty bin purges everything.
-    property <bool> confirm-empty: false;
+    // "": nothing to confirm; "all": empty the bin; "selected": delete the ticked rows.
+    property <string> confirm: "";
 
-    background: CentralTokens.color-bg-canvas;
+    // "": no menu open; "filter" or "sort": the card under the bar button.
+    property <string> open-menu: "";
+    property <bool> search-open: false;
+    property <bool> history: SidebarUiBridge.bin_tab == "history";
+    // Search or a type filter is hiding rows.
+    property <bool> narrowed: SidebarUiBridge.bin_query != "" || SidebarUiBridge.bin_type_filter != "";
+    property <int> total: SidebarUiBridge.bin_rows.length;
+    property <int> shown: root.history ? SidebarUiBridge.bin_history.length : root.total;
+    property <int> ticked: SidebarUiBridge.bin_selected_count;
+    property <int> doomed: root.confirm == "selected" ? root.ticked : root.total;
+    // Narrow windows keep the tick, the name and the two actions.
+    property <bool> wide: root.width >= 640px;
+
+    // Column edges, from the right: Actions 136, Deleted 88, Type 120, 12 between, 8 at the end.
+    property <length> actions-x: root.grid-width - 144px;
+    property <length> deleted-x: root.actions-x - 100px;
+    property <length> type-x: root.deleted-x - 132px;
+    property <length> grid-width: root.width - 60px;
+    property <length> name-width: (root.wide ? root.type-x : root.actions-x) - 56px;
+
+    background: CentralTokens.color-surface-background;
     accessible-role: groupbox;
-    accessible-label: "SHL.SPC.240.201.DSK";
-    accessible-value: "page|" + SidebarUiBridge.bin_rows.length;
+    accessible-label: "SHL.RAL.240.001.DSK";
+    accessible-value: "page|" + root.total;
+
+    function choose-tab(tab: string) {
+        root.open-menu = "";
+        SidebarUiBridge.bin_tab = tab;
+        SidebarUiBridge.bin_type_filter = "";
+        SidebarUiBridge.bin-view-changed();
+    }
 
     // Clicks on the page stay on the page.
     TouchArea { }
 
     Flickable {
-        content-height: max(self.height, body.preferred-height + 48px);
+        content-height: max(self.height, body.preferred-height + 64px);
 
         body := VerticalLayout {
-            x: 24px;
-            y: 24px;
-            width: parent.width - 48px;
+            x: 30px;
+            y: 28px;
+            width: root.grid-width;
             height: self.preferred-height;
-            spacing: 0px;
+            spacing: CentralTokens.spacing-md;
             alignment: start;
 
-            HorizontalLayout {
-                height: 32px;
-                Text {
-                    text: "Bin";
-                    font-size: CentralTokens.font-h1;
-                    font-weight: 700;
-                    color: CentralTokens.color-text-primary;
-                    vertical-alignment: center;
-                    horizontal-stretch: 1;
-                }
-                if SidebarUiBridge.bin_rows.length > 0 : BinButton {
-                    label: "Empty bin";
-                    has-icon: true;
-                    icon: CentralIcons.line-trash;
-                    danger: true;
-                    dewey: "SHL.SPC.240.203.DSK";
-                    value: "all";
-                    clicked => { root.confirm-empty = true; }
-                }
-            }
-
-            Rectangle { height: 12px; }
-
             Text {
-                text: "Deleted objects stay here until you restore or purge them.";
-                font-size: CentralTokens.font-body-sm;
-                color: CentralTokens.color-text-secondary;
-                height: 19px;
+                text: "Bin";
+                height: 32px;
+                font-size: CentralTokens.font-h1;
                 vertical-alignment: center;
+                color: CentralTokens.color-text-primary;
             }
 
-            Rectangle { height: 12px; }
+            // The library Button Group: the open tab is accent-filled, the other outlined.
+            ButtonGroup {
+                labels: ["Bin", "History"];
+                keys: ["bin", "history"];
+                selected: root.history ? "history" : "bin";
+                code: "SHL.RAL.240.002.DSK";
+                chosen(key) => { root.choose-tab(key); }
+            }
 
-            if SidebarUiBridge.bin_rows.length == 0 : Text {
-                text: "Bin is empty";
-                font-size: CentralTokens.font-body-sm;
+            bar := Rectangle {
+                height: 44px;
+                accessible-role: groupbox;
+                accessible-label: "SHL.RAL.240.002.DSK";
+                accessible-value: "selected:" + root.ticked;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-xs;
+                    padding-right: CentralTokens.spacing-xs;
+                    spacing: CentralTokens.spacing-sm;
+
+                    if root.wide : HorizontalLayout {
+                        spacing: 10px;
+                        Text {
+                            text: root.history ? "History" : "Bin";
+                            font-size: CentralTokens.font-body-md;
+                            font-weight: 500;
+                            vertical-alignment: center;
+                            color: CentralTokens.color-text-primary;
+                        }
+                        if !root.history && root.ticked > 0 : Rectangle {
+                            y: (parent.height - self.height) / 2;
+                            height: 22px;
+                            width: badge.preferred-width + 20px;
+                            border-radius: CentralTokens.radius-full;
+                            background: CentralTokens.color-surface-elevated;
+                            badge := Text {
+                                text: root.ticked + " selected";
+                                font-size: CentralTokens.font-label;
+                                font-weight: 500;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                                color: CentralTokens.color-text-primary;
+                            }
+                        }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    if SidebarUiBridge.bin_tab_count > 0 : VerticalLayout {
+                        alignment: center;
+                        HorizontalLayout {
+                            spacing: 2px;
+                            if !root.search-open : BarIconButton {
+                                icon: CentralIcons.search;
+                                active: SidebarUiBridge.bin_query != "";
+                                dewey: "SHL.RAL.240.002.DSK";
+                                value: "search";
+                                clicked => { root.open-menu = ""; root.search-open = true; }
+                            }
+                            if root.search-open : Rectangle {
+                                width: 200px;
+                                height: 28px;
+                                border-radius: CentralTokens.radius-sm;
+                                background: CentralTokens.color-bg-surface-elevated;
+                                border-width: 1px;
+                                border-color: search-input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
+                                accessible-role: text-input;
+                                accessible-label: "SHL.RAL.240.002.DSK";
+                                accessible-value: "search:" + SidebarUiBridge.bin_query;
+                                accessible-action-set-value(text) => {
+                                    search-input.text = text;
+                                    SidebarUiBridge.bin_query = text;
+                                    SidebarUiBridge.bin-view-changed();
+                                }
+                                HorizontalLayout {
+                                    padding-left: 6px;
+                                    padding-right: 8px;
+                                    spacing: 6px;
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Image {
+                                            source: CentralIcons.search;
+                                            width: 16px;
+                                            height: 16px;
+                                            colorize: CentralTokens.color-text-secondary;
+                                        }
+                                    }
+                                    search-input := TextInput {
+                                        accessible-label: "SHL.RAL.240.002.DSK";
+                                        accessible-value: "query";
+                                        text: SidebarUiBridge.bin_query;
+                                        color: CentralTokens.color-text-primary;
+                                        font-size: CentralTokens.font-caption;
+                                        vertical-alignment: center;
+                                        single-line: true;
+                                        init => { self.focus(); }
+                                        edited => {
+                                            SidebarUiBridge.bin_query = self.text;
+                                            SidebarUiBridge.bin-view-changed();
+                                        }
+                                        key-pressed(event) => {
+                                            // Escape clears the search and puts the icon back.
+                                            if event.text == Key.Escape {
+                                                SidebarUiBridge.bin_query = "";
+                                                SidebarUiBridge.bin-view-changed();
+                                                root.search-open = false;
+                                                return accept;
+                                            }
+                                            reject
+                                        }
+                                    }
+                                }
+                            }
+                            BarIconButton {
+                                icon: CentralIcons.filter;
+                                active: root.open-menu == "filter" || SidebarUiBridge.bin_type_filter != "";
+                                dewey: "SHL.RAL.240.002.DSK";
+                                value: "menu:filter";
+                                clicked => { root.open-menu = root.open-menu == "filter" ? "" : "filter"; }
+                            }
+                            BarIconButton {
+                                icon: CentralIcons.sort;
+                                active: root.open-menu == "sort" || SidebarUiBridge.bin_sort != "deleted_desc";
+                                dewey: "SHL.RAL.240.002.DSK";
+                                value: "menu:sort";
+                                clicked => { root.open-menu = root.open-menu == "sort" ? "" : "sort"; }
+                            }
+                        }
+                    }
+                    if !root.history && root.ticked > 0 : VerticalLayout {
+                        alignment: center;
+                        BinPill {
+                            label: "Restore (" + root.ticked + ")";
+                            icon: CentralIcons.undo;
+                            dewey: "SHL.RAL.240.204.DSK";
+                            value: "restore";
+                            clicked => { SidebarUiBridge.restore-selected-bin(); }
+                        }
+                    }
+                    if !root.history && root.ticked > 0 : VerticalLayout {
+                        alignment: center;
+                        BinPill {
+                            label: "Delete forever";
+                            icon: CentralIcons.line-trash;
+                            danger: true;
+                            dewey: "SHL.RAL.240.204.DSK";
+                            value: "delete";
+                            clicked => { root.confirm = "selected"; }
+                        }
+                    }
+                    if !root.history && root.ticked == 0 && root.total > 0 : VerticalLayout {
+                        alignment: center;
+                        BinPill {
+                            // With a search or filter on, this only deletes what is shown.
+                            label: root.narrowed ? "Delete shown (" + root.total + ")" : "Empty bin";
+                            icon: CentralIcons.line-trash;
+                            danger: true;
+                            dewey: "SHL.RAL.240.203.DSK";
+                            value: "all";
+                            clicked => { root.confirm = "all"; }
+                        }
+                    }
+                }
+            }
+
+            if root.shown == 0 : Text {
+                text: root.narrowed ? "Nothing matches" : root.history ? "Nothing has been removed yet" : "Bin is empty";
+                font-size: CentralTokens.font-body-md;
                 color: CentralTokens.color-text-muted;
                 height: 40px;
                 vertical-alignment: center;
             }
 
-            // SHL.SPC.240.201 — the soft-delete list.
-            if SidebarUiBridge.bin_rows.length > 0 : Rectangle {
-                height: bin-table.preferred-height + 2px;
-                border-radius: CentralTokens.radius-md;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
-                clip: true;
+            if !root.history && root.total > 0 : VerticalLayout {
+                spacing: 0px;
                 accessible-role: table;
-                accessible-label: "SHL.SPC.240.201.DSK";
+                accessible-label: "SHL.RAL.240.001.DSK";
                 accessible-value: SidebarUiBridge.bin_digest;
 
-                bin-table := VerticalLayout {
-                    x: 1px;
-                    y: 1px;
-                    width: parent.width - 2px;
-                    spacing: 0px;
+                Rectangle {
+                    height: 36px;
+                    if root.ticked == root.total : Checkbox {
+                        x: 8px;
+                        y: 10px;
+                        size: CheckboxSize.compact;
+                        checked: true;
+                        toggled => { SidebarUiBridge.select-all-bin(); }
+                    }
+                    if root.ticked != root.total : Checkbox {
+                        x: 8px;
+                        y: 10px;
+                        size: CheckboxSize.compact;
+                        toggled => { SidebarUiBridge.select-all-bin(); }
+                    }
+                    HeadCell { x: 44px; width: root.name-width; text: "Name"; }
+                    if root.wide : HeadCell { x: root.type-x; width: 120px; text: "Type"; }
+                    if root.wide : HeadCell { x: root.deleted-x; width: 88px; text: "Deleted"; }
+                    HeadCell { x: root.actions-x; width: 136px; text: "Actions"; }
+                    Rectangle {
+                        y: parent.height - self.height;
+                        height: 1px;
+                        background: CentralTokens.color-border-subtle;
+                    }
+                }
+
+                for entry in SidebarUiBridge.bin_rows : Rectangle {
+                    height: 40px;
+                    accessible-role: list-item;
+                    accessible-label: "SHL.RAL.240.001.DSK";
+                    accessible-value: "row:" + entry.id;
 
                     Rectangle {
-                        height: 23px;
-                        background: CentralTokens.color-bg-surface-card;
-                        HeadCell { x: 12px; width: 300px; text: "OBJECT"; }
-                        HeadCell { x: 324px; width: 160px; text: "TYPE"; }
-                        HeadCell { x: 496px; width: 140px; text: "DELETED"; }
+                        border-radius: CentralTokens.radius-sm;
+                        background: hover.has-hover ? CentralTokens.color-surface-elevated : transparent;
                     }
+                    hover := TouchArea {
+                        // dewey-exempt: the row's tick box, made as wide as the row
+                        clicked => { SidebarUiBridge.toggle-bin-row(entry.id); }
+                    }
+                    Checkbox {
+                        x: 8px;
+                        y: 12px;
+                        size: CheckboxSize.compact;
+                        checked: entry.selected;
+                        toggled => { SidebarUiBridge.toggle-bin-row(entry.id); }
+                    }
+                    Text {
+                        x: 44px;
+                        width: root.name-width;
+                        text: entry.title == "" ? "Untitled" : entry.title;
+                        font-size: CentralTokens.font-body-md;
+                        color: CentralTokens.color-text-primary;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    if root.wide && entry.detail != "" : Chip {
+                        x: root.type-x;
+                        y: 6px;
+                        label: entry.detail;
+                        tone: ChipColor.purple;
+                        clicked => { SidebarUiBridge.toggle-bin-row(entry.id); }
+                    }
+                    if root.wide : Text {
+                        x: root.deleted-x;
+                        width: 88px;
+                        text: entry.when;
+                        font-size: CentralTokens.font-label;
+                        color: CentralTokens.color-text-muted;
+                        vertical-alignment: center;
+                    }
+                    RowAction {
+                        x: root.actions-x;
+                        y: 8px;
+                        label: "Restore";
+                        idle: CentralTokens.color-text-secondary;
+                        lit: CentralTokens.color-accent-text-accent;
+                        dewey: "SHL.RAL.240.202.DSK";
+                        value: entry.id;
+                        clicked => { SidebarUiBridge.restore-bin-one(entry.id); }
+                    }
+                    RowAction {
+                        x: root.actions-x + 59px;
+                        y: 8px;
+                        label: "Delete";
+                        idle: CentralTokens.color-text-muted;
+                        lit: CentralTokens.color-status-danger-revoke;
+                        dewey: "SHL.RAL.240.203.DSK";
+                        value: entry.id;
+                        clicked => { SidebarUiBridge.purge-bin-one(entry.id); }
+                    }
+                    Rectangle {
+                        y: parent.height - self.height;
+                        height: 1px;
+                        background: CentralTokens.color-border-subtle;
+                    }
+                }
+            }
 
-                    for entry[i] in SidebarUiBridge.bin_rows : Rectangle {
-                        height: 41px;
-                        background: Math.mod(i, 2) == 1
-                            ? CentralTokens.color-bg-surface-card
-                            : CentralTokens.color-bg-canvas;
-                        accessible-role: list-item;
-                        accessible-label: "SHL.SPC.240.201.DSK";
-                        accessible-value: "row:" + entry.id;
+            if root.history && SidebarUiBridge.bin_history.length > 0 : VerticalLayout {
+                spacing: 0px;
+                accessible-role: table;
+                accessible-label: "SHL.RAL.240.001.DSK";
+                accessible-value: "history:" + SidebarUiBridge.bin_history.length;
 
-                        Text {
-                            x: 12px;
-                            width: 300px;
-                            text: entry.title == "" ? "Untitled" : entry.title;
-                            font-size: CentralTokens.font-body-sm;
-                            color: CentralTokens.color-text-primary;
-                            vertical-alignment: center;
-                            overflow: elide;
-                        }
-                        Text {
-                            x: 324px;
-                            width: 160px;
-                            text: entry.detail;
-                            font-size: CentralTokens.font-body-sm;
-                            color: CentralTokens.color-text-primary;
-                            vertical-alignment: center;
-                            overflow: elide;
-                        }
-                        Text {
-                            x: 496px;
-                            width: 140px;
-                            text: entry.when;
-                            font-size: CentralTokens.font-body-sm;
-                            color: CentralTokens.color-text-primary;
-                            vertical-alignment: center;
-                        }
-                        HorizontalLayout {
-                            x: 648px;
-                            y: 4px;
-                            height: 33px;
-                            spacing: 4px;
-                            alignment: start;
-                            BinButton {
-                                label: "Restore";
-                                filled: true;
-                                dewey: "SHL.SPC.240.202.DSK";
-                                value: entry.id;
-                                clicked => { SidebarUiBridge.restore-bin-one(entry.id); }
-                            }
-                            BinButton {
-                                y: 1px;
-                                label: "Delete forever";
-                                danger: true;
-                                dewey: "SHL.SPC.240.203.DSK";
-                                value: entry.id;
-                                clicked => { SidebarUiBridge.purge-bin-one(entry.id); }
-                            }
-                        }
+                Rectangle {
+                    height: 36px;
+                    HeadCell { x: 8px; width: root.name-width + 36px; text: "Name"; }
+                    if root.wide : HeadCell { x: root.type-x; width: 120px; text: "Type"; }
+                    if root.wide : HeadCell { x: root.deleted-x; width: 88px; text: "Removed"; }
+                    HeadCell { x: root.actions-x; width: 136px; text: "What happened"; }
+                    Rectangle {
+                        y: parent.height - self.height;
+                        height: 1px;
+                        background: CentralTokens.color-border-subtle;
+                    }
+                }
+
+                for entry in SidebarUiBridge.bin_history : Rectangle {
+                    height: 40px;
+                    accessible-role: list-item;
+                    accessible-label: "SHL.RAL.240.001.DSK";
+                    accessible-value: "history-row:" + entry.id;
+
+                    Text {
+                        x: 8px;
+                        width: root.name-width + 36px;
+                        text: entry.title == "" ? "Untitled" : entry.title;
+                        font-size: CentralTokens.font-body-md;
+                        color: CentralTokens.color-text-primary;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                    if root.wide && entry.kind != "" : Chip {
+                        x: root.type-x;
+                        y: 6px;
+                        label: entry.kind;
+                        tone: ChipColor.purple;
+                    }
+                    if root.wide : Text {
+                        x: root.deleted-x;
+                        width: 88px;
+                        text: entry.when;
+                        font-size: CentralTokens.font-label;
+                        color: CentralTokens.color-text-muted;
+                        vertical-alignment: center;
+                    }
+                    Text {
+                        x: root.actions-x;
+                        width: 136px;
+                        text: entry.permanent ? "Deleted forever" : "Moved to Bin";
+                        font-size: CentralTokens.font-label;
+                        color: entry.permanent ? CentralTokens.color-status-danger-revoke : CentralTokens.color-text-secondary;
+                        vertical-alignment: center;
+                    }
+                    Rectangle {
+                        y: parent.height - self.height;
+                        height: 1px;
+                        background: CentralTokens.color-border-subtle;
                     }
                 }
             }
         }
     }
 
-    // Empty bin asks first, as in Anytype.
-    if root.confirm-empty : Rectangle {
+    // The filter and sort cards, under the bar's buttons. A click anywhere else closes them.
+    if root.open-menu != "" : TouchArea {
+        // dewey-exempt: backdrop, a click outside closes the menu
+        clicked => { root.open-menu = ""; }
+    }
+    if root.open-menu == "filter" : MenuCard {
+        width: 200px;
+        x: root.width - self.width - 36px;
+        y: bar.absolute-position.y - root.absolute-position.y + bar.height - 4px;
+        MenuHeading { text: "Type"; dewey: "SHL.RAL.240.002.DSK"; value: "heading:filter"; }
+        MenuItem {
+            label: "All types";
+            selected: SidebarUiBridge.bin_type_filter == "";
+            dewey: "SHL.RAL.240.002.DSK";
+            value: "filter:all";
+            clicked => {
+                SidebarUiBridge.bin_type_filter = "";
+                SidebarUiBridge.bin-view-changed();
+                root.open-menu = "";
+            }
+        }
+        for kind in SidebarUiBridge.bin_types : MenuItem {
+            label: kind;
+            selected: SidebarUiBridge.bin_type_filter == kind;
+            dewey: "SHL.RAL.240.002.DSK";
+            value: "filter:" + kind;
+            clicked => {
+                SidebarUiBridge.bin_type_filter = kind;
+                SidebarUiBridge.bin-view-changed();
+                root.open-menu = "";
+            }
+        }
+    }
+    if root.open-menu == "sort" : MenuCard {
+        width: 200px;
+        x: root.width - self.width - 36px;
+        y: bar.absolute-position.y - root.absolute-position.y + bar.height - 4px;
+        MenuHeading { text: "Sort by"; dewey: "SHL.RAL.240.002.DSK"; value: "heading:sort"; }
+        for option in [
+            { key: "deleted_desc", label: root.history ? "Removed, newest first" : "Deleted, newest first" },
+            { key: "deleted_asc", label: root.history ? "Removed, oldest first" : "Deleted, oldest first" },
+            { key: "name_asc", label: "Name A to Z" },
+            { key: "name_desc", label: "Name Z to A" },
+            { key: "type", label: "Type" },
+        ] : MenuItem {
+            label: option.label;
+            selected: SidebarUiBridge.bin_sort == option.key;
+            dewey: "SHL.RAL.240.002.DSK";
+            value: "sort:" + option.key;
+            clicked => {
+                SidebarUiBridge.bin_sort = option.key;
+                SidebarUiBridge.bin-view-changed();
+                root.open-menu = "";
+            }
+        }
+    }
+
+    // Deleting several asks first, as in Anytype.
+    if root.confirm != "" : Rectangle {
         background: #00000080;
+        // Cancel takes the keyboard when the box opens; Escape closes it.
+        init => { cancel.take-focus(); }
         // dewey-exempt: backdrop, a click outside closes what is in front
-        TouchArea { clicked => { root.confirm-empty = false; } }
+        TouchArea { clicked => { root.confirm = ""; } }
         Rectangle {
             width: min(400px, parent.width - 32px);
             height: confirm-layout.preferred-height;
@@ -232,29 +663,36 @@ export component BinPage inherits Rectangle {
             y: min(160px, max(16px, (parent.height - self.height) / 2));
             background: CentralTokens.color-bg-surface-card;
             border-radius: CentralTokens.radius-lg;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
             drop-shadow-blur: 24px;
             drop-shadow-color: #00000066;
             drop-shadow-offset-y: 8px;
             accessible-role: groupbox;
-            accessible-label: "SHL.SPC.240.203.DSK";
-            accessible-value: "confirm-empty";
+            accessible-label: "SHL.RAL.240.203.DSK";
+            accessible-value: root.confirm == "all" ? "confirm-empty" : "ask-selected";
             TouchArea { }
 
-            confirm-layout := VerticalLayout {
+            FocusScope {
+                key-pressed(event) => {
+                    if event.text == Key.Escape {
+                        root.confirm = "";
+                        return accept;
+                    }
+                    reject
+                }
+
+                confirm-layout := VerticalLayout {
                 padding: 17px;
                 spacing: 12px;
                 Text {
-                    text: "Empty the bin?";
+                    text: root.confirm == "all" ? "Empty the bin?" : "Delete forever?";
                     font-size: CentralTokens.font-h3;
                     font-weight: 600;
                     color: CentralTokens.color-text-primary;
                 }
                 Text {
-                    text: SidebarUiBridge.bin_rows.length == 1
+                    text: root.doomed == 1
                         ? "1 object will be deleted forever. This can't be undone."
-                        : SidebarUiBridge.bin_rows.length + " objects will be deleted forever. This can't be undone.";
+                        : root.doomed + " objects will be deleted forever. This can't be undone.";
                     font-size: CentralTokens.font-body-sm;
                     color: CentralTokens.color-text-secondary;
                     wrap: word-wrap;
@@ -262,25 +700,30 @@ export component BinPage inherits Rectangle {
                 HorizontalLayout {
                     alignment: end;
                     spacing: 8px;
-                    BinButton {
+                    cancel := BinButton {
                         label: "Cancel";
-                        filled: true;
-                        dewey: "SHL.SPC.240.203.DSK";
+                        outlined: true;
+                        dewey: "SHL.RAL.240.203.DSK";
                         value: "cancel";
-                        clicked => { root.confirm-empty = false; }
+                        clicked => { root.confirm = ""; }
                     }
                     BinButton {
                         label: "Delete forever";
                         filled: true;
                         danger: true;
-                        dewey: "SHL.SPC.240.203.DSK";
-                        value: "confirm-all";
+                        dewey: "SHL.RAL.240.203.DSK";
+                        value: root.confirm == "all" ? "confirm-all" : "confirm-selected";
                         clicked => {
-                            root.confirm-empty = false;
-                            SidebarUiBridge.purge-bin-all();
+                            if root.confirm == "all" {
+                                SidebarUiBridge.purge-bin-all();
+                            } else {
+                                SidebarUiBridge.purge-selected-bin();
+                            }
+                            root.confirm = "";
                         }
                     }
                 }
+            }
             }
         }
     }

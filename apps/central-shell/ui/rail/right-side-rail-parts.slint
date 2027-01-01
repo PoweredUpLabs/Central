@@ -1,0 +1,305 @@
+// The parts of the Properties panel in the right side rail, as in the Team Library
+// `right-side-rail` (SHL.RAL.040.001): header, caret rows, add-property (14:90).
+// Every part takes a click or the keyboard (Tab, then Space or Enter).
+
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { Tooltip } from "../components/tooltip.slint";
+import { Pressable, TypePanelFocus } from "../rsb/type-panel-parts.slint";
+import { PropertyFormatMenu, PropertyFormatChoices } from "../schema/property-dialog.slint";
+import { CatalogIcons } from "../schema/catalog-icons.slint";
+import { MenuSectionLabel } from "../components/menu-section-label.slint";
+import { ListItem } from "../components/list-item.slint";
+import { SchemaUiBridge } from "../cvs-scm.slint";
+
+export component RightSideRailHeader inherits HorizontalLayout {
+    callback edit();
+
+    height: 36px;
+    spacing: 8px;
+    Text {
+        horizontal-stretch: 1;
+        text: "Properties";
+        color: CentralTokens.color-on-surface;
+        font-size: 16px;
+        font-weight: 500;
+        vertical-alignment: center;
+    }
+    // Opens the editing type panel (SHL.RAL.250.001) in the same rail.
+    Button {
+        label: "Edit";
+        style: ButtonStyle.outline;
+        padding-x: 12px;
+        code: "SHL.RAL.270.001.DSK";
+        value: "edit-type";
+        clicked => { root.edit(); }
+    }
+}
+
+// The "Hidden" and "Local" rows under the list: a caret and a name.
+export component CaretRow inherits Pressable {
+    in property <string> text;
+    in property <string> tip;
+    in property <bool> open;
+
+    height: 24px;
+    value: root.open ? "expanded" : "collapsed";
+    description: root.tip;
+    background: root.hovered ? CentralTokens.color-surface-elevated : transparent;
+
+    Image {
+        x: 4px;
+        y: (parent.height - self.height) / 2;
+        width: 14px;
+        height: 14px;
+        source: root.open ? CentralIcons.chevron-down : CentralIcons.chevron-right;
+        colorize: CentralTokens.color-on-surface-variant;
+    }
+    Text {
+        x: 28px;
+        height: parent.height;
+        text: root.text;
+        color: CentralTokens.color-on-surface-variant;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        vertical-alignment: center;
+    }
+
+    if root.tip != "" && (root.hovered || root.ring) : Tooltip {
+        x: 72px;
+        y: (parent.height - self.height) / 2;
+        label: root.tip;
+    }
+}
+
+// The plus under the local properties: adds one to this object only.
+export component AddLocalButton inherits Pressable {
+    width: 28px;
+    height: 28px;
+    code: "SHL.RAL.270.002.DSK";
+    value: "add";
+    description: "Add local property";
+    background: root.hovered ? CentralTokens.color-surface-elevated : transparent;
+
+    Image {
+        width: 19px;
+        height: 19px;
+        source: CentralIcons.add;
+        colorize: CentralTokens.color-on-surface-variant;
+    }
+
+    if root.hovered || root.ring : Tooltip {
+        x: parent.width + 4px;
+        label: root.description;
+    }
+}
+
+// add-property, State=Open: a name, a type, then Add.
+export component AddPropertyCard inherits Rectangle {
+    in-out property <string> name;
+    in-out property <string> format: "text";
+    in-out property <bool> picking;
+    callback add();
+    callback cancel();
+
+    // 4160:59067 — a catalog name typed in full takes that property's type.
+    property <string> exact-key: SchemaUiBridge.add_picker_exact_key;
+
+    changed name => {
+        SchemaUiBridge.refresh-add-property-picker(root.name);
+    }
+    changed exact-key => {
+        if root.exact-key != "" {
+            root.format = root.card-format(SchemaUiBridge.add_picker_exact_format);
+        }
+    }
+
+    pure function card-format(format: string) -> string {
+        return format == "objects" ? "object" : format;
+    }
+
+    border-radius: 12px;
+
+    init => {
+        SchemaUiBridge.refresh-add-property-picker(root.name);
+    }
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 8px;
+
+        // text-field, Style=Placeholder.
+        Rectangle {
+            height: 40px;
+            border-radius: 12px;
+            border-width: input.has-focus ? 2px : 1px;
+            border-color: input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-outline-subtle;
+
+            input := TextInput {
+                x: 12px;
+                width: parent.width - 24px;
+                height: parent.height;
+                single-line: true;
+                text <=> root.name;
+                color: CentralTokens.color-on-surface;
+                font-size: 16px;
+                vertical-alignment: center;
+                accessible-role: text-input;
+                accessible-label: "CVS.BLK.120.202.DSK";
+                accepted => { root.add(); }
+                key-pressed(event) => {
+                    if event.text == Key.Escape {
+                        root.cancel();
+                        return accept;
+                    }
+                    reject
+                }
+                changed has-focus => {
+                    if self.has-focus {
+                        TypePanelFocus.at(self.absolute-position.y, self.height);
+                    }
+                }
+                init => { self.focus(); }
+            }
+            if root.name == "" : Text {
+                x: 12px;
+                height: parent.height;
+                text: "Property name";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: 16px;
+                vertical-alignment: center;
+            }
+        }
+
+        // 4160:58800 — matches while a name is typed.
+        if root.name != "" : VerticalLayout {
+            spacing: 4px;
+            if root.exact-key == "" && SchemaUiBridge.add_picker_space.length > 0 : VerticalLayout {
+                MenuSectionLabel {
+                    width: 100%;
+                    label: "In this space";
+                }
+                for row in SchemaUiBridge.add_picker_space : ListItem {
+                    width: 100%;
+                    label: row.name;
+                    has-icon: true;
+                    icon: CatalogIcons.icon(PropertyFormatChoices.icon-name-for(row.format));
+                    code: "CVS.BLK.120.202.DSK";
+                    value: "space:" + row.id;
+                    tab-stop: false;
+                    clicked => {
+                        root.name = row.name;
+                        root.format = root.card-format(row.format);
+                    }
+                }
+            }
+            if SchemaUiBridge.add_picker_catalog.length > 0 : VerticalLayout {
+                MenuSectionLabel {
+                    width: 100%;
+                    label: "From the catalog";
+                }
+                for row in SchemaUiBridge.add_picker_catalog : ListItem {
+                    width: 100%;
+                    label: row.name;
+                    has-icon: true;
+                    icon: CatalogIcons.icon(PropertyFormatChoices.icon-name-for(row.format));
+                    hotkey: "Add";
+                    code: "CVS.BLK.120.202.DSK";
+                    value: "catalog:" + row.id;
+                    tab-stop: false;
+                    clicked => {
+                        root.name = row.name;
+                        root.format = root.card-format(row.format);
+                    }
+                }
+            }
+        }
+
+        format-row := Pressable {
+            height: 28px;
+            code: "CVS.BLK.120.202.DSK";
+            value: "type:" + root.format;
+            background: CentralTokens.color-surface-background;
+            clicked => { root.picking = !root.picking; }
+            dismissed => { root.picking = false; }
+
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                spacing: 8px;
+
+                Image {
+                    width: 19px;
+                    height: 19px;
+                    y: (parent.height - self.height) / 2;
+                    source: CatalogIcons.icon(PropertyFormatChoices.icon-name-for(root.format == "object" ? "objects" : root.format));
+                    colorize: CentralTokens.color-on-surface;
+                }
+
+                Text {
+                    horizontal-stretch: 1;
+                    text: PropertyFormatChoices.label-for(root.format == "object" ? "objects" : root.format);
+                    color: CentralTokens.color-on-surface;
+                    font-size: 14px;
+                    vertical-alignment: center;
+                }
+                Image {
+                    width: 19px;
+                    height: 19px;
+                    y: (parent.height - self.height) / 2;
+                    source: CentralIcons.chevron-down;
+                    colorize: CentralTokens.color-on-surface;
+                }
+            }
+        }
+
+        if root.picking : PropertyFormatMenu {
+            z: 3;
+            selected: root.format == "object" ? "objects" : root.format;
+            row-code: "CVS.BLK.120.202.DSK";
+            row-value-prefix: "type";
+            width: 100%;
+            picked(key) => {
+                format-row.grab(false);
+                root.format = key == "objects" ? "object" : key;
+                root.picking = false;
+            }
+            dismissed => {
+                format-row.grab(true);
+                root.picking = false;
+            }
+        }
+
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            height: 36px;
+
+            Button {
+                label: "Cancel";
+                style: ButtonStyle.outline;
+                padding-x: 8px;
+                code: "CVS.BLK.120.202.DSK";
+                value: "cancel";
+                clicked => {
+                    root.picking = false;
+                    root.cancel();
+                }
+            }
+            Button {
+                label: root.exact-key != "" ? "Add from catalog" : "Add";
+                padding-x: 12px;
+                enabled: root.name != "";
+                code: "CVS.BLK.120.202.DSK";
+                value: root.exact-key != "" ? "add-from-catalog" : "add";
+                clicked => {
+                    if root.exact-key != "" {
+                        SchemaUiBridge.add-catalog-property(root.exact-key);
+                    }
+                    root.add();
+                }
+            }
+        }
+    }
+}

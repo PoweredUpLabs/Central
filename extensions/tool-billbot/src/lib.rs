@@ -13,7 +13,7 @@ pub use schemas::inject_invoice_schemas;
 pub use slash::{parse_invoice_slash, InvoiceSlashEmbed, INVOICE_SLASH};
 pub use views::{
     format_cents, invoice_object, invoice_total_cents, mount_invoice_preview, unpaid_invoices,
-    InvoiceBoardRow, MountedInvoiceBoard, UnpaidInvoicesWidget,
+    InvoiceBoardRow, MountedInvoiceBoard, UnpaidInvoicesBento,
 };
 
 pub fn generate_invoice_from_time_blocks(
@@ -62,7 +62,7 @@ pub fn capability_manifest() -> ExtensionCapabilityManifest {
         version: "0.1.0".to_string(),
         is_connector: false,
         wasm_cid: None,
-        allowed_read_types: vec![ObjectType::TimeBlock, ObjectType::Person],
+        allowed_read_types: vec![ObjectType::TimeBlock, ObjectType::Profile],
         allowed_emit_types: vec![ObjectType::Invoice],
         allowed_domains: vec![],
         required_ucan_capabilities: vec!["object/read".to_string(), "object/write".to_string()],

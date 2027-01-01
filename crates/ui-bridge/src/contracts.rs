@@ -1,22 +1,22 @@
 use db_core::model::view::ViewLayout;
 pub use db_core::types::{
-    AgentProperties, BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest,
-    FilterOperator, FilterPredicate, HeaderPosition, InferenceRoutePreference, JoinedCommunityHub,
-    LegacyViewMode, ObjectDoc, ObjectId, ObjectLayout, ObjectType, ObjectTypeCategory,
-    ObjectTypeLayoutConfig, PackManifest, PropertiesViewMode, PropertyDefinition, PropertyFormat,
-    PropertyKind, PropertyUsageRow, PropertyValue, RegisteredProperty, RemovalHistoryEntry,
-    SelectOptionPill, ShareGrant, SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId,
-    TemplateSchema, TypeSchema, ViewProperties, Visibility,
+    BinEntry, Blake3Hash, ChannelPreferences, ExtensionCapabilityManifest, FilterOperator,
+    FilterPredicate, HeaderPosition, JoinedCommunityHub, LegacyViewMode, ObjectDoc, ObjectId,
+    ObjectLayout, ObjectType, ObjectTypeCategory, ObjectTypeLayoutConfig, PackManifest,
+    PropertiesViewMode, PropertyDefinition, PropertyFormat, PropertyKind, PropertyUsageRow,
+    PropertyValue, RegisteredProperty, RemovalHistoryEntry, SelectOptionPill, ShareGrant,
+    SidebarViewMode, SortOrder, SortRule, SpaceConfig, SpaceId, TemplateSchema, TypeSchema,
+    ViewProperties, Visibility,
 };
 use editor_block::{BlockKind, BlockNode};
 use serde::{Deserialize, Serialize};
 
 // ============================================================================
-// 0. Outer Channels Rail Contract (`ChannelsRailContract` — Screenshots 01–04)
+// 0. Dock Contract (`DockContract` — Screenshots 01–04)
 // ============================================================================
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ChannelSpaceRailItem {
+pub struct DockSpaceItem {
     pub space_id: SpaceId,
     pub name: String,
     pub subtitle: String,
@@ -26,7 +26,7 @@ pub struct ChannelSpaceRailItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ChannelUserProfileFooter {
+pub struct DockUserFooter {
     pub username: String,
     /// Full Ed25519 public key hex for the vault inspector (`SHL.SET.220.101.DSK`).
     pub public_key_hex: String,
@@ -36,12 +36,12 @@ pub struct ChannelUserProfileFooter {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ChannelsRailContract {
+pub struct DockContract {
     pub filter_query: String,
-    pub pinned_spaces: Vec<ChannelSpaceRailItem>,
-    pub unpinned_spaces: Vec<ChannelSpaceRailItem>,
+    pub pinned_spaces: Vec<DockSpaceItem>,
+    pub unpinned_spaces: Vec<DockSpaceItem>,
     pub community_hubs: Vec<JoinedCommunityHub>,
-    pub user_profile: ChannelUserProfileFooter,
+    pub user_profile: DockUserFooter,
 }
 
 // ============================================================================
@@ -68,16 +68,8 @@ pub struct SidebarViewItem {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SidebarAgentItem {
-    pub agent_id: ObjectId,
-    pub name: String,
-    pub status_label: String,
-    pub routing_badge: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SidebarPinnedWidgetCard {
-    pub widget_id: String,
+pub struct SidebarPinnedBentoCard {
+    pub bento_id: String,
     pub target_object_id: ObjectId,
     pub title: String,
     pub icon_token: String,
@@ -107,13 +99,12 @@ pub struct SidebarContract {
     pub banner_cid: Option<Blake3Hash>,
     pub sidebar_view_mode: SidebarViewMode,
     pub spaces: Vec<SidebarSpaceItem>,
-    pub pinned_widgets: Vec<SidebarPinnedWidgetCard>,
+    pub pinned_bentos: Vec<SidebarPinnedBentoCard>,
     pub favorites: Vec<SidebarObjectLinkItem>,
     pub recently_edited: Vec<SidebarObjectLinkItem>,
     pub types_tree: Vec<SidebarTypeTreeNode>,
     pub views: Vec<SidebarViewItem>,
     pub pinned_objects: Vec<ObjectId>,
-    pub agents: Vec<SidebarAgentItem>,
     pub bin_item_count: u32,
     pub shared_data_badge_count: u32,
     pub marketplace_updates_count: u32,
@@ -611,7 +602,7 @@ pub struct ChannelPreferencesContract {
 // ============================================================================
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct BentoWidgetCardContract {
+pub struct BentoCardContract {
     pub card_id: String,
     pub target_object_id: ObjectId,
     pub title: String,
@@ -624,7 +615,7 @@ pub struct BentoRowContract {
     pub row_index: u32,
     /// Number of columns in this bento row (`1..=3`).
     pub columns: u8,
-    pub cards: Vec<BentoWidgetCardContract>,
+    pub cards: Vec<BentoCardContract>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

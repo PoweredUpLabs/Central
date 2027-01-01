@@ -12,6 +12,9 @@ use vault_keys::{
     SecretStore, SpaceKeys, ACCOUNT_PHRASE_SECRET_NAME,
 };
 
+use crate::key_choice::{account_of, recorded_key_choice, vault_account};
+use crate::signed_out::is_signed_out;
+use crate::store::at_rest::DbKey;
 use crate::store::changes::signature_message;
 use crate::store::seal::{account_space_key_id, account_space_read_key};
 use crate::vault::{StoredMasterIdentity, VaultError};
@@ -47,11 +50,33 @@ pub struct VaultCryptoState {
     pub space_keys: Mutex<HashMap<String, SpaceKeys>>,
     /// Set when a legacy vault first received a generated phrase (sprint 50 shows it).
     pub generated_phrase_notice: Option<String>,
+    /// The key, when the owner chose not to save it on this device. Memory only.
+    pub(crate) session_phrase: Option<Phrase>,
+    /// The key, held for this run because it is kept only under a PIN or password.
+    pub(crate) held_phrase: std::sync::OnceLock<Phrase>,
 }
 
 impl VaultCryptoState {
+    pub(crate) fn database_key(&self) -> DbKey {
+        DbKey::derive(&self.wrap_key)
+    }
+
+    pub fn side_file_key(&self) -> crate::store::side_file::SideFileKey {
+        crate::store::side_file::SideFileKey::derive(&self.wrap_key)
+    }
+
     pub fn account_public_hex(&self) -> String {
         hex::encode(self.account_signing.verifying_key().to_bytes())
+    }
+
+    /// Central Network vault ID (`ENG.NET.110.201.COR`), derived from the wrap key only.
+    pub fn central_network_vault_id(&self) -> String {
+        vault_keys::derive_network_vault_id_from_wrap_key(&self.wrap_key)
+    }
+
+    /// Key that signs Central Network registry requests for this vault.
+    pub fn central_network_signing_key(&self) -> ed25519_dalek::SigningKey {
+        vault_keys::derive_network_signing_from_wrap_key(&self.wrap_key)
     }
 
     pub fn device_public_hex(&self) -> String {
@@ -135,8 +160,10 @@ pub fn default_secrets_path(data_dir: &Path) -> PathBuf {
 /// Copy the sibling sealed secret store so a relocated vault can reopen with the
 /// same phrase and space keys (sealed change payloads stay readable).
 pub fn copy_vault_secrets(src_data_dir: &Path, dest_data_dir: &Path) -> Result<(), VaultError> {
-    let src = default_secrets_path(src_data_dir);
-    let dest = default_secrets_path(dest_data_dir);
+    let src_host = crate::host_state::state_dir(src_data_dir)?;
+    let dest_host = vault_keys::default_host_state_dir(dest_data_dir);
+    let src = vault_keys::host_device_secrets_path(&src_host);
+    let dest = vault_keys::host_device_secrets_path(&dest_host);
     if src.is_file() {
         if let Some(parent) = dest.parent() {
             fs::create_dir_all(parent)?;
@@ -144,19 +171,17 @@ pub fn copy_vault_secrets(src_data_dir: &Path, dest_data_dir: &Path) -> Result<(
         fs::copy(&src, &dest)?;
         return Ok(());
     }
-    if src.is_dir() {
-        fs::create_dir_all(&dest)?;
-        for entry in fs::read_dir(&src)? {
-            let entry = entry?;
-            let to = dest.join(entry.file_name());
-            if entry.file_type()?.is_file() {
-                fs::copy(entry.path(), to)?;
-            }
+    // Legacy sibling store (device keys only after CNTRL-F-080); phrase stays in the OS credential manager.
+    let legacy = default_secrets_path(src_data_dir);
+    if legacy.is_file() {
+        if let Some(parent) = dest.parent() {
+            fs::create_dir_all(parent)?;
         }
+        fs::copy(&legacy, &dest)?;
         return Ok(());
     }
     Err(VaultError::InvalidInput(format!(
-        "vault secrets missing at {}",
+        "host device secrets missing at {}",
         src.display()
     )))
 }
@@ -170,17 +195,43 @@ pub fn load_or_create_crypto(
     let now_ms = chrono::Utc::now().timestamp_millis();
     let mut generated_phrase_notice = None;
 
-    if let Some(p) = phrase {
-        store_account_phrase(store, p).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+    // Entering another vault's key must change nothing, here or in the key store.
+    let owner = vault_account(data_dir);
+    let given = phrase.map(account_of);
+    if given.is_some() && owner.is_some() && given != owner {
+        return Err(VaultError::WrongVaultKey);
     }
+    let save_key = match given.as_ref().or(owner.as_ref()) {
+        Some(account) => recorded_key_choice(data_dir, account)?.unwrap_or(true),
+        None => true,
+    };
 
     let account = if let Some(p) = phrase {
         derive_account(p)
+    } else if !save_key {
+        return Err(VaultError::MissingVaultKey);
+    } else if let Err(vault_keys::KeyError::Locked) = store.get(ACCOUNT_PHRASE_SECRET_NAME) {
+        // Kept only under a PIN or password. A vault the owner signed out of asks for the
+        // key itself, not the password.
+        return Err(match owner.as_deref().map(|a| is_signed_out(data_dir, a)) {
+            Some(Ok(true)) => VaultError::MissingVaultKey,
+            _ => VaultError::KeyLocked,
+        });
     } else if let Ok(Some(bytes)) = store.get(ACCOUNT_PHRASE_SECRET_NAME) {
         let words = String::from_utf8(bytes)
             .map_err(|_| VaultError::InvalidInput("stored phrase is not utf-8".into()))?;
         let p = Phrase::parse(&words).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+        if owner.is_some_and(|owner| owner != account_of(&p)) {
+            // The saved key that was found belongs to another vault.
+            return Err(VaultError::MissingVaultKey);
+        }
+        if is_signed_out(data_dir, &account_of(&p))? {
+            // The key is still saved, but the owner signed out: they enter it again.
+            return Err(VaultError::MissingVaultKey);
+        }
         derive_account(&p)
+    } else if data_dir.join("vault.sqlite").exists() {
+        return Err(VaultError::MissingVaultKey);
     } else {
         let p = Phrase::generate();
         store_account_phrase(store, &p).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
@@ -201,8 +252,9 @@ pub fn load_or_create_crypto(
             .map_err(|e| VaultError::InvalidInput(e.to_string()))?;
         (signing, cert)
     } else if identity_path.exists() {
-        let raw = fs::read_to_string(&identity_path)?;
-        let stored: StoredMasterIdentity = serde_json::from_str(&raw)?;
+        let key = crate::store::side_file::SideFileKey::derive(&account.wrap_key);
+        let raw = key.open("identity", &fs::read(&identity_path)?)?;
+        let stored: StoredMasterIdentity = serde_json::from_slice(&raw)?;
         let secret_bytes = hex::decode(&stored.secret_key_hex)?;
         let secret_arr: [u8; 32] = secret_bytes.try_into().map_err(|_| {
             VaultError::InvalidInput(
@@ -239,6 +291,10 @@ pub fn load_or_create_crypto(
         (device.signing, device.certificate)
     };
 
+    if let Some(p) = phrase.filter(|_| save_key) {
+        store_account_phrase(store, p).map_err(|e| VaultError::InvalidInput(e.to_string()))?;
+    }
+
     Ok(VaultCryptoState {
         account_signing: account.signing.clone(),
         wrap_key: account.wrap_key,
@@ -246,6 +302,8 @@ pub fn load_or_create_crypto(
         device_cert,
         space_keys: Mutex::new(HashMap::new()),
         generated_phrase_notice,
+        session_phrase: phrase.filter(|_| !save_key).cloned(),
+        held_phrase: std::sync::OnceLock::new(),
     })
 }
 

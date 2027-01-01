@@ -1,17 +1,29 @@
+pub mod central_network;
 pub mod contracts;
+pub mod dashboard_data;
 pub mod editor;
 pub mod graph_layout;
 pub mod io;
+pub mod key_recovery;
 pub mod privacy;
 pub mod schema;
 pub mod search;
 pub mod settings;
 pub mod shared_with;
 pub mod sidebar;
+mod sign_out;
 pub mod templates;
 pub mod type_draft;
+pub mod type_property_draft;
+mod vault_create;
+pub mod vault_entry;
 pub mod views;
 
+pub use central_network::{
+    build_register_payload, normalize_username, verify_register_payload, CentralNetworkBridge,
+    CentralNetworkError, CentralNetworkRegisterPayload, CentralNetworkRegistry,
+    CentralNetworkStatus, MockCentralNetworkRegistry, CENTRAL_NETWORK_USERNAME_KEY,
+};
 pub use io::{apply_io_intent, IoBridgeError, IoIntent, IoState};
 pub use privacy::{
     apply_privacy_intent, needs_confirm, project_privacy, PrivacyFilter, PrivacyIntent,
@@ -25,34 +37,39 @@ pub use search::{
     apply_search_intent, PaletteHit, SearchError, SearchIntent, SearchPaletteState, SyncPillStatus,
 };
 pub use settings::{
-    advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, refresh_from_vault,
-    refuses_non_local_dials, valid_local_api_port, vault_exists, DeviceRow, NetworkMode,
-    SettingsError, SettingsIntent, SettingsState, LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS,
+    advance_idle_for_test, apply_settings_intent, clamp_auto_lock_secs, is_vault_key,
+    lock_for_startup, mark_unlocked_at_launch, refresh_from_vault, refuses_non_local_dials,
+    valid_local_api_port, vault_exists, DeviceRow, NetworkMode, SettingsError, SettingsIntent,
+    SettingsState, LOCAL_API_DEFAULT_PORT, MIN_AUTO_LOCK_SECS, MIN_LOCK_PASSWORD_CHARS,
+    NEUTRAL_VAULT_NAME,
 };
 pub use shared_with::{
     append_shared_with_sidebar_row, project_shared_with_popover, refresh_active_shared_with,
     shared_with_summary, UiSharedWithPopoverRow,
 };
 pub use sidebar::{
-    apply_sidebar_intent, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome, WidgetKind,
+    apply_sidebar_intent, BentoKind, SidebarIntent, SidebarSession, SpaceHome as SidebarSpaceHome,
     BLANK_TEMPLATE_ID,
 };
+pub use sign_out::{sign_out, sign_out_in_place, SignedOut};
 pub use templates::{
     apply_template_intent, chrome_digest, refresh_editor, refresh_picker, view_defaults_digest,
     Cover, Prefill, TemplateIntent, TemplatePickerRow, TemplatesSession,
 };
+pub use type_property_draft::TypePropertyDraft;
+pub use vault_create::create_vault_from_answers;
 pub use views::{BatchMode, CardSize, CoverFit, ListStyle, ViewsIntent, ViewsSession};
 
 use contracts::{
-    BlockEditorCanvasContract, BreadcrumbSegment, ChannelPreferencesContract, ChannelSpaceRailItem,
-    ChannelUserProfileFooter, ChannelsRailContract, DoubleEntryLedgerContract,
-    ExtensionLibraryContract, HeaderPosition, HomeDashboardContract, KanbanBoardContract,
-    KanbanCardContract, KanbanColumnContract, LegacyViewMode, ObjectId, ObjectLayout, ObjectType,
+    BlockEditorCanvasContract, BreadcrumbSegment, ChannelPreferencesContract, DockContract,
+    DockSpaceItem, DockUserFooter, DoubleEntryLedgerContract, ExtensionLibraryContract,
+    HeaderPosition, HomeDashboardContract, KanbanBoardContract, KanbanCardContract,
+    KanbanColumnContract, LegacyViewMode, ObjectId, ObjectLayout, ObjectType,
     ObjectTypeEditorContract, PropertiesViewMode, PropertyFormat, PropertyRegistryContract,
     PropertyValue, RadialClockPickerContract, SelectOptionPill, ShareDirection,
-    SharedDataDashboardContract, SharedGrantRowContract, SidebarAgentItem, SidebarContract,
-    SidebarObjectLinkItem, SidebarSpaceItem, SidebarTypeTreeNode, SidebarViewItem, SidebarViewMode,
-    SortOrder, SortRule, SpaceId, SyncHealthState, TopBarContract, ViewProperties, Visibility,
+    SharedDataDashboardContract, SharedGrantRowContract, SidebarContract, SidebarObjectLinkItem,
+    SidebarSpaceItem, SidebarTypeTreeNode, SidebarViewItem, SidebarViewMode, SortOrder, SortRule,
+    SpaceId, SyncHealthState, TopBarContract, ViewProperties, Visibility,
 };
 use db_core::model::view::ViewLayout;
 use db_core::{
@@ -105,6 +122,14 @@ pub struct UiObjectType {
     pub default_template_id: String,
 }
 
+/// One type in the rail's edit mode (`SHL.RAL.020.002`), and whether the rail lists it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiRailType {
+    pub key: String,
+    pub plural_name: String,
+    pub shown: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UiProperty {
     pub key: String,
@@ -112,6 +137,16 @@ pub struct UiProperty {
     /// `"text"` | `"number"` | `"select"` | `"date"` | `"checkbox"` | `"object"`
     pub prop_type: String,
     pub value: String,
+    /// Date only: the property's values carry a time of day.
+    #[serde(default)]
+    pub includes_time: bool,
+    /// Date with a time: the local day (`YYYY-MM-DD`) and the hour and minute, empty without one.
+    #[serde(default)]
+    pub day: String,
+    #[serde(default)]
+    pub hour: String,
+    #[serde(default)]
+    pub minute: String,
     pub is_public: bool,
     pub target_object_id: String,
     pub target_object_title: String,
@@ -126,7 +161,7 @@ pub struct UiProperty {
     /// Select only: every option name, lower case, each between `|` marks
     /// ("|todo|done|"), so the popover can tell an exact match from a new name.
     pub option_names_key: String,
-    /// Where the row sits in the Properties sidebar (`SHL.RSB.210.101.DSK`):
+    /// Where the row sits in the Properties sidebar (`SHL.RAL.270.001.DSK`):
     /// `"header"` and `"panel"` follow the type's sections, `"object"` is a
     /// value the type doesn't list.
     #[serde(default)]
@@ -230,6 +265,21 @@ pub struct UiRevision {
     pub current: bool,
 }
 
+/// One line of the Bin's History tab: an object that was removed from the space.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UiRemovalRow {
+    pub id: String,
+    pub title: String,
+    /// The object's kind as people see it ("Note").
+    pub kind: String,
+    /// "Dec 1" this year, "Dec 1, 2025" before it.
+    pub removed_label: String,
+    pub removed_at: i64,
+    pub removed_by: String,
+    /// Deleted forever, rather than moved to the Bin.
+    pub permanent: bool,
+}
+
 /// One space-rail row: agent, favorite, saved view, tool shortcut, or bin item.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UiNavLink {
@@ -313,7 +363,7 @@ pub enum UiIntent {
         object_id: ObjectId,
         prop_key: String,
     },
-    /// Local row's "Add to type" (`SHL.RSB.210.202.DSK@to-type:<key>`): attach the
+    /// Local row's "Add to type" (`SHL.RAL.270.002.DSK@to-type:<key>`): attach the
     /// property to the end of the object's type Properties panel.
     MovePropertyToType {
         object_id: ObjectId,
@@ -389,7 +439,7 @@ pub enum UiIntent {
         target_space: SpaceId,
     },
     ResetVault,
-    FilterChannels {
+    FilterDock {
         query: String,
     },
     ToggleExtensionLibrary,
@@ -447,8 +497,8 @@ pub enum UiIntent {
     SetSidebarViewMode {
         mode: String,
     },
-    OpenSidebarWidget {
-        widget_id: String,
+    OpenSidebarBento {
+        bento_id: String,
     },
     OpenSpaceConversation,
     MarkConversationRead,
@@ -462,9 +512,6 @@ pub enum UiIntent {
     ExportLinkGraph,
     ToggleFavorite {
         object_id: ObjectId,
-    },
-    OpenAgentChat {
-        agent_id: ObjectId,
     },
     OpenSpaceOverview,
     OpenToolShortcut {
@@ -489,7 +536,7 @@ pub enum UiIntent {
     RevokeShareGrant {
         grant_id: String,
     },
-    /// Exclude or restore one object for a grantee (`SHL.RSB.410.401.DSK`).
+    /// Exclude or restore one object for a grantee (`SHL.RAL.440.401.DSK`).
     ToggleSharedWithGrant {
         object_id: String,
         grant_id: String,
@@ -545,7 +592,7 @@ pub enum UiIntent {
     },
     /// Sprint 50 — onboarding and vault settings.
     Settings(settings::SettingsIntent),
-    /// Sprint 51 — space sidebar navigation, widgets, bin, and home.
+    /// Sprint 51 — space sidebar navigation, bentos, bin, and home.
     Sidebar(sidebar::SidebarIntent),
     /// Sprint 57 — templates and object header chrome.
     Template(templates::TemplateIntent),
@@ -553,7 +600,7 @@ pub enum UiIntent {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct UiViewportSnapshot {
-    pub channels_rail: Option<ChannelsRailContract>,
+    pub dock: Option<DockContract>,
     pub sidebar: SidebarContract,
     pub top_bar: TopBarContract,
     pub channel_preferences: Option<ChannelPreferencesContract>,
@@ -569,6 +616,8 @@ pub struct UiViewportSnapshot {
     // Reactive live-vault slices
     pub ui_spaces: Vec<UiSpace>,
     pub ui_object_types: Vec<UiObjectType>,
+    /// Every type of the space, for the rail's edit mode.
+    pub ui_rail_types: Vec<UiRailType>,
     /// Every type the New object dialog offers (CVS.BLK.400.201), with its default template.
     pub ui_create_types: Vec<UiObjectType>,
     pub ui_query_objects: Vec<UiObjectCard>,
@@ -583,20 +632,34 @@ pub struct UiViewportSnapshot {
     pub ui_schema_properties: Vec<UiSchemaProperty>,
     pub schema_property_summary: String,
     pub ui_templates: Vec<UiTemplateCard>,
+    /// Every type's templates, the ones a new object can start from (`CVS.BLK.400.201`).
+    #[serde(default)]
+    pub ui_type_templates: Vec<UiTemplateCard>,
+    /// The open object's id while it is new and empty and its type has templates: the
+    /// template picker shows under its body (`CVS.SCM.400.101`). Empty otherwise.
+    #[serde(default)]
+    pub template_picker_object_id: String,
     pub selected_template_id: String,
     pub active_object_card: Option<UiObjectCard>,
     pub active_object_properties: Vec<UiProperty>,
+    /// The type's Hidden properties, shown only when the rail's Hidden row is open.
+    pub active_object_hidden_properties: Vec<UiProperty>,
     /// Properties sidebar row keys, Type first ("type,tag,status"), for
-    /// `SHL.RSB.210.101.DSK`'s accessible value.
+    /// `SHL.RAL.270.001.DSK`'s accessible value.
     #[serde(default)]
     pub active_object_property_rows: String,
-    /// Local section keys (`SHL.RSB.210.202.DSK`), comma-separated.
+    /// Local section keys (`SHL.RAL.270.002.DSK`), comma-separated.
     #[serde(default)]
     pub active_object_local_rows: String,
     /// The active object's type object id, for the sidebar's Edit type button.
     #[serde(default)]
     pub active_object_type_id: String,
-    /// The open object's header, from its type's Layout widget (`SHL.RSB.320`):
+    /// Zone 4 template editor banner (`CVS.SCM.220.201.DSK`): hidden-collection template.
+    #[serde(default)]
+    pub active_object_is_type_template: bool,
+    #[serde(default)]
+    pub active_object_template_locked: bool,
+    /// The open object's header, from its type's Layout panel (`SHL.RAL.320`):
     /// `left`, `center` or `right`.
     #[serde(default = "default_header_position")]
     pub active_object_header_position: String,
@@ -616,11 +679,15 @@ pub struct UiViewportSnapshot {
     /// Incoming backlinks for the open object (`CVS.BLK.150.101.DSK`).
     #[serde(default)]
     pub active_object_backlinks: Vec<UiObjectCard>,
-    /// "Who can see this" popover rows (`SHL.RSB.410.401.DSK`).
+    /// "Who can see this" popover rows (`SHL.RAL.440.401.DSK`).
     #[serde(default)]
     pub active_shared_with_rows: Vec<UiSharedWithPopoverRow>,
+    /// Vault owner display name for template share empty states.
     #[serde(default)]
-    pub active_shared_with_popover_open: bool,
+    pub vault_owner_display_name: String,
+    /// `ENG.NET.110.201` vault id for Join Central Network UI.
+    #[serde(default)]
+    pub central_network_vault_id: String,
     /// Saved versions of the open object, newest first (`CVS.BLK.160.101.DSK`).
     pub active_object_revisions: Vec<UiRevision>,
     pub active_object_blocks: Vec<UiBlock>,
@@ -680,26 +747,32 @@ pub struct UiViewportSnapshot {
     pub gallery_thumb_cid: String,
     pub gallery_thumb_bytes: i32,
     pub clock_minute_24h: i32,
-    pub ui_space_agents: Vec<UiNavLink>,
     pub ui_space_favorites: Vec<UiNavLink>,
+    /// SHL.RAL.210.011 — objects pinned at the root of the left rail (the `pinned` checkbox), by title.
+    #[serde(default)]
+    pub ui_space_pinned: Vec<UiNavLink>,
     pub ui_space_saved_views: Vec<UiNavLink>,
     pub ui_space_tools: Vec<UiNavLink>,
     pub ui_space_bin: Vec<UiNavLink>,
     /// When each `ui_space_bin` row was deleted, in the same order ("Dec 1").
     pub ui_space_bin_deleted: Vec<String>,
-    pub space_agents_summary: String,
+    /// When each `ui_space_bin` row was deleted, in milliseconds, for sorting.
+    #[serde(default)]
+    pub ui_space_bin_deleted_at: Vec<i64>,
+    /// The Bin's History tab, newest first.
+    #[serde(default)]
+    pub ui_space_removals: Vec<UiRemovalRow>,
     pub space_favorites_summary: String,
     pub space_saved_views_summary: String,
     pub space_tools_summary: String,
     pub space_bin_summary: String,
     pub space_type_counts: String,
-    pub active_agent_id: String,
     pub active_tool_id: String,
     pub active_saved_view_id: String,
     pub sprint19_mode: String,
-    pub sprint19_widgets: Vec<UiNavLink>,
+    pub sprint19_bentos: Vec<UiNavLink>,
     pub sprint19_opened: String,
-    pub sprint19_widget_cursor: i32,
+    pub sprint19_bento_cursor: i32,
     pub sprint19_favorites: Vec<UiNavLink>,
     pub sprint19_favorites_value: String,
     pub sprint19_conversation_id: String,
@@ -721,7 +794,7 @@ pub struct UiViewportSnapshot {
     #[serde(skip)]
     #[serde(default = "default_settings_state")]
     pub settings_state: settings::SettingsState,
-    /// Sprint 51 space sidebar session (home, create, pins, widgets, bin).
+    /// Sprint 51 space sidebar session (home, create, pins, bentos, bin).
     pub sidebar_session: sidebar::SidebarSession,
     /// Sprint 57 templates + object header session.
     pub templates_session: templates::TemplatesSession,
@@ -744,7 +817,7 @@ fn default_properties_view() -> String {
 }
 
 impl UiViewportSnapshot {
-    /// The open object's header settings from its type (`SHL.RSB.320.202`-`204`).
+    /// The open object's header settings from its type (`SHL.RAL.320.202`-`204`).
     /// Old `collapsible` and `hidden` views read as `line`.
     fn set_active_header_layout(&mut self, vault: &VaultManager) {
         self.reset_active_header_layout();
@@ -775,12 +848,12 @@ impl UiViewportSnapshot {
     /// Builds a clean `UiViewportSnapshot` directly from a live `VaultManager` with zero hardcoded dummy rows.
     pub fn from_vault(vault: &VaultManager, active_space_id: &str) -> Self {
         let mut snap = Self {
-            channels_rail: Some(ChannelsRailContract {
+            dock: Some(DockContract {
                 filter_query: String::new(),
                 pinned_spaces: Vec::new(),
                 unpinned_spaces: Vec::new(),
                 community_hubs: Vec::new(),
-                user_profile: ChannelUserProfileFooter {
+                user_profile: DockUserFooter {
                     username: format!("ed25519:{}…", &vault.public_key_hex()[..8]),
                     public_key_hex: vault.public_key_hex().to_string(),
                     avatar_cid: None,
@@ -791,15 +864,14 @@ impl UiViewportSnapshot {
             sidebar: SidebarContract {
                 active_space_id: active_space_id.to_string(),
                 banner_cid: None,
-                sidebar_view_mode: SidebarViewMode::Widgets,
+                sidebar_view_mode: SidebarViewMode::Bentos,
                 spaces: Vec::new(),
-                pinned_widgets: Vec::new(),
+                pinned_bentos: Vec::new(),
                 favorites: Vec::new(),
                 recently_edited: Vec::new(),
                 types_tree: Vec::new(),
                 views: Vec::new(),
                 pinned_objects: Vec::new(),
-                agents: Vec::new(),
                 bin_item_count: 0,
                 shared_data_badge_count: 0,
                 marketplace_updates_count: 0,
@@ -807,7 +879,7 @@ impl UiViewportSnapshot {
             top_bar: TopBarContract {
                 breadcrumbs: Vec::new(),
                 active_view_mode: ViewLayout::Grid,
-                sync_health: SyncHealthState::SyncedUpToDate { connected_peers: 1 },
+                sync_health: SyncHealthState::OfflineLocal,
                 active_conflicts: Vec::new(),
                 search_query: String::new(),
             },
@@ -834,6 +906,7 @@ impl UiViewportSnapshot {
             }),
             ui_spaces: Vec::new(),
             ui_object_types: Vec::new(),
+            ui_rail_types: Vec::new(),
             ui_create_types: Vec::new(),
             ui_query_objects: Vec::new(),
             ui_share_grants: Vec::new(),
@@ -847,12 +920,17 @@ impl UiViewportSnapshot {
             ui_schema_properties: Vec::new(),
             schema_property_summary: "none".to_string(),
             ui_templates: Vec::new(),
+            ui_type_templates: Vec::new(),
+            template_picker_object_id: String::new(),
             selected_template_id: String::new(),
             active_object_card: None,
             active_object_properties: Vec::new(),
+            active_object_hidden_properties: Vec::new(),
             active_object_property_rows: String::new(),
             active_object_local_rows: String::new(),
             active_object_type_id: String::new(),
+            active_object_is_type_template: false,
+            active_object_template_locked: false,
             active_object_header_position: default_header_position(),
             active_object_properties_view: default_properties_view(),
             active_object_full_width: false,
@@ -860,7 +938,8 @@ impl UiViewportSnapshot {
             active_object_links: Vec::new(),
             active_object_backlinks: Vec::new(),
             active_shared_with_rows: Vec::new(),
-            active_shared_with_popover_open: false,
+            vault_owner_display_name: String::new(),
+            central_network_vault_id: String::new(),
             active_object_revisions: Vec::new(),
             active_object_blocks: Vec::new(),
             editor_undo: BTreeMap::new(),
@@ -891,25 +970,25 @@ impl UiViewportSnapshot {
             gallery_thumb_cid: String::new(),
             gallery_thumb_bytes: 0,
             clock_minute_24h: 540,
-            ui_space_agents: Vec::new(),
             ui_space_favorites: Vec::new(),
+            ui_space_pinned: Vec::new(),
             ui_space_saved_views: Vec::new(),
             ui_space_tools: Vec::new(),
             ui_space_bin: Vec::new(),
             ui_space_bin_deleted: Vec::new(),
-            space_agents_summary: "0".to_string(),
+            ui_space_bin_deleted_at: Vec::new(),
+            ui_space_removals: Vec::new(),
             space_favorites_summary: "0".to_string(),
             space_saved_views_summary: "0".to_string(),
             space_tools_summary: "0".to_string(),
             space_bin_summary: "0".to_string(),
             space_type_counts: String::new(),
-            active_agent_id: String::new(),
             active_tool_id: String::new(),
             active_saved_view_id: String::new(),
-            sprint19_mode: "widgets".to_string(),
-            sprint19_widgets: Vec::new(),
+            sprint19_mode: "bentos".to_string(),
+            sprint19_bentos: Vec::new(),
             sprint19_opened: "ready:".to_string(),
-            sprint19_widget_cursor: 0,
+            sprint19_bento_cursor: 0,
             sprint19_favorites: Vec::new(),
             sprint19_favorites_value: "space-pins:".to_string(),
             sprint19_conversation_id: "count:0".to_string(),
@@ -945,7 +1024,13 @@ impl UiViewportSnapshot {
     /// Recomputes all reactive models (`ui_spaces`, `ui_object_types`, `ui_query_objects`,
     /// `kanban`, `active_object_*`, `ui_share_grants`) directly from SQLite WAL + Automerge.
     pub fn sync_with_vault(&mut self, vault: &VaultManager) {
-        let spaces = vault.list_spaces().unwrap_or_default();
+        let mut spaces = vault.list_spaces().unwrap_or_default();
+        // A vault made before the rename keeps its stored name; show the new one.
+        for space in &mut spaces {
+            if space.space_id == "space-personal-vault" && space.name == "Personal Vault" {
+                space.name = "Personal Space".to_string();
+            }
+        }
         if !spaces
             .iter()
             .any(|s| s.space_id == self.sidebar.active_space_id)
@@ -999,7 +1084,7 @@ impl UiViewportSnapshot {
                 object_count: obj_count,
             });
 
-            rail_items.push(ChannelSpaceRailItem {
+            rail_items.push(DockSpaceItem {
                 space_id: sp.space_id.clone(),
                 name: sp.name.clone(),
                 subtitle: if is_private {
@@ -1024,6 +1109,8 @@ impl UiViewportSnapshot {
 
         let show_empty = self.sidebar_session.show_empty_types;
         let mut ui_object_types = Vec::with_capacity(types_with_counts.len());
+        let mut ui_rail_types = Vec::with_capacity(types_with_counts.len());
+        let (rail_on, rail_off) = sidebar::rail_type_choices(vault, &active_space_id);
         let mut ui_create_types = Vec::with_capacity(types_with_counts.len());
         let mut types_tree = Vec::with_capacity(types_with_counts.len());
         let mut type_count_parts = Vec::with_capacity(types_with_counts.len());
@@ -1054,11 +1141,22 @@ impl UiViewportSnapshot {
             }
             type_count_parts.push(format!("{key}:{count}"));
             // Keep the selected type visible even when empty so "New Type" can
-            // land on a zero-count row; otherwise honour show-empty. Note and Task
-            // are always offered, as in Anytype, so a fresh vault can create both
-            // (SHL.SPC.110.302 / SHL.TOP.130.201).
-            let always_offered = key == "note" || key == "task";
-            if *count == 0 && !show_empty && !is_selected && !always_offered {
+            // land on a zero-count row; otherwise honour show-empty. The default
+            // types are always listed, as in Figma `space-rail/default`, so a fresh
+            // vault can create each of them (SHL.RAL.210.102 / SHL.TOP.130.201).
+            let always_offered = DEFAULT_RAIL_TYPES.contains(&key.as_str());
+            let listed = !rail_off.contains(&key)
+                && (rail_on.contains(&key)
+                    || *count > 0
+                    || show_empty
+                    || is_selected
+                    || always_offered);
+            ui_rail_types.push(UiRailType {
+                key: key.clone(),
+                plural_name: layout.plural_name.clone(),
+                shown: listed,
+            });
+            if !listed {
                 continue;
             }
             if is_selected {
@@ -1086,16 +1184,25 @@ impl UiViewportSnapshot {
         self.space_type_counts = type_count_parts.join(",");
 
         self.ui_spaces = ui_spaces;
+        // Figma lists the types by their plural name, A to Z.
+        ui_object_types.sort_by_key(|t| (t.plural_name.to_lowercase(), t.key.clone()));
         self.ui_object_types = ui_object_types;
+        ui_rail_types.sort_by_key(|t| (t.plural_name.to_lowercase(), t.key.clone()));
+        self.ui_rail_types = ui_rail_types;
         self.ui_create_types = ui_create_types;
         self.sidebar.spaces = sidebar_spaces;
         self.sidebar.types_tree = types_tree;
-        if let Some(rail) = &mut self.channels_rail {
+        if let Some(rail) = &mut self.dock {
             rail.pinned_spaces = rail_items;
             rail.community_hubs = vault.list_joined_community_hubs().unwrap_or_default();
             rail.user_profile.username = format!("ed25519:{}…", &vault.public_key_hex()[..8]);
             rail.user_profile.public_key_hex = vault.public_key_hex().to_string();
         }
+        self.vault_owner_display_name = vault
+            .owner_profile()
+            .map(|p| p.display_name)
+            .unwrap_or_default();
+        self.central_network_vault_id = vault.central_network_vault_id().unwrap_or_default();
 
         // Populate recently edited, favorites, agents, views, tools, and the bin from the vault.
         let owner = QueryCapability::owner();
@@ -1236,6 +1343,8 @@ impl UiViewportSnapshot {
         self.ui_schema_properties = schema_rows;
         self.schema_property_summary = schema_summary;
         self.ui_templates = project_templates(vault, &active_space_id);
+        self.ui_type_templates = project_type_templates(vault, &active_space_id);
+        self.template_picker_object_id.clear();
         if !self.selected_template_id.is_empty()
             && !self
                 .ui_templates
@@ -1263,12 +1372,15 @@ impl UiViewportSnapshot {
                     }
                 }
 
-                self.active_object_card = Some(doc_to_ui_card(&doc));
+                self.active_object_card = Some(editor_card(&doc));
+                self.sync_template_editing_flags(vault, &obj_id);
                 self.active_object_properties =
                     build_ui_properties_for_doc(vault, &doc, &all_space_objs);
                 self.active_object_property_rows =
                     property_rows_key(&self.active_object_properties);
                 self.active_object_local_rows = local_rows_key(&self.active_object_properties);
+                self.active_object_hidden_properties =
+                    build_ui_hidden_properties(vault, &doc, &all_space_objs);
                 refresh_active_shared_with(self, vault);
                 self.active_object_type_id = vault
                     .type_object_by_key(&doc.space_id, doc.object_type.canonical_name())
@@ -1284,13 +1396,18 @@ impl UiViewportSnapshot {
                 self.active_object_revisions = build_ui_revisions(vault, &obj_id);
                 self.fill_object_links(vault, &obj_id, &all_space_objs);
                 self.set_active_blocks_from_sm(&mut block_sm);
+                if self.offers_templates(&doc) {
+                    self.template_picker_object_id = doc.id.clone();
+                }
             } else {
                 self.active_object_card = None;
+                self.active_object_is_type_template = false;
+                self.active_object_template_locked = false;
                 self.active_object_properties.clear();
+                self.active_object_hidden_properties.clear();
                 self.active_object_property_rows.clear();
                 self.active_object_local_rows.clear();
                 self.active_shared_with_rows.clear();
-                self.active_shared_with_popover_open = false;
                 self.active_object_type_id.clear();
                 self.reset_active_header_layout();
                 self.active_object_links.clear();
@@ -1306,7 +1423,7 @@ impl UiViewportSnapshot {
             .iter()
             .find(|s| s.space_id == active_space_id)
             .map(|s| s.name.clone())
-            .unwrap_or_else(|| "Personal Vault".to_string());
+            .unwrap_or_else(|| "Personal Space".to_string());
 
         let mut crumbs = vec![
             BreadcrumbSegment {
@@ -1466,11 +1583,9 @@ impl UiViewportSnapshot {
                         let _ = vault.save_object_automerge_bytes(&doc.id, sm.to_automerge_bytes());
                     }
                     self.selected_type_key = doc.object_type.canonical_name().to_string();
-                    self.active_object_card = Some(doc_to_ui_card(&doc));
-                    if doc.object_type == ObjectType::Agent {
-                        self.active_agent_id = doc.id.clone();
-                        self.active_view_mode_str = "agent_chat".to_string();
-                    } else if doc.object_type == ObjectType::Query {
+                    self.active_object_card = Some(editor_card(&doc));
+                    self.sync_template_editing_flags(vault, &doc.id);
+                    if doc.object_type == ObjectType::Query {
                         self.open_query_object(vault, &doc);
                     } else if initial_status.is_none() {
                         // Only switch to object_editor automatically if created via global "+ New Object"
@@ -1481,7 +1596,8 @@ impl UiViewportSnapshot {
             UiIntent::OpenObject { object_id } => {
                 if let Ok(Some(doc)) = vault.get_object(object_id) {
                     self.selected_type_key = doc.object_type.canonical_name().to_string();
-                    self.active_object_card = Some(doc_to_ui_card(&doc));
+                    self.active_object_card = Some(editor_card(&doc));
+                    self.sync_template_editing_flags(vault, &doc.id);
                     if doc.object_type == ObjectType::Query {
                         self.open_query_object(vault, &doc);
                     } else {
@@ -1879,7 +1995,8 @@ impl UiViewportSnapshot {
                     if let Ok(doc) = vault.apply_template(&self.sidebar.active_space_id, &id, None)
                     {
                         self.selected_type_key = doc.object_type.canonical_name().to_string();
-                        self.active_object_card = Some(doc_to_ui_card(&doc));
+                        self.active_object_card = Some(editor_card(&doc));
+                        self.sync_template_editing_flags(vault, &doc.id);
                         self.active_view_mode_str = "object_editor".to_string();
                         self.selected_template_id = id;
                     }
@@ -1894,6 +2011,7 @@ impl UiViewportSnapshot {
                     self.selected_type_key = "task".to_string();
                     self.active_object_card = None;
                     self.active_object_properties.clear();
+                    self.active_object_hidden_properties.clear();
                     self.active_object_property_rows.clear();
                     self.active_object_local_rows.clear();
                     self.active_object_local_rows.clear();
@@ -1911,8 +2029,8 @@ impl UiViewportSnapshot {
                     self.clock_minute_24h = 540;
                 }
             }
-            UiIntent::FilterChannels { query } => {
-                if let Some(rail) = &mut self.channels_rail {
+            UiIntent::FilterDock { query } => {
+                if let Some(rail) = &mut self.dock {
                     rail.filter_query = query.clone();
                 }
             }
@@ -1974,16 +2092,6 @@ impl UiViewportSnapshot {
                     true,
                 );
             }
-            UiIntent::OpenAgentChat { agent_id } => {
-                if let Ok(Some(doc)) = vault.get_object(agent_id) {
-                    if doc.object_type == ObjectType::Agent {
-                        self.selected_type_key = doc.object_type.canonical_name().to_string();
-                        self.active_object_card = Some(doc_to_ui_card(&doc));
-                        self.active_agent_id = doc.id.clone();
-                        self.active_view_mode_str = "agent_chat".to_string();
-                    }
-                }
-            }
             UiIntent::OpenSpaceOverview => {
                 self.active_object_card = None;
                 self.active_view_mode_str = "space_overview".to_string();
@@ -2043,13 +2151,13 @@ impl UiViewportSnapshot {
                     let _ = vault.set_sidebar_view_mode(&space_id, parsed);
                 }
             }
-            UiIntent::OpenSidebarWidget { widget_id } => {
+            UiIntent::OpenSidebarBento { bento_id } => {
                 let space_id = self.sidebar.active_space_id.clone();
-                if widget_id.is_empty() {
-                    self.sprint19_widget_cursor += 1;
-                } else if let Ok(widgets) = vault.list_sidebar_widgets(&space_id) {
-                    if let Some(index) = widgets.iter().position(|widget| widget.id == *widget_id) {
-                        self.sprint19_widget_cursor = index as i32 + 1;
+                if bento_id.is_empty() {
+                    self.sprint19_bento_cursor += 1;
+                } else if let Ok(bentos) = vault.list_sidebar_bentos(&space_id) {
+                    if let Some(index) = bentos.iter().position(|bento| bento.id == *bento_id) {
+                        self.sprint19_bento_cursor = index as i32 + 1;
                     }
                 }
             }
@@ -2064,9 +2172,7 @@ impl UiViewportSnapshot {
             }
             UiIntent::InstallTypeBundle { bundle_id } => {
                 let space_id = self.sidebar.active_space_id.clone();
-                if vault.install_type_bundle(&space_id, bundle_id).is_ok() {
-                    let _ = vault.adopt_bundles_onto_owner_peer(&space_id);
-                }
+                let _ = vault.install_type_bundle(&space_id, bundle_id);
             }
             UiIntent::AttachOfflinePaste => {
                 let _ = vault.take_staged_attach(db_core::ObjectFileSource::Paste);
@@ -2099,7 +2205,8 @@ impl UiViewportSnapshot {
                             {
                                 self.selected_type_key =
                                     doc.object_type.canonical_name().to_string();
-                                self.active_object_card = Some(doc_to_ui_card(&doc));
+                                self.active_object_card = Some(editor_card(&doc));
+                                self.sync_template_editing_flags(vault, &doc.id);
                                 self.active_view_mode_str = "object_editor".to_string();
                             }
                         }
@@ -2336,6 +2443,16 @@ impl UiViewportSnapshot {
                     self.templates_session.last_error = err.to_string();
                 } else {
                     self.templates_session.last_error.clear();
+                    // A new template opens in the editor (`CVS.SCM.220.201`).
+                    if matches!(template_intent, TemplateIntent::NewForType { .. }) {
+                        if let Ok(Some(doc)) =
+                            vault.get_object(&self.templates_session.selected_template_id)
+                        {
+                            self.active_object_card = Some(editor_card(&doc));
+                            self.sync_template_editing_flags(vault, &doc.id);
+                            self.active_view_mode_str = "object_editor".to_string();
+                        }
+                    }
                 }
                 // Keep object chrome view aligned after ApplyChrome.
                 self.object_chrome = vault.object_chrome_view(&self.sidebar.active_space_id);
@@ -2360,7 +2477,8 @@ impl UiViewportSnapshot {
                             vault.get_object(&self.sidebar_session.create_result_id)
                         {
                             self.selected_type_key = doc.object_type.canonical_name().to_string();
-                            self.active_object_card = Some(doc_to_ui_card(&doc));
+                            self.active_object_card = Some(editor_card(&doc));
+                            self.sync_template_editing_flags(vault, &doc.id);
                             if doc.object_type == ObjectType::Query {
                                 self.open_query_object(vault, &doc);
                             } else {
@@ -2374,12 +2492,13 @@ impl UiViewportSnapshot {
                 }
                 if matches!(
                     sidebar_intent,
-                    SidebarIntent::OpenWidget { .. }
-                        | SidebarIntent::WidgetFromOpenObject
-                        | SidebarIntent::WidgetFromDrop { .. }
-                        | SidebarIntent::CycleWidgetLayout { .. }
+                    SidebarIntent::OpenBento { .. }
+                        | SidebarIntent::BentoFromOpenObject
+                        | SidebarIntent::BentoFromDrop { .. }
+                        | SidebarIntent::CycleBentoLayout { .. }
+                        | SidebarIntent::SetBentoLayout { .. }
                 ) {
-                    self.sprint19_opened = self.sidebar_session.opened_widget.clone();
+                    self.sprint19_opened = self.sidebar_session.opened_bento.clone();
                 }
                 if let SidebarIntent::DropBlocks { .. } = sidebar_intent {
                     self.editor_drop_target = self.sidebar_session.drop_digest.clone();
@@ -2411,42 +2530,6 @@ impl UiViewportSnapshot {
         active_space_id: &str,
         all_space_objs: &[db_core::ObjectDoc],
     ) {
-        let agents: Vec<UiNavLink> = all_space_objs
-            .iter()
-            .filter(|doc| doc.object_type == ObjectType::Agent)
-            .map(|doc| UiNavLink {
-                done: object_is_done(doc),
-                id: doc.id.clone(),
-                title: doc.title().to_string(),
-                detail: doc
-                    .public_properties
-                    .get("routing_preference")
-                    .and_then(PropertyValue::as_text)
-                    .unwrap_or("hybrid_local_first")
-                    .to_string(),
-            })
-            .collect();
-        self.sidebar.agents = all_space_objs
-            .iter()
-            .filter(|doc| doc.object_type == ObjectType::Agent)
-            .map(|doc| SidebarAgentItem {
-                agent_id: doc.id.clone(),
-                name: doc.title().to_string(),
-                status_label: doc
-                    .public_properties
-                    .get("status")
-                    .and_then(PropertyValue::as_text)
-                    .unwrap_or("ready")
-                    .to_string(),
-                routing_badge: doc
-                    .public_properties
-                    .get("routing_preference")
-                    .and_then(PropertyValue::as_text)
-                    .unwrap_or("hybrid_local_first")
-                    .to_string(),
-            })
-            .collect();
-
         let favorite_ids = vault.list_favorite_ids(active_space_id).unwrap_or_default();
         let mut favorites: Vec<UiNavLink> = favorite_ids
             .iter()
@@ -2497,6 +2580,29 @@ impl UiViewportSnapshot {
             })
             .collect();
         self.sidebar.pinned_objects = favorites.iter().map(|link| link.id.clone()).collect();
+
+        let mut pinned: Vec<UiNavLink> = all_space_objs
+            .iter()
+            .filter(|doc| {
+                matches!(
+                    doc.public_properties.get("pinned"),
+                    Some(PropertyValue::Boolean(true))
+                )
+            })
+            .map(|doc| UiNavLink {
+                done: object_is_done(doc),
+                id: doc.id.clone(),
+                title: doc.title().to_string(),
+                detail: doc.object_type.display_name().to_string(),
+            })
+            .collect();
+        pinned.sort_by(|a, b| {
+            a.title
+                .to_lowercase()
+                .cmp(&b.title.to_lowercase())
+                .then(a.id.cmp(&b.id))
+        });
+        self.ui_space_pinned = pinned;
 
         let saved_views: Vec<UiNavLink> = all_space_objs
             .iter()
@@ -2555,6 +2661,21 @@ impl UiViewportSnapshot {
             .unwrap_or_default();
 
         let bin_items = vault.list_bin_items(active_space_id).unwrap_or_default();
+        let bin_deleted_at: Vec<i64> = bin_items.iter().map(|entry| entry.deleted_at).collect();
+        let removals: Vec<UiRemovalRow> = vault
+            .list_removal_history(active_space_id)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|entry| UiRemovalRow {
+                id: entry.removal_id,
+                title: entry.object_title,
+                kind: entry.object_type.display_name().to_string(),
+                removed_label: bin_deleted_label(entry.removed_at),
+                removed_at: entry.removed_at,
+                removed_by: entry.removed_by,
+                permanent: entry.permanent,
+            })
+            .collect();
         let bin_deleted: Vec<String> = bin_items
             .iter()
             .map(|entry| bin_deleted_label(entry.deleted_at))
@@ -2570,17 +2691,17 @@ impl UiViewportSnapshot {
             .collect();
         self.sidebar.bin_item_count = bin.len() as u32;
 
-        self.space_agents_summary = nav_summary(&agents);
         self.space_favorites_summary = nav_summary(&favorites);
         self.space_saved_views_summary = nav_summary(&saved_views);
         self.space_tools_summary = nav_summary(&tools);
         self.space_bin_summary = nav_summary(&bin);
-        self.ui_space_agents = agents;
         self.ui_space_favorites = favorites;
         self.ui_space_saved_views = saved_views;
         self.ui_space_tools = tools;
         self.ui_space_bin = bin;
         self.ui_space_bin_deleted = bin_deleted;
+        self.ui_space_bin_deleted_at = bin_deleted_at;
+        self.ui_space_removals = removals;
     }
 }
 
@@ -2636,36 +2757,51 @@ fn bin_deleted_label(deleted_at_ms: i64) -> String {
 }
 
 impl UiViewportSnapshot {
+    pub(crate) fn sync_template_editing_flags(&mut self, vault: &VaultManager, object_id: &str) {
+        let legacy_system_template = vault
+            .get_object(object_id)
+            .ok()
+            .flatten()
+            .is_some_and(|doc| doc.object_type == db_core::ObjectType::Template);
+        self.active_object_is_type_template =
+            vault.object_is_filed_type_template(object_id) || legacy_system_template;
+        self.active_object_template_locked = if self.active_object_is_type_template {
+            vault.template_is_locked(object_id).unwrap_or(false)
+        } else {
+            false
+        };
+    }
+
     fn sync_sprint19(&mut self, vault: &VaultManager) {
         let space_id = self.sidebar.active_space_id.clone();
-        let cursor = self.sprint19_widget_cursor;
+        let cursor = self.sprint19_bento_cursor;
         let conversation_open = self.sprint19_conversation_open;
 
         self.sprint19_mode = vault
             .sidebar_view_mode(&space_id)
             .map(|mode| mode.as_token().to_string())
-            .unwrap_or_else(|_| "widgets".to_string());
+            .unwrap_or_else(|_| "bentos".to_string());
         self.sidebar.sidebar_view_mode =
-            SidebarViewMode::from_token(&self.sprint19_mode).unwrap_or(SidebarViewMode::Widgets);
+            SidebarViewMode::from_token(&self.sprint19_mode).unwrap_or(SidebarViewMode::Bentos);
 
-        let widgets = vault.list_sidebar_widgets(&space_id).unwrap_or_default();
-        self.sprint19_widgets = widgets
+        let bentos = vault.list_sidebar_bentos(&space_id).unwrap_or_default();
+        self.sprint19_bentos = bentos
             .iter()
-            .map(|widget| UiNavLink {
+            .map(|bento| UiNavLink {
                 done: false,
-                id: widget.id.clone(),
-                title: widget.title.clone(),
-                detail: widget.kind.as_str().to_string(),
+                id: bento.id.clone(),
+                title: bento.title.clone(),
+                detail: bento.kind.as_str().to_string(),
             })
             .collect();
-        if cursor > 0 && !widgets.is_empty() {
-            let index = (cursor as usize - 1) % widgets.len();
+        if cursor > 0 && !bentos.is_empty() {
+            let index = (cursor as usize - 1) % bentos.len();
             self.sprint19_opened = vault
-                .open_sidebar_widget(&space_id, &widgets[index].id)
+                .open_sidebar_bento(&space_id, &bentos[index].id)
                 .unwrap_or_else(|err| format!("open-error:{err}"));
         } else {
             self.sprint19_opened = vault
-                .sidebar_widget_kinds_label(&space_id)
+                .sidebar_bento_kinds_label(&space_id)
                 .unwrap_or_else(|_| "ready:".to_string());
         }
 
@@ -2714,14 +2850,8 @@ impl UiViewportSnapshot {
 
         self.sprint19_bundle_value = vault.bundle_status_label(&space_id).unwrap_or_default();
         self.sprint19_bundle_installed = self.sprint19_bundle_value.contains("installed:");
-        if let Ok(adopted) = vault.peer_bundle_summary(&space_id) {
-            if !adopted.is_empty() {
-                self.sprint19_bundle_value =
-                    format!("{}|adopted:{adopted}", self.sprint19_bundle_value);
-            }
-        }
 
-        self.sprint19_widget_cursor = cursor;
+        self.sprint19_bento_cursor = cursor;
         self.sprint19_conversation_open = conversation_open;
     }
 
@@ -2759,6 +2889,21 @@ impl UiViewportSnapshot {
         };
     }
 }
+
+/// Types the left rail always lists, even with no objects (Figma `space-rail/default`).
+const DEFAULT_RAIL_TYPES: [&str; 11] = [
+    "bookmark",
+    "book",
+    "collection",
+    "file",
+    "image",
+    "items",
+    "movie",
+    "note",
+    "profile",
+    "query",
+    "task",
+];
 
 fn nav_summary(links: &[UiNavLink]) -> String {
     if links.is_empty() {
@@ -3094,6 +3239,20 @@ fn project_templates(vault: &VaultManager, space_id: &str) -> Vec<UiTemplateCard
     cards
 }
 
+fn project_type_templates(vault: &VaultManager, space_id: &str) -> Vec<UiTemplateCard> {
+    vault
+        .list_space_templates(space_id)
+        .unwrap_or_default()
+        .iter()
+        .map(|doc| UiTemplateCard {
+            id: doc.id.clone(),
+            name: templates::template_name(doc),
+            target_type: doc.object_type.canonical_name().to_string(),
+            block_preview: template_card_preview(doc),
+        })
+        .collect()
+}
+
 fn template_lines(raw: &str) -> Vec<&str> {
     raw.split(['\n', '|'])
         .map(str::trim)
@@ -3159,7 +3318,7 @@ fn template_block_bytes(raw: &str) -> Vec<u8> {
     machine.to_automerge_bytes()
 }
 
-/// SHL.RSB.330.101 — the start of a template's body for its card: the `body` property
+/// SHL.RAL.330.101 — the start of a template's body for its card: the `body` property
 /// when it has one, otherwise its blocks. At most three non-empty lines.
 pub fn template_card_preview(doc: &db_core::ObjectDoc) -> String {
     let text = doc
@@ -3196,12 +3355,31 @@ fn template_block_preview(bytes: &[u8]) -> String {
         .join("\n")
 }
 
-fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
+/// The card for the object open in the editor. The editor shows "Untitled" as a
+/// placeholder only, so the title field holds the stored name, which stays empty
+/// until the person types one (CNTRL-F-008).
+fn editor_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
+    let mut card = doc_to_ui_card(doc);
+    card.title = doc.stored_title().to_string();
+    card
+}
+
+pub fn doc_to_ui_card(doc: &db_core::ObjectDoc) -> UiObjectCard {
     let title = doc.title().to_string();
-    let status = db_core::doc_status(doc);
+    // A note or page has no Status / Priority (CNTRL-F-008), so its card shows none
+    // instead of the task defaults, unless one was set on the object itself.
+    let has_property = |key: &str| {
+        doc.public_properties.contains_key(key) || doc.private_properties.contains_key(key)
+    };
+    let status = if has_property("status") || doc.object_type.property_applies("status") {
+        db_core::doc_status(doc)
+    } else {
+        String::new()
+    };
     let priority = match doc.public_properties.get("priority") {
         Some(PropertyValue::Select(s)) | Some(PropertyValue::Text(s)) => s.clone(),
-        _ => "Medium".to_string(),
+        _ if doc.object_type.property_applies("priority") => "Medium".to_string(),
+        _ => String::new(),
     };
     let start_minute_24h = match doc.public_properties.get("start_minute_24h") {
         Some(PropertyValue::Number(n)) => *n as i32,
@@ -3317,7 +3495,7 @@ fn radial_clock_from_cards(
     }
 }
 
-/// Properties set by the app, read-only to the user (`docs/content-model/properties.md`,
+/// Properties set by the app, read-only to the user (`docs/types-and-properties/properties.md`,
 /// "Set by" App). They show in the sidebar only where the type lists them.
 const APP_SET_PROPERTY_KEYS: &[&str] = &[
     "created_by",
@@ -3337,7 +3515,7 @@ fn is_non_row_key(key: &str) -> bool {
     matches!(key, "name" | "title" | "type")
 }
 
-/// Properties sidebar rows (`SHL.RSB.210.101.DSK`): the type's Header section,
+/// Properties sidebar rows (`SHL.RAL.270.001.DSK`): the type's Header section,
 /// then its Properties panel, each in the type's order; Hidden never shows.
 /// Values the type doesn't list follow as `"object"` rows.
 fn build_ui_properties_for_doc(
@@ -3425,7 +3603,66 @@ fn build_ui_properties_for_doc(
     if !seen.contains(SHARED_WITH_KEY) {
         append_shared_with_sidebar_row(vault, &doc.id, &mut out);
     }
+    fill_date_times(vault, doc, &mut out);
     out
+}
+
+/// Rows for the type's Hidden properties (`SHL.RAL.270.003.DSK`).
+fn build_ui_hidden_properties(
+    vault: &VaultManager,
+    doc: &db_core::ObjectDoc,
+    space_objects: &[db_core::ObjectDoc],
+) -> Vec<UiProperty> {
+    let Some(layout) = vault
+        .get_type_layout_config(&doc.space_id, &doc.object_type)
+        .ok()
+        .flatten()
+    else {
+        return Vec::new();
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out = Vec::new();
+    for key in &layout.hidden_properties {
+        // The object's icon is editor chrome, not a row.
+        if is_non_row_key(key) || key.starts_with("icon") || !seen.insert(key.clone()) {
+            continue;
+        }
+        let mut row = type_property_row(vault, doc, key, space_objects);
+        row.section = "hidden".to_string();
+        out.push(row);
+    }
+    fill_date_times(vault, doc, &mut out);
+    out
+}
+
+/// Say which date rows carry a time, and show the local time of those that have one.
+fn fill_date_times(vault: &VaultManager, doc: &db_core::ObjectDoc, rows: &mut [UiProperty]) {
+    for row in rows.iter_mut().filter(|row| row.prop_type == "date") {
+        let timed = vault
+            .library_property(&doc.space_id, &row.key)
+            .ok()
+            .flatten()
+            .is_some_and(|p| p.date_includes_time);
+        if !timed {
+            continue;
+        }
+        row.includes_time = true;
+        let Some(PropertyValue::DateTime(ms)) = doc_property(doc, &row.key) else {
+            continue;
+        };
+        let Some(at) = chrono::DateTime::from_timestamp_millis(*ms) else {
+            continue;
+        };
+        if db_core::is_day_value(*ms) {
+            row.day = at.format("%Y-%m-%d").to_string();
+            continue;
+        }
+        let at = at.with_timezone(&chrono::Local);
+        row.value = at.format("%b %-d, %Y %H:%M").to_string();
+        row.day = at.format("%Y-%m-%d").to_string();
+        row.hour = at.format("%H").to_string();
+        row.minute = at.format("%M").to_string();
+    }
 }
 
 /// One row for a property the type lists: the object's value, or an empty
@@ -3449,7 +3686,7 @@ fn type_property_row(
             .unwrap_or(if key == DUE_DATE_KEY {
                 "Select date"
             } else {
-                "Empty"
+                "Add text"
             });
     if let Some(value) = doc_property(doc, key) {
         let is_public = doc.public_properties.contains_key(key)
@@ -3511,15 +3748,16 @@ fn ui_prop_type_for_format(format: &db_core::PropertyFormat) -> &'static str {
 fn empty_prompt_for_format(format: &db_core::PropertyFormat) -> &'static str {
     use db_core::PropertyFormat as F;
     match format {
-        F::Objects => "Select objects",
+        F::Objects => "Select object",
         F::Select | F::MultiSelect => "Select options",
-        F::Url => "Add link",
+        F::Url => "Add URL",
+        F::Number => "Add number",
         F::Date => "Select date",
         F::Email => "Add email",
         F::Phone => "Add phone",
         F::FilesMedia => "Add files",
         F::Checkbox => "",
-        _ => "Empty",
+        _ => "Add text",
     }
 }
 
@@ -3561,7 +3799,12 @@ fn move_property_to_type(
             vault.create_property_object(&doc.space_id, prop_key, &name, format)?
         }
     };
-    vault.attach_property_to_type_section(&ty.id, &property.id, db_core::PropertySection::Panel)
+    vault.attach_property_to_type_section(
+        &ty.id,
+        &property.id,
+        db_core::PropertySection::Panel,
+        None,
+    )
 }
 
 fn format_for_value(value: &db_core::PropertyValue) -> db_core::PropertyFormat {
@@ -3606,6 +3849,10 @@ fn empty_date_property(key: &str) -> UiProperty {
         name,
         prop_type: "date".to_string(),
         value: String::new(),
+        includes_time: false,
+        day: String::new(),
+        hour: String::new(),
+        minute: String::new(),
         is_public: true,
         target_object_id: String::new(),
         target_object_title: String::new(),
@@ -3805,6 +4052,10 @@ fn make_ui_property(
         name: display_name,
         prop_type: prop_type.to_string(),
         value: value_str,
+        includes_time: false,
+        day: String::new(),
+        hour: String::new(),
+        minute: String::new(),
         is_public,
         target_object_id: rel_id,
         target_object_title: rel_title,
@@ -3957,6 +4208,18 @@ impl UiViewportSnapshot {
         self.sprint18_mentions.clear();
     }
 
+    /// A new object offers its type's templates until something is written in it or a
+    /// start is picked. A template never offers itself.
+    fn offers_templates(&self, doc: &db_core::ObjectDoc) -> bool {
+        let type_key = doc.object_type.canonical_name();
+        self.ui_type_templates
+            .iter()
+            .any(|card| card.target_type == type_key)
+            && !self.ui_type_templates.iter().any(|card| card.id == doc.id)
+            && self.active_object_blocks.len() <= 1
+            && templates::starts_blank(doc)
+    }
+
     fn set_active_blocks_from_sm(&mut self, editor: &mut BlockTreeStateMachine) {
         let nodes = editor.blocks().unwrap_or_default();
         let surface = Sprint18Surface::from_nodes(&nodes);
@@ -3995,7 +4258,7 @@ pub fn query_object_directory(
 ) -> Result<ObjectDirectory, db_core::VaultError> {
     let docs = vault.query_objects(space_id, None, &[], capability)?;
     let mut member_ids = std::collections::BTreeSet::new();
-    for object_type in [ObjectType::Person, ObjectType::User] {
+    for object_type in [ObjectType::Profile, ObjectType::User] {
         for doc in vault.query_objects(space_id, Some(&object_type), &[], capability)? {
             member_ids.insert(doc.id);
         }
@@ -4119,7 +4382,7 @@ mod tests {
             .collect();
         for (id, section) in ids {
             vault
-                .attach_property_to_type_section(&ty.id, &id, section)
+                .attach_property_to_type_section(&ty.id, &id, section, None)
                 .unwrap();
         }
         let obj = vault
@@ -4143,29 +4406,38 @@ mod tests {
             .unwrap();
 
         let rows = build_ui_properties_for_doc(&vault, &doc, &[]);
+        // `shared_with` is appended for every object (access ledger; CNTRL-F-046), not a type
+        // schema property — see `append_shared_with_sidebar_row`.
         assert_eq!(
             property_rows_key(&rows),
-            "type,tag,status,assignee,url,due_date"
+            "type,tag,status,assignee,url,due_date,shared_with"
         );
         let sections: Vec<&str> = rows.iter().map(|r| r.section.as_str()).collect();
-        assert_eq!(sections, ["header", "header", "panel", "panel", "panel"]);
+        assert_eq!(
+            sections,
+            ["header", "header", "panel", "panel", "panel", "panel"]
+        );
         assert_eq!(rows[0].value, "Home");
         let prompts: Vec<&str> = rows.iter().map(|r| r.placeholder.as_str()).collect();
         assert_eq!(
             prompts[1..],
             [
                 "Select options",
-                "Select objects",
-                "Add link",
-                "Select date"
+                "Select object",
+                "Add URL",
+                "Select date",
+                ""
             ]
         );
-        assert!(rows.iter().all(|r| !r.read_only));
+        assert!(rows
+            .iter()
+            .filter(|r| r.key != "shared_with")
+            .all(|r| !r.read_only));
 
         // An app-set date shows read-only once the type lists it.
         let created = prop_id("created_date", "Created date", PropertyFormat::Date);
         vault
-            .attach_property_to_type_section(&ty.id, &created, PropertySection::Panel)
+            .attach_property_to_type_section(&ty.id, &created, PropertySection::Panel, None)
             .unwrap();
         let rows = build_ui_properties_for_doc(&vault, &doc, &[]);
         let row = rows
@@ -4183,7 +4455,7 @@ mod tests {
         let snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
 
         assert_eq!(snapshot.ui_spaces.len(), 1);
-        assert_eq!(snapshot.ui_spaces[0].name, "Personal Vault");
+        assert_eq!(snapshot.ui_spaces[0].name, "Personal Space");
         assert!(snapshot.ui_spaces[0].is_private);
 
         // Empty types are hidden by default (sprint 51). The auto-selected type
@@ -4193,24 +4465,50 @@ mod tests {
             !snapshot.sidebar_session.show_empty_types,
             "show_empty defaults off"
         );
-        // Note and Task are always offered for creation, even when empty.
+        // The default rail types are always offered for creation, even when empty
+        // (Figma `space-rail/default`). A new vault seeds all of them.
         let mut visible: Vec<&str> = snapshot
             .ui_object_types
             .iter()
             .map(|t| t.key.as_str())
             .collect();
         visible.sort();
-        let mut expected = vec!["note", "task", snapshot.selected_type_key.as_str()];
+        let seeded_defaults = [
+            "book",
+            "bookmark",
+            "collection",
+            "file",
+            "image",
+            "items",
+            "movie",
+            "note",
+            "profile",
+            "query",
+            "task",
+        ];
+        let mut expected = seeded_defaults.to_vec();
+        expected.push(snapshot.selected_type_key.as_str());
         expected.sort();
         expected.dedup();
-        assert_eq!(visible, expected, "selected type plus Note and Task");
+        assert_eq!(
+            visible, expected,
+            "selected type plus the seeded default types"
+        );
+        let plurals: Vec<String> = snapshot
+            .ui_object_types
+            .iter()
+            .map(|t| t.plural_name.to_lowercase())
+            .collect();
+        let mut sorted = plurals.clone();
+        sorted.sort();
+        assert_eq!(plurals, sorted, "types are listed A to Z by plural name");
         assert!(snapshot.ui_object_types.iter().all(|t| t.object_count == 0));
         let count_keys = snapshot
             .space_type_counts
             .split(',')
             .filter(|s| !s.is_empty())
             .count();
-        assert_eq!(count_keys, 7, "{}", snapshot.space_type_counts);
+        assert_eq!(count_keys, 18, "{}", snapshot.space_type_counts);
         assert!(snapshot.ui_query_objects.is_empty());
     }
 

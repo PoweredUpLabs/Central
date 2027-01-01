@@ -4,57 +4,95 @@ schemaVersion: 4
 segment: MMM
 modules:
   SHL:
-    - { code: HST, name: Window Host & Design Tokens }
-    - { code: CHN, name: Zone 1 Channels Rail }
-    - { code: SPC, name: Zone 2 Space Sidebar }
+    - { code: ENT, name: Vault Entry (was HST Window Host & Design Tokens) }
+    - { code: PNL, name: "RETIRED 4.0.0 — was Panels; use SHL.BNT.050 and SHL.SET.420" }
+    - { code: RAL, name: Side rails (left and right; was ARL, CRL and PNL) }
+    - { code: BNT, name: Bento grid and cards (hosts plugin panels; was WGT) }
+    - { code: DOK, name: Zone 1 Dock (was CHN Channels Rail) }
+    - { code: CHN, name: "RETIRED 2.0.0 — was Channels Rail; use SHL.DOK" }
+    - { code: SPC, name: "RETIRED 2.0.0 — was Space Sidebar; use SHL.RAL" }
+    - { code: TTL, name: Title Bar (Central menu, tabs, window controls; was the old TOP) }
     - { code: TOP, name: Zone 3 Topbar }
-    - { code: RSB, name: Zone 5 Right Sidebar }
+    - { code: CRL, name: "RETIRED 4.0.0 — was Context Rail; use SHL.RAL" }
+    - { code: SHR, name: Share dialog and Privacy & sharing (was CVS.SHR) }
     - { code: SET, name: Settings & Vault Admin }
+    - { code: NTF, name: Notifications }
+    - { code: CFL, name: Conflict Card (was AGT.ARB) }
+    - { code: STM, name: Start Menu }
+    - { code: TUT, name: "Tutorial" }
   CVS:
-    - { code: DSH, name: Dashboard Canvas }
     - { code: BLK, name: Block Editor Canvas }
     - { code: QRY, name: Query Views Engine }
-    - { code: SHR, name: Privacy & sharing }
     - { code: SCM, name: Schema, Types & Templates }
+    - { code: COE, name: "Co-editing" }
+    - { code: TBL, name: "Table View" }
+    - { code: KAN, name: "Kanban View" }
+    - { code: CAL, name: "Calendar View" }
+    - { code: GRD, name: "Grid View" }
+    - { code: GPH, name: "Graph View" }
   AGT:
-    - { code: CMD, name: Global Pepper HQ Space }
-    - { code: OBJ, name: Space-Scoped Agent Object View }
-    - { code: DRW, name: Slide-Over Co-Pilot Drawer }
-    - { code: RTR, name: Dual Model Router & Memory }
-    - { code: ARB, name: CRDT Conflict Arbiter }
-  MKT:
-    - { code: STR, name: Storefront Frame & Search }
-    - { code: THB, name: Tab 1 Community Hubs }
-    - { code: TPK, name: Tab 2 Packs }
-    - { code: TTL, name: Tab 3 Tools }
-    - { code: TPL, name: Tab 4 Plugins }
+    - { code: RUN, name: Agent Run (was PLG.AIX Central AI plugin), localPath: plugins/ai }
+    - { code: VCE, name: Voice Providers (was PLG.VCE) }
+    - { code: BYK, name: Bring-Your-Own Keys (was PLG.BYK) }
+    - { code: VEC, name: Vector Store (was ENG.VEC), localPath: plugins/ai/src/memory }
+    - { code: SKL, name: Skills }
+    - { code: CMD, name: Global Agent CC Space }
+    - { code: PRF, name: Space-Scoped Agent Profile }
+    - { code: DRW, name: "RETIRED 2.0.0 — was Co-Pilot Drawer; use AGT.CMD and PLG.CHT" }
+    - { code: RTR, name: Dual Model Router & Memory, localPath: plugins/ai/src/agent/central_agent.rs }
+    - { code: ARB, name: "RETIRED 2.0.0 — was Conflict Arbiter; use SHL.CFL" }
+  EXT:
+    # Extensions (8.0.0). The MKT layer and its tab modules (STR, HUB, PCK, TOL, PLG, TMP, APP, CON; earlier THB, TPK, TTL, TPL) are retired.
+    - { code: MKT, name: "Marketplace: getting new things (tabs are CCC x11 Hubs, x12 Packs, x13 Plugins, x14 Tools, x15 Apps, x16 Connectors, x17 Templates deferred)" }
+    - { code: MGR, name: "Extension hub (manager): what is installed on this device and its settings" }
   TOL:
-    - { code: LDG, name: Ledger-Finance, localPath: extensions/tool-ledger-finance }
-    - { code: BIL, name: Billbot Invoicing, localPath: extensions/tool-billbot }
-    - { code: TIM, name: Time-Engine, localPath: extensions/tool-time-engine }
-    - { code: VOT, name: Community-Engine Voting, localPath: extensions/tool-community-engine }
-    - { code: CAL, name: Finance & Tax Calculators }
+    - { code: POL, name: Polls (was TOL.VOT Community-Engine Voting), localPath: extensions/tool-community-engine }
+    - { code: CLC, name: Finance & Tax Calculators (was TOL.CAL) }
+    - { code: CLK, name: "Clock" }
+    - { code: TMR, name: "Timer" }
   PCK:
     - { code: CRM, name: Sovereign CRM Pack }
     - { code: JRN, name: Second-Brain Journal Pack }
     # Third-party pack MMM codes registered when published (none pre-seeded).
   PLG:
-    - { code: BNK, name: Banking-Sync, localPath: plugins/finance }
-    - { code: GML, name: Gmail }
-    - { code: GCL, name: Google Calendar }
-    - { code: NFC, name: Solana-NFC Hardware, localPath: extensions/hw-solana-nfc }
-    - { code: MED, name: Media-Automation, localPath: extensions/hw-media-automation }
-    - { code: ATP, name: Anytype MCP, localPath: extensions/conn-anytype-mcp }
-    - { code: AIX, name: Central AI plugin, localPath: plugins/ai }
+    - { code: BNK, name: Banking-Sync, localPath: plugins/finance, subtype: connector }
+    - { code: GML, name: Gmail, subtype: connector }
+    - { code: GCL, name: Google Calendar, subtype: connector }
+    - { code: NFC, name: Solana-NFC Hardware, localPath: extensions/hw-solana-nfc, subtype: connector }
+    - { code: MED, name: Media-Automation, localPath: extensions/hw-media-automation, subtype: connector }
+    - { code: ATP, name: Anytype MCP, localPath: extensions/conn-anytype-mcp, subtype: connector }
+    - { code: TPO, name: Tempo (was TOL.TIM Time-Engine), localPath: extensions/tool-time-engine }
+    - { code: CHT, name: Chat (agents join as participants; voice dictation was AGT.CTK Central Talk) }
+    - { code: INV, name: Invoicing (was TOL.BIL Billbot Invoicing), localPath: extensions/tool-billbot }
+    - { code: GIT, name: GitHub, subtype: connector }
+    - { code: PAY, name: "Payroll" }
+    - { code: TAX, name: "Tax" }
+    - { code: BRD, name: "Boards" }
+  APP:
+    - { code: LDG, name: Ledger (was TOL.LDG Ledger-Finance), localPath: extensions/tool-ledger-finance }
   HUB:
     - { code: CUS, name: Custom User-Hosted Hub }
     # Third-party hub MMM codes registered when published (none pre-seeded).
+    - { code: HST, name: "Hub Host" }
+    - { code: TMP, name: "Community Templates" }
+    - { code: COM, name: "Community Types & Properties" }
+    - { code: SWS, name: "Shared Workspaces" }
+    - { code: PCK, name: "Community Packs" }
+    - { code: LYT, name: "Layouts & Dashboards" }
+    - { code: TOL, name: "Community Tools" }
   ENG:
+    - { code: MBR, name: Members & Roles (was CVS.SHR member slots) }
     - { code: VLT, name: Vault Core, localPath: crates/db-core }
     - { code: SYN, name: P2P Sync & UCAN, localPath: crates/db-sync }
     - { code: CAS, name: CAS Media, localPath: crates/storage-cas }
-    - { code: VEC, name: Vector Store, localPath: crates/memory-vector }
-    - { code: XRT, name: Wasm/IPC Host, localPath: crates/ext-runtime }
+    - { code: EXH, name: Extension Host (was EXT, before that XRT Wasm/IPC Host), localPath: crates/ext-runtime }
     - { code: SRV, name: Headless Docker / NAS Server Node, localPath: apps/server-node }
-    - { code: QAH, name: Smoke QA }
-    - { code: OPS, name: DevOps & Docs }
+    - { code: PRS, name: "Presence" }
+    - { code: SWM, name: "Swarm" }
+    - { code: RDV, name: "Rendezvous" }
+    - { code: RET, name: "Retention & Expiry" }
+    - { code: SRH, name: "Vault Search" }
+    - { code: PRM, name: "Permissions & Sharing Data" }
+  DEV:
+    - { code: TST, name: Smoke Tests (was ENG.QAH Smoke QA) }
+    - { code: OPS, name: DevOps & Docs (was ENG.OPS) }

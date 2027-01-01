@@ -4,9 +4,7 @@
 mod support;
 
 use db_core::PropertyValue;
-use support::{
-    boot_views, click_value, drive_views, first_task_id, seed_tasks_47, settle, views_bridge,
-};
+use support::{boot_views, drive_views, first_task_id, seed_tasks_47, settle, views_bridge};
 use ui_bridge::views::{apply_views_intent, ViewsIntent};
 
 pub fn cvs_qry_260_202_drag_calendar_card_changes_date() {
@@ -38,12 +36,9 @@ pub fn cvs_qry_260_202_drag_calendar_card_changes_date() {
 
             views_bridge(&window).set_draft_move_object_id(object_id.clone().into());
             views_bridge(&window).set_draft_calendar_day("2024-02-10".into());
-            click_value(
-                &window,
-                "CVS.QRY.260.202.DSK",
-                &format!("drag|{object_id}|2024-02-10"),
-            )
-            .await?;
+            // What dropping a chip on another day calls.
+            views_bridge(&window)
+                .invoke_drag_calendar_card(object_id.as_str().into(), "2024-02-10".into());
             settle(&window, &vault, &session, &intent_rx).await;
 
             let doc = vault

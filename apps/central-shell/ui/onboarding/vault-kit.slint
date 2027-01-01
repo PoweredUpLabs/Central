@@ -33,7 +33,7 @@ export component VaultPage inherits Rectangle {
     in property <string> back-code;
     in property <length> column-width: 480px;
     callback back();
-    background: CentralTokens.color-bg-canvas;
+    background: CentralTokens.color-surface-background;
 
     if root.show-back : Rectangle {
         x: CentralTokens.spacing-xl;
@@ -113,7 +113,7 @@ export component VaultPage inherits Rectangle {
                     width: 56px;
                     height: 56px;
                     border-radius: 28px;
-                    background: CentralTokens.color-accent-pepper-ai;
+                    background: CentralTokens.color-accent-agent-ai;
                     Image {
                         width: 26px;
                         height: 26px;
@@ -168,11 +168,11 @@ export component VaultButton inherits Rectangle {
             height: 14px;
             y: 11px;
             source: root.icon;
-            colorize: CentralTokens.color-text-primary;
+            colorize: root.primary ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
         }
         Text {
             text: root.label;
-            color: CentralTokens.color-text-primary;
+            color: root.primary ? CentralTokens.color-on-accent : CentralTokens.color-text-primary;
             font-size: CentralTokens.font-body-sm;
             font-weight: 600;
             vertical-alignment: center;
@@ -192,91 +192,6 @@ export component VaultButton inherits Rectangle {
     }
 }
 
-// Quiet text action, optionally with an icon ("Copy to clipboard", "Paste key").
-export component VaultLink inherits Rectangle {
-    in property <string> label;
-    in property <string> code;
-    in property <string> value;
-    in property <image> icon;
-    in property <bool> has-icon;
-    in property <bool> accent;
-    callback clicked();
-    height: 28px;
-    width: link-row.preferred-width + 2 * CentralTokens.spacing-xs;
-    border-radius: CentralTokens.radius-sm;
-    background: touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
-    link-row := HorizontalLayout {
-        padding-left: CentralTokens.spacing-xs;
-        padding-right: CentralTokens.spacing-xs;
-        spacing: CentralTokens.spacing-xs;
-        if root.has-icon : Image {
-            width: 14px;
-            height: 14px;
-            y: 7px;
-            source: root.icon;
-            colorize: CentralTokens.color-text-secondary;
-        }
-        Text {
-            text: root.label;
-            color: root.accent ? CentralTokens.color-accent-primary
-                : touch.has-hover ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
-            font-size: CentralTokens.font-body-sm;
-            vertical-alignment: center;
-        }
-    }
-    touch := TouchArea {
-        accessible-role: button;
-        accessible-label: root.code;
-        accessible-value: root.value;
-        mouse-cursor: pointer;
-        clicked => { root.clicked(); }
-    }
-}
-
-// Checkbox with a wrapping label; the whole row toggles.
-export component VaultCheck inherits Rectangle {
-    in-out property <bool> checked;
-    in property <string> label;
-    in property <string> code;
-    height: max(18px, label-text.preferred-height);
-
-    Rectangle {
-        x: 0;
-        y: 1px;
-        width: 16px;
-        height: 16px;
-        border-radius: CentralTokens.radius-xs;
-        background: root.checked ? CentralTokens.color-accent-primary : transparent;
-        border-width: root.checked ? 0px : 1px;
-        border-color: CentralTokens.color-border-strong;
-        if root.checked : Text {
-            text: "✓";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 700;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-    }
-    label-text := Text {
-        x: 26px;
-        width: root.width - 26px;
-        text: root.label;
-        color: CentralTokens.color-text-primary;
-        font-size: CentralTokens.font-body-sm;
-        wrap: word-wrap;
-    }
-    TouchArea {
-        accessible-role: checkbox;
-        accessible-label: root.code;
-        accessible-checkable: true;
-        accessible-checked: root.checked;
-        mouse-cursor: pointer;
-        clicked => { root.checked = !root.checked; }
-    }
-}
-
-// Amber note with a title, used for the "store your key offline" warning.
 export component VaultNote inherits Rectangle {
     in property <string> title;
     in property <string> text;

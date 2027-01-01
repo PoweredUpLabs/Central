@@ -1,4 +1,4 @@
-//! The seams a plugin can fill and the [`Host`] it talks to (`ENG.XRT.010.201.COR`).
+//! The seams a plugin can fill and the [`Host`] it talks to (`ENG.EXH.010.201.COR`).
 //!
 //! Everything here is plain serde data, so the same API works for plugins compiled into
 //! Central today and Wasm plugins later. Central renders every descriptor with its own
@@ -45,14 +45,155 @@ pub trait Plugin: Send + Sync {
     fn contributed_local_runtime(&self) -> Option<&dyn ContributedLocalRuntime> {
         None
     }
+    /// Registers object types and library properties (`AGT.RUN.110.201.COR`).
+    fn type_registration(&self) -> Option<&dyn TypeRegistration> {
+        None
+    }
+    /// One block in the Space sidebar space rail (`SHL.RAL.210.*`).
+    fn space_section(&self) -> Option<&dyn SpaceSection> {
+        None
+    }
 }
 
-/// Top bar launcher buttons (`SHL.HST.120.101.DSK`).
+/// Plugin-contributed type library entries (`AGT.RUN.110.201.COR`).
+pub trait TypeRegistration: Send + Sync {
+    fn types(&self) -> Vec<ContributedType>;
+    fn properties(&self) -> Vec<ContributedProperty>;
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ContributedType {
+    pub key: String,
+    pub name: String,
+    pub plural: String,
+    pub icon: String,
+    pub layout: String,
+    pub property_keys: Vec<String>,
+    pub opens_panel: Option<String>,
+}
+
+impl ContributedType {
+    pub fn new(
+        key: impl Into<String>,
+        name: impl Into<String>,
+        plural: impl Into<String>,
+        icon: impl Into<String>,
+        layout: impl Into<String>,
+    ) -> Self {
+        Self {
+            key: key.into(),
+            name: name.into(),
+            plural: plural.into(),
+            icon: icon.into(),
+            layout: layout.into(),
+            property_keys: Vec::new(),
+            opens_panel: None,
+        }
+    }
+
+    pub fn with_property_keys(mut self, keys: Vec<String>) -> Self {
+        self.property_keys = keys;
+        self
+    }
+
+    pub fn with_opens_panel(mut self, panel: impl Into<String>) -> Self {
+        self.opens_panel = Some(panel.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ContributedProperty {
+    pub key: String,
+    pub name: String,
+    pub format: String,
+    pub options: Vec<String>,
+    pub default: Option<serde_json::Value>,
+    pub description: String,
+    /// Stored as a private property, so core strips it for grantees that may not see
+    /// private properties (#218 decision 3; #141 Tool calls and Approvals).
+    #[serde(default)]
+    pub private: bool,
+}
+
+impl ContributedProperty {
+    pub fn new(key: impl Into<String>, name: impl Into<String>, format: impl Into<String>) -> Self {
+        Self {
+            key: key.into(),
+            name: name.into(),
+            format: format.into(),
+            options: Vec::new(),
+            default: None,
+            description: String::new(),
+            private: false,
+        }
+    }
+
+    /// Mark the property private (stored in `private_properties`).
+    pub fn with_private(mut self) -> Self {
+        self.private = true;
+        self
+    }
+
+    pub fn with_options(mut self, options: Vec<String>) -> Self {
+        self.options = options;
+        self
+    }
+
+    pub fn with_default(mut self, value: serde_json::Value) -> Self {
+        self.default = Some(value);
+        self
+    }
+
+    pub fn with_description(mut self, description: impl Into<String>) -> Self {
+        self.description = description.into();
+        self
+    }
+}
+
+/// Space sidebar section from a plugin (`SHL.RAL.210.001.DSK` and kin).
+pub trait SpaceSection: Send + Sync {
+    fn section_id(&self) -> &str;
+    fn title(&self) -> &str;
+    fn header_dewey(&self) -> &str;
+    fn row_dewey(&self) -> &str;
+    fn add_dewey(&self) -> &str;
+    fn rows(&self, host: &dyn Host, space_id: &str) -> Vec<SpaceSectionRow>;
+    fn summary(&self, host: &dyn Host, space_id: &str) -> String;
+    fn create(&self, host: &dyn Host, space_id: &str, title: &str) -> Result<String, PluginError>;
+    fn open_row(&self, host: &dyn Host, object_id: &str) -> Result<(), PluginError>;
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct SpaceSectionRow {
+    pub object_id: String,
+    pub title: String,
+    pub detail: String,
+}
+
+impl SpaceSectionRow {
+    pub fn new(
+        object_id: impl Into<String>,
+        title: impl Into<String>,
+        detail: impl Into<String>,
+    ) -> Self {
+        Self {
+            object_id: object_id.into(),
+            title: title.into(),
+            detail: detail.into(),
+        }
+    }
+}
+
+/// Top bar launcher buttons (`SHL.ENT.120.101.DSK`).
 pub trait Topbar: Send + Sync {
     fn launchers(&self, host: &dyn Host) -> Vec<TopbarLauncher>;
 }
 
-/// Channel rail pin below the command center (`SHL.CHN.120.201.DSK`).
+/// Channel rail pin below the command center (`SHL.DOK.120.201.DSK`).
 pub trait ChannelRail: Send + Sync {
     fn pins(&self, host: &dyn Host) -> Vec<ChannelPinItem>;
 }
@@ -117,6 +258,13 @@ pub trait Host: Send + Sync {
     fn object_type(&self, _object_id: &str) -> Result<Option<String>, HostError> {
         Err(HostError::Unsupported)
     }
+    /// Move an object to the bin, checked like [`Self::update_properties`]
+    /// (`ENG.EXH.010.402.COR`). Used by the AI plugin's run Undo (#141).
+    /// Hosts that can't bin return `Unsupported`.
+    fn move_to_bin(&self, object_id: &str) -> Result<(), HostError> {
+        let _ = object_id;
+        Err(HostError::Unsupported)
+    }
     fn setting(&self, key: &str) -> Option<SettingValue>;
     fn secret(&self, key: &str) -> Result<Option<String>, HostError>;
     fn set_secret(&self, key: &str, value: &str) -> Result<(), HostError>;
@@ -133,7 +281,7 @@ pub trait Host: Send + Sync {
     ) -> Result<serde_json::Value, HostError>;
 
     /// Object reads for an installed plugin, scoped to that plugin's grantee in
-    /// the access ledger (`ENG.XRT.010.402.COR`). Defaults to [`Self::query`] on
+    /// the access ledger (`ENG.EXH.010.402.COR`). Defaults to [`Self::query`] on
     /// test backends that don't model grants.
     fn query_for_plugin(
         &self,
@@ -144,7 +292,7 @@ pub trait Host: Send + Sync {
         self.query(q)
     }
 
-    /// Type lookup for a plugin-scoped object read (`ENG.XRT.010.402.COR`).
+    /// Type lookup for a plugin-scoped object read (`ENG.EXH.010.402.COR`).
     fn object_type_for_plugin(
         &self,
         plugin_id: &str,
@@ -175,9 +323,26 @@ pub trait Host: Send + Sync {
         let _ = (plugin_id, grantee);
         Ok(())
     }
+
+    /// Install or restore contributed types and properties in every Space (`ENG.VLT.230.204.COR`).
+    fn register_types(
+        &self,
+        plugin_id: &str,
+        types: &[ContributedType],
+        properties: &[ContributedProperty],
+    ) -> Result<(), HostError> {
+        let _ = (plugin_id, types, properties);
+        Err(HostError::Unsupported)
+    }
+
+    /// Hide types and properties this plugin registered; stored values stay.
+    fn unregister_types(&self, plugin_id: &str, type_keys: &[String]) -> Result<(), HostError> {
+        let _ = (plugin_id, type_keys);
+        Err(HostError::Unsupported)
+    }
 }
 
-/// A grantee row a plugin contributes to Privacy & sharing (`ENG.XRT.010.402.COR`, #218).
+/// A grantee row a plugin contributes to Privacy & sharing (`ENG.EXH.010.402.COR`, #218).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct ContributedGrantee {
@@ -207,6 +372,7 @@ pub enum Seam {
     Settings(String),
     Topbar,
     ChannelRail,
+    SpaceSection(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, Serialize, Deserialize)]
@@ -352,7 +518,7 @@ pub enum EventKind {
 pub struct Command {
     pub id: String,
     pub title: String,
-    /// Lucide icon name.
+    /// Material Symbols glyph name for the shell icon picker.
     pub icon: String,
 }
 
@@ -587,6 +753,46 @@ pub enum SettingValue {
 
 // ---- MCP ------------------------------------------------------------------------------------
 
+/// What a tool does to the world. The policy gate (#141) decides on this.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum EffectClass {
+    /// Reads Central data.
+    Read,
+    /// Changes Central data (inside Central).
+    Write,
+    /// Leaves Central: mail, HTTP, outside MCP.
+    Outside,
+    /// Deletes outside Central.
+    OutsideDelete,
+    /// Spends or moves money.
+    Money,
+}
+
+impl EffectClass {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Read => "read",
+            Self::Write => "write",
+            Self::Outside => "outside",
+            Self::OutsideDelete => "outside_delete",
+            Self::Money => "money",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        match s {
+            "read" => Some(Self::Read),
+            "write" => Some(Self::Write),
+            "outside" => Some(Self::Outside),
+            "outside_delete" => Some(Self::OutsideDelete),
+            "money" => Some(Self::Money),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct McpTool {
@@ -595,6 +801,9 @@ pub struct McpTool {
     pub description: String,
     /// JSON Schema of the arguments.
     pub input_schema: serde_json::Value,
+    /// `None` is gated as [`EffectClass::Outside`].
+    #[serde(default)]
+    pub effect: Option<EffectClass>,
 }
 
 impl McpTool {
@@ -609,7 +818,17 @@ impl McpTool {
             title: title.into(),
             description: description.into(),
             input_schema,
+            effect: None,
         }
+    }
+
+    pub fn with_effect(mut self, effect: EffectClass) -> Self {
+        self.effect = Some(effect);
+        self
+    }
+
+    pub fn effective_effect(&self) -> EffectClass {
+        self.effect.unwrap_or(EffectClass::Outside)
     }
 }
 

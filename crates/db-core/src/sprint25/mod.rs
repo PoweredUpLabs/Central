@@ -18,7 +18,7 @@ use crate::vault::{StoredMasterIdentity, VaultError, VaultManager};
 /// Host credential sentinel. It is stored on the device and must never appear
 /// in a prompt, an effect trace, a vault object, or a UI value.
 pub const SPRINT25_HOST_SECRET: &str = "S25_HOST_SECRET";
-pub(crate) const APP_VERSION: &str = "0.0.2";
+pub(crate) const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub(crate) const PERSONAL: &str = "space-personal-vault";
 pub(crate) const DEVICE_SELF: &str = "device-self";
 pub(crate) const DEVICE_PHONE: &str = "device-phone";
@@ -43,6 +43,19 @@ impl Default for Spaces {
     }
 }
 
+/// Reads the accessible value of a control.
+pub type ControlLabel = fn(&Sprint25Session) -> Result<String, VaultError>;
+/// Advances a control by one step.
+pub type ControlAct = fn(&mut Sprint25Session) -> Result<(), VaultError>;
+
+/// A control contributed by an extension (a plugin), keyed by its Dewey id.
+#[derive(Clone)]
+pub struct SessionControl {
+    pub id: String,
+    pub label: ControlLabel,
+    pub act: ControlAct,
+}
+
 /// One machine session: the open vault account, live device connections, and
 /// host-local files that do not sync.
 pub struct Sprint25Session {
@@ -62,6 +75,7 @@ pub struct Sprint25Session {
     app_open: bool,
     spaces: Spaces,
     phone_key: String,
+    controls: Vec<SessionControl>,
 }
 
 impl Sprint25Session {
@@ -94,6 +108,7 @@ impl Sprint25Session {
             app_open: true,
             spaces: Spaces::default(),
             phone_key: String::new(),
+            controls: Vec::new(),
         };
         session.phrase_confirmed = session.confirm_path().exists();
         if session.vault.get_object("sprint25-index")?.is_some() {
@@ -110,7 +125,7 @@ impl Sprint25Session {
         match dewey {
             "SHL.SET.220.202.DSK" => self.recovery_label(),
             "SHL.SET.220.203.DSK" => Ok(self.account_label()),
-            "CVS.SHR.220.101.DSK" => self.member_label(),
+            "ENG.MBR.220.101.COR" => self.member_label(),
             "SHL.SET.240.101.DSK" => self.device_list_label(),
             "SHL.SET.240.201.DSK" => self.device_key_label(),
             "SHL.SET.250.201.DSK" => self.advertise_label(),
@@ -126,16 +141,13 @@ impl Sprint25Session {
             "CVS.BLK.260.402.DSK" => self.note_label(),
             "CVS.BLK.260.403.DSK" => self.watch_label(),
             "CVS.BLK.270.101.DSK" => self.meeting_label(),
-            "CVS.SHR.230.201.DSK" => self.incoming_label(),
-            "AGT.CMD.210.204.DSK" => self.runner_label(),
-            "AGT.CMD.210.205.DSK" => self.trace_label(),
-            "AGT.CMD.210.206.DSK" => self.memory_label(),
-            "AGT.CMD.220.201.DSK" => self.schedule_label(),
-            "AGT.CMD.220.202.DSK" => self.program_label(),
-            "AGT.OBJ.110.405.DSK" => self.credential_label(),
-            other => Err(VaultError::InvalidInput(format!(
-                "unknown sprint 25 id {other}"
-            ))),
+            "SHL.SHR.230.201.DSK" => self.incoming_label(),
+            other => match self.controls.iter().find(|control| control.id == other) {
+                Some(control) => (control.label)(self),
+                None => Err(VaultError::InvalidInput(format!(
+                    "unknown sprint 25 id {other}"
+                ))),
+            },
         }
     }
 
@@ -144,7 +156,7 @@ impl Sprint25Session {
         match dewey {
             "SHL.SET.220.202.DSK" => self.act_recovery(),
             "SHL.SET.220.203.DSK" => self.act_account(),
-            "CVS.SHR.220.101.DSK" => Ok(()),
+            "ENG.MBR.220.101.COR" => Ok(()),
             "SHL.SET.240.101.DSK" => self.act_device_list(),
             "SHL.SET.240.201.DSK" => self.act_device_key(),
             "SHL.SET.250.201.DSK" => self.act_advertise(),
@@ -163,17 +175,30 @@ impl Sprint25Session {
             "CVS.BLK.260.402.DSK" => Ok(()),
             "CVS.BLK.260.403.DSK" => self.act_watch(),
             "CVS.BLK.270.101.DSK" => self.act_meeting(),
-            "CVS.SHR.230.201.DSK" => self.act_incoming(),
-            "AGT.CMD.210.204.DSK" => self.act_runner(),
-            "AGT.CMD.210.205.DSK" => self.act_trace(),
-            "AGT.CMD.210.206.DSK" => Ok(()),
-            "AGT.CMD.220.201.DSK" => Ok(()),
-            "AGT.CMD.220.202.DSK" => self.act_program(),
-            "AGT.OBJ.110.405.DSK" => Ok(()),
-            other => Err(VaultError::InvalidInput(format!(
-                "unknown sprint 25 id {other}"
-            ))),
+            "SHL.SHR.230.201.DSK" => self.act_incoming(),
+            other => {
+                let act = self
+                    .controls
+                    .iter()
+                    .find(|control| control.id == other)
+                    .map(|control| control.act);
+                match act {
+                    Some(act) => act(self),
+                    None => Err(VaultError::InvalidInput(format!(
+                        "unknown sprint 25 id {other}"
+                    ))),
+                }
+            }
         }
+    }
+
+    /// Registers a control that an extension contributes. Core does not know
+    /// the extension's ids: it only looks them up here after its own ids.
+    /// A session with no registered controls still works; an unregistered id
+    /// returns the "unknown sprint 25 id" error.
+    pub fn register_control(&mut self, control: SessionControl) {
+        self.controls.retain(|existing| existing.id != control.id);
+        self.controls.push(control);
     }
 
     fn seed(&mut self) -> Result<(), VaultError> {

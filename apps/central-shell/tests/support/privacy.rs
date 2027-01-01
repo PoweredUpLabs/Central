@@ -66,7 +66,7 @@ pub fn checked(window: &Host, code: &str, value_prefix: &str) -> bool {
 
 /// The grantee key of the first row whose label is `label`.
 pub fn grantee_key(window: &Host, label: &str) -> String {
-    values(window, "CVS.SHR.110.102.DSK")
+    values(window, "SHL.SHR.110.102.DSK")
         .into_iter()
         .find_map(|v| {
             let rest = v.strip_prefix("grantee:")?;
@@ -77,7 +77,7 @@ pub fn grantee_key(window: &Host, label: &str) -> String {
         .unwrap_or_else(|| {
             panic!(
                 "no grantee {label}: {:?}",
-                values(window, "CVS.SHR.110.102.DSK")
+                values(window, "SHL.SHR.110.102.DSK")
             )
         })
 }

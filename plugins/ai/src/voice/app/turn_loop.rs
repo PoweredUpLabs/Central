@@ -11,7 +11,7 @@ use crate::voice::core::session::barge_in::BargeInPolicy;
 use crate::voice::core::stt::{SpeechToText, SttError};
 use crate::voice::core::tts::{TtsEngine, TtsError};
 
-/// Dewey: `PLG.AIX.650.101.COR` — voice turn states for the Central Talk bar.
+/// Dewey: `PLG.CHT.650.101.COR` — voice turn states for the Central Talk bar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum TurnPhase {
     #[default]
@@ -160,10 +160,7 @@ async fn collect_agent_text(
     cancel: &CancellationToken,
 ) -> Result<String, TurnError> {
     let request = ProviderRequest {
-        messages: vec![ChatMessage {
-            role: "user".into(),
-            content: user_text.to_string(),
-        }],
+        messages: vec![ChatMessage::user(user_text)],
         tools: None,
     };
     let mut stream = agent

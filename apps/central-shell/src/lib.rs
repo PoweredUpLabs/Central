@@ -5,7 +5,8 @@ use slint::{Color, ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use ui_bridge::{
-    contracts::SyncHealthState, BackendBridgeHandle, UiBridgeHandle, UiIntent, UiViewportSnapshot,
+    contracts::SyncHealthState, BackendBridgeHandle, TemplateIntent, UiBridgeHandle, UiIntent,
+    UiViewportSnapshot,
 };
 
 pub mod build_info;
@@ -15,18 +16,22 @@ mod shell_window;
 slint::include_modules!();
 
 pub use shell_window::{
-    apply_shell_initial_window_size, SHELL_INITIAL_HEIGHT, SHELL_INITIAL_WIDTH,
+    apply_shell_initial_window_size, wire_title_bar, SHELL_INITIAL_HEIGHT, SHELL_INITIAL_WIDTH,
 };
 
+mod bin_view;
 mod editor_ui;
+pub mod extension_hub;
+mod find_ui;
 mod marketplace_packs;
 mod object_chrome_ui;
 mod sidebar_ui;
 mod sprint15;
 mod sprint17;
 mod sprint23;
+mod template_marketplace_ui;
 mod templates_ui;
-mod tol_cal;
+mod tol_clc;
 mod tol_tools;
 mod topbar;
 mod views_ui;
@@ -34,12 +39,14 @@ mod views_ui;
 pub use views_ui::{apply_and_publish, mark_graph_near, publish_views_session, wire_views_ui};
 
 pub use editor_block::collection_titles;
-pub use editor_ui::{editor_intent_from_ui, install_editor_defaults, slash_row_count};
+pub use editor_ui::{
+    editor_intent_from_ui, install_editor_defaults, slash_menu_rows, slash_row_count,
+};
 pub use marketplace_packs::wire_marketplace_packs;
 pub use object_chrome_ui::{
     bind_chrome_and_templates, bind_object_chrome_view, wire_object_chrome_ui,
 };
-pub use sidebar_ui::{publish_sidebar_session, wire_sidebar_ui};
+pub use sidebar_ui::{publish_sidebar_session, step_focus, wire_sidebar_ui};
 pub use sprint15::{bind_chrome_view, chrome_payload};
 pub use sprint17::{
     publish_calendar, publish_graph, publish_inline, publish_links, publish_list, publish_saved,
@@ -49,14 +56,14 @@ pub use sprint23::{publish_sprint23, wire_sprint23};
 pub use templates_ui::{
     publish_picker_rows, publish_templates_session, wire_templates_ui, wire_templates_vault,
 };
-pub use tol_cal::{
+pub use tol_clc::{
     estimate_compound_and_1099, format_dollars, TaxEstimate, ESTIMATE_NET_1099_CENTS,
     ESTIMATE_PRINCIPAL_CENTS, ESTIMATE_RATE_BPS, ESTIMATE_YEARS,
 };
 pub use tol_tools::wire_tol_tools;
 pub use topbar::{
-    install_topbar, install_topbar_with_vault, record_topbar_navigation, run_topbar_query,
-    set_topbar_sync_status, wire_topbar_search, TopbarDocument, TopbarQuery,
+    breadcrumb_trail, install_topbar, install_topbar_with_vault, record_topbar_navigation,
+    run_topbar_query, set_topbar_sync_status, wire_topbar_search, TopbarDocument, TopbarQuery,
 };
 
 pub mod installed_ui;
@@ -66,12 +73,16 @@ pub mod shell_fonts;
 mod sprint16;
 pub use sprint16::wire_sprint16;
 
+mod schema_catalog;
 mod schema_ui;
 pub use schema_ui::{harness_probes_enabled, wire_schema_ui, HARNESS_PROBES_ENV};
 
 mod onboarding;
+pub mod vault_key_blur;
 pub use onboarding::{needs_onboarding, phrase_words, wire_onboarding, VAULT_KEY_WORDS};
 
+mod catalog_synonyms;
+pub mod launch_unlock;
 mod settings_ui;
 pub use settings_ui::wire_settings_ui;
 
@@ -80,7 +91,20 @@ pub use io_ui::{wire_import_export, wire_import_export_host, wire_import_export_
 
 pub mod local_api_host;
 pub mod marketplace_plugins;
+pub mod marketplace_tools;
 pub mod plugin_host;
+
+/// Refreshes Plugins and Tools tab models after a registry change.
+pub(crate) fn refresh_marketplace_installables(
+    window: &CentralShell,
+    catalog: &[central_plugin_sdk::registry::CatalogEntry],
+) {
+    marketplace_plugins::fill_marketplace_plugins(window, catalog);
+    marketplace_tools::fill_marketplace_tools(window, catalog);
+}
+#[cfg(feature = "plugin-ai")]
+pub mod agent_pages;
+pub mod plugin_setup;
 pub mod plugin_ui;
 pub mod plugins;
 pub mod privacy_host;
@@ -115,7 +139,7 @@ pub struct ShellFontCatalog {
     pub icon_count: usize,
 }
 
-/// Loads the shell typography family and counts the embedded Central Icons (Lucide) SVGs.
+/// Loads the shell typography family and counts the embedded Central Icons (Material Symbols) SVGs.
 pub fn load_shell_font_catalog() -> ShellFontCatalog {
     const ICONS: &[&str] = &[
         include_str!("../ui/icons/add.svg"),
@@ -205,7 +229,7 @@ pub fn apply_mapped_theme(window: &CentralShell, theme: &MappedTheme, follow_ena
     let _fg = parse_hex_color(&theme.foreground);
     let _accent = parse_hex_color(&theme.accent);
     if theme.used_fallback || !follow_enabled {
-        bridge.invoke_apply_accent("blue".into());
+        bridge.invoke_apply_accent("violet".into());
     } else {
         bridge.set_accent_theme("omarchy".into());
         bridge.set_accent_hex(theme.accent.clone().into());
@@ -249,12 +273,25 @@ fn vault_data_dir_from_env(
         return PathBuf::from(custom);
     }
     if cfg!(windows) {
-        // `%APPDATA%\Central` (SHL.HST.030.002.WIN); never a path relative to the working folder.
+        // `%APPDATA%\Central` (SHL.ENT.030.002.WIN); never a path relative to the working folder.
         return host_linux::app_dirs_for(host_linux::HostOs::Windows, &|key| env(key)).data;
     }
     host_linux::app_dirs_for(host_linux::HostOs::Unix, &|key| env(key))
         .data
         .join("vault")
+}
+
+/// Opens agent chat chrome for a `system/agent` object (plugin Space section rows).
+pub fn focus_agent_chat(window: &CentralShell, vault: &db_core::VaultManager, object_id: &str) {
+    let Ok(Some(doc)) = vault.get_object(object_id) else {
+        return;
+    };
+    if doc.object_type != db_core::ObjectType::Agent {
+        return;
+    }
+    let bridge = window.global::<CentralUiBridge>();
+    bridge.set_active_view_mode(SharedString::from("agent_chat"));
+    bridge.set_active_object(to_slint_card(&ui_bridge::doc_to_ui_card(&doc)));
 }
 
 fn to_slint_link(link: &ui_bridge::UiNavLink) -> UiNavLink {
@@ -361,7 +398,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
 
     // 1. Spaces (`[UiSpace]`) & Active Space metadata
     let filter_q = snapshot
-        .channels_rail
+        .dock
         .as_ref()
         .map(|r| r.filter_query.to_lowercase())
         .unwrap_or_default();
@@ -405,11 +442,19 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         bridge.set_active_space_is_private(active_sp.is_private);
     }
 
-    if let Some(rail) = &snapshot.channels_rail {
+    if let Some(rail) = &snapshot.dock {
         bridge.set_profile_username(SharedString::from(rail.user_profile.username.as_str()));
         bridge.set_vault_public_key(SharedString::from(
             rail.user_profile.public_key_hex.as_str(),
         ));
+    }
+    bridge.set_vault_owner_display_name(SharedString::from(
+        snapshot.vault_owner_display_name.as_str(),
+    ));
+    bridge.set_central_network_vault_id(SharedString::from(
+        snapshot.central_network_vault_id.as_str(),
+    ));
+    if let Some(rail) = &snapshot.dock {
         let slint_hubs: Vec<UiCommunityHub> = rail
             .community_hubs
             .iter()
@@ -449,6 +494,22 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         slint_types,
         |left, right| left.key == right.key,
     ));
+    // SHL.RAL.020.002 — every type, for the rail's edit mode.
+    let rail_types: Vec<UiRailType> = snapshot
+        .ui_rail_types
+        .iter()
+        .map(|t| UiRailType {
+            key: SharedString::from(t.key.as_str()),
+            name: SharedString::from(t.plural_name.as_str()),
+            shown: t.shown,
+        })
+        .collect();
+    let sidebar_bridge = window.global::<SidebarUiBridge>();
+    sidebar_bridge.set_rail_types(sync_rows(
+        sidebar_bridge.get_rail_types(),
+        rail_types,
+        |left, right| left.key == right.key,
+    ));
     // CVS.BLK.400.201 — every type the New object dialog offers.
     let slint_create_types: Vec<UiObjectType> = snapshot
         .ui_create_types
@@ -473,12 +534,6 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_selected_type_name(SharedString::from(snapshot.selected_type_name.as_str()));
     bridge.set_selected_type_plural(SharedString::from(snapshot.selected_type_plural.as_str()));
     bridge.set_space_type_counts(SharedString::from(snapshot.space_type_counts.as_str()));
-    bridge.set_space_agents(sync_rows(
-        bridge.get_space_agents(),
-        snapshot.ui_space_agents.iter().map(to_slint_link).collect(),
-        |left, right| left.id == right.id,
-    ));
-    bridge.set_space_agents_summary(SharedString::from(snapshot.space_agents_summary.as_str()));
     bridge.set_space_favorites(sync_rows(
         bridge.get_space_favorites(),
         snapshot
@@ -490,6 +545,11 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     ));
     bridge.set_space_favorites_summary(SharedString::from(
         snapshot.space_favorites_summary.as_str(),
+    ));
+    bridge.set_space_pinned(sync_rows(
+        bridge.get_space_pinned(),
+        snapshot.ui_space_pinned.iter().map(to_slint_link).collect(),
+        |left, right| left.id == right.id,
     ));
     bridge.set_space_saved_views(sync_rows(
         bridge.get_space_saved_views(),
@@ -515,7 +575,6 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         |left, right| left.id == right.id,
     ));
     bridge.set_space_bin_summary(SharedString::from(snapshot.space_bin_summary.as_str()));
-    bridge.set_agent_chat_id(SharedString::from(snapshot.active_agent_id.as_str()));
     bridge.set_active_tool_id(SharedString::from(snapshot.active_tool_id.as_str()));
     bridge.set_active_saved_view_id(SharedString::from(snapshot.active_saved_view_id.as_str()));
 
@@ -532,6 +591,30 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     ));
 
     let recent_objs: Vec<UiObjectCard> = slint_query_objs.iter().take(6).cloned().collect();
+
+    // Object tabs are the same objects, less any the user closed. Opening a closed
+    // one again brings its tab back.
+    let mut closed_tabs: Vec<SharedString> = bridge.get_closed_tab_ids().iter().collect();
+    if snapshot.active_view_mode_str == "object_editor" {
+        if let Some(active) = snapshot.active_object_card.as_ref() {
+            let newly_opened = bridge.get_active_view_mode() != "object_editor"
+                || bridge.get_active_object().id != active.id.as_str();
+            if newly_opened && closed_tabs.iter().any(|id| id == active.id.as_str()) {
+                closed_tabs.retain(|id| id != active.id.as_str());
+                bridge.set_closed_tab_ids(ModelRc::new(VecModel::from(closed_tabs.clone())));
+            }
+        }
+    }
+    let object_tabs: Vec<UiObjectCard> = recent_objs
+        .iter()
+        .filter(|card| !closed_tabs.contains(&card.id))
+        .cloned()
+        .collect();
+    bridge.set_object_tabs(sync_rows(
+        bridge.get_object_tabs(),
+        object_tabs,
+        |left, right| left.id == right.id,
+    ));
     bridge.set_recent_objects(sync_rows(
         bridge.get_recent_objects(),
         recent_objs,
@@ -626,15 +709,10 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_schema_property_summary(SharedString::from(
         snapshot.schema_property_summary.as_str(),
     ));
-    let slint_templates: Vec<UiTemplateCard> = snapshot
+    let slint_templates = snapshot
         .ui_templates
         .iter()
-        .map(|card| UiTemplateCard {
-            id: SharedString::from(card.id.as_str()),
-            name: SharedString::from(card.name.as_str()),
-            target_type: SharedString::from(card.target_type.as_str()),
-            block_preview: SharedString::from(card.block_preview.as_str()),
-        })
+        .map(templates_ui::to_slint_template)
         .collect();
     bridge.set_templates(sync_rows(
         bridge.get_templates(),
@@ -645,60 +723,43 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
 
     // 6. Active Object Editor state (`active_object`, `active_object_properties`, `active_object_blocks`)
     if let Some(card) = &snapshot.active_object_card {
+        // Who can see this stays open while its own switches change, not across objects.
+        let object_changed = bridge.get_active_object().id != card.id.as_str();
+        if object_changed {
+            bridge.set_active_shared_with_popover_open(false);
+        }
         bridge.set_active_object(to_slint_card(card));
+        bridge.set_active_object_is_type_template(snapshot.active_object_is_type_template);
+        bridge.set_active_object_template_locked(snapshot.active_object_template_locked);
+        if snapshot.active_object_is_type_template {
+            bridge.set_template_editing_target_display(SharedString::from(card.type_name.as_str()));
+            let title = card.title.as_str();
+            let publish_sync = object_changed
+                || (!bridge.get_template_publish_dialog_open()
+                    && bridge.get_template_publish_name().as_str() != title);
+            if publish_sync {
+                bridge.set_template_publish_name(SharedString::from(title));
+                let initial = title
+                    .chars()
+                    .next()
+                    .map(|c| c.to_uppercase().collect::<String>())
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| "?".to_string());
+                bridge.set_template_publish_avatar_initial(SharedString::from(initial.as_str()));
+            }
+        } else {
+            bridge.set_template_share_open(false);
+            bridge.set_template_publish_dialog_open(false);
+            bridge.set_template_join_network_open(false);
+        }
     }
-    let slint_props: Vec<UiProperty> = snapshot
-        .active_object_properties
-        .iter()
-        .map(|p| UiProperty {
-            key: SharedString::from(p.key.as_str()),
-            name: SharedString::from(p.name.as_str()),
-            prop_type: SharedString::from(p.prop_type.as_str()),
-            value: SharedString::from(p.value.as_str()),
-            is_public: p.is_public,
-            target_object_id: SharedString::from(p.target_object_id.as_str()),
-            target_object_title: SharedString::from(p.target_object_title.as_str()),
-            property_id: SharedString::from(p.property_id.as_str()),
-            value_color: SharedString::from(p.value_color.as_str()),
-            options: ModelRc::new(VecModel::from(
-                p.options
-                    .iter()
-                    .map(|o| UiPropertyOption {
-                        id: SharedString::from(o.id.as_str()),
-                        name: SharedString::from(o.name.as_str()),
-                        color: SharedString::from(o.color.as_str()),
-                    })
-                    .collect::<Vec<_>>(),
-            )),
-            option_names_key: SharedString::from(p.option_names_key.as_str()),
-            section: SharedString::from(p.section.as_str()),
-            read_only: p.read_only,
-            placeholder: SharedString::from(p.placeholder.as_str()),
-            linked_objects: ModelRc::new(VecModel::from(
-                p.linked_objects
-                    .iter()
-                    .map(|chip| UiObjectChip {
-                        id: SharedString::from(chip.id.as_str()),
-                        title: SharedString::from(chip.title.as_str()),
-                        type_key: SharedString::from(chip.type_key.as_str()),
-                    })
-                    .collect::<Vec<_>>(),
-            )),
-            picker_candidates: ModelRc::new(VecModel::from(
-                p.picker_candidates
-                    .iter()
-                    .map(|chip| UiObjectChip {
-                        id: SharedString::from(chip.id.as_str()),
-                        title: SharedString::from(chip.title.as_str()),
-                        type_key: SharedString::from(chip.type_key.as_str()),
-                    })
-                    .collect::<Vec<_>>(),
-            )),
-            allowed_types_csv: SharedString::from(p.allowed_types_csv.as_str()),
-            hover_tip: SharedString::from(p.hover_tip.as_str()),
-        })
-        .collect();
-    // SHL.RSB.210.101 — the sidebar's row keys and the type for Edit type.
+    let slint_props = to_slint_properties(&snapshot.active_object_properties);
+    bridge.set_active_object_hidden_properties(sync_rows(
+        bridge.get_active_object_hidden_properties(),
+        to_slint_properties(&snapshot.active_object_hidden_properties),
+        |left, right| left.key == right.key,
+    ));
+    // SHL.RAL.270.001 — the sidebar's row keys and the type for Edit type.
     bridge.set_active_object_property_rows(SharedString::from(
         snapshot.active_object_property_rows.as_str(),
     ));
@@ -759,7 +820,6 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         })
         .collect();
     bridge.set_active_shared_with_rows(ModelRc::new(VecModel::from(shared_with_rows)));
-    bridge.set_active_shared_with_popover_open(snapshot.active_shared_with_popover_open);
     bridge.set_links_panel_digest(SharedString::from(snapshot.links_panel_digest.as_str()));
     // CVS.BLK.160.101 — Version history rows, newest first.
     let revisions: Vec<UiRevision> = snapshot
@@ -863,39 +923,24 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_gallery_thumb_bytes(snapshot.gallery_thumb_bytes);
     bridge.set_clock_minute_24h(snapshot.clock_minute_24h);
 
-    let trail = snapshot
-        .top_bar
-        .breadcrumbs
-        .iter()
-        .map(|b| b.label.as_str())
-        .collect::<Vec<_>>()
-        .join(" / ");
+    let trail = topbar::breadcrumb_trail(
+        snapshot
+            .top_bar
+            .breadcrumbs
+            .iter()
+            .map(|b| b.label.as_str()),
+    );
     topbar::set_breadcrumb(&bridge, &trail);
 
-    let (sync_str, sync_tone) = match &snapshot.top_bar.sync_health {
-        SyncHealthState::OfflineLocal => ("Offline Local Vault".to_string(), "offline"),
-        SyncHealthState::SyncingPeers { connected_peers } => {
-            (format!("Syncing · {connected_peers} Peers"), "syncing")
-        }
-        SyncHealthState::SyncedUpToDate { connected_peers } => {
-            (format!("Iroh QUIC · {connected_peers} Peer"), "synced")
-        }
-        SyncHealthState::ConflictAttentionRequired { conflict_count } => {
-            (format!("Conflicts ({conflict_count})"), "conflict")
-        }
-    };
+    let (sync_str, sync_tone) = sync_status_from_health(&snapshot.top_bar.sync_health);
     bridge.set_sync_status_label(SharedString::from(sync_str));
     bridge.set_sync_tone(SharedString::from(sync_tone));
     record_topbar_navigation(window);
 
     bridge.set_s19_sidebar_mode(SharedString::from(snapshot.sprint19_mode.as_str()));
-    bridge.set_s19_widgets(sync_rows(
-        bridge.get_s19_widgets(),
-        snapshot
-            .sprint19_widgets
-            .iter()
-            .map(to_slint_link)
-            .collect(),
+    bridge.set_s19_bentos(sync_rows(
+        bridge.get_s19_bentos(),
+        snapshot.sprint19_bentos.iter().map(to_slint_link).collect(),
         |left, right| left.id == right.id,
     ));
     bridge.set_s19_opened(SharedString::from(snapshot.sprint19_opened.as_str()));
@@ -942,6 +987,11 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     sidebar_ui::publish_sidebar_session(window, snapshot);
     templates_ui::publish_templates_session(window, snapshot);
     object_chrome_ui::bind_chrome_and_templates(window, &snapshot.object_chrome);
+    plugin_ui::sync_space_sections(
+        window,
+        plugins::runtime().host(),
+        snapshot.sidebar.active_space_id.as_str(),
+    );
 }
 
 /// SHL.ONB.010.201 — connects every part of the main window to an open vault: the
@@ -960,10 +1010,11 @@ pub fn wire_live_vault(
         wire_settings_ui(window, vault);
         return;
     }
-    let (ui_handle, backend_handle) = ui_bridge::create_ui_bridge_channels(128);
+    let (ui_handle, backend_handle) = ui_bridge::create_ui_bridge_channels(1024);
     let initial_snapshot = spawn_backend_bridge_actor(vault.clone(), backend_handle);
     bind_snapshot_to_slint(window, &initial_snapshot);
     wire_ui_callbacks_to_bridge(window, ui_handle);
+    dashboard::wire_dashboard(window, vault.clone());
     wire_schema_ui(window, vault.clone());
     wire_settings_ui(window, vault.clone());
     wire_import_export_shell(window, vault.clone());
@@ -971,14 +1022,113 @@ pub fn wire_live_vault(
     wire_settings_privacy_shell(window, vault.clone());
     // SHL.TOP.120.101 / 120.201: top bar search and Ctrl+K run full-text search.
     wire_marketplace_packs(window, vault.clone());
-    // ENG.XRT.010.201.COR: plugins read and write this vault through `ShellHost`.
+    // ENG.EXH.010.201.COR: plugins read and write this vault through `ShellHost`.
     plugins::runtime().connect_vault(vault.clone());
-    // MKT.TPL.210.101: the Plugins tab lists the registry.
+    // EXT.MKT.213 / EXT.MKT.214: Plugins and Tools tabs list the registry (split by category).
     marketplace_plugins::wire_marketplace_plugins(window, plugins::runtime());
+    marketplace_tools::wire_marketplace_tools(window, plugins::runtime());
     plugin_ui::wire_plugin_ui(window, plugins::runtime());
+    // EXT.MGR.010.001: the extension hub lists what is installed.
+    extension_hub::wire_extension_hub(window, plugins::runtime());
     plugin_ui::migrate_legacy_ai_pref(plugins::runtime(), &vault.lock().expect("vault"));
     wire_topbar_search(vault);
     wire_tol_tools(window);
+}
+
+type SaveWorker = (
+    tokio::sync::oneshot::Sender<()>,
+    tokio::task::JoinHandle<()>,
+);
+
+fn save_workers() -> &'static std::sync::Mutex<Vec<SaveWorker>> {
+    static WORKERS: std::sync::OnceLock<std::sync::Mutex<Vec<SaveWorker>>> =
+        std::sync::OnceLock::new();
+    WORKERS.get_or_init(Default::default)
+}
+
+/// CVS.BLK.210.301 — call after the window closes: saves every edit still queued,
+/// so quitting right after typing loses nothing.
+pub async fn flush_pending_edits() {
+    let workers: Vec<SaveWorker> =
+        std::mem::take(&mut *save_workers().lock().expect("save workers"));
+    for (stop, worker) in workers {
+        let _ = stop.send(());
+        if tokio::time::timeout(std::time::Duration::from_secs(30), worker)
+            .await
+            .is_err()
+        {
+            tracing::warn!("gave up waiting for queued edits to save");
+        }
+    }
+}
+
+/// Typing queues one save per keystroke, each holding the block's whole text, so
+/// only the last of a run for the same block needs writing.
+fn drop_superseded_text_edits(queue: &mut std::collections::VecDeque<UiIntent>) {
+    while queue.len() > 1
+        && matches!(
+            (&queue[0], &queue[1]),
+            (
+                UiIntent::UpdateBlockText { object_id: a_obj, block_id: a_block, .. },
+                UiIntent::UpdateBlockText { object_id: b_obj, block_id: b_block, .. },
+            ) if a_obj == b_obj && a_block == b_block
+        )
+    {
+        queue.pop_front();
+    }
+}
+
+async fn run_save_worker(
+    vault: std::sync::Arc<std::sync::Mutex<VaultManager>>,
+    mut backend_handle: BackendBridgeHandle,
+    mut active_snapshot: UiViewportSnapshot,
+    mut stop_rx: tokio::sync::oneshot::Receiver<()>,
+) {
+    let mut queue = std::collections::VecDeque::new();
+    let mut stopping = false;
+    loop {
+        if queue.is_empty() {
+            if stopping {
+                match backend_handle.intent_rx.try_recv() {
+                    Ok(intent) => queue.push_back(intent),
+                    Err(_) => break,
+                }
+            } else {
+                tokio::select! {
+                    biased;
+                    _ = &mut stop_rx => {
+                        stopping = true;
+                        backend_handle.intent_rx.close();
+                        continue;
+                    }
+                    intent = backend_handle.intent_rx.recv() => match intent {
+                        Some(intent) => queue.push_back(intent),
+                        None => break,
+                    },
+                }
+            }
+        }
+        while let Ok(intent) = backend_handle.intent_rx.try_recv() {
+            queue.push_back(intent);
+        }
+        drop_superseded_text_edits(&mut queue);
+        let Some(intent) = queue.pop_front() else {
+            continue;
+        };
+        {
+            let mut vault = vault.lock().expect("vault");
+            active_snapshot.apply_intent_with_vault(&mut vault, &intent);
+        }
+        // A closed window stops reading snapshots; keep saving regardless.
+        if stopping {
+            let _ = backend_handle.snapshot_tx.try_send(active_snapshot.clone());
+        } else {
+            let _ = backend_handle
+                .snapshot_tx
+                .send(active_snapshot.clone())
+                .await;
+        }
+    }
 }
 
 /// Spawns the live SQLite WAL + Automerge `VaultManager` actor and returns the initial clean `UiViewportSnapshot`.
@@ -990,24 +1140,17 @@ pub fn spawn_backend_bridge_actor(
         let vault = vault.lock().expect("vault");
         UiViewportSnapshot::from_vault(&vault, "space-personal-vault")
     };
-    let mut active_snapshot = initial_snapshot.clone();
-
-    tokio::spawn(async move {
-        while let Some(intent) = backend_handle.intent_rx.recv().await {
-            {
-                let mut vault = vault.lock().expect("vault");
-                active_snapshot.apply_intent_with_vault(&mut vault, &intent);
-            }
-            if backend_handle
-                .snapshot_tx
-                .send(active_snapshot.clone())
-                .await
-                .is_err()
-            {
-                break;
-            }
-        }
-    });
+    let (stop_tx, stop_rx) = tokio::sync::oneshot::channel();
+    let worker = tokio::spawn(run_save_worker(
+        vault,
+        backend_handle,
+        initial_snapshot.clone(),
+        stop_rx,
+    ));
+    save_workers()
+        .lock()
+        .expect("save workers")
+        .push((stop_tx, worker));
 
     initial_snapshot
 }
@@ -1036,7 +1179,7 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
 
     let tx = ui_handle.intent_tx.clone();
     bridge.on_filter_spaces(move |query| {
-        let _ = tx.try_send(UiIntent::FilterChannels {
+        let _ = tx.try_send(UiIntent::FilterDock {
             query: query.to_string(),
         });
     });
@@ -1196,6 +1339,18 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
 
     let weak_for_editor = window.as_weak();
     let tx = ui_handle.intent_tx.clone();
+    bridge.on_slash_rows_for(|query| {
+        let rows: Vec<SlashMenuRow> = editor_ui::slash_menu_rows(&query)
+            .into_iter()
+            .map(|(kind, label, divider)| SlashMenuRow {
+                kind: kind.into(),
+                label: label.into(),
+                divider,
+            })
+            .collect();
+        slint::ModelRc::from(std::rc::Rc::new(slint::VecModel::from(rows)))
+    });
+
     bridge.on_editor_intent(move |action, arg1, arg2, arg3| {
         let Some(win) = weak_for_editor.upgrade() else {
             return;
@@ -1476,7 +1631,7 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     });
 
     let tx = ui_handle.intent_tx.clone();
-    window.global::<CvsDsh>().on_commit_capture(move |note| {
+    window.global::<ShlBnt>().on_commit_capture(move |note| {
         let _ = tx.try_send(UiIntent::CreateObject {
             type_key: "note".to_string(),
             title: note.to_string(),
@@ -1487,22 +1642,6 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     let tx = ui_handle.intent_tx.clone();
     bridge.on_open_space_overview(move || {
         let _ = tx.try_send(UiIntent::OpenSpaceOverview);
-    });
-
-    let tx = ui_handle.intent_tx.clone();
-    bridge.on_open_agent(move |agent_id| {
-        let _ = tx.try_send(UiIntent::OpenAgentChat {
-            agent_id: agent_id.to_string(),
-        });
-    });
-
-    let tx = ui_handle.intent_tx.clone();
-    bridge.on_create_agent(move |name| {
-        let _ = tx.try_send(UiIntent::CreateObject {
-            type_key: "system/agent".to_string(),
-            title: name.to_string(),
-            initial_status: Some("Backlog".to_string()),
-        });
     });
 
     let tx = ui_handle.intent_tx.clone();
@@ -1580,9 +1719,9 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     });
 
     let tx = ui_handle.intent_tx.clone();
-    bridge.on_open_sidebar_widget(move |widget_id| {
-        let _ = tx.try_send(UiIntent::OpenSidebarWidget {
-            widget_id: widget_id.to_string(),
+    bridge.on_open_sidebar_bento(move |bento_id| {
+        let _ = tx.try_send(UiIntent::OpenSidebarBento {
+            bento_id: bento_id.to_string(),
         });
     });
 
@@ -1634,6 +1773,55 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     });
     object_chrome_ui::wire_object_chrome_ui(window, ui_handle.intent_tx.clone());
     templates_ui::wire_templates_ui(window, ui_handle.intent_tx.clone());
+    template_marketplace_ui::wire_template_marketplace_ui(window, ui_handle.intent_tx.clone());
+    {
+        let tx = ui_handle.intent_tx.clone();
+        let weak = window.as_weak();
+        bridge.on_template_banner_lock_toggled(move |locked| {
+            let Some(win) = weak.upgrade() else { return };
+            let template_id = win
+                .global::<CentralUiBridge>()
+                .get_active_object()
+                .id
+                .to_string();
+            if template_id.is_empty() {
+                return;
+            }
+            let _ = tx.try_send(UiIntent::Template(TemplateIntent::Lock {
+                template_id,
+                locked,
+            }));
+        });
+    }
+    {
+        let tx = ui_handle.intent_tx.clone();
+        let weak = window.as_weak();
+        bridge.on_template_banner_set_default(move || {
+            let Some(win) = weak.upgrade() else { return };
+            let shell = win.global::<CentralUiBridge>();
+            let type_id = shell.get_active_object_type_id().to_string();
+            let template_id = shell.get_active_object().id.to_string();
+            if type_id.is_empty() || template_id.is_empty() {
+                return;
+            }
+            let _ = tx.try_send(UiIntent::Template(TemplateIntent::SetDefault {
+                type_id,
+                template_id: Some(template_id),
+            }));
+        });
+    }
+    {
+        let weak = window.as_weak();
+        bridge.on_template_banner_done(move || {
+            let Some(win) = weak.upgrade() else { return };
+            let shell = win.global::<CentralUiBridge>();
+            let type_id = shell.get_active_object_type_id().to_string();
+            shell.set_template_share_open(false);
+            if !type_id.is_empty() {
+                shell.invoke_open_object(SharedString::from(type_id.as_str()));
+            }
+        });
+    }
     views_ui::wire_views_ui(window, ui_handle.intent_tx.clone());
     sidebar_ui::wire_sidebar_ui(window, ui_handle.intent_tx.clone());
 
@@ -1663,11 +1851,61 @@ pub fn space_initial(name: &str) -> String {
         .unwrap_or_default()
 }
 
+/// Status bar label and tone for `SHL.TOP.020.001` from the snapshot contract.
+pub(crate) fn sync_status_from_health(health: &SyncHealthState) -> (String, &'static str) {
+    match health {
+        SyncHealthState::OfflineLocal => ("Offline Local Vault".to_string(), "offline"),
+        SyncHealthState::SyncingPeers { connected_peers: 0 } => {
+            ("Offline Local Vault".to_string(), "offline")
+        }
+        SyncHealthState::SyncingPeers { connected_peers: 1 } => {
+            ("Syncing · 1 Peer".to_string(), "syncing")
+        }
+        SyncHealthState::SyncingPeers { connected_peers } => {
+            (format!("Syncing · {connected_peers} Peers"), "syncing")
+        }
+        SyncHealthState::SyncedUpToDate { connected_peers: 0 } => {
+            ("Offline Local Vault".to_string(), "offline")
+        }
+        SyncHealthState::SyncedUpToDate { connected_peers: 1 } => {
+            ("Iroh QUIC · 1 Peer".to_string(), "synced")
+        }
+        SyncHealthState::SyncedUpToDate { connected_peers } => {
+            (format!("Iroh QUIC · {connected_peers} Peers"), "synced")
+        }
+        SyncHealthState::ConflictAttentionRequired { conflict_count } => {
+            (format!("Conflicts ({conflict_count})"), "conflict")
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use tempfile::tempdir;
     use ui_bridge::create_ui_bridge_channels;
+
+    /// Dewey: `SHL.TOP.020.001` — a new vault must not show a fake connected peer.
+    #[test]
+    fn cntrl_b_016_new_vault_sync_label_is_offline_without_peers() {
+        use db_core::VaultManager;
+        use ui_bridge::UiViewportSnapshot;
+
+        let dir = tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+        let (label, tone) = sync_status_from_health(&snapshot.top_bar.sync_health);
+        assert_eq!(tone, "offline");
+        assert!(!label.contains("Peer"), "label was {label:?}");
+    }
+
+    #[test]
+    fn cntrl_b_016_sync_label_pluralizes_peer_count() {
+        let (label, tone) =
+            sync_status_from_health(&SyncHealthState::SyncedUpToDate { connected_peers: 2 });
+        assert_eq!(tone, "synced");
+        assert_eq!(label, "Iroh QUIC · 2 Peers");
+    }
 
     /// Dewey: `CVS.BLK.210.301` — one Enter adds exactly one block, and text typed
     /// into the new block is saved and survives reopening the vault.
@@ -1789,7 +2027,7 @@ mod tests {
     }
 
     #[test]
-    fn shl_hst_010_003_font_catalog_embeds_icon_svgs() {
+    fn shl_ent_010_003_font_catalog_embeds_icon_svgs() {
         let catalog = load_shell_font_catalog();
         assert_eq!(catalog.ui_family, shell_fonts::UI_FONT_FAMILY);
         assert_eq!(catalog.icon_set, "Central Icons");
@@ -1908,4 +2146,106 @@ mod tests {
         assert!(snap3.ui_query_objects.is_empty());
         assert_eq!(snap3.ui_spaces.len(), 1);
     }
+}
+
+#[cfg(test)]
+mod save_worker_tests {
+    use super::*;
+
+    /// Dewey: `CVS.BLK.210.301.DSK` — a burst of keystrokes followed by an
+    /// immediate quit keeps the last text.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn cvs_blk_210_301_quit_right_after_typing_keeps_the_text() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let mut snapshot = UiViewportSnapshot::from_vault(&vault, "space-personal-vault");
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::CreateObject {
+                type_key: "note".to_string(),
+                title: "Quit fast".to_string(),
+                initial_status: None,
+            },
+        );
+        let object_id = snapshot.active_object_card.as_ref().unwrap().id.clone();
+        let block_id = snapshot.active_object_blocks[0].id.clone();
+        let vault = std::sync::Arc::new(std::sync::Mutex::new(vault));
+
+        let (ui, backend) = ui_bridge::create_ui_bridge_channels(1024);
+        let (stop_tx, stop_rx) = tokio::sync::oneshot::channel();
+        let text = "Body text that should survive a restart. ".repeat(5);
+        for end in 1..=text.len() {
+            ui.intent_tx
+                .try_send(UiIntent::UpdateBlockText {
+                    object_id: object_id.clone(),
+                    block_id: block_id.clone(),
+                    new_text: text[..end].to_string(),
+                })
+                .unwrap();
+        }
+        stop_tx.send(()).unwrap();
+        drop(ui.snapshot_rx);
+        run_save_worker(vault.clone(), backend, snapshot.clone(), stop_rx).await;
+
+        let mut vault = vault.lock().unwrap();
+        snapshot.apply_intent_with_vault(&mut vault, &UiIntent::OpenObject { object_id });
+        assert_eq!(snapshot.active_object_blocks[0].text, text);
+    }
+}
+
+/// Property rows as the Slint side reads them.
+fn to_slint_properties(rows: &[ui_bridge::UiProperty]) -> Vec<UiProperty> {
+    rows.iter()
+        .map(|p| UiProperty {
+            key: SharedString::from(p.key.as_str()),
+            name: SharedString::from(p.name.as_str()),
+            prop_type: SharedString::from(p.prop_type.as_str()),
+            value: SharedString::from(p.value.as_str()),
+            includes_time: p.includes_time,
+            day: SharedString::from(p.day.as_str()),
+            hour: SharedString::from(p.hour.as_str()),
+            minute: SharedString::from(p.minute.as_str()),
+            is_public: p.is_public,
+            target_object_id: SharedString::from(p.target_object_id.as_str()),
+            target_object_title: SharedString::from(p.target_object_title.as_str()),
+            property_id: SharedString::from(p.property_id.as_str()),
+            value_color: SharedString::from(p.value_color.as_str()),
+            options: ModelRc::new(VecModel::from(
+                p.options
+                    .iter()
+                    .map(|o| UiPropertyOption {
+                        id: SharedString::from(o.id.as_str()),
+                        name: SharedString::from(o.name.as_str()),
+                        color: SharedString::from(o.color.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            option_names_key: SharedString::from(p.option_names_key.as_str()),
+            section: SharedString::from(p.section.as_str()),
+            read_only: p.read_only,
+            placeholder: SharedString::from(p.placeholder.as_str()),
+            linked_objects: ModelRc::new(VecModel::from(
+                p.linked_objects
+                    .iter()
+                    .map(|chip| UiObjectChip {
+                        id: SharedString::from(chip.id.as_str()),
+                        title: SharedString::from(chip.title.as_str()),
+                        type_key: SharedString::from(chip.type_key.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            picker_candidates: ModelRc::new(VecModel::from(
+                p.picker_candidates
+                    .iter()
+                    .map(|chip| UiObjectChip {
+                        id: SharedString::from(chip.id.as_str()),
+                        title: SharedString::from(chip.title.as_str()),
+                        type_key: SharedString::from(chip.type_key.as_str()),
+                    })
+                    .collect::<Vec<_>>(),
+            )),
+            allowed_types_csv: SharedString::from(p.allowed_types_csv.as_str()),
+            hover_tip: SharedString::from(p.hover_tip.as_str()),
+        })
+        .collect()
 }

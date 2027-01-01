@@ -1,0 +1,144 @@
+// Central — Team Library `list-item` component (`SHL.ENT.011.074.DSK`).
+// Source: Central — Team Library (`NBPi6LZ9HKe2En69WBqo7N`), node `354:78`.
+import { CentralTokens } from "../design-tokens.slint";
+
+export enum ListItemKind {
+    default,
+    type-item,
+    app,
+}
+
+export component ListItem inherits Rectangle {
+    in property <ListItemKind> kind: ListItemKind.default;
+    in property <image> icon;
+    in property <bool> has-icon: false;
+    in property <string> label: "Item";
+    in property <string> hotkey: "";
+    in property <string> code: "SHL.ENT.011.074.DSK";
+    // Tells apart rows that share a code (`CODE@value` in the tests).
+    in property <string> value: "";
+    in property <bool> enabled: true;
+    // Red icon and label, for a row that deletes something.
+    in property <bool> danger: false;
+    // Off where a row around the item draws the hover fill for all of its parts.
+    in property <bool> hover-fill: true;
+    // Off where a list around the item is one Tab stop and moves with the arrow keys.
+    in property <bool> tab-stop: true;
+    callback clicked();
+    out property <bool> outline-shown;
+
+    width: 264px;
+    height: 36px;
+    border-radius: CentralTokens.radius-md;
+    background: touch.has-hover && root.enabled && root.hover-fill ? CentralTokens.color-bg-surface-active : transparent;
+    border-width: root.outline-shown && root.enabled ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    forward-focus: keys;
+    accessible-role: button;
+    accessible-label: root.code;
+    accessible-value: root.value;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        if root.enabled {
+            root.clicked();
+        }
+    }
+
+    keys := FocusScope {
+        enabled: root.enabled;
+        focus-on-tab-navigation: root.tab-stop;
+        focus-gained(reason) => {
+            root.outline-shown = reason == FocusReason.tab-navigation;
+        }
+        focus-lost(reason) => {
+            root.outline-shown = false;
+        }
+        key-pressed(event) => {
+            root.outline-shown = true;
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: CentralTokens.spacing-md;
+        padding-right: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-md;
+
+        if root.has-icon && root.kind == ListItemKind.default : Image {
+            y: (parent.height - self.height) / 2;
+            width: 20px;
+            height: 20px;
+            source: root.icon;
+            colorize: root.danger ? CentralTokens.color-status-danger-revoke : CentralTokens.color-on-surface;
+            opacity: root.enabled ? 1.0 : 0.38;
+        }
+
+        if root.has-icon && root.kind == ListItemKind.type-item : Rectangle {
+            y: (parent.height - self.height) / 2;
+            width: 24px;
+            height: 24px;
+            border-radius: CentralTokens.radius-sm;
+            background: CentralTokens.color-accent-bg-muted;
+
+            Image {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: 20px;
+                height: 20px;
+                source: root.icon;
+                colorize: CentralTokens.color-on-surface;
+                opacity: root.enabled ? 1.0 : 0.38;
+            }
+        }
+
+        if root.has-icon && root.kind == ListItemKind.app : Rectangle {
+            y: (parent.height - self.height) / 2;
+            width: 28px;
+            height: 28px;
+            border-radius: CentralTokens.radius-md;
+            background: CentralTokens.color-bg-surface-active;
+
+            Image {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                width: 20px;
+                height: 20px;
+                source: root.icon;
+                colorize: CentralTokens.color-on-surface;
+                opacity: root.enabled ? 1.0 : 0.38;
+            }
+        }
+
+        Text {
+            horizontal-stretch: 1;
+            text: root.label;
+            color: root.danger ? CentralTokens.color-status-danger-revoke : (root.enabled ? CentralTokens.color-on-surface : CentralTokens.color-on-surface-muted);
+            font-size: CentralTokens.font-body-md;
+            letter-spacing: 0.25px;
+            vertical-alignment: center;
+            overflow: elide;
+            min-width: 0px;
+        }
+
+        if root.hotkey != "" : Text {
+            text: root.hotkey;
+            color: root.enabled ? CentralTokens.color-on-surface-variant : CentralTokens.color-on-surface-muted;
+            font-size: CentralTokens.font-caption;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            vertical-alignment: center;
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => {
+            root.clicked();
+        }
+    }
+}

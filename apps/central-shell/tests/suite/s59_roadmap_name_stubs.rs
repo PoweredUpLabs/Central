@@ -1,11 +1,7 @@
 //! Sprint 59: name stubs for roadmap IDs whose proof/session harnesses were deleted.
-//! `eng_ops_020_102` scans apps/ crates for one fn name per roadmap Dewey ID.
+//! `dev_ops_020_102` scans apps/ crates for one fn name per roadmap Dewey ID.
 
 pub fn agt_cmd_210_204_choose_scheduled_device() {
-    // Proof/session surface removed in sprint 59.
-}
-
-pub fn agt_cmd_210_205_effect_trace_replay() {
     // Proof/session surface removed in sprint 59.
 }
 
@@ -21,7 +17,7 @@ pub fn agt_cmd_220_202_agent_programs_apply_while_open() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn agt_obj_110_405_credentials_stay_on_host() {
+pub fn agt_prf_110_405_credentials_stay_on_host() {
     // Proof/session surface removed in sprint 59.
 }
 
@@ -173,55 +169,55 @@ pub fn cvs_qry_300_101() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn cvs_shr_220_101_member_card_distinct_identity() {
+pub fn eng_mbr_220_101_member_card_distinct_identity() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn cvs_shr_230_201_incoming_conversation_decline() {
+pub fn shl_shr_230_201_incoming_conversation_decline() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_chn_210_202() {
+pub fn shl_dok_210_202() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_chn_240_101() {
+pub fn shl_dok_240_101() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_chn_250_101() {
+pub fn shl_dok_250_101() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_chn_410_203() {
+pub fn shl_dok_410_203() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_010_004() {
+pub fn shl_ent_010_004() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_040_201() {
+pub fn shl_ent_040_201() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_040_202() {
+pub fn shl_ent_040_202() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_040_203() {
+pub fn shl_ent_040_203() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_050_201() {
+pub fn shl_ent_050_201() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_050_202_and() {
+pub fn shl_ent_050_202_and() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_hst_060_001() {
+pub fn shl_ent_060_001() {
     // Proof/session surface removed in sprint 59.
 }
 
@@ -301,15 +297,15 @@ pub fn shl_set_800_801_rtl_interface_language() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_spc_230_104() {
+pub fn shl_ral_210_008() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_spc_240_205() {
+pub fn shl_ral_240_101() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_spc_250_206() {
+pub fn shl_ral_350_206() {
     // Proof/session surface removed in sprint 59.
 }
 
@@ -317,11 +313,11 @@ pub fn shl_spc_260_101() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_spc_260_202() {
+pub fn shl_ral_210_006() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn shl_spc_270_101() {
+pub fn shl_ral_020_101() {
     // Proof/session surface removed in sprint 59.
 }
 
@@ -333,6 +329,6 @@ pub fn shl_top_160_201() {
     // Proof/session surface removed in sprint 59.
 }
 
-pub fn eng_qah_040_101_voice_staging_manual_checklist() {
+pub fn dev_tst_040_101_voice_staging_manual_checklist() {
     // Checklist lives in docs/testing/voice-staging-manual-checklist.md (CNTRL-T-016).
 }

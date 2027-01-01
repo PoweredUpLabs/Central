@@ -5,8 +5,7 @@ mod support;
 
 use db_core::{QueryCapability, ViewContext};
 use support::{
-    accessible_value, boot_views, click_value, drive_views, seed_tasks, set_summary_draft, settle,
-    VIEW_ID,
+    accessible_value, boot_views, click_value, drive_views, seed_tasks, settle, VIEW_ID,
 };
 
 pub fn cvs_qry_210_106_extra_summaries() {
@@ -23,7 +22,7 @@ pub fn cvs_qry_210_106_extra_summaries() {
                 "percent_not_empty",
                 "range",
             ] {
-                set_summary_draft(&window, "score", kind);
+                click_value(&window, "CVS.TBL.410.101.DSK", "column:score").await?;
                 click_value(&window, "CVS.QRY.210.106.DSK", kind).await?;
                 settle(&window, &vault, &session, &intent_rx).await;
                 let now = std::time::SystemTime::now()

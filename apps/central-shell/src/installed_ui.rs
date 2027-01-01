@@ -21,7 +21,7 @@ slint::slint! {
         min-width: 480px;
         min-height: 480px;
         background: CentralTokens.color-bg-canvas;
-        default-font-family: "sans-serif";
+        default-font-family: "Roboto";
         default-font-size: CentralTokens.font-body-md;
 
         in-out property <string> visible-panel <=> surface.visible-panel;

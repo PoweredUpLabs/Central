@@ -1,10 +1,200 @@
-// Sprint 57 — template editor: body, lock, use-as-template, label.
+// Template editor (`CVS.SCM.220.201.DSK`): body, lock, use-as-template, label, share & publish.
+// Share UI: Figma `4481:117481`, `4481:117570`, `4481:117629`, `4514:126428`, `4514:126517`, `4514:126591`.
 
 import { CentralTokens } from "../design-tokens.slint";
 import { TemplatesUiBridge } from "picker.slint";
+import { CentralUiBridge } from "../shell-bridge.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { Chip, ChipColor } from "../components/chip.slint";
+import { Avatar, AvatarSize } from "../components/avatar.slint";
+import { EntryField } from "../components/entry-field.slint";
+
+component TemplateShareeRow inherits Rectangle {
+    in property <string> name;
+    in property <string> initials;
+    in property <string> role;
+    height: 20px;
+    background: transparent;
+    HorizontalLayout {
+        spacing: CentralTokens.spacing-sm;
+        Avatar {
+            initials: root.initials;
+            size: AvatarSize.small;
+        }
+        Text {
+            text: root.name;
+            color: CentralTokens.color-on-surface;
+            font-size: CentralTokens.font-body-md;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.role;
+            color: CentralTokens.color-on-surface-variant;
+            font-size: CentralTokens.font-body-md;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component TemplateShareDropdown inherits Rectangle {
+    width: 380px;
+    background: CentralTokens.color-surface;
+    border-radius: CentralTokens.radius-lg;
+    drop-shadow-blur: 10px;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-color: #00000040;
+    accessible-role: groupbox;
+    accessible-label: "CVS.SCM.220.201.DSK";
+    accessible-value: "template-share-menu";
+
+    VerticalLayout {
+        padding: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-md;
+
+        Text {
+            text: "Share";
+            color: CentralTokens.color-on-surface;
+            font-size: CentralTokens.font-h3;
+            font-weight: 400;
+        }
+
+        EntryField {
+            horizontal-stretch: 1;
+            placeholder: "Add a person or Space";
+            text <=> CentralUiBridge.template_share_invite;
+            error: "";
+            code: "CVS.SCM.220.201.DSK";
+            accepted(_) => { CentralUiBridge.template_share_invite_submit(); }
+        }
+
+        Text {
+            text: "CURRENTLY SHARED WITH";
+            color: CentralTokens.color-on-surface-variant;
+            font-size: CentralTokens.font-caption;
+            font-weight: 700;
+        }
+
+        VerticalLayout {
+            spacing: CentralTokens.spacing-sm;
+            TemplateShareeRow {
+                name: CentralUiBridge.vault_owner_display_name != ""
+                    ? CentralUiBridge.vault_owner_display_name + " (you)"
+                    : CentralUiBridge.profile_username;
+                initials: CentralUiBridge.space_initial(CentralUiBridge.vault_owner_display_name != ""
+                    ? CentralUiBridge.vault_owner_display_name
+                    : CentralUiBridge.profile_username);
+                role: "Owner";
+            }
+            if CentralUiBridge.active_shared_with_rows.length == 0 : Text {
+                text: "Not shared with anyone else yet.";
+                color: CentralTokens.color-on-surface-variant;
+                font-size: CentralTokens.font-body-md;
+            }
+            for row in CentralUiBridge.active_shared_with_rows : TemplateShareeRow {
+                name: row.label;
+                initials: CentralUiBridge.space_initial(row.label);
+                role: row.switchable && !row.on ? "Off" : "Via " + row.via;
+            }
+        }
+
+        if CentralUiBridge.marketplace_enabled && !CentralUiBridge.template_marketplace_published : Button {
+            width: 100%;
+            label: "Publish to marketplace";
+            code: "CVS.SCM.220.201.DSK";
+            value: "publish-marketplace";
+            clicked => {
+                CentralUiBridge.template_share_open = false;
+                if CentralUiBridge.central_network_joined {
+                    CentralUiBridge.template_publish_dialog_open = true;
+                } else {
+                    CentralUiBridge.template_join_returning = false;
+                    CentralUiBridge.template_join_network_open = true;
+                }
+                CentralUiBridge.template_share_request_marketplace();
+            }
+        }
+
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            alignment: center;
+            Button {
+                label: "Publish to web";
+                style: ButtonStyle.muted;
+                enabled: false;
+                code: "CVS.SCM.220.201.DSK";
+                value: "publish-web-soon";
+            }
+            Chip {
+                label: "Coming soon";
+                tone: ChipColor.purple;
+            }
+        }
+
+        if !CentralUiBridge.marketplace_enabled && !CentralUiBridge.central_network_joined : Button {
+            width: 100%;
+            label: "Join Central Network";
+            code: "CVS.SCM.220.201.DSK";
+            value: "join-central-network";
+            clicked => {
+                CentralUiBridge.template_share_open = false;
+                CentralUiBridge.template_join_returning = false;
+                CentralUiBridge.template_join_network_open = true;
+            }
+        }
+
+        if CentralUiBridge.marketplace_enabled && CentralUiBridge.template_marketplace_published : HorizontalLayout {
+            spacing: CentralTokens.spacing-sm;
+            alignment: center;
+            Chip {
+                label: "Published";
+                tone: ChipColor.purple;
+            }
+            Text {
+                text: "|";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-body-md;
+                vertical-alignment: center;
+            }
+            Button {
+                label: "Update";
+                style: ButtonStyle.filled;
+                code: "CVS.SCM.220.201.DSK";
+                value: "marketplace-update";
+                clicked => { CentralUiBridge.template_publish_update(); }
+            }
+            Text {
+                text: "|";
+                color: CentralTokens.color-on-surface-muted;
+                font-size: CentralTokens.font-body-md;
+                vertical-alignment: center;
+            }
+            Button {
+                label: "Unpublish";
+                style: ButtonStyle.outline;
+                code: "CVS.SCM.220.201.DSK";
+                value: "marketplace-unpublish";
+                clicked => { CentralUiBridge.template_publish_unpublish(); }
+            }
+        }
+
+        Button {
+            width: 100%;
+            label: "Open sharing and permissions";
+            style: ButtonStyle.outline;
+            code: "CVS.SCM.220.201.DSK";
+            value: "open-sharing";
+            clicked => {
+                CentralUiBridge.template_share_open = false;
+                CentralUiBridge.template_share_open_permissions();
+            }
+        }
+    }
+}
 
 export component TemplateEditor inherits Rectangle {
     width: 100%;
+    clip: false;
     background: CentralTokens.color-bg-surface-card;
     border-radius: CentralTokens.radius-sm;
     border-width: 1px;
@@ -106,7 +296,7 @@ export component TemplateEditor inherits Rectangle {
                 background: CentralTokens.color-accent-primary;
                 Text {
                     text: "Save body";
-                    color: CentralTokens.color-text-primary;
+                    color: CentralTokens.color-on-accent;
                     font-size: CentralTokens.font-caption;
                     font-weight: 700;
                     horizontal-alignment: center;
@@ -300,7 +490,7 @@ export component TemplateEditor inherits Rectangle {
             background: CentralTokens.color-accent-primary;
             Text {
                 text: "Set view template";
-                color: CentralTokens.color-text-primary;
+                color: CentralTokens.color-on-accent;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 horizontal-alignment: center;

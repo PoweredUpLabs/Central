@@ -1,4 +1,4 @@
-// Plugin contribution slots (`SHL.HST.120.101.DSK`) — filled from the plugin registry.
+// Plugin contribution slots (`SHL.ENT.120.101.DSK`) — filled from the plugin registry.
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 
@@ -29,54 +29,79 @@ export struct UiPluginChannelPin {
     selected: bool,
 }
 
+export struct UiPluginSpaceRow {
+    object-id: string,
+    title: string,
+    detail: string,
+}
+
+export struct UiPluginSpaceSection {
+    plugin-id: string,
+    section-id: string,
+    title: string,
+    header-dewey: string,
+    row-dewey: string,
+    add-dewey: string,
+    summary: string,
+    rows: [UiPluginSpaceRow],
+    create-open: bool,
+    new-name: string,
+    active-row-id: string,
+}
+
+// One node of a plugin panel (`PanelView`) for the setup modal (`SHL.SET.420.001.DSK`).
+// `code` and `value` are the node id split at `@`: they go on accessible-label and
+// accessible-value. `kind` is the `NodeKind` in kebab case.
+export struct UiPanelNode {
+    id: string,
+    code: string,
+    value: string,
+    kind: string,
+    text: string,
+    detail: string,
+    trailing: string,
+    primary: bool,
+    on: bool,
+    options: [string],
+    selected: string,
+}
+
 export global PluginUiBridge {
     in-out property <[UiPluginTopbarBtn]> topbar-launchers: [];
     in-out property <[UiPluginStatusItem]> status-items: [];
     in-out property <[UiPluginChannelPin]> channel-pins: [];
+    in-out property <[UiPluginSpaceSection]> space-sections: [];
     in-out property <bool> central-talk-open: false;
+
+    // SHL.SET.420.001 — the plugin setup modal. Rust fills these from the open panel.
+    in-out property <bool> setup-open: false;
+    in-out property <string> setup-plugin-id: "";
+    in-out property <string> setup-panel-id: "";
+    in-out property <string> setup-title: "";
+    in-out property <string> setup-step-name: "";
+    // 0 when the panel has no step node (a plain panel shown in the same frame).
+    in-out property <int> setup-step: 0;
+    in-out property <int> setup-steps: 0;
+    in-out property <[UiPanelNode]> setup-nodes: [];
+    // SHL.SET.420.201 — footer buttons, in the order the plugin listed them.
+    in-out property <[UiPanelNode]> setup-footer: [];
+    in-out property <bool> setup-busy: false;
 
     callback run-plugin-command(string, string);
     callback activate-channel-pin(string, string);
     callback toggle-central-talk-shortcut();
     callback voice-ptt-toggle();
-}
-
-export component PluginTopbarLauncher inherits Rectangle {
-    in property <UiPluginTopbarBtn> item;
-
-    width: row.preferred-width;
-    height: 32px;
-    border-radius: CentralTokens.radius-md;
-    background: root.item.checked || touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
-
-    row := HorizontalLayout {
-        padding-left: 10px;
-        padding-right: 12px;
-        spacing: 6px;
-
-        Image {
-            source: CentralIcons.line-sparkle;
-            colorize: CentralTokens.color-text-secondary;
-            width: 16px;
-            height: 16px;
-            y: (parent.height - self.height) / 2;
-        }
-        Text {
-            text: root.item.label;
-            color: CentralTokens.color-text-primary;
-            font-size: 13px;
-            vertical-alignment: center;
-        }
-    }
-
-    touch := TouchArea {
-        accessible-role: button;
-        accessible-checkable: true;
-        accessible-checked: root.item.checked;
-        accessible-label: root.item.dewey;
-        accessible-value: root.item.value;
-        clicked => {
-            PluginUiBridge.run-plugin-command(root.item.plugin-id, root.item.command-id);
-        }
-    }
+    callback toggle-space-section-create(string, string);
+    callback set-space-section-name(string, string, string);
+    callback create-space-section-row(string, string, string);
+    callback open-space-section-row(string, string, string);
+    // Ctrl+K plugin command row: `cmd:<plugin-id>/<command-id>`.
+    callback run-palette-command(string);
+    // Setup modal node events, by full node id.
+    callback setup-pressed(string);
+    callback setup-edited(string, string);
+    callback setup-toggled(string, bool);
+    callback setup-selected(string, string);
+    // Esc or a click outside the card.
+    callback setup-dismissed();
 }

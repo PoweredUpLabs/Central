@@ -16,9 +16,14 @@ pub fn shl_set_220_101_ed25519_vault_key_inspector() {
         bridge.set_profile_username("ed25519:ababcdab…".into());
         bridge.set_vault_public_key(public_key.clone().into());
 
-        let opener: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralShell::open-settings").collect();
-        opener[0].single_click(PointerEventButton::Left).await;
+        window
+            .global::<central_shell::CentralUiBridge>()
+            .set_settings_modal_open(true);
+        // The key shows on Identity; Settings opens on General.
+        window
+            .global::<central_shell::SettingsUiBridge>()
+            .set_settings_tab("identity".into());
+        slint::platform::update_timers_and_animations();
 
         let identity: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "SHL.SET.220.101.DSK").collect();

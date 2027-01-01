@@ -1,4 +1,4 @@
-; Central per-user installer (CNTRL-F-001 decision 4, ENG.OPS.100.102.BLD).
+; Central per-user installer (CNTRL-F-001 decision 4, DEV.OPS.100.102.BLD).
 ;
 ; Built by scripts/release.sh (step `windows`) on Windows or Linux with the same call:
 ;   makensis -V2 -DAPP_VERSION=0.0.2 -DBATCH=v26.12.11b1 -DEXE_PATH=...\Central.exe \

@@ -1,0 +1,3073 @@
+[
+{
+"name": "token/accent-user",
+"code": "SHL.ENT.010.002",
+"key": "699a802233642e417dd658c4483210e674691817",
+"variants": []
+},
+{
+"name": "token/accent-user-muted",
+"code": "SHL.ENT.010.002",
+"key": "cb32e32b892dbe788550a67ecf8ac2e4e3d3c6a4",
+"variants": []
+},
+{
+"name": "token/accent-user-dark",
+"code": "SHL.ENT.010.002",
+"key": "026b230af2c5c71c6efa194797c379442784cba9",
+"variants": []
+},
+{
+"name": "token/accent-on-user",
+"code": "SHL.ENT.010.002",
+"key": "37e9dcac019f4ce1b1ef38203b25f059660f57cc",
+"variants": []
+},
+{
+"name": "emoji/memo",
+"code": "CVS.BLK.110.206",
+"key": "00ed2e7e337516fea22eff7986ee843fb34d5b69",
+"variants": []
+},
+{
+"name": "emoji/check",
+"code": "CVS.BLK.110.206",
+"key": "6dce2bb754b8a744fb0b6557e0e8adb81ec6e957",
+"variants": []
+},
+{
+"name": "emoji/calendar",
+"code": "CVS.BLK.110.206",
+"key": "604445d1481c21f17e7452db8a13afb9eb044087",
+"variants": []
+},
+{
+"name": "emoji/star",
+"code": "CVS.BLK.110.206",
+"key": "807e2dcfb15143e5a05845f96b72fa9478a66c98",
+"variants": []
+},
+{
+"name": "emoji/folder",
+"code": "CVS.BLK.110.206",
+"key": "e16b0bae8d0f34d45d04a2e5ef4f5991cf89cf45",
+"variants": []
+},
+{
+"name": "emoji/bulb",
+"code": "CVS.BLK.110.206",
+"key": "04477749a8ee1a31324505ca1685e1627d18b0ae",
+"variants": []
+},
+{
+"name": "emoji/target",
+"code": "CVS.BLK.110.206",
+"key": "1b36382fa7e67cfc2b6b261c13b21f9afdcdcee6",
+"variants": []
+},
+{
+"name": "emoji/pin",
+"code": "CVS.BLK.110.206",
+"key": "092b566029e6476a999184948221a78c8ff0798f",
+"variants": []
+},
+{
+"name": "emoji/link",
+"code": "CVS.BLK.110.206",
+"key": "9910c92323b93de3e812a87253ce9129be26df24",
+"variants": []
+},
+{
+"name": "emoji/speech",
+"code": "CVS.BLK.110.206",
+"key": "e5b6287c5c7f63b379b7a11305468f5d644dc0cb",
+"variants": []
+},
+{
+"name": "emoji/house",
+"code": "CVS.BLK.110.206",
+"key": "9b512531e30184d7fe9b30e3b79562efa6de4a65",
+"variants": []
+},
+{
+"name": "emoji/chart",
+"code": "CVS.BLK.110.206",
+"key": "8de1e1146942855244488a3aa03a31302ebbc525",
+"variants": []
+},
+{
+"name": "emoji/music",
+"code": "CVS.BLK.110.206",
+"key": "719c2e3a78a920725f2561b53ef24e8771e638f1",
+"variants": []
+},
+{
+"name": "emoji/palette",
+"code": "CVS.BLK.110.206",
+"key": "31d1e86f8b24a2b1202a6f1590fc54c2baa98326",
+"variants": []
+},
+{
+"name": "emoji/rocket",
+"code": "CVS.BLK.110.206",
+"key": "38ba1ffaf2bef5f001112c33ea6cb5098f7456af",
+"variants": []
+},
+{
+"name": "emoji/lock",
+"code": "CVS.BLK.110.206",
+"key": "e83d6ad8d3061d2adb612ccfff0fbd1cb3f2bfee",
+"variants": []
+},
+{
+"name": "emoji/bell",
+"code": "CVS.BLK.110.206",
+"key": "24fa2fcbaf8f61868dc88b736ba0150de92070de",
+"variants": []
+},
+{
+"name": "emoji/eyes",
+"code": "CVS.BLK.110.206",
+"key": "a75b78c6dd49ab950f2fcf9a43c8cf1650e35fca",
+"variants": []
+},
+{
+"name": "brand/lockup",
+"code": "SHL.ENT.011.002",
+"key": "bfdc3199c02b80f00bc8a7aecdd7ccbdb8a43723",
+"variants": []
+},
+{
+"name": "brand/mark",
+"code": "SHL.ENT.011.003",
+"key": "74aa9da25667e28d6215e82cf6590098f2b7d0ab",
+"variants": []
+},
+{
+"name": "brand/wordmark",
+"code": "SHL.ENT.011.004",
+"key": "4ab6de446b32e2c8eb7f789654cd64e15ed92463",
+"variants": []
+},
+{
+"name": "Button",
+"code": "SHL.ENT.011.005",
+"key": "161e8b0203e138b1389b4b0feaa43235ea82ae94",
+"variants": []
+},
+{
+"name": "Split Button",
+"code": "SHL.ENT.011.029",
+"key": "81d234218b82743254f6e7b1b385338607684e12",
+"variants": []
+},
+{
+"name": "Button Group",
+"code": "SHL.ENT.011.030",
+"key": "cd59a8947bf7150e4577d4953288c98e5f952293",
+"variants": []
+},
+{
+"name": "button/action",
+"code": "SHL.ENT.011.100",
+"key": "4cfbeebb29be1d8fb7b0a47b780fc04b6a05b0fa",
+"variants": [
+"SHL.ENT.011.101",
+"SHL.ENT.011.102",
+"SHL.ENT.011.103",
+"SHL.ENT.011.104",
+"SHL.ENT.011.105",
+"SHL.ENT.011.106",
+"SHL.ENT.011.107",
+"SHL.ENT.011.108",
+"SHL.ENT.011.109",
+"SHL.ENT.011.110",
+"SHL.ENT.011.111",
+"SHL.ENT.011.112",
+"SHL.ENT.011.113",
+"SHL.ENT.011.114",
+"SHL.ENT.011.115",
+"SHL.ENT.011.116",
+"SHL.ENT.011.117",
+"SHL.ENT.011.118",
+"SHL.ENT.011.119",
+"SHL.ENT.011.120",
+"SHL.ENT.011.121",
+"SHL.ENT.011.122",
+"SHL.ENT.011.123",
+"SHL.ENT.011.124",
+"SHL.ENT.011.125",
+"SHL.ENT.011.140",
+"SHL.ENT.011.126",
+"SHL.ENT.011.127",
+"SHL.ENT.011.128",
+"SHL.ENT.011.129"
+]
+},
+{
+"name": "icon-button",
+"code": "SHL.ENT.011.142",
+"key": "6dd6b196e84340aedeaaf961fa5fc5e379563cce",
+"variants": []
+},
+{
+"name": "button/top-bar",
+"code": "SHL.ENT.011.200",
+"key": "e7c8999dd5111a7baac110236fec07cd2f39683f",
+"variants": [
+"SHL.ENT.011.201",
+"SHL.ENT.011.202",
+"SHL.ENT.011.203",
+"SHL.ENT.011.204",
+"SHL.ENT.011.205",
+"SHL.ENT.011.206",
+"SHL.ENT.011.208",
+"SHL.ENT.011.207",
+"SHL.ENT.011.210"
+]
+},
+{
+"name": "search-bar",
+"code": "SHL.ENT.011.014",
+"key": "2f58ebbbc857f7cfd2c71bbb71e820777be4f506",
+"variants": []
+},
+{
+"name": "text-field",
+"code": "SHL.ENT.011.025",
+"key": "c47483328d6277a97fefe7efaaafd3204147d336",
+"variants": []
+},
+{
+"name": "vault-key-field",
+"code": "SHL.ENT.011.031",
+"key": "ad65a5e3f75b6f89835a48a129d93b0fbf15da25",
+"variants": []
+},
+{
+"name": "checkboxes",
+"code": "SHL.ENT.011.006",
+"key": "0e9826eaeb9831919f730526d679dc8e7322a26c",
+"variants": []
+},
+{
+"name": "switch",
+"code": "SHL.ENT.011.021",
+"key": "55ed242bc83f0597200841e92cde467722004421",
+"variants": []
+},
+{
+"name": "radio-buttons",
+"code": "SHL.ENT.011.032",
+"key": "974f435327204852360596e061066e540cad13fe",
+"variants": []
+},
+{
+"name": "standard-slider",
+"code": "SHL.ENT.011.033",
+"key": "1561fc0e17f86f21207708d20e0e227b35032526",
+"variants": []
+},
+{
+"name": "range-slider",
+"code": "SHL.ENT.011.034",
+"key": "f270d0c211b9d2ca569e1e02d8976bf5c5c33f72",
+"variants": []
+},
+{
+"name": "centered-slider",
+"code": "SHL.ENT.011.035",
+"key": "c93700a94efec7f8e9ff6c9faadea938f05c5e73",
+"variants": []
+},
+{
+"name": "checkbox-label",
+"code": "SHL.ENT.011.141",
+"key": "b05547106e01035112c320bdcde2aef011dd31ae",
+"variants": []
+},
+{
+"name": "avatar",
+"code": "SHL.ENT.011.001",
+"key": "18e20ec66153dd167a44b44bdc2164e8e09bfa34",
+"variants": []
+},
+{
+"name": "chip",
+"code": "SHL.ENT.011.036",
+"key": "dcecb68f5aa427b76900f87337e6da8f2dd49fb5",
+"variants": []
+},
+{
+"name": "dewey-code chip",
+"code": "SHL.ENT.011.096",
+"key": "1d26dfd518050a2372d1ea88fb6845a737235377",
+"variants": []
+},
+{
+"name": ".review-arrow",
+"code": "SHL.ENT.011.145",
+"key": "4b449172590d3b8abee930fb10c813bbb513814f",
+"variants": []
+},
+{
+"name": "icon-tile",
+"code": "SHL.ENT.011.098",
+"key": "419360567d54dbd9eb0e773feab77c1759745855",
+"variants": []
+},
+{
+"name": "tab",
+"code": "SHL.ENT.011.022",
+"key": "7b7986d2d3034d5607d8801920dab5ad3376c078",
+"variants": []
+},
+{
+"name": "tab-bar",
+"code": "SHL.ENT.011.037",
+"key": "a167186d0d00077ac058af293f2ecab9e010f4f9",
+"variants": []
+},
+{
+"name": "scrollbar",
+"code": "SHL.ENT.011.099",
+"key": "e90e7f78ec932fb7d7ab0814f2bfdea7dd37f7e9",
+"variants": []
+},
+{
+"name": "section-header",
+"code": "SHL.ENT.011.015",
+"key": "91dd57afd5973665f4d4df10177beb7daf3d9bdf",
+"variants": []
+},
+{
+"name": "Navigation Bar: Vertical items",
+"code": "SHL.ENT.011.038",
+"key": "0229ff87403301ba16d7b37a6902ad0e9d57b21d",
+"variants": []
+},
+{
+"name": "Navigation Bar: Horizontal items",
+"code": "SHL.ENT.011.039",
+"key": "61fb8d65b80c37fe57c6583569b535f229f6d238",
+"variants": []
+},
+{
+"name": "Building Blocks/Navigation rail/Vertical nav item",
+"code": "SHL.ENT.011.040",
+"key": "6d6510deb7cff7780b665804c2c307535606cc01",
+"variants": []
+},
+{
+"name": "Navigation Rail: Expanded",
+"code": "SHL.ENT.011.041",
+"key": "c5107cf335d3f07a44992ac75a9bb065f9940c94",
+"variants": []
+},
+{
+"name": "Navigation Drawer",
+"code": "SHL.ENT.011.042",
+"key": "957603a1125cd68d222c3bf79b9f89a7e493c70d",
+"variants": []
+},
+{
+"name": "list-item",
+"code": "SHL.ENT.011.074",
+"key": "9b9aca2d45a32a44cf812730688fc14ece7014af",
+"variants": []
+},
+{
+"name": "linear-progress",
+"code": "SHL.ENT.011.062",
+"key": "dc58ff959b62cf708b18f3fe15c0e4af147bf19b",
+"variants": []
+},
+{
+"name": "linear-progress-indeterminate",
+"code": "SHL.ENT.011.063",
+"key": "8a45992d1670f96f20d38fca52ea091f1502e8b2",
+"variants": []
+},
+{
+"name": "circular-progress",
+"code": "SHL.ENT.011.064",
+"key": "377b79aec93096c1cd6028e942e94e64df4c900a",
+"variants": []
+},
+{
+"name": "circular-progress-indeterminate",
+"code": "SHL.ENT.011.065",
+"key": "6fe7341b0fdc45a42492832da08a641cd7c3a263",
+"variants": []
+},
+{
+"name": "loading-indicator",
+"code": "SHL.ENT.011.066",
+"key": "ac003a7feaf0ab2e24c5a05c1dfa393241ee5326",
+"variants": []
+},
+{
+"name": "menu/toggle-row",
+"code": "SHL.ENT.011.050",
+"key": "9a9bc9293e3ef142fe1f15b00b8daab52a7b5e5d",
+"variants": []
+},
+{
+"name": "menu/check-row",
+"code": "SHL.ENT.011.051",
+"key": "7dd6f95b62e81e03faf03ca07b05113d9bb67b62",
+"variants": []
+},
+{
+"name": "menu/section-label",
+"code": "SHL.ENT.011.053",
+"key": "9e7c91a7479b5033437a9ccacfbde92a7c678310",
+"variants": []
+},
+{
+"name": "menu/divider",
+"code": "SHL.ENT.011.054",
+"key": "44406ba3a64e7403fa0b997a102ca0da8c7242ff",
+"variants": []
+},
+{
+"name": "menu/padding",
+"code": "SHL.ENT.011.055",
+"key": "465a575d70be8ffb9f4746c5d1f8a31737affc47",
+"variants": []
+},
+{
+"name": "menu/select",
+"code": "SHL.ENT.011.057",
+"key": "84b4d8041354af2e7a2da5fa18d1cc98755a9527",
+"variants": []
+},
+{
+"name": "new-object-menu",
+"code": "SHL.RAL.420.001",
+"key": "6ea2341e61822f1c806440285df2f0f959c58032",
+"variants": []
+},
+{
+"name": "new-object-menu/row-menu",
+"code": "SHL.RAL.420.005",
+"key": "115f9165f12b10cd6df816431154491b181b016b",
+"variants": []
+},
+{
+"name": "type-search",
+"code": "SHL.RAL.420.205",
+"key": "7745f33946b455aedcdfb52d748ce753c847e920",
+"variants": []
+},
+{
+"name": "space-rail/space-menu",
+"code": "SHL.RAL.410.102",
+"key": "a9bfbb4fe8f8f9dbbaee4ebb349e57a2928810ba",
+"variants": []
+},
+{
+"name": "[Archived] vault-entry-settings-menu",
+"code": "SHL.ENT.011.209",
+"key": "1ce79e1f57592afdc57b739829184fed35e4e3d1",
+"variants": []
+},
+{
+"name": "start-menu",
+"code": "SHL.STM.410.001",
+"key": "cf139256f4f3655adcde10f47b9f1e478e29efad",
+"variants": []
+},
+{
+"name": "central-menu",
+"code": "SHL.TTL.410.101",
+"key": "eae6fe668623f089b555d1c35e293a25b3b023af",
+"variants": []
+},
+{
+"name": "submenu/central-menu/file",
+"code": "SHL.TTL.410.105",
+"key": "5d75e5cbc53dd2ad38213c5f0d4c604ca4c367c3",
+"variants": []
+},
+{
+"name": "submenu/central-menu/edit",
+"code": "SHL.TTL.410.106",
+"key": "6871536b39db507f96e479e891d5bc05dc10de53",
+"variants": []
+},
+{
+"name": "submenu/central-menu/window",
+"code": "SHL.TTL.410.107",
+"key": "9adc13da29338aabb5d82c670edf050b134bf983",
+"variants": []
+},
+{
+"name": "submenu/central-menu/help",
+"code": "SHL.TTL.410.108",
+"key": "c311f75610953c419916d5a453350a6062378643",
+"variants": []
+},
+{
+"name": "menu-recently-opened",
+"code": "SHL.TTL.410.103",
+"key": "8a698e6fe8e6477efd2e06121beede6a01bfaa72",
+"variants": []
+},
+{
+"name": "menu-widget-appearance",
+"code": "SHL.BNT.410.101",
+"key": "5c69ae1473626041b27f3c281091383ed2cc3040",
+"variants": []
+},
+{
+"name": "slash-menu",
+"code": "CVS.BLK.180.201",
+"key": "1e67c8ee9bd1b2f8301c557fd924db3cc8f077de",
+"variants": []
+},
+{
+"name": "block-action-menu",
+"code": "CVS.BLK.180.203",
+"key": "9cb6836f4f4d1b860213bc8e5bcd1354dd1bd1f1",
+"variants": []
+},
+{
+"name": "submenu/block-action-menu/object",
+"code": "CVS.BLK.180.205",
+"key": "e9ce926cc11da60367cee66be664797817e2c917",
+"variants": []
+},
+{
+"name": "submenu/block-action-menu/view",
+"code": "CVS.BLK.180.206",
+"key": "b9554eaf742ff3a14c6be63d5521d7d7d1d6acf3",
+"variants": []
+},
+{
+"name": "submenu/block-action-menu/background",
+"code": "CVS.BLK.180.207",
+"key": "fc6ea1ff5080ef76478980648d055671c2d08def",
+"variants": []
+},
+{
+"name": "submenu/block-action-menu/move-to",
+"code": "CVS.BLK.180.208",
+"key": "d6b904608be616f8b0fa0cb9d2088255ae36e8c9",
+"variants": []
+},
+{
+"name": "object-menu",
+"code": "CVS.BLK.430.101",
+"key": "99594d034a523c0cee448f5050b9d8aac9038016",
+"variants": []
+},
+{
+"name": "submenu/object-menu/link-to",
+"code": "CVS.BLK.430.102",
+"key": "7340fdead86cd18c74ae156eaffbcb069c72ffd3",
+"variants": []
+},
+{
+"name": "submenu/object-menu/export",
+"code": "CVS.BLK.430.103",
+"key": "6bcf5fb7a863e44e6b4b889ceac4445a4dc79446",
+"variants": []
+},
+{
+"name": "menu-graph-settings",
+"code": "CVS.GPH.410.101",
+"key": "ec7eae017d5f69b40757f9fa528f73b57f32e31d",
+"variants": []
+},
+{
+"name": "layout-menu",
+"code": "CVS.QRY.010.002",
+"key": "a4d47a7f77f62cc38e04379a66cf4d1eec4aef16",
+"variants": []
+},
+{
+"name": "view-menu",
+"code": "CVS.QRY.010.003",
+"key": "2637224826b22f52f1be2d1ec24feef289eb89cb",
+"variants": []
+},
+{
+"name": "menu-filter-operator",
+"code": "CVS.QRY.110.204",
+"key": "758836096ccf9f1f1825351aed63a41d01ce7398",
+"variants": []
+},
+{
+"name": "menu-filter-date-presets",
+"code": "CVS.QRY.110.207",
+"key": "54f983b35e1ed50e234fae097baaf7457af0262e",
+"variants": []
+},
+{
+"name": "view-settings-menu",
+"code": "CVS.QRY.410.201",
+"key": "412de0004560a93bed5024166ec20b7f3444aaec",
+"variants": []
+},
+{
+"name": "submenu/menu-view-settings/properties",
+"code": "CVS.QRY.410.203",
+"key": "71816309dc4fbefb22bbd08ccaddd06700db6f4e",
+"variants": []
+},
+{
+"name": "filter-menu",
+"code": "CVS.QRY.410.204",
+"key": "2255c7ca678ae4378a8bc736d4a81aeb04cd4bfb",
+"variants": []
+},
+{
+"name": "sort-menu",
+"code": "CVS.QRY.410.205",
+"key": "2949700f2293f80a276ddacbaec52f89176e4065",
+"variants": []
+},
+{
+"name": "new-menu",
+"code": "CVS.QRY.410.206",
+"key": "a23235c3050723a2e2cb036d54901e0834874c74",
+"variants": []
+},
+{
+"name": "property-format-menu",
+"code": "CVS.SCM.420.101",
+"key": "851f0be2e6a1f4f1bd6278ca882488c0e3b6a724",
+"variants": []
+},
+{
+"name": "menu-table-column",
+"code": "CVS.TBL.410.101",
+"key": "7c1f228a9c40c070a262f468f90521d852148336",
+"variants": []
+},
+{
+"name": "menu-table-cells",
+"code": "CVS.TBL.410.102",
+"key": "e04e39d466c6f43bb521cc9b935dd83d10c5ea36",
+"variants": []
+},
+{
+"name": "scrim",
+"code": "SHL.ENT.011.061",
+"key": "890480f597d28378da0ed25014cfc2eefbc3feb5",
+"variants": []
+},
+{
+"name": "Basic dialog",
+"code": "SHL.ENT.011.067",
+"key": "255a7872fb450e0c86b3dd12e45bb093a2de9380",
+"variants": []
+},
+{
+"name": "List dialog",
+"code": "SHL.ENT.011.068",
+"key": "40dba0f0bc03dd9ba3da3b841b597fd8e3b4ea42",
+"variants": []
+},
+{
+"name": "Scrollable list dialog",
+"code": "SHL.ENT.011.069",
+"key": "5185864541d5acd5e887efeb2f32730d1b176a9c",
+"variants": []
+},
+{
+"name": "Bottom sheet",
+"code": "SHL.ENT.011.070",
+"key": "2189fc28a44a9f89749cc1af76d6b05597eafa7c",
+"variants": []
+},
+{
+"name": "Side Sheet",
+"code": "SHL.ENT.011.071",
+"key": "45adf8cc04dcd69560453bb3f6da7ebbeac394bb",
+"variants": []
+},
+{
+"name": "key-saving-off-dialog",
+"code": "SHL.ENT.410.102",
+"key": "9a284cc3187aba7354d0dcf715592783924b240e",
+"variants": []
+},
+{
+"name": "new-type-dialog",
+"code": "SHL.RAL.430.002",
+"key": "2dd768b00e77fa52783aad4cd4f9b2c438f2ebf3",
+"variants": []
+},
+{
+"name": "lock-screen",
+"code": "SHL.SET.060.001",
+"key": "9f1b6a3bf5ad76ad1e2eb9da212f9c9097896c38",
+"variants": [
+"SHL.SET.060.002"
+]
+},
+{
+"name": "lock-central-dialog",
+"code": "SHL.SET.410.001",
+"key": "dc00ccd9048e373b6e939d996d5dbf950f2dd38d",
+"variants": []
+},
+{
+"name": "sign-out-confirm",
+"code": "SHL.SET.410.003",
+"key": "718b440d96fce365714fe11252d3cb1bdf844e52",
+"variants": []
+},
+{
+"name": "vault-key-modal",
+"code": "SHL.SET.410.004",
+"key": "fff3c24a267ace327425139d298a3b3ac6b187ea",
+"variants": []
+},
+{
+"name": "search-palette",
+"code": "SHL.TOP.120.301",
+"key": "1855d8141c231b6dbe099815be4086861c274c89",
+"variants": []
+},
+{
+"name": "vault-preferences/network-menu",
+"code": "SHL.ENT.410.103",
+"key": "a6d66b5b390576a69668e5b08d54e20449ab89f5",
+"variants": []
+},
+{
+"name": "vault-preferences-modal",
+"code": "SHL.ENT.410.101",
+"key": "fc0728508af94c64824b888590a5eca2ec2853e1",
+"variants": []
+},
+{
+"name": ".property-format-warning",
+"code": "CVS.SCM.410.105",
+"key": "4666475ceb9f16162e6c07c3e07da48f6fb3f76e",
+"variants": []
+},
+{
+"name": "Tooltip",
+"code": "SHL.ENT.011.059",
+"key": "0599a97fec8801bc1f84de95fefb199828539217",
+"variants": []
+},
+{
+"name": "file-dropzone",
+"code": "SHL.ENT.011.143",
+"key": "5cfd68db56b40a8c659ba059931ccf13c1f6dbef",
+"variants": []
+},
+{
+"name": "color-swatch",
+"code": "SHL.ENT.011.083",
+"key": "d19a1d8cd13c3f4a9ace5485cbc834ac2e775c86",
+"variants": []
+},
+{
+"name": "icon-picker",
+"code": "CVS.BLK.110.202",
+"key": "ba064f5cf7e5226ec81489e045e50cf6a04b2bb6",
+"variants": []
+},
+{
+"name": "template-picker",
+"code": "CVS.SCM.400.101",
+"key": "424bf37be9212b75ab6246edbe34de9f2ce95aec",
+"variants": []
+},
+{
+"name": "select-value-popover",
+"code": "CVS.BLK.420.101",
+"key": "ea14e2119738b1031ccc3b9dfaf8e28615ca55e9",
+"variants": []
+},
+{
+"name": "layout-width-slider",
+"code": "CVS.BLK.430.104",
+"key": "98bf6a273fa7129e23168e349f1d6ab151024093",
+"variants": []
+},
+{
+"name": "date-picker",
+"code": "CVS.BLK.140.005",
+"key": "3aa25841e87b861d74eec10c228a38bf8b11670a",
+"variants": []
+},
+{
+"name": "time-picker-dial",
+"code": "CVS.QRY.420.001",
+"key": "3b1de9781267d08ca843bb6c6957d2ff41ed5361",
+"variants": []
+},
+{
+"name": "time-picker-keyboard",
+"code": "CVS.QRY.420.002",
+"key": "f10d8657e43bbc2286bf66ec29f229d17a3b73be",
+"variants": []
+},
+{
+"name": "title-bar",
+"code": "SHL.TTL.010.001",
+"key": "24b72e73f98436fd797a93d27c0ff2d27459dca2",
+"variants": []
+},
+{
+"name": "top-bar",
+"code": "SHL.TOP.010.001",
+"key": "2f49982a192ef06d57d1f03ff513f013f56b25c4",
+"variants": []
+},
+{
+"name": "top-bar/in-settings",
+"code": "SHL.TOP.110.103",
+"key": "25e9e245b8fdd3e1e6cab4820441e413cc5ce340",
+"variants": []
+},
+{
+"name": "badge",
+"code": "SHL.ENT.011.076",
+"key": "8ea3a9e85bd7f17d69dde6ab6eee0c1a77d7075a",
+"variants": []
+},
+{
+"name": "notification-bell",
+"code": "SHL.TOP.140.104",
+"key": "491e3105444b00d5613fc1bd32e2b357df86402d",
+"variants": []
+},
+{
+"name": "notification-row",
+"code": "SHL.NTF.310.001",
+"key": "a7e127296fe24326ef8241c2dfe2312a4d550898",
+"variants": []
+},
+{
+"name": "notification-inbox",
+"code": "SHL.NTF.010.001",
+"key": "a2ca5991987143b535c6f7f5df54873072582e3f",
+"variants": []
+},
+{
+"name": "vault-entry/top-bar",
+"code": "SHL.ENT.110.101",
+"key": "e604f82c4c46ca8e92896b4337c969f42f3a397f",
+"variants": []
+},
+{
+"name": "vault-preferences",
+"code": "SHL.ENT.011.209",
+"key": "25710d4d3017c48ef12fab6c569fc089815d373d",
+"variants": []
+},
+{
+"name": "vault-entry/heading",
+"code": "SHL.ENT.110.102",
+"key": "da56d3c9508eede0881f93151b370f58d6a4bb41",
+"variants": []
+},
+{
+"name": "vault-entry/text",
+"code": "SHL.ENT.110.103",
+"key": "d6a682298037e1498b03f6919febf877961c5046",
+"variants": []
+},
+{
+"name": "dock",
+"code": "SHL.DOK.010.001",
+"key": "98422ea396cdff1cc4196261fd37b819d6e1fa8a",
+"variants": []
+},
+{
+"name": "app",
+"code": "SHL.DOK.310.101",
+"key": "10139a54db30138168f3a859b1dd9505836d802b",
+"variants": []
+},
+{
+"name": "create-space-page",
+"code": "SHL.DOK.410.201",
+"key": "fb0e5cabc9dcc765ba91907ec456f2bd7e7d3254",
+"variants": []
+},
+{
+"name": "side-rail",
+"code": "SHL.RAL.001.001",
+"key": "14cbd89963005fd0a3bbf73df18406cc4f9646b0",
+"variants": []
+},
+{
+"name": ".draft/side-rail/icon-rail",
+"code": "SHL.RAL.001.302",
+"key": "967187ee7d3d4fd50385a585f589bd6c51884186",
+"variants": []
+},
+{
+"name": "side-rail/resize-handle",
+"code": "SHL.RAL.001.301",
+"key": "61fb17aa72a43003f9f3fc43d3a1ef212f4eb89f",
+"variants": []
+},
+{
+"name": "side-rail/row",
+"code": "SHL.RAL.360.001",
+"key": "9d0c549a7b233c5b753d19a370d231223a38d697",
+"variants": []
+},
+{
+"name": ".draft/side-rail/icon-button",
+"code": "SHL.RAL.360.003",
+"key": "fe7ca79e568a5ca7cf08002b1ea7fee845569624",
+"variants": []
+},
+{
+"name": "side-rail/section-arrow",
+"code": "SHL.RAL.360.002",
+"key": "618a620a7a4864d564d0b8c3d75dce496a662844",
+"variants": []
+},
+{
+"name": "side-rail/bento-panel",
+"code": "SHL.BNT.210.101",
+"key": "eb6f2eac4237f3b28f64a916659a9a43010cdba9",
+"variants": []
+},
+{
+"name": "space-rail/workspace-header",
+"code": "SHL.RAL.110.001",
+"key": "aafe48d51db36b4c77f31080f57def5bdd023e49",
+"variants": []
+},
+{
+"name": "side-rail/menu-header",
+"code": "SHL.RAL.110.003",
+"key": "30d81182556096e415c869735995377cf5ab68c9",
+"variants": []
+},
+{
+"name": "old-side-rail/menu-header",
+"code": "SHL.RAL.110.003",
+"key": "405173c42fa5b3488ab05b0cd072502834b8bbdb",
+"variants": []
+},
+{
+"name": "old-side-rail/level-header",
+"code": "SHL.RAL.110.002",
+"key": "2d1697a9be635f5401f984cb303f5f8def29f3cf",
+"variants": []
+},
+{
+"name": "side-rail/list-section",
+"code": "SHL.RAL.130.001",
+"key": "ca1545d0c80f956c821ffb03b4ab56dd11d54229",
+"variants": []
+},
+{
+"name": "conflict-card",
+"code": "SHL.CFL.410.501",
+"key": "fcf5a3055849ba764e95e238bfd01de6d29d2c56",
+"variants": []
+},
+{
+"name": "space-rail/default",
+"code": "SHL.RAL.020.001",
+"key": "23323faead080f018e3db8bd76e0dee916b00fa4",
+"variants": []
+},
+{
+"name": "space-rail/space-bentos",
+"code": "SHL.RAL.020.002",
+"key": "d29d2525188156fe0d7fffbbd0765586a7bae055",
+"variants": []
+},
+{
+"name": "space-rail/conflict-card",
+"code": "SHL.RAL.020.003",
+"key": "3024ea20f4d795dfc846b6c2abe841da453e8083",
+"variants": []
+},
+{
+"name": "space-bento/favorites",
+"code": "SHL.RAL.210.003",
+"key": "15bd0e72f966b5427ec56878128f243f024187b3",
+"variants": []
+},
+{
+"name": "space-bento/types",
+"code": "SHL.RAL.210.002",
+"key": "ce3e745ed552dbf27bcfdc5415b55ef006b01d77",
+"variants": []
+},
+{
+"name": "space-bento/saved-views",
+"code": "SHL.RAL.210.004",
+"key": "cb8322dec31b9e3fe07e4388e730876d990149ab",
+"variants": []
+},
+{
+"name": "space-bento/recent",
+"code": "SHL.RAL.210.006",
+"key": "634cb4898a59ca2d0af539a9560040d5ff90be1f",
+"variants": []
+},
+{
+"name": "space-bento/agents",
+"code": "SHL.RAL.210.001",
+"key": "45c6e9dbd4b2b655f4810930e7156789f6ec3190",
+"variants": []
+},
+{
+"name": "space-bento/tools",
+"code": "SHL.RAL.210.005",
+"key": "819f4a9dbacc78560ec9d516b0ee94b9ecbabdea",
+"variants": []
+},
+{
+"name": "space-bento/bin",
+"code": "SHL.RAL.210.007",
+"key": "f1eb7b5d8a9ad332d9a333a28c152715a19c1763",
+"variants": []
+},
+{
+"name": "side-rail/back",
+"code": "SHL.RAL.120.204",
+"key": "9133c312f04e08e0ea6b53c559e31b1441c6dfdd",
+"variants": []
+},
+{
+"name": "old-side-rail/settings-back",
+"code": "SHL.RAL.120.204",
+"key": "53eaa8efce7fc26e226cc47692eed06a857e94ba",
+"variants": []
+},
+{
+"name": "side-rail/settings-new",
+"code": "SHL.RAL.120.205",
+"key": "b60ee53c2dee330c0c5f25593c45ae055912253f",
+"variants": []
+},
+{
+"name": "side-rail/settings-new-menu",
+"code": "SHL.RAL.430.001",
+"key": "8f4714816217f606fa3a5026876daa22d8e96b97",
+"variants": []
+},
+{
+"name": "side-rail/settings-menu",
+"code": "SHL.RAL.220.001",
+"key": "7d6d16a4f96094952448c188dd23900ca6318fec",
+"variants": []
+},
+{
+"name": "old-side-rail/settings-menu",
+"code": "SHL.RAL.220.001",
+"key": "e42662bbac5231f90b0190854fde1e3806827b88",
+"variants": [
+"SHL.RAL.220.003"
+]
+},
+{
+"name": "old-side-rail/settings",
+"code": "",
+"key": "0dd72ad2b0c36d23ee9f4ba077c290b585bb78e4",
+"variants": []
+},
+{
+"name": "side-rail/space-settings-menu",
+"code": "SHL.RAL.220.003",
+"key": "e2c43081c3ef39290501e76a3644ca47b036ac33",
+"variants": []
+},
+{
+"name": "old-side-rail/space-settings",
+"code": "",
+"key": "42a302520b856a9fa180ed64e48c58bef331e01b",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/security",
+"code": "SHL.RAL.220.011",
+"key": "c0886269becc208d6c047857bb220c283025d77c",
+"variants": []
+},
+{
+"name": "old-side-rail/settings-page-security",
+"code": "",
+"key": "20b0392c39a6dfd6420e2d16973f33414814d20f",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/identity",
+"code": "SHL.RAL.220.012",
+"key": "14f4613ed5651713a53a467144ab308162094285",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/appearance",
+"code": "SHL.RAL.220.013",
+"key": "ce6a7dd7194ae4653d126f0d3eb1b8dad543075c",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/editor",
+"code": "SHL.RAL.220.014",
+"key": "4bea713b558355b1d4a355322d901341023fe9ae",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/language-region",
+"code": "SHL.RAL.220.015",
+"key": "5bb9d38865be9a730439f5ffb49d8357ac1eeba8",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/vault-storage",
+"code": "SHL.RAL.220.016",
+"key": "bed6a2c9dbf854f9c94ac3000407c8aa63e5a8d1",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/devices",
+"code": "SHL.RAL.220.017",
+"key": "f75d2d98008483f4fed4e22784351dd1a8023800",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/api-keys",
+"code": "SHL.RAL.220.018",
+"key": "2f6b3baec7573ebac964e3022e9e21a4f7c0a928",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/shortcuts-help",
+"code": "SHL.RAL.220.019",
+"key": "6c23478bc625104133a6ca85ab422b803fd47077",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/privacy-sharing",
+"code": "SHL.RAL.220.020",
+"key": "dd82d9d8212139fabd276d2763ffe8ca99103de5",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/updates",
+"code": "SHL.RAL.220.021",
+"key": "1100511d56a90e346c3da333372f44e93714a340",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/general",
+"code": "SHL.RAL.220.022",
+"key": "08bbd91c46c151310da76fc2db8b6dde97a9def4",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/notifications",
+"code": "SHL.RAL.220.023",
+"key": "732c5f6794ea7ec086005e4491319f0035c1d4a2",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/remote-storage",
+"code": "SHL.RAL.220.024",
+"key": "f1ea7e454d7210a7e1c4b0c14c75a199825c5f5a",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/bin",
+"code": "SHL.RAL.220.025",
+"key": "d9fa825dd3e020a3f163dc4ed8992bb24287c778",
+"variants": []
+},
+{
+"name": "side-rail/settings-page/removal-history",
+"code": "SHL.RAL.220.026",
+"key": "7921d257e2f4f4966c8bb34f4da2956ba597ca59",
+"variants": []
+},
+{
+"name": "side-rail/object-types-list",
+"code": "SHL.RAL.230.001",
+"key": "1980bf759b90ef75f71afb71bdec69a869616c6b",
+"variants": []
+},
+{
+"name": "old-side-rail/object-types",
+"code": "",
+"key": "cf47ba220c3bac1ee6e0615c31c9a73edff38885",
+"variants": []
+},
+{
+"name": ".side-rail/object-types-list-search",
+"code": "SHL.RAL.230.003",
+"key": "ae502ca32ffb2743e949fae7ab4e2e64338f33de",
+"variants": []
+},
+{
+"name": "side-rail/properties-list",
+"code": "SHL.RAL.230.002",
+"key": "ded96d4835b33e0c68338fe549ff977042093409",
+"variants": []
+},
+{
+"name": "old-side-rail/properties",
+"code": "",
+"key": "59b6141be34af08676a863c3c1dae5e44b128e6b",
+"variants": []
+},
+{
+"name": ".side-rail/properties-list-search",
+"code": "SHL.RAL.230.004",
+"key": "7f8fdd399ae8da6ed7462290274ed45a6f6e660c",
+"variants": []
+},
+{
+"name": "right-side-rail-property",
+"code": "CVS.BLK.120.201",
+"key": "2f07ce45f8a1fbdc330b15c6088bdd0f79e8cd6b",
+"variants": []
+},
+{
+"name": "object-visibility",
+"code": "CVS.BLK.110.401",
+"key": "9dfbcd7dbfe0b5cd3c1ef8e8b432c86d326c9722",
+"variants": []
+},
+{
+"name": "type-property-placement",
+"code": "SHL.RAL.340.003",
+"key": "5167180b974c355fbebe6c2a0c8c77c82e7c52f1",
+"variants": []
+},
+{
+"name": "card-preview-editor",
+"code": "CVS.QRY.010.010",
+"key": "1e07e4ed02008f962a6c0392f869a0600b22b2d4",
+"variants": []
+},
+{
+"name": "Editing type",
+"code": "SHL.RAL.250.001",
+"key": "5b34cc4cb183e3e4dc0ba330fa5c614d9a63e8e4",
+"variants": []
+},
+{
+"name": "old-side-rail/type",
+"code": "",
+"key": "e261a1df3fbed273bafe1151658422cb39aa84f4",
+"variants": []
+},
+{
+"name": "add-property",
+"code": "CVS.BLK.120.202",
+"key": "ca0f95465a19e4b9aa6c1dff3e3acaa825769a9f",
+"variants": []
+},
+{
+"name": "right-side-rail/property-options",
+"code": "SHL.RAL.260.001",
+"key": "5dfd91ff5d63b5de1c08d95f3392605a80460536",
+"variants": [
+"CVS.SCM.230.212"
+]
+},
+{
+"name": "add-option",
+"code": "CVS.SCM.230.211",
+"key": "8ed439b3b829116a4791a8afaf64208d913de31a",
+"variants": []
+},
+{
+"name": "old-side-rail/property",
+"code": "",
+"key": "e52f91c0a8c8e68fa67403cdba98e07035deab27",
+"variants": []
+},
+{
+"name": "right-side-rail",
+"code": "SHL.RAL.040.001",
+"key": "aa0bf97dd7f7930646452d8f0c7df2fd95c24664",
+"variants": [
+"SHL.RAL.270.001",
+"SHL.RAL.280.001",
+"SHL.RAL.280.002",
+"SHL.RAL.280.003",
+"SHL.RAL.280.004",
+"SHL.RAL.280.005"
+]
+},
+{
+"name": "bento-card",
+"code": "SHL.BNT.010.101",
+"key": "4ad86f1c3317602a917273a652d667734c595d81",
+"variants": []
+},
+{
+"name": "bento/grid-slot-64",
+"code": "SHL.BNT.010.102",
+"key": "6e45b5a233a4335b3bcc9887625a9bf71c9e5baa",
+"variants": []
+},
+{
+"name": "bento/layout-manager-overlay",
+"code": "SHL.BNT.410.001",
+"key": "215f01104efa48058226c2c884107ae8f0b813d5",
+"variants": []
+},
+{
+"name": "bento/command-card",
+"code": "SHL.ENT.011.027",
+"key": "361bc6a4ce72bc1ee5b3a6d4c668d31c694d0caf",
+"variants": []
+},
+{
+"name": "bento-slot-card",
+"code": "SHL.ENT.011.045",
+"key": "1e9a25db5a776e9930a5dc4852abc129754b3d08",
+"variants": []
+},
+{
+"name": "settings-row",
+"code": "SHL.ENT.011.016",
+"key": "f390a713f9fe0439c3cb2eafa7e647e167e01121",
+"variants": []
+},
+{
+"name": "settings-section",
+"code": "SHL.ENT.011.017",
+"key": "6b0b18cd27f3b42c1ef052cc64621981e054786c",
+"variants": []
+},
+{
+"name": "settings-page",
+"code": "SHL.SET.070.013",
+"key": "f006a19e09bb19394486edde42cbf8605387f30b",
+"variants": []
+},
+{
+"name": "Types & Properties",
+"code": "SHL.SET.070.014",
+"key": "cc4607075faa8270f35971dcd43f5c6dee8fb005",
+"variants": []
+},
+{
+"name": "Types & Properties page",
+"code": "SHL.SET.070.016",
+"key": "2ddc907c72ae72742e33bd1c40aaa5d8f6917742",
+"variants": [
+"SHL.RAL.120.201",
+"SHL.SET.080.101",
+"CVS.SCM.210.110",
+"CVS.SCM.230.110",
+"SHL.RAL.250.001",
+"CVS.SCM.230.101"
+]
+},
+{
+"name": "block-editor",
+"code": "CVS.BLK.010.001",
+"key": "1dd8c2caa971279e08dcc8a355f72f655509de58",
+"variants": []
+},
+{
+"name": "object-header",
+"code": "CVS.BLK.110.201",
+"key": "712cedbb85de150ce678df162e80da2467d9d5d7",
+"variants": []
+},
+{
+"name": "header-prop-button",
+"code": "CVS.BLK.120.303",
+"key": "fb4efda5e1e5a1852189582699927ac4c95ded92",
+"variants": []
+},
+{
+"name": "object-icon",
+"code": "CVS.BLK.110.206",
+"key": "99037943712bfd2452e952d7737cf42d4732e695",
+"variants": []
+},
+{
+"name": "object-page",
+"code": "CVS.BLK.140.003",
+"key": "700db4b958e5909d01a7e6630e8e3a1dea539e00",
+"variants": []
+},
+{
+"name": "editor/text",
+"code": "CVS.BLK.210.102",
+"key": "893080377584cfc2a6366f28fbd702d1a8949207",
+"variants": []
+},
+{
+"name": ".draft/editor/text-toggle",
+"code": "",
+"key": "2e07ff4e62aff6f0e4d9dfdcf19d364c64d0564d",
+"variants": []
+},
+{
+"name": "editor/state-empty",
+"code": "CVS.BLK.210.001",
+"key": "dc97476833b1e2a4a1c52f82515a55ef3f69c9c8",
+"variants": []
+},
+{
+"name": "editor/state-hover",
+"code": "CVS.BLK.210.002",
+"key": "1afaf156af0c1b122122dfcbdf03d076fd0709ff",
+"variants": []
+},
+{
+"name": "editor/insert-between",
+"code": "CVS.BLK.210.003",
+"key": "50a8bd259f1d8af13863014daa8ff92828595575",
+"variants": []
+},
+{
+"name": "editor/block-handle",
+"code": "CVS.BLK.210.004",
+"key": "798cfcea75632d4170159861365a426988191f9f",
+"variants": []
+},
+{
+"name": "editor/bullet",
+"code": "CVS.BLK.210.104",
+"key": "c70d84f1584ee925c8c2ecadc7588dda01fb2ee9",
+"variants": []
+},
+{
+"name": "editor/numbered",
+"code": "CVS.BLK.210.105",
+"key": "dbbb81a0627ccc75d2f924d0e32ab9ecce6a3b81",
+"variants": []
+},
+{
+"name": "editor/to-do",
+"code": "CVS.BLK.210.201",
+"key": "7c02c8a20ccd4935a0efd1553876bbe1c6ea89e1",
+"variants": []
+},
+{
+"name": "editor/toggle-list",
+"code": "CVS.BLK.170.101",
+"key": "50adb39cdf610b0dbb4bf8296853d0822498f258",
+"variants": []
+},
+{
+"name": ".draft/editor/toggle-list",
+"code": "CVS.BLK.170.101",
+"key": "fa0daea6bea41b8684478bc452fa3d18ca22c343",
+"variants": []
+},
+{
+"name": "editor/code",
+"code": "CVS.BLK.210.202",
+"key": "694a60b20aee7af42c2e603e26fbc191057abe3b",
+"variants": []
+},
+{
+"name": "editor/divider",
+"code": "CVS.BLK.210.203",
+"key": "296a7823a1c3b4377bc537630e643da4474a036b",
+"variants": []
+},
+{
+"name": "editor/callout",
+"code": "CVS.BLK.210.306",
+"key": "22a261640199a113e2858aecf14bb8804c0eba48",
+"variants": []
+},
+{
+"name": "layout/full-width",
+"code": "CVS.BLK.230.001",
+"key": "34c5bb31abbbff5f8a67a8f039ac8481500a9043",
+"variants": []
+},
+{
+"name": "layout/2-col",
+"code": "CVS.BLK.230.002",
+"key": "3a0484fbf294595430f0a50f51a17e19acf74993",
+"variants": []
+},
+{
+"name": "layout/3-col",
+"code": "CVS.BLK.230.003",
+"key": "22d2e22ab7ebe90661c87efb268cfe996b22afe2",
+"variants": []
+},
+{
+"name": "layout/mixed",
+"code": "CVS.BLK.230.004",
+"key": "471ad4e91602ce192ad7ecf44eb51a31ef594d60",
+"variants": []
+},
+{
+"name": "editor/table",
+"code": "CVS.BLK.230.201",
+"key": "e3827a8e22d31511ca29ba1561ec7e3197b440d6",
+"variants": []
+},
+{
+"name": "filter-bar",
+"code": "CVS.QRY.110.201",
+"key": "4a73d2f57384695c3080536872b9fc3916d49442",
+"variants": []
+},
+{
+"name": "all-objects-page",
+"code": "CVS.QRY.210.101",
+"key": "ae407ac0942274031e0e1b6fdb090d21f18b6ee2",
+"variants": []
+},
+{
+"name": "grid-view",
+"code": "CVS.QRY.210.201",
+"key": "7acdce80ad9c8305bcb946449c10110df58c2fac",
+"variants": []
+},
+{
+"name": "grid-header",
+"code": "CVS.QRY.210.207",
+"key": "be3bc2fc0124ba8f838ecbe7bcad9e6438744af5",
+"variants": []
+},
+{
+"name": "table-row",
+"code": "CVS.QRY.210.206",
+"key": "ed65e35b79bbd92fda1e88c7663b4f84e223aaad",
+"variants": []
+},
+{
+"name": "kanban-view",
+"code": "CVS.QRY.220.201",
+"key": "88c77ea5d84628c2d39b03381596ae4f92c6cca5",
+"variants": []
+},
+{
+"name": "kanban-column",
+"code": "CVS.QRY.220.206",
+"key": "ea4c5d8baf94b6f564369445474057af1787b0a4",
+"variants": []
+},
+{
+"name": "schedule-view",
+"code": "CVS.QRY.230.201",
+"key": "fd85bd6b30c4c588991a9a7de94a5c34b5a42d7a",
+"variants": []
+},
+{
+"name": "gallery-view",
+"code": "CVS.QRY.240.101",
+"key": "86416d82fe48437006afc35a1c4902455d56b78c",
+"variants": []
+},
+{
+"name": "gallery-card",
+"code": "CVS.QRY.240.105",
+"key": "b400cbc2c3275e87050c1f1a5c48a15532fac301",
+"variants": []
+},
+{
+"name": "list-view",
+"code": "CVS.QRY.250.101",
+"key": "8af32f5dddf8ad8fd515ce8c87ab93bef9af1dbe",
+"variants": []
+},
+{
+"name": "calendar-view",
+"code": "CVS.QRY.260.201",
+"key": "97a760e84cdbf93ee5a7c534737ad4d040dafd37",
+"variants": []
+},
+{
+"name": "calendar-week-view",
+"code": "CVS.QRY.260.204",
+"key": "1817027701d1b7074fa22757c07c819753ea3945",
+"variants": []
+},
+{
+"name": "calendar-day",
+"code": "CVS.QRY.260.205",
+"key": "08c84599fa98d551f024d4e84c0cf28b302e987f",
+"variants": []
+},
+{
+"name": "calendar-event",
+"code": "CVS.QRY.260.206",
+"key": "7b03c946967c82dd69017860ab0d2a9a1a72dafe",
+"variants": []
+},
+{
+"name": "timeline-view",
+"code": "CVS.QRY.280.203",
+"key": "4661afd01a534f383d785d5d10f140c35c0811b7",
+"variants": []
+},
+{
+"name": "timeline-bar",
+"code": "CVS.QRY.280.204",
+"key": "0cae9fd5773f8e30151849df78712e86b0085690",
+"variants": []
+},
+{
+"name": "bin-toolbar",
+"code": "SHL.RAL.240.002",
+"key": "0163f3e617bff55965feb0e72151469ad7181fa4",
+"variants": []
+},
+{
+"name": "bin-page",
+"code": "SHL.RAL.240.001",
+"key": "de826bc0be4ad413be5d70b30c3fd6ee8252f145",
+"variants": []
+},
+{
+"name": "shared-data-toolbar",
+"code": "SHL.SHR.210.009",
+"key": "7da35661b653b19770837fceda04f73e3d830bee",
+"variants": []
+},
+{
+"name": "shared-data-page",
+"code": "SHL.SHR.210.101",
+"key": "3fa400c07bdf7f9a84cba9d09467056f10e91c43",
+"variants": []
+},
+{
+"name": "members-toolbar",
+"code": "ENG.MBR.220.009",
+"key": "89d000ce1542e418861de6c48e467a11847c1ce8",
+"variants": []
+},
+{
+"name": "members-page",
+"code": "ENG.MBR.220.201",
+"key": "d4a6c9aac54171969df28ea076079e6642bf9b01",
+"variants": []
+},
+{
+"name": "view-toolbar",
+"code": "CVS.QRY.010.009",
+"key": "e25c27ea9e3fe56d0e46dbfcdf029a606e5b64fd",
+"variants": []
+},
+{
+"name": "view-name-button",
+"code": "CVS.QRY.010.011",
+"key": "dd72ca0e82d9bdf38687ebd897300a0ec4fc7c9d",
+"variants": []
+},
+{
+"name": "task card",
+"code": "CVS.QRY.220.202",
+"key": "f0ffbbf23bf3c4ce962295db4d7af3e905542e17",
+"variants": []
+},
+{
+"name": "task-row · library parts",
+"code": "SHL.ENT.011.024",
+"key": "fa33acc0bd2739612842cc6ac1fff58864049ba5",
+"variants": []
+},
+{
+"name": "graph-view",
+"code": "CVS.QRY.270.101",
+"key": "3ecd0b48c507a5f72a43a3c2cd724d4a7d5cb9e6",
+"variants": []
+},
+{
+"name": "graph-node",
+"code": "CVS.QRY.270.105",
+"key": "c07f00e6c30fb6c740f1a7c266495d0300791f21",
+"variants": []
+},
+{
+"name": "right-side-rail-section-header",
+"code": "SHL.RAL.130.002",
+"key": "00ddfa7f6422c6832b72ee3b6c7e62ab92cd476c",
+"variants": []
+},
+{
+"name": "object-row",
+"code": "CVS.BLK.150.102",
+"key": "c6401b69d2edc0845a4eb2782ad23f50b473a65e",
+"variants": []
+},
+{
+"name": "featured-properties",
+"code": "CVS.BLK.120.102",
+"key": "dddf5393f3c893b13330e06dc180494ef6ca2358",
+"variants": []
+},
+{
+"name": "property-chip",
+"code": "CVS.BLK.120.302",
+"key": "55626c5daa07292f6a31cbf031261b58b6caae51",
+"variants": []
+},
+{
+"name": "property-row",
+"code": "SHL.ENT.011.013",
+"key": "ae5fcf332e70bbf6dde14b7136f1889ea821c00a",
+"variants": []
+},
+{
+"name": "property-catalog",
+"code": "CVS.SCM.230.101",
+"key": "c238ac53c3cf25348873ea21730843bb271c5d1c",
+"variants": []
+},
+{
+"name": "catalog-row",
+"code": "CVS.SCM.310.102",
+"key": "5d8cf525dedc328530321ee184b9029051a369ce",
+"variants": []
+},
+{
+"name": "az-strip",
+"code": "SHL.ENT.011.144",
+"key": "3b63f0631718f6a1856f32f6b7f6709dc9e15db4",
+"variants": []
+},
+{
+"name": "property-page",
+"code": "CVS.SCM.010.004",
+"key": "4bd07c2c436b7c6b5f4afc1ab8e4f78a814e7a40",
+"variants": []
+},
+{
+"name": ".property-header",
+"code": "CVS.SCM.110.101",
+"key": "5a4b69133005595dfcf0650ef6269740a7c2f0f7",
+"variants": []
+},
+{
+"name": "types-library",
+"code": "CVS.SCM.010.001",
+"key": "68d841a9f516fa55b657f20ba3663f61817d48a4",
+"variants": []
+},
+{
+"name": "type-header",
+"code": "CVS.SCM.010.101",
+"key": "9a442f046360e01649f77678b1221864fd17b5aa",
+"variants": []
+},
+{
+"name": "type-layout-preview",
+"code": "SHL.RAL.320.001",
+"key": "8f76d29deb2de33394858d4629fe751f6e0aaaf1",
+"variants": []
+},
+{
+"name": "type-list-row",
+"code": "CVS.SCM.010.102",
+"key": "ca58ae9977366a38166fc3b0db4c2edcf2fc98c2",
+"variants": []
+},
+{
+"name": "type-tile",
+"code": "SHL.ENT.011.026",
+"key": "09b949bd6e79807476b5cd4e8d8c5742a7d9875d",
+"variants": []
+},
+{
+"name": "type-picker-item",
+"code": "CVS.SCM.310.101",
+"key": "a533eef4d248f383b871843d48bc6c8ca7c8925e",
+"variants": []
+},
+{
+"name": "text-line",
+"code": "CVS.BLK.010.003",
+"key": "49fc8b5174f3f0e2ff084b1db2b6123026e19710",
+"variants": []
+},
+{
+"name": "type-template-preview",
+"code": "CVS.SCM.210.120",
+"key": "5dac777bc83264eaeac304fa7e0d009ac8d388bd",
+"variants": []
+},
+{
+"name": "object-type-catalog",
+"code": "CVS.SCM.210.203",
+"key": "933c360cb6e8dfae2572b7a1e5d1632bb847d10f",
+"variants": []
+},
+{
+"name": "template-editor-bar",
+"code": "CVS.SCM.220.201",
+"key": "93eb38590533358baffbcce2a58fc122b933f329",
+"variants": []
+},
+{
+"name": ".template-editor-bar/accent",
+"code": "CVS.SCM.220.201",
+"key": "fd2d3616885c9201712606a56d9d982d51358880",
+"variants": []
+},
+{
+"name": "template-card",
+"code": "CVS.SCM.400.103",
+"key": "94948d93325c55378b5f7c90723a25fc5600302e",
+"variants": []
+},
+{
+"name": "agent/page-header",
+"code": "AGT.CMD.110.203",
+"key": "99d76f4646e16c39c29ef667ab0a9323e7734b12",
+"variants": []
+},
+{
+"name": "agent/chat-header",
+"code": "AGT.PRF.110.406",
+"key": "c37d4d7691d9c911eee084b188b445cdffc15b77",
+"variants": []
+},
+{
+"name": "agent/message",
+"code": "AGT.PRF.210.505",
+"key": "8fba8d08dffd2cf8ef8211af8ac51195cd1311b1",
+"variants": []
+},
+{
+"name": "agent/composer",
+"code": "AGT.PRF.210.504",
+"key": "2e37081f370f81933883dda66b037c9fa0563c74",
+"variants": []
+},
+{
+"name": "agent/approval-card",
+"code": "AGT.PRF.310.201",
+"key": "7b92713b642067ff44b7e4217e1f4f74c94837bd",
+"variants": []
+},
+{
+"name": "agent/waiting-row",
+"code": "AGT.CMD.310.104",
+"key": "a060ee5d767331c2212d99548e8778e07f3995a8",
+"variants": []
+},
+{
+"name": "agent/agent-row",
+"code": "AGT.CMD.310.105",
+"key": "115c99d965d3aa274a6aa7fb86276b697c443a79",
+"variants": []
+},
+{
+"name": "agent/run-step",
+"code": "AGT.CMD.310.106",
+"key": "31ece1f8f8b4f67bc187fa886f211e597d2431fd",
+"variants": []
+},
+{
+"name": "agent/card",
+"code": "AGT.CMD.310.107",
+"key": "3216d26376fd4343d398f89ebf3524b01229f637",
+"variants": []
+},
+{
+"name": "agent/tool-grant-row",
+"code": "AGT.PRF.310.202",
+"key": "fae0cd1d1b90673bc52652855aecba3f94dfac1e",
+"variants": []
+},
+{
+"name": "agent/model-row",
+"code": "AGT.CMD.310.202",
+"key": "dcc4de92202eada5d5524ead1a817b4b60899a02",
+"variants": []
+},
+{
+"name": "tempo-bento",
+"code": "PLG.TPO.310.101",
+"key": "3f0a10ec6262ce8be400c4d7d71dd00e06e120ea",
+"variants": []
+},
+{
+"name": "tempo-bar",
+"code": "PLG.TPO.150.101",
+"key": "99bdc381715f1c6517fc396932869c3be236f869",
+"variants": []
+},
+{
+"name": ".draft/tempo/unscheduled-header",
+"code": "PLG.TPO.210.202",
+"key": "2fae85f946b92ebf293b1ffc9e4276a4d779de7d",
+"variants": []
+},
+{
+"name": ".draft/tempo/unscheduled",
+"code": "PLG.TPO.210.203",
+"key": "eec1d46104e1ad76dc30862464285204fb07041d",
+"variants": []
+},
+{
+"name": "setup-modal-footer",
+"code": "SHL.SET.420.201",
+"key": "2318c0f4bf1db6268b18b8f555d398c238a1feb4",
+"variants": []
+},
+{
+"name": "bank-option-card",
+"code": "PLG.BNK.410.002",
+"key": "aee37acb2ed332326c5b3011499d3d91e2c1810e",
+"variants": []
+},
+{
+"name": "bank-account-select",
+"code": "PLG.BNK.410.402",
+"key": "7f00f0b68e1d51fe069a42b4a08331c2c912929e",
+"variants": []
+},
+{
+"name": "connected-bank-row",
+"code": "PLG.BNK.510.102",
+"key": "b8635f6fca7d8dad00a3ebc3337d618a9b7529c8",
+"variants": []
+},
+{
+"name": "bank-setup-choose-body",
+"code": "PLG.BNK.410.001",
+"key": "bfd19603e70d31164cffe785a393c84f495fa49d",
+"variants": []
+},
+{
+"name": "bank-login-handoff-body",
+"code": "PLG.BNK.410.301",
+"key": "d5cc327aa37aae072919617685ec76d81f6b5355",
+"variants": []
+},
+{
+"name": "bank-account-map-body",
+"code": "PLG.BNK.410.401",
+"key": "b101b6b7911f0260c7454df11abe0bdd325ad7b2",
+"variants": []
+},
+{
+"name": "connected-banks-body",
+"code": "PLG.BNK.510.101",
+"key": "6aa67c32a59c63f056f4d6445aa4137462b12309",
+"variants": []
+},
+{
+"name": "plugin-setup-modal",
+"code": "SHL.SET.420.001",
+"key": "a4cb3b75236ee2e49fccaa0799d119ef32cb0c7c",
+"variants": []
+},
+{
+"name": "marketplace-window",
+"code": "EXT.MKT.010.001",
+"key": "7e17462c4dc57b222eee6478b86fa089dd8aa371",
+"variants": [
+"EXT.MKT.216.201",
+"EXT.MKT.215.201",
+"EXT.MGR.210.201"
+]
+},
+{
+"name": "pack-preview",
+"code": "EXT.MKT.212.001",
+"key": "8d940517a8541e3c4550e3f6ce97d8a739f035c9",
+"variants": []
+},
+{
+"name": "marketplace-card",
+"code": "EXT.MKT.212.201",
+"key": "0f5136c6b462a9d8934d65aabf718b09c781c690",
+"variants": []
+},
+{
+"name": "hub-card",
+"code": "EXT.MKT.211.201",
+"key": "ae90d165c992f61d841597bb7e31209941b21ae3",
+"variants": []
+},
+{
+"name": "marketplace-empty-state",
+"code": "EXT.MGR.910.101",
+"key": "3d11d47bfbedd580660eef4256d256be5867ca4c",
+"variants": []
+},
+{
+"name": "Collection · ENG.VLT.310.205",
+"code": "ENG.VLT.310.205",
+"key": "0f1f12685c0273bf2f6d6cd9b7a8f023d0346996",
+"variants": []
+},
+{
+"name": "File · ENG.VLT.310.213",
+"code": "ENG.VLT.310.213",
+"key": "8676bd8050be4de1e65c0173e758af6eab64332c",
+"variants": []
+},
+{
+"name": "Image · ENG.VLT.310.215",
+"code": "ENG.VLT.310.215",
+"key": "59e7906601b99c3a0172cf5bcde6d8670d8846df",
+"variants": []
+},
+{
+"name": "Note · ENG.VLT.310.219",
+"code": "ENG.VLT.310.219",
+"key": "8b36efb47b851a6ab60b8a510d408fc0dc88a758",
+"variants": []
+},
+{
+"name": "Project · ENG.VLT.310.224",
+"code": "ENG.VLT.310.224",
+"key": "28a58f9f2502da8696ac781b28108dc14b0c51be",
+"variants": []
+},
+{
+"name": "Query · ENG.VLT.310.227",
+"code": "ENG.VLT.310.227",
+"key": "5c9e414dd088777de692732093fe5d33eab4561e",
+"variants": []
+},
+{
+"name": "Space · ENG.VLT.310.232",
+"code": "ENG.VLT.310.232",
+"key": "852b288db0729dbc3c1380733fe5d23b81ad8ccf",
+"variants": []
+},
+{
+"name": "Task · ENG.VLT.310.234",
+"code": "ENG.VLT.310.234",
+"key": "57ca0c49d6d3dabccd01cf7e304f25f8b2b0afe1",
+"variants": []
+},
+{
+"name": "Property · ENG.VLT.310.225",
+"code": "ENG.VLT.310.225",
+"key": "20cb1a5e669e447705321bb0de8035f167623f04",
+"variants": []
+},
+{
+"name": "Property option · ENG.VLT.310.226",
+"code": "ENG.VLT.310.226",
+"key": "88cb478065baa0c95321b47c90f049d028a9230b",
+"variants": []
+},
+{
+"name": "Space member · ENG.VLT.310.233",
+"code": "ENG.VLT.310.233",
+"key": "1274b6fc61ba3e9290160037c2b084aad7dd74bb",
+"variants": []
+},
+{
+"name": "Template · ENG.VLT.310.235",
+"code": "ENG.VLT.310.235",
+"key": "f8b5d6587d8edc68e491d340d783a54ee7bbcf54",
+"variants": []
+},
+{
+"name": "Type · ENG.VLT.310.238",
+"code": "ENG.VLT.310.238",
+"key": "8411ba7cbba36e51badfd4b4363e75d3e1be7ab8",
+"variants": []
+},
+{
+"name": "View · ENG.VLT.310.240",
+"code": "ENG.VLT.310.240",
+"key": "6159f82d258c0cc136e838c249625aa37e956a04",
+"variants": []
+},
+{
+"name": "Allowed types · ENG.VLT.320.203",
+"code": "ENG.VLT.320.203",
+"key": "f321384a50814b1429173a8343cce33f199e0f12",
+"variants": []
+},
+{
+"name": "Assignee · ENG.VLT.320.206",
+"code": "ENG.VLT.320.206",
+"key": "ca09e510dbbf906badfc5df9c195e5bd06c5edc7",
+"variants": []
+},
+{
+"name": "Backlinks · ENG.VLT.320.208",
+"code": "ENG.VLT.320.208",
+"key": "4ab0b7e51a051f88e25e6ed7ae0675bffef6a113",
+"variants": []
+},
+{
+"name": "Collection items · ENG.VLT.320.210",
+"code": "ENG.VLT.320.210",
+"key": "26bd4e1ab21bd26da01d859d7c6c163e84aeee54",
+"variants": []
+},
+{
+"name": "Created by · ENG.VLT.320.214",
+"code": "ENG.VLT.320.214",
+"key": "d6ff369f984ea4b64c59aab734cdcc39bffc9237",
+"variants": []
+},
+{
+"name": "Created date · ENG.VLT.320.215",
+"code": "ENG.VLT.320.215",
+"key": "9254b6e339a56e530d6ce6943ec867f095749568",
+"variants": []
+},
+{
+"name": "Default layout · ENG.VLT.320.216",
+"code": "ENG.VLT.320.216",
+"key": "a52674da3fcd12c6c58d06cff3dd9fc391e6cb45",
+"variants": []
+},
+{
+"name": "Description · ENG.VLT.320.220",
+"code": "ENG.VLT.320.220",
+"key": "eb752517dca7cb69375f4742de0061f79bbd99bf",
+"variants": []
+},
+{
+"name": "Done · ENG.VLT.320.221",
+"code": "ENG.VLT.320.221",
+"key": "60efc67d453906247e1eae685a6ce14cda9fd2e2",
+"variants": []
+},
+{
+"name": "Due date · ENG.VLT.320.222",
+"code": "ENG.VLT.320.222",
+"key": "b886361502d8e68192d3e3fe3bd144303da07673",
+"variants": []
+},
+{
+"name": "Favorite · ENG.VLT.320.225",
+"code": "ENG.VLT.320.225",
+"key": "dd35781dbeb061727a9afae2fe2314c196f6ee6f",
+"variants": []
+},
+{
+"name": "Featured properties · ENG.VLT.320.226",
+"code": "ENG.VLT.320.226",
+"key": "7680b30fcbe4370aad9f3eab103a678a934599fc",
+"variants": []
+},
+{
+"name": "File extension · ENG.VLT.320.227",
+"code": "ENG.VLT.320.227",
+"key": "f27672d2d382db7984a5b47784c6041ef7163187",
+"variants": []
+},
+{
+"name": "Format · ENG.VLT.320.229",
+"code": "ENG.VLT.320.229",
+"key": "386dbf049c1e6667b4abd6b87cf42b7983f8f10a",
+"variants": []
+},
+{
+"name": "Height · ENG.VLT.320.232",
+"code": "ENG.VLT.320.232",
+"key": "0a940222b1fc4705ed51a09f2a3c4003b6174cd4",
+"variants": []
+},
+{
+"name": "Hidden · ENG.VLT.320.233",
+"code": "ENG.VLT.320.233",
+"key": "272f250d494d5b5db95d4498633c0b7ddb402a2e",
+"variants": []
+},
+{
+"name": "Icon · ENG.VLT.320.234",
+"code": "ENG.VLT.320.234",
+"key": "71691dc0bd130849083f406f5ac9133e33b7b0f4",
+"variants": []
+},
+{
+"name": "In bin · ENG.VLT.320.235",
+"code": "ENG.VLT.320.235",
+"key": "4f3c1805bbcaccdf83037ee536e71e3af6473a0d",
+"variants": []
+},
+{
+"name": "Key · ENG.VLT.320.239",
+"code": "ENG.VLT.320.239",
+"key": "6dadcd5ea44c27b57cde10114b260fecc84617fd",
+"variants": []
+},
+{
+"name": "Last modified by · ENG.VLT.320.240",
+"code": "ENG.VLT.320.240",
+"key": "5314e35122197295ee877bb47ab87037bd4422e3",
+"variants": []
+},
+{
+"name": "Last modified date · ENG.VLT.320.241",
+"code": "ENG.VLT.320.241",
+"key": "44ea27adc450756a5f4f4b3a29d5b8ae9cab622c",
+"variants": []
+},
+{
+"name": "Last opened date · ENG.VLT.320.242",
+"code": "ENG.VLT.320.242",
+"key": "38f1c83fc1888b3037a62da4159755a73ad2b658",
+"variants": []
+},
+{
+"name": "Layout · ENG.VLT.320.244",
+"code": "ENG.VLT.320.244",
+"key": "c2ad4935c4d0e2fc8fc1015d981d361f1c1776ff",
+"variants": []
+},
+{
+"name": "Library · ENG.VLT.320.286",
+"code": "ENG.VLT.320.286",
+"key": "09e0122fb324a1aa662f5473175a093080f066fe",
+"variants": []
+},
+{
+"name": "Default template · ENG.VLT.320.217",
+"code": "ENG.VLT.320.217",
+"key": "d62d82803b7464d104046b7da5636c019c20714a",
+"variants": []
+},
+{
+"name": "Full width · ENG.VLT.320.287",
+"code": "ENG.VLT.320.287",
+"key": "a95ad5600c5d8d269e55edba48fbbc50ad996afe",
+"variants": []
+},
+{
+"name": "Linked projects · ENG.VLT.320.245",
+"code": "ENG.VLT.320.245",
+"key": "1d3fb4de3c087a7fbc037b62a438ff2c1b58b595",
+"variants": []
+},
+{
+"name": "Links · ENG.VLT.320.246",
+"code": "ENG.VLT.320.246",
+"key": "bfebeed41867edf04d22000a14689fd29c39d342",
+"variants": []
+},
+{
+"name": "Maximum values · ENG.VLT.320.248",
+"code": "ENG.VLT.320.248",
+"key": "b32f97cac99d36fa9fcf1f6e4352e097789859fd",
+"variants": []
+},
+{
+"name": "Member identity · ENG.VLT.320.249",
+"code": "ENG.VLT.320.249",
+"key": "0e6536aa8bc241c3694115136ab7102b5f265656",
+"variants": []
+},
+{
+"name": "MIME type · ENG.VLT.320.251",
+"code": "ENG.VLT.320.251",
+"key": "1778c25576f97fc7e746122f6760d136dd216824",
+"variants": []
+},
+{
+"name": "Name · ENG.VLT.320.254",
+"code": "ENG.VLT.320.254",
+"key": "56d7be3a592302ea3c332699c49fe07e92aa28e6",
+"variants": []
+},
+{
+"name": "Option color · ENG.VLT.320.255",
+"code": "ENG.VLT.320.255",
+"key": "8700a3d05dceeacb4918ac736b195b5c20d911eb",
+"variants": []
+},
+{
+"name": "Plural name · ENG.VLT.320.259",
+"code": "ENG.VLT.320.259",
+"key": "9048f45fb55fbda1bb03e27855926ed09740fa6e",
+"variants": []
+},
+{
+"name": "Priority · ENG.VLT.320.260",
+"code": "ENG.VLT.320.260",
+"key": "e1be541ebd1ce2b42c9a43a68f5f8cb5a588c72e",
+"variants": []
+},
+{
+"name": "Query source · ENG.VLT.320.262",
+"code": "ENG.VLT.320.262",
+"key": "856196e009e1ce171bf0cf97e05a09eb8348b53b",
+"variants": []
+},
+{
+"name": "Size · ENG.VLT.320.265",
+"code": "ENG.VLT.320.265",
+"key": "60388e579f8b169cf75c07adc4f862b61f1a9eb0",
+"variants": []
+},
+{
+"name": "Snippet · ENG.VLT.320.266",
+"code": "ENG.VLT.320.266",
+"key": "eb073484ea222ecf8748551768db1abbaa095078",
+"variants": []
+},
+{
+"name": "Space · ENG.VLT.320.268",
+"code": "ENG.VLT.320.268",
+"key": "4db9ac44766d5ac6f52fa2f09a72d0cf70685f6e",
+"variants": []
+},
+{
+"name": "Status · ENG.VLT.320.270",
+"code": "ENG.VLT.320.270",
+"key": "e8fbc81142987ffb9568166eac6a5f2ed83d7383",
+"variants": []
+},
+{
+"name": "Tag · ENG.VLT.320.273",
+"code": "ENG.VLT.320.273",
+"key": "49ed44660e359f2590ef41564f87be042bd5c322",
+"variants": []
+},
+{
+"name": "Target type · ENG.VLT.320.274",
+"code": "ENG.VLT.320.274",
+"key": "b1f6b8de3a338e7c819e2e109933a70bd51b4dd0",
+"variants": []
+},
+{
+"name": "Tasks · ENG.VLT.320.275",
+"code": "ENG.VLT.320.275",
+"key": "b91d4a6c9941dd31fc897f8db41686ace760f391",
+"variants": []
+},
+{
+"name": "Type · ENG.VLT.320.279",
+"code": "ENG.VLT.320.279",
+"key": "db7e0b9f61619def3a4a83be4957fe8520574eb2",
+"variants": []
+},
+{
+"name": "Type properties · ENG.VLT.320.280",
+"code": "ENG.VLT.320.280",
+"key": "cfa1668b7c31b85df99938767c10ada61c4a6ce2",
+"variants": []
+},
+{
+"name": "Up · ENG.VLT.320.284",
+"code": "ENG.VLT.320.284",
+"key": "da1afac5c2abc668f4195633572c515334483734",
+"variants": []
+},
+{
+"name": "View definition · ENG.VLT.320.282",
+"code": "ENG.VLT.320.282",
+"key": "dcbc81b7e56f55a78cfc51774324403323c72d0b",
+"variants": []
+},
+{
+"name": "Width · ENG.VLT.320.283",
+"code": "ENG.VLT.320.283",
+"key": "88f89065c01b6b2f5da5bd25dabc7c932bc72791",
+"variants": []
+},
+{
+"name": "X · ENG.VLT.320.285",
+"code": "ENG.VLT.320.285",
+"key": "0fca19f409920ca331449babc4f77c27376a456b",
+"variants": []
+},
+{
+"name": "Header alignment · ENG.VLT.320.231",
+"code": "ENG.VLT.320.231",
+"key": "be655448bf341f7f5640362d509ccfd05cd359a3",
+"variants": []
+},
+{
+"name": "Properties view · ENG.VLT.320.288",
+"code": "ENG.VLT.320.288",
+"key": "e9d4352cb2e5df0119fbef23c5c89792df4403f6",
+"variants": []
+},
+{
+"name": "Shared with · ENG.VLT.320.289",
+"code": "ENG.VLT.320.289",
+"key": "c0f9af59c0fec8b2662ab4cf9b4f42d2703ff494",
+"variants": []
+},
+{
+"name": "object-header · option A (reference)",
+"code": "CVS.BLK.110.201",
+"key": "bb521fd70c12069b52516c43966c20ff01935226",
+"variants": []
+},
+{
+"name": "object-header · option B (reference)",
+"code": "CVS.BLK.110.206",
+"key": "82cda72ea275366e238352afd7dc09816d7283ee",
+"variants": []
+},
+{
+"name": "[Deprecated] views-bar/view-switcher",
+"code": "SHL.TOP.190.101",
+"key": "47ab64f98cfc736853b86c330bb1ba5d9ac92825",
+"variants": []
+},
+{
+"name": "[Deprecated] view-layout-picker",
+"code": "CVS.QRY.010.002",
+"key": "e6cf07b9c8697aaab62f741c56861386b781307a",
+"variants": []
+},
+{
+"name": "[Archived] menu-collection-chips",
+"code": "CVS.QRY.430.101",
+"key": "ec5bc6202e89af18cac1b8a3d489268560d18c8c",
+"variants": []
+},
+{
+"name": "[Archived] start-menu · Dec 14 version",
+"code": "SHL.STM.410.001",
+"key": "4f0902a0e715f02d6eaa45bd157ba2f127d37ecf",
+"variants": []
+},
+{
+"name": "[Deprecated] view-toolbar",
+"code": "CVS.QRY.010.009",
+"key": "0f80bfbdbf0b3c02056441851eea72b6bf379f86",
+"variants": []
+},
+{
+"name": "[Deprecated] menu-view-settings",
+"code": "CVS.QRY.410.201",
+"key": "e2fc29efca3d106bba0b119fc90caa287b7f56f5",
+"variants": []
+},
+{
+"name": "[Deprecated] submenu/menu-view-settings/layout",
+"code": "CVS.QRY.010.002",
+"key": "96a1d76aa3eb3febbef71be3e67b35e45e60d92a",
+"variants": []
+},
+{
+"name": "[Deprecated] submenu/menu-view-settings/filter",
+"code": "CVS.QRY.410.204",
+"key": "e9a6da603baba3e8f64612348cfa8746b9585600",
+"variants": []
+},
+{
+"name": "[Deprecated] submenu/menu-view-settings/sort",
+"code": "CVS.QRY.410.205",
+"key": "b703f8714cb102d85751ed30ba875a6a02cf94fe",
+"variants": []
+},
+{
+"name": "[Deprecated] grid-view",
+"code": "CVS.QRY.210.201",
+"key": "e7c06ab80d634c357796973b26d0965d3bf4166e",
+"variants": []
+},
+{
+"name": "[Deprecated] start-menu · Dec 25 version",
+"code": "SHL.STM.410.001",
+"key": "4ed4f5b2141ccb775a0aa89b3b967f5ae92b6277",
+"variants": []
+},
+{
+"name": "[Deprecated] main-canvas",
+"code": "CVS.BLK.010.001",
+"key": "2aba4b3d219e140ab63584fa65ba9912556f1435",
+"variants": []
+},
+{
+"name": "draft/calendar-event",
+"code": "CVS.QRY.260.202",
+"key": "cc54aaa9667f665a364a2ef7cab3d3d025c3d996",
+"variants": []
+},
+{
+"name": "draft/calendar-day",
+"code": "CVS.QRY.260.201",
+"key": "d60b62c22684e2c8fc410d38f7e2181cc15a7263",
+"variants": []
+},
+{
+"name": "draft/calendar-view",
+"code": "CVS.QRY.260.201",
+"key": "e2eabd91b821050a299ec6e9a1b306bcba429db7",
+"variants": []
+},
+{
+"name": "draft/calendar-week-view",
+"code": "CVS.QRY.260.202",
+"key": "0ef3878cd11f02d7cf55cbcd6f95d7fcf42d876f",
+"variants": []
+},
+{
+"name": "draft/view-toolbar",
+"code": "CVS.QRY.010.001",
+"key": "7b5f2e0662cb88e6cfdd554fe4227e1491fbedec",
+"variants": []
+},
+{
+"name": "draft/grid-view",
+"code": "CVS.QRY.210.201",
+"key": "0899c879ceedf16d2367ca87078fade3d8a3ca2c",
+"variants": []
+},
+{
+"name": "draft/list-view",
+"code": "CVS.QRY.250.101",
+"key": "4e10997812a85b8379e670c34e05049b596cfc20",
+"variants": []
+},
+{
+"name": "draft/gallery-card",
+"code": "CVS.QRY.240.101",
+"key": "e997dadbc029e4d67a09aa56de194e9af7516dc6",
+"variants": []
+},
+{
+"name": "draft/gallery-view",
+"code": "CVS.QRY.240.101",
+"key": "b020230c22d15b7936c07b1ccee75577b95a0838",
+"variants": []
+},
+{
+"name": "draft/kanban-column",
+"code": "CVS.QRY.220.201",
+"key": "4d9c5b0cbbca2003b1aeee4cc1676082bd9d578b",
+"variants": []
+},
+{
+"name": "draft/kanban-view",
+"code": "CVS.QRY.220.201",
+"key": "38e7f5ef83593ebe825995ea171a24d06f6fbd58",
+"variants": []
+},
+{
+"name": "draft/timeline-bar",
+"code": "CVS.QRY.280.202",
+"key": "3f69e9c181564e505865204449cc733acfa448cb",
+"variants": []
+},
+{
+"name": "draft/timeline-view",
+"code": "CVS.QRY.280.201",
+"key": "be84878e147dbcc6a0ffb894d39e0c9373fa359d",
+"variants": []
+},
+{
+"name": "draft/schedule-view",
+"code": "CVS.QRY.230.201",
+"key": "6012264a2fb154004699f6ab85580f9e6edf1106",
+"variants": []
+},
+{
+"name": "[Deprecated] view-toolbar",
+"code": "CVS.QRY.010.001",
+"key": "7df6827e8691194e51b0601b1908eb8a86bc22f7",
+"variants": []
+},
+{
+"name": "[Deprecated] property-card",
+"code": "CVS.BLK.120.201",
+"key": "3a8521003107ca7356e150d0dbbf0c92dce829bd",
+"variants": []
+},
+{
+"name": "draft/inspector-property",
+"code": "CVS.BLK.120.201",
+"key": "b53642e3d503f14640742db6a7e9d522cbd8dae8",
+"variants": []
+},
+{
+"name": "draft/add-property",
+"code": "CVS.BLK.120.202",
+"key": "0e1779e873e2ba63a1e326f76ee5dd3cd522902b",
+"variants": []
+},
+{
+"name": "draft/object-visibility",
+"code": "CVS.BLK.110.401",
+"key": "c820ba34b39c95b7830523c98ef5c738404989c0",
+"variants": []
+},
+{
+"name": "draft/inspector-section-header",
+"code": "CVS.BLK.150.101",
+"key": "98c06acddde3bc872402acac0dc8abc688ab1165",
+"variants": []
+},
+{
+"name": "draft/featured-properties",
+"code": "CVS.BLK.120.102",
+"key": "bba5459ca5c2229b492b5b5eb0d3fa8a42b060e6",
+"variants": []
+},
+{
+"name": "draft/object-row",
+"code": "CVS.BLK.150.101",
+"key": "1dba3c7ba1c29fd3a231fe0213477afb37d446d2",
+"variants": []
+},
+{
+"name": "draft/properties-panel",
+"code": "SHL.CXR.210.101",
+"key": "942fa8a77185158761705542f599883feb4cfd2a",
+"variants": []
+},
+{
+"name": "draft/property-card",
+"code": "CVS.BLK.120.201",
+"key": "17b8a8bd7224002f942856eec91f25d788c4e4c0",
+"variants": []
+},
+{
+"name": "draft/property-editor",
+"code": "CVS.SCM.110.201",
+"key": "e2ca6368cc57b3f701264b83a6dc920a0c01525a",
+"variants": []
+},
+{
+"name": "[Deprecated] type-editor",
+"code": "SHL.CXR.220.101",
+"key": "cd62bb65a0722811078092f8f70429692a6a16bc",
+"variants": []
+},
+{
+"name": "[Archived] type-chip",
+"code": "CVS.BLK.110.203",
+"key": "9416f813c60d7866f77498fd97f6e5842b5a093c",
+"variants": []
+},
+{
+"name": "draft/type-tile",
+"code": "",
+"key": "935bc917d539e973deb6c3ff21248ac2ac8e781e",
+"variants": []
+},
+{
+"name": "[Archived] draft/type-chip",
+"code": "CVS.BLK.110.203",
+"key": "0ef542e71ee2c85b48a08a069b540f7038997b46",
+"variants": []
+},
+{
+"name": "draft/type-picker-item",
+"code": "",
+"key": "5c2f605042b6ebf128f505590b8c798edaa9b500",
+"variants": []
+},
+{
+"name": "draft/type-list-row",
+"code": "CVS.SCM.010.001",
+"key": "923b96d45e5ee6bd66ddff3cffd2f36a40b160c8",
+"variants": []
+},
+{
+"name": "draft/type-property-placement",
+"code": "SHL.CXR.220.101",
+"key": "c44a301130ac409835eab1b730c6f102d9e978b2",
+"variants": []
+},
+{
+"name": "draft/type-picker",
+"code": "SHL.TOP.130.202",
+"key": "fc5a8d2fd01eb432b3363e567335fcc52c12d2c3",
+"variants": []
+},
+{
+"name": "draft/types-library",
+"code": "CVS.SCM.010.001",
+"key": "7d9b7af7ff0e88ad22d764d7729e3904a5884bb4",
+"variants": []
+},
+{
+"name": "draft/type-header",
+"code": "SHL.CXR.220.101",
+"key": "549a6ba3aac8c36321bf0bb4031a9520e4c4433f",
+"variants": []
+},
+{
+"name": "draft/type-edit-sidebar",
+"code": "SHL.CXR.220.101",
+"key": "d1620a494295067291c844dc03ed10308b9b008e",
+"variants": []
+},
+{
+"name": "draft/type-layout-preview",
+"code": "CVS.SCM.210.120",
+"key": "0065aa64f98903ce9dec22a38d58ef003402faf5",
+"variants": []
+},
+{
+"name": "draft/type-editor",
+"code": "SHL.CXR.220.101",
+"key": "c07826e0bb96f7f17701002678e460b9b3cd8f9d",
+"variants": []
+},
+{
+"name": "draft/template-card",
+"code": "CVS.SCM.400.101",
+"key": "a75ee1d6accc6bb77e562f8439fe86e913e2958d",
+"variants": []
+},
+{
+"name": "draft/template-picker",
+"code": "CVS.BLK.400.201",
+"key": "1d8d2403720fa67a9bbb1679152d47a8bc3834bd",
+"variants": []
+},
+{
+"name": "draft/template-editor-bar",
+"code": "CVS.SCM.220.201",
+"key": "cb11f19752726885352c080a392b946af8d6eea1",
+"variants": []
+},
+{
+"name": "[Deprecated] properties-panel",
+"code": "SHL.CRL.210.101",
+"key": "7fae93e9485fc640d9ccd418f4b076f523e0093b",
+"variants": []
+},
+{
+"name": "draft/settings-row",
+"code": "",
+"key": "34fbfb5780e6b5a2a33fbe903d283cda4e01601e",
+"variants": []
+},
+{
+"name": "draft/settings-section",
+"code": "",
+"key": "e19103923dd50bb8ce52dbfb378bcf6e60ec711f",
+"variants": []
+},
+{
+"name": "draft/settings-window",
+"code": "SHL.SET.080.001",
+"key": "b31185cdb99bc037c3a2c1cc1f636e9285f5f8f0",
+"variants": []
+},
+{
+"name": "draft/content-model",
+"code": "SHL.SET.080.001",
+"key": "22865bbd650cf6087dd3a14e69a11fe840c2b504",
+"variants": []
+},
+{
+"name": "draft/space-settings-window",
+"code": "SHL.SET.080.001",
+"key": "633d2a00f93337286f5f2342128370dc44cbce7c",
+"variants": []
+},
+{
+"name": "draft/graph-node",
+"code": "CVS.QRY.270.101",
+"key": "05a619ab575f1cd785cf8bc5b05b59a1fbfa2b58",
+"variants": []
+},
+{
+"name": "draft/graph-view",
+"code": "CVS.QRY.270.101",
+"key": "d5eb5b3a527a3afb871f9e54025c709e8bfa7153",
+"variants": []
+},
+{
+"name": "draft/graph-controls",
+"code": "CVS.QRY.270.201",
+"key": "96eb19a74af34e321ee10829d88d8e49e04f6ef9",
+"variants": []
+},
+{
+"name": "_v0/top-bar",
+"code": "",
+"key": "ceaa3390bce3a6b65c449ae2f07458844b715281",
+"variants": []
+},
+{
+"name": "draft/tempo-widget",
+"code": "TOL.TMP.310.101",
+"key": "04cdd0de4a77e3a3574c629f8197cd362aa37175",
+"variants": []
+},
+{
+"name": "draft/tempo-bar",
+"code": "TOL.TMP.150.101",
+"key": "fcadb322a744dcabeb167bf0efa7c0edd04362d8",
+"variants": []
+},
+{
+"name": "draft/bank-option-card",
+"code": "PLG.BNK.410.001",
+"key": "ce2a8ed62845683b719e5781646e442663806f71",
+"variants": []
+},
+{
+"name": "draft/bank-setup-choose-body",
+"code": "PLG.BNK.410.001",
+"key": "dff66df20be0003f5a0687bd99897c2dccde38e7",
+"variants": []
+},
+{
+"name": "draft/bank-account-select",
+"code": "PLG.BNK.410.401",
+"key": "5ff28d3a9e507dba340630734b242d767ca90670",
+"variants": []
+},
+{
+"name": "draft/bank-account-map-body",
+"code": "PLG.BNK.410.401",
+"key": "a9a4d230007ef9f4f168a9a47cd2624b562d9dcf",
+"variants": []
+},
+{
+"name": "draft/connected-bank-row",
+"code": "PLG.BNK.510.101",
+"key": "c6194013ef8903f490a26d7013e41a7aef51a7a4",
+"variants": []
+},
+{
+"name": "draft/connected-banks-body",
+"code": "PLG.BNK.510.101",
+"key": "c1d5616cacfc91467e7b3a069958afcb3f590ae2",
+"variants": []
+},
+{
+"name": "draft/bank-login-handoff-body",
+"code": "PLG.BNK.410.301",
+"key": "ffbc9f8c8da520f59e0a1fb22a5b8a452cc8077e",
+"variants": []
+},
+{
+"name": "draft/setup-modal-footer",
+"code": "SHL.PNL.030.201",
+"key": "cbb43f33b37c3e615516f04520bed57adf41f646",
+"variants": []
+},
+{
+"name": "draft/plugin-setup-modal",
+"code": "SHL.PNL.030.001",
+"key": "d4f7ff1fe817c1cddb189726b58f0a774dd29aaf",
+"variants": []
+},
+{
+"name": "[Deprecated] nav-row",
+"code": "SHL.ENT.011.012",
+"key": "47ef2582e76f47b96daec55a00375a2b0b34ef25",
+"variants": []
+},
+{
+"name": "[Deprecated] app-pin",
+"code": "SHL.ENT.011.075",
+"key": "01be59d101d098b5522a06de246f23010f565c84",
+"variants": []
+},
+{
+"name": "[Archived] menu/radio-row",
+"code": "SHL.ENT.011.032",
+"key": "8daf4203ce2250972c92fa65ddfdbcdcce6ee5d7",
+"variants": []
+},
+{
+"name": "[Deprecated] search-bar / Style=Label, State=rest",
+"code": "",
+"key": "1b206172b387ac2c2ac2a09ef53d7640fad6e968",
+"variants": []
+},
+{
+"name": "[Deprecated] Snackbar",
+"code": "SHL.ENT.011.072",
+"key": "dc7d53c5e82ec2a5d5d0ebe3b4285d99f2eca73a",
+"variants": []
+},
+{
+"name": "[Deprecated] Hover helper",
+"code": "SHL.ENT.011.073",
+"key": "8bdd8a84376c6aa0f0f0afda66ed5e8184bf0d28",
+"variants": []
+},
+{
+"name": "[Deprecated] header-property-tip",
+"code": "CVS.BLK.120.301",
+"key": "bf59014ebb40b84ede2057056687dd661ff1c1cd",
+"variants": []
+},
+{
+"name": "[Deprecated] app-rail (duplicate Edit)",
+"code": "SHL.ARL.260.201",
+"key": "c4369f96039561702505ad9d7b425075e54582d0",
+"variants": []
+},
+{
+"name": "[Deprecated] app-rail · Default/Dock Closed",
+"code": "",
+"key": "44320ef8cfe0693f18cac69a96c2f877d1e8f0cc",
+"variants": []
+},
+{
+"name": "[Deprecated] app-rail · Settings/Dock Open",
+"code": "",
+"key": "8fff9b191140499ad581941649b2e0b06224fe09",
+"variants": []
+},
+{
+"name": "[Deprecated] app-rail · Settings/Dock Closed",
+"code": "",
+"key": "ac1fd77514cc30ae896f159c74e18ac9d4d1c021",
+"variants": []
+},
+{
+"name": "[Deprecated] chip · status Default (merged into Green)",
+"code": "",
+"key": "1c25c696ef3a1440ce617f08cfb4b20dc9c64940",
+"variants": []
+},
+{
+"name": "[Deprecated] widget/header",
+"code": "SHL.WGT.110.001",
+"key": "b3ea496f4e77252e7cfc540891f12a353c2902d7",
+"variants": []
+},
+{
+"name": "[Deprecated] widget/container",
+"code": "SHL.WGT.310.001",
+"key": "54bf14b621d4ca494f284882cef4ff969d97c14a",
+"variants": []
+},
+{
+"name": "[Deprecated] bento-slot-card · Accent=Green",
+"code": "",
+"key": "2495f21e338d7a917b7dbd988ac380c44a239d82",
+"variants": []
+},
+{
+"name": "[Deprecated] bento-slot-card · Accent=Amber",
+"code": "",
+"key": "9c2095d15ca98e7968175bf2df26658706f73ed1",
+"variants": []
+},
+{
+"name": "[Deprecated] bento-slot-card · Accent=Purple",
+"code": "",
+"key": "a4879e21c94bff855cb2c07c3d6e6907c67412e9",
+"variants": []
+},
+{
+"name": "[Deprecated] bento-slot-card · Accent=Teal",
+"code": "",
+"key": "e183058e2d6d1ab43de79857dd0f88a3aadfa2a5",
+"variants": []
+},
+{
+"name": "[Archived] object-description",
+"code": "CVS.BLK.110.205",
+"key": "2e9d4c274645d17371672fabf18d7a5cbaba0c76",
+"variants": []
+},
+{
+"name": "[Archived] task card",
+"code": "CVS.QRY.220.202",
+"key": "f1b037612f0ac979bc0e0d48f592e59f330da4dc",
+"variants": []
+},
+{
+"name": "[Archived] task card · option B",
+"code": "CVS.QRY.220.202",
+"key": "3f66bfbb2881a980e296066772e985c06b03b79e",
+"variants": []
+},
+{
+"name": "[Archived] task card · option C",
+"code": "CVS.QRY.220.202",
+"key": "1bf68e69f7bf5172b42cf6e65cdd71097fd5d08b",
+"variants": []
+},
+{
+"name": "[Deprecated] task-row",
+"code": "SHL.ENT.011.024",
+"key": "c6ef419dfe5b147ec490eebd49c0f61f421b43e5",
+"variants": []
+},
+{
+"name": "[Archived] draft/task-card",
+"code": "CVS.QRY.220.202",
+"key": "7df5f35aeac521412af587ea62da618381deef00",
+"variants": []
+},
+{
+"name": "draft/task-row",
+"code": "SHL.ENT.011.024",
+"key": "09dc3298b3460e3416c56bd2fd85fd7d2d3aff9e",
+"variants": []
+},
+{
+"name": "draft/marketplace-card",
+"code": "EXT.MKT.212.201",
+"key": "9d5a84042c321757ac6c8ca2fa30e21d0fa633ea",
+"variants": []
+},
+{
+"name": "draft/hub-card",
+"code": "EXT.MKT.211.201",
+"key": "5d9848d0262fb52fe2c14aa4b1c1d7be81f8ba49",
+"variants": []
+},
+{
+"name": "draft/pack-preview",
+"code": "EXT.MKT.212.201",
+"key": "ddc11ee245d051842d24b120ea7087fa50674e01",
+"variants": []
+},
+{
+"name": "draft/marketplace-window",
+"code": "EXT.MKT.010.001",
+"key": "ca8ef028b408fc75b68645bd683e440b097f2f67",
+"variants": []
+},
+{
+"name": "[Deprecated] graph-view · pre-atomic",
+"code": "CVS.QRY.270.101",
+"key": "b9127e2af73230ddd37dce5c426b1caa48d1207a",
+"variants": []
+},
+{
+"name": "[Deprecated] graph-controls · pre-atomic",
+"code": "CVS.QRY.270.202",
+"key": "e15971f6070a307f15dd6a1ebc675e7be74c9956",
+"variants": []
+},
+{
+"name": "graph-controls",
+"code": "CVS.QRY.270.202",
+"key": "03a64f985fd6300c6d9d510f4b7aed53eb526d5a",
+"variants": []
+},
+{
+"name": ".property-catalog",
+"code": "CVS.SCM.010.005",
+"key": "2518dd1ac6068a1f0f06f9683f62bcd5a0af73b8",
+"variants": []
+},
+{
+"name": ".type-catalog",
+"code": "CVS.SCM.010.005",
+"key": "bc4ec227e25d8ed6bca4f0be3573302245ee138d",
+"variants": []
+},
+{
+"name": ".[Archived] context-rail/property-editor",
+"code": "SHL.RAL.260.001",
+"key": "4d5a784e5fa9574552c9a3517a8cbc020ea8e58f",
+"variants": []
+},
+{
+"name": ".[Archived] context-rail/type-editor",
+"code": "SHL.RAL.250.001",
+"key": "b6af216f632f84704145729f07636336872f4d97",
+"variants": []
+},
+{
+"name": "[Archived] property-editor",
+"code": "SHL.RAL.260.001",
+"key": "e434f4dc995b26d1c9e83f2e442a0ca79d19767a",
+"variants": []
+}
+]

@@ -1,16 +1,16 @@
 // Preview host for the new editor-layout parts (Figma "Powered Up Labs – Editor App UI").
-// Shows the Zone 4 document column (BlockView) beside the Zone 5 ObjectInspector,
+// Shows the Zone 4 document column (BlockView) beside the Zone 5 RightSideRailProperties,
 // with sample data from the Figma main window. Not mounted in CentralShell yet.
 
 import { CentralTokens } from "design-tokens.slint";
 import { UiObjectCard, UiProperty, UiBlock } from "models.slint";
 import { TagPill } from "primitives.slint";
 import { BlockView } from "blocks.slint";
-import { ObjectInspector } from "inspector.slint";
+import { RightSideRailProperties } from "rail/right-side-rail.slint";
 
-export { ObjectInspector } from "inspector.slint";
+export { RightSideRailProperties } from "rail/right-side-rail.slint";
 export { BlockView } from "blocks.slint";
-export { IconButton, TagPill, Avatar, NavItem, PropertyRow, ObjectRow } from "primitives.slint";
+export { TagPill, Avatar, NavItem, PropertyRow } from "primitives.slint";
 
 export component EditorLayoutPreview inherits Window {
     title: "Central – editor layout preview";
@@ -97,7 +97,7 @@ export component EditorLayoutPreview inherits Window {
                     HorizontalLayout {
                         padding-left: 46px;
                         Text {
-                            text: root.active-object.title;
+                            text: root.active-object.title == "" ? "Untitled" : root.active-object.title;
                             color: CentralTokens.color-text-primary;
                             font-size: CentralTokens.font-hero-title;
                             font-weight: 700;
@@ -119,7 +119,9 @@ export component EditorLayoutPreview inherits Window {
             }
         }
 
-        inspector := ObjectInspector {
+        inspector := RightSideRailProperties {
+            width: CentralTokens.layout-inspector-width;
+            horizontal-stretch: 0;
             active-object: root.active-object;
             properties <=> root.properties;
             backlinks: root.backlinks;

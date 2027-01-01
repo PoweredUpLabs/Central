@@ -30,7 +30,7 @@ export global Sprint23Bridge {
     in-out property <string> profile-icon: "";
     in-out property <string> profile-description: "";
     in-out property <string> home-summary: "";
-    in-out property <string> widget-summary: "";
+    in-out property <string> bento-summary: "";
     in-out property <string> sidebar-summary: "";
     in-out property <[Sprint23Row]> sidebar-rows: [];
     in-out property <string> folder-summary: "";
@@ -52,7 +52,7 @@ export global Sprint23Bridge {
     callback read-notices();
     callback save-profile(string, string, string);
     callback cycle-home();
-    callback cycle-widget();
+    callback cycle-bento();
     callback commit-sidebar(int, int);
     callback create-folder();
     callback commit-wiki(int, int);
@@ -173,7 +173,7 @@ component BinHit inherits Rectangle {
         width: 100%;
         height: 100%;
         accessible-role: list-item;
-        accessible-label: "SHL.SPC.240.204.DSK";
+        accessible-label: "SHL.RAL.240.204.DSK";
         accessible-value: "row:" + root.title;
         clicked => {
             Sprint23Bridge.toggle-bin(root.row-index);
@@ -206,7 +206,7 @@ component ProfileField inherits Rectangle {
             font-size: CentralTokens.font-body-sm;
             vertical-alignment: center;
             accessible-role: text;
-            accessible-label: "SHL.SPC.010.201.DSK";
+            accessible-label: "SHL.RAL.020.201.DSK";
             accessible-value: root.field + "=" + root.value;
         }
     }
@@ -252,8 +252,8 @@ export component Sprint23Chrome inherits Rectangle {
                 }
             }
 
-            if Sprint23Bridge.panel == "SHL.HST.410.201.DSK" : ActionCard {
-                dewey: "SHL.HST.410.201.DSK";
+            if Sprint23Bridge.panel == "SHL.ENT.410.201.DSK" : ActionCard {
+                dewey: "SHL.ENT.410.201.DSK";
                 caption: "Deep link";
                 summary: Sprint23Bridge.link-summary;
                 activate => {
@@ -306,7 +306,7 @@ export component Sprint23Chrome inherits Rectangle {
                 }
             }
 
-            if Sprint23Bridge.panel == "SHL.SPC.010.201.DSK" : VerticalLayout {
+            if Sprint23Bridge.panel == "SHL.RAL.020.201.DSK" : VerticalLayout {
                 spacing: CentralTokens.spacing-sm;
 
                 ProfileField {
@@ -328,7 +328,7 @@ export component Sprint23Chrome inherits Rectangle {
                 }
 
                 ActionCard {
-                    dewey: "SHL.SPC.010.201.DSK";
+                    dewey: "SHL.RAL.020.201.DSK";
                     caption: "Save Space";
                     summary: Sprint23Bridge.profile-summary;
                     activate => {
@@ -337,8 +337,8 @@ export component Sprint23Chrome inherits Rectangle {
                 }
             }
 
-            if Sprint23Bridge.panel == "SHL.SPC.110.202.DSK" : ActionCard {
-                dewey: "SHL.SPC.110.202.DSK";
+            if Sprint23Bridge.panel == "SHL.RAL.210.210.DSK" : ActionCard {
+                dewey: "SHL.RAL.210.210.DSK";
                 caption: "Space home";
                 summary: Sprint23Bridge.home-summary;
                 activate => {
@@ -346,20 +346,20 @@ export component Sprint23Chrome inherits Rectangle {
                 }
             }
 
-            if Sprint23Bridge.panel == "SHL.SPC.250.202.DSK" : ActionCard {
-                dewey: "SHL.SPC.250.202.DSK";
-                caption: "Type widget";
-                summary: Sprint23Bridge.widget-summary;
+            if Sprint23Bridge.panel == "SHL.RAL.350.202.DSK" : ActionCard {
+                dewey: "SHL.RAL.350.202.DSK";
+                caption: "Type bento";
+                summary: Sprint23Bridge.bento-summary;
                 activate => {
-                    Sprint23Bridge.cycle-widget();
+                    Sprint23Bridge.cycle-bento();
                 }
             }
 
-            if Sprint23Bridge.panel == "SHL.SPC.250.203.DSK" : VerticalLayout {
+            if Sprint23Bridge.panel == "SHL.RAL.350.203.DSK" : VerticalLayout {
                 spacing: CentralTokens.spacing-xs;
 
                 ActionCard {
-                    dewey: "SHL.SPC.250.203.DSK";
+                    dewey: "SHL.RAL.350.203.DSK";
                     caption: "Sidebar";
                     summary: Sprint23Bridge.sidebar-summary;
                     activate => { }
@@ -367,7 +367,7 @@ export component Sprint23Chrome inherits Rectangle {
 
                 for row[index] in Sprint23Bridge.sidebar-rows : DragHit {
                     row-index: index;
-                    dewey: "SHL.SPC.250.203.DSK";
+                    dewey: "SHL.RAL.350.203.DSK";
                     title: row.title;
                     commit(source, target) => {
                         Sprint23Bridge.commit-sidebar(source, target);
@@ -375,8 +375,8 @@ export component Sprint23Chrome inherits Rectangle {
                 }
             }
 
-            if Sprint23Bridge.panel == "SHL.SPC.270.201.DSK" : ActionCard {
-                dewey: "SHL.SPC.270.201.DSK";
+            if Sprint23Bridge.panel == "SHL.RAL.210.208.DSK" : ActionCard {
+                dewey: "SHL.RAL.210.208.DSK";
                 caption: "Journal";
                 summary: Sprint23Bridge.journal-summary;
                 activate => {
@@ -384,7 +384,7 @@ export component Sprint23Chrome inherits Rectangle {
                 }
             }
 
-            if Sprint23Bridge.panel == "SHL.SPC.240.204.DSK" : VerticalLayout {
+            if Sprint23Bridge.panel == "SHL.RAL.240.204.DSK" : VerticalLayout {
                 spacing: CentralTokens.spacing-xs;
 
                 for row[index] in Sprint23Bridge.bin-rows : BinHit {
@@ -393,7 +393,7 @@ export component Sprint23Chrome inherits Rectangle {
                 }
 
                 ActionCard {
-                    dewey: "SHL.SPC.240.204.DSK";
+                    dewey: "SHL.RAL.240.204.DSK";
                     caption: "Purge";
                     summary: "purge";
                     activate => {
@@ -402,7 +402,7 @@ export component Sprint23Chrome inherits Rectangle {
                 }
 
                 ActionCard {
-                    dewey: "SHL.SPC.240.204.DSK";
+                    dewey: "SHL.RAL.240.204.DSK";
                     caption: "Bin";
                     summary: Sprint23Bridge.bin-summary;
                     activate => {
@@ -411,7 +411,7 @@ export component Sprint23Chrome inherits Rectangle {
                 }
             }
 
-            if Sprint23Bridge.panel == "SHL.CHN.410.202.DSK" : VerticalLayout {
+            if Sprint23Bridge.panel == "SHL.DOK.410.202.DSK" : VerticalLayout {
                 spacing: CentralTokens.spacing-sm;
 
                 Text {
@@ -428,7 +428,7 @@ export component Sprint23Chrome inherits Rectangle {
                     font-size: CentralTokens.font-body-sm;
                     vertical-alignment: center;
                     accessible-role: text;
-                    accessible-label: "SHL.CHN.410.202.DSK";
+                    accessible-label: "SHL.DOK.410.202.DSK";
                     accessible-value: Sprint23Bridge.delete-summary;
                     edited => {
                         Sprint23Bridge.confirm-delete(self.text);

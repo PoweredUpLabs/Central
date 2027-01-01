@@ -558,7 +558,7 @@ fn set_user_version(conn: &Connection, version: i32) -> Result<(), VaultError> {
 
 /// Stable per-vault tag so parallel opens (e.g. tempdirs under `/tmp`) do not share
 /// backup directory names or prune each other's copies.
-fn migration_backup_vault_tag(vault_dir: &Path) -> String {
+pub(crate) fn migration_backup_vault_tag(vault_dir: &Path) -> String {
     let mut hasher = DefaultHasher::new();
     vault_dir
         .canonicalize()
@@ -645,7 +645,8 @@ pub fn run_migrations(conn: &Connection, vault_dir: Option<&Path>) -> Result<(),
     }
 
     if let Some(dir) = vault_dir {
-        if dir.exists() {
+        // A vault that is being made has nothing to back up yet.
+        if dir.exists() && !crate::vault_creation::is_unfinished_vault(dir) {
             backup_vault_before_migration(dir, current)?;
         }
     }

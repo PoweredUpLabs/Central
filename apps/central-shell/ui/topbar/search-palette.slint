@@ -17,6 +17,71 @@ export struct UiSearchHit {
     // CVS.BLK.140.006 — a done task's title is struck through.
     done: bool,
     selected: bool,
+    // Date header above this row ("Edited today"); empty inside a group.
+    group: string,
+}
+
+component TypeTab inherits Rectangle {
+    in property <string> text;
+    in property <string> key;
+    in property <bool> chosen;
+    callback clicked();
+
+    width: label.preferred-width + 2 * CentralTokens.spacing-sm;
+    height: 24px;
+    border-radius: CentralTokens.radius-md;
+    background: root.chosen || focus.has-focus ? CentralTokens.color-bg-surface-active : transparent;
+
+    label := Text {
+        text: root.text;
+        color: root.chosen ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
+        font-size: CentralTokens.font-body-sm;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    TouchArea {
+        accessible-role: button;
+        accessible-label: "SHL.TOP.120.301.DSK-tab";
+        accessible-value: "type|" + root.key;
+        accessible-action-default => { root.clicked(); }
+        clicked => { root.clicked(); }
+    }
+    focus := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if event.text == Key.Return || event.text == " " {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
+component FooterHint inherits HorizontalLayout {
+    in property <string> keys;
+    in property <string> action;
+    spacing: CentralTokens.spacing-xs;
+
+    Rectangle {
+        width: cap.preferred-width + 2 * CentralTokens.spacing-xs;
+        height: 20px;
+        border-radius: CentralTokens.radius-xs;
+        background: CentralTokens.color-bg-surface-elevated;
+        cap := Text {
+            text: root.keys;
+            color: CentralTokens.color-text-secondary;
+            font-size: CentralTokens.font-caption;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    Text {
+        text: root.action;
+        color: CentralTokens.color-text-muted;
+        font-size: CentralTokens.font-caption;
+        vertical-alignment: center;
+    }
 }
 
 export component SearchPalette inherits Rectangle {
@@ -44,6 +109,9 @@ export component SearchPalette inherits Rectangle {
 
     property <bool> can-create: root.query != "";
     property <int> row-count: root.hits.length + (root.can-create ? 1 : 0);
+
+    // Rust keeps the last filter; a freshly opened window starts with none.
+    init => { root.type-filter-changed(""); }
 
     visible: root.open;
     background: root.open ? #00000080 : transparent;
@@ -82,11 +150,9 @@ export component SearchPalette inherits Rectangle {
         width: min(640px, parent.width - 32px);
         x: (parent.width - self.width) / 2;
         y: max(24px, parent.height * 0.12);
-        height: min(480px, parent.height - self.y - 24px);
-        background: CentralTokens.color-bg-surface-elevated;
+        height: min(600px, parent.height - self.y - 24px);
+        background: CentralTokens.color-bg-surface-card;
         border-radius: CentralTokens.radius-lg;
-        border-width: 1px;
-        border-color: CentralTokens.color-border-subtle;
         drop-shadow-blur: 32px;
         drop-shadow-offset-y: 12px;
         drop-shadow-color: #00000070;
@@ -166,6 +232,7 @@ export component SearchPalette inherits Rectangle {
                                 }
                             }
                             edited => {
+                                list.content-y = 0;
                                 root.selected-index = 0;
                                 root.query-changed(self.text);
                             }
@@ -186,7 +253,38 @@ export component SearchPalette inherits Rectangle {
                 background: CentralTokens.color-border-subtle;
             }
 
-            if root.section-label != "" && root.hits.length > 0 : Text {
+            // Type tabs: press one to narrow, press it again for everything.
+            Flickable {
+                height: 36px;
+                viewport-width: max(self.width, tabs.preferred-width);
+                tabs := HorizontalLayout {
+                    alignment: start;
+                    padding: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-2xs;
+                    for tab in [
+                        { key: "note", text: "Notes" },
+                        { key: "task", text: "Tasks" },
+                        { key: "collection", text: "Collections" },
+                        { key: "query", text: "Queries" },
+                        { key: "bookmark", text: "Bookmarks" },
+                        { key: "efforts", text: "Efforts" },
+                        { key: "book", text: "Books" },
+                        { key: "person", text: "People" },
+                    ] : TypeTab {
+                        text: tab.text;
+                        key: tab.key;
+                        chosen: root.filter-type == tab.key;
+                        clicked => {
+                            root.filter-type = root.filter-type == tab.key ? "" : tab.key;
+                            list.content-y = 0;
+                            root.selected-index = 0;
+                            root.type-filter-changed(root.filter-type);
+                        }
+                    }
+                }
+            }
+
+            if root.section-label == "Objects" && root.hits.length > 0 : Text {
                 height: 28px;
                 x: CentralTokens.spacing-md;
                 text: root.section-label;
@@ -205,52 +303,82 @@ export component SearchPalette inherits Rectangle {
                 vertical-alignment: center;
             }
 
-            Flickable {
+            // The list takes all the room left, so the key hints below it stay on the
+            // card's bottom edge. The Flickable is sized from this box, so the number
+            // of rows never changes the box.
+            Rectangle {
                 vertical-stretch: 1;
-                viewport-height: rows.preferred-height;
+                min-height: 0px;
 
-                rows := VerticalLayout {
-                    padding: CentralTokens.spacing-xs;
-                    spacing: 2px;
+                list := Flickable {
+                    width: 100%;
+                    height: 100%;
+                    content-height: rows.preferred-height;
 
-                    for hit[index] in root.hits : Rectangle {
-                        height: hit.snippet == "" || hit.snippet == hit.title ? 40px : 52px;
-                        border-radius: CentralTokens.radius-md;
-                        background: index == root.selected-index ? CentralTokens.color-bg-surface-active : (row-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
-                        accessible-role: list-item;
-                        accessible-label: hit.block_id == "" ? "SHL.TOP.120.102.DSK" : "SHL.TOP.120.302.DSK";
-                        accessible-value: hit.object_id + "|" + hit.title + "|" + hit.snippet + "|" + hit.block_id;
+                    // Scrolls just far enough to show a row the arrow keys moved to.
+                    function reveal(top: length, bottom: length) {
+                        if top + self.content-y < 0px {
+                            self.content-y = -top;
+                        } else if bottom + self.content-y > self.height {
+                            self.content-y = self.height - bottom;
+                        }
+                    }
 
-                        HorizontalLayout {
-                            padding-left: CentralTokens.spacing-sm;
-                            padding-right: CentralTokens.spacing-sm;
-                            spacing: CentralTokens.spacing-sm;
+                    rows := VerticalLayout {
+                        padding: CentralTokens.spacing-xs;
+                        spacing: 2px;
 
-                            // Type badge in place of Anytype's object icon.
-                            Rectangle {
-                                width: 24px;
-                                height: 24px;
-                                y: (parent.height - self.height) / 2;
-                                border-radius: CentralTokens.radius-sm;
-                                background: CentralTokens.color-bg-surface-card;
-                                Text {
-                                    text: hit.title == "" ? "?" : (hit.type_name == "Task" ? "☐" : "≡");
-                                    color: CentralTokens.color-text-secondary;
-                                    font-size: CentralTokens.font-body-sm;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
+                        for hit[index] in root.hits : VerticalLayout {
+                            property <bool> highlighted: index == root.selected-index;
+                            changed highlighted => {
+                                if self.highlighted {
+                                    list.reveal(self.y - rows.padding, self.y + self.height + rows.padding);
                                 }
                             }
 
-                            VerticalLayout {
-                                horizontal-stretch: 1;
-                                alignment: center;
-                                spacing: 2px;
+                            if hit.group != "" : Text {
+                                height: 28px;
+                                x: CentralTokens.spacing-sm;
+                                text: hit.group;
+                                color: CentralTokens.color-text-muted;
+                                font-size: CentralTokens.font-caption;
+                                vertical-alignment: center;
+                            }
+                            Rectangle {
+                            height: hit.snippet == "" || hit.snippet == hit.title ? 48px : 60px;
+                            border-radius: CentralTokens.radius-md;
+                            background: index == root.selected-index ? CentralTokens.color-bg-surface-active : (row-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
+                            accessible-role: list-item;
+                            accessible-label: hit.block_id == "" ? "SHL.TOP.120.102.DSK" : "SHL.TOP.120.302.DSK";
+                            accessible-value: hit.object_id + "|" + hit.title + "|" + hit.snippet + "|" + hit.block_id;
 
-                                HorizontalLayout {
-                                    spacing: CentralTokens.spacing-sm;
+                            HorizontalLayout {
+                                padding-left: CentralTokens.spacing-sm;
+                                padding-right: CentralTokens.spacing-sm;
+                                spacing: CentralTokens.spacing-sm;
+
+                                // Type badge in place of Anytype's object icon.
+                                Rectangle {
+                                    width: 24px;
+                                    height: 24px;
+                                    y: (parent.height - self.height) / 2;
+                                    border-radius: CentralTokens.radius-sm;
+                                    background: CentralTokens.color-bg-surface-card;
+                                    Text {
+                                        text: hit.title == "" ? "?" : (hit.type_name == "Task" ? "☐" : "≡");
+                                        color: CentralTokens.color-text-secondary;
+                                        font-size: CentralTokens.font-body-sm;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    alignment: center;
+                                    spacing: 2px;
+
                                     StrikeTitle {
-                                        horizontal-stretch: 1;
                                         text: hit.title == "" ? "Untitled" : hit.title;
                                         done: hit.done;
                                         font-size: CentralTokens.font-body-sm;
@@ -260,63 +388,80 @@ export component SearchPalette inherits Rectangle {
                                         text: hit.type_name;
                                         color: CentralTokens.color-text-muted;
                                         font-size: CentralTokens.font-caption;
-                                        vertical-alignment: center;
+                                    }
+
+                                    if hit.snippet != "" && hit.snippet != hit.title : Text {
+                                        text: hit.snippet;
+                                        color: CentralTokens.color-text-secondary;
+                                        font-size: CentralTokens.font-caption;
+                                        overflow: elide;
                                     }
                                 }
+                            }
 
-                                if hit.snippet != "" && hit.snippet != hit.title : Text {
-                                    text: hit.snippet;
-                                    color: CentralTokens.color-text-secondary;
-                                    font-size: CentralTokens.font-caption;
+                            row-touch := TouchArea {
+                                clicked => {
+                                    root.selected-index = index;
+                                    root.choose(index, false);
+                                }
+                            }
+                            }
+                        }
+
+                        if root.can-create : Rectangle {
+                            property <bool> highlighted: root.selected-index == root.hits.length;
+                            changed highlighted => {
+                                if self.highlighted {
+                                    list.reveal(self.y - rows.padding, self.y + self.height + rows.padding);
+                                }
+                            }
+                            height: 40px;
+                            border-radius: CentralTokens.radius-md;
+                            background: root.selected-index == root.hits.length ? CentralTokens.color-bg-surface-active : (create-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
+                            accessible-role: button;
+                            accessible-label: "SHL.TOP.120.401.DSK";
+                            accessible-value: root.query;
+
+                            HorizontalLayout {
+                                padding-left: CentralTokens.spacing-sm;
+                                padding-right: CentralTokens.spacing-sm;
+                                spacing: CentralTokens.spacing-sm;
+                                Text {
+                                    width: 24px;
+                                    text: "+";
+                                    color: CentralTokens.color-accent-text-accent;
+                                    font-size: CentralTokens.font-body-md;
+                                    font-weight: 700;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                Text {
+                                    horizontal-stretch: 1;
+                                    text: "Create note “" + root.query + "”";
+                                    color: CentralTokens.color-text-primary;
+                                    font-size: CentralTokens.font-body-sm;
+                                    vertical-alignment: center;
                                     overflow: elide;
                                 }
                             }
-                        }
 
-                        row-touch := TouchArea {
-                            clicked => {
-                                root.selected-index = index;
-                                root.choose(index, false);
+                            create-touch := TouchArea {
+                                clicked => { root.choose(root.hits.length, false); }
                             }
-                        }
-                    }
-
-                    if root.can-create : Rectangle {
-                        height: 40px;
-                        border-radius: CentralTokens.radius-md;
-                        background: root.selected-index == root.hits.length ? CentralTokens.color-bg-surface-active : (create-touch.has-hover ? CentralTokens.color-bg-surface-card : transparent);
-                        accessible-role: button;
-                        accessible-label: "SHL.TOP.120.401.DSK";
-                        accessible-value: root.query;
-
-                        HorizontalLayout {
-                            padding-left: CentralTokens.spacing-sm;
-                            padding-right: CentralTokens.spacing-sm;
-                            spacing: CentralTokens.spacing-sm;
-                            Text {
-                                width: 24px;
-                                text: "+";
-                                color: CentralTokens.color-accent-primary;
-                                font-size: CentralTokens.font-body-md;
-                                font-weight: 700;
-                                horizontal-alignment: center;
-                                vertical-alignment: center;
-                            }
-                            Text {
-                                horizontal-stretch: 1;
-                                text: "Create note “" + root.query + "”";
-                                color: CentralTokens.color-text-primary;
-                                font-size: CentralTokens.font-body-sm;
-                                vertical-alignment: center;
-                                overflow: elide;
-                            }
-                        }
-
-                        create-touch := TouchArea {
-                            clicked => { root.choose(root.hits.length, false); }
                         }
                     }
                 }
+            }
+
+            HorizontalLayout {
+                height: 36px;
+                alignment: start;
+                padding: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-md;
+                FooterHint { keys: "↑ ↓"; action: "Navigate"; }
+                FooterHint { keys: "Esc"; action: "Close"; }
+                FooterHint { keys: "↵"; action: "Open"; }
+                if root.split-available : FooterHint { keys: "Alt ↵"; action: "Open beside"; }
             }
         }
     }

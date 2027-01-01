@@ -19,6 +19,7 @@ mod seams;
 
 #[cfg(feature = "host")]
 pub mod registry;
+pub mod setup;
 
 pub use local_runtime::{
     ContributedLocalRuntime, ContributedModel, ContributedProviderApi, ContributedRuntimeEndpoint,

@@ -20,16 +20,15 @@ pub fn shl_set_220_201_reset_wipe_local_vault() {
                 flag.store(true, Ordering::SeqCst);
             });
 
-        let opener: Vec<_> =
-            ElementHandle::find_by_element_id(&window, "CentralShell::open-settings").collect();
-        opener[0].single_click(PointerEventButton::Left).await;
-        // Settings opens on Identity (SHL.SET.070.002), where "Remove vault" lives.
-        assert_eq!(
-            window
-                .global::<central_shell::SettingsUiBridge>()
-                .get_settings_tab(),
-            "identity"
-        );
+        window
+            .global::<central_shell::CentralUiBridge>()
+            .set_settings_modal_open(true);
+        slint::platform::update_timers_and_animations();
+        // "Remove vault" lives under Vault & storage (SHL.SET.070.006).
+        window
+            .global::<central_shell::SettingsUiBridge>()
+            .set_settings_tab("vault".into());
+        slint::platform::update_timers_and_animations();
 
         let reset: Vec<_> =
             ElementHandle::find_by_accessible_label(&window, "SHL.SET.220.201.DSK").collect();

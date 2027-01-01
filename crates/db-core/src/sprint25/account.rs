@@ -61,7 +61,7 @@ impl Sprint25Session {
         self.put(
             "person-ada-maps",
             PERSONAL,
-            ObjectType::Person,
+            ObjectType::Profile,
             "Ada",
             &[
                 ("short_id", text("ada.7f3a91c2")),
@@ -72,7 +72,7 @@ impl Sprint25Session {
         self.put(
             "person-ada-notes",
             PERSONAL,
-            ObjectType::Person,
+            ObjectType::Profile,
             "Ada",
             &[
                 ("short_id", text("ada.19c4e0b8")),
@@ -192,7 +192,7 @@ impl Sprint25Session {
     }
 
     pub(crate) fn member_label(&self) -> Result<String, VaultError> {
-        let mut people = self.docs_typed(PERSONAL, &ObjectType::Person)?;
+        let mut people = self.docs_typed(PERSONAL, &ObjectType::Profile)?;
         people.retain(|doc| doc.title() == "Ada");
         people.sort_by(|left, right| ptext(left, "short_id").cmp(&ptext(right, "short_id")));
         let mut parts = vec![format!("count:{}", people.len())];
@@ -363,7 +363,7 @@ impl Sprint25Session {
         )
     }
 
-    pub(crate) fn runner_label(&self) -> Result<String, VaultError> {
+    pub fn runner_label(&self) -> Result<String, VaultError> {
         let rows = self.device_rows()?;
         let runner = rows
             .iter()
@@ -379,7 +379,7 @@ impl Sprint25Session {
         Ok(format!("runner:{runner}|choices:{choices}"))
     }
 
-    pub(crate) fn act_runner(&self) -> Result<(), VaultError> {
+    pub fn act_runner(&self) -> Result<(), VaultError> {
         let rows = self.device_rows()?;
         let Some(next) = rows.iter().find(|row| !row.scheduled && !row.removed) else {
             return Ok(());

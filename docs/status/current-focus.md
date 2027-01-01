@@ -1,141 +1,91 @@
 # Current focus — read this before you start
 
 > Handoff for any agent or person joining Central work. Last updated
-> 2026-12-10 (America/Denver). Update this file when the focus changes, and
-> add what you did to [`CHANGELOG.md`](../../CHANGELOG.md).
->
-> Statements marked **(chat)** come from Powerline's decisions in the project
-> chat on 2026-12-03 and are not yet written anywhere else in this repo.
-> Statements marked **(unconfirmed)** could not be checked on GitHub when this
-> was written.
+> 2026-12-28 (America/Denver), against `staging` at `41d57f3` (#1039). Update
+> this file when the focus changes, and add what you did to
+> [`CHANGELOG.md`](../../CHANGELOG.md). Issue handoff comments are newer than
+> this file and win when they disagree.
 
-## 1. Goal alignment
+## 1. Goal
 
-Top priority, in this order:
+Clear the MVP and GUI project boards: finish the Slint UI in
+`apps/central-shell/ui` to match Figma, and encrypt the vault at rest. Testing
+follows on `staging` (manual test blocks are in #159).
 
-1. **The Slint UI** in `apps/central-shell/ui`: the editor, properties panel,
-   shell controls and their Dewey codes.
-2. **The Figma design docs**: the working Figma file and the coming team
-   library, which the Slint UI is built from.
-3. **The user-interface changes** that follow from both: own component
-   library and icons, Anytype-like look, Dewey v4 codes everywhere.
+Merge rules for this push are in [`AGENTS.md`](../../AGENTS.md).
 
-The aim right now is a staging test build Powerline can install and look at
-(next stamp: `v26.12.03b2`).
+## 2. In flight
 
-**Build on this work. Do not overwrite it.** Before you change a file, check
-whether one of the open PRs below already changes it, and branch from that
-work or wait for it to merge.
+### Recently merged into `staging`
 
-## 2. Where things were left (2026-12-03)
+- Left and right side rails: #1030, #1032.
+- Vault encryption: new vaults (#1026), existing vaults migrate on open
+  (#1029), files and change payloads sealed with AES-256-GCM (#1031).
+- Lock on reopen (#1018) and the Vault Entry paths (#1016).
+- Two `central-shell` repo checks fixed (#1039).
 
-**Later on 2026-12-03:** #72, #76, #77, #78, #79, #80, #81 and #82 are merged into
-`staging`, and the architecture doc is now [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md).
-The table below shows the state before those merges; its follow-ups still stand.
+### Open pull requests — do not redo
 
-### Open pull requests — do not redo or revert
+| PR | What it holds | State |
+|----|---------------|-------|
+| [#1033](https://github.com/PoweredUpLabs/Central/pull/1033) | Sign out dialog (`CNTRL-F-304`) | Open |
+| [#1034](https://github.com/PoweredUpLabs/Central/pull/1034) | Left rail Pinned block, Saved views hidden (`CNTRL-F-067`) | Open |
+| [#1036](https://github.com/PoweredUpLabs/Central/pull/1036) | Favorites section heading code (`SHL.RAL.210.012`) | Open |
+| [#1037](https://github.com/PoweredUpLabs/Central/pull/1037), [#1038](https://github.com/PoweredUpLabs/Central/pull/1038) | Vault encryption: JSON side files, thumbnails, temp files, backups (`CNTRL-B-027`) | Open |
+| [#1035](https://github.com/PoweredUpLabs/Central/pull/1035) | ACP adapter, outside MCP client, tool loop (Rust core of #328, `CNTRL-F-016`) | Open, waiting on Powerline |
+| [#326](https://github.com/PoweredUpLabs/Central/pull/326) | Plugin bento seam, wake timers, notices, default install (`CNTRL-F-060`) | Parked; brought up to date with `staging` 2026-12-28, waiting on Powerline |
+| [#328](https://github.com/PoweredUpLabs/Central/pull/328) | Core moved to #1035. Still only here: Outside tools card, grant storage on the Agent, outside-servers setting | Parked |
+| [#289](https://github.com/PoweredUpLabs/Central/pull/289) | Copy of CI workflows onto `main` | Parked; no longer needed since `staging` became the default branch |
+| [#260](https://github.com/PoweredUpLabs/Central/pull/260) | Older Actions rework and shell test fixes | Parked draft, conflicts widely |
 
-| PR | Branch | Base | State | What it holds |
-|----|--------|------|-------|---------------|
-| [#72](https://github.com/PoweredUpLabs/Central/pull/72) | `claude/slint-properties-panel-9fxf84` | `main` | Open, ready for review | ObjectInspector (properties panel), BlockView, editor primitives, EditorLayoutPreview; Dewey codes on new and older shell controls; `tests/support/dewey_select.rs`; proposed codes in `docs/taxonomy/dewey-proposed.md`. Being brought up to date with `staging` **(unconfirmed)**. |
-| [#76](https://github.com/PoweredUpLabs/Central/pull/76) | `claude/project-thread-w5hdly` | `staging` | Draft | SemVer for public releases (§1b of `docs/versioning/versioning.md`); `design-tokens.slint` header points at the Dewey v4 Figma file. |
-| [#77](https://github.com/PoweredUpLabs/Central/pull/77) | `claude/project-thread-7opxyb` | `staging` | Merged 2026-12-03 | Material Design removed from code and docs; `docs/rules/design-system.md`; work-tracking rule in `docs/rules/agent-mandate.md`. |
-| Link fix (no number yet) | on Deandra | `staging` | Landed as `docs/ARCHITECTURE.md` | The architecture doc lives at `docs/ARCHITECTURE.md`. Design-process guides live in `Design/design-process/`. |
+"Parked" means a comment on the PR holds it until the GUI design pass and
+component rebuild. Don't merge or close those without Powerline.
 
-Merged into `staging` on 2026-12-03: #73 (ignore `releases/`), #74 (draft
-GitHub Releases, `scripts/release.sh`, `docs/releases.md`), #75
-(design-process guides). See [`CHANGELOG.md`](../../CHANGELOG.md).
+### Next, by handoff
 
-### Known follow-ups (left on purpose by those PRs)
+| Area | Next | Handoff on |
+|------|------|------------|
+| Shell / UI | Rest of the left rail (header buttons and menus, default types, space menu, Manage sections), new-object and context menus, then central menu, start menu, property format change, type header | #857 |
+| Vault encryption | Seal thumbnails, JSON side files, import temp files and backups; re-seal old data; rework key storage | #1022 |
+| App lock | Check an open popup can't stay above the idle auto-lock; "Forget key on this device" has no UI | #553 |
+| Vault Entry | Default Getting Started note (#1003); click through the Friends and Community paths | #377 |
+| Settings | After the Team Library is published: point screens at library masters, add `080.007` to `dewey.md` | #1028 |
 
-- #72: rail width closed (`CNTRL-B-004` / #127 /
-  [#188](https://github.com/PoweredUpLabs/Central/pull/188)). Code, docs and
-  tests are 200 / 64 / 0 for the channel sidebar and 200 / 0 for widgets.
-  Figma Staging page token is owner-only. The nine proposed Dewey codes need
-  Powerline's approval before the controls change.
-- #76: `scripts/release.sh` can't cut `vX.Y.Z` yet; the update notice ignores
-  pre-release ordering; PKGBUILDs need `epoch=1`.
-- #77: the Slint `material-dark` build style is gone (`CNTRL-T-004` switched
-  `apps/central-shell/build.rs` to `fluent-dark`). The 17 icons in `ui/icons`
-  are Material Symbols placeholders until the Figma icon set is exported
-  (`CNTRL-T-005`); #72 adds two Material comments.
-- `Design/design-process/README.md` still describes page 2 of the Figma file as
-  empty and doesn't list page 4 or the team library. Fix it after #72 and #77
-  merge.
+### Waiting on Powerline
 
-### Builds
+- Publish the Figma Team Library; the Settings pass is paused until then (#1028).
+- Approve the settings page contents, keep or delete the archived screens, and
+  pick the sidebar for Object types and Properties (#1028).
+- Vault entry background: Figma `#121214` or the app's `#18181B` (#857 log).
+- The parked PRs above.
 
-- `v26.12.03b1` and `v26.12.02b3` are draft GitHub Releases (Linux only), not
-  published. `v26.12.03b2` comes after #72 and #76 merge.
-- GitHub Actions is blocked by a billing problem, so PR checks don't start.
-  **Local checks on Deandra stand in for Actions** (`cargo test`, clippy, fmt),
-  with results posted on each PR **(chat)**. `staging` does not require
-  GitHub's checks to merge. The Windows build needs Actions and is on hold.
+## 3. Checks and known failures
 
-## 3. Figma — do not overwrite
+- GitHub Actions is deprecated (Dec 31, 2026): run checks locally. The workflows in
+  `.github/workflows/` don't run. Paste the summary lines into the PR.
+- `cargo test -p central-shell --test shl --test smoke` on `00b8b9c`, run in a
+  sandbox with no display: `smoke` is clean after #1039. In `shl`, four rail
+  tests fail (`shl_ral_020_001_space_rail_anytype_layout`,
+  `shl_ral_dashboard_openers`, `shl_ral_240_001_bin_page`,
+  `shl_ral_320_204_full_width`). `shl_ent_080_203` and `shl_ent_090_202` also
+  failed, on a socket permission and a missing clipboard, so re-run those two
+  outside a sandbox. The other test targets were not run; issue comments count
+  about 37 failures across `central-shell`.
+- Also failing on `staging`: `cargo test -p central-plugin-ai` targets `agt`
+  (the harness panics when run with no test name) and `agt_run_110_201`.
+- Logged in #159: `shl_set_240_202_unsafe_folders_are_refused` (`db-core`, on
+  Linux) and `eng_srv_040_205_client_config_round_trip` (`server-node`).
 
-| File | Status | Notes |
-|------|--------|-------|
-| **Central — Screens & Workflows (Dewey v4)** <https://www.figma.com/design/6VXAVTK9pJc1hTw0nyKvhu> | Working file, source for Slint | Page 1 Production, page 2 Dev / Staging, page 3 Components, page 4 "Merged from older files". |
-| **Central — Team Library** | Being built **(chat)** | Shared components, colours (mostly black, grey and white), text styles (header, subheader, title, body), icons, collapsible toggle headings. Not published yet. |
-| Central — v4 Dewey Wireframes | Retired | Powerline is deleting it **(chat)**. Do not use. |
-| Central — Anytype / Sovereign OS Design System | Retired | Powerline is deleting it **(chat)**. Replaced by `CentralTokens`. |
-
-Screens on the working file that new work must keep:
-
-- **Vault login and setup** (Dev / Staging): `SHL.SET.010` Vault welcome,
-  `020` Your vault key, `030` Make it yours, `040` Setting up your vault,
-  `050` Open a vault with its key, `060` Unlock with PIN (all `.DSK`).
-- **Settings window** `SHL.SET.070.001`–`SHL.SET.070.010` (`.DSK`): Security,
-  Identity, Appearance, Editor, Language & region, Vault & storage, Devices,
-  API keys, Shortcuts & help, Updates.
-- **Set a PIN dialog** `SHL.SET.410.001.DSK`.
-- **Page 4 "Merged from older files"**: 12 Anytype-style menus, three
-  `Central/shadow-*` effect styles, and the screens
-  `CVS.QRY.110.204.DSK`, `CVS.BLK.240.303.DSK`, `SHL.SPC.250.201.DSK`.
-
-These `SHL.SET` codes are in Figma only. They still need rows in
-`docs/taxonomy/` once #72 is merged; don't reuse them for anything else. Some
-sample data on the Settings screens (device names, API key names, storage
-sizes) is made up.
-
-## 4. Decisions to follow
-
-| Decision | Source |
-|----------|--------|
-| No Material 3 / Google Material Design. Central builds its own components and icons in Figma, implemented in Slint and reused for the WebAssembly web app. | #77, [`docs/rules/design-system.md`](../rules/design-system.md) |
-| The GUI looks like Anytype (dark, quiet, object-first). | `Design/design-process/README.md` |
-| Every component, page, feature, Slint control and Figma layer carries its Dewey v4 code, so breakages can be found by code. Nobody invents a code; uncoded items are marked `UNCODED · …` and go to `Design/design-process/findings.md`. | **(chat)**, `Design/design-process/README.md`, `Design/design-process/labeling.md` |
-| Source-of-truth order: GitHub docs, then Figma, then Slint. | `Design/design-process/README.md` |
-| Vault key: 12 words, used once to sign a device in to a vault, which then stays signed in. It must be stored offline (text file or password manager). If lost, the vault can't be recovered by anyone. | **(chat)**, Figma screens `SHL.SET.020`, `050` |
-| PIN login is optional and off by default. It is turned on in Settings, not asked for in first-run setup, and the Unlock screen shows only when it is on. | **(chat)**, Figma `SHL.SET.060`, `070.001`, `410.001` |
-| Chat, sites, members, multiplayer and the Windows build are off the MVP but stay on the roadmap. | **(chat)** |
-| Work items go on Powerline's "Central Development Feature Map / Roadmap" board in their Anytype main workspace, using the **New task** template and the **Central** tag. | **(chat)**; the template and tag rule is in #77's `agent-mandate.md` change |
-| Public releases use SemVer from `0.1.0`; batch builds are nightly pre-releases. | #76 |
-| Local checks on Deandra replace GitHub Actions while billing is blocked. | **(chat)** |
-
-## 5. Where each source of truth lives
+## 4. Where each source of truth lives
 
 | Concern | Where |
 |---------|-------|
+| Agent rules | [`AGENTS.md`](../../AGENTS.md), [`docs/rules/agent-guide.md`](../rules/agent-guide.md) |
 | Product architecture | [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md) |
-| Agent rules | [`docs/rules/agent-mandate.md`](../rules/agent-mandate.md) |
-| Design system rule | [`docs/rules/design-system.md`](../rules/design-system.md) |
-| Dewey v4 registry | [`docs/taxonomy/dewey.md`](../taxonomy/dewey.md) and `docs/taxonomy/v4-*.yaml` |
-| Roadmap and sprint plan | [`docs/roadmap.md`](../roadmap.md), [`docs/sprint-plan.md`](../sprint-plan.md) |
-| Design process (Figma ↔ Dewey ↔ Slint) | [`Design/design-process/`](../../Design/design-process/) |
-| Versioning and releases | [`docs/versioning/versioning.md`](../versioning/versioning.md), [`docs/releases.md`](../releases.md) |
-| UI kit versions | [`docs/versioning/ui-kit-changelog.md`](../versioning/ui-kit-changelog.md) |
+| Design system | [`docs/rules/design-system.md`](../rules/design-system.md) |
+| Figma to Slint | [`docs/design/figma-to-slint-pipeline.md`](../design/figma-to-slint-pipeline.md) |
+| Dewey registry | [`docs/taxonomy/dewey.md`](../taxonomy/dewey.md) |
 | Slint UI and tokens | `apps/central-shell/ui/`, `design-tokens.slint` (`CentralTokens`) |
+| Versioning and releases | [`docs/versioning/versioning.md`](../versioning/versioning.md), [`docs/releases.md`](../releases.md) |
+| Task board | GitHub Projects "Central"; issue labels show who has what |
 | Change history | [`CHANGELOG.md`](../../CHANGELOG.md) |
-| Figma | Section 3 above |
-| Task board | Anytype, section 4 above (not in this repo) |
-
-## 6. Before you start
-
-1. Read this file, [`CHANGELOG.md`](../../CHANGELOG.md) and the open PRs.
-2. Branch from `staging` (or from an open PR's branch if your work depends on
-   it). Don't force-push or rebase someone else's branch.
-3. Keep Dewey codes on everything you add; follow the design gates.
-4. When you finish, add an entry under `[Unreleased]` in `CHANGELOG.md` with
-   your PR, and update sections 2 and 3 here if you changed what's in flight.

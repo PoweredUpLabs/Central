@@ -1,5 +1,5 @@
 // Central block views for the object page editor (Zone 4 document column).
-// Source: Figma "Powered Up Labs – Editor App UI", node "Zone 4 · ObjectEditor".
+// Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1100:15276` (`CVS.BLK.010.001.DSK`).
 // BlockView switches on UiBlock.block_type:
 //   "paragraph" -> TextBlock, "h1" / "h2" -> HeadingBlock, "todo" -> TodoBlock,
 //   "code" -> CodeBlock (meta = language), "callout" -> CalloutBlock.
@@ -51,11 +51,11 @@ export component TextBlock inherits VerticalLayout {
     callback split-requested();
     callback merge-requested();
 
-    padding-top: 3px;
-    padding-bottom: 3px;
+    padding-top: 6px;
+    padding-bottom: 6px;
 
     Rectangle {
-        min-height: input.preferred-height;
+        min-height: max(32px, input.preferred-height);
 
         input := BlockText {
             width: parent.width;
@@ -118,7 +118,7 @@ export component TodoBlock inherits HorizontalLayout {
             width: 18px;
             height: 18px;
             source: root.checked ? CentralIcons.check-box : CentralIcons.check-box-blank;
-            colorize: root.checked ? CentralTokens.color-accent-primary : CentralTokens.color-text-secondary;
+            colorize: root.checked ? CentralTokens.color-accent-text-accent : CentralTokens.color-text-secondary;
         }
 
         TouchArea {
@@ -247,7 +247,7 @@ export component CalloutBlock inherits VerticalLayout {
                     width: 18px;
                     height: 18px;
                     source: CentralIcons.lightbulb;
-                    colorize: CentralTokens.color-accent-primary;
+                    colorize: CentralTokens.color-accent-text-accent;
                 }
             }
 
