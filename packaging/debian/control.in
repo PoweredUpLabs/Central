@@ -3,7 +3,7 @@ Version: @DEB_VERSION@
 Section: utils
 Priority: optional
 Architecture: amd64
-Maintainer: Powered Up Labs <93795993+PoweredUpLabs@users.noreply.github.com>
+Maintainer: Powered Up Labs <powereduplabs@gmail.com>
 Depends: libfontconfig1, libfreetype6, libxkbcommon0, libxkbcommon-x11-0, libgl1, libegl1, libwayland-client0, libwayland-cursor0, libwayland-egl1, libx11-6, libxcursor1, libxrandr2, libxi6, libssl3, libxcb-render0, libxcb-shape0, libxcb-xfixes0, libxcb1, libpango-1.0-0, libpangocairo-1.0-0, libcairo2, libglib2.0-0, zlib1g, libgcc-s1, libc6 (>= 2.35), hicolor-icon-theme
 Recommends: xdg-desktop-portal
 Installed-Size: @INSTALLED_SIZE@
