@@ -1349,6 +1349,7 @@ export component SchemaWorkspace inherits Rectangle {
             accessible-role: groupbox;
             accessible-label: "SHL.RAL.230.002.DSK";
             accessible-value: SchemaUiBridge.option_property_name;
+            // dewey-exempt: absorbs clicks so the backdrop does not close the panel
             TouchArea { }
             FocusScope {
                 key-pressed(event) => {
@@ -1415,6 +1416,7 @@ export component SchemaWorkspace inherits Rectangle {
         width: parent.width;
         height: parent.height;
         z: 50;
+        // dewey-exempt: backdrop, a click outside closes what is in front
         TouchArea {
             clicked => { SchemaUiBridge.add_option_popover_open = false; }
         }
