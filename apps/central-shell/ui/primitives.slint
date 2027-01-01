@@ -713,12 +713,8 @@ export component PropertyRow inherits VerticalLayout {
                         : pointer;
                     accessible-role: button;
                     // CVS.BLK.120.201.DSK Inline property value editing. Value: "key=value".
-                    accessible-label: root.property.key == "status" && root.property.prop-type == "select"
-                        ? "CVS.BLK.420.101.DSK"
-                        : "CVS.BLK.120.201.DSK";
-                    accessible-value: root.property.key == "status" && root.property.prop-type == "select"
-                        ? (root.property.key + "=" + root.value-draft)
-                        : "\{root.property.key}=\{root.value-draft}";
+                    accessible-label: "CVS.BLK.120.201.DSK";
+                    accessible-value: "\{root.property.key}=\{root.value-draft}";
                     clicked => {
                         if root.property.prop-type == "checkbox" {
                             root.update-value(root.property.key, "checkbox", root.property.value == "true" ? "false" : "true", root.property.is-public);
