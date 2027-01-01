@@ -3,7 +3,7 @@
 const RELEASES_PAGE = "https://github.com/PoweredUpLabs/Central/releases";
 
 const DOWNLOADS = {
-  windows: "https://github.com/PoweredUpLabs/Central/releases/download/v26.12.31b1/Central-v26.12.31b1-INSTALL-win11-x64.exe",
+  windows: RELEASES_PAGE,
   linux: {
     arch: {
       url: "https://github.com/PoweredUpLabs/Central/releases/download/v26.12.31b1/Central-v26.12.31b1-INSTALL-pacman.pkg.tar.zst",
