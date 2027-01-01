@@ -32,7 +32,7 @@ component ToolHeader inherits HorizontalLayout {
     alignment: start;
     Text {
         text: "Central";
-        color: CentralTokens.color-accent-primary;
+        color: CentralTokens.color-accent-text-accent;
         font-size: CentralTokens.font-body-sm;
         font-weight: 700;
         vertical-alignment: center;
@@ -248,14 +248,14 @@ component InvoiceSlashEmbedCard inherits Rectangle {
     height: 132px;
     background: CentralTokens.color-bg-surface-card;
     border-radius: CentralTokens.radius-lg;
-    border-width: 1px;
-    border-color: TolBillbotState.embed_open ? CentralTokens.color-accent-primary : CentralTokens.color-border-subtle;
+    border-width: TolBillbotState.embed_open ? 1px : 0px;
+    border-color: TolBillbotState.embed_open ? CentralTokens.color-border-focus : transparent;
     VerticalLayout {
         padding: CentralTokens.spacing-md;
         spacing: CentralTokens.spacing-xs;
         Text {
             text: TolBillbotState.embed_open ? TolBillbotState.slash_command : "Insert /invoice embed";
-            color: CentralTokens.color-accent-primary;
+            color: CentralTokens.color-accent-text-accent;
             font-size: CentralTokens.font-caption;
             font-weight: 700;
         }

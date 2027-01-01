@@ -19,6 +19,7 @@ same name in the local build output:
 ```text
 releases/vYY.MM.DDbX/
 ├── arch/      Arch / Omarchy (pacman package, portable tarball, smoke binary)
+├── debian/    Debian / Ubuntu (.deb, built on ubuntu:22.04 for glibc 2.35)
 ├── windows/   Windows 11 (NSIS installer, portable zip, smoke exe)
 ├── macos/     not built yet
 ├── android/   not built yet
@@ -39,6 +40,10 @@ exist locally; the release notes list the files under the same platforms.
 | **`Central-vYY.MM.DDbX-INSTALL-pacman.pkg.tar.zst`** | **Central** — pacman package `central-desktop` (normal install) |
 | **`Central-vYY.MM.DDbX-PORTABLE-tarball.tar.gz`** | Same build — portable tarball |
 | **`Central-vYY.MM.DDbX-SMOKE-binary`** | Same build — `central` binary only, no install |
+
+| File (local `debian/` and GitHub draft assets) | Use |
+| --- | --- |
+| **`central-vYY.MM.DDbX-amd64.deb`** | **Central** — Debian/Ubuntu package `central-desktop` (normal install on glibc distros; compiled on ubuntu:22.04) |
 
 Legacy names (`central-v…pkg.tar.zst`, `central-…-linux.tar.gz`, `central-linux-v…`) are no longer written. After `scripts/release.sh` runs, read `releases/<stamp>/arch/WHAT-YOU-ARE-INSTALLING.txt` for product name, **app version**, batch stamp, and pacman package name.
 
@@ -66,7 +71,8 @@ the commit you want, pushed to GitHub:
 scripts/release.sh v26.12.11b1
 ```
 
-It builds `central-shell` for Linux, packages the pacman archive, cross-compiles
+It builds `central-shell` for Linux, packages the pacman archive and the Debian/Ubuntu
+`.deb` (via ubuntu:22.04 when the host is Arch), cross-compiles
 and packages the Windows 11 installer, zip and smoke exe (via `cargo-xwin` and
 `makensis`), runs `scripts/release.sh verify`, writes everything to
 `releases/v26.12.11b1/<platform>/` (ignored by git), and creates the draft
@@ -74,6 +80,7 @@ prerelease with `gh`. Options:
 
 - `--no-windows` skips the Windows step (use this for the split-host flow below).
 - `--no-pkg` skips the pacman package on a machine without `makepkg`.
+- `--no-deb` skips the `.deb` step (needs `podman` or `docker` on Arch to build in ubuntu:22.04).
 - `--with-ai` also builds `-ai` PORTABLE and SMOKE files for Linux and Windows.
 - `--force` replaces the files on an existing **draft** with this build (never a published one).
 - `--dry-run` builds, packages and runs `verify`, uploading nothing.
@@ -120,9 +127,15 @@ short message instead of failing. Pass `--no-upload` when you want that skip on 
   under `Central-v0.1.0-...` (never rebuilding), and creates a non-prerelease
   draft tagged `v0.1.0+build.vYY.MM.DDbN`.
 
-**GitHub Actions is off for now** (no minutes left on the plan). Workflows under
-`.github/workflows/` stay dormant (`workflow_dispatch` only); releases are cut
-locally with `scripts/release.sh`. See [`testing/local-checks.md`](testing/local-checks.md).
+**GitHub Actions is deprecated (2026-12-31)** for tests and releases (no minutes
+left on the plan). The four testing and release workflows under
+`.github/workflows/` are disabled in GitHub settings and are `workflow_dispatch`
+only; none runs on pushes, tags or PRs. Only the website's `pages-build-deployment`
+stays enabled. Releases are cut locally with `scripts/release.sh` on Deandra
+(Arch package and the `.deb` in an Ubuntu 22.04 container) and Cara (Windows 11,
+Git Bash), or with Windows cross-built on Deandra using `cargo-xwin`. Use one
+cargo job per machine at a time with `CARGO_BUILD_JOBS=2`, and follow the other
+RAM rules in [`testing/local-checks.md`](testing/local-checks.md).
 
 ## Test a release
 

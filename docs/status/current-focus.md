@@ -61,9 +61,8 @@ component rebuild. Don't merge or close those without Powerline.
 
 ## 3. Checks and known failures
 
-- GitHub Actions is turned off for the repository, so the workflows in
-  `.github/workflows/` don't run. Run checks locally and paste the summary
-  lines into the PR.
+- GitHub Actions is deprecated (Dec 31, 2026): run checks locally. The workflows in
+  `.github/workflows/` don't run. Paste the summary lines into the PR.
 - `cargo test -p central-shell --test shl --test smoke` on `00b8b9c`, run in a
   sandbox with no display: `smoke` is clean after #1039. In `shl`, four rail
   tests fail (`shl_ral_020_001_space_rail_anytype_layout`,

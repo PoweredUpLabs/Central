@@ -169,14 +169,13 @@ component Chip inherits Rectangle {
     height: 26px;
     border-radius: 13px;
     background: root.selected ? CentralTokens.color-accent-primary-soft : CentralTokens.color-bg-surface-card;
-    border-width: 1px;
-    border-color: root.selected ? CentralTokens.color-accent-primary : CentralTokens.color-border-subtle;
+    border-width: 0px;
     HorizontalLayout {
         padding-left: 10px;
         padding-right: 10px;
         Text {
             text: root.label;
-            color: root.selected ? CentralTokens.color-accent-primary : CentralTokens.color-text-primary;
+            color: root.selected ? CentralTokens.color-accent-text-accent : CentralTokens.color-text-primary;
             font-size: CentralTokens.font-body-sm;
             vertical-alignment: center;
         }
