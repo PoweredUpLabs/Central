@@ -8,7 +8,7 @@ pub fn shl_bnt_240_102_space_overview_dashboard_view() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralShell::new().expect("shell window");
+        let window = new_bento_shell();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         let dash = window.global::<central_shell::ShlBnt>();
         bridge.set_active_space_id("space-field".into());
@@ -64,3 +64,4 @@ async fn settle() {
 }
 
 include!("support/dewey_select.rs");
+include!("support/shl_bnt_window.rs");

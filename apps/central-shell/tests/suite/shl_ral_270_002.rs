@@ -7,8 +7,8 @@ include!("support/cvs_blk_harness.rs");
 
 use std::sync::Arc;
 
-use central_shell::{bind_snapshot_to_slint, CentralShell};
-use db_core::{ObjectType, VaultManager};
+use central_shell::{bind_snapshot_to_slint, wire_schema_ui, CentralShell};
+use db_core::{ObjectType, PropertyFormat, VaultManager};
 use ui_bridge::{UiIntent, UiViewportSnapshot};
 
 const SPACE: &str = "space-personal-vault";
@@ -69,6 +69,79 @@ async fn click(window: &CentralShell, key: &str) -> Result<(), String> {
     }
     found[0].single_click(PointerEventButton::Left).await;
     Ok(())
+}
+
+/// Add-property “In this space” rows without opening the type editor first.
+pub fn shl_ral_270_002_in_space_picker_without_type_editor() {
+    let _guard = lock_slint();
+    let dir = tempfile::tempdir().expect("temp vault");
+    let mut vault = VaultManager::init_or_load(dir.path()).expect("vault");
+    let prop = vault
+        .create_property_object(
+            SPACE,
+            "in_space_picker_marker",
+            "In-space picker marker",
+            PropertyFormat::Date,
+        )
+        .expect("space property");
+    let prop_id = prop.id.clone();
+    let note = vault
+        .create_object(SPACE, ObjectType::Note, "Note A", None)
+        .expect("note")
+        .id;
+    let vault = Arc::new(Mutex::new(vault));
+    let failure = Rc::new(RefCell::new(String::new()));
+    let slot = failure.clone();
+
+    slint::spawn_local(async move {
+        let result: Result<(), String> = async {
+            let window = CentralShell::new().map_err(|e| e.to_string())?;
+            window.show().map_err(|e| e.to_string())?;
+            wire_schema_ui(&window, vault.clone());
+            open(&window, &vault, &note);
+            click(&window, "SHL.RAL.270.002.DSK@collapsed").await?;
+            click(&window, "SHL.RAL.270.002.DSK@add").await?;
+            window
+                .global::<central_shell::CentralUiBridge>()
+                .set_new_prop_name("In-space".into());
+            slint::platform::update_timers_and_animations();
+            let needle = format!("CVS.BLK.120.202.DSK@space:{prop_id}");
+            match by_label(&window, &needle).len() {
+                1 => Ok(()),
+                n => Err(format!("expected 1 in-space row {needle}, found {n}")),
+            }?;
+
+            // 4160:59067 — a catalog name typed in full.
+            window
+                .global::<central_shell::CentralUiBridge>()
+                .set_new_prop_name("billing date".into());
+            slint::platform::update_timers_and_animations();
+            slint::platform::update_timers_and_animations();
+            if by_label(&window, "CVS.BLK.120.202.DSK@type:date").len() != 1 {
+                return Err("the catalog property's type should be picked".into());
+            }
+            click(&window, "CVS.BLK.120.202.DSK@add-from-catalog").await?;
+            let added = vault
+                .lock()
+                .expect("vault")
+                .property_object_by_key(SPACE, "billing_date")
+                .map_err(|e| e.to_string())?;
+            added
+                .map(|_| ())
+                .ok_or_else(|| "Add from catalog left it out of the space".into())
+        }
+        .await;
+        if let Err(err) = result {
+            *slot.borrow_mut() = err;
+        }
+        let _ = slint::quit_event_loop();
+    })
+    .expect("spawn");
+    slint::run_event_loop().expect("event loop");
+    let message = failure.borrow().clone();
+    if !message.is_empty() {
+        panic!("{message}");
+    }
 }
 
 pub fn shl_ral_270_002_local_properties() {

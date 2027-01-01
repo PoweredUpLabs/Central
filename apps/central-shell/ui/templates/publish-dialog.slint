@@ -129,6 +129,7 @@ export component TemplatePublishDialog inherits Rectangle {
                                 color: CentralTokens.color-accent-text-accent;
                                 font-size: CentralTokens.font-body-md;
                             }
+                            // dewey-exempt: inline action row for creating a tag from the draft text
                             TouchArea {
                                 clicked => {
                                     CentralUiBridge.template_publish_create_tag_from_draft();

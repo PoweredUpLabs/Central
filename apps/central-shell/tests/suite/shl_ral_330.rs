@@ -233,6 +233,62 @@ pub fn shl_ral_330_101_template_cards() {
     });
 }
 
+/// Opening a template hides the full-screen Type Editor only; unsaved type draft picks stay.
+pub fn shl_ral_330_101_type_draft_survives_opening_template() {
+    run(true, |window, vault, fx| async move {
+        open(&window, &vault, &fx.soup);
+        wait(40).await;
+        edit_type_beside(&window).await?;
+        click(&window, &format!("SHL.RAL.330.202.DSK@{}", fx.beta)).await?;
+        let want_draft = format!("cards:{},{};default:{}", fx.alpha, fx.beta, fx.beta);
+        if cards(&window)? != want_draft {
+            return Err(format!("draft pick not shown {:?}", cards(&window)?));
+        }
+        click(&window, &format!("SHL.RAL.330.101.DSK@{}", fx.alpha)).await?;
+        if active_id(&window) != fx.alpha {
+            return Err("template did not open in Zone 4".into());
+        }
+        if cards(&window)? != want_draft {
+            return Err(format!(
+                "default-template draft lost after opening a template: {:?}",
+                cards(&window)?
+            ));
+        }
+        if value_of(&window, "SHL.RAL.040.001.DSK")? != "mode:edit-type" {
+            return Err("editing type sidebar should stay open with its draft".into());
+        }
+        Ok(())
+    });
+}
+
+/// Space settings must not cover the template editor after opening a template from it.
+pub fn shl_ral_330_101_space_settings_hides_when_template_opens() {
+    run(true, |window, vault, fx| async move {
+        open(&window, &vault, &fx.soup);
+        wait(40).await;
+        let schema = window.global::<central_shell::SchemaUiBridge>();
+        schema.set_space_settings_open(true);
+        schema.set_space_settings_page(SharedString::from("object_types"));
+        schema.invoke_edit_type(fx.type_id.clone().into());
+        schema.set_type_editor_open(true);
+        wait(40).await;
+        if !schema.get_space_settings_open() {
+            return Err("space settings should start open for this scenario".into());
+        }
+        click(&window, &format!("SHL.RAL.330.101.DSK@{}", fx.beta)).await?;
+        if schema.get_space_settings_open() {
+            return Err("space settings stayed open after opening a template".into());
+        }
+        if active_id(&window) != fx.beta {
+            return Err(format!(
+                "active object {} after opening template from space settings",
+                active_id(&window)
+            ));
+        }
+        Ok(())
+    });
+}
+
 /// Dewey: `SHL.RAL.330.201.DSK` — plus adds "New Cookbook", opens it and makes it the
 /// default when the type had no template; a second plus adds one that is not.
 pub fn shl_ral_330_201_add_template() {

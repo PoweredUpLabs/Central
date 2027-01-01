@@ -1,8 +1,6 @@
-//! Dewey: `CVS.BLK.120.201.DSK` (select-value popover) and `CVS.SCM.230.209.DSK`
-//! (Edit options), in Anytype's layout (Team Library "select-value-popover",
-//! 260px): a select's value opens a popover under the row with "Find or create an
-//! option", the property's own options as coloured pills, "Create option" for a
-//! new name, and "Edit options", which opens the property's option list.
+//! Dewey: `CVS.BLK.420.101.DSK` (status value picker, Figma 4160:59297 and
+//! 4160:59530): a status value opens a 280px picker under the row with a search,
+//! the property's options, and "Create option" for a new name.
 
 mod common;
 
@@ -131,8 +129,8 @@ pub fn select_value_popover_anytype_layout() {
         let log = calls.clone();
         bridge.on_open_object(move |obj| log.borrow_mut().push(format!("open:{obj}")));
 
-        // Closed until the value is clicked; then it opens under the row, 260px wide.
-        assert!(label(&window, "CVS.BLK.120.201.DSK@status:popover").is_empty());
+        // Closed until the value is clicked; then it opens under the row, 280px wide.
+        assert!(label(&window, "CVS.BLK.420.101.DSK@status:popover").is_empty());
         let cell = one(&window, "CVS.BLK.120.201.DSK@status=Backlog");
         // Long values (the creator's id) elide: every value stays inside the panel.
         let panel = one(&window, "SHL.RAL.270.001.DSK#groupbox");
@@ -142,9 +140,9 @@ pub fn select_value_popover_anytype_layout() {
         }
         assert!(cell.absolute_position().x + cell.size().width <= panel_right + 0.5);
         cell.single_click(PointerEventButton::Left).await;
-        let popover = one(&window, "CVS.BLK.120.201.DSK@status:popover");
+        let popover = one(&window, "CVS.BLK.420.101.DSK@status:popover");
         assert!(
-            (popover.size().width - 260.0).abs() < 0.5,
+            (popover.size().width - 280.0).abs() < 0.5,
             "{:?}",
             popover.size()
         );
@@ -152,79 +150,53 @@ pub fn select_value_popover_anytype_layout() {
             popover.absolute_position().y >= cell.absolute_position().y + cell.size().height - 1.0
         );
 
-        // Search field first, then the seeded options plus Waiting as 27px rows, then Edit options.
-        let search = one(&window, "CVS.BLK.120.201.DSK@status:search");
-        let options = label(&window, "CVS.BLK.120.201.DSK@status:option=*");
+        // Search field first, then the seeded options plus Waiting.
+        let search = one(&window, "CVS.BLK.420.101.DSK@status:search");
+        let options = label(&window, "CVS.BLK.420.101.DSK@status:option=*");
         assert_eq!(options.len(), 6);
         for row in &options {
-            assert!((row.size().height - 27.0).abs() < 0.5, "{:?}", row.size());
             assert!(row.absolute_position().y > search.absolute_position().y);
         }
-        let edit = one(&window, "CVS.SCM.230.209.DSK@edit-options:status");
-        assert!(edit.absolute_position().y > options.last().unwrap().absolute_position().y);
-        assert!(label(&window, "CVS.BLK.120.201.DSK@status:create=*").is_empty());
+        assert!(label(&window, "CVS.BLK.420.101.DSK@status:create=*").is_empty());
 
         // Typing filters by any part of the name and offers to create a new one.
         search.set_accessible_value("prog");
-        let options = label(&window, "CVS.BLK.120.201.DSK@status:option=*");
+        let options = label(&window, "CVS.BLK.420.101.DSK@status:option=*");
         assert_eq!(options.len(), 1);
-        one(&window, "CVS.BLK.120.201.DSK@status:option=In progress");
-        one(&window, "CVS.BLK.120.201.DSK@status:create=prog");
+        one(&window, "CVS.BLK.420.101.DSK@status:option=In progress");
+        one(&window, "CVS.BLK.420.101.DSK@status:create=prog");
 
         // An exact name (any case) is not offered again.
         search.set_accessible_value("DONE");
-        one(&window, "CVS.BLK.120.201.DSK@status:option=Done");
-        assert!(label(&window, "CVS.BLK.120.201.DSK@status:create=*").is_empty());
+        one(&window, "CVS.BLK.420.101.DSK@status:option=Done");
+        assert!(label(&window, "CVS.BLK.420.101.DSK@status:create=*").is_empty());
 
         // Create option sends the new name and closes the popover.
         search.set_accessible_value("Blocked");
-        assert!(label(&window, "CVS.BLK.120.201.DSK@status:option=*").is_empty());
-        one(&window, "CVS.BLK.120.201.DSK@status:create=Blocked")
+        assert!(label(&window, "CVS.BLK.420.101.DSK@status:option=*").is_empty());
+        one(&window, "CVS.BLK.420.101.DSK@status:create=Blocked")
             .single_click(PointerEventButton::Left)
             .await;
-        assert!(label(&window, "CVS.BLK.120.201.DSK@status:popover").is_empty());
+        assert!(label(&window, "CVS.BLK.420.101.DSK@status:popover").is_empty());
 
         // Picking an option sets it and closes; the search starts empty again.
         one(&window, "CVS.BLK.120.201.DSK@status=Backlog")
             .single_click(PointerEventButton::Left)
             .await;
         assert_eq!(
-            label(&window, "CVS.BLK.120.201.DSK@status:option=*").len(),
+            label(&window, "CVS.BLK.420.101.DSK@status:option=*").len(),
             6
         );
-        one(&window, "CVS.BLK.120.201.DSK@status:option=Done")
+        one(&window, "CVS.BLK.420.101.DSK@status:option=Done")
             .single_click(PointerEventButton::Left)
             .await;
-        assert!(label(&window, "CVS.BLK.120.201.DSK@status:popover").is_empty());
+        assert!(label(&window, "CVS.BLK.420.101.DSK@status:popover").is_empty());
         assert_eq!(
             calls.borrow().as_slice(),
             [
                 format!("create:{task_id}:status:Blocked:true"),
                 format!("set:{task_id}:status:select:Done:true"),
             ]
-        );
-
-        // Edit options opens the property's option list; closing it reloads the object.
-        one(&window, "CVS.BLK.120.201.DSK@status=Backlog")
-            .single_click(PointerEventButton::Left)
-            .await;
-        one(&window, "CVS.SCM.230.209.DSK@edit-options:status")
-            .single_click(PointerEventButton::Left)
-            .await;
-        assert!(label(&window, "CVS.BLK.120.201.DSK@status:popover").is_empty());
-        let schema = window.global::<central_shell::SchemaUiBridge>();
-        assert!(schema.get_option_editor_open());
-        assert_eq!(
-            schema.get_option_property_id().as_str(),
-            format!("{SPACE}-prop-status")
-        );
-        assert!(schema.get_options_summary().contains("Waiting"));
-        schema.invoke_close_option_editor();
-        slint::platform::update_timers_and_animations();
-        assert!(!schema.get_option_editor_open());
-        assert_eq!(
-            calls.borrow().last().cloned(),
-            Some(format!("open:{task_id}"))
         );
     });
 }

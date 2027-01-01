@@ -22,6 +22,54 @@ pub use ui_bridge::dashboard_data::BUILTIN_BENTOS;
 
 use crate::{CentralShell, CentralUiBridge, ShlBnt};
 
+/// Pin-to is paused until epic #1150 lands; keep `pinned-objects` out of the live grid.
+pub const PIN_TO_ENABLED: bool = false;
+
+/// Hooks `ShlBnt.refresh-routes` so slot rotation and added bentos stay in sync.
+pub fn wire_dashboard_routing(window: &CentralShell) {
+    let dash = window.global::<ShlBnt>();
+    refresh_routed_slots(&dash);
+    let refresh_window = window.as_weak();
+    dash.on_refresh_routes(move || {
+        if let Some(window) = refresh_window.upgrade() {
+            refresh_routed_slots(&window.global::<ShlBnt>());
+        }
+    });
+}
+
+/// Pushes `dashboard::slot_order` into the `ShlBnt` routed-slot properties.
+pub fn refresh_routed_slots(dash: &ShlBnt) {
+    let order = slot_order_with_pin(
+        dash.get_rotation(),
+        dash.get_extra_slots(),
+        dash.get_pin_to_enabled(),
+    );
+    let builtins: Vec<&str> = order
+        .iter()
+        .map(String::as_str)
+        .filter(|id| !id.starts_with("added-slot"))
+        .collect();
+    let at =
+        |index: usize| -> slint::SharedString { builtins.get(index).copied().unwrap_or("").into() };
+    dash.set_routed_slot_0(at(0));
+    dash.set_routed_slot_1(at(1));
+    dash.set_routed_slot_2(at(2));
+    dash.set_routed_slot_3(at(3));
+    dash.set_routed_slot_4(at(4));
+    dash.set_routed_order(order.join(",").into());
+    dash.set_bento_default_min_height(BENTO_CARD_MIN_HEIGHT_PX as f32);
+    let today_rows = if dash.get_pin_to_enabled() { 5 } else { 10 };
+    dash.set_today_min_height(bento_span_px(today_rows) as f32);
+}
+
+/// Resting min-height for bentos that are not Today (`SHL.BNT`, Figma 4038:34483).
+pub const BENTO_CARD_MIN_HEIGHT_PX: i32 = 168;
+
+/// Figma bento grid row span: `n * 64px - 8px` gap (`SHL.BNT.010.002`, frames 1762:4 / 1762:1431).
+pub fn bento_span_px(rows: u32) -> i32 {
+    i32::try_from(rows).unwrap_or(i32::MAX) * 64 - 8
+}
+
 /// How often the canvas is checked for a layout change or for having been opened.
 /// `shl-bnt.slint` has no callback for either.
 const WATCH_TICK: Duration = Duration::from_millis(500);
@@ -61,11 +109,26 @@ impl LayoutControls {
 
     /// The closest this canvas can show; an order that isn't a rotation starts at 0.
     fn from_layout(layout: &DashboardLayout) -> Self {
-        let ids: Vec<&str> = layout.visible_ids().collect();
+        let ids: Vec<&str> = layout
+            .visible_ids()
+            .filter(|id| pin_to_live(id, PIN_TO_ENABLED))
+            .collect();
         let (built_in, added): (Vec<&str>, Vec<&str>) =
             ids.into_iter().partition(|id| BUILTIN_BENTOS.contains(id));
-        let rotation = (0..BUILTIN_BENTOS.len() as i32)
-            .find(|rotation| slot_order(*rotation, 0) == built_in)
+        let rotation_span = if PIN_TO_ENABLED {
+            BUILTIN_BENTOS.len() as i32
+        } else {
+            4
+        };
+        let rotation = (0..rotation_span)
+            .find(|rotation| {
+                slot_order_with_pin(*rotation, 0, PIN_TO_ENABLED)
+                    .iter()
+                    .filter(|id| !id.starts_with("added-slot"))
+                    .map(|id| id.as_str())
+                    .collect::<Vec<_>>()
+                    == built_in
+            })
             .unwrap_or(0);
         Self {
             columns: layout.columns.map_or(0, i32::from),
@@ -92,11 +155,14 @@ pub fn wire_dashboard(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
     let dash = window.global::<ShlBnt>();
     // Unknown until counted, instead of the canvas's built-in 0 of 1024 MB.
     dash.set_storage_budget_mb(0);
+    dash.set_pin_to_enabled(PIN_TO_ENABLED);
+    wire_dashboard_routing(window);
     match load_layout(&data_dir, &DashboardScope::CommandCenter) {
         Ok(Some(layout)) => LayoutControls::from_layout(&layout).show(&dash),
         Ok(None) => {}
         Err(err) => tracing::warn!("dashboard layout could not be loaded: {err}"),
     }
+    refresh_routed_slots(&dash);
 
     let watch = RefCell::new(Watch {
         layout: LayoutControls::read(&dash),
@@ -115,6 +181,7 @@ pub fn wire_dashboard(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         let layout = LayoutControls::read(&dash);
         if layout != watch.layout {
             watch.layout = layout;
+            refresh_routed_slots(&dash);
             // The canvas has one arrangement for both dashboards, so save it as one.
             let scope = DashboardScope::CommandCenter;
             if let Err(err) = save_layout(&data_dir, &scope, &layout.to_layout()) {
@@ -282,13 +349,36 @@ fn clamp_extra_slots(extra_slots: i32) -> i32 {
     extra_slots.clamp(0, 3)
 }
 
+fn pin_to_live(id: &str, pin_to_enabled: bool) -> bool {
+    pin_to_enabled || id != "pinned-objects"
+}
+
 /// Slot order after rotation, then any bentos added from the toolbar.
 pub fn slot_order(rotation: i32, extra_slots: i32) -> Vec<String> {
-    let len = BUILTIN_BENTOS.len();
-    let rot = rotation.rem_euclid(len as i32) as usize;
-    let mut order: Vec<String> = (0..len)
-        .map(|index| BUILTIN_BENTOS[(index + rot) % len].to_string())
-        .collect();
+    slot_order_with_pin(rotation, extra_slots, PIN_TO_ENABLED)
+}
+
+/// Like [`slot_order`], but honors the live `pin-to-enabled` flag from the canvas.
+pub fn slot_order_with_pin(rotation: i32, extra_slots: i32, pin_to_enabled: bool) -> Vec<String> {
+    let mut order: Vec<String> = if pin_to_enabled {
+        let len = BUILTIN_BENTOS.len();
+        let rot = rotation.rem_euclid(len as i32) as usize;
+        (0..len)
+            .map(|index| BUILTIN_BENTOS[(index + rot) % len].to_string())
+            .collect()
+    } else {
+        const PIN_OFF_BENTOS: [&str; 4] = [
+            "quick-capture",
+            "today-schedule",
+            "storage-health",
+            "file-backup",
+        ];
+        let rot = rotation.rem_euclid(4) as usize;
+        (0..PIN_OFF_BENTOS.len())
+            .map(|index| PIN_OFF_BENTOS[(index + rot) % PIN_OFF_BENTOS.len()].to_string())
+            .collect()
+    };
+    order.retain(|id| pin_to_live(id, pin_to_enabled));
     for slot in 1..=clamp_extra_slots(extra_slots) {
         order.push(format!("added-slot-{slot}"));
     }
@@ -323,7 +413,11 @@ pub fn format_layout_editor(customize: bool, layout_columns: i32, rotation: i32)
         "{}|cols:{}|rotation:{}",
         if customize { "editing" } else { "viewing" },
         layout_columns.clamp(0, 3),
-        rotation.rem_euclid(5)
+        if PIN_TO_ENABLED {
+            rotation.rem_euclid(5)
+        } else {
+            rotation.rem_euclid(4)
+        }
     )
 }
 
@@ -396,7 +490,6 @@ mod tests {
             vec![
                 "quick-capture",
                 "today-schedule",
-                "pinned-objects",
                 "storage-health",
                 "file-backup",
             ]
@@ -405,22 +498,35 @@ mod tests {
             slot_order(1, 0),
             vec![
                 "today-schedule",
-                "pinned-objects",
                 "storage-health",
                 "file-backup",
                 "quick-capture",
             ]
         );
-        assert_eq!(slot_order(5, 0), slot_order(0, 0));
+        assert_eq!(slot_order(4, 0), slot_order(0, 0));
+        assert_ne!(slot_order(2, 0), slot_order(3, 0));
+
+        assert_eq!(BENTO_CARD_MIN_HEIGHT_PX, 168);
         let with_extras = slot_order(0, 9);
-        assert_eq!(with_extras.len(), 8);
-        assert_eq!(with_extras[5], "added-slot-1");
-        assert_eq!(with_extras[7], "added-slot-3");
+        assert_eq!(with_extras.len(), 7);
+        assert_eq!(with_extras[4], "added-slot-1");
+        assert_eq!(with_extras[6], "added-slot-3");
 
         assert_eq!(
             format_dashboard_route(900.0, true, 2, 1, 1),
-            "cols:2|slots:6|order:today-schedule,pinned-objects,storage-health,file-backup,quick-capture,added-slot-1"
+            "cols:2|slots:5|order:today-schedule,storage-health,file-backup,quick-capture,added-slot-1"
         );
+
+        assert_eq!(bento_span_px(5), 312);
+        assert_eq!(bento_span_px(10), 632);
+    }
+
+    /// Dewey: `SHL.BNT.310.103.DSK` — pinned-objects stays gated while pin-to is paused (#1150).
+    #[test]
+    fn shl_bnt_pin_to_hidden_skips_pinned_in_default_order() {
+        let order = slot_order(0, 0);
+        assert!(!order.iter().any(|id| id == "pinned-objects"));
+        assert_eq!(order.len(), 4);
     }
 
     /// Dewey: `SHL.BNT.310.104.DSK`

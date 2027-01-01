@@ -59,31 +59,6 @@ export component TemplateShareDropdown inherits Rectangle {
             font-weight: 400;
         }
 
-        HorizontalLayout {
-            spacing: CentralTokens.spacing-xs;
-            alignment: center;
-            for quick in [
-                { name: "Maya", initial: "M" },
-                { name: "Leo", initial: "L" },
-                { name: "Priya", initial: "P" },
-                { name: "Noah", initial: "N" },
-                { name: "Emma", initial: "E" },
-            ] : VerticalLayout {
-                alignment: center;
-                spacing: CentralTokens.spacing-xs;
-                Avatar {
-                    initials: quick.initial;
-                    size: AvatarSize.large;
-                }
-                Text {
-                    text: quick.name;
-                    color: CentralTokens.color-on-surface-variant;
-                    font-size: CentralTokens.font-body-md;
-                    horizontal-alignment: center;
-                }
-            }
-        }
-
         EntryField {
             horizontal-stretch: 1;
             placeholder: "Add a person or Space";
@@ -102,13 +77,24 @@ export component TemplateShareDropdown inherits Rectangle {
 
         VerticalLayout {
             spacing: CentralTokens.spacing-sm;
-            TemplateShareeRow { name: "Powerline (you)"; initials: "P"; role: "Owner"; }
-            TemplateShareeRow { name: "Sam Rivera"; initials: "S"; role: "Can edit"; }
-            TemplateShareeRow { name: "Personal Space"; initials: "PS"; role: "Can view"; }
-            Text {
-                text: "+ 1 more · Studio Agent (agent)";
+            TemplateShareeRow {
+                name: CentralUiBridge.vault_owner_display_name != ""
+                    ? CentralUiBridge.vault_owner_display_name + " (you)"
+                    : CentralUiBridge.profile_username;
+                initials: CentralUiBridge.space_initial(CentralUiBridge.vault_owner_display_name != ""
+                    ? CentralUiBridge.vault_owner_display_name
+                    : CentralUiBridge.profile_username);
+                role: "Owner";
+            }
+            if CentralUiBridge.active_shared_with_rows.length == 0 : Text {
+                text: "Not shared with anyone else yet.";
                 color: CentralTokens.color-on-surface-variant;
                 font-size: CentralTokens.font-body-md;
+            }
+            for row in CentralUiBridge.active_shared_with_rows : TemplateShareeRow {
+                name: row.label;
+                initials: CentralUiBridge.space_initial(row.label);
+                role: row.switchable && !row.on ? "Off" : "Via " + row.via;
             }
         }
 
@@ -142,6 +128,18 @@ export component TemplateShareDropdown inherits Rectangle {
             Chip {
                 label: "Coming soon";
                 tone: ChipColor.purple;
+            }
+        }
+
+        if !CentralUiBridge.marketplace_enabled && !CentralUiBridge.central_network_joined : Button {
+            width: 100%;
+            label: "Join Central Network";
+            code: "CVS.SCM.220.201.DSK";
+            value: "join-central-network";
+            clicked => {
+                CentralUiBridge.template_share_open = false;
+                CentralUiBridge.template_join_returning = false;
+                CentralUiBridge.template_join_network_open = true;
             }
         }
 

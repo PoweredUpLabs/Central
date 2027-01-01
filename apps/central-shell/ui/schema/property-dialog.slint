@@ -1,25 +1,257 @@
 // Property format menu & dialog (`CVS.SCM.110.201`, format menu `CVS.SCM.420.101`).
+// Editor overlays: `CVS.BLK.420.101` status picker; floating `PropertyFormatMenu` for rail/editor.
 // Source: Team Library `NBPi6LZ9HKe2En69WBqo7N` `313:556` (`#680`).
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { Switch } from "../components/switch.slint";
 import { ListItem } from "../components/list-item.slint";
 import { MenuSectionLabel } from "../components/menu-section-label.slint";
+import { MenuDivider } from "../components/menu-divider.slint";
+import { CatalogIcons } from "catalog-icons.slint";
+import { UiPropertyOption } from "../models.slint";
 
-global PropertyFormatLabels {
-    public pure function label(fmt: string) -> string {
-        if (fmt == "text") { return "Text"; }
-        if (fmt == "number") { return "Number"; }
-        if (fmt == "select") { return "Select"; }
-        if (fmt == "multi_select") { return "Multi-select"; }
-        if (fmt == "date") { return "Date"; }
-        if (fmt == "checkbox") { return "Checkbox"; }
-        if (fmt == "url") { return "URL"; }
-        if (fmt == "email") { return "Email"; }
-        if (fmt == "phone") { return "Phone"; }
-        if (fmt == "objects") { return "Objects"; }
-        if (fmt == "files") { return "File"; }
-        return fmt;
+export struct PropertyFormatChoice {
+    key: string,
+    label: string,
+    icon-name: string,
+}
+
+export global PropertyFormatChoices {
+    out property <[PropertyFormatChoice]> all: [
+        { key: "text", label: "Text", icon-name: "text_fields" },
+        { key: "number", label: "Number", icon-name: "numbers" },
+        { key: "select", label: "Select", icon-name: "list" },
+        { key: "multi_select", label: "Multi-select", icon-name: "checklist" },
+        { key: "date", label: "Date", icon-name: "event" },
+        { key: "checkbox", label: "Checkbox", icon-name: "check_box" },
+        { key: "url", label: "URL", icon-name: "link" },
+        { key: "email", label: "Email", icon-name: "alternate_email" },
+        { key: "phone", label: "Phone", icon-name: "call" },
+        { key: "objects", label: "Objects", icon-name: "widgets" },
+        { key: "files", label: "File", icon-name: "draft" },
+    ];
+
+    public pure function label-for(key: string) -> string {
+        if key == "text" { return "Text"; }
+        if key == "number" { return "Number"; }
+        if key == "select" { return "Select"; }
+        if key == "multi_select" { return "Multi-select"; }
+        if key == "date" { return "Date"; }
+        if key == "checkbox" { return "Checkbox"; }
+        if key == "url" { return "URL"; }
+        if key == "email" { return "Email"; }
+        if key == "phone" { return "Phone"; }
+        if key == "objects" { return "Objects"; }
+        if key == "files" { return "File"; }
+        key
+    }
+
+    public pure function icon-name-for(key: string) -> string {
+        if key == "text" { return "text_fields"; }
+        if key == "number" { return "numbers"; }
+        if key == "select" { return "list"; }
+        if key == "multi_select" { return "checklist"; }
+        if key == "date" { return "event"; }
+        if key == "checkbox" { return "check_box"; }
+        if key == "url" { return "link"; }
+        if key == "email" { return "alternate_email"; }
+        if key == "phone" { return "call"; }
+        if key == "objects" { return "widgets"; }
+        if key == "files" { return "draft"; }
+        "text_fields"
+    }
+}
+
+// CVS.SCM.420.101.DSK — property-format-menu overlay (borderless surface card, elevation level-2).
+export component PropertyFormatMenu inherits Rectangle {
+    in property <string> selected: "text";
+    in property <string> row-code: "CVS.SCM.420.101.DSK";
+    in property <string> row-value-prefix: "format";
+    callback picked(/* key */ string);
+    callback dismissed();
+
+    width: 260px;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-surface;
+    drop-shadow-blur: 6px;
+    drop-shadow-offset-y: 2px;
+    drop-shadow-spread: 2px;
+    drop-shadow-color: #00000026;
+    forward-focus: menu-keys;
+    accessible-role: list;
+    accessible-label: "CVS.SCM.420.101.DSK";
+    accessible-value: root.selected;
+
+    menu-keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.dismissed();
+                return accept;
+            }
+            reject
+        }
+        init => {
+            self.focus();
+        }
+
+        VerticalLayout {
+            padding: CentralTokens.spacing-sm;
+            spacing: CentralTokens.spacing-xs;
+
+            for choice in PropertyFormatChoices.all : ListItem {
+                width: 100%;
+                label: choice.label;
+                icon: CatalogIcons.icon(choice.icon-name);
+                has-icon: true;
+                hotkey: choice.key == root.selected ? "✓" : "";
+                code: root.row-code;
+                value: root.row-value-prefix == "type"
+                    ? "type=" + choice.key + (choice.key == root.selected ? "|current" : "")
+                    : root.row-value-prefix + "=" + choice.key + (choice.key == root.selected ? "|current" : "");
+                clicked => {
+                    root.picked(choice.key);
+                    root.dismissed();
+                }
+            }
+        }
+    }
+}
+
+// CVS.BLK.420.101.DSK — select-value-popover for editor status / select properties.
+export component StatusValuePicker inherits Rectangle {
+    in property <string> field-key: "status";
+    in-out property <string> query: "";
+    in property <[UiPropertyOption]> options: [];
+    callback pick(/* name */ string);
+    callback create(/* name */ string);
+    callback dismiss();
+    callback create-new-option();
+
+    property <string> needle: root.query.to-lowercase();
+    property <bool> show-option-list: root.needle == "";
+    // The property's "|name|name|" key: a name that exists isn't offered again.
+    in property <string> names-key;
+    property <bool> exact: root.needle != ""
+        && root.names-key.replace-all("|" + root.needle + "|", "") != root.names-key;
+
+    pure function name-matches(name: string) -> bool {
+        return root.needle == "" || name.to-lowercase().replace-all(root.needle, "") != name.to-lowercase();
+    }
+
+    width: 280px;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-surface;
+    drop-shadow-blur: 6px;
+    drop-shadow-offset-y: 2px;
+    drop-shadow-spread: 2px;
+    drop-shadow-color: #00000026;
+    accessible-role: groupbox;
+    accessible-label: "CVS.BLK.420.101.DSK";
+    accessible-value: root.field-key + ":popover";
+
+    VerticalLayout {
+        padding-top: CentralTokens.spacing-xs;
+        padding-bottom: CentralTokens.spacing-xs;
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        spacing: 0px;
+
+        Rectangle {
+            height: 40px;
+            border-radius: CentralTokens.radius-lg;
+            border-width: search-input.has-focus ? 2px : 1px;
+            border-color: search-input.has-focus
+                ? CentralTokens.color-accent-primary
+                : CentralTokens.color-outline-subtle;
+            background: CentralTokens.color-surface;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-md;
+                padding-right: CentralTokens.spacing-md;
+                spacing: CentralTokens.spacing-sm;
+
+                Image {
+                    width: 20px;
+                    height: 20px;
+                    y: (parent.height - self.height) / 2;
+                    source: CentralIcons.search;
+                    colorize: CentralTokens.color-on-surface-variant;
+                }
+
+                search-input := TextInput {
+                    horizontal-stretch: 1;
+                    text <=> root.query;
+                    single-line: true;
+                    color: CentralTokens.color-on-surface;
+                    font-size: CentralTokens.font-body-lg;
+                    vertical-alignment: center;
+                    accessible-role: text-input;
+                    accessible-label: "CVS.BLK.420.101.DSK";
+                    accessible-value: root.field-key + ":search";
+                    accepted => {
+                        if root.query != "" {
+                            root.create(root.query);
+                        }
+                    }
+                }
+
+                if root.query == "" : Text {
+                    horizontal-stretch: 1;
+                    text: "Search or create…";
+                    color: CentralTokens.color-on-surface-muted;
+                    font-size: CentralTokens.font-body-lg;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        if root.show-option-list : MenuSectionLabel {
+            width: 100%;
+            label: "Options";
+        }
+
+        for opt in root.options : VerticalLayout {
+            if (root.show-option-list || root.needle != "") && root.name-matches(opt.name) : ListItem {
+                width: 100%;
+                label: opt.name;
+                icon: CentralIcons.circle;
+                has-icon: true;
+                code: "CVS.BLK.420.101.DSK";
+                value: root.field-key + ":option=" + opt.name;
+                clicked => {
+                    root.pick(opt.name);
+                }
+            }
+        }
+
+        if root.show-option-list : MenuDivider {
+            width: 100%;
+        }
+
+        if root.show-option-list : ListItem {
+            width: 100%;
+            label: "Create a new option";
+            icon: CentralIcons.add;
+            has-icon: true;
+            code: "CVS.BLK.420.101.DSK";
+            value: root.field-key + ":create-new";
+            clicked => {
+                search-input.focus();
+                root.create-new-option();
+            }
+        }
+
+        if root.needle != "" && !root.exact : ListItem {
+            width: 100%;
+            label: "Create option \"" + root.query + "\"";
+            icon: CentralIcons.add;
+            has-icon: true;
+            code: "CVS.BLK.420.101.DSK";
+            value: root.field-key + ":create=" + root.query;
+            clicked => {
+                root.create(root.query);
+            }
+        }
     }
 }
 
@@ -39,16 +271,14 @@ export component PropertyFormatMenuBody inherits Rectangle {
     body := VerticalLayout {
         padding: CentralTokens.spacing-sm;
         spacing: CentralTokens.spacing-xs;
-        for fmt in [
-            "text", "number", "select", "multi_select", "date", "checkbox", "url", "email", "phone", "objects", "files",
-        ] : ListItem {
+        for choice in PropertyFormatChoices.all : ListItem {
             width: 244px;
             has-icon: true;
-            icon: CentralIcons.label;
-            label: PropertyFormatLabels.label(fmt);
+            icon: CatalogIcons.icon(choice.icon-name);
+            label: choice.label;
             code: "CVS.SCM.420.101.DSK";
-            value: fmt;
-            clicked => { root.pick(fmt); root.close(); }
+            value: choice.key;
+            clicked => { root.pick(choice.key); root.close(); }
         }
     }
 }
@@ -151,7 +381,7 @@ export component PropertyDialog inherits Rectangle {
                             padding-left: CentralTokens.spacing-md;
                             padding-right: CentralTokens.spacing-md;
                             Text {
-                                text: PropertyFormatLabels.label(root.property_format);
+                                text: PropertyFormatChoices.label-for(root.property_format);
                                 color: CentralTokens.color-text-primary;
                                 font-size: CentralTokens.font-body-md;
                                 vertical-alignment: center;
