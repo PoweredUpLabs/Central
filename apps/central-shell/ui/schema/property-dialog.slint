@@ -6,6 +6,23 @@ import { Switch } from "../components/switch.slint";
 import { ListItem } from "../components/list-item.slint";
 import { MenuSectionLabel } from "../components/menu-section-label.slint";
 
+global PropertyFormatLabels {
+    public pure function label(fmt: string) -> string {
+        if (fmt == "text") { return "Text"; }
+        if (fmt == "number") { return "Number"; }
+        if (fmt == "select") { return "Select"; }
+        if (fmt == "multi_select") { return "Multi-select"; }
+        if (fmt == "date") { return "Date"; }
+        if (fmt == "checkbox") { return "Checkbox"; }
+        if (fmt == "url") { return "URL"; }
+        if (fmt == "email") { return "Email"; }
+        if (fmt == "phone") { return "Phone"; }
+        if (fmt == "objects") { return "Objects"; }
+        if (fmt == "files") { return "File"; }
+        return fmt;
+    }
+}
+
 export component PropertyFormatMenuBody inherits Rectangle {
     in property <string> selected: "text";
     callback pick(string);
@@ -28,7 +45,7 @@ export component PropertyFormatMenuBody inherits Rectangle {
             width: 244px;
             has-icon: true;
             icon: CentralIcons.label;
-            label: fmt == "multi_select" ? "Multi-select" : fmt;
+            label: PropertyFormatLabels.label(fmt);
             code: "CVS.SCM.420.101.DSK";
             value: fmt;
             clicked => { root.pick(fmt); root.close(); }
@@ -133,7 +150,7 @@ export component PropertyDialog inherits Rectangle {
                             padding-left: CentralTokens.spacing-md;
                             padding-right: CentralTokens.spacing-md;
                             Text {
-                                text: root.property_format == "multi_select" ? "Multi-select" : root.property_format;
+                                text: PropertyFormatLabels.label(root.property_format);
                                 color: CentralTokens.color-text-primary;
                                 font-size: CentralTokens.font-body-md;
                                 vertical-alignment: center;

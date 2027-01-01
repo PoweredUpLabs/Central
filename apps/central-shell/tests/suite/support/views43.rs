@@ -181,7 +181,7 @@ pub fn menu_for(label: &str, value: Option<&str>) -> Option<&'static str> {
                     .iter()
                     .any(|action| v.starts_with(action)) =>
             {
-                Some("view")
+                Some("view_settings")
             }
             _ => None,
         },
@@ -195,6 +195,8 @@ pub fn menu_button(menu: &str) -> (&'static str, &'static str) {
         "filter" => ("CVS.QRY.110.204.DSK", "menu:filter"),
         "sort" => ("CVS.QRY.120.201.DSK", "menu:sort"),
         "layout" => ("CVS.QRY.410.202.DSK", "menu:layout"),
+        "view_settings" => ("CVS.QRY.120.202.DSK", "menu:view_settings"),
+        "view" => ("CVS.QRY.120.202.DSK", "menu:view"),
         _ => ("CVS.QRY.120.202.DSK", "menu:view"),
     }
 }

@@ -75,7 +75,7 @@ export component LayoutMenu inherits FocusScope {
             has-icon: true;
             selected: ViewsUiBridge.layout == id;
             dewey: "CVS.QRY.120.203.DSK";
-            value: "layout:" + id;
+            value: id;
             clicked => { ViewsUiBridge.set_layout(id); }
         }
     }

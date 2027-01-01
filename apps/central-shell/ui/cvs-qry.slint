@@ -70,6 +70,37 @@ export component OutlinedAction inherits Rectangle {
     }
 }
 
+global ViewsFilterPropertyLabels {
+    public pure function label(key: string) -> string {
+        if (key == "priority") { return "Priority"; }
+        if (key == "status") { return "Status"; }
+        if (key == "done") { return "Done"; }
+        if (key == "due_date") { return "Due date"; }
+        if (key == "title") { return "Title"; }
+        if (key == "score") { return "Score"; }
+        if (key == "assignee") { return "Assignee"; }
+        if (key == "related") { return "Related"; }
+        return key;
+    }
+    public pure function visible(key: string, search: string) -> bool {
+        if (search == "") { return true; }
+        return ViewsFilterPropertyLabels.label(key) == search || key == search;
+    }
+}
+
+global ViewsFilterOperatorLabels {
+    public pure function label(op: string) -> string {
+        if (op == "equal") { return "Is"; }
+        if (op == "not_equal") { return "Is not"; }
+        if (op == "contains") { return "Contains"; }
+        if (op == "empty") { return "Is empty"; }
+        if (op == "not_empty") { return "Is not empty"; }
+        if (op == "greater") { return "Greater than"; }
+        if (op == "less") { return "Less than"; }
+        return op;
+    }
+}
+
 // CVS.QRY.410.204.DSK — filter menu overlay (`4160:83604` / `4162:76792`).
 export component ViewsFilterOverlay inherits VerticalLayout {
     in-out property <string> picking: "";
@@ -77,6 +108,22 @@ export component ViewsFilterOverlay inherits VerticalLayout {
     accessible-role: list;
     accessible-label: "CVS.QRY.410.204.DSK";
     accessible-value: ViewsUiBridge.filter_chips_label == "" ? "none" : ViewsUiBridge.filter_chips_label;
+
+    Rectangle {
+        width: 8px;
+        height: 8px;
+        accessible-role: groupbox;
+        accessible-label: "CVS.QRY.130.101.DSK";
+        accessible-value: ViewsUiBridge.filter_chips_label == "" ? "none" : ViewsUiBridge.filter_chips_label;
+        TouchArea {
+            width: parent.width;
+            height: parent.height;
+            accessible-role: button;
+            accessible-label: "CVS.QRY.130.101.DSK";
+            accessible-value: "clear";
+            clicked => { ViewsUiBridge.clear_filters(); }
+        }
+    }
 
     MenuHeading {
         text: "ACTIVE FILTERS";
@@ -99,15 +146,15 @@ export component ViewsFilterOverlay inherits VerticalLayout {
     MenuHeading { text: "FILTER RULE"; dewey: "CVS.QRY.410.204.DSK"; value: "heading:rule"; }
     MenuItem {
         label: "Property";
-        meta: ViewsUiBridge.draft_filter_property;
+        meta: ViewsFilterPropertyLabels.label(ViewsUiBridge.draft_filter_property);
         chevron: true;
         dewey: "CVS.QRY.110.204.DSK";
         value: "property:" + ViewsUiBridge.draft_filter_property;
         clicked => { ViewsUiBridge.open_menu = "filter_property"; }
     }
     MenuItem {
-        label: "Condition";
-        meta: ViewsUiBridge.draft_filter_condition;
+        label: "Operator";
+        meta: ViewsFilterOperatorLabels.label(ViewsUiBridge.draft_filter_condition);
         chevron: true;
         dewey: "CVS.QRY.110.204.DSK";
         value: "condition:" + ViewsUiBridge.draft_filter_condition;
@@ -115,7 +162,7 @@ export component ViewsFilterOverlay inherits VerticalLayout {
     }
     if root.picking == "condition" : VerticalLayout {
         for cond in ["equal", "not_equal", "contains", "empty", "not_empty", "greater", "less"] : MenuItem {
-            label: cond;
+            label: ViewsFilterOperatorLabels.label(cond);
             indent: 16px;
             selected: ViewsUiBridge.draft_filter_condition == cond;
             dewey: "CVS.QRY.110.204.DSK";
@@ -126,21 +173,41 @@ export component ViewsFilterOverlay inherits VerticalLayout {
             }
         }
     }
+    if ViewsUiBridge.draft_filter_property == "due_date" : MenuItem {
+        label: "Date preset";
+        meta: ViewsUiBridge.draft_filter_value == "" ? "Select…" : ViewsUiBridge.draft_filter_value;
+        chevron: true;
+        dewey: "CVS.QRY.110.205.DSK";
+        value: "date-preset";
+        clicked => { ViewsUiBridge.open_menu = "filter_date"; }
+    }
     MenuItem {
         label: "Value";
         meta: ViewsUiBridge.draft_filter_value;
         chevron: true;
         dewey: "CVS.QRY.110.205.DSK";
         value: "pick";
-        clicked => {
-            if ViewsUiBridge.draft_filter_property == "due_date" {
-                ViewsUiBridge.open_menu = "filter_date";
-            } else {
-                root.picking = root.picking == "value" ? "" : "value";
+        clicked => { root.picking = root.picking == "value" ? "" : "value"; }
+    }
+    if root.picking == "value" && ViewsUiBridge.draft_filter_property == "due_date" : VerticalLayout {
+        for preset in [
+            "Today", "Yesterday", "Tomorrow",
+            "This week", "Last week", "Next week",
+            "This month", "Last month", "Next month",
+            "Last 7 days", "Next 7 days", "Custom date",
+        ] : MenuItem {
+            label: preset;
+            indent: 16px;
+            selected: ViewsUiBridge.draft_filter_value == preset;
+            dewey: "CVS.QRY.110.205.DSK";
+            value: preset;
+            clicked => {
+                ViewsUiBridge.draft_filter_value = preset;
+                root.picking = "";
             }
         }
     }
-    if root.picking == "value" : VerticalLayout {
+    if root.picking == "value" && ViewsUiBridge.draft_filter_property != "due_date" : VerticalLayout {
         for val in ["High", "Urgent", "Done", "To do", "Today", "Tomorrow", "Yesterday", "true", "false"] : MenuItem {
             label: val;
             indent: 16px;
@@ -170,11 +237,12 @@ export component ViewsFilterOverlay inherits VerticalLayout {
         clicked => { ViewsUiBridge.add_filter_rule(); }
     }
     MenuItem {
-        label: "Turn into group";
+        label: "Turn into filter group";
         dewey: "CVS.QRY.110.204.DSK";
         value: "group|" + ViewsUiBridge.join_mode;
         clicked => { ViewsUiBridge.turn_into_group(); }
     }
+    MenuHeading { text: "QUICK FILTERS"; dewey: "CVS.QRY.410.204.DSK"; value: "heading:quick"; }
     MenuItem {
         label: "Assigned to me";
         icon: CentralIcons.person;
@@ -210,13 +278,43 @@ component ViewsFilterPropertyOverlay inherits VerticalLayout {
     accessible-label: "CVS.QRY.410.204.DSK";
     accessible-value: "property-list";
     MenuHeading { text: "Property"; dewey: "CVS.QRY.410.204.DSK"; value: "heading:property"; }
+    Rectangle {
+        height: 40px;
+        border-radius: CentralTokens.radius-md;
+        background: CentralTokens.color-bg-surface-elevated;
+        border-width: 1px;
+        border-color: CentralTokens.color-border-subtle;
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-md;
+            padding-right: CentralTokens.spacing-md;
+            spacing: CentralTokens.spacing-sm;
+            Image {
+                source: CentralIcons.search;
+                width: 18px;
+                height: 18px;
+                colorize: CentralTokens.color-text-secondary;
+                y: (parent.height - self.height) / 2;
+            }
+            search-input := TextInput {
+                horizontal-stretch: 1;
+                text <=> ViewsUiBridge.filter_property_search;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                vertical-alignment: center;
+                accessible-label: "CVS.QRY.410.204.DSK";
+                accessible-value: "property-search";
+            }
+        }
+    }
     for prop in ["priority", "status", "done", "due_date", "title", "score", "assignee"] : MenuItem {
-        label: prop;
+        visible: ViewsFilterPropertyLabels.visible(prop, ViewsUiBridge.filter_property_search);
+        label: ViewsFilterPropertyLabels.label(prop);
         selected: ViewsUiBridge.draft_filter_property == prop;
         dewey: "CVS.QRY.410.204.DSK";
         value: "property=" + prop;
         clicked => {
             ViewsUiBridge.draft_filter_property = prop;
+            ViewsUiBridge.filter_property_search = "";
             ViewsUiBridge.open_menu = "filter";
         }
     }
@@ -236,7 +334,7 @@ component ViewsFilterDateOverlay inherits VerticalLayout {
         "Last 7 days", "Next 7 days", "Custom date",
     ] : MenuItem {
         label: preset;
-        dewey: "CVS.QRY.110.207.DSK";
+        dewey: "CVS.QRY.110.205.DSK";
         value: preset;
         clicked => {
             ViewsUiBridge.draft_filter_value = preset;
@@ -443,7 +541,7 @@ component ViewsOwnerTabBar inherits HorizontalLayout {
 component ViewsLayoutPicker inherits FocusScope {
     height: rows.preferred-height;
     accessible-role: list;
-    accessible-label: "CVS.QRY.010.002.DSK";
+    accessible-label: "CVS.QRY.120.203.DSK";
     accessible-value: ViewsUiBridge.layout;
     key-pressed(event) => {
         if (event.text == Key.Escape) {
@@ -460,7 +558,7 @@ component ViewsLayoutPicker inherits FocusScope {
             has-icon: true;
             selected: ViewsUiBridge.layout == id;
             dewey: "CVS.QRY.120.203.DSK";
-            value: "layout:" + id;
+            value: id;
             clicked => { ViewsUiBridge.set_layout(id); }
         }
     }

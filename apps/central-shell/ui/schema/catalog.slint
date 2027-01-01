@@ -113,6 +113,7 @@ export component CatalogPage inherits Rectangle {
             return;
         }
         if root.properties {
+            SchemaUiBridge.property_options_panel_open = true;
             SchemaUiBridge.property-options(root.rows[index].id);
         } else {
             SchemaUiBridge.edit-type(root.rows[index].id);

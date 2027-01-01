@@ -211,6 +211,13 @@ export component TimelineView inherits VerticalLayout {
     }
 
     Rectangle {
+        width: 8px;
+        height: 8px;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.280.203.DSK";
+        accessible-value: ViewsUiBridge.timeline_scale + "|" + ViewsUiBridge.timeline_from;
+    }
+    Rectangle {
         height: 0px;
         accessible-role: list;
         accessible-label: "CVS.QRY.290.101.DSK";

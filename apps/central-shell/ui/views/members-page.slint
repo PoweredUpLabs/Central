@@ -20,6 +20,7 @@ export component MembersPage inherits Rectangle {
     in-out property <string> open-toolbar-menu: "";
     in-out property <int> selected-count: 0;
     in-out property <string> filter-selection: "All";
+    in-out property <string> kind-selection: "All";
     callback invite-member();
     callback change-role();
     callback remove-selected();
@@ -59,12 +60,23 @@ export component MembersPage inherits Rectangle {
         HorizontalLayout {
             height: 44px;
             spacing: 2px;
-            Rectangle {
-                width: 0;
-                height: 0;
-                accessible-role: groupbox;
-                accessible-label: "ENG.MBR.220.009.DSK";
-                accessible-value: root.selected-count == 0 ? "none" : "selected:" + root.selected-count;
+            if root.selected-count > 0 : Rectangle {
+                width: selected-label.preferred-width + 16px;
+                height: 36px;
+                y: (parent.height - self.height) / 2;
+                selected-label := Text {
+                    text: root.selected-count + " selected";
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: groupbox;
+                    accessible-label: "ENG.MBR.220.009.DSK";
+                    accessible-value: "selected:" + root.selected-count;
+                }
             }
 
             if root.selected-count == 0 : Rectangle {
@@ -163,7 +175,15 @@ export component MembersPage inherits Rectangle {
 
         if root.open-toolbar-menu == "filter" : MenuCard {
             width: 260px;
-            MenuHeading { text: "Role"; dewey: "ENG.MBR.220.009.DSK"; value: "heading:role"; }
+            MenuHeading {
+                text: "Role";
+                dewey: "ENG.MBR.220.009.DSK";
+                value: "heading:role";
+                action: root.filter-selection == "All" ? "" : "Clear";
+                action-dewey: "ENG.MBR.220.009.DSK";
+                action-value: "clear-role";
+                action-clicked => { root.filter-selection = "All"; }
+            }
             for role in ["All", "Owner", "Agent", "Editor", "Guest"] : MenuItem {
                 label: role;
                 selected: root.filter-selection == role;
@@ -171,7 +191,72 @@ export component MembersPage inherits Rectangle {
                 value: "filter:" + role;
                 clicked => {
                     root.filter-selection = role;
+                }
+            }
+            MenuDivider { }
+            MenuHeading { text: "Kind"; dewey: "ENG.MBR.220.009.DSK"; value: "heading:kind"; }
+            for kind in ["All", "Human", "Agent", "Service"] : MenuItem {
+                label: kind;
+                selected: root.kind-selection == kind;
+                dewey: "ENG.MBR.220.009.DSK";
+                value: "kind:" + kind;
+                clicked => {
+                    root.kind-selection = kind;
                     root.open-toolbar-menu = "";
+                }
+            }
+        }
+        if root.filter-selection != "All" || root.kind-selection != "All" : HorizontalLayout {
+            spacing: 6px;
+            if root.filter-selection != "All" : Rectangle {
+                height: 28px;
+                width: role-chip-text.preferred-width + 20px;
+                border-radius: CentralTokens.radius-full;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-strong;
+                role-chip-text := Text {
+                    text: root.filter-selection;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+            if root.kind-selection != "All" : Rectangle {
+                height: 28px;
+                width: kind-chip-text.preferred-width + 20px;
+                border-radius: CentralTokens.radius-full;
+                border-width: 1px;
+                border-color: CentralTokens.color-border-strong;
+                kind-chip-text := Text {
+                    text: root.kind-selection;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+            Rectangle {
+                width: clear-text.preferred-width + 8px;
+                height: 28px;
+                clear-text := Text {
+                    text: "Clear";
+                    color: CentralTokens.color-accent-primary;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+                TouchArea {
+                    accessible-role: button;
+                    accessible-label: "ENG.MBR.220.009.DSK";
+                    accessible-value: "clear-filters";
+                    clicked => {
+                        root.filter-selection = "All";
+                        root.kind-selection = "All";
+                    }
                 }
             }
         }
@@ -236,7 +321,11 @@ export component MembersPage inherits Rectangle {
             content-height: list.preferred-height;
             list := VerticalLayout {
                 for row[index] in root.rows : Rectangle {
-                    visible: root.filter-selection == "All" || row.role == root.filter-selection;
+                    visible: (root.filter-selection == "All" || row.role == root.filter-selection)
+                        && (root.kind-selection == "All"
+                            || (root.kind-selection == "Human" && row.role != "Agent")
+                            || (root.kind-selection == "Agent" && row.role == "Agent")
+                            || (root.kind-selection == "Service" && row.role == "Guest"));
                     height: 44px;
                     background: row-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
                     border-radius: CentralTokens.radius-sm;

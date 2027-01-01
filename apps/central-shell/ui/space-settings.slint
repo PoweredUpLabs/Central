@@ -11,7 +11,7 @@
 
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
-import { SchemaUiBridge, UiContentModelRow } from "cvs-scm.slint";
+import { SchemaUiBridge, UiContentModelRow, UiMemberRow } from "cvs-scm.slint";
 import { SidebarUiBridge } from "sidebar/sidebar-bridge.slint";
 import { BinPage } from "sidebar/bin-page.slint";
 import { NavRow } from "sidebar/rows.slint";
@@ -60,6 +60,34 @@ component ModelRow inherits Rectangle {
                 width: 14px;
                 height: 14px;
                 colorize: CentralTokens.color-text-muted;
+            }
+        }
+        if root.is-type : Rectangle {
+            width: 48px;
+            height: 28px;
+            border-radius: CentralTokens.radius-xs;
+            background: view-touch.has-hover
+                ? CentralTokens.color-bg-surface-active
+                : CentralTokens.color-bg-surface-elevated;
+            Text {
+                text: "Open";
+                color: CentralTokens.color-text-secondary;
+                font-size: CentralTokens.font-caption;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            view-touch := TouchArea {
+                accessible-role: button;
+                accessible-label: "CVS.SCM.010.003.DSK";
+                accessible-value: "open:" + root.item.id;
+                clicked => {
+                    SchemaUiBridge.selected_type_id = root.item.id;
+                    SchemaUiBridge.selected_type_name = root.item.name;
+                    SchemaUiBridge.selected_type_key = root.item.id;
+                    SchemaUiBridge.type_page_open = true;
+                    SchemaUiBridge.space_settings_open = false;
+                }
             }
         }
         if root.is-type : Rectangle {
@@ -221,6 +249,7 @@ export component SpaceSettingsWindow inherits Rectangle {
                         { id: "remote_storage", label: "Remote storage", icon: CentralIcons.sync },
                         { id: "bin", label: "Bin", icon: CentralIcons.line-trash },
                         { id: "removal_history", label: "Removal history", icon: CentralIcons.schedule },
+                        { id: "members", label: "Members", icon: CentralIcons.person },
                     ] : NavRow {
                         lead: 12px;
                         icon: p.icon;
@@ -232,6 +261,58 @@ export component SpaceSettingsWindow inherits Rectangle {
                             SchemaUiBridge.space_settings_page = p.id;
                             if p.id == "bin" {
                                 SidebarUiBridge.open-bin();
+                            }
+                            if p.id == "members" {
+                                if SchemaUiBridge.member_rows.length == 0 {
+                                    SchemaUiBridge.member_rows = [
+                                        {
+                                            id: "m-powerline",
+                                            name: "Powerline",
+                                            handle: "@powerline",
+                                            initials: "PL",
+                                            role: "Owner",
+                                            permissions: "Full access",
+                                            joined: "Jan 2024",
+                                            actions: "",
+                                            selected: false,
+                                        },
+                                        {
+                                            id: "m-agent",
+                                            name: "Central Agent",
+                                            handle: "@central-agent",
+                                            initials: "CA",
+                                            role: "Agent",
+                                            permissions: "Edit objects",
+                                            joined: "Mar 2024",
+                                            actions: "Resend invite",
+                                            selected: false,
+                                        },
+                                        {
+                                            id: "m-editor",
+                                            name: "Ada Lovelace",
+                                            handle: "@ada",
+                                            initials: "AL",
+                                            role: "Editor",
+                                            permissions: "Create & edit",
+                                            joined: "Jun 2024",
+                                            actions: "",
+                                            selected: false,
+                                        },
+                                        {
+                                            id: "m-guest",
+                                            name: "Guest User",
+                                            handle: "@guest",
+                                            initials: "GU",
+                                            role: "Guest",
+                                            permissions: "View only",
+                                            joined: "Aug 2024",
+                                            actions: "",
+                                            selected: false,
+                                        },
+                                    ];
+                                }
+                                SchemaUiBridge.members_page_open = true;
+                                SchemaUiBridge.space_settings_open = false;
                             }
                         }
                     }

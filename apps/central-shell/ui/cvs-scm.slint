@@ -1106,63 +1106,6 @@ export component SchemaWorkspace inherits Rectangle {
         }
     }
 
-    // ENG.MBR.220.201 entry — Space settings › Members nav is owned by `space-settings.slint` (#1142).
-    if !SchemaUiBridge.members_page_open : Rectangle {
-        width: 1px;
-        height: 1px;
-        x: 0px;
-        y: 0px;
-        z: 91;
-        TouchArea {
-            width: parent.width;
-            height: parent.height;
-            accessible-role: button;
-            accessible-label: "ENG.MBR.220.201.DSK";
-            accessible-value: "entry";
-            clicked => {
-                if SchemaUiBridge.member_rows.length == 0 {
-                    SchemaUiBridge.member_rows = [
-                        {
-                            id: "m-powerline",
-                            name: "Powerline",
-                            handle: "@powerline",
-                            initials: "PL",
-                            role: "Owner",
-                            permissions: "Full access",
-                            joined: "Jan 2024",
-                            actions: "",
-                            selected: false,
-                        },
-                        {
-                            id: "m-agent",
-                            name: "Central Agent",
-                            handle: "@central-agent",
-                            initials: "CA",
-                            role: "Agent",
-                            permissions: "Edit objects",
-                            joined: "Mar 2024",
-                            actions: "Resend invite",
-                            selected: false,
-                        },
-                        {
-                            id: "m-editor",
-                            name: "Ada Lovelace",
-                            handle: "@ada",
-                            initials: "AL",
-                            role: "Editor",
-                            permissions: "Create & edit",
-                            joined: "Jun 2024",
-                            actions: "",
-                            selected: false,
-                        },
-                    ];
-                }
-                SchemaUiBridge.members_page_open = true;
-                SchemaUiBridge.space_settings_open = false;
-            }
-        }
-    }
-
     if SchemaUiBridge.members_page_open : MembersPage {
         width: parent.width;
         height: parent.height;
@@ -1204,22 +1147,6 @@ export component SchemaWorkspace inherits Rectangle {
         }
         toggle-row(_row_id) => { }
         close-page => { SchemaUiBridge.members_page_open = false; }
-    }
-
-    if !SchemaUiBridge.type_page_open : Rectangle {
-        width: 1px;
-        height: 1px;
-        x: 2px;
-        y: 0px;
-        z: 91;
-        TouchArea {
-            width: parent.width;
-            height: parent.height;
-            accessible-role: button;
-            accessible-label: "CVS.SCM.010.003.DSK";
-            accessible-value: "entry";
-            clicked => { SchemaUiBridge.type_page_open = true; }
-        }
     }
 
     if SchemaUiBridge.type_page_open : Rectangle {
@@ -1285,6 +1212,15 @@ export component SchemaWorkspace inherits Rectangle {
                         accessible-role: button;
                         accessible-label: "CVS.SCM.410.104.DSK";
                         accessible-value: SchemaUiBridge.selected_type_key;
+                        clicked => {
+                            SchemaUiBridge.type_page_open = false;
+                            SchemaUiBridge.type_editor_open = true;
+                            if SchemaUiBridge.type_templates.length > 0 {
+                                SchemaUiBridge.type-edit-open-template(SchemaUiBridge.type_templates[0].id);
+                            } else {
+                                SchemaUiBridge.type-edit-add-template();
+                            }
+                        }
                     }
                 }
                 Rectangle {
@@ -1369,8 +1305,55 @@ export component SchemaWorkspace inherits Rectangle {
                 }
             }
 
-            if SchemaUiBridge.header_properties.length == 0 : MenuNote {
-                text: "No objects yet — create one with + New object.";
+            Flickable {
+                vertical-stretch: 1;
+                content-width: parent.width;
+                content-height: type-objects.preferred-height;
+                type-objects := VerticalLayout {
+                    spacing: 2px;
+                    for obj in [
+                        { name: "Launch checklist", status: "In progress", due: "Today" },
+                        { name: "Weekly review", status: "Done", due: "Yesterday" },
+                        { name: "Bug triage", status: "To do", due: "Tomorrow" },
+                    ] : Rectangle {
+                        height: 44px;
+                        background: obj-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+                        border-radius: CentralTokens.radius-sm;
+                        Rectangle {
+                            y: parent.height - 1px;
+                            height: 1px;
+                            width: parent.width;
+                            background: CentralTokens.color-border-subtle;
+                        }
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            padding-right: 12px;
+                            spacing: 12px;
+                            Text {
+                                horizontal-stretch: 1;
+                                text: obj.name;
+                                color: CentralTokens.color-text-primary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                width: 120px;
+                                text: obj.status;
+                                color: CentralTokens.color-text-secondary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                width: 120px;
+                                text: obj.due;
+                                color: CentralTokens.color-text-secondary;
+                                font-size: CentralTokens.font-body-sm;
+                                vertical-alignment: center;
+                            }
+                        }
+                        obj-touch := TouchArea { }
+                    }
+                }
             }
         }
     }
@@ -1419,65 +1402,6 @@ export component SchemaWorkspace inherits Rectangle {
                     accessible-label: "CVS.SCM.230.211.DSK";
                     accessible-value: "open";
                     clicked => { SchemaUiBridge.add_option_popover_open = true; }
-                }
-            }
-        }
-    }
-
-    if SchemaUiBridge.format_menu_open : Rectangle {
-        width: parent.width;
-        height: parent.height;
-        z: 45;
-        // dewey-exempt: backdrop
-        TouchArea {
-            clicked => { SchemaUiBridge.format_menu_open = false; }
-        }
-        Rectangle {
-            width: 280px;
-            x: parent.width - self.width - 48px;
-            y: 120px;
-            background: CentralTokens.color-bg-surface-card;
-            border-radius: CentralTokens.radius-md;
-            drop-shadow-blur: 16px;
-            drop-shadow-color: #00000080;
-            accessible-role: list;
-            accessible-label: "CVS.SCM.420.101.DSK";
-            accessible-value: SchemaUiBridge.property_dialog_format;
-            VerticalLayout {
-                padding: 8px;
-                for fmt in [
-                    { key: "text", label: "Text" },
-                    { key: "number", label: "Number" },
-                    { key: "select", label: "Select" },
-                    { key: "multi_select", label: "Multi-select" },
-                    { key: "date", label: "Date" },
-                    { key: "checkbox", label: "Checkbox" },
-                    { key: "url", label: "URL" },
-                    { key: "email", label: "Email" },
-                    { key: "phone", label: "Phone" },
-                    { key: "objects", label: "Objects" },
-                    { key: "files", label: "File" },
-                ] : Rectangle {
-                    height: 36px;
-                    border-radius: CentralTokens.radius-sm;
-                    background: touch.has-hover || SchemaUiBridge.property_dialog_format == fmt.key
-                        ? CentralTokens.color-bg-surface-active : transparent;
-                    Text {
-                        x: 12px;
-                        text: fmt.label;
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-body-sm;
-                        vertical-alignment: center;
-                    }
-                    touch := TouchArea {
-                        accessible-role: button;
-                        accessible-label: "CVS.SCM.420.101.DSK";
-                        accessible-value: fmt.key;
-                        clicked => {
-                            SchemaUiBridge.property_dialog_format = fmt.key;
-                            SchemaUiBridge.format_menu_open = false;
-                        }
-                    }
                 }
             }
         }
@@ -1736,7 +1660,10 @@ export component PropertyEditorScreen inherits Rectangle {
         close => { SchemaUiBridge.property_editor_open = false; }
         rename(text) => { SchemaUiBridge.property-edit-rename(text); }
         cycle-format => { SchemaUiBridge.property-edit-cycle-format(); }
-        edit-options => { SchemaUiBridge.edit-options(SchemaUiBridge.property_edit_id); }
+        edit-options => {
+            SchemaUiBridge.property_options_panel_open = true;
+            SchemaUiBridge.edit-options(SchemaUiBridge.property_edit_id);
+        }
         delete-property => { SchemaUiBridge.property-edit-delete(); }
     }
 
