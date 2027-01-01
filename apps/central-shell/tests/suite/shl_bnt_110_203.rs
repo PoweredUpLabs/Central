@@ -8,7 +8,7 @@ pub fn shl_bnt_110_203_add_bento_toolbar() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralShell::new().expect("shell window");
+        let window = new_bento_shell();
         window.global::<central_shell::ShlBnt>().set_open(true);
         window
             .window()
@@ -46,3 +46,4 @@ pub fn shl_bnt_110_203_add_bento_toolbar() {
 }
 
 include!("support/dewey_select.rs");
+include!("support/shl_bnt_window.rs");

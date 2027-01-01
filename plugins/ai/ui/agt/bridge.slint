@@ -119,13 +119,13 @@ export global AgtBridge {
     callback approval-decline();
     callback undo-run();
 
-    in-out property <bool> conflict-open: true;
-    in-out property <string> conflict-object-id: "person-alice";
-    in-out property <string> conflict-property: "email";
-    in-out property <string> conflict-branch-0: "alice@central.local";
-    in-out property <string> conflict-branch-1: "alice@example.org";
+    in-out property <bool> conflict-open: false;
+    in-out property <string> conflict-object-id: "";
+    in-out property <string> conflict-property: "";
+    in-out property <string> conflict-branch-0: "";
+    in-out property <string> conflict-branch-1: "";
     in-out property <string> conflict-winner: "";
-    in-out property <string> conflict-resolution: "open";
+    in-out property <string> conflict-resolution: "";
 
     public pure function agent-name(index: int) -> string {
         if index == 0 {
@@ -601,25 +601,45 @@ export global AgtBridge {
         "grounded:" + self.context-title + "|last:" + self.central-talk-last
     }
 
+    in-out property <int> conflict-selected-branch: -1;
+
     public function pick-branch(index: int) {
+        self.conflict-selected-branch = index;
         if index == 0 {
             self.conflict-winner = self.conflict-branch-0;
-        } else {
+        } else if index == 1 {
             self.conflict-winner = self.conflict-branch-1;
+        }
+    }
+
+    public function apply-conflict-selection() {
+        if self.conflict-selected-branch < 0 {
+            return;
         }
         self.conflict-resolution = "winner";
         self.conflict-open = false;
+    }
+
+    public function defer-conflict() {
+        self.conflict-open = false;
+        self.conflict-resolution = "later";
+        self.conflict-winner = "";
+        self.conflict-selected-branch = -1;
     }
 
     public function merge-branches() {
         self.conflict-winner = self.conflict-branch-0 + " · " + self.conflict-branch-1;
         self.conflict-resolution = "merged";
         self.conflict-open = false;
+        self.conflict-selected-branch = -1;
     }
 
     public pure function conflict-value() -> string {
         if self.conflict-open {
             return "open|" + self.conflict-property + "|2";
+        }
+        if self.conflict-resolution == "" {
+            return "idle";
         }
         self.conflict-resolution + "|" + self.conflict-winner
     }

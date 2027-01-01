@@ -8,6 +8,7 @@ import { UiObjectCard, UiProperty, UiPropertyOption, UiObjectChip } from "models
 import { CentralUiBridge } from "shell-bridge.slint";
 import { DatePickerCard } from "editor/date-picker.slint";
 import { StrikeTitle } from "strike-title.slint";
+import { StatusValuePicker } from "schema/property-dialog.slint";
 
 // Glyph for an object type key (type badges, property rows).
 export global CentralGlyphs {
@@ -951,9 +952,33 @@ export component PropertyRow inherits VerticalLayout {
         }
     }
 
-    // CVS.BLK.120.201.DSK — a select opens Anytype's popover under the row: find,
-    // pick, create an option, or edit the property's options.
-    if root.picking && root.property.prop-type == "select" : HorizontalLayout {
+    // CVS.BLK.420.101.DSK — status uses the Dec 31 status value picker (search, options, create).
+    if root.picking && root.property.prop-type == "select" && root.property.key == "status" : HorizontalLayout {
+        alignment: start;
+        padding-top: CentralTokens.spacing-xs;
+        StatusValuePicker {
+            field-key: root.property.key;
+            options: root.property.options;
+            names-key: root.property.option-names-key;
+            pick(name) => {
+                root.picking = false;
+                root.update-value(root.property.key, "select", name, root.property.is-public);
+            }
+            create(name) => {
+                root.picking = false;
+                root.create-option(root.property.key, name, root.property.is-public);
+            }
+            dismiss => {
+                root.picking = false;
+            }
+            create-new-option => {
+                /* query field on the picker */
+            }
+        }
+    }
+
+    // CVS.BLK.120.201.DSK — other select properties use the legacy popover.
+    if root.picking && root.property.prop-type == "select" && root.property.key != "status" : HorizontalLayout {
         alignment: start;
         padding-top: CentralTokens.spacing-xs;
         SelectValuePopover {

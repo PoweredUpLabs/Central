@@ -5,6 +5,8 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
+#[path = "suite/cvs_blk_010_001_layout_full_width_gutter.rs"]
+mod cvs_blk_010_001_layout_full_width_gutter;
 #[path = "suite/cvs_blk_010_001_object_editor_scroll_container.rs"]
 mod cvs_blk_010_001_object_editor_scroll_container;
 #[path = "suite/cvs_blk_110_201_editable_object_title.rs"]
@@ -87,6 +89,8 @@ mod cvs_blk_400_301;
 mod cvs_blk_400_302;
 #[path = "suite/cvs_blk_410_208.rs"]
 mod cvs_blk_410_208;
+#[path = "suite/cvs_blk_420_101_status_value_picker.rs"]
+mod cvs_blk_420_101_status_value_picker;
 #[path = "suite/cvs_blk_object_page_anytype_layout.rs"]
 mod cvs_blk_object_page_anytype_layout;
 #[path = "suite/cvs_blk_select_value_popover.rs"]
@@ -196,6 +200,8 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_blk_140_006", "cvs_blk_140_006_done_tasks_struck_everywhere") => cvs_blk_140_006::cvs_blk_140_006_done_tasks_struck_everywhere(),
         ("cvs_blk_140_006", "cvs_qry_220_205_set_board_card_per_object") => cvs_blk_140_006::cvs_qry_220_205_set_board_card_per_object(),
         ("cvs_blk_120_202_add_property_popover", "cvs_blk_120_202_add_property_popover") => cvs_blk_120_202_add_property_popover::cvs_blk_120_202_add_property_popover(),
+        ("cvs_blk_420_101_status_value_picker", "cvs_blk_420_101_status_value_picker_opens") => cvs_blk_420_101_status_value_picker::cvs_blk_420_101_status_value_picker_opens(),
+        ("cvs_blk_010_001_layout_full_width_gutter", "cvs_blk_010_001_layout_full_width_gutter") => cvs_blk_010_001_layout_full_width_gutter::cvs_blk_010_001_layout_full_width_gutter(),
         ("cvs_blk_120_401_property_privacy_lock", "cvs_blk_120_401_property_privacy_lock") => cvs_blk_120_401_property_privacy_lock::cvs_blk_120_401_property_privacy_lock(),
         ("cvs_blk_140_101", "cvs_blk_140_101_open_object_shows_sync_state_and_time") => cvs_blk_140_101::cvs_blk_140_101_open_object_shows_sync_state_and_time(),
         ("cvs_blk_150_101", "cvs_blk_150_101_links_and_backlinks_panel") => cvs_blk_150_101::cvs_blk_150_101_links_and_backlinks_panel(),
@@ -374,6 +380,14 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_blk_120_202_add_property_popover",
         "cvs_blk_120_202_add_property_popover",
+    ),
+    (
+        "cvs_blk_420_101_status_value_picker",
+        "cvs_blk_420_101_status_value_picker_opens",
+    ),
+    (
+        "cvs_blk_010_001_layout_full_width_gutter",
+        "cvs_blk_010_001_layout_full_width_gutter",
     ),
     (
         "cvs_blk_120_401_property_privacy_lock",

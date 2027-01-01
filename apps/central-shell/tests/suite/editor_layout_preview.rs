@@ -69,7 +69,7 @@ pub fn editor_layout_preview_inspector_and_blocks() {
             with_prefix(&window, "CVS.BLK.120.201.DSK", "status=")?
                 .single_click(PointerEventButton::Left)
                 .await;
-            with_value(&window, "CVS.BLK.120.201.DSK", "status:option=Done")?
+            with_value(&window, "CVS.BLK.420.101.DSK", "status:option=Done")?
                 .single_click(PointerEventButton::Left)
                 .await;
             // Checkbox toggles false -> true.

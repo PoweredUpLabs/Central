@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use central_shell::dashboard::format_schedule_items;
+use central_shell::dashboard::{bento_span_px, format_schedule_items};
 use slint::{ComponentHandle, ModelRc, VecModel};
 
 fn entry(title: &str, minute: i32) -> central_shell::UiObjectCard {
@@ -29,23 +29,40 @@ pub fn shl_bnt_310_102_today_schedule_card() {
     crate::i_slint_backend_testing::init_integration_test_with_system_time();
 
     slint::spawn_local(async move {
-        let window = central_shell::CentralShell::new().expect("shell window");
+        let window = new_bento_shell();
         let bridge = window.global::<central_shell::CentralUiBridge>();
         bridge.set_query_objects(ModelRc::from(Rc::new(VecModel::from(vec![
             entry("Standup", 540),
             entry("Deep work", 780),
         ]))));
-        window.global::<central_shell::ShlBnt>().set_open(true);
+        let dash = window.global::<central_shell::ShlBnt>();
+        dash.set_open(true);
         window
             .window()
-            .set_size(slint::LogicalSize::new(1680.0, 920.0));
+            .set_size(slint::LogicalSize::new(1680.0, 2400.0));
         window.show().unwrap();
 
         let card: Vec<_> = dewey_select(&window, "SHL.BNT.310.102.DSK#text");
         assert_eq!(card.len(), 1);
         assert_eq!(
             card[0].accessible_value().as_deref(),
-            Some(format_schedule_items(2).as_str())
+            Some(format!("{}|rows:10", format_schedule_items(2)).as_str())
+        );
+        let min_today = bento_span_px(10) as f32;
+        assert!(
+            card[0].size().height >= min_today,
+            "Today rendered height {} should reach span(10) {}",
+            card[0].size().height,
+            min_today
+        );
+
+        // Three equal columns: Today takes a third of the canvas, not its text width.
+        let canvas = dewey_select(&window, "SHL.BNT.010.002.DSK#text");
+        let third = canvas[0].size().width / 3.0;
+        assert!(
+            (card[0].size().width - third).abs() < 8.0,
+            "Today width {} should be about a third of the canvas ({third})",
+            card[0].size().width
         );
 
         let standup = dewey_select(&window, "SHL.BNT.310.102.DSK@Standup|540");
@@ -61,3 +78,4 @@ pub fn shl_bnt_310_102_today_schedule_card() {
 }
 
 include!("support/dewey_select.rs");
+include!("support/shl_bnt_window.rs");

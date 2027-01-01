@@ -129,6 +129,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         project(window, vault)
     });
     on_unit!(window, vault, on_refresh_content_model, project);
+    wire_add_property_picker(window, &vault);
     crate::schema_catalog::wire_catalog(window, &vault);
     wire_edit_sidebars(window, &vault);
 
@@ -2111,6 +2112,97 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
             });
         });
     }
+}
+
+/// SHL.RAL.270.002 — the rows of each section in the add-property card.
+const ADD_PICKER_ROWS: usize = 5;
+
+fn add_picker_space(window: &CentralShell) -> String {
+    let shell = window.global::<crate::CentralUiBridge>();
+    let obj_space = shell.get_active_object().space_id.to_string();
+    if obj_space.is_empty() {
+        active_space(window)
+    } else {
+        obj_space
+    }
+}
+
+fn wire_add_property_picker(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
+    let bridge = window.global::<SchemaUiBridge>();
+    let weak = window.as_weak();
+    let shared = vault.clone();
+    bridge.on_refresh_add_property_picker(move |query| {
+        let Some(window) = weak.upgrade() else {
+            return;
+        };
+        let vault = shared.lock().expect("schema vault");
+        if let Err(err) = refresh_add_property_picker(&window, &vault, &query) {
+            eprintln!("add-property picker: {err}");
+        }
+    });
+    let weak = window.as_weak();
+    let shared = vault.clone();
+    bridge.on_add_catalog_property(move |key| {
+        let Some(window) = weak.upgrade() else {
+            return;
+        };
+        let vault = shared.lock().expect("schema vault");
+        let space = add_picker_space(&window);
+        if let Err(err) = crate::schema_catalog::add_property(&vault, &space, &key) {
+            eprintln!("add from catalog: {err}");
+        }
+    });
+}
+
+fn refresh_add_property_picker(
+    window: &CentralShell,
+    vault: &VaultManager,
+    query: &str,
+) -> Result<(), VaultError> {
+    let needle = query.trim().to_lowercase();
+    let mut own = Vec::new();
+    let mut catalog = Vec::new();
+    let mut exact = (String::new(), String::new());
+    if !needle.is_empty() {
+        let space_id = add_picker_space(window);
+        let row = |id: &str, key: &str, name: &str, format: &PropertyFormat| UiTypePropertyRow {
+            id: SharedString::from(id),
+            key: SharedString::from(key),
+            name: SharedString::from(name),
+            format: SharedString::from(format_token(format)),
+            section: SharedString::from("picker"),
+        };
+        own = vault
+            .property_objects(&space_id)?
+            .into_iter()
+            .filter(|doc| property_name_of(doc).to_lowercase().contains(&needle))
+            .take(ADD_PICKER_ROWS)
+            .map(|doc| {
+                row(
+                    &doc.id,
+                    &property_key_of(&doc).unwrap_or_default(),
+                    &property_name_of(&doc),
+                    &property_format_of(&doc),
+                )
+            })
+            .collect();
+        for (key, name, format) in
+            crate::schema_catalog::catalog_suggestions(vault, &space_id, &needle)?
+                .into_iter()
+                .take(ADD_PICKER_ROWS)
+        {
+            if name.to_lowercase() == needle {
+                exact = (key.clone(), format_token(&format).to_string());
+            }
+            catalog.push(row(&key, &key, &name, &format));
+        }
+    }
+    let bridge = window.global::<SchemaUiBridge>();
+    bridge.set_add_picker_space(model_rows(own));
+    bridge.set_add_picker_catalog(model_rows(catalog));
+    bridge.set_add_picker_exact_key(exact.0.into());
+    bridge.set_add_picker_exact_format(exact.1.into());
+    Ok(())
 }
 
 fn refresh_type_edit_property_picker(window: &CentralShell, vault: &VaultManager) {

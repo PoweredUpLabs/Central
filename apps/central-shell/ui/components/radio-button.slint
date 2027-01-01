@@ -20,7 +20,6 @@ export component RadioButton inherits Rectangle {
     accessible-enabled: root.enabled;
     accessible-action-default => {
         if root.enabled {
-            root.selected = true;
             root.toggled(true);
         }
     }
@@ -36,7 +35,6 @@ export component RadioButton inherits Rectangle {
         key-pressed(event) => {
             root.outline-shown = true;
             if event.text == " " || event.text == Key.Return {
-                root.selected = true;
                 root.toggled(true);
                 return accept;
             }
@@ -102,7 +100,6 @@ export component RadioButton inherits Rectangle {
         enabled: root.enabled;
         mouse-cursor: root.enabled ? pointer : default;
         clicked => {
-            root.selected = true;
             root.toggled(true);
         }
     }
