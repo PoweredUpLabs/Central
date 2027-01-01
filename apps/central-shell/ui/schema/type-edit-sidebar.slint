@@ -444,6 +444,7 @@ export component PropertyEditSidebar inherits SidebarFrame {
         Rectangle { horizontal-stretch: 1; }
         PillButton {
             text: "Cancel";
+            outline: true;
             code: "SHL.RAL.260.001.DSK";
             value: "cancel";
             clicked => { root.close(); }
