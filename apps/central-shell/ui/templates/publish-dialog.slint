@@ -131,6 +131,9 @@ export component TemplatePublishDialog inherits Rectangle {
                             }
                             // dewey-exempt: inline action row for creating a tag from the draft text
                             TouchArea {
+                                accessible-role: button;
+                                accessible-label: "CVS.SCM.220.201.DSK";
+                                accessible-value: "create-tag-from-draft";
                                 clicked => {
                                     CentralUiBridge.template_publish_create_tag_from_draft();
                                 }

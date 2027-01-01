@@ -143,8 +143,8 @@ export component TimelineView inherits VerticalLayout {
                 y: 4px;
                 width: max(6px, (row.to - row.from) * self.lane-width + self.stretched - self.pulled);
                 height: parent.height - 8px;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-bg-surface-active;
+                border-radius: CentralTokens.radius-sm;
+                background: CentralTokens.color-tag-violet-bg;
 
                 // Drag to move both dates by whole days; a click opens the object.
                 move := TouchArea {
@@ -211,9 +211,16 @@ export component TimelineView inherits VerticalLayout {
     }
 
     Rectangle {
-        height: 0px;
+        width: 8px;
+        height: 8px;
         accessible-role: list;
         accessible-label: "CVS.QRY.280.203.DSK";
+        accessible-value: ViewsUiBridge.timeline_scale + "|" + ViewsUiBridge.timeline_from;
+    }
+    Rectangle {
+        height: 0px;
+        accessible-role: list;
+        accessible-label: "CVS.QRY.290.101.DSK";
         accessible-value: ViewsUiBridge.timeline_scale + "|" + ViewsUiBridge.timeline_from;
     }
 
