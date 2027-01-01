@@ -7,28 +7,6 @@ import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { ViewsUiBridge, UiViewTab } from "views-bridge.slint";
 import { MenuHeading, MenuItem, MenuDivider, BarIconButton, ViewTabText, MenuNote } from "view-menu.slint";
 
-export component ViewTabs inherits HorizontalLayout {
-    spacing: 2px;
-    alignment: start;
-
-    for view_tab[index] in ViewsUiBridge.tabs : ViewTabText {
-        label: view_tab.name;
-        active: view_tab.active;
-        dewey: "CVS.QRY.120.202.DSK";
-        value: view_tab.name + "|" + view_tab.id;
-        clicked => { ViewsUiBridge.select_view(view_tab.id); }
-    }
-
-    BarIconButton {
-        icon: CentralIcons.add;
-        dewey: "CVS.QRY.010.203.DSK";
-        value: ViewsUiBridge.active_view_id;
-        clicked => {
-            ViewsUiBridge.add_view(ViewsUiBridge.layout, ViewsUiBridge.active_view_id);
-        }
-    }
-}
-
 global LayoutNames {
     public pure function label(id: string) -> string {
         if (id == "list") { return "List"; }
@@ -50,34 +28,6 @@ global LayoutNames {
         if (id == "schedule") { return @image-url("../icons/schedule.svg"); }
         if (id == "timeline") { return @image-url("../icons/view_timeline.svg"); }
         return @image-url("../icons/slash-table.svg");
-    }
-}
-
-// CVS.QRY.410.202.DSK — the layouts, `layout-menu` in the library (`743:161`).
-export component LayoutMenu inherits FocusScope {
-    height: rows.preferred-height;
-    key-pressed(event) => {
-        if (event.text == Key.Escape) {
-            ViewsUiBridge.open_menu = "";
-            return accept;
-        }
-        reject
-    }
-    accessible-role: list;
-    accessible-label: "CVS.QRY.120.203.DSK";
-    accessible-value: ViewsUiBridge.layout;
-    init => { self.focus(); }
-
-    rows := VerticalLayout {
-        for id in ["grid", "list", "gallery", "kanban", "calendar", "graph", "schedule", "timeline"] : MenuItem {
-            label: LayoutNames.label(id);
-            icon: LayoutNames.icon(id);
-            has-icon: true;
-            selected: ViewsUiBridge.layout == id;
-            dewey: "CVS.QRY.120.203.DSK";
-            value: id;
-            clicked => { ViewsUiBridge.set_layout(id); }
-        }
     }
 }
 

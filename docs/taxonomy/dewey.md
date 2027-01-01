@@ -472,7 +472,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `CVS.QRY.110.201.DSK` Status filter bar (📋) — prior evidence (unverified, was ✅): `set_view_filter` / `status_filter`
 - `CVS.QRY.110.202.DSK` Sort ascending / descending toggle (📋) — prior evidence (unverified, was ✅): `sort_descending`
 - `CVS.QRY.110.203.DSK` Group-by control (📋)
-- `CVS.QRY.110.204.DSK` Filter builder: and/or groups, comparisons, text match, empty checks and relative dates (yesterday, today, this week, a number of days ago) (component `view-toolbar`) (📋) — `views/filter-builder.slint`; approved 2026-12-11 (CNTRL-T-025)
+- `CVS.QRY.110.204.DSK` Filter builder: and/or groups, comparisons, text match, empty checks and relative dates (yesterday, today, this week, a number of days ago) (component `view-toolbar`) (📋) — `cvs-qry.slint` `ViewsFilterOverlay`; approved 2026-12-11 (CNTRL-T-025)
 - `CVS.QRY.120.201.DSK` Sort menu: current sorts as rows (click flips the direction), a new sort by property and direction; several sorts order the grid (component `view-toolbar`) (📋) — `views/sort-editor.slint`; Sprint 43; approved 2026-12-11 (CNTRL-T-025)
 - `CVS.QRY.120.202.DSK` View tabs: select, rename, duplicate, delete and reorder a view (component `view-toolbar`) (📋) — `views/view-tabs.slint`; Sprint 43; approved 2026-12-11 (CNTRL-T-025)
 - `CVS.QRY.120.203.DSK` View layout chooser: Grid, List, Gallery, Kanban, Calendar, Graph (component `view-toolbar`) (📋) — `views/view-tabs.slint`; Sprint 43; approved 2026-12-11 (CNTRL-T-025)

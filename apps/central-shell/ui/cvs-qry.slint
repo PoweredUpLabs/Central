@@ -23,52 +23,6 @@ import { ScheduleView } from "views/schedule-view.slint";
 import { TimelineView } from "views/timeline-view.slint";
 import { GraphView } from "views/graph-view.slint";
 import { SchemaUiBridge } from "cvs-scm.slint";
-// Borderless floating menu shell (Border Rule C).
-export component ViewsMenuSurface inherits Rectangle {
-    in property <length> panel-width: 280px;
-    background: CentralTokens.color-bg-surface-card;
-    border-radius: CentralTokens.radius-md;
-    drop-shadow-blur: 16px;
-    drop-shadow-offset-y: 4px;
-    drop-shadow-color: #00000080;
-    width: root.panel-width;
-    height: body.preferred-height;
-
-    body := VerticalLayout {
-        padding: 8px;
-        spacing: 4px;
-        @children
-    }
-}
-
-export component OutlinedAction inherits Rectangle {
-    in property <string> label;
-    in property <string> dewey;
-    in property <string> value;
-    in property <bool> danger: false;
-    callback clicked();
-
-    width: label-text.preferred-width + 24px;
-    height: 36px;
-    border-radius: CentralTokens.radius-full;
-    border-width: 1px;
-    border-color: CentralTokens.color-border-strong;
-    background: touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
-    label-text := Text {
-        text: root.label;
-        color: root.danger ? CentralTokens.color-status-danger-revoke : CentralTokens.color-text-primary;
-        font-size: CentralTokens.font-body-sm;
-        font-weight: 600;
-        horizontal-alignment: center;
-        vertical-alignment: center;
-    }
-    touch := TouchArea {
-        accessible-role: button;
-        accessible-label: root.dewey;
-        accessible-value: root.value;
-        clicked => { root.clicked(); }
-    }
-}
 
 global ViewsFilterPropertyLabels {
     public pure function label(key: string) -> string {
