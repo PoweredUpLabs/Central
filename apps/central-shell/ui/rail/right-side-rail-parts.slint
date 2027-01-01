@@ -100,42 +100,29 @@ export component AddPropertyCard inherits Rectangle {
     in-out property <string> name;
     in-out property <string> format: "text";
     in-out property <bool> picking;
-    in-out property <bool> from-catalog: false;
     callback add();
     callback cancel();
 
-    property <string> catalog-needle: root.name.to-lowercase();
-    property <bool> catalog-searching: root.name != "";
-    property <bool> catalog-exact: false;
-    property <bool> catalog-catalog-view: root.from-catalog || root.catalog-exact;
+    // 4160:59067 — a catalog name typed in full takes that property's type.
+    property <string> exact-key: SchemaUiBridge.add_picker_exact_key;
 
-    changed catalog-needle => {
-        root.catalog-exact = false;
+    changed name => {
+        SchemaUiBridge.refresh-add-property-picker(root.name);
+    }
+    changed exact-key => {
+        if root.exact-key != "" {
+            root.format = root.card-format(SchemaUiBridge.add_picker_exact_format);
+        }
     }
 
-    pure function catalog-match(name: string) -> bool {
-        return root.catalog-needle == "" || name.to-lowercase().replace-all(root.catalog-needle, "") != name.to-lowercase();
-    }
-
-    pure function catalog-format-token(format: string) -> string {
+    pure function card-format(format: string) -> string {
         return format == "objects" ? "object" : format;
     }
 
     border-radius: 12px;
 
     init => {
-        SchemaUiBridge.refresh-add-property-picker();
-    }
-
-    for row in SchemaUiBridge.content_properties : Rectangle {
-        width: 0px;
-        height: 0px;
-        property <bool> row-exact: root.catalog-needle != "" && row.name.to-lowercase() == root.catalog-needle;
-        changed row-exact => {
-            if row-exact {
-                root.catalog-exact = true;
-            }
-        }
+        SchemaUiBridge.refresh-add-property-picker(root.name);
     }
 
     VerticalLayout {
@@ -155,9 +142,6 @@ export component AddPropertyCard inherits Rectangle {
                 height: parent.height;
                 single-line: true;
                 text <=> root.name;
-                edited => {
-                    root.from-catalog = false;
-                }
                 color: CentralTokens.color-on-surface;
                 font-size: 16px;
                 vertical-alignment: center;
@@ -188,15 +172,15 @@ export component AddPropertyCard inherits Rectangle {
             }
         }
 
-        if root.catalog-searching : VerticalLayout {
+        // 4160:58800 — matches while a name is typed.
+        if root.name != "" : VerticalLayout {
             spacing: 4px;
-            if !root.catalog-catalog-view : VerticalLayout {
+            if root.exact-key == "" && SchemaUiBridge.add_picker_space.length > 0 : VerticalLayout {
                 MenuSectionLabel {
                     width: 100%;
                     label: "In this space";
                 }
-                for row in SchemaUiBridge.picker_properties : VerticalLayout {
-                    if root.catalog-match(row.name) : ListItem {
+                for row in SchemaUiBridge.add_picker_space : ListItem {
                     width: 100%;
                     label: row.name;
                     has-icon: true;
@@ -206,18 +190,16 @@ export component AddPropertyCard inherits Rectangle {
                     tab-stop: false;
                     clicked => {
                         root.name = row.name;
-                        root.format = root.catalog-format-token(row.format);
-                        root.from-catalog = false;
-                    }
+                        root.format = root.card-format(row.format);
                     }
                 }
             }
-            MenuSectionLabel {
-                width: 100%;
-                label: "From the catalog";
-            }
-            for row in SchemaUiBridge.content_properties : VerticalLayout {
-                if root.catalog-match(row.name) : ListItem {
+            if SchemaUiBridge.add_picker_catalog.length > 0 : VerticalLayout {
+                MenuSectionLabel {
+                    width: 100%;
+                    label: "From the catalog";
+                }
+                for row in SchemaUiBridge.add_picker_catalog : ListItem {
                     width: 100%;
                     label: row.name;
                     has-icon: true;
@@ -228,22 +210,8 @@ export component AddPropertyCard inherits Rectangle {
                     tab-stop: false;
                     clicked => {
                         root.name = row.name;
-                        root.format = root.catalog-format-token(row.format);
-                        root.from-catalog = true;
+                        root.format = root.card-format(row.format);
                     }
-                }
-            }
-            ListItem {
-                width: 100%;
-                label: "Create property \"" + root.name + "\"";
-                icon: CentralIcons.add;
-                has-icon: true;
-                code: "CVS.BLK.120.202.DSK";
-                value: "create-property";
-                tab-stop: false;
-                clicked => {
-                    root.from-catalog = false;
-                    format-row.grab(true);
                 }
             }
         }
@@ -315,18 +283,22 @@ export component AddPropertyCard inherits Rectangle {
                 code: "CVS.BLK.120.202.DSK";
                 value: "cancel";
                 clicked => {
-                    root.from-catalog = false;
                     root.picking = false;
                     root.cancel();
                 }
             }
             Button {
-                label: root.catalog-catalog-view ? "Add from catalog" : "Add";
+                label: root.exact-key != "" ? "Add from catalog" : "Add";
                 padding-x: 12px;
                 enabled: root.name != "";
                 code: "CVS.BLK.120.202.DSK";
-                value: root.catalog-catalog-view ? "add-from-catalog" : "add";
-                clicked => { root.add(); }
+                value: root.exact-key != "" ? "add-from-catalog" : "add";
+                clicked => {
+                    if root.exact-key != "" {
+                        SchemaUiBridge.add-catalog-property(root.exact-key);
+                    }
+                    root.add();
+                }
             }
         }
     }

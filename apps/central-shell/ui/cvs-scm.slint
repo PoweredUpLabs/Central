@@ -184,8 +184,14 @@ export global SchemaUiBridge {
     callback open-content-model();
     callback open-property-catalog();
     callback refresh-content-model();
-    // SHL.RAL.270.002 — fill picker_properties for the add-property card from the open object's space.
-    callback refresh-add-property-picker();
+    // SHL.RAL.270.002 — the add-property card's suggestions for what is typed, and the
+    // catalog property whose name it is exactly.
+    in-out property <[UiTypePropertyRow]> add_picker_space;
+    in-out property <[UiTypePropertyRow]> add_picker_catalog;
+    in-out property <string> add_picker_exact_key;
+    in-out property <string> add_picker_exact_format;
+    callback refresh-add-property-picker(/* query */ string);
+    callback add-catalog-property(/* key */ string);
     callback new-type();
     callback new-property();
     callback edit-type(string);

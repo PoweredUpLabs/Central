@@ -81,9 +81,12 @@ export component ObjectPageEditor inherits Flickable {
     in property <float> layout-width-percent: CentralUiBridge.editor_layout_width > 0
         ? CentralUiBridge.editor_layout_width
         : (CentralUiBridge.editor_full_width ? 100.0 : 80.0);
-    property <bool> layout-full-width: root.layout-width-percent >= 99.5;
-    // Figma 1660:24152 — header and blocks share the column edge; header content stays 64px in, block text 32px further (96px gutter).
-    property <length> layout-edge-inset: 64px;
+    // Figma 1660:24152 — at 100% the page keeps 48px from the canvas edges, with its 64px
+    // header padding (96px block gutter) inside that. A narrow canvas keeps less, so that
+    // 100% stays wider than 80%.
+    property <length> layout-canvas-margin: root.layout-width-percent >= 99.5
+        ? max(0px, min(48px, (root.width - 640px) / 20))
+        : 0px;
 
     // Sprint 45 editor chrome
     in-out property <string> description-text: "";
@@ -252,16 +255,13 @@ export component ObjectPageEditor inherits Flickable {
         }
 
         HorizontalLayout {
-            alignment: root.layout-full-width ? start : center;
+            alignment: center;
 
             column := VerticalLayout {
-                // CVS.BLK.010.001.DSK — 60% default to 100% of canvas width (Figma 1660:24152 at 100%).
-                preferred-width: root.layout-full-width
-                    ? parent.width
-                    : min(parent.width, max(360px, parent.width * (root.layout-width-percent / 100.0) + 128px));
-                max-width: root.layout-full-width
-                    ? parent.width
-                    : min(parent.width, max(360px, parent.width * (root.layout-width-percent / 100.0) + 128px));
+                // CVS.BLK.010.001.DSK — 60% default to 100% of canvas width (supersedes fixed 728px / boolean toggle).
+                // The blocks take the percentage; the 64px gutters sit outside it.
+                preferred-width: min(parent.width - 2 * root.layout-canvas-margin, max(360px, parent.width * (root.layout-width-percent / 100.0) + 128px));
+                max-width: min(parent.width - 2 * root.layout-canvas-margin, max(360px, parent.width * (root.layout-width-percent / 100.0) + 128px));
                 horizontal-stretch: 1;
                 padding-top: 24px;
                 spacing: 0px;
@@ -270,14 +270,9 @@ export component ObjectPageEditor inherits Flickable {
                 // SHL.RAL.320.202 — the type's header position puts them left, centred or
                 // right; SHL.RAL.320.203 draws the featured row as a line or a list.
                 VerticalLayout {
-                    padding-left: root.layout-edge-inset;
-                    padding-right: root.layout-edge-inset;
+                    padding-left: 64px;
+                    padding-right: 64px;
                     spacing: 12px;
-                    accessible-role: groupbox;
-                    accessible-label: "CVS.BLK.010.001.DSK";
-                    accessible-value: root.layout-full-width
-                        ? "layout:full|header-inset:" + (root.layout-edge-inset / 1px)
-                        : "layout:normal|header-inset:" + (root.layout-edge-inset / 1px);
 
                     // Left: icon beside the title. Centre and right headers stack them.
                     title-row := Rectangle {

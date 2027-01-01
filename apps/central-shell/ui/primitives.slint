@@ -959,6 +959,7 @@ export component PropertyRow inherits VerticalLayout {
         StatusValuePicker {
             field-key: root.property.key;
             options: root.property.options;
+            names-key: root.property.option-names-key;
             pick(name) => {
                 root.picking = false;
                 root.update-value(root.property.key, "select", name, root.property.is-public);

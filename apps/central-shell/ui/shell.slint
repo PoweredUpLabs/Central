@@ -1221,7 +1221,9 @@ export component CentralShell inherits Window {
 
     if CentralUiBridge.add_property_popover_open && CentralUiBridge.add_property_format_picking : Rectangle {
         z: 84;
-        width: 100%;
+        // The rail is left uncovered so the menu's rows take their own clicks.
+        x: 0px;
+        width: root.width - CentralUiBridge.right_rail_width;
         height: 100%;
         // dewey-exempt: dismiss add-property format menu on outside click
         TouchArea {

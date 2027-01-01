@@ -109,7 +109,26 @@ pub fn shl_ral_270_002_in_space_picker_without_type_editor() {
             match by_label(&window, &needle).len() {
                 1 => Ok(()),
                 n => Err(format!("expected 1 in-space row {needle}, found {n}")),
+            }?;
+
+            // 4160:59067 — a catalog name typed in full.
+            window
+                .global::<central_shell::CentralUiBridge>()
+                .set_new_prop_name("billing date".into());
+            slint::platform::update_timers_and_animations();
+            slint::platform::update_timers_and_animations();
+            if by_label(&window, "CVS.BLK.120.202.DSK@type:date").len() != 1 {
+                return Err("the catalog property's type should be picked".into());
             }
+            click(&window, "CVS.BLK.120.202.DSK@add-from-catalog").await?;
+            let added = vault
+                .lock()
+                .expect("vault")
+                .property_object_by_key(SPACE, "billing_date")
+                .map_err(|e| e.to_string())?;
+            added
+                .map(|_| ())
+                .ok_or_else(|| "Add from catalog left it out of the space".into())
         }
         .await;
         if let Err(err) = result {

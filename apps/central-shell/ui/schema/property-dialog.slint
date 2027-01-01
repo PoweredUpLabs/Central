@@ -129,6 +129,10 @@ export component StatusValuePicker inherits Rectangle {
 
     property <string> needle: root.query.to-lowercase();
     property <bool> show-option-list: root.needle == "";
+    // The property's "|name|name|" key: a name that exists isn't offered again.
+    in property <string> names-key;
+    property <bool> exact: root.needle != ""
+        && root.names-key.replace-all("|" + root.needle + "|", "") != root.names-key;
 
     pure function name-matches(name: string) -> bool {
         return root.needle == "" || name.to-lowercase().replace-all(root.needle, "") != name.to-lowercase();
@@ -237,7 +241,7 @@ export component StatusValuePicker inherits Rectangle {
             }
         }
 
-        if root.needle != "" : ListItem {
+        if root.needle != "" && !root.exact : ListItem {
             width: 100%;
             label: "Create option \"" + root.query + "\"";
             icon: CentralIcons.add;
