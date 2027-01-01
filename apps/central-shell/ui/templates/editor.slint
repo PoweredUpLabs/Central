@@ -90,6 +90,7 @@ export component TemplateShareDropdown inherits Rectangle {
             text <=> CentralUiBridge.template_share_invite;
             error: "";
             code: "CVS.SCM.220.201.DSK";
+            accepted(_) => { CentralUiBridge.template_share_invite_submit(); }
         }
 
         Text {
@@ -111,7 +112,7 @@ export component TemplateShareDropdown inherits Rectangle {
             }
         }
 
-        if !CentralUiBridge.template_marketplace_published : Button {
+        if CentralUiBridge.marketplace_enabled && !CentralUiBridge.template_marketplace_published : Button {
             width: 100%;
             label: "Publish to marketplace";
             code: "CVS.SCM.220.201.DSK";
@@ -141,17 +142,15 @@ export component TemplateShareDropdown inherits Rectangle {
             Chip {
                 label: "Coming soon";
                 tone: ChipColor.purple;
-                enabled: false;
             }
         }
 
-        if CentralUiBridge.template_marketplace_published : HorizontalLayout {
+        if CentralUiBridge.marketplace_enabled && CentralUiBridge.template_marketplace_published : HorizontalLayout {
             spacing: CentralTokens.spacing-sm;
             alignment: center;
             Chip {
                 label: "Published";
                 tone: ChipColor.purple;
-                enabled: false;
             }
             Text {
                 text: "|";
@@ -174,7 +173,7 @@ export component TemplateShareDropdown inherits Rectangle {
             }
             Button {
                 label: "Unpublish";
-                style: ButtonStyle.muted;
+                style: ButtonStyle.outline;
                 code: "CVS.SCM.220.201.DSK";
                 value: "marketplace-unpublish";
                 clicked => { CentralUiBridge.template_publish_unpublish(); }

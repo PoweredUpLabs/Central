@@ -2,6 +2,7 @@
 import { CentralTokens } from "../design-tokens.slint";
 import { CentralUiBridge } from "../shell-bridge.slint";
 import { Button, ButtonStyle } from "../components/button.slint";
+import { Switch } from "../components/switch.slint";
 
 export component TemplateEditorBar inherits Rectangle {
     in property <string> target-type-name: "Note";
@@ -29,6 +30,29 @@ export component TemplateEditorBar inherits Rectangle {
             vertical-alignment: center;
         }
 
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+            alignment: center;
+            Text {
+                text: CentralUiBridge.active_object_template_locked ? "Locked" : "Unlocked";
+                color: CentralTokens.color-accent-text-on-filled;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
+            Switch {
+                checked: CentralUiBridge.active_object_template_locked;
+                toggled(locked) => { CentralUiBridge.template_banner_lock_toggled(locked); }
+            }
+        }
+
+        Button {
+            label: "Set as default";
+            style: ButtonStyle.text-neutral;
+            code: "CVS.SCM.220.201.DSK";
+            value: "template-set-default";
+            clicked => { CentralUiBridge.template_banner_set_default(); }
+        }
+
         Button {
             label: "Share";
             style: ButtonStyle.outline;
@@ -37,6 +61,14 @@ export component TemplateEditorBar inherits Rectangle {
             clicked => {
                 CentralUiBridge.template_share_open = !CentralUiBridge.template_share_open;
             }
+        }
+
+        Button {
+            label: "Done";
+            style: ButtonStyle.outline;
+            code: "CVS.SCM.220.201.DSK";
+            value: "template-banner-done";
+            clicked => { CentralUiBridge.template_banner_done(); }
         }
     }
 }

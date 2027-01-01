@@ -2,11 +2,14 @@
 
 use crate::{CentralShell, CentralUiBridge};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
+use tokio::sync::mpsc::Sender;
+use ui_bridge::UiIntent;
 
 const COMING_SOON: &str = "Coming soon — Central Network marketplace publishing is not wired yet.";
 const COMING_SOON_JOIN: &str = "Coming soon — joining Central Network is not wired yet.";
+const COMING_SOON_INVITE: &str = "Coming soon — sharing invites are not wired yet.";
 
-pub fn wire_template_marketplace_ui(window: &CentralShell) {
+pub fn wire_template_marketplace_ui(window: &CentralShell, _intent_tx: Sender<UiIntent>) {
     let bridge = window.global::<CentralUiBridge>();
 
     {
@@ -92,6 +95,7 @@ pub fn wire_template_marketplace_ui(window: &CentralShell) {
             let status = if trimmed.is_empty() {
                 ""
             } else if trimmed.len() < 3
+                || trimmed.len() > 32
                 || !trimmed
                     .chars()
                     .all(|c| c.is_ascii_alphanumeric() || c == '_')
@@ -104,6 +108,24 @@ pub fn wire_template_marketplace_ui(window: &CentralShell) {
             };
             win.global::<CentralUiBridge>()
                 .set_central_network_username_status(SharedString::from(status));
+        });
+    }
+
+    {
+        let weak = window.as_weak();
+        bridge.on_template_share_invite_submit(move || {
+            let Some(win) = weak.upgrade() else { return };
+            show_notice(&win, COMING_SOON_INVITE);
+        });
+    }
+
+    {
+        let weak = window.as_weak();
+        bridge.on_template_share_open_permissions(move || {
+            let Some(win) = weak.upgrade() else { return };
+            let shell = win.global::<CentralUiBridge>();
+            shell.set_object_properties_open(true);
+            shell.set_active_shared_with_popover_open(true);
         });
     }
 }

@@ -241,7 +241,7 @@ export component CentralShell inherits Window {
     // The dashboards open from the Command Center pin and the Overview row; going to
     // an object, a type or another space closes them, and closing clears the pin.
     property <bool> template-object-editor: CentralUiBridge.active_view_mode == "object_editor"
-        && CentralUiBridge.active_object.type_key == "system/template";
+        && CentralUiBridge.active_object_is_type_template;
 
     property <string> dash-watch-place: CentralUiBridge.active_view_mode + "|" + CentralUiBridge.active_object.id
         + "|" + CentralUiBridge.selected_type_key + "|" + CentralUiBridge.active_space_id
@@ -1384,7 +1384,7 @@ export component CentralShell inherits Window {
         }
     }
 
-    if CentralUiBridge.template_publish_dialog_open : TemplatePublishDialog {
+    if CentralUiBridge.marketplace_enabled && CentralUiBridge.template_publish_dialog_open : TemplatePublishDialog {
         width: 100%;
         height: 100%;
         z: 69;

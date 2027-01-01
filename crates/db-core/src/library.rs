@@ -764,6 +764,11 @@ impl VaultManager {
         self.commit_new_managed(managed)
     }
 
+    /// True when the object is filed in the hidden template collection (`ENG.VLT.230.201.COR`).
+    pub fn object_is_filed_type_template(&self, object_id: &str) -> bool {
+        self.template_object(object_id).is_ok()
+    }
+
     pub(crate) fn template_object(&self, template_id: &str) -> Result<ObjectDoc, VaultError> {
         let doc = self
             .get_object(template_id)?

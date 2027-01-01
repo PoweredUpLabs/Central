@@ -380,6 +380,8 @@ export global CentralUiBridge {
     in-out property <[UiTemplateCard]> templates: [];
 
     // Template share, marketplace publish, and Central Network (#1137, `CVS.SCM.220.201.DSK`).
+    /// Flip to `true` when Central Network marketplace ships (hidden for 0.1.0).
+    in-out property <bool> marketplace_enabled: false;
     in-out property <bool> template_share_open: false;
     in-out property <bool> template_marketplace_published: false;
     in-out property <bool> template_publish_dialog_open: false;
@@ -402,10 +404,13 @@ export global CentralUiBridge {
     in-out property <string> template_publish_avatar_initial: "W";
     /// Display name for the template’s `target_type` (e.g. “Note”).
     in-out property <string> template_editing_target_display: "Note";
+    in-out property <bool> active_object_is_type_template: false;
+    in-out property <bool> active_object_template_locked: false;
     in-out property <bool> template_flow_notice_open: false;
     in-out property <string> template_flow_notice_text: "";
 
     callback template_share_request_marketplace();
+    callback template_share_invite_submit();
     callback template_share_open_permissions();
     callback template_publish_submit();
     callback template_publish_cancel();
@@ -418,6 +423,9 @@ export global CentralUiBridge {
     callback template_publish_add_suggested_tag(/* tag */ string);
     callback template_publish_remove_selected_tag(/* tag */ string);
     callback template_publish_create_tag_from_draft();
+    callback template_banner_lock_toggled(/* locked */ bool);
+    callback template_banner_set_default();
+    callback template_banner_done();
 
     // Sprint 19 — sidebar bentos, account favorites, conversation, type bundles.
     in-out property <string> s19_sidebar_mode: "bentos";
