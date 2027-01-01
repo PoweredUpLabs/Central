@@ -1,4 +1,5 @@
 import { CentralTokens } from "../../../../apps/central-shell/ui/design-tokens.slint";
+import { Button, ButtonStyle } from "../../../../apps/central-shell/ui/components/button.slint";
 import { AgtBridge } from "bridge.slint";
 import { SurfaceCard } from "chrome.slint";
 import { WaitingApprovalRow } from "safety.slint";
@@ -12,8 +13,6 @@ component AgentRow inherits Rectangle {
     height: 36px;
     border-radius: CentralTokens.radius-sm;
     background: AgtBridge.selected-index == root.index ? CentralTokens.color-bg-surface-active : CentralTokens.color-bg-canvas;
-    border-width: 1px;
-    border-color: AgtBridge.selected-index == root.index ? CentralTokens.color-accent-agent-ai : CentralTokens.color-border-subtle;
     HorizontalLayout {
         padding-left: CentralTokens.spacing-sm;
         padding-right: CentralTokens.spacing-sm;
@@ -370,28 +369,13 @@ export component AgtCommandCenter inherits VerticalLayout {
             font-size: CentralTokens.font-caption;
             wrap: word-wrap;
         }
-        undo-run-btn := Rectangle {
-            width: 120px;
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
-            background: AgtBridge.run-status == "Undone" ? CentralTokens.color-bg-surface-elevated : CentralTokens.color-accent-primary;
-            accessible-role: button;
-            accessible-label: "AGT.CMD.210.205.DSK";
-            accessible-value: "Undo";
-            Text {
-                text: "Undo";
-                color: AgtBridge.run-status == "Undone" ? CentralTokens.color-text-primary : CentralTokens.color-on-accent;
-                font-size: CentralTokens.font-caption;
-                font-weight: 700;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                enabled: AgtBridge.run-status != "Undone" && AgtBridge.run-status != "Waiting";
-                clicked => {
-                    AgtBridge.invoke-undo-run();
-                }
-            }
+        Button {
+            label: "Undo run";
+            style: ButtonStyle.outline;
+            enabled: AgtBridge.run-status != "Undone" && AgtBridge.run-status != "Waiting";
+            code: "AGT.CMD.210.205.DSK";
+            value: "undo";
+            clicked => { AgtBridge.invoke-undo-run(); }
         }
     }
 

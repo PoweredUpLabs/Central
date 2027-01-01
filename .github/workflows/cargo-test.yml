@@ -1,16 +1,8 @@
+# DEPRECATED 2026-12-31: disabled in GitHub settings; checks and releases run locally (docs/testing/local-checks.md).
 name: Cargo test (workspace)
 
 # Dewey: DEV.OPS.020.202.BLD (Ubuntu workspace tests; pairs with omarchy.yml on PRs)
 on:
-  push:
-    branches:
-      - staging
-      - main
-      - "v*"
-      - "cursor/**"
-  pull_request:
-    branches:
-      - staging
   workflow_dispatch:
 
 jobs:

@@ -28,7 +28,7 @@ export component TolTimSchemaCard inherits Rectangle {
 
         Text {
             text: "Central Time";
-            color: CentralTokens.color-accent-primary;
+            color: CentralTokens.color-accent-text-accent;
             font-size: CentralTokens.font-caption;
             font-weight: 700;
         }
@@ -125,7 +125,9 @@ export component TolTimBillableBento inherits Rectangle {
 
             Text {
                 text: TolTimState.timer-running ? "Stop timer" : "Start timer";
-                color: CentralTokens.color-text-primary;
+                color: TolTimState.timer-running
+                    ? CentralTokens.color-text-primary
+                    : CentralTokens.color-on-accent;
                 font-size: CentralTokens.font-caption;
                 font-weight: 700;
                 horizontal-alignment: center;

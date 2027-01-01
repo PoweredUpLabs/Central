@@ -345,42 +345,6 @@ export component StartMenu inherits FocusScope {
 
             Divider { }
 
-            if root.account-open : VerticalLayout {
-                SectionLabel { text: "Personal Vault"; }
-                MenuRow {
-                    entry: { id: "switch-vault", label: "Switch vault", icon: CentralIcons.sync };
-                    available: true;
-                    clicked => {
-                        root.account-open = false;
-                        root.close();
-                        SettingsUiBridge.switch_vault_error = "";
-                        SettingsUiBridge.switch_vault_open = true;
-                    }
-                }
-                MenuRow {
-                    entry: { id: "new-space", label: "New space", icon: CentralIcons.add };
-                    available: true;
-                    clicked => {
-                        root.account-open = false;
-                        root.close();
-                        CentralUiBridge.new_space_name = "";
-                        CentralUiBridge.new_space_modal_open = true;
-                    }
-                }
-                MenuRow {
-                    entry: { id: "sign-out", label: "Sign out", icon: CentralIcons.lock };
-                    available: true;
-                    clicked => {
-                        root.account-open = false;
-                        root.close();
-                        SettingsUiBridge.sign_out_error = "";
-                        SettingsUiBridge.sign_out_forget_key = false;
-                        SettingsUiBridge.sign_out_open = true;
-                    }
-                }
-                Divider { }
-            }
-
             // Footer: the account and Settings.
             HorizontalLayout {
                 padding-left: 8px;
@@ -394,10 +358,10 @@ export component StartMenu inherits FocusScope {
                     width: 40px;
                     height: 40px;
                     border-radius: 20px;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-outline-subtle;
                     background: CentralTokens.color-surface-highlight;
                     Image {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
                         width: 20px;
                         height: 20px;
                         source: CentralIcons.person;
@@ -445,6 +409,63 @@ export component StartMenu inherits FocusScope {
                             CentralUiBridge.confirm_wipe_open = false;
                             CentralUiBridge.settings_modal_open = true;
                         }
+                    }
+                }
+            }
+        }
+
+        // SHL.STM.410.005 — `menu/account`: floats above the footer (Dec 31 Figma).
+        if root.account-open : Rectangle {
+            x: 8px;
+            width: 260px;
+            y: parent.height - 52px - self.height - 8px;
+            background: CentralTokens.color-surface;
+            border-radius: CentralTokens.radius-md;
+            drop-shadow-blur: 8px;
+            drop-shadow-offset-y: 4px;
+            drop-shadow-color: #0000004d;
+            accessible-role: groupbox;
+            accessible-label: "SHL.STM.410.005.DSK";
+            accessible-value: "open";
+
+            TouchArea { }
+
+            VerticalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                padding-top: 8px;
+                padding-bottom: 8px;
+                spacing: 4px;
+
+                SectionLabel { text: "Personal Vault"; }
+                MenuRow {
+                    entry: { id: "switch-vault", label: "Switch vault", icon: CentralIcons.sync };
+                    available: true;
+                    clicked => {
+                        root.account-open = false;
+                        root.close();
+                        SettingsUiBridge.switch_vault_error = "";
+                        SettingsUiBridge.switch_vault_open = true;
+                    }
+                }
+                MenuRow {
+                    entry: { id: "new-space", label: "New space", icon: CentralIcons.add };
+                    available: true;
+                    clicked => {
+                        root.account-open = false;
+                        root.close();
+                        CentralUiBridge.open-new-space();
+                    }
+                }
+                MenuRow {
+                    entry: { id: "sign-out", label: "Sign out", icon: CentralIcons.lock };
+                    available: true;
+                    clicked => {
+                        root.account-open = false;
+                        root.close();
+                        SettingsUiBridge.sign_out_error = "";
+                        SettingsUiBridge.sign_out_forget_key = false;
+                        SettingsUiBridge.sign_out_open = true;
                     }
                 }
             }

@@ -62,7 +62,7 @@ export component Chip inherits Rectangle {
         : (root.selected
             ? CentralTokens.color-accent-bg-muted
             : (touch.has-hover ? CentralTokens.color-bg-surface-active : root.tone-bg));
-    border-width: root.outline-shown && root.enabled ? 2px : (root.selected ? 1px : 0px);
+    border-width: root.outline-shown && root.enabled ? 2px : 0px;
     border-color: root.outline-shown && root.enabled
         ? CentralTokens.color-border-focus
         : CentralTokens.color-accent-border-outline;

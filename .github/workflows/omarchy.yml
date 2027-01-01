@@ -1,3 +1,4 @@
+# DEPRECATED 2026-12-31: disabled in GitHub settings; checks and releases run locally (docs/testing/local-checks.md).
 name: Omarchy (Arch Linux) checks and release
 
 # Dewey: DEV.OPS.020.204.BLD
@@ -22,18 +23,6 @@ name: Omarchy (Arch Linux) checks and release
 # The Windows exe still comes from linux-release.yml.
 
 on:
-  push:
-    branches:
-      - staging
-      - main
-      - "v*"
-      - "cursor/**"
-    tags:
-      - "v*"
-  pull_request:
-    branches:
-      - staging
-      - main
   workflow_dispatch:
     inputs:
       stamp:
