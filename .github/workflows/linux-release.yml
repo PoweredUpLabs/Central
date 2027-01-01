@@ -8,7 +8,8 @@ name: Central release (draft)
 #
 # Files it produces, one folder per platform under releases/<stamp>/ (packaging/README.md):
 #   arch/     central-YY.MM.DDbX-x86_64-linux.tar.gz, central-linux-<stamp>,
-#             central-<stamp>-x86_64.pkg.tar.zst
+#             Central-<stamp>-INSTALL-pacman.pkg.tar.zst
+#   debian/   central-<stamp>-amd64.deb (built in ubuntu:22.04 for glibc 2.35)
 #   windows/  central-win11-<stamp>.exe
 # plus SHA256SUMS over all of them, written by `scripts/release.sh draft`.
 # The tarball holds the `central` binary (run through strip before packing),
@@ -113,6 +114,43 @@ jobs:
           path: releases/${{ inputs.stamp }}/arch/Central-${{ inputs.stamp }}-INSTALL-pacman.pkg.tar.zst
           if-no-files-found: error
 
+  deb:
+    name: Debian/Ubuntu .deb package
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
+    env:
+      RELEASE_COMMIT: ${{ github.sha }}
+      CARGO_BUILD_JOBS: "2"
+      CARGO_TARGET_DIR: target/deb-ubuntu2204
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Slint / graphics native deps
+        run: |
+          apt-get update
+          apt-get install -y \
+            libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+            libxkbcommon-dev libssl-dev libpango1.0-dev \
+            libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libgl1-mesa-dev libfontconfig1-dev pkg-config \
+            librsvg2-bin curl ca-certificates build-essential binutils dpkg-dev
+
+      - name: Install Rust toolchain from rust-toolchain.toml
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build .deb package
+        run: scripts/release.sh deb "$STAMP"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: releases/${{ inputs.stamp }}/debian/central-${{ inputs.stamp }}-amd64.deb
+          if-no-files-found: error
+
   windows:
     name: Windows 11 exe
     runs-on: windows-latest
@@ -143,7 +181,7 @@ jobs:
 
   draft:
     name: Draft GitHub release
-    needs: [linux, pacman, windows]
+    needs: [linux, pacman, deb, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -158,6 +196,11 @@ jobs:
         with:
           name: pacman
           path: releases/${{ inputs.stamp }}/arch/
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: deb
+          path: releases/${{ inputs.stamp }}/debian/
 
       - uses: actions/download-artifact@v4
         with:
