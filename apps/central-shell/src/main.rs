@@ -10,8 +10,7 @@ use std::sync::{Arc, Mutex};
 use tracing::info;
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    vault_keys::use_real_profile();
+async fn main() -> std::process::ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     // CNTRL-F-001 decision 7: the release exe is a GUI app, so CLI flags would print
     // nowhere. With any flag, attach to the parent console first; a double-click
@@ -21,8 +20,54 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         attach_parent_console();
     }
 
+    match run(&args).await {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(err) => {
+            let msg = err.to_string();
+            let dirs = central_shell::app_dirs(&|key| std::env::var(key).ok());
+            report_startup_error(&dirs, &msg);
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
+
+fn report_startup_error(dirs: &central_shell::AppDirs, message: &str) {
+    eprintln!("Error: {message}");
+    let log_dir = &dirs.state;
+    let _ = std::fs::create_dir_all(log_dir);
+    let log_path = log_dir.join("startup-error.log");
+    let ts = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let body = format!(
+        "Central failed to start (unix={ts}, version={})\n\n{message}\n",
+        central_shell::build_info::settings_version_label()
+    );
+    let _ = std::fs::write(&log_path, body);
+
+    let has_gui = if cfg!(windows) {
+        true
+    } else {
+        std::env::var_os("DISPLAY").is_some() || std::env::var_os("WAYLAND_DISPLAY").is_some()
+    };
+    if has_gui {
+        let detail = format!(
+            "{message}\n\nDetails were saved to:\n{}",
+            log_path.display()
+        );
+        rfd::MessageDialog::new()
+            .set_level(rfd::MessageLevel::Error)
+            .set_title("Central failed to start")
+            .set_description(detail)
+            .show();
+    }
+}
+
+async fn run(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
+    vault_keys::use_real_profile();
     tracing_subscriber::fmt::init();
-    let cli = HostCli::parse(&args);
+    let cli = HostCli::parse(args);
 
     if cli.print_version {
         println!("{}", central_shell::build_info::cli_version_line());
