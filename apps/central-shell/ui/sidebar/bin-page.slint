@@ -121,8 +121,9 @@ component BinButton inherits Rectangle {
     in property <string> label;
     in property <image> icon;
     in property <bool> has-icon: false;
-    // filled: a raised button (Restore); ghost: text only (Delete forever, Empty bin).
+    // filled: primary accent; outlined: secondary border; ghost: text only.
     in property <bool> filled: false;
+    in property <bool> outlined: false;
     in property <bool> danger: false;
     in property <string> dewey;
     in property <string> value;
@@ -136,8 +137,10 @@ component BinButton inherits Rectangle {
         ? (touch.pressed ? CentralTokens.color-bg-surface-active
             : touch.has-hover ? CentralTokens.color-bg-surface-elevated
             : CentralTokens.color-bg-surface-card)
+        : root.outlined
+        ? (touch.has-hover ? CentralTokens.color-bg-surface-active : transparent)
         : (touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent);
-    border-width: keys.has-focus ? 2px : root.filled ? 1px : 0px;
+    border-width: keys.has-focus ? 2px : root.outlined ? 1px : 0px;
     border-color: keys.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-strong;
     forward-focus: keys;
 
@@ -159,7 +162,7 @@ component BinButton inherits Rectangle {
             font-weight: root.filled ? 500 : 400;
             vertical-alignment: center;
             color: root.danger && touch.has-hover ? CentralTokens.color-status-danger-revoke
-                : root.filled || touch.has-hover ? CentralTokens.color-text-primary
+                : root.filled || root.outlined || touch.has-hover ? CentralTokens.color-text-primary
                 : CentralTokens.color-text-secondary;
         }
     }
@@ -660,8 +663,6 @@ export component BinPage inherits Rectangle {
             y: min(160px, max(16px, (parent.height - self.height) / 2));
             background: CentralTokens.color-bg-surface-card;
             border-radius: CentralTokens.radius-lg;
-            border-width: 1px;
-            border-color: CentralTokens.color-border-subtle;
             drop-shadow-blur: 24px;
             drop-shadow-color: #00000066;
             drop-shadow-offset-y: 8px;
@@ -701,7 +702,7 @@ export component BinPage inherits Rectangle {
                     spacing: 8px;
                     cancel := BinButton {
                         label: "Cancel";
-                        filled: true;
+                        outlined: true;
                         dewey: "SHL.RAL.240.203.DSK";
                         value: "cancel";
                         clicked => { root.confirm = ""; }

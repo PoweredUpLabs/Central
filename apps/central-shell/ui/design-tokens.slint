@@ -14,13 +14,13 @@ export global CentralTokens {
     // host_linux maps ~/.config/omarchy/current/theme/colors.toml onto the in-out hooks below.
     in-out property <bool> omarchy-theme-follow: false;
     // Central dark fallback constants (invalid Omarchy colours.toml restores these).
-    out property <color> central-dark-bg: #070708;
+    out property <color> central-dark-bg: #121214;
     out property <color> central-dark-fg: #F4F4F6;
-    out property <color> central-dark-accent: #E0B6FF;
+    out property <color> central-dark-accent: #6E0ACD;
 
     // 1. Dark surface hierarchy (Figma `color/surface/`)
     // in-out hooks so Omarchy theme following can restyle the shell at runtime.
-    in-out property <color> color-bg-canvas: #070708;
+    in-out property <color> color-bg-canvas: #121214;
     in-out property <color> color-bg-rail-outer: #18181B;
     in-out property <color> color-bg-rail-inner: #29292E;
     in-out property <color> color-bg-surface-card: #18181B;
@@ -54,12 +54,12 @@ export global CentralTokens {
     // 3. Border & focus tokens (Figma `color/border/`)
     out property <color> color-border-subtle: #23232A;
     out property <color> color-border-strong: #34343E;
-    out property <color> color-border-focus: #E0B6FF;
+    out property <color> color-border-focus: #6E0ACD;
 
-    // 4. Semantic accents & status (default accent = M3 dark primary, seed #3D0066; user override later)
+    // 4. Semantic accents & status (Team Library accent/fill; user override in Settings later)
     // in-out so Settings appearance can restyle the shell at runtime.
-    in-out property <color> color-accent-primary: #E0B6FF;    // Default user accent
-    out property <color> color-on-accent: #481271;            // M3 onPrimary on accent fills
+    in-out property <color> color-accent-primary: #6E0ACD;    // Default user accent
+    out property <color> color-on-accent: #FFFFFF;              // on-fill on accent primary
     // Accent at 16% opacity (callout blocks, soft highlights). Follows a runtime accent change.
     out property <color> color-accent-primary-soft: color-accent-primary.with-alpha(0.16);
     // Figma `accent/bg-default`, `text-on-filled`, `border-outline`, `text-accent`: filled and

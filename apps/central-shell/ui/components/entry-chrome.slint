@@ -21,11 +21,13 @@ export component EntryButton inherits Rectangle {
     width: max(36px, text.preferred-width + 2 * (CentralTokens.spacing-sm + CentralTokens.spacing-xs) + (root.outlined ? 2px : 0px));
     border-radius: CentralTokens.radius-full;
     background: !root.enabled ? CentralTokens.color-bg-disabled
-        : root.outlined || root.plain
+        : root.outlined
+        ? (touch.has-hover ? CentralTokens.color-bg-surface-active : transparent)
+        : root.plain
         ? (touch.has-hover ? CentralTokens.color-accent-bg-muted : transparent)
         : (touch.has-hover ? CentralTokens.color-accent-bg-hover : CentralTokens.color-accent-bg-default);
-    border-width: root.enabled && root.outlined && !touch.has-hover ? 1px : 0px;
-    border-color: CentralTokens.color-text-white;
+    border-width: root.enabled && root.outlined ? 1px : 0px;
+    border-color: CentralTokens.color-border-strong;
     forward-focus: focus;
 
     accessible-role: button;

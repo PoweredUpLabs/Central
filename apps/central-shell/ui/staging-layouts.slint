@@ -58,7 +58,7 @@ export component ObjectTabStrip inherits Rectangle {
 
                 Text {
                     text: item.type_name;
-                    color: CentralTokens.color-accent-primary;
+                    color: CentralTokens.color-accent-text-accent;
                     font-size: CentralTokens.font-caption;
                     font-weight: 600;
                     vertical-alignment: center;
@@ -434,14 +434,14 @@ export component CalendarMonthView inherits VerticalLayout {
             horizontal-stretch: 0;
             text: row.title;
             done: row.is_done;
-            text-color: CentralTokens.color-accent-primary;
+            text-color: CentralTokens.color-accent-text-accent;
             font-size: CentralTokens.font-caption;
             font-weight: 400;
         }
         Text {
             horizontal-stretch: 1;
             text: "·  " + row.updated_at_label;
-            color: CentralTokens.color-accent-primary;
+            color: CentralTokens.color-accent-text-accent;
             font-size: CentralTokens.font-caption;
             overflow: elide;
         }
@@ -659,7 +659,7 @@ export component ChannelChatView inherits VerticalLayout {
                 }
                 Text {
                     text: "Copy";
-                    color: CentralTokens.color-accent-primary;
+                    color: CentralTokens.color-accent-text-accent;
                     font-size: CentralTokens.font-caption;
                     vertical-alignment: center;
                 }

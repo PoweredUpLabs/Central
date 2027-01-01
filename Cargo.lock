@@ -9803,7 +9803,9 @@ version = "0.0.2"
 dependencies = [
  "chrono",
  "db-core",
+ "ed25519-dalek",
  "editor-block",
+ "hex",
  "rand 0.8.8",
  "serde",
  "serde_json",

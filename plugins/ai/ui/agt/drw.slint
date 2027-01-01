@@ -5,8 +5,6 @@ export component AgtCentralTalkDrawer inherits Rectangle {
     width: AgtBridge.drawer-open ? CentralTokens.layout-inspector-drawer-width : 56px;
     clip: true;
     background: CentralTokens.color-bg-rail-outer;
-    border-width: 1px;
-    border-color: CentralTokens.color-border-subtle;
     accessible-role: button;
     accessible-label: "AGT.CMD.010.001.DSK";
     accessible-value: AgtBridge.drawer-open ? "open" : "collapsed";
@@ -86,8 +84,6 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                     height: 22px;
                     border-radius: CentralTokens.radius-sm;
                     background: CentralTokens.color-bg-canvas;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
                     accessible-role: text;
                     accessible-label: "PLG.CHT.110.101.DSK";
                     accessible-value: AgtBridge.voice-focus-label;
@@ -100,12 +96,10 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                     }
                 }
             }
-            central-talk-chat := Rectangle {
+                central-talk-chat := Rectangle {
                 vertical-stretch: 1;
                 border-radius: CentralTokens.radius-lg;
                 background: CentralTokens.color-bg-surface-card;
-                border-width: 1px;
-                border-color: CentralTokens.color-border-subtle;
                 accessible-role: list;
                 accessible-label: "AGT.CMD.210.501.DSK";
                 accessible-value: AgtBridge.central-talk-value();
@@ -173,7 +167,7 @@ export component AgtCentralTalkDrawer inherits Rectangle {
                                     spacing: CentralTokens.spacing-sm;
                                     Text {
                                         text: AgtBridge.voice-state == "listening" ? "●" : "○";
-                                        color: CentralTokens.color-accent-primary;
+                                        color: CentralTokens.color-accent-text-accent;
                                         font-size: CentralTokens.font-body-sm;
                                         vertical-alignment: center;
                                     }

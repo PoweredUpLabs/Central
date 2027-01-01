@@ -71,8 +71,8 @@ export global CentralUiBridge {
     in-out property <string> profile_username: "ed25519:local";
     in-out property <string> vault_public_key: "";
     in-out property <string> accent_theme: "violet";
-    in-out property <string> accent_hex: "#E0B6FF";
-    in-out property <string> surface_token_strip: "#070708|#18181B|#18181B";
+    in-out property <string> accent_hex: "#6E0ACD";
+    in-out property <string> surface_token_strip: "#121214|#18181B|#18181B";
     // Dock (Zone 1): collapsed = slim 64px icon rail; hidden = 0px.
     in-out property <bool> dock_hidden: false;
     in-out property <string> dock_active_pin: "";
@@ -101,8 +101,8 @@ export global CentralUiBridge {
             CentralTokens.color-accent-primary = #F43F5E;
         } else {
             self.accent_theme = "violet";
-            self.accent_hex = "#E0B6FF";
-            CentralTokens.color-accent-primary = #E0B6FF;
+            self.accent_hex = "#6E0ACD";
+            CentralTokens.color-accent-primary = #6E0ACD;
         }
     }
 
@@ -180,8 +180,81 @@ export global CentralUiBridge {
     // STEP 3: Modals ("+ New Space", "+ New Type", Quick Type Picker, Settings)
     // ------------------------------------------------------------------------
     in-out property <bool> new_space_modal_open: false;
+    // `details` (4481:117405) or `templates` (4481:117435).
+    in-out property <string> new_space_step: "details";
+    // Full-page kind picker for a new vault (4481:117432).
+    in-out property <bool> new_space_vault_kind_open: false;
+    in-out property <int> new_space_kind_index: -1;
+    // When true (default), details Create space opens the template picker (4481:117435) before vault create.
+    in-out property <bool> new_space_template_step_enabled: true;
+    in-out property <string> new_space_template_query: "";
+    in-out property <string> new_space_selected_template_id: "blank-default";
+    in-out property <[UiTemplateCard]> new_space_template_cards: [
+        { id: "blank-default", name: "Blank · default", target_type: "space", block_preview: "" },
+        { id: "meeting-notes", name: "Meeting notes", target_type: "space", block_preview: "" },
+        { id: "weekly-review", name: "Weekly review", target_type: "space", block_preview: "" },
+    ];
     in-out property <string> new_space_name: "";
     in-out property <bool> new_space_private: true;
+
+    public function open-new-space() {
+        self.new_space_name = "";
+        self.new_space_private = true;
+        self.new_space_step = "details";
+        self.new_space_template_query = "";
+        self.new_space_selected_template_id = "blank-default";
+        self.new_space_vault_kind_open = false;
+        self.new_space_modal_open = true;
+    }
+
+    public function cancel-new-space() {
+        self.new_space_modal_open = false;
+        self.new_space_step = "details";
+    }
+
+    public function browse-marketplace-from-new-space() {
+        self.cancel-new-space();
+        self.extension_library_open = true;
+    }
+
+    public function try-advance-new-space() {
+        if self.new_space_name == "" {
+            return;
+        }
+        if self.new_space_template_step_enabled && self.new_space_step == "details" {
+            self.new_space_step = "templates";
+            return;
+        }
+        self.create_space(self.new_space_name, self.new_space_private);
+        self.new_space_modal_open = false;
+        self.new_space_step = "details";
+    }
+
+    public function finalize-new-space() {
+        if self.new_space_name == "" {
+            return;
+        }
+        if self.new_space_selected_template_id != "" {
+            self.apply_template(self.new_space_selected_template_id);
+        }
+        self.create_space(self.new_space_name, self.new_space_private);
+        self.new_space_modal_open = false;
+        self.new_space_step = "details";
+    }
+
+    public function open-new-vault-space-kind() {
+        self.new_space_kind_index = 1;
+        self.new_space_vault_kind_open = true;
+        self.new_space_modal_open = false;
+    }
+
+    public function continue-new-vault-space() {
+        if self.new_space_kind_index < 0 {
+            return;
+        }
+        self.new_space_vault_kind_open = false;
+        self.open-new-space();
+    }
 
     in-out property <bool> new_type_modal_open: false;
     in-out property <string> new_type_name: "";

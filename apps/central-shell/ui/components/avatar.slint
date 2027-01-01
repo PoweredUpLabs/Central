@@ -25,10 +25,8 @@ export component Avatar inherits Rectangle {
     background: touch.has-hover && root.interactive
         ? CentralTokens.color-bg-surface-elevated
         : CentralTokens.color-bg-surface-active;
-    border-width: root.outline-shown && root.interactive ? 2px : 1px;
-    border-color: root.outline-shown && root.interactive
-        ? CentralTokens.color-border-focus
-        : CentralTokens.color-outline-subtle;
+    border-width: root.outline-shown && root.interactive ? 2px : 0px;
+    border-color: root.outline-shown && root.interactive ? CentralTokens.color-border-focus : transparent;
     forward-focus: keys;
     accessible-role: image;
     accessible-label: "SHL.ENT.011.001.DSK";
