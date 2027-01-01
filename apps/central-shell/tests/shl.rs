@@ -864,6 +864,12 @@ fn dispatch(module: &str, test: &str) {
         ("shl_ral_330", "shl_ral_330_101_template_cards") => {
             shl_ral_330::shl_ral_330_101_template_cards()
         }
+        ("shl_ral_330", "shl_ral_330_101_type_draft_survives_opening_template") => {
+            shl_ral_330::shl_ral_330_101_type_draft_survives_opening_template()
+        }
+        ("shl_ral_330", "shl_ral_330_101_space_settings_hides_when_template_opens") => {
+            shl_ral_330::shl_ral_330_101_space_settings_hides_when_template_opens()
+        }
         ("shl_ral_330", "shl_ral_330_201_add_template") => {
             shl_ral_330::shl_ral_330_201_add_template()
         }
@@ -1363,6 +1369,14 @@ const TESTS: &[(&str, &str)] = &[
     ("shl_ral_320", "shl_ral_320_001_layout_panel"),
     ("shl_ral_320", "shl_ral_320_206_layout"),
     ("shl_ral_330", "shl_ral_330_101_template_cards"),
+    (
+        "shl_ral_330",
+        "shl_ral_330_101_type_draft_survives_opening_template",
+    ),
+    (
+        "shl_ral_330",
+        "shl_ral_330_101_space_settings_hides_when_template_opens",
+    ),
     ("shl_ral_330", "shl_ral_330_202_set_default_template"),
     ("shl_ral_330", "shl_ral_330_201_add_template"),
     ("shl_ral_340", "shl_ral_340_001_properties_panel"),

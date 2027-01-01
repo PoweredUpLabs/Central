@@ -14,6 +14,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 `staging` when the entry was written; check the PR for its current state.
 
 ## [Unreleased]
+- **Template share nits** (#1187, #1137 follow-up): real vault/share data; Join in Share when marketplace off; permissions popover from the template editor; banner switch, button edge and focus-ring contrast; hide full-screen type editor (keep type draft) and close space settings on template open; publish name tracks renames; legacy template lock; `shl_ral_330` / `cvs_scm_220_201_share` tests.
 - Editor property/status pickers and Dec 31 Figma alignment (`CVS.BLK.420.101`, `CVS.SCM.420.101`, add-property overlay, table block, conflict card; CNTRL-F-008, #1141, branch `cursor/editor-pickers-1141-c10d`).
 - CNTRL-F-008 (#1186): Hide the Pinned bento on Home and Space Overview while pin-to is paused (#1150); Today uses an independent column at bento span 10 (632px); regular bentos keep a 168px minimum and the dashboard scrolls vertically.
 - **Buttons** (#1185): the Delete and Cancel buttons in the property edit sidebar have a 1px `CentralTokens.color-border-strong` outline; Cancel was previously borderless (`type-edit-sidebar.slint`, `CVS.SCM.230.210.DSK`, `SHL.RAL.260.001.DSK`).

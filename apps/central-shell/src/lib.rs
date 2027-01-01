@@ -447,6 +447,14 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         bridge.set_vault_public_key(SharedString::from(
             rail.user_profile.public_key_hex.as_str(),
         ));
+    }
+    bridge.set_vault_owner_display_name(SharedString::from(
+        snapshot.vault_owner_display_name.as_str(),
+    ));
+    bridge.set_central_network_vault_id(SharedString::from(
+        snapshot.central_network_vault_id.as_str(),
+    ));
+    if let Some(rail) = &snapshot.dock {
         let slint_hubs: Vec<UiCommunityHub> = rail
             .community_hubs
             .iter()
@@ -716,7 +724,8 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     // 6. Active Object Editor state (`active_object`, `active_object_properties`, `active_object_blocks`)
     if let Some(card) = &snapshot.active_object_card {
         // Who can see this stays open while its own switches change, not across objects.
-        if bridge.get_active_object().id != card.id.as_str() {
+        let object_changed = bridge.get_active_object().id != card.id.as_str();
+        if object_changed {
             bridge.set_active_shared_with_popover_open(false);
         }
         bridge.set_active_object(to_slint_card(card));
@@ -724,6 +733,20 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
         bridge.set_active_object_template_locked(snapshot.active_object_template_locked);
         if snapshot.active_object_is_type_template {
             bridge.set_template_editing_target_display(SharedString::from(card.type_name.as_str()));
+            let title = card.title.as_str();
+            let publish_sync = object_changed
+                || (!bridge.get_template_publish_dialog_open()
+                    && bridge.get_template_publish_name().as_str() != title);
+            if publish_sync {
+                bridge.set_template_publish_name(SharedString::from(title));
+                let initial = title
+                    .chars()
+                    .next()
+                    .map(|c| c.to_uppercase().collect::<String>())
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| "?".to_string());
+                bridge.set_template_publish_avatar_initial(SharedString::from(initial.as_str()));
+            }
         } else {
             bridge.set_template_share_open(false);
             bridge.set_template_publish_dialog_open(false);

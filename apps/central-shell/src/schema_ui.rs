@@ -1124,6 +1124,14 @@ fn open_type_editor_beside(
     Ok(())
 }
 
+/// Hide the full-screen Type Editor canvas only (`TypeEditorScreen`); keep the editing
+/// type sidebar and its drafts.
+fn hide_full_screen_type_editor(window: &CentralShell) {
+    window
+        .global::<SchemaUiBridge>()
+        .set_type_editor_open(false);
+}
+
 /// Close the editing type sidebar wherever it shows and drop the draft.
 fn close_type_editor(window: &CentralShell) {
     let bridge = window.global::<SchemaUiBridge>();
@@ -1704,6 +1712,11 @@ fn add_type_template(window: &CentralShell, vault: &VaultManager) -> Result<Stri
 /// SHL.RAL.330.101 — open a template in Zone 4; the right sidebar keeps the editing
 /// type sidebar. Called with the vault unlocked: opening an object reads it.
 fn open_template(window: &CentralShell, template_id: &str) {
+    hide_full_screen_type_editor(window);
+    let schema = window.global::<SchemaUiBridge>();
+    if schema.get_space_settings_open() {
+        schema.set_space_settings_open(false);
+    }
     let shell = window.global::<crate::CentralUiBridge>();
     let mode = shell.get_right_sidebar_mode();
     shell.invoke_open_object(SharedString::from(template_id));

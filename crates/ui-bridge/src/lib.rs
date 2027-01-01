@@ -682,6 +682,12 @@ pub struct UiViewportSnapshot {
     /// "Who can see this" popover rows (`SHL.RAL.440.401.DSK`).
     #[serde(default)]
     pub active_shared_with_rows: Vec<UiSharedWithPopoverRow>,
+    /// Vault owner display name for template share empty states.
+    #[serde(default)]
+    pub vault_owner_display_name: String,
+    /// `ENG.NET.110.201` vault id for Join Central Network UI.
+    #[serde(default)]
+    pub central_network_vault_id: String,
     /// Saved versions of the open object, newest first (`CVS.BLK.160.101.DSK`).
     pub active_object_revisions: Vec<UiRevision>,
     pub active_object_blocks: Vec<UiBlock>,
@@ -932,6 +938,8 @@ impl UiViewportSnapshot {
             active_object_links: Vec::new(),
             active_object_backlinks: Vec::new(),
             active_shared_with_rows: Vec::new(),
+            vault_owner_display_name: String::new(),
+            central_network_vault_id: String::new(),
             active_object_revisions: Vec::new(),
             active_object_blocks: Vec::new(),
             editor_undo: BTreeMap::new(),
@@ -1190,6 +1198,11 @@ impl UiViewportSnapshot {
             rail.user_profile.username = format!("ed25519:{}…", &vault.public_key_hex()[..8]);
             rail.user_profile.public_key_hex = vault.public_key_hex().to_string();
         }
+        self.vault_owner_display_name = vault
+            .owner_profile()
+            .map(|p| p.display_name)
+            .unwrap_or_default();
+        self.central_network_vault_id = vault.central_network_vault_id().unwrap_or_default();
 
         // Populate recently edited, favorites, agents, views, tools, and the bin from the vault.
         let owner = QueryCapability::owner();
@@ -2745,7 +2758,13 @@ fn bin_deleted_label(deleted_at_ms: i64) -> String {
 
 impl UiViewportSnapshot {
     pub(crate) fn sync_template_editing_flags(&mut self, vault: &VaultManager, object_id: &str) {
-        self.active_object_is_type_template = vault.object_is_filed_type_template(object_id);
+        let legacy_system_template = vault
+            .get_object(object_id)
+            .ok()
+            .flatten()
+            .is_some_and(|doc| doc.object_type == db_core::ObjectType::Template);
+        self.active_object_is_type_template =
+            vault.object_is_filed_type_template(object_id) || legacy_system_template;
         self.active_object_template_locked = if self.active_object_is_type_template {
             vault.template_is_locked(object_id).unwrap_or(false)
         } else {

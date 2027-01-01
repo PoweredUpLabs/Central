@@ -1272,8 +1272,9 @@ export component CentralShell inherits Window {
 
     // SHL.RAL.440.401 — Who can see this, over the page beside the rail's row.
     if root.right-rail-shown && !CentralUiBridge.version_history_open
-        && CentralUiBridge.right_sidebar_mode == "properties"
-        && CentralUiBridge.active_shared_with_popover_open : SharedWithPopover {
+        && CentralUiBridge.active_shared_with_popover_open
+        && (CentralUiBridge.right_sidebar_mode == "properties"
+            || root.template-object-editor) : SharedWithPopover {
         rows: CentralUiBridge.active_shared_with_rows;
         anchor-x: root.width - CentralUiBridge.right_rail_width;
         close => { CentralUiBridge.active_shared_with_popover_open = false; }

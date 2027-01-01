@@ -8,6 +8,8 @@ export enum ButtonStyle {
     muted,
     text,
     text-neutral,
+    /// Text on a filled accent surface (e.g. the template banner).
+    text-on-accent,
 }
 
 export component Button inherits Rectangle {
@@ -23,6 +25,8 @@ export component Button inherits Rectangle {
     in property <length> padding-x: CentralTokens.spacing-md;
     // Off where a list around the button is one Tab stop and presses it for the row.
     in property <bool> tab-stop: true;
+    // On a filled accent surface the focus ring and outline are drawn in the on-accent colour.
+    in property <bool> on-accent-surface: false;
     callback clicked();
     out property <bool> outline-shown;
 
@@ -52,9 +56,11 @@ export component Button inherits Rectangle {
         ? 2px
         : (root.style == ButtonStyle.outline ? 1px : 0px);
     border-color: root.outline-shown && root.enabled
-        ? CentralTokens.color-border-focus
+        ? (root.on-accent-surface ? CentralTokens.color-on-accent : CentralTokens.color-border-focus)
         : (root.style == ButtonStyle.outline
-            ? (root.enabled ? CentralTokens.color-border-strong : CentralTokens.color-outline-subtle)
+            ? (root.enabled
+                ? (root.on-accent-surface ? CentralTokens.color-on-accent-track-border : CentralTokens.color-border-strong)
+                : CentralTokens.color-outline-subtle)
             : transparent);
     forward-focus: keys;
     accessible-role: button;
@@ -77,7 +83,9 @@ export component Button inherits Rectangle {
                     ? (root.toggled ? CentralTokens.color-accent-text-on-filled : CentralTokens.color-accent-text-accent)
                     : (root.style == ButtonStyle.text
                         ? CentralTokens.color-accent-text-accent
-                        : CentralTokens.color-on-surface))));
+                        : (root.style == ButtonStyle.text-on-accent
+                            ? CentralTokens.color-accent-text-on-filled
+                            : CentralTokens.color-on-surface)))));
 
     keys := FocusScope {
         enabled: root.enabled;
