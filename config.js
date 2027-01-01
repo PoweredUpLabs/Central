@@ -1,16 +1,16 @@
 /** Central landing page — download URLs and release label (one-line swaps). */
-/** No 0.1.0 package artifacts yet: every download CTA uses this releases page until builds ship. */
+/** Fallback when a direct download URL is missing. */
 const RELEASES_PAGE = "https://github.com/PoweredUpLabs/Central/releases";
 
 const DOWNLOADS = {
-  windows: RELEASES_PAGE,
+  windows: "https://github.com/PoweredUpLabs/Central/releases/download/v26.12.31b1/Central-v26.12.31b1-INSTALL-win11-x64.exe",
   linux: {
     arch: {
-      url: RELEASES_PAGE,
+      url: "https://github.com/PoweredUpLabs/Central/releases/download/v26.12.31b1/Central-v26.12.31b1-INSTALL-pacman.pkg.tar.zst",
       available: true,
     },
     deb: {
-      url: RELEASES_PAGE,
+      url: "https://github.com/PoweredUpLabs/Central/releases/download/v26.12.31b1/central-v26.12.31b1-amd64.deb",
       available: true,
     },
     appimage: {
@@ -26,5 +26,5 @@ const DOWNLOADS = {
 const RELEASE = {
   version: "0.1.0",
   channel: "Alpha",
-  build: "",
+  build: "v26.12.31b1",
 };
