@@ -2144,6 +2144,41 @@ mod local_keys_tests {
 }
 
 #[cfg(test)]
+mod add_existing_property_tests {
+    use crate::{ObjectType, PropertyValue, VaultManager};
+
+    #[test]
+    fn adding_a_property_the_object_already_has_keeps_its_value() {
+        let dir = tempfile::tempdir().unwrap();
+        let vault = VaultManager::init_or_load(dir.path()).unwrap();
+        let space = "space-personal-vault";
+        let a = vault
+            .create_object(space, ObjectType::Note, "A", None)
+            .unwrap();
+        let first = vault
+            .add_property_to_object(&a.id, "Mood", "text", "bright", true, false)
+            .unwrap();
+        // Same name, other casing, other format and other visibility.
+        for (name, format, public) in [
+            ("Mood", "text", true),
+            (" mood ", "number", false),
+            ("Title", "text", true),
+        ] {
+            let again = vault
+                .add_property_to_object(&a.id, name, format, "", public, false)
+                .unwrap();
+            assert_eq!(again.public_properties, first.public_properties, "{name}");
+            assert_eq!(again.private_properties, first.private_properties, "{name}");
+        }
+        let stored = vault.get_object(&a.id).unwrap().unwrap();
+        assert_eq!(
+            stored.public_properties.get("mood"),
+            Some(&PropertyValue::Text("bright".into()))
+        );
+    }
+}
+
+#[cfg(test)]
 mod type_property_section_tests {
     use super::*;
     use crate::{ObjectLayout, ObjectType, PropertyFormat, PropertySection, VaultManager};

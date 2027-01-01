@@ -1159,6 +1159,24 @@ impl VaultManager {
         };
         self.reject_member_access_write(object_id, &prop_key)?;
 
+        // An object can't be given a property it already has: adding it again
+        // would replace the stored value with the new, usually empty, one.
+        let holds = |key: &str| {
+            doc.public_properties
+                .keys()
+                .chain(doc.private_properties.keys())
+                .any(|held| held.eq_ignore_ascii_case(key))
+        };
+        if holds(&prop_key)
+            || self
+                .indexer
+                .list_registered_properties(&doc.space_id)?
+                .iter()
+                .any(|p| p.name.trim().eq_ignore_ascii_case(prop_name.trim()) && holds(&p.key))
+        {
+            return Ok(doc);
+        }
+
         let format = match prop_type {
             "number" => PropertyFormat::Number,
             "select" => PropertyFormat::Select,
