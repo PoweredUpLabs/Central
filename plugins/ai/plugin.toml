@@ -1,7 +1,7 @@
 [plugin]
 id = "central-plugin-ai"
 name = "AI"
-version = "0.0.2"
+version = "0.1.0"
 sdk = "0.1"
 tier = "central-verified"
 category = "productivity"
