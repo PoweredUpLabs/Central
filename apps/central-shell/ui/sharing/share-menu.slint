@@ -145,6 +145,9 @@ export component ShareMenuPopover inherits Rectangle {
                     accessible-label: "SHL.SHR.410.101.DSK";
                     accessible-value: "quick:" + contact.short_name;
                     clicked => {
+                        CentralUiBridge.share_set_contact_initials = contact.initials;
+                        CentralUiBridge.share_set_contact_display_name = contact.display_name;
+                        CentralUiBridge.share_set_contact_email = contact.email;
                         CentralUiBridge.share-open-set-permissions();
                     }
                 }
@@ -239,16 +242,22 @@ export component ShareMenuPopover inherits Rectangle {
 }
 
 component PermissionCellCheckbox inherits Rectangle {
-    in-out property <bool> checked;
+    in property <bool> checked;
     in property <bool> enabled: true;
+    callback changed(bool);
 
     width: 88px;
     height: 52px;
     Checkbox {
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
-        checked <=> root.checked;
+        checked: root.checked;
         enabled: root.enabled;
+        toggled(on) => {
+            if root.enabled {
+                root.changed(on);
+            }
+        }
     }
 }
 
@@ -269,6 +278,10 @@ component PropertyAccessSelect inherits Rectangle {
         font-size: CentralTokens.font-body-md;
         vertical-alignment: center;
         overflow: elide;
+    }
+
+    TouchArea {
+        clicked => { CentralUiBridge.share_permission_matrix_change(); }
     }
 }
 
@@ -409,18 +422,38 @@ export component SharePermissionsModal inherits Rectangle {
                         PermissionCellCheckbox {
                             checked: subject.can_view;
                             enabled: !subject.is_owner;
+                            changed(_) => {
+                                if !subject.is_owner {
+                                    CentralUiBridge.share_permission_matrix_change();
+                                }
+                            }
                         }
                         PermissionCellCheckbox {
                             checked: subject.can_comment;
                             enabled: !subject.is_owner;
+                            changed(_) => {
+                                if !subject.is_owner {
+                                    CentralUiBridge.share_permission_matrix_change();
+                                }
+                            }
                         }
                         PermissionCellCheckbox {
                             checked: subject.can_edit;
                             enabled: !subject.is_owner;
+                            changed(_) => {
+                                if !subject.is_owner {
+                                    CentralUiBridge.share_permission_matrix_change();
+                                }
+                            }
                         }
                         PermissionCellCheckbox {
                             checked: subject.can_share;
                             enabled: !subject.is_owner;
+                            changed(_) => {
+                                if !subject.is_owner {
+                                    CentralUiBridge.share_permission_matrix_change();
+                                }
+                            }
                         }
                         Rectangle {
                             width: 88px;
@@ -430,6 +463,9 @@ export component SharePermissionsModal inherits Rectangle {
                                 y: (parent.height - self.height) / 2;
                                 checked: subject.can_publish;
                                 enabled: !subject.is_owner;
+                            }
+                            if !subject.is_owner : TouchArea {
+                                clicked => { CentralUiBridge.share_permission_matrix_change(); }
                             }
                         }
                         Rectangle {
@@ -447,12 +483,25 @@ export component SharePermissionsModal inherits Rectangle {
             }
         }
 
-        if CentralUiBridge.share_property_access_expanded : VerticalLayout {
-            spacing: 8px;
+        property-access-toggle := Rectangle {
+            height: 36px;
+            TouchArea {
+                accessible-role: button;
+                accessible-label: "SHL.SHR.410.101.DSK";
+                accessible-value: CentralUiBridge.share_property_access_expanded
+                    ? "property-access-expanded"
+                    : "property-access-collapsed";
+                clicked => {
+                    CentralUiBridge.share_property_access_expanded =
+                        !CentralUiBridge.share_property_access_expanded;
+                }
+            }
             HorizontalLayout {
                 spacing: 8px;
                 Image {
-                    source: CentralIcons.chevron-down;
+                    source: CentralUiBridge.share_property_access_expanded
+                        ? CentralIcons.chevron-down
+                        : CentralIcons.chevron-right;
                     width: 20px;
                     height: 20px;
                     colorize: CentralTokens.color-text-secondary;
@@ -461,8 +510,13 @@ export component SharePermissionsModal inherits Rectangle {
                     text: "Property access";
                     color: CentralTokens.color-text-primary;
                     font-size: CentralTokens.font-body-md;
+                    vertical-alignment: center;
                 }
             }
+        }
+
+        if CentralUiBridge.share_property_access_expanded : VerticalLayout {
+            spacing: 8px;
             Text {
                 text: "Every type and property can be shared the same way.";
                 color: CentralTokens.color-text-secondary;
@@ -507,6 +561,22 @@ export component SharePermissionsModal inherits Rectangle {
             }
         }
 
+        Button {
+            width: parent.width;
+            code: "SHL.TOP.140.401.DSK";
+            value: "grant";
+            label: "Share with " + CentralUiBridge.share_target_space;
+            clicked => {
+                CentralUiBridge.share_trigger_label = "ucan:"
+                    + CentralUiBridge.active_object.id + "->" + CentralUiBridge.share_target_space;
+                CentralUiBridge.share_object_to_space(
+                    CentralUiBridge.active_object.id,
+                    CentralUiBridge.share_target_space,
+                );
+                CentralUiBridge.share-close-all();
+            }
+        }
+
         HorizontalLayout {
             spacing: 8px;
             ShareInviteField {
@@ -515,9 +585,11 @@ export component SharePermissionsModal inherits Rectangle {
                 placeholder: "Add a person or Space";
             }
             Button {
+                code: "SHL.SHR.410.101.DSK";
+                value: "copy-link";
                 label: "Copy link";
                 style: ButtonStyle.outline;
-                clicked => { CentralUiBridge.share_trigger_label = "copy-link"; }
+                clicked => { CentralUiBridge.share_copy_link(); }
             }
             done-btn := Rectangle {
                 width: 57px;
@@ -537,16 +609,8 @@ export component SharePermissionsModal inherits Rectangle {
                 done-touch := TouchArea {
                     accessible-role: button;
                     accessible-label: "SHL.TOP.140.401.DSK";
-                    accessible-value: "grant";
-                    clicked => {
-                        CentralUiBridge.share_trigger_label = "ucan:"
-                            + CentralUiBridge.active_object.id + "->" + CentralUiBridge.share_target_space;
-                        CentralUiBridge.share_object_to_space(
-                            CentralUiBridge.active_object.id,
-                            CentralUiBridge.share_target_space,
-                        );
-                        CentralUiBridge.share-close-all();
-                    }
+                    accessible-value: "done";
+                    clicked => { CentralUiBridge.share-close-all(); }
                 }
             }
         }
@@ -575,15 +639,18 @@ export component ShareSetPermissionsDialog inherits Rectangle {
         }
         HorizontalLayout {
             spacing: 12px;
-            ShareBorderlessAvatar { diameter: 40px; initials: "MC"; }
+            ShareBorderlessAvatar {
+                diameter: 40px;
+                initials: CentralUiBridge.share_set_contact_initials;
+            }
             VerticalLayout {
                 Text {
-                    text: "Maya Chen";
+                    text: CentralUiBridge.share_set_contact_display_name;
                     color: CentralTokens.color-text-primary;
                     font-size: CentralTokens.font-body-md;
                 }
                 Text {
-                    text: "maya@example.com";
+                    text: CentralUiBridge.share_set_contact_email;
                     color: CentralTokens.color-text-secondary;
                     font-size: CentralTokens.font-body-md;
                 }
@@ -698,8 +765,10 @@ export component ShareSetPermissionsDialog inherits Rectangle {
                 }
             }
             Button {
+                code: "SHL.SHR.410.101.DSK";
+                value: "set-permissions-share";
                 label: "Share";
-                clicked => { CentralUiBridge.share-close-all(); }
+                clicked => { CentralUiBridge.share_set_permissions_share_submit(); }
             }
         }
     }
@@ -813,6 +882,50 @@ export component ShareMarketplacePublishDialog inherits Rectangle {
     }
 }
 
+component ShareFlowNotice inherits Rectangle {
+    visible: CentralUiBridge.share_flow_notice_open;
+    width: 100%;
+    height: 100%;
+    z: 4;
+    background: transparent;
+
+    Rectangle {
+        height: 56px;
+        y: parent.height - self.height - CentralTokens.spacing-lg;
+        x: max(CentralTokens.spacing-lg, (parent.width - 520px) / 2);
+        width: min(520px, parent.width - 2 * CentralTokens.spacing-lg);
+        background: CentralTokens.color-bg-surface-elevated;
+        border-radius: CentralTokens.radius-md;
+        accessible-role: groupbox;
+        accessible-label: "SHL.SHR.410.101.DSK";
+        accessible-value: "share-flow-notice:" + CentralUiBridge.share_flow_notice_text;
+
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-md;
+            padding-right: CentralTokens.spacing-sm;
+            spacing: CentralTokens.spacing-md;
+            alignment: center;
+
+            Text {
+                text: CentralUiBridge.share_flow_notice_text;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-body-sm;
+                horizontal-stretch: 1;
+                wrap: word-wrap;
+                vertical-alignment: center;
+            }
+
+            Button {
+                label: "Dismiss";
+                style: ButtonStyle.text-neutral;
+                code: "SHL.SHR.410.101.DSK";
+                value: "share-flow-notice-dismiss";
+                clicked => { CentralUiBridge.share_flow_notice_dismiss(); }
+            }
+        }
+    }
+}
+
 export component ShareFlowLayer inherits Rectangle {
     in property <length> menu-anchor-x;
     in property <length> menu-anchor-y;
@@ -882,4 +995,5 @@ export component ShareFlowLayer inherits Rectangle {
         }
     }
 
+    ShareFlowNotice {}
 }

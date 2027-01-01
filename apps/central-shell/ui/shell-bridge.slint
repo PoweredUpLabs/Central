@@ -27,6 +27,8 @@ export { SlashMenuRow }
 export struct UiShareQuickContact {
     initials: string,
     short_name: string,
+    display_name: string,
+    email: string,
 }
 
 export struct UiShareMenuParticipant {
@@ -324,12 +326,18 @@ export global CentralUiBridge {
     in-out property <string> share_marketplace_name: "";
     in-out property <string> share_marketplace_tags: "";
     in-out property <string> share_marketplace_description: "";
+    in-out property <string> share_set_contact_initials: "MC";
+    in-out property <string> share_set_contact_display_name: "Maya Chen";
+    in-out property <string> share_set_contact_email: "maya@example.com";
+    in-out property <string> share_copy_link_url: "";
+    in-out property <bool> share_flow_notice_open: false;
+    in-out property <string> share_flow_notice_text: "";
     in-out property <[UiShareQuickContact]> share_quick_contacts: [
-        { initials: "MC", short_name: "Maya" },
-        { initials: "LM", short_name: "Leo" },
-        { initials: "PS", short_name: "Priya" },
-        { initials: "NW", short_name: "Noah" },
-        { initials: "ED", short_name: "Emma" },
+        { initials: "MC", short_name: "Maya", display_name: "Maya Chen", email: "maya@example.com" },
+        { initials: "LM", short_name: "Leo", display_name: "Leo Martinez", email: "leo@example.com" },
+        { initials: "PS", short_name: "Priya", display_name: "Priya Singh", email: "priya@example.com" },
+        { initials: "NW", short_name: "Noah", display_name: "Noah Williams", email: "noah@example.com" },
+        { initials: "ED", short_name: "Emma", display_name: "Emma Davis", email: "emma@example.com" },
     ];
     in-out property <[UiShareMenuParticipant]> share_menu_participants: [
         { initials: "PL", label: "Powerline (you)", access_label: "Owner" },
@@ -414,6 +422,7 @@ export global CentralUiBridge {
     }
 
     public function share-open-permissions() {
+        self.share-refresh-copy-link();
         self.share_context_open = false;
         self.share_overlay = "permissions";
     }
@@ -436,6 +445,17 @@ export global CentralUiBridge {
         self.share_overlay = "";
         self.share_context_open = true;
     }
+
+    public function share-refresh-copy-link() {
+        self.share_copy_link_url = self.active_object.id == ""
+            ? ""
+            : "central://object/" + self.active_object.id;
+    }
+
+    callback share_copy_link();
+    callback share_flow_notice_dismiss();
+    callback share_permission_matrix_change();
+    callback share_set_permissions_share_submit();
     in-out property <bool> nav_can_back: false;
     in-out property <bool> nav_can_forward: false;
     in-out property <string> nav_cursor: "";

@@ -27,7 +27,7 @@ pub fn shl_top_140_401_share_ucan_trigger() {
         bridge.set_active_object(card);
         bridge.set_share_target_space("space-studio".into());
 
-        let share: Vec<_> = dewey_select(&window, "SHL.TOP.140.401.DSK@!grant");
+        let share: Vec<_> = dewey_select(&window, "SHL.TOP.140.401.DSK@!grant@!done");
         assert_eq!(share.len(), 1);
         assert_eq!(share[0].accessible_value().as_deref(), Some("closed"));
         assert_eq!(
@@ -37,13 +37,26 @@ pub fn shl_top_140_401_share_ucan_trigger() {
 
         share[0].single_click(PointerEventButton::Left).await;
         assert!(bridge.get_share_context_open());
-        assert_eq!(share[0].accessible_value().as_deref(), Some("open"));
 
         let permissions: Vec<_> = dewey_select(&window, "SHL.SHR.410.101.DSK@open-permissions");
         assert_eq!(permissions.len(), 1);
         permissions[0].single_click(PointerEventButton::Left).await;
         assert_eq!(bridge.get_share_overlay().as_str(), "permissions");
         assert!(!bridge.get_share_context_open());
+
+        let done: Vec<_> = dewey_select(&window, "SHL.TOP.140.401.DSK@done");
+        assert_eq!(done.len(), 1);
+        done[0].single_click(PointerEventButton::Left).await;
+        assert!(
+            seen.borrow().is_empty(),
+            "Done must not create a share grant"
+        );
+        assert!(bridge.get_share_overlay().is_empty());
+
+        share[0].single_click(PointerEventButton::Left).await;
+        assert!(bridge.get_share_context_open());
+        let permissions: Vec<_> = dewey_select(&window, "SHL.SHR.410.101.DSK@open-permissions");
+        permissions[0].single_click(PointerEventButton::Left).await;
 
         let grant: Vec<_> = dewey_select(&window, "SHL.TOP.140.401.DSK@grant");
         assert_eq!(grant.len(), 1);

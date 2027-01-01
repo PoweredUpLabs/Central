@@ -25,6 +25,7 @@ pub mod extension_hub;
 mod find_ui;
 mod marketplace_packs;
 mod object_chrome_ui;
+mod share_menu_ui;
 mod sidebar_ui;
 mod sprint15;
 mod sprint17;
@@ -720,6 +721,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
             bridge.set_active_shared_with_popover_open(false);
         }
         bridge.set_active_object(to_slint_card(card));
+        share_menu_ui::refresh_share_copy_link(window);
         bridge.set_active_object_is_type_template(snapshot.active_object_is_type_template);
         bridge.set_active_object_template_locked(snapshot.active_object_template_locked);
         if snapshot.active_object_is_type_template {
@@ -1751,6 +1753,7 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     });
     object_chrome_ui::wire_object_chrome_ui(window, ui_handle.intent_tx.clone());
     templates_ui::wire_templates_ui(window, ui_handle.intent_tx.clone());
+    share_menu_ui::wire_share_menu_ui(window);
     template_marketplace_ui::wire_template_marketplace_ui(window, ui_handle.intent_tx.clone());
     {
         let tx = ui_handle.intent_tx.clone();
