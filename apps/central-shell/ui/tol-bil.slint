@@ -248,8 +248,8 @@ component InvoiceSlashEmbedCard inherits Rectangle {
     height: 132px;
     background: CentralTokens.color-bg-surface-card;
     border-radius: CentralTokens.radius-lg;
-    border-width: 1px;
-    border-color: TolBillbotState.embed_open ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
+    border-width: TolBillbotState.embed_open ? 1px : 0px;
+    border-color: TolBillbotState.embed_open ? CentralTokens.color-border-focus : transparent;
     VerticalLayout {
         padding: CentralTokens.spacing-md;
         spacing: CentralTokens.spacing-xs;
