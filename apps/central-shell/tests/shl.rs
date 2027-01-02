@@ -225,6 +225,8 @@ mod shl_top_170_101;
 mod shl_top_anytype_layout;
 #[path = "suite/shl_ttl_115_101.rs"]
 mod shl_ttl_115_101;
+#[path = "suite/shl_ttl_410_101.rs"]
+mod shl_ttl_410_101;
 #[path = "suite/shl_ttl_410_102.rs"]
 mod shl_ttl_410_102;
 #[path = "suite/shl_ttl_410_103.rs"]
@@ -780,6 +782,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_top_130_202", "shl_top_130_202_default_type_used_by_create") => {
             shl_top_130_202::shl_top_130_202_default_type_used_by_create()
         }
+        ("shl_ttl_410_101", "shl_ttl_410_101_central_menu_clickthrough") => {
+            shl_ttl_410_101::shl_ttl_410_101_central_menu_clickthrough()
+        }
         ("shl_ttl_410_102", "shl_ttl_410_102_window_menu") => {
             shl_ttl_410_102::shl_ttl_410_102_window_menu()
         }
@@ -1320,6 +1325,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_gph_410_101",
         "cvs_gph_410_101_graph_local_toggle_defaults_off",
+    ),
+    (
+        "shl_ttl_410_101",
+        "shl_ttl_410_101_central_menu_clickthrough",
     ),
     ("shl_ttl_410_102", "shl_ttl_410_102_window_menu"),
     ("shl_ttl_410_103", "shl_ttl_410_103_recently_opened"),

@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Rebuild `CentralMenu` (`SHL.TTL.410.101.DSK`) 1:1 from Team Library node `313:401` (280px borderless `#18181B` card, 9 `ListItem` rows in 4 groups with Material Symbols icons, `MenuDivider` hairlines, neutral white text, and `Ctrl+,` / `Ctrl+L` / `Ctrl+Q` hints), wire all 9 actions + Escape/click-outside dismiss to the title-bar brand lockup, add headless click-through + screenshot test `shl_ttl_410_101`, and remove it from `screen_reach_allowed.txt` (#694, `feat/694-wire-central-menu`).
 - App version is now 0.1.0.
 - CNTRL-F-008: adding a property an object already has (`CVS.BLK.120.202`) now does nothing instead of replacing the stored value with an empty one.
 - **Template share nits** (#1187, #1137 follow-up): real vault/share data; Join in Share when marketplace off; permissions popover from the template editor; banner switch, button edge and focus-ring contrast; hide full-screen type editor (keep type draft) and close space settings on template open; publish name tracks renames; legacy template lock; `shl_ral_330` / `cvs_scm_220_201_share` tests.
