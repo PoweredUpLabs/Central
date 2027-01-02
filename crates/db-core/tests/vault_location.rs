@@ -452,3 +452,66 @@ fn shl_set_240_202_key_file_moves_with_the_vault() {
         assert!(from.is_file() && to.is_file());
     }
 }
+
+#[test]
+fn migrate_vault_to_default_copies_verifies_and_keeps_original() {
+    let setup = Setup::new();
+    let custom = setup.folder("custom");
+    let moved = move_vault(&setup.vault, &custom, &setup.default_dir).unwrap();
+    drop(setup.vault);
+    assert_eq!(saved_vault_dir(&setup.default_dir).unwrap(), custom);
+
+    // Put a distinct default_dir beside custom that is empty (simulate a fresh built-in target).
+    let target_root = tempfile::tempdir().unwrap();
+    let target_default = target_root.path().join("home").join("vault");
+    save_vault_dir(&target_default, &custom).unwrap();
+    let outcome = db_core::vault_location::migrate_vault_to_default(moved, &target_default);
+    assert_eq!(outcome.migrated_from.as_deref(), Some(custom.as_path()));
+    assert!(outcome.kept_old_reason.is_none());
+    assert_eq!(outcome.vault.data_dir(), target_default);
+    assert_eq!(saved_vault_dir(&target_default).unwrap(), target_default);
+    assert_eq!(
+        outcome
+            .vault
+            .get_object("kept-note")
+            .unwrap()
+            .unwrap()
+            .title(),
+        "Kept"
+    );
+    assert!(custom.join("vault.sqlite").is_file(), "original must stay");
+}
+
+#[test]
+fn migrate_vault_to_default_noop_when_already_in_default() {
+    let setup = Setup::new();
+    let outcome =
+        db_core::vault_location::migrate_vault_to_default(setup.vault, &setup.default_dir);
+    assert!(outcome.migrated_from.is_none());
+    assert!(outcome.kept_old_reason.is_none());
+    assert_eq!(outcome.vault.data_dir(), setup.default_dir);
+}
+
+#[test]
+fn migrate_vault_to_default_keeps_old_folder_when_default_not_empty() {
+    let setup = Setup::new();
+    let custom = setup.folder("custom");
+    let moved = move_vault(&setup.vault, &custom, &setup.default_dir).unwrap();
+    drop(setup.vault);
+
+    // `setup.default_dir` still holds the old copy, so it is not empty.
+    let outcome = db_core::vault_location::migrate_vault_to_default(moved, &setup.default_dir);
+    assert!(outcome.migrated_from.is_none());
+    assert!(outcome.kept_old_reason.is_some());
+    assert_eq!(outcome.vault.data_dir(), custom);
+    assert_eq!(saved_vault_dir(&setup.default_dir).unwrap(), custom);
+    outcome
+        .vault
+        .create_object(
+            "space-personal-vault",
+            db_core::ObjectType::Note,
+            "Still writable",
+            None,
+        )
+        .unwrap();
+}

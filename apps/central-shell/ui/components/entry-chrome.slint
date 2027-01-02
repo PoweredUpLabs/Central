@@ -90,12 +90,9 @@ export global PreferencesUiBridge {
     // 0 Central, 1 Local only, 2 Self-hosted.
     in-out property <int> network-row;
     in-out property <bool> server-file-imported;
-    // The folder picked with Change. Empty is the standard one.
-    in-out property <string> location;
     in-out property <string> error;
     callback show();
     callback import-server-file();
-    callback change-location();
     callback save();
 }
 

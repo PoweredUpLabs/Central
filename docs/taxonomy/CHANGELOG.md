@@ -4,6 +4,16 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 10.0.6 (2027-01-01)
+
+Source: Powerline, 2027-01-01 (`CNTRL-F-494`, #1209): lock vault location to the app's built-in data folder and remove Choose location / Vault folder UI; existing custom-folder vaults copy-and-verify into the built-in folder automatically on startup.
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Clarified | `SHL.SET.030.001.DSK` Vault entry · Name your vault | Same code (built-in vault folder; #1209) | Folder step removed |
+| Retired | `SHL.SET.030.002.DSK` Vault entry · Choose location | — | Fixed to app data folder |
+| Retired | `SHL.SET.240.202.DSK` Choose / move vault folder | — | Fixed to app data folder |
+
 ## 10.0.5 (2027-01-01)
 
 Source: Powerline, 2026-12-31 (queue item 5, Option A, #1131): rename `space-rail/*` → `left-side-rail/*` across code, docs, wiring map, and live Dewey rows (codes unchanged).

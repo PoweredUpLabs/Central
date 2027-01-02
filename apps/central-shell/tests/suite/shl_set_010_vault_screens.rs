@@ -55,7 +55,7 @@ where
     slint::run_event_loop().unwrap();
 }
 
-/// Create a vault through the screens: welcome → new space → template → basic setup → done → name → location → key → key saved → ready → vault open.
+/// Create a vault through the screens: welcome → new space → template → basic setup → done → name → key → key saved → ready → vault open.
 /// A computer with no secure key store gets the pop-up on the Save your vault key step
 /// (`SHL.ENT.410.104.DSK`); a test machine has none, so say "Use a password or PIN" to it.
 async fn accept_no_key_store(window: &CentralShell) {
@@ -63,7 +63,7 @@ async fn accept_no_key_store(window: &CentralShell) {
         return;
     }
     one(window, "SHL.ENT.410.104.DSK");
-    one(window, "Use a password or PIN")
+    one(window, "SHL.ENT.410.104.DSK-accept")
         .single_click(PointerEventButton::Left)
         .await;
     assert!(window.global::<OnboardingUiBridge>().get_no_store_ack());
@@ -72,10 +72,6 @@ async fn accept_no_key_store(window: &CentralShell) {
 pub fn shl_set_010_001_create_vault_through_the_screens() {
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path().join("vault");
-    let folder = dir.path().join("picked");
-    let used = dir.path().join("used");
-    std::fs::create_dir_all(&used).unwrap();
-    std::fs::write(used.join("notes.txt"), "mine").unwrap();
     run(move |window| async move {
         central_shell::wire_onboarding(&window, data_dir.clone(), Arc::new(Mutex::new(None)));
         let bridge = window.global::<OnboardingUiBridge>();
@@ -183,27 +179,8 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         one(&window, "Continue")
             .single_click(PointerEventButton::Left)
             .await;
-        assert_eq!(bridge.get_step(), "choose-location");
-        one(&window, "SHL.SET.030.002.DSK");
-        one(&window, "Browse");
-
-        // No folder, or one with files in it, stays on the step and says why.
-        for bad in [String::new(), used.display().to_string()] {
-            bridge.set_folder_path(bad.into());
-            one(&window, "Continue")
-                .single_click(PointerEventButton::Left)
-                .await;
-            assert_eq!(bridge.get_step(), "choose-location");
-            assert_ne!(bridge.get_location_error(), "");
-        }
-        type_in(&window, "Vault location").await;
-        assert_eq!(bridge.get_location_error(), "");
-        bridge.set_folder_path(folder.display().to_string().into());
-        one(&window, "Continue")
-            .single_click(PointerEventButton::Left)
-            .await;
-        assert_eq!(bridge.get_location_error(), "");
         assert_eq!(bridge.get_step(), "your-key");
+        assert!(found(&window, "SHL.SET.030.002.DSK").is_empty());
         let shown = bridge.get_pending_phrase().to_string();
         assert!(!bridge.get_key_copied());
         one(&window, "Copy vault key")
@@ -213,7 +190,7 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         one(&window, "SHL.ENT.011.105.DSK")
             .single_click(PointerEventButton::Left)
             .await;
-        assert_eq!(bridge.get_step(), "choose-location");
+        assert_eq!(bridge.get_step(), "name-vault");
         one(&window, "Continue")
             .single_click(PointerEventButton::Left)
             .await;
@@ -304,13 +281,12 @@ pub fn shl_set_010_001_create_vault_through_the_screens() {
         assert!(!bridge.get_onboarding_open());
         assert!(!window.global::<SettingsUiBridge>().get_pin_set());
         assert!(
-            folder.join("vault.sqlite").exists(),
-            "the vault is made in the picked folder"
+            data_dir.join("vault.sqlite").exists(),
+            "the vault is made in the built-in folder"
         );
-        assert!(!data_dir.join("vault.sqlite").exists());
         assert_eq!(
             db_core::vault_location::saved_vault_dir(&data_dir).unwrap(),
-            folder,
+            data_dir,
             "the next start opens it"
         );
         assert_eq!(bridge.get_pending_phrase(), "");
@@ -587,15 +563,13 @@ async fn click(window: &CentralShell, code: &str) {
         .await;
 }
 
-/// The gear opens Preferences: network and vault location, kept only by Save.
+/// The gear opens Preferences: network, kept only by Save. No vault location row (#1209).
 pub fn shl_set_010_003_preferences_behind_the_gear() {
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path().join("vault");
-    let folder = dir.path().join("picked");
     run(move |window| async move {
         use slint::platform::Key;
         central_shell::wire_onboarding(&window, data_dir, Arc::new(Mutex::new(None)));
-        let bridge = window.global::<OnboardingUiBridge>();
         let prefs = window.global::<central_shell::PreferencesUiBridge>();
         wait(50).await;
         let gear = || one(&window, "SHL.ENT.011.209.DSK");
@@ -604,6 +578,8 @@ pub fn shl_set_010_003_preferences_behind_the_gear() {
         assert!(prefs.get_open());
         one(&window, "SHL.ENT.410.101.DSK");
         assert!(found(&window, "SHL.ENT.410.101.DSK-import").is_empty());
+        assert!(found(&window, "SHL.ENT.410.101.DSK-change").is_empty());
+        assert!(found(&window, "SHL.ENT.410.101.DSK-reset").is_empty());
 
         // Self-hosted needs its server file before it can be saved.
         click(&window, "SHL.ENT.011.057.DSK").await;
@@ -621,21 +597,12 @@ pub fn shl_set_010_003_preferences_behind_the_gear() {
 
         click(&window, "SHL.ENT.011.057.DSK").await;
         click(&window, "SHL.ENT.410.103.DSK-local").await;
-        prefs.set_location(folder.display().to_string().into());
         click(&window, "SHL.ENT.410.101.DSK-save").await;
         assert!(!prefs.get_open(), "{}", prefs.get_error());
-        assert_eq!(
-            bridge.get_folder_path().as_str(),
-            folder.display().to_string(),
-            "Choose location starts from it"
-        );
 
         gear().single_click(PointerEventButton::Left).await;
         assert_eq!(prefs.get_network_row(), 1);
-        assert_eq!(prefs.get_location().as_str(), folder.display().to_string());
-        click(&window, "SHL.ENT.410.101.DSK-reset").await;
         click(&window, "SHL.ENT.410.101.DSK-save").await;
-        assert_eq!(bridge.get_folder_path(), "");
         assert!(found(&window, "SHL.ENT.410.101.DSK").is_empty());
     });
 }
@@ -682,7 +649,7 @@ pub fn shl_set_050_002_a_good_key_opens_the_vault() {
         assert!(settings.get_pin_set() && !settings.get_pin_locked());
         assert_eq!(bridge.get_restore_words(), "");
         assert!(found(&window, "SHL.ENT.011.105.DSK").is_empty());
-        click(&window, "SHL.ENT.011.005.DSK").await;
+        click(&window, "Open vault").await;
         assert!(!bridge.get_onboarding_open());
     });
 }
@@ -785,9 +752,8 @@ pub fn shl_set_060_003_add_login_security() {
         walk(&window, &["Not now", "Continue"], "setup-done").await;
         walk(&window, &["Continue"], "name-vault").await;
         bridge.set_vault_name("Mine".into());
-        walk(&window, &["Continue"], "choose-location").await;
-        bridge.set_folder_path(data_dir.display().to_string().into());
-        walk(&window, &["Continue", "Continue"], "save-key").await;
+        walk(&window, &["Continue"], "your-key").await;
+        walk(&window, &["Continue"], "save-key").await;
         accept_no_key_store(&window).await;
         walk(&window, &["SHL.ENT.011.141.DSK", "Continue"], "setup").await;
         for _ in 0..100 {

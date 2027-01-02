@@ -30,36 +30,12 @@ struct OnboardingSlot {
     entry: VaultEntry,
     /// The folder the app opened with. A restore goes here, whatever folder was picked.
     home_dir: PathBuf,
-    /// The folder saved in Preferences.
-    preferred_dir: Option<PathBuf>,
     /// A server file picked in Preferences, kept until Save.
     server_file: Arc<Mutex<Option<String>>>,
 }
 
 /// Server files are a few lines of settings; anything bigger is the wrong file.
 const SERVER_FILE_LIMIT: u64 = 64 * 1024;
-
-/// Opens the system's folder picker and puts the choice in the location field.
-/// Without a picker nothing happens, and the path can still be typed.
-fn pick_folder(window: slint::Weak<CentralShell>) {
-    let Ok(runtime) = tokio::runtime::Handle::try_current() else {
-        return;
-    };
-    runtime.spawn(async move {
-        let picked = rfd::AsyncFileDialog::new()
-            .set_title("Vault location")
-            .pick_folder()
-            .await;
-        if let Some(folder) = picked {
-            let path = folder.path().display().to_string();
-            let _ = window.upgrade_in_event_loop(move |window| {
-                let bridge = window.global::<OnboardingUiBridge>();
-                bridge.set_folder_path(path.into());
-                bridge.set_location_error(SharedString::from(""));
-            });
-        }
-    });
-}
 
 /// Reads the server file picked in Preferences.
 fn read_server_file(path: &std::path::Path) -> Result<String, String> {
@@ -100,27 +76,6 @@ fn pick_server_file(window: slint::Weak<CentralShell>, slot: Arc<Mutex<Option<St
     });
 }
 
-/// Asks for the vault folder in Preferences.
-fn pick_preferred_folder(window: slint::Weak<CentralShell>) {
-    let Ok(runtime) = tokio::runtime::Handle::try_current() else {
-        return;
-    };
-    runtime.spawn(async move {
-        let picked = rfd::AsyncFileDialog::new()
-            .set_title("Vault location")
-            .pick_folder()
-            .await;
-        if let Some(folder) = picked {
-            let path = folder.path().display().to_string();
-            let _ = window.upgrade_in_event_loop(move |window| {
-                let bridge = window.global::<PreferencesUiBridge>();
-                bridge.set_location(path.into());
-                bridge.set_error(SharedString::from(""));
-            });
-        }
-    });
-}
-
 /// Saves what Preferences shows, for the vault about to be made.
 fn save_preferences(window: &CentralShell, slot: &mut OnboardingSlot) -> Result<(), String> {
     let bridge = window.global::<PreferencesUiBridge>();
@@ -149,24 +104,6 @@ fn save_preferences(window: &CentralShell, slot: &mut OnboardingSlot) -> Result<
             let mode = NetworkMode::DefaultRelay;
             apply(&mut slot.state, SettingsIntent::SetNetworkMode { mode })?;
         }
-    }
-
-    let location = bridge.get_location().to_string();
-    slot.preferred_dir = (!location.is_empty()).then(|| PathBuf::from(&location));
-    let onboarding = window.global::<OnboardingUiBridge>();
-    if location.is_empty() {
-        if slot.entry.answers.location.take().is_some() {
-            slot.state.data_dir = slot.home_dir.clone();
-            onboarding.set_folder_path(SharedString::from(""));
-        }
-    } else {
-        let path = PathBuf::from(&location);
-        apply(
-            &mut slot.state,
-            SettingsIntent::ChooseVaultFolder { path: path.clone() },
-        )?;
-        slot.entry.answers.location = Some(path);
-        onboarding.set_folder_path(location.into());
     }
     Ok(())
 }
@@ -232,7 +169,6 @@ pub fn wire_onboarding(
         vault: vault_slot,
         entry: VaultEntry::new(),
         home_dir,
-        preferred_dir: None,
         server_file: Arc::default(),
     }));
 
@@ -252,13 +188,6 @@ pub fn wire_onboarding(
                 NetworkMode::SelfHosted => 2,
             });
             bridge.set_server_file_imported(slot.server_file.lock().is_ok_and(|f| f.is_some()));
-            let location = slot.entry.answers.location.as_ref();
-            bridge.set_location(
-                location
-                    .map(|path| path.display().to_string())
-                    .unwrap_or_default()
-                    .into(),
-            );
             bridge.set_error(SharedString::from(""));
             bridge.set_open(true);
         });
@@ -269,12 +198,6 @@ pub fn wire_onboarding(
         window
             .global::<PreferencesUiBridge>()
             .on_import_server_file(move || pick_server_file(weak.clone(), file.clone()));
-    }
-    {
-        let weak = window.as_weak();
-        window
-            .global::<PreferencesUiBridge>()
-            .on_change_location(move || pick_preferred_folder(weak.clone()));
     }
     {
         let slot = slot.clone();
@@ -289,11 +212,6 @@ pub fn wire_onboarding(
                 Err(err) => bridge.set_error(err.into()),
             }
         });
-    }
-
-    {
-        let weak = window.as_weak();
-        bridge.on_browse_folder(move || pick_folder(weak.clone()));
     }
 
     {
@@ -358,21 +276,6 @@ pub fn wire_onboarding(
                     return;
                 }
                 slot.entry.answers.vault_name = name;
-            }
-            if slot.entry.step() == Step::ChooseLocation {
-                let bridge = window.global::<OnboardingUiBridge>();
-                let text = bridge.get_folder_path().trim().to_string();
-                if text.is_empty() {
-                    bridge.set_location_error("Choose a folder for your vault.".into());
-                    return;
-                }
-                let path = PathBuf::from(text);
-                let intent = SettingsIntent::ChooseVaultFolder { path: path.clone() };
-                if let Err(err) = apply_settings_intent(None, &mut slot.state, &intent) {
-                    bridge.set_location_error(err.to_string().into());
-                    return;
-                }
-                slot.entry.answers.location = Some(path);
             }
             if slot.entry.step() == Step::SaveKey {
                 // The vault is made from "Setting up", which stays up while it works.
@@ -449,16 +352,10 @@ pub fn wire_onboarding(
                     window.global::<SettingsUiBridge>().invoke_clear_pin();
                     let bridge = window.global::<OnboardingUiBridge>();
                     let vault_name = bridge.get_vault_name().to_string();
-                    let folder_path = bridge.get_folder_path().to_string();
                     let save_key = bridge.get_save_key();
-                    let meta_dir = if !folder_path.is_empty() {
-                        std::path::PathBuf::from(&folder_path)
-                    } else {
-                        data_dir
-                    };
                     let meta = serde_json::json!({
                         "vault_name": vault_name,
-                        "folder_path": meta_dir.display().to_string(),
+                        "folder_path": data_dir.display().to_string(),
                         "save_key": save_key,
                     });
                     // Sealed: the vault's name is vault data.
@@ -587,11 +484,11 @@ pub fn wire_onboarding(
                 return;
             };
             let slot = slot.borrow();
-            // The open vault behind the lock; otherwise the folder a restore would use.
+            // The open vault behind the lock; otherwise the built-in folder a restore uses.
             let data_dir = if slot.state.vault_ready {
                 &slot.state.data_dir
             } else {
-                slot.preferred_dir.as_ref().unwrap_or(&slot.home_dir)
+                &slot.home_dir
             };
             show_key_recovery(&window, key_recovery(data_dir).ok());
         });
@@ -610,11 +507,8 @@ pub fn wire_onboarding(
                 .to_string();
             let words_tried = words.clone();
             let mut slot = slot.borrow_mut();
-            // A folder picked in Preferences counts; one typed for a new vault does not.
-            slot.state.data_dir = slot
-                .preferred_dir
-                .clone()
-                .unwrap_or_else(|| slot.home_dir.clone());
+            // Always restore into the built-in folder (#1209).
+            slot.state.data_dir = slot.home_dir.clone();
             match apply_settings_intent(
                 None,
                 &mut slot.state,
@@ -858,7 +752,6 @@ fn screen_of(step: Step) -> Option<&'static str> {
         Step::BasicSetup => Some("basic-setup"),
         Step::SetupDone => Some("setup-done"),
         Step::NameVault => Some("name-vault"),
-        Step::ChooseLocation => Some("choose-location"),
         Step::VaultKey => Some("your-key"),
         Step::SaveKey => Some("save-key"),
         Step::VaultReady => Some("vault-ready"),
@@ -916,7 +809,6 @@ fn show_step(window: &CentralShell, slot: &mut OnboardingSlot) {
     bridge.set_login_error(SharedString::from(""));
     bridge.set_invite_error(SharedString::from(""));
     bridge.set_name_error(SharedString::from(""));
-    bridge.set_location_error(SharedString::from(""));
     bridge.set_last_error(SharedString::from(""));
     let step = slot.entry.step();
     if matches!(step, Step::VaultKey | Step::SaveKey) {

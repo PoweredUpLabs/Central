@@ -1,7 +1,7 @@
 // Feature: SHL.ONB.010.201. The key is entered again only on a new device, a new
 // install or after a full reinstall; updates never ask for it.
-// SHL.SET.030.001.DSK (Make it yours: name, picture, folder, local network) is
-// skipped until its features (SHL.SET.220.204, 240.202, 240.203) exist.
+// SHL.SET.030.001.DSK (Make it yours: name, picture, local network) uses the
+// app's built-in vault folder (#1209).
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { VaultPage, VaultButton, VaultNote } from "vault-kit.slint";
 import { VaultKeyField } from "../components/vault-key-field.slint";
@@ -10,7 +10,7 @@ export global OnboardingUiBridge {
     in-out property <bool> onboarding_open: false;
     // welcome | create-space | team-size | team-roles | team-permissions | group-name
     // | invite-members | community-type | invite-settings | template | basic-setup | setup-done
-    // | name-vault | choose-location | your-key | save-key | setup | vault-ready | login-security
+    // | name-vault | your-key | save-key | setup | vault-ready | login-security
     // | restore | verify | open-vault | notice
     in-out property <string> step: "welcome";
     in-out property <string> pending_phrase: "";
@@ -37,10 +37,6 @@ export global OnboardingUiBridge {
     in-out property <string> account_pub: "";
     // "Name your vault". Why it can't be used goes in `name_error`.
     in-out property <string> vault_name: "";
-    // "Choose location": the folder for the vault, and why it can't be used.
-    in-out property <string> folder_path: "";
-    in-out property <string> location_error: "";
-    callback browse-folder();
 
     // "Create a new space": the row picked, from 0 (Just me). -1 when none is.
     in-out property <int> space_row: -1;

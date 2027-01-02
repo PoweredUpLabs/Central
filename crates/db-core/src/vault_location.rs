@@ -384,6 +384,49 @@ fn hash_file(path: &Path) -> Result<blake3::Hash, VaultError> {
     }
 }
 
+/// Result of trying to move an existing custom-folder vault into the built-in default folder.
+pub struct MigrationOutcome {
+    pub vault: VaultManager,
+    /// Previous custom folder if the vault was copied, verified, and switched to `default_dir`.
+    pub migrated_from: Option<PathBuf>,
+    /// Why the vault stayed at its previous folder when migration could not complete safely.
+    pub kept_old_reason: Option<String>,
+}
+
+/// If `vault` was opened from a custom folder outside `default_dir`, safely copies and
+/// verifies it into `default_dir` (reusing [`move_vault`]) without deleting the original.
+/// On any error, keeps using `vault` at its old folder and returns the reason; never opens
+/// an empty vault.
+pub fn migrate_vault_to_default(vault: VaultManager, default_dir: &Path) -> MigrationOutcome {
+    if resolved(vault.data_dir()) == resolved(default_dir) {
+        return MigrationOutcome {
+            vault,
+            migrated_from: None,
+            kept_old_reason: None,
+        };
+    }
+    let old_dir = vault.data_dir().to_path_buf();
+    match move_vault(&vault, default_dir, default_dir) {
+        Ok(moved) => {
+            drop(vault);
+            MigrationOutcome {
+                vault: moved,
+                migrated_from: Some(old_dir),
+                kept_old_reason: None,
+            }
+        }
+        Err(err) => MigrationOutcome {
+            vault,
+            migrated_from: None,
+            kept_old_reason: Some(format!(
+                "Kept your vault at {} because moving it into {} failed: {err}",
+                old_dir.display(),
+                default_dir.display()
+            )),
+        },
+    }
+}
+
 /// Copies to a file that must not exist yet, and hashes what was read.
 pub(crate) fn copy_file(from: &Path, to: &Path) -> Result<blake3::Hash, VaultError> {
     let mut source = File::open(from)?;

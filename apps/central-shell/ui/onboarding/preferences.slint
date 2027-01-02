@@ -227,26 +227,6 @@ export component VaultPreferences inherits Rectangle {
                         enabled: false;
                     }
                 }
-                Row {
-                    label: "Vault data location";
-                    description: PreferencesUiBridge.location == ""
-                        ? "Where your vault is stored on this device." : PreferencesUiBridge.location;
-                    EntryButton {
-                        label: "Reset";
-                        code: "SHL.ENT.410.101.DSK-reset";
-                        plain: true;
-                        clicked => {
-                            PreferencesUiBridge.location = "";
-                            PreferencesUiBridge.error = "";
-                        }
-                    }
-                    EntryButton {
-                        label: "Change";
-                        code: "SHL.ENT.410.101.DSK-change";
-                        outlined: true;
-                        clicked => { PreferencesUiBridge.change-location(); }
-                    }
-                }
             }
             if PreferencesUiBridge.error != "" : Text {
                 text: PreferencesUiBridge.error;
