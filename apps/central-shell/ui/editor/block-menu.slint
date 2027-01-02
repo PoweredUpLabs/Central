@@ -1,7 +1,8 @@
 // Block action menu (`CVS.BLK.180.203`).
 // Source: Team Library `NBPi6LZ9HKe2En69WBqo7N` `313:1117` (`#686`).
-// block menu: a floating card opened from the block's drag handle. It holds the
-// actions that used to sit on every row (indent, move up/down, delete).
+// A floating card opened from the block's drag handle with search filtering,
+// Turn into, Color, Background, Align, Duplicate, Copy link, Copy as Markdown,
+// Move to object…, Turn into object, Add view, Comment, Indent/Reorder, and Delete.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { MenuCard, MenuHeading, MenuItem, MenuDivider } from "../views/view-menu.slint";
@@ -10,22 +11,34 @@ export component BlockMenu inherits Rectangle {
     in-out property <bool> open: false;
     in-out property <string> block-id: "";
     in property <string> block-meta: "";
+    in-out property <string> query: "";
     in property <bool> can-move-up: true;
     in property <bool> can-move-down: true;
     callback turn-into(/* kind */ string);
     callback set-color(/* token */ string);
     callback set-background(/* token */ string);
+    callback align();
     callback duplicate();
+    callback copy-link();
     callback delete-block();
     callback copy-markdown();
     callback move-to-object(/* object-id */ string);
+    callback turn-into-object();
+    callback add-view();
+    callback comment();
     callback move-up();
     callback move-down();
     callback indent();
 
-    width: 240px;
+    pure function matches(label: string) -> bool {
+        let needle = root.query.to-lowercase();
+        return needle == "" || label.to-lowercase().replace-all(needle, "") != label.to-lowercase();
+    }
+
+    width: 248px;
     height: open ? card.height : 0px;
     visible: open;
+    forward-focus: keys;
     accessible-role: none;
     accessible-label: "CVS.BLK.180.203.DSK";
     accessible-value: open ? "open:" + block-id : "closed";
@@ -37,14 +50,24 @@ export component BlockMenu inherits Rectangle {
             root.set-color("#F4F4F6");
         } else if id == "background" {
             root.set-background("#3B82F6");
+        } else if id == "align" {
+            root.align();
         } else if id == "duplicate" {
             root.duplicate();
+        } else if id == "copy-link" {
+            root.copy-link();
         } else if id == "delete" {
             root.delete-block();
         } else if id == "markdown" {
             root.copy-markdown();
         } else if id == "move" {
             root.move-to-object("");
+        } else if id == "turn-into-object" {
+            root.turn-into-object();
+        } else if id == "add-view" {
+            root.add-view();
+        } else if id == "comment" {
+            root.comment();
         } else if id == "up" {
             root.move-up();
         } else if id == "down" {
@@ -52,99 +75,225 @@ export component BlockMenu inherits Rectangle {
         } else if id == "indent" {
             root.indent();
         }
+        root.query = "";
         root.open = false;
     }
 
-    card := MenuCard {
-        width: parent.width;
-
-        MenuHeading {
-            text: "Turn into";
-        }
-        MenuItem {
-            label: "Heading 1";
-            dewey: "CVS.BLK.210.303.DSK";
-            value: "turn-into:heading1";
-            clicked => { root.dispatch("heading1"); }
-        }
-        MenuItem {
-            label: "Bulleted list";
-            dewey: "CVS.BLK.210.303.DSK";
-            value: "turn-into:bulleted";
-            clicked => { root.dispatch("bulleted"); }
-        }
-        MenuItem {
-            label: "Quote";
-            dewey: "CVS.BLK.210.303.DSK";
-            value: "turn-into:quote";
-            clicked => { root.dispatch("quote"); }
+    keys := FocusScope {
+        width: 100%;
+        height: card.height;
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.query = "";
+                root.open = false;
+                return accept;
+            }
+            reject
         }
 
-        MenuDivider { }
+        card := MenuCard {
+            width: parent.width;
 
-        MenuItem {
-            label: "Color";
-            dewey: "CVS.BLK.210.313.DSK";
-            value: "block-color";
-            clicked => { root.dispatch("color"); }
-        }
-        MenuItem {
-            label: "Background";
-            dewey: "CVS.BLK.210.313.DSK";
-            value: "block-background";
-            clicked => { root.dispatch("background"); }
-        }
+            // Search box (`Filter actions...`, Team Library 313:1117).
+            Rectangle {
+                height: 36px;
+                border-radius: CentralTokens.radius-md;
+                border-width: search-input.has-focus ? 2px : 1px;
+                border-color: search-input.has-focus
+                    ? CentralTokens.color-border-focus
+                    : CentralTokens.color-border-subtle;
+                background: CentralTokens.color-bg-surface-elevated;
 
-        MenuDivider { }
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-sm;
+                    padding-right: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-xs;
 
-        MenuItem {
-            label: "Duplicate";
-            dewey: "CVS.BLK.210.315.DSK";
-            value: root.block-id;
-            clicked => { root.dispatch("duplicate"); }
-        }
-        MenuItem {
-            label: "Copy as Markdown";
-            dewey: "CVS.BLK.210.308.DSK";
-            value: "copy-markdown";
-            clicked => { root.dispatch("markdown"); }
-        }
-        MenuItem {
-            label: "Move to object…";
-            dewey: "CVS.BLK.210.307.DSK";
-            value: "move-to";
-            clicked => { root.dispatch("move"); }
-        }
-        MenuItem {
-            label: "Indent";
-            meta: "Tab";
-            dewey: "CVS.BLK.210.312.DSK";
-            value: root.block-meta;
-            clicked => { root.dispatch("indent"); }
-        }
-        if root.can-move-up : MenuItem {
-            label: "Move up";
-            dewey: "CVS.BLK.210.304.DSK";
-            value: "up";
-            clicked => { root.dispatch("up"); }
-        }
-        if root.can-move-down : MenuItem {
-            label: "Move down";
-            dewey: "CVS.BLK.210.304.DSK";
-            value: "down";
-            clicked => { root.dispatch("down"); }
-        }
+                    Image {
+                        width: 16px;
+                        height: 16px;
+                        y: (parent.height - self.height) / 2;
+                        source: CentralIcons.search;
+                        colorize: CentralTokens.color-on-surface-variant;
+                    }
 
-        MenuDivider { }
+                    search-input := TextInput {
+                        horizontal-stretch: 1;
+                        text <=> root.query;
+                        single-line: true;
+                        color: CentralTokens.color-on-surface;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                        accessible-role: text-input;
+                        accessible-label: "CVS.BLK.180.203.DSK";
+                        accessible-value: "search:" + root.query;
+                        key-pressed(event) => {
+                            if event.text == Key.Escape {
+                                root.query = "";
+                                root.open = false;
+                                return accept;
+                            }
+                            reject
+                        }
+                    }
 
-        MenuItem {
-            label: "Delete";
-            icon: CentralIcons.delete;
-            has-icon: true;
-            danger: true;
-            dewey: "CVS.BLK.210.305.DSK";
-            value: root.block-id;
-            clicked => { root.dispatch("delete"); }
+                    if root.query == "" : Text {
+                        horizontal-stretch: 1;
+                        text: "Filter actions…";
+                        color: CentralTokens.color-text-muted;
+                        font-size: CentralTokens.font-body-sm;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            if root.query == "" : MenuHeading {
+                text: "Turn into";
+            }
+            if root.matches("Heading 1") : MenuItem {
+                label: "Heading 1";
+                icon: CentralIcons.sync;
+                has-icon: true;
+                dewey: "CVS.BLK.210.303.DSK";
+                value: "turn-into:heading1";
+                clicked => { root.dispatch("heading1"); }
+            }
+            if root.matches("Bulleted list") : MenuItem {
+                label: "Bulleted list";
+                icon: CentralIcons.sync;
+                has-icon: true;
+                dewey: "CVS.BLK.210.303.DSK";
+                value: "turn-into:bulleted";
+                clicked => { root.dispatch("bulleted"); }
+            }
+            if root.matches("Quote") : MenuItem {
+                label: "Quote";
+                icon: CentralIcons.sync;
+                has-icon: true;
+                dewey: "CVS.BLK.210.303.DSK";
+                value: "turn-into:quote";
+                clicked => { root.dispatch("quote"); }
+            }
+
+            MenuDivider { }
+
+            if root.matches("Color") : MenuItem {
+                label: "Color";
+                icon: CentralIcons.circle;
+                has-icon: true;
+                dewey: "CVS.BLK.210.313.DSK";
+                value: "block-color";
+                clicked => { root.dispatch("color"); }
+            }
+            if root.matches("Background") : MenuItem {
+                label: "Background";
+                icon: CentralIcons.layers;
+                has-icon: true;
+                dewey: "CVS.BLK.210.313.DSK";
+                value: "block-background";
+                clicked => { root.dispatch("background"); }
+            }
+            if root.matches("Align") : MenuItem {
+                label: "Align";
+                icon: CentralIcons.tune;
+                has-icon: true;
+                dewey: "CVS.BLK.180.203.DSK";
+                value: "align";
+                clicked => { root.dispatch("align"); }
+            }
+
+            MenuDivider { }
+
+            if root.matches("Duplicate") : MenuItem {
+                label: "Duplicate";
+                icon: CentralIcons.content-copy;
+                has-icon: true;
+                dewey: "CVS.BLK.210.315.DSK";
+                value: root.block-id;
+                clicked => { root.dispatch("duplicate"); }
+            }
+            if root.matches("Copy link") : MenuItem {
+                label: "Copy link";
+                icon: CentralIcons.link;
+                has-icon: true;
+                dewey: "CVS.BLK.180.203.DSK";
+                value: "copy-link";
+                clicked => { root.dispatch("copy-link"); }
+            }
+            if root.matches("Copy as Markdown") : MenuItem {
+                label: "Copy as Markdown";
+                icon: CentralIcons.code;
+                has-icon: true;
+                dewey: "CVS.BLK.210.308.DSK";
+                value: "copy-markdown";
+                clicked => { root.dispatch("markdown"); }
+            }
+            if root.matches("Move to object") : MenuItem {
+                label: "Move to object…";
+                icon: CentralIcons.folder;
+                has-icon: true;
+                dewey: "CVS.BLK.210.307.DSK";
+                value: "move-to";
+                clicked => { root.dispatch("move"); }
+            }
+            if root.matches("Turn into object") : MenuItem {
+                label: "Turn into object";
+                icon: CentralIcons.widgets;
+                has-icon: true;
+                dewey: "CVS.BLK.180.203.DSK";
+                value: "turn-into-object";
+                clicked => { root.dispatch("turn-into-object"); }
+            }
+            if root.matches("Indent") : MenuItem {
+                label: "Indent";
+                meta: "Tab";
+                dewey: "CVS.BLK.210.312.DSK";
+                value: root.block-meta;
+                clicked => { root.dispatch("indent"); }
+            }
+            if root.can-move-up && root.matches("Move up") : MenuItem {
+                label: "Move up";
+                dewey: "CVS.BLK.210.304.DSK";
+                value: "up";
+                clicked => { root.dispatch("up"); }
+            }
+            if root.can-move-down && root.matches("Move down") : MenuItem {
+                label: "Move down";
+                dewey: "CVS.BLK.210.304.DSK";
+                value: "down";
+                clicked => { root.dispatch("down"); }
+            }
+
+            MenuDivider { }
+
+            if root.matches("Add view") : MenuItem {
+                label: "Add view";
+                icon: CentralIcons.add;
+                has-icon: true;
+                dewey: "CVS.BLK.180.203.DSK";
+                value: "add-view";
+                clicked => { root.dispatch("add-view"); }
+            }
+            if root.matches("Comment") : MenuItem {
+                label: "Comment";
+                icon: CentralIcons.chat;
+                has-icon: true;
+                dewey: "CVS.BLK.180.203.DSK";
+                value: "comment";
+                clicked => { root.dispatch("comment"); }
+            }
+
+            MenuDivider { }
+
+            if root.matches("Delete") : MenuItem {
+                label: "Delete";
+                icon: CentralIcons.delete;
+                has-icon: true;
+                danger: true;
+                dewey: "CVS.BLK.210.305.DSK";
+                value: root.block-id;
+                clicked => { root.dispatch("delete"); }
+            }
         }
     }
 }
