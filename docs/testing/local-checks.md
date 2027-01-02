@@ -10,8 +10,10 @@ it publishes the website.
 
 ## PR gate
 
-A PR into **`staging`** passes when **Lattice QA** passes it and the agent has
-pasted its local test summary into the PR. GitHub checks are not a gate.
+A PR passes when **Lattice QA** passes it and the agent has pasted its local test
+summary into the PR. GitHub checks do not test or build anything. The one
+exception to the deprecation is `branch-flow.yml`: `staging` accepts PRs only
+from a batch branch (`VYY.MM.DD.BX`).
 
 ## Machines
 

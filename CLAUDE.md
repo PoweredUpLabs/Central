@@ -8,7 +8,7 @@ there, not here, so Codex, Cursor and Copilot read the same thing.
 - **Figma or Slint UI:** read [`docs/design/figma-to-slint-pipeline.md`](docs/design/figma-to-slint-pipeline.md) before coding.
 - Run the tests AGENTS.md asks for (until 0.1.0, only the crates you
   touched) and paste their summary lines in the PR. GitHub Actions is deprecated (Dec 31, 2026): run checks locally.
-- Open PRs against `staging`, never `main`.
+- Branch from the current batch branch, open your PR into it, and never merge a pull request (AGENTS.md).
 
 ## Duet autonomy & decision log
 

@@ -149,7 +149,7 @@ Work item IDs (`CNTRL-F`, `CNTRL-B`, `CNTRL-T`): [`docs/taxonomy/work-item-ids.m
 
 ### Pull requests
 
-- Branch from `staging` and open the PR against `staging`. Never push to `main`.
+- Branch from the current batch branch and open the PR into it (`docs/rules/agent-guide.md` §5). Never push to `main` or `staging`.
 - The PR title starts with the work item ID and the body links the issue.
 - One test per Dewey ID. Extend the existing test instead of adding a second one.
 

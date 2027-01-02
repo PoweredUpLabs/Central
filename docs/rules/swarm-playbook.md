@@ -69,7 +69,7 @@ your coordinator assigns). Never start an issue another lane already claimed.
 | **`Claude`** | Design | Figma — Screens & Workflows wireframes and Team Library polish |
 | **`Cursor`** | Dev | Rust/Slint micro-tasks |
 | **`Antigravity`** | Dev | Parallel Rust/Slint micro-tasks (files must not overlap `Cursor`) |
-| **`Grokbot`** | Coordination | Board hygiene, PR reviews/merges, overflow fill-in |
+| **`Grokbot`** | Coordination | Board hygiene, PR reviews, overflow fill-in |
 
 **`Powerline`** is the owner; escalations and taxonomy/catalog conflict stops go there.
 

@@ -7,7 +7,7 @@
 
 ## Staging promotion (local-first)
 
-**Effective after 2026-12-08:** cut a **build branch** → local verify → then promote to **`staging`**. Do not push integration work straight to `staging` except on the owner-approved calendar day (**2026-12-08** used direct-to-staging for the seven-task batch).
+Agent branches merge into a **batch branch** cut from `staging`. The batch gets its own build and its own Kiwi run (manual and automated cases), takes in the latest `staging`, and goes straight to **`staging`** by PR. `staging` gets the end-to-end test before `main`. No direct pushes. Details: [`../rules/agent-guide.md`](../rules/agent-guide.md) §5.
 
 **Build branch naming:** use that day’s app batch stamp from [`../versioning/versioning.md`](../versioning/versioning.md): **`VYY.MM.DD.BX`** (uppercase `V` and `B`), e.g. `V26.12.08.B1`. Same calendar day, increment `B` for another build branch.
 
