@@ -114,7 +114,7 @@ export component SearchPalette inherits Rectangle {
     init => { root.type-filter-changed(""); }
 
     visible: root.open;
-    background: root.open ? #00000080 : transparent;
+    background: root.open ? CentralTokens.color-scrim : transparent;
     accessible-role: text;
     accessible-label: "SHL.TOP.120.301.DSK";
     accessible-value: self.open ? ("open|" + self.query) : "closed";
@@ -155,7 +155,7 @@ export component SearchPalette inherits Rectangle {
         border-radius: CentralTokens.radius-lg;
         drop-shadow-blur: 32px;
         drop-shadow-offset-y: 12px;
-        drop-shadow-color: #00000070;
+        drop-shadow-color: CentralTokens.color-shadow-deep;
         clip: true;
 
         // Clicks inside the card must not reach the backdrop.

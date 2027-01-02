@@ -388,7 +388,7 @@ export component SettingsWindow inherits Rectangle {
                                     width: 22px;
                                     height: 22px;
                                     source: CentralIcons.person;
-                                    colorize: #FFFFFF;
+                                    colorize: CentralTokens.color-text-white;
                                 }
                             }
                             VerticalLayout {
@@ -434,10 +434,10 @@ export component SettingsWindow inherits Rectangle {
                             accessible-role: text;
                             accessible-label: "SHL.SET.210.201.DSK";
                             accessible-value: CentralUiBridge.accent_theme + "|" + CentralUiBridge.accent_hex;
-                            Swatch { theme: "violet"; swatch: #6E0ACD; }
-                            Swatch { theme: "blue"; swatch: #3B82F6; }
-                            Swatch { theme: "teal"; swatch: #14B8A6; }
-                            Swatch { theme: "rose"; swatch: #F43F5E; }
+                            Swatch { theme: "violet"; swatch: CentralTokens.color-accent-bg-default; }
+                            Swatch { theme: "blue"; swatch: CentralTokens.color-label-blue; }
+                            Swatch { theme: "teal"; swatch: CentralTokens.color-label-teal; }
+                            Swatch { theme: "rose"; swatch: CentralTokens.color-privacy-private-vault; }
                         }
                         SettingsRow {
                             divider: true;
