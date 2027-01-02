@@ -4,6 +4,9 @@ import { CentralIcons, CentralTokens } from "../design-tokens.slint";
 
 export component MenuCheckRow inherits Rectangle {
     in property <string> label: "Option";
+    in property <string> code: "SHL.ENT.011.051.DSK";
+    in property <string> value: "";
+    in property <length> pad-x: CentralTokens.spacing-md;
     in-out property <bool> checked: false;
     in property <bool> enabled: true;
     callback toggled(bool);
@@ -17,7 +20,8 @@ export component MenuCheckRow inherits Rectangle {
     border-color: CentralTokens.color-border-focus;
     forward-focus: keys;
     accessible-role: checkbox;
-    accessible-label: "SHL.ENT.011.051.DSK";
+    accessible-label: root.code;
+    accessible-value: root.value;
     accessible-checkable: true;
     accessible-checked: root.checked;
     accessible-enabled: root.enabled;
@@ -48,8 +52,8 @@ export component MenuCheckRow inherits Rectangle {
     }
 
     HorizontalLayout {
-        padding-left: CentralTokens.spacing-md;
-        padding-right: CentralTokens.spacing-md;
+        padding-left: root.pad-x;
+        padding-right: root.pad-x;
         spacing: CentralTokens.spacing-md;
         alignment: start;
 

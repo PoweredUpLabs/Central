@@ -4,6 +4,8 @@ import { CentralTokens } from "../design-tokens.slint";
 
 export component IconButton inherits Rectangle {
     in property <image> icon;
+    in property <string> code: "SHL.ENT.011.142.DSK";
+    in property <string> value: "";
     in property <bool> enabled: true;
     callback clicked();
     out property <bool> outline-shown;
@@ -16,7 +18,8 @@ export component IconButton inherits Rectangle {
     border-color: CentralTokens.color-border-focus;
     forward-focus: keys;
     accessible-role: button;
-    accessible-label: "SHL.ENT.011.142.DSK";
+    accessible-label: root.code;
+    accessible-value: root.value;
     accessible-enabled: root.enabled;
     accessible-action-default => {
         if root.enabled {

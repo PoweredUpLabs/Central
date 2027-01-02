@@ -6,36 +6,7 @@ import { UiAllObjectRow } from "models.slint";
 import { Chip, ChipColor } from "components/chip.slint";
 import { Avatar, AvatarSize } from "components/avatar.slint";
 import { Checkbox, CheckboxSize } from "components/checkbox.slint";
-
-component ToolbarIconButton inherits Rectangle {
-    in property <image> icon;
-    in property <string> dewey: "CVS.QRY.210.101.DSK";
-    in property <string> value: "";
-    callback clicked();
-
-    width: 40px;
-    height: 40px;
-    border-radius: self.height / 2;
-    background: touch.has-hover ? CentralTokens.color-surface-elevated : transparent;
-
-    Image {
-        x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2;
-        width: 22px;
-        height: 22px;
-        source: root.icon;
-        colorize: CentralTokens.color-on-surface-variant;
-    }
-
-    touch := TouchArea {
-        mouse-cursor: pointer;
-        accessible-role: button;
-        accessible-label: root.dewey;
-        accessible-value: root.value;
-        accessible-action-default => { root.clicked(); }
-        clicked => { root.clicked(); }
-    }
-}
+import { IconButton } from "components/icon-button.slint";
 
 component OutlinedPillButton inherits Rectangle {
     in property <image> icon;
@@ -217,26 +188,30 @@ export component AllObjectsPage inherits Rectangle {
                 spacing: 4px;
                 alignment: end;
 
-                ToolbarIconButton {
+                IconButton {
                     icon: CentralIcons.search;
+                    code: "CVS.QRY.210.101.DSK";
                     value: "toolbar-search";
                     clicked => { root.search-open = !root.search-open; }
                 }
 
-                ToolbarIconButton {
+                IconButton {
                     icon: CentralIcons.rail-type-library;
+                    code: "CVS.QRY.210.101.DSK";
                     value: "toolbar-layout";
                     clicked => { }
                 }
 
-                ToolbarIconButton {
+                IconButton {
                     icon: CentralIcons.filter;
+                    code: "CVS.QRY.210.101.DSK";
                     value: "toolbar-filter";
                     clicked => { root.filter-bar-open = !root.filter-bar-open; }
                 }
 
-                ToolbarIconButton {
+                IconButton {
                     icon: CentralIcons.sort;
+                    code: "CVS.QRY.210.101.DSK";
                     value: "toolbar-sort";
                     clicked => {
                         root.sort-asc = !root.sort-asc;
@@ -244,8 +219,9 @@ export component AllObjectsPage inherits Rectangle {
                     }
                 }
 
-                ToolbarIconButton {
+                IconButton {
                     icon: CentralIcons.tune;
+                    code: "CVS.QRY.210.101.DSK";
                     value: "toolbar-more";
                     clicked => { }
                 }

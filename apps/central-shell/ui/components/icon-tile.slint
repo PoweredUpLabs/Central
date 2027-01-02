@@ -37,13 +37,8 @@ export component IconTile inherits Rectangle {
     border-width: root.outline-shown && root.interactive ? 2px : 0px;
     border-color: CentralTokens.color-border-focus;
     forward-focus: keys;
-    accessible-role: root.interactive ? button : image;
+    accessible-role: image;
     accessible-label: "SHL.ENT.011.098.DSK";
-    accessible-action-default => {
-        if root.interactive {
-            root.clicked();
-        }
-    }
 
     keys := FocusScope {
         enabled: root.interactive;
@@ -77,6 +72,14 @@ export component IconTile inherits Rectangle {
     touch := TouchArea {
         enabled: root.interactive;
         mouse-cursor: root.interactive ? pointer : default;
+        accessible-role: button;
+        accessible-label: "SHL.ENT.011.098.DSK";
+        accessible-enabled: root.interactive;
+        accessible-action-default => {
+            if root.interactive {
+                root.clicked();
+            }
+        }
         clicked => {
             root.clicked();
         }

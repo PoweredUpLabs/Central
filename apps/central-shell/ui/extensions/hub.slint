@@ -13,6 +13,8 @@ import { Button, ButtonStyle } from "../components/button.slint";
 import { Switch } from "../components/switch.slint";
 import { SearchBar } from "../components/search-bar.slint";
 import { Scrim } from "../components/scrim.slint";
+import { IconTile, IconTileSize, IconTileTone } from "../components/icon-tile.slint";
+import { SectionHeader } from "../components/section-header.slint";
 import { ExtensionHubBridge, ExtDetail, ExtRow, ExtField, ExtLine } from "bridge.slint";
 
 global ExtIcons {
@@ -371,19 +373,11 @@ component DetailColumn inherits VerticalLayout {
         accessible-value: root.detail.name;
         accessible-description: root.detail.byline;
 
-        // Library `icon-tile` (`SHL.ENT.011.098.DSK`), 48px, violet.
-        Rectangle {
-            width: 48px;
-            height: 48px;
+        IconTile {
             y: (parent.height - self.height) / 2;
-            border-radius: CentralTokens.radius-md;
-            background: CentralTokens.color-tag-violet-bg;
-            Image {
-                width: 28px;
-                height: 28px;
-                source: ExtIcons.of(root.detail.icon);
-                colorize: CentralTokens.color-tag-violet-fg;
-            }
+            icon: ExtIcons.of(root.detail.icon);
+            size: IconTileSize.s48;
+            tone: IconTileTone.purple;
         }
         VerticalLayout {
             horizontal-stretch: 1;
@@ -429,11 +423,9 @@ component DetailColumn inherits VerticalLayout {
 
     for section in root.detail.sections : VerticalLayout {
         spacing: CentralTokens.spacing-sm;
-        Text {
-            text: section.title;
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-body-md;
-            font-weight: 500;
+        SectionHeader {
+            label: section.title;
+            show-add: false;
         }
         SettingsCard {
             for field[i] in section.fields : FieldRow {

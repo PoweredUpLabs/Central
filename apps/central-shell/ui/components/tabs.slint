@@ -4,8 +4,12 @@ import { CentralTokens } from "../design-tokens.slint";
 
 export component Tab inherits Rectangle {
     in property <string> label: "Tab";
+    in property <string> code: "SHL.ENT.011.022.DSK";
+    in property <string> value: "";
+    in property <string> close-value: "close";
     in property <bool> active: false;
     in property <bool> closable: true;
+    in property <bool> always-show-close: false;
     callback clicked();
     callback closed();
     out property <bool> outline-shown;
@@ -20,7 +24,9 @@ export component Tab inherits Rectangle {
     border-color: CentralTokens.color-border-focus;
     forward-focus: keys;
     accessible-role: tab;
-    accessible-label: "SHL.ENT.011.022.DSK";
+    accessible-label: root.code;
+    accessible-value: root.value;
+    accessible-checked: root.active;
     accessible-action-default => {
         root.clicked();
     }
@@ -46,6 +52,14 @@ export component Tab inherits Rectangle {
         }
     }
 
+    // Placed before HorizontalLayout so close-touch stays on top of touch.
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+
     HorizontalLayout {
         padding-left: CentralTokens.spacing-md;
         padding-right: CentralTokens.spacing-xs;
@@ -62,7 +76,7 @@ export component Tab inherits Rectangle {
             overflow: elide;
         }
 
-        if root.closable && touch.has-hover : Rectangle {
+        if root.closable && (root.always-show-close || touch.has-hover) : Rectangle {
             width: 20px;
             height: 20px;
             y: (parent.height - self.height) / 2;
@@ -80,19 +94,12 @@ export component Tab inherits Rectangle {
             close-touch := TouchArea {
                 mouse-cursor: pointer;
                 accessible-role: button;
-                accessible-label: "SHL.ENT.011.022.DSK";
-                accessible-value: "close";
+                accessible-label: root.code;
+                accessible-value: root.close-value;
                 clicked => {
                     root.closed();
                 }
             }
-        }
-    }
-
-    touch := TouchArea {
-        mouse-cursor: pointer;
-        clicked => {
-            root.clicked();
         }
     }
 }
@@ -101,17 +108,23 @@ export component TabBar inherits Rectangle {
     in property <[string]> tabs;
     in property <int> active-index: 0;
     in property <bool> show-new-tab: true;
+    in property <string> code: "SHL.ENT.011.037.DSK";
+    in property <string> value: "";
+    in property <bool> always-visible: false;
+    in property <bool> show-step-arrows: false;
     callback tab-selected(int);
     callback tab-closed(int);
     callback new-tab();
+    callback step(int);
 
-    property <bool> bar-shown: root.tabs.length > 1;
+    property <bool> bar-shown: root.always-visible || root.tabs.length > 1;
 
     height: root.bar-shown ? 40px : 1px;
     background: CentralTokens.color-surface;
     visible: root.bar-shown;
     accessible-role: tab-list;
-    accessible-label: "SHL.ENT.011.037.DSK";
+    accessible-label: root.code;
+    accessible-value: root.value;
 
     bar-touch := TouchArea { }
 
@@ -120,6 +133,34 @@ export component TabBar inherits Rectangle {
         padding-right: CentralTokens.spacing-sm;
         spacing: CentralTokens.spacing-xs;
         alignment: start;
+
+        if root.show-step-arrows : HorizontalLayout {
+            spacing: CentralTokens.spacing-2xs;
+            alignment: start;
+
+            for arrow in [{ glyph: "‹", delta: -1, value: "previous" }, { glyph: "›", delta: 1, value: "next" }] : Rectangle {
+                width: 16px;
+                height: 28px;
+                y: (parent.height - self.height) / 2;
+
+                Text {
+                    text: arrow.glyph;
+                    color: CentralTokens.color-text-secondary;
+                    font-size: CentralTokens.font-body-sm;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                TouchArea {
+                    mouse-cursor: pointer;
+                    accessible-role: button;
+                    accessible-label: root.code;
+                    accessible-value: arrow.value;
+                    accessible-action-default => { root.step(arrow.delta); }
+                    clicked => { root.step(arrow.delta); }
+                }
+            }
+        }
 
         for title[index] in root.tabs : Tab {
             y: (parent.height - self.height) / 2;
@@ -132,6 +173,8 @@ export component TabBar inherits Rectangle {
                 root.tab-closed(index);
             }
         }
+
+        @children
 
         if root.show-new-tab && bar-touch.has-hover : Rectangle {
             width: 24px;

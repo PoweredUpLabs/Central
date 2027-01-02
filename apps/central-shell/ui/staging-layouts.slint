@@ -5,6 +5,7 @@
 import { CentralTokens } from "design-tokens.slint";
 import { UiObjectCard } from "models.slint";
 import { StrikeTitle } from "strike-title.slint";
+import { Tab, TabBar } from "components/tabs.slint";
 
 export component ObjectTabStrip inherits Rectangle {
     in property <[UiObjectCard]> tabs;
@@ -13,96 +14,30 @@ export component ObjectTabStrip inherits Rectangle {
     callback close(string);
     callback step(int);
 
-    height: 36px;
-    background: CentralTokens.color-bg-rail-outer;
-    border-radius: CentralTokens.radius-sm;
-    accessible-role: tab-list;
-    accessible-label: "SHL.TTL.115.101.DSK";
-    accessible-value: "strip";
+    height: 40px;
+    background: transparent;
 
-    HorizontalLayout {
-        padding-left: CentralTokens.spacing-sm;
-        padding-right: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-sm;
+    TabBar {
+        width: 100%;
+        height: 40px;
+        border-radius: CentralTokens.radius-sm;
+        always-visible: true;
+        show-step-arrows: true;
+        show-new-tab: false;
+        code: "SHL.TTL.115.101.DSK";
+        value: "strip";
+        step(delta) => { root.step(delta); }
 
-        for arrow in [{ glyph: "‹", delta: -1, value: "previous" }, { glyph: "›", delta: 1, value: "next" }] : Rectangle {
-            width: 16px;
-            Text {
-                text: arrow.glyph;
-                color: CentralTokens.color-text-secondary;
-                font-size: CentralTokens.font-body-sm;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "SHL.TTL.115.101.DSK";
-                accessible-value: arrow.value;
-                accessible-action-default => { root.step(arrow.delta); }
-                clicked => { root.step(arrow.delta); }
-            }
-        }
-
-        for item in root.tabs : Rectangle {
-            height: 26px;
+        for item in root.tabs : Tab {
             y: (parent.height - self.height) / 2;
-            border-radius: CentralTokens.radius-md;
-            background: item.id == root.active-id
-                ? CentralTokens.color-bg-surface-active
-                : transparent;
-
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-sm;
-                padding-right: 22px;
-                spacing: CentralTokens.spacing-sm;
-
-                Text {
-                    text: item.type_name;
-                    color: CentralTokens.color-accent-text-accent;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 600;
-                    vertical-alignment: center;
-                }
-
-                Text {
-                    text: item.title;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 600;
-                    vertical-alignment: center;
-                    overflow: elide;
-                }
-            }
-
-            TouchArea {
-                accessible-role: tab;
-                accessible-label: "SHL.TTL.115.101.DSK";
-                accessible-value: "tab:" + item.id;
-                accessible-checked: item.id == root.active-id;
-                accessible-action-default => { root.open(item.id); }
-                clicked => { root.open(item.id); }
-            }
-
-            Rectangle {
-                x: parent.width - 20px;
-                y: 5px;
-                width: 16px;
-                height: 16px;
-                Text {
-                    text: "×";
-                    color: CentralTokens.color-text-muted;
-                    font-size: 12px;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "SHL.TTL.115.101.DSK";
-                    accessible-value: "close:" + item.id;
-                    accessible-action-default => { root.close(item.id); }
-                    clicked => { root.close(item.id); }
-                }
-            }
+            label: item.type_name != "" ? item.type_name + " · " + item.title : item.title;
+            active: item.id == root.active-id;
+            always-show-close: true;
+            code: "SHL.TTL.115.101.DSK";
+            value: "tab:" + item.id;
+            close-value: "close:" + item.id;
+            clicked => { root.open(item.id); }
+            closed => { root.close(item.id); }
         }
     }
 }
