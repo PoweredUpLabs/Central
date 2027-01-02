@@ -177,7 +177,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 - `SHL.DOK.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
 - `SHL.DOK.110.201.DSK` Global Pin 1: Home Dashboard button
-- `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button
+- `SHL.DOK.120.201.DSK` Global Pin 2: Agents Central button
 - `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
 - `SHL.DOK.210.201.DSK` `select_space(space_id)` switching active vault partition <!-- prior evidence unverified (✅): `UiIntent::SwitchSpace` -->
 - `SHL.DOK.220.101.DSK` Joined Public Community Hubs list (generic third-party)
@@ -359,7 +359,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Batch:** `v26.10.24b12` (sprint 10)
 
-**Goal.** Agent CC, a space agent, the Co-Pilot drawer, local-or-cloud routing, and conflict pick-winner.
+**Goal.** Agents Central, a space agent, the Co-Pilot drawer, local-or-cloud routing, and conflict pick-winner.
 
 **Out of scope.** Schedules, effect traces, credential isolation, and the on-switch belong to sprints 25 and 33. Do not turn AI surfaces on by default.
 
@@ -367,7 +367,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `AGT.CMD.210.201.DSK` Multi-agent command center UI
+- `AGT.CMD.210.201.DSK` Agents Central UI
 - `AGT.CMD.210.202.DSK` Background task monitor
 - `AGT.CMD.210.203.DSK` Procedural memory browser
 - `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager

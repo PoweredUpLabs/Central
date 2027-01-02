@@ -1,4 +1,4 @@
-//! Agent CC and Central Talk plugin windows (`plugins/ai/ui/agt/`).
+//! Agents Central and Central Talk plugin windows (`plugins/ai/ui/agt/`).
 
 use std::sync::OnceLock;
 

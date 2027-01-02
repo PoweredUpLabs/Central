@@ -79,7 +79,7 @@ impl ChannelRail for AiChrome {
             return Vec::new();
         }
         let selected = self.state.lock().expect("ai chrome").active_pin == "agent_cc";
-        let mut pin = ChannelPinItem::new(PIN_HQ, PIN_HQ, "agent_cc", "Agent CC", "sparkle");
+        let mut pin = ChannelPinItem::new(PIN_HQ, PIN_HQ, "agent_cc", "Agents Central", "sparkle");
         pin.selected = selected;
         vec![pin]
     }
@@ -138,7 +138,7 @@ impl Commands for AiChrome {
 impl Panels for AiChrome {
     fn view(&self, _host: &dyn Host, panel_id: &str) -> Result<PanelView, PluginError> {
         let title = match panel_id {
-            PANEL_HQ => "Agent CC",
+            PANEL_HQ => "Agents Central",
             PANEL_CENTRAL_TALK => "Ask Central Agent",
             other => return Err(PluginError::UnknownId(other.into())),
         };

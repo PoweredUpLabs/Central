@@ -36,7 +36,7 @@ modules:
     - { code: BYK, name: Bring-Your-Own Keys (was PLG.BYK) }
     - { code: VEC, name: Vector Store (was ENG.VEC), localPath: plugins/ai/src/memory }
     - { code: SKL, name: Skills }
-    - { code: CMD, name: Global Agent CC Space }
+    - { code: CMD, name: Agents Central Space }
     - { code: PRF, name: Space-Scoped Agent Profile }
     - { code: DRW, name: "RETIRED 2.0.0 — was Co-Pilot Drawer; use AGT.CMD and PLG.CHT" }
     - { code: RTR, name: Dual Model Router & Memory, localPath: plugins/ai/src/agent/central_agent.rs }

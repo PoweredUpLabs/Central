@@ -1,4 +1,4 @@
-//! Refresh [`AgtBridge`] from vault data for Agent CC.
+//! Refresh [`AgtBridge`] from vault data for Agents Central.
 
 use central_plugin_sdk::{Host, HostError, ObjectQuery, SettingValue};
 

@@ -1,4 +1,4 @@
-//! Dewey: `AGT.CMD.220.201.DSK` — Schedules list in Agent CC.
+//! Dewey: `AGT.CMD.220.201.DSK` — Schedules list in Agents Central.
 
 include!("../harness.rs");
 

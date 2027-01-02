@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 10.0.3**
+**Version: 10.0.4**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **10.0.3** (paired with `dewey-proposed.md` **10.0.3**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **10.0.4** (paired with `dewey-proposed.md` **10.0.4**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -36,7 +36,7 @@ From here on, version bumps on this document follow the rules above. (`v4-*.yaml
 
 1. **3-letter mnemonic codes (`PPP.LLL.MMM`):** human-readable namespace for Tools, Packs, Plugins, Community Hubs.
 2. **Dual-tier dashboards (`SHL.BNT`):** Home (Zone 1) and Space Overview Dashboards (Zone 2), plus bento injection from installed Tools/Packs.
-3. **Tri-surface AI agents (`AGT`):** Global Agent CC (Zone 1), Space-scoped Agent objects (Zone 2), slide-over Co-Pilot Drawer (Zone 3 toggle).
+3. **Tri-surface AI agents (`AGT`):** Agents Central (Zone 1), Space-scoped Agent objects (Zone 2), slide-over Co-Pilot Drawer (Zone 3 toggle).
 
 Statuses in §4 were **audited against the live repo** (2026-10-24). Evidence paths are one-liners. Legend: ✅ implemented · 🧪 partial/scaffold · 📋 planned.
 
@@ -52,10 +52,10 @@ Central separates global identity from isolated UCAN-scoped Spaces, so both the 
 │ (Global Macro)    │ (Active Space Scope) ├───────────────────────────────────────────┤
 │                   │                      │ ZONE 4: MAIN WORKSPACE CANVAS             │
 │ [🏠 Command]      │ [📊 Space Dashboard] │                                           │
-│ [🤖 Agent CC]    │                      │  Renders whichever mode is selected:      │
+│ [🤖 Agents Central]    │                      │  Renders whichever mode is selected:      │
 │ ───────────────── │ ▾ SPACE AGENTS       │  • Home Dashboard                         │
 │ ▾ MY SPACES       │   🤖 Space Agent A   │  • Space Overview Dashboard (Bento Grid)  │
-│  🔒 Personal      │   🤖 Space Agent B   │  • Agent CC / Space Agent Chat        │
+│  🔒 Personal      │   🤖 Space Agent B   │  • Agents Central / Space Agent Chat        │
 │  💼 Work Space    │                      │  • Block Editor (Object Page)             │
 │                   │ ▾ OBJECT TYPES       │  • Query Views (Table / Kanban / Timeline)│
 │ ▾ COMMUNITY HUBS  │   ✅ Tasks (12)      │                                           │
@@ -73,9 +73,9 @@ Central separates global identity from isolated UCAN-scoped Spaces, so both the 
 
 Agents are both a global orchestrator ("Jarvis" / Central agent) and first-class database objects (`system/agent`) with UCAN-scoped memory.
 
-1. **Global Agent CC Space → pinned on Dock (SHL.DOK)**, directly below Home. Dedicated AI command environment: multi-agent workflows, procedural memory notes, local GGUF model downloads, MCP server permissions.
+1. **Agents Central Space → pinned on Dock (SHL.DOK)**, directly below Home. Dedicated AI command environment: multi-agent workflows, procedural memory notes, local GGUF model downloads, MCP server permissions.
 2. **Space-scoped Agent objects → left side rail (SHL.RAL)**, a Space Agents section right above Object Types. Custom agents created or installed via Packs. Clicking one opens chat in Zone 4 with RAG vector memory and tool permissions cryptographically restricted to that single Space.
-3. **Contextual Co-Pilot Drawer → Topbar toggle (SHL.TOP).** `[🤖 Ask Central Agent]` button or Cmd+J slides open a narrow right-hand Agent CC chat panel (AGT.CMD.010.001) preloaded with the active object's context.
+3. **Contextual Co-Pilot Drawer → Topbar toggle (SHL.TOP).** `[🤖 Ask Central Agent]` button or Cmd+J slides open a narrow right-hand Agents Central chat panel (AGT.CMD.010.001) preloaded with the active object's context.
 
 ---
 
@@ -146,7 +146,7 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 |---|---|---|
 | SHL | Shell Frame (rails, bars and windows) | ENT Vault Entry · TUT Tutorial · DOK Dock · RAL Side rails · TTL Title Bar · TOP Top Bar · BNT Bento · SET Settings & Vault Admin · STM Start Menu · CFL Conflict Card · SHR Share · NTF Notifications |
 | CVS | Core Canvas | BLK Block Editor · COE Co-editing · QRY Query Views Engine · SCM Schema, Types & Templates · TBL Table View · KAN Kanban View · CAL Calendar View · GRD Grid View · GPH Graph View |
-| AGT | Agent & Agent Spaces | CMD Agent CC Command Center · PRF Agent Profile · RTR Model Router & Memory · BYK Bring-Your-Own Keys · VCE Voice Providers · VEC Vector Store · RUN Agent Run · SKL Skills |
+| AGT | Agent & Agent Spaces | CMD Agents Central · PRF Agent Profile · RTR Model Router & Memory · BYK Bring-Your-Own Keys · VCE Voice Providers · VEC Vector Store · RUN Agent Run · SKL Skills |
 | EXT | Extensions: the extension hub (what is installed) and the marketplace (getting new things) | MKT Marketplace · MGR Extension hub (manager) |
 | TOL | Installed Tools (in-shell) | CLK Clock · TMR Timer · CLC Finance & Tax Calculators · POL Polls |
 | PCK | Installed Packs | CRM Sovereign CRM Pack · JRN Second-Brain Journal Pack |
@@ -246,7 +246,7 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 
 - `SHL.DOK.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) (📋) — prior evidence (unverified, was ✅): `shell.slint` ZONE 1
 - `SHL.DOK.110.201.DSK` Global Pin 1: Home Dashboard button (📋)
-- `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button (📋)
+- `SHL.DOK.120.201.DSK` Global Pin 2: Agents Central button (📋)
 - `SHL.DOK.130.201.DSK` Open settings (gear) in the channel sidebar (📋) — `shell.slint`; approved 2026-12-03; removed from the app 2026-12-28 with the wide channel list (the Dock is slim only)
 - `SHL.DOK.140.201.DSK` Start menu button (apps grid) at the foot of the slim Dock (📋) — `shell-dock.slint`; added 2026-12-27
 - `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` (📋) — prior evidence (unverified, was ✅): `main.rs` bind spaces
@@ -520,24 +520,24 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Layer 3: AGT — Central agent & Agent Spaces
 
-**AGT.CMD — Global Agent CC**
+**AGT.CMD — Agents Central**
 
-- `AGT.CMD.010.001.DSK` Agent CC chat panel beside the open object (was `AGT.DRW.010.001`) (📋)
+- `AGT.CMD.010.001.DSK` Agents Central chat panel beside the open object (was `AGT.DRW.010.001`) (📋)
 - `AGT.CMD.210.501.DSK` Chat grounded on the open object or view (was `AGT.DRW.210.501`) (📋)
-- `AGT.CMD.110.201.DSK` Stop all button in the Agent CC header: cancels every agent session and declines every waiting approval (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`SessionRegistry::stop_all`)
-- `AGT.CMD.110.202.DSK` Front-desk agent picker in the Agent CC header (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_110_202_*` (#143)
-- `AGT.CMD.210.201.DSK` Multi-agent command center UI (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_210_201_*`
-- `AGT.CMD.230.101.DSK` Agent task board in Agent CC (🧪) — tests: `agt_cmd_230_101_*` (#143)
+- `AGT.CMD.110.201.DSK` Stop all button in the Agents Central header: cancels every agent session and declines every waiting approval (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`SessionRegistry::stop_all`)
+- `AGT.CMD.110.202.DSK` Front-desk agent picker in the Agents Central header (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_110_202_*` (#143)
+- `AGT.CMD.210.201.DSK` Agents Central UI (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_210_201_*`
+- `AGT.CMD.230.101.DSK` Agent task board in Agents Central (🧪) — tests: `agt_cmd_230_101_*` (#143)
 - `AGT.CMD.210.202.DSK` Background task monitor (📋)
 - `AGT.CMD.210.203.DSK` Procedural memory browser (📋)
 - `AGT.CMD.210.204.DSK` Choose which device runs scheduled agent work (🧪) — `plugins/ai/ui/agt/prf.slint`; tests: `agt_cmd_210_204_*` (#145)
 - `AGT.CMD.210.205.DSK` Open an agent run's effect trace and undo it (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`undo_run`)
-- `AGT.CMD.210.208.DSK` Waiting on you: tool calls waiting for the owner's approval, in Agent CC (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`ApprovalQueue`)
-- `AGT.CMD.220.201.DSK` Schedules and triggers list in Agent CC (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_220_201_*` (#145)
-- `AGT.CMD.310.101.DSK` Agents card in Agent CC (🧪) — tests: `agt_cmd_310_101_*` (#143)
-- `AGT.CMD.310.102.DSK` Waiting on you card in Agent CC (📋) — shares `AGT.CMD.210.208.DSK` surface (#143)
+- `AGT.CMD.210.208.DSK` Waiting on you: tool calls waiting for the owner's approval, in Agents Central (📋) — #141; logic in `plugins/ai/src/agent/run.rs` (`ApprovalQueue`)
+- `AGT.CMD.220.201.DSK` Schedules and triggers list in Agents Central (🧪) — `plugins/ai/ui/agt/cmd.slint`; tests: `agt_cmd_220_201_*` (#145)
+- `AGT.CMD.310.101.DSK` Agents card in Agents Central (🧪) — tests: `agt_cmd_310_101_*` (#143)
+- `AGT.CMD.310.102.DSK` Waiting on you card in Agents Central (📋) — shares `AGT.CMD.210.208.DSK` surface (#143)
 - `AGT.CMD.310.103.DSK` Usage per provider card (🧪) — `plugins/ai/src/agent/hub/usage.rs`; tests: `agt_cmd_310_103_*` (#143)
-- `AGT.CMD.320.201.DSK` Front-desk chat at the top of Agent CC (🧪) — tests: `agt_cmd_320_201_*` (#143)
+- `AGT.CMD.320.201.DSK` Front-desk chat at the top of Agents Central (🧪) — tests: `agt_cmd_320_201_*` (#143)
 - `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager (📋)
 
 **AGT.PRF — Space-Scoped Agent Profile**
@@ -565,7 +565,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **`EXT.MKT` tabs.** A code has one module segment, so each marketplace tab is a `CCC` value: the kind band from §3.4 (`110` chips, `210` lists, `310` cards, `910` empty states) with the tab number as its last digit: **1** Hubs · **2** Packs · **3** Plugins · **4** Tools · **5** Apps · **6** Connectors · **7** Templates *(deferred)*. Example: Plugins list `EXT.MKT.213.201`, Plugins card `EXT.MKT.313.101`. The frame and search, which belong to no tab, keep `010.001` and `110.101`.
 
-**Strict tab scoping:** each type tab is **single-kind**; see workflow rule §5 and audit in [`dewey-proposed.md`](dewey-proposed.md). **Skills** are **not** in the marketplace: **`AGT.SKL`** lives in Agent CC only. Runtime stays on source layers (`PLG`, `TOL`, `PCK`, `HUB`, …). Marketplace decisions → `dewey-proposed.md`.
+**Strict tab scoping:** each type tab is **single-kind**; see workflow rule §5 and audit in [`dewey-proposed.md`](dewey-proposed.md). **Skills** are **not** in the marketplace: **`AGT.SKL`** lives in Agents Central only. Runtime stays on source layers (`PLG`, `TOL`, `PCK`, `HUB`, …). Marketplace decisions → `dewey-proposed.md`.
 
 **EXT.MKT — Marketplace: frame and search**
 
@@ -661,7 +661,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **Connector-subtype modules:** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`** and **`PLG.GIT`** (GitHub). **`PLG.CHT`** (Chat, which carries Central Talk voice) is a full plugin of its own, not a connector. Bring-your-own keys and voice providers are `AGT.BYK` and `AGT.VCE`. Other general plugins: e.g. **`plugins/hello`**.
 
-**`AGT.RUN`** (Central AI) is **not** a connector-subtype plugin. It is **approved to migrate to `APP.AGT`** (Agent CC / Central agent app) — **Approved by Joshua (Powerline), 2026-12-12**. **Do not renumber** `AGT.RUN.*` codes in this PR; promotion to **`APP.AGT.*`** is a follow-up **MAJOR** migration (next major semver, e.g. **1.0.0**).
+**`AGT.RUN`** (Central AI) is **not** a connector-subtype plugin. It is **approved to migrate to `APP.AGT`** (Agents Central / Central agent app) — **Approved by Joshua (Powerline), 2026-12-12**. **Do not renumber** `AGT.RUN.*` codes in this PR; promotion to **`APP.AGT.*`** is a follow-up **MAJOR** migration (next major semver, e.g. **1.0.0**).
 
 **PLG.BNK — Bank Connect** *(connector subtype)*
 
@@ -819,7 +819,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **839** live codes in 10.0.3 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **839** live codes in 10.0.4 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -1408,7 +1408,7 @@ Every code in the Figma library or the app code that no Dewey document listed, c
 | `AGT.CMD.010.002.DSK` | Agent panel docked low in the right side rail | `464:6017` |
 | `AGT.CMD.210.002.DSK` | Agent console | `464:6747` |
 | `AGT.CMD.210.003.DSK` | Agent HQ dashboard | `464:6753` |
-| `AGT.CMD.210.004.DSK` | Agent command center | `464:6759` |
+| `AGT.CMD.210.004.DSK` | Agents Central | `464:6759` |
 
 **Codes already used in the app**
 
@@ -1512,7 +1512,7 @@ Every code in the Figma library or the app code that no Dewey document listed, c
 
 | Code | What it is |
 |---|---|
-| `AGT.SKL.210.201.DSK` | Skill details and the switch that turns a skill on, in Agent CC |
+| `AGT.SKL.210.201.DSK` | Skill details and the switch that turns a skill on, in Agents Central |
 | `PLG.TPO.410.101.AND` | Tempo on a Wear OS watch |
 | `PLG.TPO.210.201.MOB` | Tempo on a phone |
 | `DEV.OPS.070.101.BLD` | Central promo video |
@@ -1659,7 +1659,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `PLG` | `PLG.CHT` | Chat | Chat between people and with agents: channels, direct messages, threads, mentions. Agents join as participants, so agent chat (and Central Talk voice dictation) depends on this plugin. |
 | `PLG` | `PLG.BRD` | Boards | Discussion boards and topics for a Space or hub. |
 | `PLG` | `PLG.TPO` | Tempo | Tempo time blocking: pre-installed plugin (`plugins/tempo`, #317 / #319). |
-| `AGT` | `AGT.CMD` | Agent CC Command Center | Agent CC: the global agent space, its chat and canvas. |
+| `AGT` | `AGT.CMD` | Agents Central | Agents Central: the global agent space, its chat and canvas. |
 | `AGT` | `AGT.PRF` | Agent Profile | Each agent's own profile (`plugins/ai/ui/agt/prf.slint`, component `AgtProfileView`): system prompt, routing and temperature, Space memory lock, tool grants, conversation thread, approval card. |
 | `AGT` | `AGT.RTR` | Model Router & Memory | Dual-model router, provider layer, ACP adapter, outside MCP client, one-shot CLI (`plugins/ai/src/agent/`). |
 | `AGT` | `AGT.BYK` | Bring-Your-Own Keys | Bring-your-own AI provider keys for the agent. |
@@ -1945,6 +1945,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 10.0.4 (2027-01-01)
+
+**PATCH.** Powerline, 2026-12-30 (queue item 11, #857, #1126): Label rename only, no code changes. "Agent CC" / "Agent Command Center" / "Multi-agent command center" (`AGT.CMD.*`, `SHL.DOK.120.201.DSK`) is now **Agents Central** across UI strings, plugin chrome, tests, docs, wiring map, and live rows of this file. Historical entries stay as written.
 
 ### 10.0.3 (2027-01-01)
 
