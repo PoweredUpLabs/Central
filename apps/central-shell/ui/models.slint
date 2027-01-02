@@ -184,3 +184,15 @@ export struct UiShareSpaceGroup {
     grant_count: int,
     object_titles: string,
 }
+
+// SHL.NTF.310.001.DSK — one row in the Notification Inbox (#943).
+export struct UiNotification {
+    id: string,
+    title: string,
+    time_label: string,
+    /// "task" | "change" | "sync"
+    icon: string,
+    group_label: string,
+    unread: bool,
+    object_id: string,
+}

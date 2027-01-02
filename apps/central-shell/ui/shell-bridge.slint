@@ -17,11 +17,12 @@ import {
     UiTemplateCard,
     UiShareSpaceGroup,
     UiSharedWithPopoverRow,
+    UiNotification,
 } from "models.slint";
 import { UiSearchHit } from "topbar/search-palette.slint";
 import { SlashMenuRow } from "editor/slash-menu.slint";
 
-export { SlashMenuRow }
+export { SlashMenuRow, UiNotification }
 
 export global CentralUiBridge {
     // CVS.BLK.180.201 — the slash menu's rows for what has been typed.
@@ -249,6 +250,12 @@ export global CentralUiBridge {
     in-out property <string> search_hit_id: "";
     in-out property <[UiSearchHit]> search_hits: [];
     in-out property <bool> search_palette_open: false;
+    // SHL.NTF.010.001.DSK — Notification Inbox (#943). Zero hardcoded dummy rows.
+    in-out property <bool> notification_inbox_open: false;
+    in-out property <[UiNotification]> notifications: [];
+    in-out property <int> unread_notification_count: 0;
+    callback open_notification(/* id */ string);
+    callback mark_all_notifications_read();
     // CVS.BLK.440.101 — Ctrl+F find in the open object. Rust counts the matches.
     in-out property <bool> find_open: false;
     in-out property <string> find_query: "";

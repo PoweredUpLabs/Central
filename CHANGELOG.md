@@ -15,6 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- Build `NotificationInbox` (`SHL.NTF.010.001.DSK`, `SHL.NTF.310.001.DSK`) 1:1 from Figma `1322:7419` (in Space rail) and `1362:5024` (collapsed-rail 320px popover), enable the top-bar notification bell (`SHL.TOP.140.104.DSK`) with circular purple unread badge + `accessible-enabled`, add `UiNotification` + Rust mark-read handlers in `topbar.rs`, fix Slint 1.18 zeroed per-corner pill radius on plain `Button` instances caused by `ButtonGroup` overrides (`components/button.slint`), and add headless click-through + screenshot test `shl_ntf_010_001` (#943, `feat/943-notification-inbox`).
 - Rebuild `CentralMenu` (`SHL.TTL.410.101.DSK`) 1:1 from Team Library node `313:401` (280px borderless `#18181B` card, 9 `ListItem` rows in 4 groups with Material Symbols icons, `MenuDivider` hairlines, neutral white text, and `Ctrl+,` / `Ctrl+L` / `Ctrl+Q` hints), wire all 9 actions + Escape/click-outside dismiss to the title-bar brand lockup, add headless click-through + screenshot test `shl_ttl_410_101`, and remove it from `screen_reach_allowed.txt` (#694, `feat/694-wire-central-menu`).
 - App version is now 0.1.0.
 - CNTRL-F-008: adding a property an object already has (`CVS.BLK.120.202`) now does nothing instead of replacing the stored value with an empty one.

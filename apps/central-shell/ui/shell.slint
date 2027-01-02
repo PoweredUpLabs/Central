@@ -22,7 +22,10 @@ import {
     UiSchemaProperty,
     UiTemplateCard,
     UiShareSpaceGroup,
+    UiNotification,
 } from "models.slint";
+export { UiNotification } from "models.slint";
+import { NotificationInbox } from "notification-inbox.slint";
 import { CvsQueryViews } from "cvs-qry.slint";
 import { MarketplaceOverlay } from "marketplace/storefront.slint";
 import { ExtensionHubBridge } from "extensions/bridge.slint";
@@ -467,6 +470,11 @@ export component CentralShell inherits Window {
                             create-default-object => {
                                 SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
                             }
+                            notification-inbox-open: CentralUiBridge.notification_inbox_open;
+                            unread-notification-count: CentralUiBridge.unread_notification_count;
+                            toggle-notifications => {
+                                CentralUiBridge.notification_inbox_open = !CentralUiBridge.notification_inbox_open;
+                            }
                         }
 
         HorizontalLayout {
@@ -500,10 +508,21 @@ export component CentralShell inherits Window {
                 RailFrame {
                     hide => { CentralUiBridge.space_sidebar_collapsed = true; }
 
-                    if !ExtensionHubBridge.open : SpaceSidebar {
+                    if CentralUiBridge.notification_inbox_open : NotificationInbox {
+                        height: 100%;
+                        notifications: CentralUiBridge.notifications;
+                        unread-count: CentralUiBridge.unread_notification_count;
+                        open-notification(id) => { CentralUiBridge.open_notification(id); }
+                        mark-all-read => {
+                            CentralUiBridge.unread_notification_count = 0;
+                            CentralUiBridge.mark_all_notifications_read();
+                        }
+                        close => { CentralUiBridge.notification_inbox_open = false; }
+                    }
+                    if !CentralUiBridge.notification_inbox_open && !ExtensionHubBridge.open : SpaceSidebar {
                         height: 100%;
                     }
-                    if ExtensionHubBridge.open : ExtensionHubRail {
+                    if !CentralUiBridge.notification_inbox_open && ExtensionHubBridge.open : ExtensionHubRail {
                         height: 100%;
                     }
                 }
@@ -1361,6 +1380,32 @@ export component CentralShell inherits Window {
         create-requested(title) => {
             CentralUiBridge.search_palette_open = false;
             CentralUiBridge.palette_create_note(title);
+        }
+    }
+
+    // SHL.NTF.010.001.DSK — floating Notification Inbox when the Space rail is collapsed (Figma 1362:5016).
+    if CentralUiBridge.notification_inbox_open && (CentralUiBridge.space_sidebar_collapsed || root.width < 760px) : Rectangle {
+        z: 66;
+        width: 100%;
+        height: 100%;
+        // dewey-exempt: backdrop, click outside closes floating Notification Inbox
+        TouchArea {
+            clicked => { CentralUiBridge.notification_inbox_open = false; }
+        }
+        NotificationInbox {
+            x: min(zone-dock.width + 88px, max(8px, parent.width - self.width - 8px));
+            y: CentralTokens.layout-topbar-height + 4px;
+            width: 320px;
+            height: min(max(240px, self.preferred-height), parent.height - self.y - 16px);
+            floating: true;
+            notifications: CentralUiBridge.notifications;
+            unread-count: CentralUiBridge.unread_notification_count;
+            open-notification(id) => { CentralUiBridge.open_notification(id); }
+            mark-all-read => {
+                CentralUiBridge.unread_notification_count = 0;
+                CentralUiBridge.mark_all_notifications_read();
+            }
+            close => { CentralUiBridge.notification_inbox_open = false; }
         }
     }
 
