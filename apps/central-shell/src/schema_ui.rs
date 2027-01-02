@@ -208,6 +208,20 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
         let weak = window.as_weak();
         window
             .global::<SchemaUiBridge>()
+            .on_property_page(move |id| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    if let Err(err) = open_property_page(&window, &vault, &id) {
+                        tracing::warn!("property page: {err}");
+                    }
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
             .on_property_options(move |id| {
                 if let Some(window) = weak.upgrade() {
                     let vault = vault.lock().expect("schema vault");
@@ -355,7 +369,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
             },
         )?;
         bridge.set_option_draft_name(SharedString::from(""));
-        open_option_editor(window, vault, &property_id)?;
+        load_options(window, vault, &property_id)?;
         project(window, vault)
     });
 
@@ -378,7 +392,8 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
                         .global::<SchemaUiBridge>()
                         .get_option_property_id()
                         .to_string();
-                    let _ = open_option_editor(&window, &vault, &property_id);
+                    let _ = load_options(&window, &vault, &property_id);
+                    refresh_schema_page(&window);
                 }
             });
     }
@@ -400,7 +415,7 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
                         .global::<SchemaUiBridge>()
                         .get_option_property_id()
                         .to_string();
-                    let _ = open_option_editor(&window, &vault, &property_id);
+                    let _ = load_options(&window, &vault, &property_id);
                     let _ = project(&window, &vault);
                 }
             });
@@ -413,27 +428,23 @@ pub fn wire_schema_ui(window: &CentralShell, vault: Arc<Mutex<VaultManager>>) {
             .on_move_option_up(move |id| {
                 if let Some(window) = weak.upgrade() {
                     let vault = vault.lock().expect("schema vault");
-                    let property_id = window
-                        .global::<SchemaUiBridge>()
-                        .get_option_property_id()
-                        .to_string();
-                    if let Ok(options) = vault.option_objects(&property_id) {
-                        let mut ordered: Vec<String> =
-                            options.iter().map(|o| o.id.clone()).collect();
-                        if let Some(pos) = ordered.iter().position(|oid| oid == id.as_str()) {
-                            if pos > 0 {
-                                ordered.swap(pos, pos - 1);
-                                let _ = apply_schema_intent(
-                                    &vault,
-                                    &SchemaIntent::ReorderOptions {
-                                        property_id: property_id.clone(),
-                                        ordered,
-                                    },
-                                );
-                            }
-                        }
+                    if let Err(err) = move_option(&window, &vault, &id, -1) {
+                        tracing::warn!("move option: {err}");
                     }
-                    let _ = open_option_editor(&window, &vault, &property_id);
+                }
+            });
+    }
+    {
+        let vault = vault.clone();
+        let weak = window.as_weak();
+        window
+            .global::<SchemaUiBridge>()
+            .on_move_option(move |id, rows| {
+                if let Some(window) = weak.upgrade() {
+                    let vault = vault.lock().expect("schema vault");
+                    if let Err(err) = move_option(&window, &vault, &id, rows) {
+                        tracing::warn!("move option: {err}");
+                    }
                 }
             });
     }
@@ -1280,6 +1291,9 @@ fn open_property_options(
     let bridge = window.global::<SchemaUiBridge>();
     bridge.set_property_edit_id(SharedString::from(property_id));
     project_property_editor(window, vault, &doc)?;
+    if bridge.get_property_edit_has_options() {
+        load_options(window, vault, property_id)?;
+    }
     bridge.set_property_editor_open(true);
     Ok(())
 }
@@ -1312,7 +1326,8 @@ fn open_property_editor(
     Ok(())
 }
 
-fn open_option_editor(
+/// Puts a property's options on the bridge. The option editor stays as it was.
+fn load_options(
     window: &CentralShell,
     vault: &VaultManager,
     property_id: &str,
@@ -1339,9 +1354,85 @@ fn open_option_editor(
     let bridge = window.global::<SchemaUiBridge>();
     bridge.set_option_property_id(SharedString::from(property_id));
     bridge.set_option_property_name(SharedString::from(property_name_of(&doc)));
-    bridge.set_options(model_rows(rows));
+    // Keeps the rows, and the keyboard's place among them, while the list is the same length.
+    bridge.set_options(crate::sync_rows(bridge.get_options(), rows, |_, _| true));
     bridge.set_options_summary(SharedString::from(summary));
-    bridge.set_option_editor_open(true);
+    Ok(())
+}
+
+fn open_option_editor(
+    window: &CentralShell,
+    vault: &VaultManager,
+    property_id: &str,
+) -> Result<(), VaultError> {
+    load_options(window, vault, property_id)?;
+    window
+        .global::<SchemaUiBridge>()
+        .set_option_editor_open(true);
+    Ok(())
+}
+
+/// Moves one option by `rows` places (up is negative) and saves the order.
+fn move_option(
+    window: &CentralShell,
+    vault: &VaultManager,
+    option_id: &str,
+    rows: i32,
+) -> Result<(), VaultError> {
+    let property_id = window
+        .global::<SchemaUiBridge>()
+        .get_option_property_id()
+        .to_string();
+    let mut ordered: Vec<String> = vault
+        .option_objects(&property_id)?
+        .into_iter()
+        .map(|option| option.id)
+        .collect();
+    let Some(from) = ordered.iter().position(|id| id == option_id) else {
+        return Ok(());
+    };
+    let to = (from as i32 + rows).clamp(0, ordered.len() as i32 - 1) as usize;
+    if to == from {
+        return Ok(());
+    }
+    let moved = ordered.remove(from);
+    ordered.insert(to, moved);
+    apply_schema_intent(
+        vault,
+        &SchemaIntent::ReorderOptions {
+            property_id: property_id.clone(),
+            ordered,
+        },
+    )?;
+    load_options(window, vault, &property_id)?;
+    refresh_schema_page(window);
+    Ok(())
+}
+
+/// The canvas reads a type's or a property's page again after a change made here.
+fn refresh_schema_page(window: &CentralShell) {
+    let shell = window.global::<crate::CentralUiBridge>();
+    let views = window.global::<crate::ViewsUiBridge>();
+    if !views.get_page_kind().is_empty() && shell.get_active_view_mode() == "query_view" {
+        shell.invoke_open_schema_page(views.get_owner_id());
+    }
+}
+
+/// SHL.RAL.230.002 — one property's page: every object that has it, with Property
+/// options on the right.
+fn open_property_page(
+    window: &CentralShell,
+    vault: &VaultManager,
+    property_id: &str,
+) -> Result<(), VaultError> {
+    open_property_options(window, vault, property_id)?;
+    let bridge = window.global::<SchemaUiBridge>();
+    bridge.set_space_settings_open(false);
+    bridge.set_catalog_open(SharedString::new());
+    bridge.set_property_page_id(SharedString::from(property_id));
+    let shell = window.global::<crate::CentralUiBridge>();
+    shell.set_settings_modal_open(false);
+    shell.invoke_open_schema_page(SharedString::from(property_id));
     Ok(())
 }
 
@@ -1572,6 +1663,7 @@ pub(crate) fn project(window: &CentralShell, vault: &VaultManager) -> Result<(),
             ));
         }
     }
+    refresh_schema_page(window);
     Ok(())
 }
 
@@ -1904,6 +1996,16 @@ fn wire_edit_sidebars(window: &CentralShell, vault: &Arc<Mutex<VaultManager>>) {
                 let doc = vault.rename_property_object(&id, name.as_str())?;
                 project_property_editor(window, vault, &doc)?;
                 project(window, vault)
+            });
+        });
+    }
+    {
+        let (weak, vault) = (window.as_weak(), vault.clone());
+        bridge.on_property_duplicate(move |id| {
+            with(&weak, &vault, |window, vault| {
+                let copy = ui_bridge::duplicate_property(vault, &id)?;
+                project(window, vault)?;
+                open_property_page(window, vault, &copy)
             });
         });
     }

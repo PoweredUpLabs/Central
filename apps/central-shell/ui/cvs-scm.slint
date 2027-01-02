@@ -2,7 +2,7 @@
 
 import { UnsavedTypeDialog } from "schema/unsaved-type-dialog.slint";
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
-import { BarIconButton, MenuNote } from "views/view-menu.slint";
+import { Button, ButtonStyle } from "components/button.slint";
 import { CentralUiBridge } from "shell-bridge.slint";
 import { UiSchemaProperty, UiTemplateCard, UiTypePropertyRow } from "models.slint";
 import { PropertyDialog } from "schema/property-dialog.slint";
@@ -96,8 +96,13 @@ export global SchemaUiBridge {
     // the canvas. Which one is open: "" for none, "types" or "properties".
     in-out property <string> catalog_open: "";
     in-out property <bool> members_page_open: false;
-    in-out property <bool> type_page_open: false;
-    in-out property <bool> property_options_panel_open: false;
+    // SHL.RAL.230.002 — the property whose page the canvas shows, while its Property
+    // options sit beside it.
+    in-out property <string> property_page_id: "";
+    out property <bool> property_docked: self.property_editor_open && self.property_page_id != ""
+        && self.property_page_id == self.property_edit_id && !self.space_settings_open
+        && self.catalog_open == "" && !CentralUiBridge.settings_modal_open
+        && CentralUiBridge.active_view_mode == "query_view";
     in-out property <bool> format_menu_open: false;
     in-out property <bool> add_option_popover_open: false;
     in-out property <[UiMemberRow]> member_rows: [];
@@ -208,6 +213,9 @@ export global SchemaUiBridge {
     callback edit-property(string);
     // SHL.RAL.260.001 — a property's name in the rail opens Property options.
     callback property-options(string);
+    // SHL.RAL.230.002 — the property's page: what has it, with its options on the right.
+    callback property-page(string);
+    callback property-duplicate(/* property id */ string);
     callback bin-type(string);
     callback bin-property(string);
     callback restore-item(string);
@@ -219,6 +227,7 @@ export global SchemaUiBridge {
     callback rename-option(string, string);
     callback delete-option(string);
     callback move-option-up(string);
+    callback move-option(/* option id */ string, /* rows, up is negative */ int);
     callback open-option(string);
     callback close-option-editor();
     // CVS.SCM.230.209.DSK — "Edit options" in the select popover opens this list.
@@ -265,32 +274,6 @@ export component SchemaWorkspace inherits Rectangle {
     width: 100%;
     height: 100%;
     background: transparent;
-
-    function close-options-panel() {
-        SchemaUiBridge.property_options_panel_open = false;
-        SchemaUiBridge.add_option_popover_open = false;
-    }
-
-    // The Property options panel starts closed and only opens when someone asks for it. It closes
-    // when you leave the page or open an object, and never resurfaces after its editor closes.
-    property <string> options-panel-page: SchemaUiBridge.catalog_open + "|"
-        + (SchemaUiBridge.space_settings_open ? SchemaUiBridge.space_settings_page : "") + "|"
-        + (SchemaUiBridge.type_page_open ? "type" : "") + "|"
-        + (SchemaUiBridge.members_page_open ? "members" : "") + "|"
-        + CentralUiBridge.active_object.id;
-    property <bool> option-editor-up: SchemaUiBridge.option_editor_open;
-    property <bool> property-editor-up: SchemaUiBridge.property_editor_open;
-    changed options-panel-page => { root.close-options-panel(); }
-    changed option-editor-up => {
-        if !self.option-editor-up {
-            root.close-options-panel();
-        }
-    }
-    changed property-editor-up => {
-        if !self.property-editor-up {
-            root.close-options-panel();
-        }
-    }
 
     // Legacy create-type / template panel (kept for shell.slint wiring).
     if root.open : Rectangle {
@@ -1182,347 +1165,6 @@ export component SchemaWorkspace inherits Rectangle {
         toggle-row(_row_id) => { }
         close-page => { SchemaUiBridge.members_page_open = false; }
     }
-
-    if SchemaUiBridge.type_page_open : Rectangle {
-        width: parent.width;
-        height: parent.height;
-        z: 35;
-        background: CentralTokens.color-surface-background;
-        accessible-role: groupbox;
-        accessible-label: "CVS.SCM.010.003.DSK";
-        accessible-value: SchemaUiBridge.selected_type_name;
-        VerticalLayout {
-            padding: CentralTokens.spacing-xl;
-            spacing: CentralTokens.spacing-lg;
-
-            HorizontalLayout {
-                spacing: CentralTokens.spacing-md;
-                Rectangle {
-                    width: 48px;
-                    height: 48px;
-                    border-radius: CentralTokens.radius-md;
-                    background: CentralTokens.color-surface-highlight;
-                    Text {
-                        text: SchemaUiBridge.selected_type_name == "" ? "T" : SchemaUiBridge.selected_type_name;
-                        color: CentralTokens.color-text-primary;
-                        font-size: CentralTokens.font-h3;
-                        font-weight: 700;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                }
-                VerticalLayout {
-                    spacing: CentralTokens.spacing-xs;
-                    Text {
-                        text: SchemaUiBridge.selected_type_name == "" ? "Type" : SchemaUiBridge.selected_type_name;
-                        color: CentralTokens.color-text-primary;
-                        font-size: 28px;
-                        font-weight: 400;
-                        accessible-role: text;
-                        accessible-label: "CVS.SCM.010.101.DSK";
-                        accessible-value: SchemaUiBridge.selected_type_key;
-                    }
-                    Text {
-                        text: "Objects of this type in the current space.";
-                        color: CentralTokens.color-text-secondary;
-                        font-size: CentralTokens.font-body-sm;
-                    }
-                }
-                Rectangle { horizontal-stretch: 1; }
-                Rectangle {
-                    width: 88px;
-                    height: 36px;
-                    border-radius: CentralTokens.radius-full;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-strong;
-                    Text {
-                        text: "Templates";
-                        color: CentralTokens.color-text-primary;
-                        font-weight: 600;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                    TouchArea {
-                        accessible-role: button;
-                        accessible-label: "CVS.SCM.410.104.DSK";
-                        accessible-value: SchemaUiBridge.selected_type_key;
-                        clicked => {
-                            SchemaUiBridge.type_page_open = false;
-                            SchemaUiBridge.type_editor_open = true;
-                            if SchemaUiBridge.type_templates.length > 0 {
-                                SchemaUiBridge.type-edit-open-template(SchemaUiBridge.type_templates[0].id);
-                            } else {
-                                SchemaUiBridge.type-edit-add-template();
-                            }
-                        }
-                    }
-                }
-                Rectangle {
-                    width: 88px;
-                    height: 36px;
-                    border-radius: CentralTokens.radius-full;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-strong;
-                    Text {
-                        text: "Edit type";
-                        color: CentralTokens.color-text-primary;
-                        font-weight: 600;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                    TouchArea {
-                        accessible-role: button;
-                        accessible-label: "SHL.RAL.250.001.DSK";
-                        accessible-value: "open";
-                        clicked => { SchemaUiBridge.type_editor_open = true; }
-                    }
-                }
-                Rectangle {
-                    width: 120px;
-                    height: 36px;
-                    border-radius: CentralTokens.radius-full;
-                    background: CentralTokens.color-accent-primary;
-                    Text {
-                        text: "+ New object";
-                        color: CentralTokens.color-on-accent;
-                        font-weight: 600;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                    }
-                    TouchArea {
-                        accessible-role: button;
-                        accessible-label: "SHL.RAL.210.206.DSK";
-                        accessible-value: SchemaUiBridge.selected_type_key;
-                    }
-                }
-                BarIconButton {
-                    icon: CentralIcons.find-close;
-                    dewey: "CVS.SCM.010.003.DSK";
-                    value: "close";
-                    clicked => { SchemaUiBridge.type_page_open = false; }
-                }
-            }
-
-            Rectangle {
-                height: 36px;
-                accessible-role: list;
-                accessible-label: "CVS.QRY.210.201.DSK";
-                accessible-value: SchemaUiBridge.selected_type_key;
-                Rectangle {
-                    y: parent.height - 1px;
-                    height: 1px;
-                    width: parent.width;
-                    background: CentralTokens.color-border-subtle;
-                }
-                HorizontalLayout {
-                    spacing: 12px;
-                    Text {
-                        width: 32px;
-                        text: "";
-                    }
-                    Text {
-                        horizontal-stretch: 1;
-                        text: "Name";
-                        color: CentralTokens.color-text-muted;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                    }
-                    for prop in SchemaUiBridge.header_properties : Text {
-                        width: 120px;
-                        text: prop.name;
-                        color: CentralTokens.color-text-muted;
-                        font-size: CentralTokens.font-caption;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                    }
-                }
-            }
-
-            Rectangle {
-                vertical-stretch: 1;
-                MenuNote {
-                    y: 0px;
-                    text: "No objects to show yet.";
-                }
-            }
-        }
-    }
-
-    if SchemaUiBridge.property_options_panel_open : Rectangle {
-        width: parent.width;
-        height: parent.height;
-        z: 36;
-        // dewey-exempt: backdrop, a click outside closes what is in front
-        TouchArea {
-            clicked => { root.close-options-panel(); }
-        }
-        options-panel := Rectangle {
-            x: parent.width - self.width;
-            width: 320px;
-            height: parent.height;
-            background: CentralTokens.color-surface;
-            accessible-role: groupbox;
-            accessible-label: "SHL.RAL.230.002.DSK";
-            accessible-value: SchemaUiBridge.option_property_name;
-            // dewey-exempt: absorbs clicks so the backdrop does not close the panel
-            TouchArea { }
-            FocusScope {
-                key-pressed(event) => {
-                    if (event.text == Key.Escape) {
-                        root.close-options-panel();
-                        return accept;
-                    }
-                    reject
-                }
-                init => { self.focus(); }
-                VerticalLayout {
-                    padding: CentralTokens.spacing-lg;
-                    spacing: CentralTokens.spacing-sm;
-                    HorizontalLayout {
-                        Text {
-                            horizontal-stretch: 1;
-                            text: "Property options";
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-h3;
-                            font-weight: 700;
-                            vertical-alignment: center;
-                        }
-                        BarIconButton {
-                            icon: CentralIcons.find-close;
-                            dewey: "SHL.RAL.230.002.DSK";
-                            value: "close";
-                            clicked => { root.close-options-panel(); }
-                        }
-                    }
-                    for opt in SchemaUiBridge.options : Rectangle {
-                        height: 32px;
-                        Text {
-                            x: 8px;
-                            text: opt.name;
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-body-sm;
-                            vertical-alignment: center;
-                        }
-                    }
-                    Rectangle {
-                        height: 36px;
-                        border-radius: CentralTokens.radius-full;
-                        background: CentralTokens.color-accent-primary;
-                        Text {
-                            text: "Add option";
-                            color: CentralTokens.color-on-accent;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            accessible-role: button;
-                            accessible-label: "CVS.SCM.230.211.DSK";
-                            accessible-value: "open";
-                            clicked => { SchemaUiBridge.add_option_popover_open = true; }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    if SchemaUiBridge.add_option_popover_open : Rectangle {
-        width: parent.width;
-        height: parent.height;
-        z: 50;
-        // dewey-exempt: backdrop, a click outside closes what is in front
-        TouchArea {
-            clicked => { SchemaUiBridge.add_option_popover_open = false; }
-        }
-        Rectangle {
-            width: 296px;
-            x: parent.width - self.width - 58px;
-            y: 200px;
-            background: CentralTokens.color-bg-surface-card;
-            border-radius: CentralTokens.radius-md;
-            accessible-role: groupbox;
-            accessible-label: "CVS.SCM.230.211.DSK";
-            accessible-value: SchemaUiBridge.option_draft_name;
-            VerticalLayout {
-                padding: 8px;
-                spacing: 8px;
-                Rectangle {
-                    height: 40px;
-                    border-radius: CentralTokens.radius-md;
-                    border-width: 1px;
-                    border-color: CentralTokens.color-border-subtle;
-                    HorizontalLayout {
-                        padding-left: 12px;
-                        padding-right: 12px;
-                        TextInput {
-                            accessible-label: "CVS.SCM.230.211.DSK";
-                            accessible-value: "name";
-                            horizontal-stretch: 1;
-                            text <=> SchemaUiBridge.option_draft_name;
-                            color: CentralTokens.color-text-primary;
-                            font-size: CentralTokens.font-body-md;
-                        }
-                    }
-                    if SchemaUiBridge.option_draft_name == "" : Text {
-                        x: 12px;
-                        text: "Option name";
-                        color: CentralTokens.color-text-muted;
-                        vertical-alignment: center;
-                    }
-                }
-                HorizontalLayout {
-                    spacing: 8px;
-                    alignment: end;
-                    Rectangle {
-                        width: 88px;
-                        height: 36px;
-                        border-radius: CentralTokens.radius-full;
-                        border-width: 1px;
-                        border-color: CentralTokens.color-border-strong;
-                        background: transparent;
-                        Text {
-                            text: "Cancel";
-                            color: CentralTokens.color-text-primary;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            accessible-role: button;
-                            accessible-label: "CVS.SCM.230.211.DSK";
-                            accessible-value: "cancel";
-                            clicked => { SchemaUiBridge.add_option_popover_open = false; }
-                        }
-                    }
-                    Rectangle {
-                        width: 120px;
-                        height: 36px;
-                        border-radius: CentralTokens.radius-full;
-                        background: CentralTokens.color-accent-primary;
-                        Text {
-                            text: "Create option";
-                            color: CentralTokens.color-on-accent;
-                            font-weight: 600;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        TouchArea {
-                            accessible-role: button;
-                            accessible-label: "CVS.SCM.230.211.DSK";
-                            accessible-value: "create";
-                            clicked => {
-                                SchemaUiBridge.add-option();
-                                SchemaUiBridge.add_option_popover_open = false;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
 }
 
 /// SHL.RAL.250.001 — the editing type sidebar bound to `SchemaUiBridge`. The
@@ -1657,39 +1299,176 @@ export component TypeEditorScreen inherits Rectangle {
     }
 }
 
-/// Property detail sidebar on the right edge.
-export component PropertyEditorScreen inherits Rectangle {
-    width: 100%;
-    height: 100%;
-    background: CentralTokens.color-scrim-light;
+/// CVS.SCM.230.211 — name a new option and press Create option or Enter.
+component AddOptionPopover inherits Rectangle {
+    callback done();
+    callback cancelled();
 
-    // dewey-exempt: backdrop, a click outside closes what is in front
-    TouchArea {
-        clicked => { SchemaUiBridge.property_editor_open = false; }
+    width: 296px;
+    height: body.preferred-height;
+    background: CentralTokens.color-bg-surface-card;
+    border-radius: CentralTokens.radius-md;
+    drop-shadow-blur: 16px;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-color: CentralTokens.color-shadow-heavy;
+    accessible-role: groupbox;
+    accessible-label: "CVS.SCM.230.211.DSK";
+    accessible-value: SchemaUiBridge.option_draft_name;
+
+    function create() {
+        if SchemaUiBridge.option_draft_name != "" {
+            SchemaUiBridge.add-option();
+            root.done();
+        }
     }
 
-    PropertyEditSidebar {
-        x: parent.width - self.width;
-        height: parent.height;
-        property_name: SchemaUiBridge.property_edit_name;
-        format_label: SchemaUiBridge.property_edit_format;
-        usage: SchemaUiBridge.property_edit_usage;
-        locked: SchemaUiBridge.property_edit_locked;
-        has_options: SchemaUiBridge.property_edit_has_options;
-        include_time: SchemaUiBridge.property_edit_include_time;
-        set-include-time(on) => { SchemaUiBridge.property-edit-set-include-time(on); }
-        error_message: SchemaUiBridge.property_edit_error;
-        close => {
-            SchemaUiBridge.property_editor_open = false;
-            SchemaUiBridge.property_options_panel_open = false;
+    // dewey-exempt: absorbs clicks so the backdrop does not close the popover
+    TouchArea { }
+    FocusScope {
+        focus-on-tab-navigation: false;
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.cancelled();
+                return accept;
+            }
+            reject
         }
-        rename(text) => { SchemaUiBridge.property-edit-rename(text); }
-        cycle-format => { SchemaUiBridge.property-edit-cycle-format(); }
-        edit-options => {
-            SchemaUiBridge.property_options_panel_open = true;
-            SchemaUiBridge.edit-options(SchemaUiBridge.property_edit_id);
+        body := VerticalLayout {
+            padding: 8px;
+            spacing: 8px;
+            Rectangle {
+                height: 40px;
+                border-radius: CentralTokens.radius-lg;
+                border-width: name-input.has-focus ? 2px : 1px;
+                border-color: name-input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-outline-subtle;
+                if name-input.text == "" : Text {
+                    x: 12px;
+                    text: "Option name";
+                    color: CentralTokens.color-on-surface-muted;
+                    font-size: CentralTokens.font-body-lg;
+                    vertical-alignment: center;
+                    accessible-role: none;
+                }
+                name-input := TextInput {
+                    x: 12px;
+                    width: parent.width - 24px;
+                    height: parent.height;
+                    accessible-role: text-input;
+                    accessible-label: "CVS.SCM.230.211.DSK";
+                    accessible-value: "name";
+                    accessible-placeholder-text: "Option name";
+                    text <=> SchemaUiBridge.option_draft_name;
+                    single-line: true;
+                    color: CentralTokens.color-text-primary;
+                    font-size: CentralTokens.font-body-lg;
+                    vertical-alignment: center;
+                    accepted => { root.create(); }
+                    init => { self.focus(); }
+                }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: end;
+                Button {
+                    label: "Cancel";
+                    style: ButtonStyle.outline;
+                    code: "CVS.SCM.230.211.DSK";
+                    value: "cancel";
+                    clicked => { root.cancelled(); }
+                }
+                Button {
+                    label: "Create option";
+                    enabled: SchemaUiBridge.option_draft_name != "";
+                    code: "CVS.SCM.230.211.DSK";
+                    value: "create";
+                    clicked => { root.create(); }
+                }
+            }
         }
-        delete-property => { SchemaUiBridge.property-edit-delete(); }
+    }
+}
+
+/// Property options on the right edge. On the property's own page (Figma `1678:11337`)
+/// it takes the right rail's place and the page stays live beside it; anywhere else,
+/// and in a narrow window, it sits over the dimmed page.
+export component PropertyEditorScreen inherits Rectangle {
+    property <bool> beside: SchemaUiBridge.property_docked && root.width >= 760px;
+    property <length> rail-width: root.beside
+        ? CentralUiBridge.right_rail_width : Math.min(320px, root.width);
+
+    width: 100%;
+    height: 100%;
+    background: root.beside ? transparent : CentralTokens.color-scrim-light;
+
+    function close() {
+        SchemaUiBridge.add_option_popover_open = false;
+        SchemaUiBridge.property_editor_open = false;
+    }
+
+    // dewey-exempt: backdrop, a click outside closes what is in front
+    if !root.beside : TouchArea {
+        clicked => { root.close(); }
+    }
+
+    Rectangle {
+        x: root.width - root.rail-width;
+        width: root.rail-width;
+        height: root.height;
+        background: root.beside ? CentralTokens.color-surface-background : transparent;
+        panel := PropertyEditSidebar {
+            y: 0px;
+            width: parent.width;
+            height: parent.height - (root.beside ? 10px : 0px);
+            border-radius: root.beside ? CentralTokens.radius-lg : 0px;
+            clip: true;
+            init => { self.take-focus(); }
+            on_page: root.beside;
+            property_name: SchemaUiBridge.property_edit_name;
+            format_label: SchemaUiBridge.property_edit_format;
+            usage: SchemaUiBridge.property_edit_usage;
+            locked: SchemaUiBridge.property_edit_locked;
+            has_options: SchemaUiBridge.property_edit_has_options;
+            options: SchemaUiBridge.options;
+            include_time: SchemaUiBridge.property_edit_include_time;
+            set-include-time(on) => { SchemaUiBridge.property-edit-set-include-time(on); }
+            error_message: SchemaUiBridge.property_edit_error;
+            close => { root.close(); }
+            rename(text) => { SchemaUiBridge.property-edit-rename(text); }
+            cycle-format => { SchemaUiBridge.property-edit-cycle-format(); }
+            edit-options => { SchemaUiBridge.edit-options(SchemaUiBridge.property_edit_id); }
+            add-option => { SchemaUiBridge.add_option_popover_open = true; }
+            delete-option(id) => { SchemaUiBridge.delete-option(id); }
+            move-option(id, rows) => { SchemaUiBridge.move-option(id, rows); }
+            open-as-object => {
+                root.close();
+                SchemaUiBridge.space_settings_open = false;
+                SchemaUiBridge.catalog_open = "";
+                CentralUiBridge.settings_modal_open = false;
+                CentralUiBridge.open_object(SchemaUiBridge.property_edit_id);
+            }
+            duplicate => { SchemaUiBridge.property-duplicate(SchemaUiBridge.property_edit_id); }
+            delete-property => { SchemaUiBridge.property-edit-delete(); }
+        }
+    }
+
+    if SchemaUiBridge.add_option_popover_open : Rectangle {
+        // dewey-exempt: backdrop, a click outside closes what is in front
+        TouchArea {
+            clicked => { SchemaUiBridge.add_option_popover_open = false; }
+        }
+        AddOptionPopover {
+            x: max(8px, root.width - self.width - 58px);
+            y: min(200px, max(8px, root.height - self.height - 8px));
+            done => {
+                SchemaUiBridge.add_option_popover_open = false;
+                panel.take-focus();
+            }
+            cancelled => {
+                SchemaUiBridge.add_option_popover_open = false;
+                panel.take-focus();
+            }
+        }
     }
 
     if SchemaUiBridge.property_delete_open : Rectangle {

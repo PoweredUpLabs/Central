@@ -77,7 +77,7 @@ fn prop_bool(key: &str, value: bool) -> (String, PropertyValue) {
 }
 
 /// Whether a type lists a property, by id or by key.
-fn type_uses_property(type_doc: &ObjectDoc, property_id: &str, key: &str) -> bool {
+pub(crate) fn type_uses_property(type_doc: &ObjectDoc, property_id: &str, key: &str) -> bool {
     type_panel_properties(type_doc)
         .into_iter()
         .chain(type_featured_properties(type_doc))

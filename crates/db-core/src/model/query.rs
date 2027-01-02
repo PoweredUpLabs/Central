@@ -5,15 +5,18 @@ use automerge::{AutoCommit, ObjType, ReadDoc, ScalarValue, Value};
 use chrono::{Datelike, TimeZone};
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::library::object_uses_property;
 use crate::model::date_span::{self, DateSpan};
 use crate::model::dates::{self, DateObject, DATE_KEY_PROP, SYSTEM_DATE_TYPE};
 use crate::model::file_object::{self, FILE_CID_KEY, FILE_MIME_KEY, FILE_NAME_KEY, FILE_SIZE_KEY};
 use crate::model::links;
+use crate::model::property_object::property_key_of;
 use crate::model::view::{
     filter_group_to_tree, filter_tree_to_group, predicates_to_tree, tree_to_predicates, Condition,
     FilterTree, FilterValue, RelativeDate, SortRule, Summary, ViewColumn, ViewContext, ViewDef,
     ViewGroup, ViewLayout, ViewResult, ViewWindow,
 };
+use crate::schema_objects::type_uses_property;
 use crate::sprint22::FilterGroup;
 use crate::sprint32::CalendarDay;
 use crate::types::{
@@ -276,7 +279,10 @@ impl VaultManager {
     ) -> Result<(Vec<ObjectDoc>, usize), VaultError> {
         let include_archived = filter_asks_for_archived(&view.filter);
         let mut docs;
-        if matches!(owner.object_type, ObjectType::Query) {
+        if matches!(
+            owner.object_type,
+            ObjectType::Query | ObjectType::TypeObject
+        ) {
             let sql_ready = crate::model::view::filter_tree_is_sql_ready(&view.filter);
             let types = self.source_types_for_owner(owner)?;
             if types.is_empty() {
@@ -536,7 +542,8 @@ impl VaultManager {
         links::refill_links_for_object(self.indexer.connection(), doc)
     }
 
-    fn source_types_for_owner(&self, owner: &ObjectDoc) -> Result<Vec<ObjectType>, VaultError> {
+    /// The object types whose objects `owner`'s views list. Empty for a collection.
+    pub fn source_types_for_owner(&self, owner: &ObjectDoc) -> Result<Vec<ObjectType>, VaultError> {
         match &owner.object_type {
             ObjectType::Collection => Ok(Vec::new()),
             ObjectType::Query => {
@@ -572,6 +579,22 @@ impl VaultManager {
                     });
                 Ok(target.into_iter().collect())
             }
+            // CVS.SCM.010.003 — a type's own page shows its objects.
+            ObjectType::TypeObject => Ok(crate::model::type_object::type_key_of(owner)
+                .map(|key| self.resolve_type_from_key(&owner.space_id, &key))
+                .into_iter()
+                .collect()),
+            // SHL.RAL.230.002 — a property's page shows objects of the types that use it.
+            ObjectType::PropertyObject => {
+                let key = property_key_of(owner).unwrap_or_default();
+                Ok(self
+                    .type_objects(&owner.space_id)?
+                    .iter()
+                    .filter(|doc| type_uses_property(doc, &owner.id, &key))
+                    .filter_map(crate::model::type_object::type_key_of)
+                    .map(|key| self.resolve_type_from_key(&owner.space_id, &key))
+                    .collect())
+            }
             other => Ok(vec![other.clone()]),
         }
     }
@@ -590,8 +613,44 @@ impl VaultManager {
                     .with_types(types);
                 Ok(self.query_page(&query, capability)?.rows)
             }
+            ObjectType::PropertyObject => {
+                let key = property_key_of(owner).unwrap_or_default();
+                let types = self.source_types_for_owner(owner)?;
+                let mut docs = self.query_objects(&owner.space_id, None, &[], capability)?;
+                docs.retain(|doc| {
+                    types.contains(&doc.object_type.clone().folded())
+                        || (!doc.object_type.canonical_name().starts_with("system/")
+                            && object_uses_property(doc, &key))
+                });
+                Ok(docs)
+            }
             other => self.query_objects(&owner.space_id, Some(other), &[], capability),
         }
+    }
+
+    /// One Grid view for a type's or a property's own page, created the first time it opens.
+    ///
+    /// It has no columns of its own, so it follows the type until someone changes them.
+    pub fn ensure_schema_default_view(&self, owner_id: &str) -> Result<(), VaultError> {
+        let owner = self
+            .get_object(owner_id)?
+            .ok_or_else(|| VaultError::ObjectNotFound(owner_id.to_string()))?;
+        if !read_views_from_doc(&owner).is_empty() {
+            return Ok(());
+        }
+        let name = match owner.object_type {
+            ObjectType::TypeObject => format!(
+                "All {}",
+                crate::model::type_object::type_plural_name(&owner).to_lowercase()
+            ),
+            ObjectType::PropertyObject => "All objects".to_string(),
+            _ => {
+                return Err(VaultError::InvalidInput(
+                    "only a type or a property has its own page".into(),
+                ))
+            }
+        };
+        self.save_view(owner_id, &ViewDef::new("view-all", &name, ViewLayout::Grid))
     }
 }
 

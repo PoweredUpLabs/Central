@@ -16,7 +16,23 @@ use ui_bridge::UiIntent;
 
 pub fn publish_views_session(window: &CentralShell, session: &ViewsSession) {
     let bridge = window.global::<ViewsUiBridge>();
+    // Leaving a property's page (SHL.RAL.230.002) closes the options beside it.
+    let schema = window.global::<crate::SchemaUiBridge>();
+    let property_page = schema.get_property_page_id();
+    if !property_page.is_empty()
+        && bridge.get_owner_id() == property_page
+        && session.owner_id != property_page.as_str()
+    {
+        schema.set_property_page_id(SharedString::new());
+        schema.set_property_editor_open(false);
+        schema.set_add_option_popover_open(false);
+    }
     bridge.set_owner_id(SharedString::from(session.owner_id.as_str()));
+    bridge.set_page_kind(SharedString::from(session.page_kind.as_str()));
+    bridge.set_page_title(SharedString::from(session.page_title.as_str()));
+    bridge.set_page_subtitle(SharedString::from(session.page_subtitle.as_str()));
+    bridge.set_page_icon(SharedString::from(session.page_icon.as_str()));
+    bridge.set_page_can_create(session.page_can_create);
     bridge.set_active_view_id(SharedString::from(session.active_view_id.as_str()));
     bridge.set_source_types_csv(SharedString::from(session.source_types_csv.as_str()));
     bridge.set_needs_source(session.needs_source);
@@ -488,6 +504,17 @@ pub fn wire_views_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Sender
                 owner_id: owner,
                 view_id,
                 columns,
+            }));
+        });
+    });
+
+    bind(window, &intent_tx, |b, tx, win| {
+        let weak = win.as_weak();
+        b.on_reset_columns(move || {
+            let _ = tx.try_send(UiIntent::Views(ViewsIntent::SetColumns {
+                owner_id: owner_of(&weak),
+                view_id: active_of(&weak),
+                columns: Vec::new(),
             }));
         });
     });
@@ -1251,18 +1278,26 @@ fn publish_grid(bridge: &ViewsUiBridge, session: &ViewsSession, rows: &[UiViewRo
             })
             .collect::<Vec<_>>(),
     )));
-    bridge.set_grid_properties(ModelRc::new(VecModel::from(
-        table
-            .properties
-            .iter()
-            .map(|p| UiGridProperty {
-                key: p.key.as_str().into(),
-                name: p.name.as_str().into(),
-                format: p.format.as_str().into(),
-                visible: p.visible,
-            })
-            .collect::<Vec<_>>(),
-    )));
+    let current = bridge.get_grid_properties();
+    let mut properties: Vec<UiGridProperty> = table
+        .properties
+        .iter()
+        .map(|p| UiGridProperty {
+            key: p.key.as_str().into(),
+            name: p.name.as_str().into(),
+            format: p.format.as_str().into(),
+            visible: p.visible,
+        })
+        .collect();
+    // While the menu is open its rows stay where they are, and so does the keyboard.
+    if bridge.get_open_menu() == "properties" {
+        let places: Vec<SharedString> = current.iter().map(|p| p.key).collect();
+        properties.sort_by_key(|p| {
+            let place = places.iter().position(|key| *key == p.key);
+            place.unwrap_or(usize::MAX)
+        });
+    }
+    bridge.set_grid_properties(crate::sync_rows(current, properties, |a, b| a.key == b.key));
 }
 
 fn grid_cell(cell: &ui_bridge::views::grid::GridCell) -> UiGridCell {

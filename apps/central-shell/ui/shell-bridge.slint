@@ -485,6 +485,8 @@ export global CentralUiBridge {
     callback purge_from_bin(/* object_id */ string);
     callback create_object(/* type_key */ string, /* title */ string, /* initial_status */ string);
     callback open_object(/* obj_id */ string);
+    // CVS.SCM.010.003 type page or SHL.RAL.230.002 property page, on the canvas.
+    callback open_schema_page(/* type or property id */ string);
     callback delete_object(/* obj_id */ string);
     // CVS.BLK.160.201.DSK: bring back an older version as a new change.
     callback restore_object_revision(/* obj_id */ string, /* revision_id */ string);

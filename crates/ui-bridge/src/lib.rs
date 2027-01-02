@@ -30,8 +30,8 @@ pub use privacy::{
     PrivacyOutcome, PrivacyProjection, PrivacyView,
 };
 pub use schema::{
-    apply_schema_intent, content_model_property_rows, content_model_type_rows, format_token,
-    parse_format_token, SchemaIntent, SchemaListRow, ELEVEN_FORMATS,
+    apply_schema_intent, content_model_property_rows, content_model_type_rows, duplicate_property,
+    format_token, parse_format_token, SchemaIntent, SchemaListRow, ELEVEN_FORMATS,
 };
 pub use search::{
     apply_search_intent, PaletteHit, SearchError, SearchIntent, SearchPaletteState, SyncPillStatus,
@@ -339,6 +339,10 @@ pub enum UiIntent {
         initial_status: Option<String>,
     },
     OpenObject {
+        object_id: ObjectId,
+    },
+    /// A type's own page (`CVS.SCM.010.003`) or a property's (`SHL.RAL.230.002`).
+    OpenSchemaPage {
         object_id: ObjectId,
     },
     DeleteObject {
@@ -1222,6 +1226,20 @@ impl UiViewportSnapshot {
             })
             .collect();
 
+        // A type or property that was deleted takes its page with it.
+        if !self.views_session.page_kind.is_empty() {
+            let space = self.views_session.space_id.clone();
+            let listed = if self.views_session.page_kind == "type" {
+                vault.type_objects(&space)
+            } else {
+                vault.property_objects(&space)
+            };
+            let owner_id = &self.views_session.owner_id;
+            if listed.is_ok_and(|docs| !docs.iter().any(|doc| &doc.id == owner_id)) {
+                self.leave_views();
+            }
+        }
+
         // Canonical typed-object query (`ENG.VLT.220.101.COR`) — do not open SQLite here.
         let query_rows: Vec<db_core::ObjectDoc> = if !self.views_session.owner_id.is_empty() {
             let _ = views::refresh_session(vault, &mut self.views_session);
@@ -1425,16 +1443,25 @@ impl UiViewportSnapshot {
             .map(|s| s.name.clone())
             .unwrap_or_else(|| "Personal Space".to_string());
 
+        let on_page = self.active_view_mode_str == "query_view";
         let mut crumbs = vec![
             BreadcrumbSegment {
                 object_id: active_space_id,
                 label: active_space_name,
                 icon_token: "home".to_string(),
             },
-            BreadcrumbSegment {
-                object_id: self.selected_type_key.clone(),
-                label: self.selected_type_plural.clone(),
-                icon_token: "check_box".to_string(),
+            if on_page && self.views_session.page_kind == "property" {
+                BreadcrumbSegment {
+                    object_id: self.views_session.owner_id.clone(),
+                    label: self.views_session.page_title.clone(),
+                    icon_token: "label".to_string(),
+                }
+            } else {
+                BreadcrumbSegment {
+                    object_id: self.selected_type_key.clone(),
+                    label: self.selected_type_plural.clone(),
+                    icon_token: "check_box".to_string(),
+                }
             },
         ];
         if self.active_view_mode_str == "object_editor" {
@@ -1529,9 +1556,7 @@ impl UiViewportSnapshot {
                 self.selected_type_key = type_key.clone();
                 self.active_object_card = None;
                 self.active_view_mode_str = "query_view".to_string();
-                self.views_session.owner_id.clear();
-                self.views_session.active_view_id.clear();
-                self.views_session.needs_source = false;
+                self.leave_views();
                 if self.active_view_tab == "shared_data" {
                     self.active_view_tab = "table".to_string();
                 }
@@ -1550,6 +1575,7 @@ impl UiViewportSnapshot {
                         vault.create_custom_type(&self.sidebar.active_space_id, name, props)
                     {
                         self.selected_type_key = layout.object_type.canonical_name().to_string();
+                        self.leave_views();
                         self.active_object_card = None;
                         self.active_view_mode_str = "query_view".to_string();
                     }
@@ -1603,6 +1629,11 @@ impl UiViewportSnapshot {
                     } else {
                         self.active_view_mode_str = "object_editor".to_string();
                     }
+                }
+            }
+            UiIntent::OpenSchemaPage { object_id } => {
+                if let Ok(Some(doc)) = vault.get_object(object_id) {
+                    self.open_schema_page(vault, &doc);
                 }
             }
             UiIntent::DeleteObject { object_id } => {
@@ -1816,6 +1847,10 @@ impl UiViewportSnapshot {
             }
             UiIntent::SetViewMode { view_mode } => {
                 self.active_view_mode_str = view_mode.clone();
+                // Going back to a plain list leaves a type's or a property's own page.
+                if view_mode == "query_view" && !self.views_session.page_kind.is_empty() {
+                    self.leave_views();
+                }
             }
             UiIntent::SetViewTab { view_tab } => {
                 self.active_view_tab = view_tab.clone();
@@ -2520,6 +2555,44 @@ impl UiViewportSnapshot {
         self.views_session.offset = 0;
         let _ = vault.ensure_query_default_views(&doc.id);
         if let Err(err) = views::refresh_session(vault, &mut self.views_session) {
+            self.views_session.last_error = err.to_string();
+        }
+    }
+
+    fn leave_views(&mut self) {
+        self.views_session.owner_id.clear();
+        self.views_session.active_view_id.clear();
+        self.views_session.needs_source = false;
+        views::clear_page(&mut self.views_session);
+    }
+
+    fn open_schema_page(&mut self, vault: &mut VaultManager, doc: &db_core::ObjectDoc) {
+        if !matches!(
+            doc.object_type,
+            ObjectType::TypeObject | ObjectType::PropertyObject
+        ) {
+            return;
+        }
+        let type_key = db_core::model::type_object::type_key_of(doc)
+            .filter(|_| doc.object_type == ObjectType::TypeObject);
+        if let Some(key) = type_key {
+            self.selected_type_key = vault
+                .resolve_type_from_key(&doc.space_id, &key)
+                .canonical_name()
+                .to_string();
+        }
+        self.active_object_card = None;
+        self.active_view_mode_str = "query_view".to_string();
+        if self.views_session.owner_id != doc.id {
+            self.views_session = views::ViewsSession {
+                owner_id: doc.id.clone(),
+                ..Default::default()
+            };
+        }
+        let opened = vault
+            .ensure_schema_default_view(&doc.id)
+            .and_then(|()| views::refresh_session(vault, &mut self.views_session));
+        if let Err(err) = opened {
             self.views_session.last_error = err.to_string();
         }
     }
@@ -4621,6 +4694,167 @@ mod tests {
             },
         );
         (dir, vault, snapshot)
+    }
+
+    /// A new type with one select property, and two objects: one of the type, one note
+    /// that only carries the property itself.
+    fn seed_schema_pages() -> (
+        tempfile::TempDir,
+        VaultManager,
+        UiViewportSnapshot,
+        String,
+        String,
+    ) {
+        let (dir, vault, mut snapshot) = seed_two_tasks();
+        let space = "space-personal-vault";
+        let kind = vault
+            .create_type_object(space, "errand", "Errand", "Errands", ObjectLayout::Task)
+            .unwrap();
+        let mood = vault
+            .create_property_object(space, "mood", "Mood", PropertyFormat::Select)
+            .unwrap();
+        vault
+            .create_option_object(&mood.id, "Calm", "blue")
+            .unwrap();
+        vault
+            .attach_property_to_type_object(space, "errand", &mood.id)
+            .unwrap();
+        let errand = vault.resolve_type_from_key(space, "errand");
+        vault.create_object(space, errand, "Bank", None).unwrap();
+        let note = vault
+            .create_object(space, ObjectType::Note, "Diary", None)
+            .unwrap();
+        vault
+            .set_object_property(&note.id, "mood", "select", "Calm", true)
+            .unwrap();
+        snapshot.sync_with_vault(&vault);
+        (dir, vault, snapshot, kind.id, mood.id)
+    }
+
+    /// CVS.SCM.010.003 (Type page): one grid row per object, the type's properties as
+    /// columns, New makes the type, and a plain list leaves the page.
+    #[tokio::test]
+    async fn cvs_scm_010_003_type_page_session() {
+        let (_dir, mut vault, mut snapshot, type_id, _) = seed_schema_pages();
+        let open = UiIntent::OpenSchemaPage {
+            object_id: type_id.clone(),
+        };
+        snapshot.apply_intent_with_vault(&mut vault, &open);
+        let session = snapshot.views_session.clone();
+        assert_eq!(snapshot.active_view_mode_str, "query_view");
+        assert_eq!(session.page_kind, "type");
+        assert_eq!(session.page_title, "Errands");
+        assert!(
+            session.page_subtitle.starts_with("1 object · "),
+            "{}",
+            session.page_subtitle
+        );
+        assert_eq!(session.row_titles_csv, "Bank");
+        assert!(
+            session.columns_json.contains("mood"),
+            "{}",
+            session.columns_json
+        );
+        assert_eq!(snapshot.top_bar.breadcrumbs[1].label, "Errands");
+
+        // CVS.QRY.410.203 (Properties menu): hiding a column sticks; clearing the view's
+        // columns follows the type again.
+        let mut columns: Vec<db_core::ViewColumn> =
+            serde_json::from_str(&session.columns_json).unwrap();
+        columns
+            .iter_mut()
+            .find(|c| c.property_key == "mood")
+            .unwrap()
+            .visible = false;
+        let set = |columns| {
+            UiIntent::Views(views::ViewsIntent::SetColumns {
+                owner_id: type_id.clone(),
+                view_id: session.active_view_id.clone(),
+                columns,
+            })
+        };
+        let shows_mood = |snapshot: &UiViewportSnapshot| {
+            let grid: views::grid::GridTable =
+                serde_json::from_str(&snapshot.views_session.grid_json).unwrap();
+            grid.columns.iter().any(|c| c.key == "mood")
+        };
+        snapshot.apply_intent_with_vault(&mut vault, &set(columns));
+        snapshot.apply_intent_with_vault(&mut vault, &open);
+        assert!(!shows_mood(&snapshot));
+        snapshot.apply_intent_with_vault(&mut vault, &set(Vec::new()));
+        assert!(shows_mood(&snapshot));
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::Views(views::ViewsIntent::CreateRow {
+                owner_id: type_id.clone(),
+                view_id: session.active_view_id.clone(),
+            }),
+        );
+        assert_eq!(snapshot.views_session.total, 2);
+        assert!(snapshot
+            .views_session
+            .page_subtitle
+            .starts_with("2 objects · "));
+
+        snapshot.apply_intent_with_vault(
+            &mut vault,
+            &UiIntent::SetViewMode {
+                view_mode: "query_view".into(),
+            },
+        );
+        assert!(snapshot.views_session.owner_id.is_empty());
+        assert!(snapshot.views_session.page_kind.is_empty());
+    }
+
+    /// SHL.RAL.230.002 (Property options): the page lists every holder with the property
+    /// as its first column, and goes away with the property.
+    #[tokio::test]
+    async fn shl_ral_230_002_property_page_session() {
+        let (_dir, mut vault, mut snapshot, _, property_id) = seed_schema_pages();
+        let open = |id: &str| UiIntent::OpenSchemaPage {
+            object_id: id.to_string(),
+        };
+        snapshot.apply_intent_with_vault(&mut vault, &open(&property_id));
+        let session = &snapshot.views_session;
+        assert_eq!(session.page_kind, "property");
+        assert_eq!(session.page_title, "Mood");
+        assert_eq!(session.page_icon, "select");
+        assert!(session.page_can_create);
+        let mut titles: Vec<&str> = session.row_titles_csv.split(',').collect();
+        titles.sort_unstable();
+        assert_eq!(titles, ["Bank", "Diary"]);
+        let columns: Vec<db_core::ViewColumn> =
+            serde_json::from_str(&session.columns_json).unwrap();
+        assert_eq!(columns[0].property_key, "mood");
+        assert_eq!(snapshot.top_bar.breadcrumbs[1].label, "Mood");
+
+        // SHL.RAL.260.204 (Duplicate): a copy with the same options, on no type yet.
+        let copy = duplicate_property(&vault, &property_id).unwrap();
+        let second = duplicate_property(&vault, &property_id).unwrap();
+        assert_ne!(copy, second);
+        assert_eq!(vault.option_objects(&copy).unwrap().len(), 1);
+        snapshot.apply_intent_with_vault(&mut vault, &open(&copy));
+        assert_eq!(snapshot.views_session.page_title, "Mood copy");
+        assert!(!snapshot.views_session.page_can_create);
+        assert!(snapshot.views_session.empty);
+
+        apply_schema_intent(
+            &vault,
+            &SchemaIntent::BinProperty {
+                property_id: copy.clone(),
+            },
+        )
+        .unwrap();
+        snapshot.sync_with_vault(&vault);
+        assert!(snapshot.views_session.page_kind.is_empty());
+
+        // An ordinary object has no such page.
+        let note = vault
+            .create_object("space-personal-vault", ObjectType::Note, "Plain", None)
+            .unwrap();
+        snapshot.apply_intent_with_vault(&mut vault, &open(&note.id));
+        assert!(snapshot.views_session.page_kind.is_empty());
     }
 
     #[tokio::test]

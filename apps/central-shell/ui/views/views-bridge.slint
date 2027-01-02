@@ -231,6 +231,16 @@ export global ViewsUiBridge {
     callback step_schedule(/* delta */ int);
     callback tick_schedule();
     in-out property <string> owner_id: "";
+    // CVS.SCM.010.003 / SHL.RAL.230.002 — "type" or "property" while the canvas shows
+    // that one's own page, else "".
+    in-out property <string> page_kind: "";
+    in-out property <string> page_title: "";
+    in-out property <string> page_subtitle: "";
+    // The type's icon, or the property's format.
+    in-out property <string> page_icon: "";
+    in-out property <bool> page_can_create: false;
+    // Back to the columns the type or property gives.
+    callback reset_columns();
     in-out property <string> active_view_id: "";
     // Query source (`ENG.VLT.320.262.COR`): comma-separated type keys.
     in-out property <string> source_types_csv: "";

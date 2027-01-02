@@ -1198,7 +1198,7 @@ export component SettingsWindow inherits Rectangle {
                         new-label: "New property";
                         open(id) => {
                             CentralUiBridge.settings_modal_open = false;
-                            SchemaUiBridge.edit-property(id);
+                            SchemaUiBridge.property-page(id);
                         }
                         create => {
                             CentralUiBridge.settings_modal_open = false;

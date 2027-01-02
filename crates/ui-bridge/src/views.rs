@@ -590,6 +590,22 @@ pub struct ViewsSession {
     /// True when a Query has no source types yet (Anytype source picker).
     #[serde(default)]
     pub needs_source: bool,
+    /// `type` (`CVS.SCM.010.003`, Type page) or `property` (`SHL.RAL.230.002`, Property
+    /// options) when the views belong to one; empty for a query or a collection.
+    #[serde(default)]
+    pub page_kind: String,
+    /// The type's plural name, or the property's name.
+    #[serde(default)]
+    pub page_title: String,
+    /// "24 objects · 6 properties".
+    #[serde(default)]
+    pub page_subtitle: String,
+    /// The type's icon, or the property's format, for the header tile.
+    #[serde(default)]
+    pub page_icon: String,
+    /// The page can make a new object: a property no type uses has nothing to make.
+    #[serde(default)]
+    pub page_can_create: bool,
 }
 
 impl ViewsSession {
@@ -1322,6 +1338,61 @@ fn mutate_view(
     Ok(())
 }
 
+pub(crate) fn clear_page(session: &mut ViewsSession) {
+    session.page_kind.clear();
+    session.page_title.clear();
+    session.page_subtitle.clear();
+    session.page_icon.clear();
+    session.page_can_create = false;
+}
+
+fn counted(count: usize, one: &str, many: &str) -> String {
+    format!("{count} {}", if count == 1 { one } else { many })
+}
+
+/// The header of a type's or a property's own page.
+fn set_page(
+    vault: &VaultManager,
+    session: &mut ViewsSession,
+    owner: &ObjectDoc,
+) -> Result<(), VaultError> {
+    use db_core::model::{property_object, type_object};
+    let types = vault.source_types_for_owner(owner)?;
+    session.page_can_create = !types.is_empty();
+    session.source_types_csv = types
+        .iter()
+        .map(|t| t.canonical_name().to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    if owner.object_type == ObjectType::TypeObject {
+        let key = type_object::type_key_of(owner).unwrap_or_default();
+        let objects = vault.type_object_count(&owner.space_id, &key)?;
+        let properties: BTreeSet<_> = type_object::type_panel_properties(owner)
+            .into_iter()
+            .chain(type_object::type_featured_properties(owner))
+            .collect();
+        session.page_kind = "type".into();
+        session.page_title = type_object::type_plural_name(owner);
+        session.page_icon = type_object::type_icon(owner);
+        session.page_subtitle = format!(
+            "{} · {}",
+            counted(objects, "object", "objects"),
+            counted(properties.len(), "property", "properties")
+        );
+    } else {
+        session.page_kind = "property".into();
+        session.page_title = property_object::property_name_of(owner);
+        session.page_icon =
+            grid::format_token(Some(property_object::property_format_of(owner))).into();
+        session.page_subtitle = if types.is_empty() {
+            "Not on any type yet".into()
+        } else {
+            format!("On {}", counted(types.len(), "type", "types"))
+        };
+    }
+    Ok(())
+}
+
 pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Result<(), VaultError> {
     if session.owner_id.is_empty() {
         return Ok(());
@@ -1331,8 +1402,9 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
         session.active_view_id = views.first().map(|v| v.id.clone()).unwrap_or_default();
     }
     session.views_json = serde_json::to_string(&views).unwrap_or_else(|_| "[]".into());
+    clear_page(session);
     if let Some(owner) = vault.get_object(&session.owner_id)? {
-        session.space_id = owner.space_id;
+        session.space_id = owner.space_id.clone();
         if owner.object_type == ObjectType::Query {
             let source = vault
                 .evaluate_query_object(&owner.id, Some(&QueryCapability::owner()))
@@ -1348,6 +1420,12 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
                 .collect::<Vec<_>>()
                 .join(",");
             session.needs_source = source.types.is_empty();
+        } else if matches!(
+            owner.object_type,
+            ObjectType::TypeObject | ObjectType::PropertyObject
+        ) {
+            set_page(vault, session, &owner)?;
+            session.needs_source = false;
         } else {
             session.source_types_csv.clear();
             session.needs_source = false;
@@ -1442,12 +1520,20 @@ pub fn refresh_session(vault: &VaultManager, session: &mut ViewsSession) -> Resu
         .filter(|s| !s.is_empty())
         .map(|key| vault.resolve_type_from_key(&session.space_id, key))
         .collect();
+    let own_key = if session.page_kind == "property" {
+        vault
+            .get_object(&session.owner_id)?
+            .and_then(|owner| db_core::model::property_object::property_key_of(&owner))
+    } else {
+        None
+    };
     let columns = grid::effective_columns(
         vault,
         &session.space_id,
         active,
         &filtered.rows,
         &source_types,
+        own_key.as_deref(),
     )?;
     session.columns_json = serde_json::to_string(&columns).unwrap_or_else(|_| "[]".into());
     let table = grid::publish_grid(
@@ -1616,9 +1702,18 @@ fn create_row(vault: &mut VaultManager, session: &ViewsSession) -> Result<String
         .get_object(&session.owner_id)?
         .map(|d| d.space_id)
         .unwrap_or_else(|| "space-personal-vault".into());
-    let type_key = view.default_type_id.as_deref().unwrap_or("task");
-    let object_type = ObjectType::from_canonical_name(type_key)
-        .unwrap_or_else(|| ObjectType::Custom(type_key.to_string()));
+    // A type's page makes that type; a property's page the first type that uses it.
+    let own_type = session.source_types_csv.split(',').next().unwrap_or("");
+    let object_type = match view.default_type_id.as_deref() {
+        Some(key) => vault.resolve_type_from_key(&space_id, key),
+        None if !session.page_kind.is_empty() && own_type.is_empty() => {
+            return Err(VaultError::InvalidInput(
+                "no type uses this property yet".into(),
+            ))
+        }
+        None if !session.page_kind.is_empty() => vault.resolve_type_from_key(&space_id, own_type),
+        None => ObjectType::Task,
+    };
     let from_template = view.default_template_id.as_deref().and_then(|template_id| {
         vault
             .create_object_from_type_template(&space_id, template_id, Some("Untitled"))
