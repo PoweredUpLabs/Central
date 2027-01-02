@@ -114,6 +114,16 @@ pub fn shl_set_070_001_settings_window_pages() {
 
         open_settings(&window).await;
         assert!(ui.get_settings_modal_open());
+        // SHL.RAL.110.003.DSK MenuHeader sits at the top of the Settings rail.
+        one(&window, "SHL.RAL.110.003.DSK");
+        one(&window, "SHL.RAL.120.204.DSK")
+            .single_click(PointerEventButton::Left)
+            .await;
+        assert!(
+            !ui.get_settings_modal_open(),
+            "MenuHeader Back closes settings"
+        );
+        open_settings(&window).await;
         // Opens on General, the first page in Figma.
         let identity = one(&window, "SHL.SET.080.006.DSK");
         assert_eq!(identity.accessible_value().as_deref(), Some("General"));

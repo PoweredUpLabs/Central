@@ -19,6 +19,7 @@ import { SettingsApiSurface } from "../settings-api.slint";
 import { SettingsPrivacySurface, SettingsPrivacyConfirm, SettingsPrivacyToast, SettingsPrivacyBridge } from "../settings-privacy.slint";
 import { ImportExportSurface } from "../import-export.slint";
 import { VaultKeyField } from "../components/vault-key-field.slint";
+import { MenuHeader } from "../rail/rail-parts.slint";
 
 component NavItem inherits Rectangle {
     in property <string> page;
@@ -224,9 +225,17 @@ export component SettingsWindow inherits Rectangle {
             border-bottom-right-radius: 12px;
             VerticalLayout {
                 padding: CentralTokens.spacing-sm;
-                padding-top: CentralTokens.spacing-md;
+                padding-top: CentralTokens.spacing-sm;
                 spacing: 2px;
                 alignment: start;
+                MenuHeader {
+                    title: "Settings";
+                    show-back: true;
+                    back => {
+                        CentralUiBridge.settings_modal_open = false;
+                        CentralUiBridge.confirm_wipe_open = false;
+                    }
+                }
                 NavItem { page: "general"; label: "General"; code: "SHL.SET.080.006.DSK"; icon: CentralIcons.tune; }
                 NavItem { page: "notifications"; label: "Notifications"; code: "SHL.SET.080.002.DSK"; icon: CentralIcons.chat; }
                 NavItem { page: "security"; label: "Security"; code: "SHL.SET.070.001.DSK"; icon: CentralIcons.lock; }
