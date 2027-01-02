@@ -19,7 +19,7 @@ icons, `section-header` and the "section more" button. No new colours or sizes.
 ## How it works
 - One click anywhere on the heading (not the more button) collapses or expands the section.
   The choice is kept for this space.
-- The more button opens `space-rail/section-menu` (the same menu the Types and Recent headings use).
+- The more button opens `left-side-rail/section-menu` (the same menu the Types and Recent headings use).
 - Outside Edit mode the heading cannot be dragged. In Edit mode the Favorites bento shows its
   drag handle and eye (`SHL.RAL.350.301`, `SHL.RAL.350.302`) instead.
 - Keyboard: Enter or Space on the focused heading toggles it.
@@ -28,4 +28,4 @@ icons, `section-header` and the "section more" button. No new colours or sizes.
 `RailSection` in `apps/central-shell/ui/sidebar/rows.slint` draws this heading for every
 section. The Favorites heading text should carry `SHL.RAL.210.012.DSK` as its accessible label.
 Today it carries `SHL.RAL.210.003.DSK`, which the section test
-`shl_ral_020_001_space_rail_anytype_layout` looks for. Change both together.
+`shl_ral_020_001_left_side_rail_anytype_layout` looks for. Change both together.

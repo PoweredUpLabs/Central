@@ -41,7 +41,7 @@ pub fn shl_ent_070_003_layout_holds_at_tile_sizes() {
             if width >= 760.0 {
                 assert!(ch_size.width > 0.0, "dock missing at wide tile {width}");
                 let space: Vec<_> = dewey_select(&window, "SHL.RAL.020.001.DSK#text");
-                assert_eq!(space.len(), 1, "missing space rail at {width}x{height}");
+                assert_eq!(space.len(), 1, "missing left side rail at {width}x{height}");
                 let sp_size = space[0].size();
                 assert!(sp_size.width > 0.0 && sp_size.height > 0.0);
                 assert!(sp_size.width <= width + 1.0 && sp_size.height <= height + 1.0);

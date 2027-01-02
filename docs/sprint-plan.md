@@ -191,7 +191,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Batch:** `v26.10.24b6` (sprint 4)
 
-**Goal.** Zone 2 space rail: overview pin, agents, types, favorites, and the bin.
+**Goal.** Zone 2 left side rail: overview pin, agents, types, favorites, and the bin.
 
 **Out of scope.** Only these fourteen IDs. Bento boards, wiki trees, journal entry, and per-member favorites belong to sprints 19, 23, and 29.
 
@@ -199,7 +199,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **In scope.**
 
-- `SHL.RAL.020.001.DSK` Space rail container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
+- `SHL.RAL.020.001.DSK` Left side rail container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
 - `SHL.RAL.210.009.DSK` Space Pin 1: Space Overview Dashboard button
 - `SHL.SPC.210.101.DSK` Space Agents section listing `system/agent` objects
 - `SHL.SPC.210.201.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`)

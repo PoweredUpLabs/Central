@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 10.0.4**
+**Version: 10.0.5**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **10.0.4** (paired with `dewey-proposed.md` **10.0.4**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **10.0.5** (paired with `dewey-proposed.md` **10.0.5**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -258,13 +258,13 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 
 Full list with names and old codes: §9.4.
 
-- `SHL.RAL.020.001.DSK` Space rail container, active Space title header & top-left show/hide toggle (200 ↔ 0px) (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `SHL.RAL.020.001.DSK` Left side rail container, active Space title header & top-left show/hide toggle (200 ↔ 0px) (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.RAL.210.009.DSK` Space Pin 1: Space Overview Dashboard button (📋)
 - `SHL.RAL.210.001.DSK` Space Agents section listing `system/agent` objects (📋)
 - `SHL.RAL.210.203.DSK` Click Space Agent → open Agent Chat (`AGT.PRF`) (📋)
 - `SHL.RAL.210.204.DSK` + New Agent button in Space Agents section (📋)
 - `SHL.RAL.210.002.DSK` Object Types / Sets tree with live SQLite counts (📋) — prior evidence (unverified, was ✅): (no path noted)
-- `SHL.RAL.210.205.DSK` Click Object Type → route Zone 4 to Query View (component `space-rail`, row) (📋) — prior evidence (unverified, was ✅): (no path noted)
+- `SHL.RAL.210.205.DSK` Click Object Type → route Zone 4 to Query View (component `left-side-rail`, row) (📋) — prior evidence (unverified, was ✅): (no path noted)
 - `SHL.RAL.430.002.DSK` + New Type popover / custom type creation (component `new-type-dialog`) (📋) — prior evidence (unverified, was ✅): `UiIntent::CreateCustomType`
 - `SHL.RAL.210.206.DSK` New object of the type selected in Object Types (`+ New ‹type›`) (📋) — `space-sidebar.slint`; approved 2026-12-03
 - `SHL.RAL.210.003.DSK` Favorites list (📋)
@@ -274,8 +274,8 @@ Full list with names and old codes: §9.4.
 - `SHL.RAL.240.001.DSK` Trash / Bin soft-delete list (📋)
 - `SHL.RAL.240.202.DSK` Restore from Bin (📋)
 - `SHL.RAL.240.203.DSK` Permanent purge from Bin (📋)
-- `SHL.RAL.210.006.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member (component `space-rail`, row) (📋) — `space-sidebar.slint`; test is still a name stub; approved 2026-12-11 (CNTRL-T-025)
-- `SHL.RAL.410.101.DSK` Space switcher popover opened from the space rail header (component `space-switcher-popover`) (📋) — `space-sidebar.slint`; approved 2026-12-11 (CNTRL-T-022)
+- `SHL.RAL.210.006.DSK` Recently opened stays on this device; recently edited can include the whole space or only the current member (component `left-side-rail`, row) (📋) — `space-sidebar.slint`; test is still a name stub; approved 2026-12-11 (CNTRL-T-025)
+- `SHL.RAL.410.101.DSK` Space switcher popover opened from the left side rail header (component `space-switcher-popover`) (📋) — `space-sidebar.slint`; approved 2026-12-11 (CNTRL-T-022)
 - `SHL.RAL.420.101.DSK` New object menu row "⋯" trigger (📋) — `sidebar/create-menu.slint` (#196)
 - `SHL.RAL.420.201.DSK` Set as default action in the New object menu row menu (📋) — `sidebar/create-menu.slint` (#196)
 - `SHL.RAL.420.202.DSK` Open type action in the New object menu row menu (opens type page via `SHL.RAL.210.205`) (📋) — `sidebar/create-menu.slint` (#196)
@@ -510,7 +510,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 **CVS.SCM — Schema, Types & Templates Manager**
 
-- `CVS.SCM.010.001.DSK` Schema & types panel frame and the Types button that opens it (component `space-rail`, row) (📋) — `cvs-scm.slint` / space sidebar; approved 2026-12-03
+- `CVS.SCM.010.001.DSK` Schema & types panel frame and the Types button that opens it (component `left-side-rail`, row) (📋) — `cvs-scm.slint` / space sidebar; approved 2026-12-03
 - `CVS.SCM.010.002.DSK` Templates and property library overlay frame and its close button (📋) — `sprint-16.slint`; approved 2026-12-03
 - `CVS.SCM.210.201.DSK` Custom ObjectType creation (📋) — prior evidence (unverified, was 🧪): `CreateCustomType` modal; not full inspector
 - `CVS.SCM.210.202.DSK` Property schema designer / type inspector (📋)
@@ -819,7 +819,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **839** live codes in 10.0.4 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **839** live codes in 10.0.5 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -941,7 +941,7 @@ Full remap YAML: `docs/taxonomy/v4-remap-from-v2.yaml`.
 | object-page Title-first | `CVS.BLK.140.003.DSK` |
 | text-block / heading-block | `CVS.BLK.210.102.DSK` / `CVS.BLK.210.103.DSK` |
 | to-do / code / divider blocks | `CVS.BLK.210.201.DSK` / `.210.202` / `.210.203` (settled 2026-12-25; quote is part of `.210.306`) |
-| space-rail | `SHL.RAL.020.001.DSK` (single merged row) |
+| left-side-rail | `SHL.RAL.020.001.DSK` (single merged row) |
 | bento edit band | `SHL.RAL.350.207–404.DSK` |
 | bento · Space links | `SHL.RAL.210.010.DSK` |
 | New object (rail) + `420` create cluster | `SHL.RAL.120.202.DSK`, `SHL.RAL.420.101–204`, `420.301`, `420.401.DSK` |
@@ -956,7 +956,7 @@ Primitives without composite surface codes are reserved in Figma under **`group 
 
 ### 8.4 Repo follow-up (not automatic)
 
-When sprint/YAML catches up: wiki folder vs space rail on `SHL.RAL.020.001`, Space home `110.202` vs bento links `110.203`, and behavior vs UI splits on calendar/timeline — see Project store `docs/dewey-index-design-antigrav-2026-12-11.md` §7.
+When sprint/YAML catches up: wiki folder vs left side rail on `SHL.RAL.020.001`, Space home `110.202` vs bento links `110.203`, and behavior vs UI splits on calendar/timeline — see Project store `docs/dewey-index-design-antigrav-2026-12-11.md` §7.
 
 ### 8.5 Figma component codes assigned 2026-12-14 (2.1.0)
 
@@ -1091,10 +1091,10 @@ Second pass of the same approval as §8.5 (Powerline, 2026-12-14): every Team Li
 
 | Code | Figma component | Node |
 |---|---|---|
-| `SHL.RAL.110.001.DSK` | space-rail/workspace-header (draft) | `354:9061` |
+| `SHL.RAL.110.001.DSK` | left-side-rail/workspace-header (draft) | `354:9061` |
 | `SHL.RAL.210.007.DSK` | Left side rail Bento · Bin (was widget · Bin) | `110:909` |
 | `SHL.RAL.240.001.DSK` | bin-page | `44:564` |
-| `SHL.RAL.410.102.DSK` | space-rail/space-menu (draft) | `354:9089` |
+| `SHL.RAL.410.102.DSK` | left-side-rail/space-menu (draft) | `354:9089` |
 | `SHL.ENT.011.074.DSK` | list-item (primitive, replaces menu/base-row) | `354:78` |
 | `SHL.ENT.011.075.DSK` | app-pin (**retired**, archived in Figma) | archived |
 | `SHL.ENT.011.076.DSK` | badge (remote component; tag only, on Row · Badges) | `244:661` |
@@ -1784,7 +1784,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.001.001.DSK` | Shared side rail frame, left or right | new |
 | `SHL.RAL.001.002.DSK` | Both side rails around the canvas | new |
 | `SHL.RAL.001.301.DSK` | Side rail resize handle | new |
-| `SHL.RAL.020.001.DSK` | Space rail: the left side rail in its default mode | `SHL.ARL.010.001`, `SHL.ARL.260.201` |
+| `SHL.RAL.020.001.DSK` | Left side rail: the left side rail in its default mode | `SHL.ARL.010.001`, `SHL.ARL.260.201` |
 | `SHL.RAL.020.002.DSK` | Space bentos: the left side rail in Edit mode | `SHL.ARL.260.227` |
 | `SHL.RAL.020.003.DSK` | Conflict card: the left side rail with a conflict in the top slot | `SHL.ARL.260.228` |
 | `SHL.RAL.020.101.DSK` | Optional three-pane layout that keeps a tree visible | `SHL.ARL.270.101` |
@@ -1906,7 +1906,7 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 | `SHL.RAL.360.002.DSK` | Section arrow beside a section heading (`side-rail/section-arrow`) | new |
 | `SHL.RAL.410.101.DSK` | Space switcher | `SHL.ARL.410.101` |
 | `SHL.RAL.410.102.DSK` | Space menu | `SHL.ARL.420.206` |
-| `SHL.RAL.410.103.DSK` | Types section menu (New type), library `space-rail/types-menu` (draft) | `2404:28801` |
+| `SHL.RAL.410.103.DSK` | Types section menu (New type), library `left-side-rail/types-menu` (draft) | `2404:28801` |
 | `SHL.RAL.410.104.DSK` | Section menu (Hide section, Manage sections) (draft) | `2409:122516` |
 | `SHL.RAL.410.105.DSK` | Favorites and Recent section menu, with list or bentos (draft) | `2409:122585` |
 | `SHL.RAL.410.201.DSK` | Delete a Space, name typed to confirm | `SHL.ARL.110.303` |
@@ -1945,6 +1945,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 10.0.5 (2027-01-01)
+
+**PATCH.** Powerline, 2026-12-31 (queue item 5, Option A, #1131): Component & prose rename only, no code changes. `space-rail/*` / Space rail (`SHL.RAL.*`) is now `left-side-rail/*` / left side rail across code, tests, docs, wiring map, and live rows of this file. Historical entries stay as written.
 
 ### 10.0.4 (2027-01-01)
 

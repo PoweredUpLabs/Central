@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RAL.350.207.DSK` — Edit bentos control on the space rail.
+//! Dewey: `SHL.RAL.350.207.DSK` — Edit bentos control on the left side rail.
 
 mod common;
 

@@ -1,5 +1,5 @@
 //! Dewey: `SHL.RAL.410.103.DSK` and `SHL.RAL.410.104.DSK` — the section menus that open from the
-//! ellipsis on a left rail section heading (Figma `space-rail/types-menu` and `section-menu`).
+//! ellipsis on a left rail section heading (Figma `left-side-rail/types-menu` and `section-menu`).
 
 mod common;
 

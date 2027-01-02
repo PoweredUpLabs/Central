@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RAL.350.102.DSK` — manage space-rail sections (reorder, hide, restore).
+//! Dewey: `SHL.RAL.350.102.DSK` — manage left-side-rail sections (reorder, hide, restore).
 
 mod common;
 
