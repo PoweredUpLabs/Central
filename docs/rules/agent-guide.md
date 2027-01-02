@@ -30,7 +30,7 @@ data model, guardrails; wins over the guide).
 
 ## 2. Before you start
 
-1. `git fetch` first, then branch from the latest `staging` (or from an open
+1. `git fetch` first, then branch from the latest `dev` (or from an open
    PR's branch if your work depends on it).
 2. Read [`docs/status/current-focus.md`](../status/current-focus.md) and the
    top of [`CHANGELOG.md`](../../CHANGELOG.md), then list open PRs. If an open PR
@@ -121,6 +121,7 @@ These live in `crates/db-core/tests/dev_ops_*.rs` and check the repo itself:
 - `dev_ops_020_202`: all four testing and release workflows (`cargo-test.yml`,
   `omarchy.yml`, `linux-release.yml`, `win11-shell.yml`) are deprecated and
   `workflow_dispatch` only, with no push or pull request triggers.
+  `branch-flow.yml` is the one exception: it runs on PRs into `dev` and `staging`.
 - `dev_ops_080_101`: plugin layout. Plugins depend only on `central-plugin-sdk`;
   `docs/testing/plugin-core-deps-exceptions.txt` may only shrink.
 
@@ -129,22 +130,25 @@ These live in `crates/db-core/tests/dev_ops_*.rs` and check the repo itself:
 Multi-agent swarm pacing, conservative context limits, model tiers, lanes and cron rules live in
 [`swarm-playbook.md`](swarm-playbook.md).
 
-- **Work goes to `staging`.** Branch from `staging`, open the PR against
-  `staging`. Never push to `main` (release only). Don't force-push or rebase
-  someone else's branch.
-- **Rebase on staging twice.** Run `git fetch` and rebase your own branch on
-  the latest `staging` before you start work and again just before you open
-  the PR, so it merges cleanly and you never redo or undo work already on
-  `staging`. If the rebase conflicts in Dewey or catalog files
-  (`docs/taxonomy/`, `docs/catalog/`, `docs/types-and-properties/`), stop and flag
-  Powerline; don't resolve those conflicts yourself.
-- **0.1.0 is the MVP.** Until it ships, finished work merges into `staging`
-  quickly; bug testing and fixes follow on `staging`.
-- **Merge conflicts: `staging` wins.** Resolve toward what's on `staging`. If
-  that would drop real feature work, stop and say so in the PR instead.
+- **Branch flow:** agent branch → batch branch → `dev` → `staging`.
+  Agents branch from `dev` and open their PR into the current batch branch.
+  A batch branch is `VYY.MM.DD.BX` (for example `V27.01.01.B1`), cut from `dev`;
+  the current one is the newest not yet merged into `dev`. If there is none,
+  create it from `dev`. The batch is built and tested as a unit, then goes to
+  `dev` by PR, and `dev` goes to `staging` by PR. `main` is release only.
+- **Agents never merge anywhere**, their own PRs included, and never push to
+  `dev`, `staging` or `main`. Don't force-push or rebase someone else's branch.
+- **Rebase on dev twice.** Run `git fetch` and rebase your own branch on the
+  latest `dev` before you start work and again just before you open the PR. If
+  the rebase conflicts in Dewey or catalog files (`docs/taxonomy/`,
+  `docs/catalog/`, `docs/types-and-properties/`), stop and flag Powerline; don't
+  resolve those conflicts yourself.
+- **Merge conflicts: `dev` wins.** Resolve toward what's on `dev`. If that would
+  drop real feature work, stop and say so in the PR instead.
 - **PR gate**: Lattice QA plus the agent's local test summary pasted in the PR.
-  GitHub checks are not a gate; Actions does not run on pushes or PRs. The website
-  publishing workflow `pages-build-deployment` stays enabled.
+  `dev` and `staging` also require the `branch-flow` check
+  (`.github/workflows/branch-flow.yml`), which only checks where a PR comes from.
+  The website publishing workflow `pages-build-deployment` stays enabled.
 - **PR title** starts with the work item ID: `CNTRL-F-008 Create notes`.
   **PR body**: a *Before:* paragraph, an *After:* paragraph, a short *How*, the
   local-check summary lines, then `Closes #N`. Name Dewey codes you touched.
