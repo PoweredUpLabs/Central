@@ -10,7 +10,8 @@ use tokio::sync::mpsc;
 use ui_bridge::{apply_search_intent, SearchIntent, SearchPaletteState, SyncPillStatus, UiIntent};
 
 use crate::{
-    CentralShell, CentralUiBridge, TitleMenuBridge, UiNotification, UiObjectCard, UiSearchHit,
+    CentralShell, CentralUiBridge, TitleMenuBridge, UiAllObjectRow, UiNotification, UiObjectCard,
+    UiSearchHit,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -799,6 +800,105 @@ pub fn install_topbar_with_vault(
                 bridge.set_notification_inbox_open(false);
                 bridge.invoke_open_object(target_object_id);
             }
+        });
+
+    // CVS.QRY.210.101.DSK — refresh All Objects page rows from the live vault (or re-sort loaded rows).
+    let weak = window.as_weak();
+    let vault_all_objects = vault.clone();
+    window
+        .global::<CentralUiBridge>()
+        .on_refresh_all_objects(move || {
+            let Some(win) = weak.upgrade() else {
+                return;
+            };
+            let bridge = win.global::<CentralUiBridge>();
+            let space_id = bridge.get_active_space_id().to_string();
+            let query = bridge.get_all_objects_query().trim().to_lowercase();
+            let type_filter = bridge.get_all_objects_type_filter().to_string();
+            let status_filter = bridge.get_all_objects_status_filter().to_string();
+            let sort_asc = bridge.get_all_objects_sort_asc();
+
+            let loaded = if space_id.is_empty() {
+                None
+            } else {
+                with_search_vault(vault_all_objects.as_deref(), |v| {
+                    v.list_space_objects(&space_id, None, Some(&QueryCapability::owner()))
+                        .ok()
+                })
+                .flatten()
+            };
+
+            let mut rows: Vec<UiAllObjectRow> = match loaded {
+                Some(docs) => docs
+                    .into_iter()
+                    .filter(|doc| !doc.object_type.canonical_name().starts_with("system/"))
+                    .map(|doc| {
+                        let status = doc
+                            .public_properties
+                            .get("status")
+                            .or_else(|| doc.private_properties.get("status"))
+                            .and_then(|v| v.as_text())
+                            .unwrap_or("")
+                            .to_string();
+                        let updated_label = chrono::DateTime::from_timestamp_millis(doc.updated_at)
+                            .map(|dt| {
+                                dt.with_timezone(&chrono::Local)
+                                    .format("%b %-d")
+                                    .to_string()
+                            })
+                            .unwrap_or_default();
+                        UiAllObjectRow {
+                            id: SharedString::from(doc.id.as_str()),
+                            title: SharedString::from(doc.title()),
+                            type_name: SharedString::from(doc.object_type.display_name()),
+                            status: SharedString::from(status.as_str()),
+                            owner_initials: SharedString::from("PL"),
+                            updated_label: SharedString::from(updated_label.as_str()),
+                            selected: false,
+                        }
+                    })
+                    .filter(|row| {
+                        (query.is_empty() || row.title.to_lowercase().contains(&query))
+                            && (type_filter == "Any" || row.type_name.as_str() == type_filter)
+                            && (status_filter == "Any" || row.status.as_str() == status_filter)
+                    })
+                    .collect(),
+                None => {
+                    let existing: Vec<UiAllObjectRow> = bridge.get_all_objects().iter().collect();
+                    if !existing.is_empty() {
+                        existing
+                    } else {
+                        bridge
+                            .get_query_objects()
+                            .iter()
+                            .map(|card| UiAllObjectRow {
+                                id: card.id,
+                                title: card.title,
+                                type_name: card.type_name,
+                                status: card.status,
+                                owner_initials: SharedString::from("PL"),
+                                updated_label: card.updated_at_label,
+                                selected: false,
+                            })
+                            .collect()
+                    }
+                }
+            };
+
+            rows.sort_by(|a, b| {
+                let cmp = a
+                    .status
+                    .to_lowercase()
+                    .cmp(&b.status.to_lowercase())
+                    .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()));
+                if sort_asc {
+                    cmp
+                } else {
+                    cmp.reverse()
+                }
+            });
+
+            bridge.set_all_objects(ModelRc::new(VecModel::from(rows)));
         });
 
     let bridge = window.global::<CentralUiBridge>();

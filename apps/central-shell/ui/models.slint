@@ -196,3 +196,14 @@ export struct UiNotification {
     unread: bool,
     object_id: string,
 }
+
+// CVS.QRY.210.101.DSK — one row on the All Objects page (#716).
+export struct UiAllObjectRow {
+    id: string,
+    title: string,
+    type_name: string,
+    status: string,
+    owner_initials: string,
+    updated_label: string,
+    selected: bool,
+}
