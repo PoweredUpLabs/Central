@@ -1565,6 +1565,19 @@ export component ObjectPageEditor inherits Flickable {
             }
         }
 
+        MenuItem {
+            label: "Switch template";
+            meta: "Coming soon";
+            icon: CentralIcons.sync;
+            has-icon: true;
+            dewey: "CVS.BLK.400.302.DSK";
+            value: "switch";
+            clicked => {
+                TemplatesUiBridge.switch-until-edit(TemplatesUiBridge.selected_template_id);
+                root.object-menu-open = false;
+            }
+        }
+
         MenuDivider { }
 
         MenuItem {
