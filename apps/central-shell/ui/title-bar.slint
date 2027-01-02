@@ -38,10 +38,12 @@ component WindowButton inherits Rectangle {
 
 export component TitleBar inherits Rectangle {
     in property <string> tab-label;
+    in property <bool> central-menu-open: false;
     callback drag-window();
     callback minimize();
     callback toggle-maximize();
     callback close-window();
+    callback toggle-central-menu();
 
     height: 44px;
     background: CentralTokens.color-surface-background;
@@ -65,23 +67,59 @@ export component TitleBar inherits Rectangle {
         double-clicked => { root.toggle-maximize(); }
     }
 
-    Image {
-        x: 18px;
-        y: 12px;
-        width: 20px;
-        height: 20px;
-        source: @image-url("../assets/brand/central-mark.png");
-    }
-    Text {
-        x: 45.64px;
-        height: parent.height;
-        text: "central";
-        color: CentralTokens.color-text-white;
-        font-family: "Inter";
-        font-size: 19.76px;
-        font-weight: 700;
-        vertical-alignment: center;
-        accessible-role: none;
+    // SHL.TTL.410.101.DSK — Central menu trigger (brand lockup pill).
+    Rectangle {
+        x: 10px;
+        y: 6px;
+        width: 112px;
+        height: 32px;
+        border-radius: self.height / 2;
+        background: root.central-menu-open || brand-touch.has-hover
+            ? CentralTokens.color-bg-surface-elevated
+            : transparent;
+        border-width: brand-keys.has-focus ? 2px : 0px;
+        border-color: CentralTokens.color-border-focus;
+        accessible-role: button;
+        accessible-label: "SHL.TTL.410.101.DSK";
+        accessible-description: "Central menu";
+        accessible-value: root.central-menu-open ? "open" : "closed";
+        accessible-action-default => { root.toggle-central-menu(); }
+        forward-focus: brand-keys;
+
+        Image {
+            x: 8px;
+            y: 6px;
+            width: 20px;
+            height: 20px;
+            source: @image-url("../assets/brand/central-mark.png");
+        }
+        Text {
+            x: 35.64px;
+            height: parent.height;
+            text: "central";
+            color: CentralTokens.color-text-white;
+            font-family: "Inter";
+            font-size: 19.76px;
+            font-weight: 700;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+
+        brand-keys := FocusScope {
+            focus-on-click: false;
+            key-pressed(event) => {
+                if event.text == " " || event.text == Key.Return {
+                    root.toggle-central-menu();
+                    return accept;
+                }
+                reject
+            }
+        }
+
+        brand-touch := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.toggle-central-menu(); }
+        }
     }
 
     Rectangle {

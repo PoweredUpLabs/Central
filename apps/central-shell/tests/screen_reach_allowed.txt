@@ -58,4 +58,3 @@ tol-tools-dock.slint::TolToolsDock
 tol-vot.slint::TolVotBoard
 tol-vot.slint::TolVotPollsCard
 tol-vot.slint::TolVotSchemaCard
-topbar/central-menu.slint::CentralMenu

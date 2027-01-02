@@ -40,6 +40,7 @@ import { SpaceSettingsWindow } from "space-settings.slint";
 import { ZoneTopbar } from "topbar.slint";
 import { FindBar } from "components/find-bar.slint";
 import { TitleMenuBridge, WindowMenu, RecentMenu } from "title-menus.slint";
+import { CentralMenu } from "topbar/central-menu.slint";
 export { TitleMenuBridge }
 import { PluginUiBridge } from "plugin-slots.slint";
 export { PluginUiBridge, UiPluginTopbarBtn, UiPluginStatusItem, UiPluginChannelPin, UiPluginSpaceSection, UiPluginSpaceRow, UiPanelNode } from "plugin-slots.slint";
@@ -1423,10 +1424,83 @@ export component CentralShell inherits Window {
         width: root.width;
         tab-label: SettingsUiBridge.pin_locked ? ""
             : ShlBnt.open ? "home" : CentralUiBridge.breadcrumb_current;
+        central-menu-open: TitleMenuBridge.open == "central";
+        toggle-central-menu => {
+            TitleMenuBridge.open = TitleMenuBridge.open == "central" ? "" : "central";
+        }
         drag-window => { root.drag-window(); }
         minimize => { root.minimize-window(); }
         toggle-maximize => { root.toggle-maximize-window(); }
         close-window => { root.close-window(); }
+    }
+
+    // SHL.TTL.410.101.DSK — Central menu under the title-bar brand lockup (#694).
+    if root.title-bar-shown && TitleMenuBridge.open == "central" : Rectangle {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        z: 95;
+        background: transparent;
+
+        // dewey-exempt: backdrop, click outside closes Central menu
+        TouchArea {
+            clicked => { TitleMenuBridge.open = ""; }
+        }
+
+        CentralMenu {
+            x: 12px;
+            y: 44px;
+            open: true;
+            close => { TitleMenuBridge.open = ""; }
+            file => {
+                TitleMenuBridge.open = "";
+                CentralUiBridge.quick_new_object_open = true;
+            }
+            edit => {
+                TitleMenuBridge.open = "";
+                if CentralUiBridge.active_view_mode == "object_editor" {
+                    CentralUiBridge.find_open = true;
+                } else {
+                    CentralUiBridge.search_palette_open = true;
+                }
+            }
+            window => { TitleMenuBridge.open = "window"; }
+            settings => {
+                SettingsUiBridge.settings_tab = "general";
+                CentralUiBridge.settings_modal_open = true;
+                TitleMenuBridge.open = "";
+            }
+            check-updates => {
+                SettingsUiBridge.settings_tab = "updates";
+                CentralUiBridge.settings_modal_open = true;
+                TitleMenuBridge.open = "";
+            }
+            help => {
+                SettingsUiBridge.settings_tab = "shortcuts";
+                CentralUiBridge.settings_modal_open = true;
+                TitleMenuBridge.open = "";
+            }
+            about => {
+                SettingsUiBridge.settings_tab = "updates";
+                CentralUiBridge.settings_modal_open = true;
+                TitleMenuBridge.open = "";
+            }
+            lock-vault => {
+                TitleMenuBridge.open = "";
+                if SettingsUiBridge.pin_set {
+                    SettingsUiBridge.lock-now();
+                    SettingsUiBridge.pin_locked = true;
+                } else {
+                    SettingsUiBridge.settings_tab = "security";
+                    CentralUiBridge.settings_modal_open = true;
+                }
+            }
+            quit => {
+                TitleMenuBridge.open = "";
+                root.close-window();
+            }
+        }
     }
 
     // Sprint 50 — first-run / upgrade phrase notice
