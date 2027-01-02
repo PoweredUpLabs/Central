@@ -1,65 +1,148 @@
 // Central menu (`#694`, `CNTRL-F-373`).
 // Source: Team Library `NBPi6LZ9HKe2En69WBqo7N` node `313:401`.
-import { CentralTokens } from "../design-tokens.slint";
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { ListItem } from "../components/list-item.slint";
+import { MenuDivider } from "../components/menu-divider.slint";
 
 export component CentralMenu inherits Rectangle {
     in-out property <bool> open: false;
-    callback new-window();
+    callback file();
+    callback edit();
+    callback window();
     callback settings();
-    callback shortcuts();
     callback check-updates();
+    callback help();
+    callback about();
     callback lock-vault();
     callback quit();
+    callback close();
 
-    width: 240px;
+    width: 280px;
     height: root.open ? menu-col.preferred-height : 0px;
     visible: root.open;
-    border-radius: CentralTokens.radius-md;
-    background: CentralTokens.color-bg-surface-elevated;
-    border-width: 1px;
-    border-color: CentralTokens.color-border-subtle;
+    border-radius: CentralTokens.radius-lg;
+    background: CentralTokens.color-surface;
+    border-width: 0px;
+    drop-shadow-blur: 12px;
+    drop-shadow-offset-y: 2px;
+    drop-shadow-color: CentralTokens.color-shadow-elevation;
+    forward-focus: keys;
     accessible-role: list;
     accessible-label: "SHL.TTL.410.101.DSK";
+    accessible-value: root.open ? "open" : "closed";
+
+    init => {
+        if root.open {
+            keys.focus();
+        }
+    }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.close();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    // Absorb clicks inside the menu padding so they do not hit the backdrop.
+    // dewey-exempt: menu surface click absorber
+    TouchArea { }
 
     menu-col := VerticalLayout {
-        padding: CentralTokens.spacing-xs;
-        spacing: 2px;
+        padding: CentralTokens.spacing-sm;
+        spacing: CentralTokens.spacing-xs;
 
-        for item[idx] in [
-            "New window",
-            "Settings",
-            "Keyboard shortcuts",
-            "Check for updates",
-            "Lock Central",
-            "Quit Central",
-        ] : Rectangle {
-            height: 30px;
-            border-radius: CentralTokens.radius-sm;
-            background: ta.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+        ListItem {
+            has-icon: true;
+            icon: CentralIcons.rail-file;
+            label: "File";
+            code: "SHL.TTL.410.101.DSK";
+            value: "file";
+            clicked => { root.file(); }
+        }
 
-            Text {
-                x: CentralTokens.spacing-sm;
-                text: item;
-                color: idx == 5 ? CentralTokens.color-label-red : CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-body-sm;
-                vertical-alignment: center;
-            }
+        MenuDivider { }
 
-            ta := TouchArea {
-                mouse-cursor: pointer;
-                accessible-role: button;
-                accessible-label: "SHL.TTL.410.101.DSK";
-                accessible-value: item;
-                clicked => {
-                    if idx == 0 { root.new-window(); }
-                    if idx == 1 { root.settings(); }
-                    if idx == 2 { root.shortcuts(); }
-                    if idx == 3 { root.check-updates(); }
-                    if idx == 4 { root.lock-vault(); }
-                    if idx == 5 { root.quit(); }
-                    root.open = false;
-                }
-            }
+        ListItem {
+            has-icon: true;
+            icon: CentralIcons.edit;
+            label: "Edit";
+            code: "SHL.TTL.410.101.DSK";
+            value: "edit";
+            clicked => { root.edit(); }
+        }
+
+        ListItem {
+            has-icon: true;
+            icon: CentralIcons.window;
+            label: "Window";
+            code: "SHL.TTL.410.101.DSK";
+            value: "window";
+            clicked => { root.window(); }
+        }
+
+        ListItem {
+            has-icon: true;
+            icon: CentralIcons.settings;
+            label: "Settings";
+            hotkey: "Ctrl+,";
+            code: "SHL.TTL.410.101.DSK";
+            value: "settings";
+            clicked => { root.settings(); }
+        }
+
+        MenuDivider { }
+
+        ListItem {
+            has-icon: true;
+            icon: CentralIcons.update;
+            label: "Check for updates";
+            code: "SHL.TTL.410.101.DSK";
+            value: "check-updates";
+            clicked => { root.check-updates(); }
+        }
+
+        ListItem {
+            has-icon: true;
+            icon: CentralIcons.help-outline;
+            label: "Help";
+            code: "SHL.TTL.410.101.DSK";
+            value: "help";
+            clicked => { root.help(); }
+        }
+
+        ListItem {
+            has-icon: true;
+            icon: CentralIcons.info;
+            label: "About Central";
+            code: "SHL.TTL.410.101.DSK";
+            value: "about";
+            clicked => { root.about(); }
+        }
+
+        MenuDivider { }
+
+        ListItem {
+            has-icon: true;
+            icon: CentralIcons.lock;
+            label: "Lock Central";
+            hotkey: "Ctrl+L";
+            code: "SHL.TTL.410.101.DSK";
+            value: "lock-vault";
+            clicked => { root.lock-vault(); }
+        }
+
+        ListItem {
+            has-icon: true;
+            icon: CentralIcons.logout;
+            label: "Quit Central";
+            hotkey: "Ctrl+Q";
+            code: "SHL.TTL.410.101.DSK";
+            value: "quit";
+            clicked => { root.quit(); }
         }
     }
 }
