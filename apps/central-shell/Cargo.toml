@@ -121,3 +121,7 @@ harness = false
 name = "eng"
 harness = false
 
+
+[[test]]
+name = "kiwi"
+harness = false
