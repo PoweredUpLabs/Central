@@ -52,7 +52,20 @@ export component MenuHeading inherits HorizontalLayout {
         height: 22px;
         y: (parent.height - self.height) / 2;
         border-radius: CentralTokens.radius-xs;
+        border-width: action-keys.has-focus ? 2px : 0px;
+        border-color: CentralTokens.color-border-focus;
+        forward-focus: action-keys;
         background: action-touch.has-hover ? CentralTokens.color-bg-surface-active : transparent;
+        action-keys := FocusScope {
+            width: 0px;
+            key-pressed(event) => {
+                if (event.text == " " || event.text == Key.Return) {
+                    root.action-clicked();
+                    return accept;
+                }
+                reject
+            }
+        }
         action-text := Text {
             text: root.action;
             color: CentralTokens.color-text-secondary;
@@ -64,6 +77,7 @@ export component MenuHeading inherits HorizontalLayout {
             accessible-role: button;
             accessible-label: root.action-dewey;
             accessible-value: root.action-value;
+            accessible-action-default => { root.action-clicked(); }
             clicked => { root.action-clicked(); }
         }
     }
@@ -184,7 +198,21 @@ export component BarIconButton inherits Rectangle {
     width: 28px;
     height: 28px;
     border-radius: CentralTokens.radius-sm;
+    border-width: keys.has-focus ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
+    forward-focus: keys;
     background: root.active ? CentralTokens.color-bg-surface-active : touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+
+    keys := FocusScope {
+        width: 0px;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
 
     Image {
         source: root.icon;
@@ -197,6 +225,7 @@ export component BarIconButton inherits Rectangle {
         accessible-role: button;
         accessible-label: root.dewey;
         accessible-value: root.value;
+        accessible-action-default => { root.clicked(); }
         clicked => { root.clicked(); }
     }
 }

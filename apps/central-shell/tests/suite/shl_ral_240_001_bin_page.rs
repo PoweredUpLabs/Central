@@ -69,9 +69,28 @@ fn press(window: &central_shell::CentralShell, key: slint::platform::Key) {
 pub fn shl_ral_240_001_bin_page() {
     // Deleted objects reach the bin on the bridge first.
     crate::shl_ral_240_001::bin_lists_soft_deleted_objects();
-    crate::i_slint_backend_testing::init_integration_test_with_system_time();
+    if std::env::var_os("CENTRAL_SHOT_DIR").is_some() {
+        slint::platform::set_platform(Box::new(::i_slint_backend_testing::TestingBackend::new(
+            ::i_slint_backend_testing::TestingBackendOptions {
+                mock_time: false,
+                threading: true,
+                renderer_name: Some("software".into()),
+            },
+        )))
+        .expect("testing backend already initialized");
+    } else {
+        crate::i_slint_backend_testing::init_integration_test_with_system_time();
+    }
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
+        if std::env::var_os("CENTRAL_SHOT_DIR").is_some() {
+            let catalog = central_shell::load_shell_font_catalog();
+            let bridge = window.global::<central_shell::CentralUiBridge>();
+            bridge.set_ui_font_family(catalog.ui_family.into());
+            bridge.set_icon_font_family(catalog.icon_set.into());
+            bridge.set_icon_count(catalog.icon_count as i32);
+            bridge.set_fonts_loaded(true);
+        }
         window.show().unwrap();
         window
             .window()
@@ -92,6 +111,7 @@ pub fn shl_ral_240_001_bin_page() {
             row("b", "Test invoice", "Invoice", "Nov 28"),
             row("c", "Draft tweet", "Page", "Nov 20"),
         ]))));
+        sidebar.set_bin_tab_count(3);
         let log: Rc<RefCell<Vec<String>>> = Rc::default();
         let opens = Rc::new(Cell::new(0));
         let closes = Rc::new(Cell::new(0));
@@ -143,8 +163,61 @@ pub fn shl_ral_240_001_bin_page() {
             empty.absolute_position().x > page.absolute_position().x + page.size().width - 200.0,
             "Empty bin sits at the right"
         );
-        for head in ["Name", "Type", "Deleted", "Actions"] {
+        for head in ["Name", "Type", "Deleted by", "Deleted", "Actions"] {
             assert_eq!(texts(&window, head).len(), 1, "{head} column");
+        }
+        assert!(
+            dewey_select(&window, "SHL.ENT.011.001.DSK").len() >= 3,
+            "Deleted by avatar rendered for each row"
+        );
+
+        // Optional 1:1 visual screenshot capture (full 1440x900 + Bin page crop).
+        if let Ok(dir) = std::env::var("CENTRAL_SHOT_DIR") {
+            let dir_path = std::path::Path::new(&dir);
+            slint::platform::update_timers_and_animations();
+            let pixels = window.window().take_snapshot().expect("snapshot");
+            let full = image::RgbaImage::from_raw(
+                pixels.width(),
+                pixels.height(),
+                pixels.as_bytes().to_vec(),
+            )
+            .expect("rgba image");
+            full.save(dir_path.join("app_884_bin_full.png"))
+                .expect("write full png");
+
+            let pos = page.absolute_position();
+            let size = page.size();
+            let crop_x = (pos.x.max(0.0) as u32).min(pixels.width().saturating_sub(1));
+            let crop_y = (pos.y.max(0.0) as u32).min(pixels.height().saturating_sub(1));
+            let crop_w = (size.width.max(1.0) as u32).min(pixels.width() - crop_x);
+            let crop_h = 468u32
+                .min(size.height.max(1.0) as u32)
+                .min(pixels.height() - crop_y);
+            let crop = image::imageops::crop_imm(&full, crop_x, crop_y, crop_w, crop_h).to_image();
+            crop.save(dir_path.join("app_884_bin_crop.png"))
+                .expect("write crop png");
+        }
+
+        // Keyboard/a11y: BarIconButton opens filter and sort menus, Escape dismisses them.
+        for (btn, heading) in [
+            (
+                "SHL.RAL.240.002.DSK@menu:filter",
+                "SHL.RAL.240.002.DSK@heading:filter",
+            ),
+            (
+                "SHL.RAL.240.002.DSK@menu:sort",
+                "SHL.RAL.240.002.DSK@heading:sort",
+            ),
+        ] {
+            one(&window, btn).invoke_accessible_default_action();
+            settle().await;
+            one(&window, heading);
+            press(&window, slint::platform::Key::Escape);
+            settle().await;
+            assert!(
+                dewey_select(&window, heading).is_empty(),
+                "Escape should close {heading}"
+            );
         }
 
         // One 40px row per deleted object, in order, with its type and date.

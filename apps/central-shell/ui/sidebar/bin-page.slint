@@ -7,10 +7,9 @@
 // Under the title sit the page's tabs, Bin and History (what was ever removed), as a library Button
 // Group (`components/button-group.slint`), and the shared view bar buttons (search, filter, sort) with the same menu pieces as the query views
 // (`views/view-menu.slint`). Rust arranges the rows from the bar (`bin_view.rs`).
-//
-// Not drawn yet, because the app has nothing behind it: the "Deleted by" column.
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
+import { Avatar, AvatarSize } from "../components/avatar.slint";
 import { Checkbox, CheckboxSize } from "../components/checkbox.slint";
 import { Chip, ChipColor } from "../components/chip.slint";
 import { SidebarUiBridge } from "sidebar-bridge.slint";
@@ -209,10 +208,11 @@ export component BinPage inherits Rectangle {
     // Narrow windows keep the tick, the name and the two actions.
     property <bool> wide: root.width >= 640px;
 
-    // Column edges, from the right: Actions 136, Deleted 88, Type 120, 12 between, 8 at the end.
+    // Column edges, from the right: Actions 136, Deleted 88, Deleted by 88, Type 108, 12 between, 8 at the end.
     property <length> actions-x: root.grid-width - 144px;
     property <length> deleted-x: root.actions-x - 100px;
-    property <length> type-x: root.deleted-x - 132px;
+    property <length> deleted-by-x: root.deleted-x - 100px;
+    property <length> type-x: root.deleted-by-x - 120px;
     property <length> grid-width: root.width - 60px;
     property <length> name-width: (root.wide ? root.type-x : root.actions-x) - 56px;
 
@@ -296,7 +296,7 @@ export component BinPage inherits Rectangle {
                         }
                     }
                     Rectangle { horizontal-stretch: 1; }
-                    if SidebarUiBridge.bin_tab_count > 0 : VerticalLayout {
+                    if SidebarUiBridge.bin_tab_count > 0 || root.shown > 0 : VerticalLayout {
                         alignment: center;
                         HorizontalLayout {
                             spacing: 2px;
@@ -443,7 +443,8 @@ export component BinPage inherits Rectangle {
                         toggled => { SidebarUiBridge.select-all-bin(); }
                     }
                     HeadCell { x: 44px; width: root.name-width; text: "Name"; }
-                    if root.wide : HeadCell { x: root.type-x; width: 120px; text: "Type"; }
+                    if root.wide : HeadCell { x: root.type-x; width: 108px; text: "Type"; }
+                    if root.wide : HeadCell { x: root.deleted-by-x; width: 88px; text: "Deleted by"; }
                     if root.wide : HeadCell { x: root.deleted-x; width: 88px; text: "Deleted"; }
                     HeadCell { x: root.actions-x; width: 136px; text: "Actions"; }
                     Rectangle {
@@ -490,6 +491,12 @@ export component BinPage inherits Rectangle {
                         tone: ChipColor.purple;
                         clicked => { SidebarUiBridge.toggle-bin-row(entry.id); }
                     }
+                    if root.wide : Avatar {
+                        x: root.deleted-by-x;
+                        y: 10px;
+                        size: AvatarSize.small;
+                        initials: "PL";
+                    }
                     if root.wide : Text {
                         x: root.deleted-x;
                         width: 88px;
@@ -535,7 +542,8 @@ export component BinPage inherits Rectangle {
                 Rectangle {
                     height: 36px;
                     HeadCell { x: 8px; width: root.name-width + 36px; text: "Name"; }
-                    if root.wide : HeadCell { x: root.type-x; width: 120px; text: "Type"; }
+                    if root.wide : HeadCell { x: root.type-x; width: 108px; text: "Type"; }
+                    if root.wide : HeadCell { x: root.deleted-by-x; width: 88px; text: "Removed by"; }
                     if root.wide : HeadCell { x: root.deleted-x; width: 88px; text: "Removed"; }
                     HeadCell { x: root.actions-x; width: 136px; text: "What happened"; }
                     Rectangle {
@@ -566,6 +574,12 @@ export component BinPage inherits Rectangle {
                         label: entry.kind;
                         tone: ChipColor.purple;
                     }
+                    if root.wide : Avatar {
+                        x: root.deleted-by-x;
+                        y: 10px;
+                        size: AvatarSize.small;
+                        initials: "PL";
+                    }
                     if root.wide : Text {
                         x: root.deleted-x;
                         width: 88px;
@@ -592,7 +606,18 @@ export component BinPage inherits Rectangle {
         }
     }
 
-    // The filter and sort cards, under the bar's buttons. A click anywhere else closes them.
+    // The filter and sort cards, under the bar's buttons. Escape or an outside click closes them.
+    if root.open-menu != "" : FocusScope {
+        width: 0px;
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.open-menu = "";
+                return accept;
+            }
+            reject
+        }
+    }
     if root.open-menu != "" : TouchArea {
         // dewey-exempt: backdrop, a click outside closes the menu
         clicked => { root.open-menu = ""; }
