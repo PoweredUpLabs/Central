@@ -1,6 +1,7 @@
 // Object chrome & Object Menu (`CVS.BLK.430.101.DSK`).
 // Source: Figma "Central — Screens & Workflows" `6VXAVTK9pJc1hTw0nyKvhu`, node `1100:16365` (`object-menu` `1100:16686`, `260×625px`).
 import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { MenuItem, MenuDivider } from "views/view-menu.slint";
 import { TemplatePicker, TemplatesUiBridge } from "templates/picker.slint";
 import { TemplateEditor } from "templates/editor.slint";
 
@@ -247,7 +248,24 @@ export component Sprint15ObjectChrome inherits Rectangle {
         Rectangle {
             height: 32px;
             border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-accent-primary;
+            background: Sprint15Chrome.menu-open
+                ? CentralTokens.color-accent-bg-hover
+                : CentralTokens.color-accent-primary;
+            border-width: menu-btn-keys.has-focus ? 2px : 0px;
+            border-color: CentralTokens.color-border-focus;
+            menu-btn-keys := FocusScope {
+                key-pressed(event) => {
+                    if event.text == " " || event.text == Key.Return {
+                        Sprint15Chrome.menu-open = !Sprint15Chrome.menu-open;
+                        return accept;
+                    }
+                    if event.text == Key.Escape && Sprint15Chrome.menu-open {
+                        Sprint15Chrome.menu-open = false;
+                        return accept;
+                    }
+                    reject
+                }
+            }
             Text {
                 x: CentralTokens.spacing-sm;
                 text: "Object menu";
@@ -257,105 +275,78 @@ export component Sprint15ObjectChrome inherits Rectangle {
                 vertical-alignment: center;
             }
             TouchArea {
+                mouse-cursor: pointer;
                 accessible-role: button;
                 accessible-label: "CVS.BLK.410.001.DSK";
                 accessible-value: Sprint15Chrome.menu-actions;
+                accessible-action-default => { Sprint15Chrome.menu-open = !Sprint15Chrome.menu-open; }
                 clicked => { Sprint15Chrome.menu-open = !Sprint15Chrome.menu-open; }
             }
         }
 
-        if Sprint15Chrome.menu-open && Sprint15Chrome.allow-open-layout : Rectangle {
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                x: CentralTokens.spacing-md;
-                text: "Open with layout";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.BLK.410.202.DSK";
-                accessible-value: Sprint15Chrome.layout-choice-line;
-                clicked => { Sprint15Chrome.choose-layout(); }
-            }
-        }
+        if Sprint15Chrome.menu-open : Rectangle {
+            border-radius: CentralTokens.radius-lg;
+            background: CentralTokens.color-surface;
+            drop-shadow-blur: 6px;
+            drop-shadow-offset-y: 2px;
+            drop-shadow-spread: 2px;
+            drop-shadow-color: CentralTokens.color-shadow-soft;
 
-        if Sprint15Chrome.menu-open && Sprint15Chrome.allow-duplicate : Rectangle {
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                x: CentralTokens.spacing-md;
-                text: "Duplicate";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.BLK.410.203.DSK";
-                accessible-value: Sprint15Chrome.duplicate-proof;
-                clicked => { Sprint15Chrome.duplicate(); }
-            }
-        }
+            menu-keys := FocusScope {
+                key-pressed(event) => {
+                    if event.text == Key.Escape {
+                        Sprint15Chrome.menu-open = false;
+                        return accept;
+                    }
+                    reject
+                }
 
-        if Sprint15Chrome.menu-open && Sprint15Chrome.allow-copy-link : Rectangle {
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                x: CentralTokens.spacing-md;
-                text: "Copy link";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.BLK.410.204.DSK";
-                accessible-value: Sprint15Chrome.stable-link;
-                clicked => { Sprint15Chrome.copy-link(); }
-            }
-        }
+                VerticalLayout {
+                    padding: CentralTokens.spacing-xs;
+                    spacing: 2px;
 
-        if Sprint15Chrome.menu-open && Sprint15Chrome.allow-save-template : Rectangle {
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                x: CentralTokens.spacing-md;
-                text: "Save as template";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.BLK.410.205.DSK";
-                accessible-value: Sprint15Chrome.template-proof;
-                clicked => { Sprint15Chrome.save-template(); }
-            }
-        }
-
-        if Sprint15Chrome.menu-open && Sprint15Chrome.allow-publish : Rectangle {
-            height: 32px;
-            border-radius: CentralTokens.radius-sm;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                x: CentralTokens.spacing-md;
-                text: "Publish snapshot";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "SHL.SHR.410.401.DSK";
-                accessible-value: Sprint15Chrome.publish-proof;
-                clicked => { Sprint15Chrome.publish(); }
+                    if Sprint15Chrome.allow-open-layout : MenuItem {
+                        label: "Open with layout";
+                        icon: CentralIcons.layers;
+                        has-icon: true;
+                        dewey: "CVS.BLK.410.202.DSK";
+                        value: Sprint15Chrome.layout-choice-line;
+                        clicked => { Sprint15Chrome.choose-layout(); }
+                    }
+                    if Sprint15Chrome.allow-duplicate : MenuItem {
+                        label: "Duplicate";
+                        icon: CentralIcons.content-copy;
+                        has-icon: true;
+                        dewey: "CVS.BLK.410.203.DSK";
+                        value: Sprint15Chrome.duplicate-proof;
+                        clicked => { Sprint15Chrome.duplicate(); }
+                    }
+                    if Sprint15Chrome.allow-copy-link : MenuItem {
+                        label: "Copy link";
+                        icon: CentralIcons.link;
+                        has-icon: true;
+                        dewey: "CVS.BLK.410.204.DSK";
+                        value: Sprint15Chrome.stable-link;
+                        clicked => { Sprint15Chrome.copy-link(); }
+                    }
+                    if Sprint15Chrome.allow-save-template : MenuItem {
+                        label: "Save as template";
+                        icon: CentralIcons.note-add;
+                        has-icon: true;
+                        dewey: "CVS.BLK.410.205.DSK";
+                        value: Sprint15Chrome.template-proof;
+                        clicked => { Sprint15Chrome.save-template(); }
+                    }
+                    if Sprint15Chrome.allow-publish : MenuDivider { }
+                    if Sprint15Chrome.allow-publish : MenuItem {
+                        label: "Publish snapshot";
+                        icon: CentralIcons.share;
+                        has-icon: true;
+                        dewey: "SHL.SHR.410.401.DSK";
+                        value: Sprint15Chrome.publish-proof;
+                        clicked => { Sprint15Chrome.publish(); }
+                    }
+                }
             }
         }
 
