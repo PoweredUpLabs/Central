@@ -15,7 +15,7 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
-- CNTRL-T: New branch flow (agent branch → batch branch `VYY.MM.DD.BX` → `staging`; no `dev` step): batches are cut from `staging`, hold 5 to 8 issues (10 at most), have their own build and Kiwi run, and take in `staging` before merging. Agents never merge a pull request. New `branch-flow` check (`.github/workflows/branch-flow.yml`) fails a PR into `staging` unless it comes from a batch branch. (Branch `V27.01.02.B1`.)
+- CNTRL-T: New branch flow (agent branch → batch branch `VYY.MM.DD.BX` → `staging`; no `dev` step): batches are cut from `staging`, hold 5 to 8 issues (10 at most), have their own build and Kiwi run, and take in `staging` before merging. Agents never merge a pull request. New `branch-flow` check (`.github/workflows/branch-flow.yml`) fails a PR into `staging` unless it comes from a batch branch. (Branch `V27.01.02.B2`.)
 - App version is now 0.1.0.
 - CNTRL-F-008: adding a property an object already has (`CVS.BLK.120.202`) now does nothing instead of replacing the stored value with an empty one.
 - **Template share nits** (#1187, #1137 follow-up): real vault/share data; Join in Share when marketplace off; permissions popover from the template editor; banner switch, button edge and focus-ring contrast; hide full-screen type editor (keep type draft) and close space settings on template open; publish name tracks renames; legacy template lock; `shl_ral_330` / `cvs_scm_220_201_share` tests.
