@@ -998,7 +998,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.SET.210.206.DSK` Date format, and which weekday starts the week
 - `SHL.SET.220.204.DSK` Edit the display name and picture in settings; the profile object updates with them
 - `SHL.SET.240.102.DSK` Storage used per space, with a warning as the budget fills
-- `SHL.SET.240.202.DSK` Choose the folder where the vault is stored, including after the vault already exists
+- ~~`SHL.SET.240.202.DSK`~~ Retired (#1209): vault location is built into the app's data folder; existing custom-folder vaults copy-and-verify into it automatically on startup.
 - `SHL.SET.240.203.DSK` Local-only switch asks for confirmation and explains that other devices meet on the local network
 - `SHL.SET.250.202.DSK` Numeric app PIN kept in the OS key store and required again after reboot
 - `SHL.SET.270.201.DSK` In-app notice that a new version is available, including a download before the vault is unlocked

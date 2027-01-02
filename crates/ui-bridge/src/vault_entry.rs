@@ -68,7 +68,6 @@ pub enum Step {
     BasicSetup,
     SetupDone,
     NameVault,
-    ChooseLocation,
     VaultKey,
     SaveKey,
     VaultReady,
@@ -99,7 +98,6 @@ pub struct Answers {
     pub your_name: String,
     pub daily_notes: bool,
     pub vault_name: String,
-    pub location: Option<PathBuf>,
     pub save_key: bool,
     pub login_security: Option<LoginSecurity>,
 }
@@ -123,7 +121,6 @@ impl Default for Answers {
             your_name: String::new(),
             daily_notes: false,
             vault_name: String::new(),
-            location: None,
             save_key: true,
             login_security: None,
         }
@@ -216,7 +213,6 @@ impl VaultEntry {
             Step::GroupName => !a.group_name.trim().is_empty(),
             Step::CommunityType => a.community_type.is_some(),
             Step::NameVault => !a.vault_name.trim().is_empty(),
-            Step::ChooseLocation => a.location.is_some(),
             Step::LoginSecurity => a.login_security.is_some(),
             _ => true,
         }
@@ -286,8 +282,7 @@ impl VaultEntry {
             S::Template if self.answers.channel == Some(Kind::JustMe) => S::BasicSetup,
             S::Template | S::BasicSetup => S::SetupDone,
             S::SetupDone => S::NameVault,
-            S::NameVault => S::ChooseLocation,
-            S::ChooseLocation => S::VaultKey,
+            S::NameVault => S::VaultKey,
             S::VaultKey => S::SaveKey,
             S::SaveKey => S::VaultReady,
             S::VaultReady => S::LoginSecurity,
@@ -313,7 +308,6 @@ mod tests {
             community_type: Some(CommunityType::Private),
             template: Some(Template::Blank),
             vault_name: "Vault".into(),
-            location: Some(PathBuf::from("somewhere")),
             login_security: Some(LoginSecurity::Declined),
             ..Answers::default()
         }
@@ -336,7 +330,6 @@ mod tests {
         expected.extend([
             S::SetupDone,
             S::NameVault,
-            S::ChooseLocation,
             S::VaultKey,
             S::SaveKey,
             S::VaultReady,

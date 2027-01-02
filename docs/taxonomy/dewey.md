@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 10.0.5**
+**Version: 10.0.6**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **10.0.5** (paired with `dewey-proposed.md` **10.0.5**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **10.0.6** (paired with `dewey-proposed.md` **10.0.6**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -373,8 +373,8 @@ Right-sidebar parts don't live on the canvas, so they use `SHL.RAL` (was `SHL.CR
 - `SHL.SET.010.012.DSK` Vault entry · Setup done (📋) — #559
 - `SHL.SET.020.001.DSK` Vault · Your vault key: shown once, copy or save to notes (📋) — feature: `SHL.ONB.010.201`
 - `SHL.SET.020.002.DSK` Vault entry · Save your key (📋) — #567
-- `SHL.SET.030.001.DSK` Vault entry · Name your vault (📋) — #478
-- `SHL.SET.030.002.DSK` Vault entry · Choose location (📋) — #566
+- `SHL.SET.030.001.DSK` Vault entry · Name your vault (built-in vault folder; #1209) (📋) — #478
+- ~~`SHL.SET.030.002.DSK`~~ Vault entry · Choose location *(retired — #1209; vault location is fixed to the app data folder)*
 - `SHL.SET.040.001.DSK` Vault · Setting up your vault: progress while the vault is made, then the ready screen shows (📋) — feature: `SHL.ONB.010.201`
 - `SHL.SET.040.002.DSK` Vault · Vault is ready: the vault is made; Open vault goes on to login security (📋) — feature: `SHL.ONB.010.201`
 - `SHL.SET.050.001.DSK` Vault · Open your vault with its key, on a new device, new install or full reinstall (📋) — feature: `SHL.ONB.010.202`
@@ -1945,6 +1945,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 10.0.6 (2027-01-01)
+
+**PATCH.** Powerline, 2027-01-01 (`CNTRL-F-494`, #1209): Retired `SHL.SET.030.002.DSK` (Choose location) and `SHL.SET.240.202.DSK` (Choose / move vault folder); vault location is fixed to the app's built-in data folder and existing custom-folder vaults copy-and-verify into it automatically on startup. `SHL.SET.030.001.DSK` clarified.
 
 ### 10.0.5 (2027-01-01)
 

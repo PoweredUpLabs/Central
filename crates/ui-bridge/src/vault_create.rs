@@ -73,11 +73,7 @@ fn create_with(
         "" => None,
         name => Some(check_name(name)?),
     };
-    let path = answers
-        .location
-        .clone()
-        .ok_or_else(|| message("Choose where to keep the vault."))?;
-    apply_settings_intent(None, state, &SettingsIntent::ChooseVaultFolder { path })?;
+    db_core::vault_creation::check_not_unfinished_vault(&state.data_dir)?;
     state.save_key = answers.save_key;
 
     let fill = |vault: &VaultManager| {
@@ -242,11 +238,7 @@ mod tests {
     }
 
     /// Answers every step and stops on "Save your key", with the key shown on its own step.
-    fn at_save_key(
-        kind: ChannelKind,
-        default_dir: &Path,
-        location: &Path,
-    ) -> (SettingsState, VaultEntry) {
+    fn at_save_key(kind: ChannelKind, default_dir: &Path) -> (SettingsState, VaultEntry) {
         let mut state = SettingsState::at_saved_location(default_dir).unwrap();
         let mut entry = VaultEntry::new();
         entry.start_new();
@@ -259,15 +251,9 @@ mod tests {
             template: Some(Template::Wiki),
             your_name: "Ada".into(),
             vault_name: "Field notes".into(),
-            location: Some(location.to_path_buf()),
             ..Answers::default()
         };
         while entry.step() != Step::SaveKey {
-            if entry.step() == Step::ChooseLocation {
-                let path = location.to_path_buf();
-                let choose = SettingsIntent::ChooseVaultFolder { path };
-                apply_settings_intent(None, &mut state, &choose).unwrap();
-            }
             if entry.step() == Step::VaultKey {
                 show_key(&mut state);
             }
@@ -345,7 +331,7 @@ mod tests {
 
     fn made(kind: ChannelKind, change: impl Fn(&mut Answers)) -> (tempfile::TempDir, VaultManager) {
         let (root, default_dir) = home();
-        let (mut state, mut entry) = at_save_key(kind, &default_dir, &default_dir);
+        let (mut state, mut entry) = at_save_key(kind, &default_dir);
         change(&mut entry.answers);
         let vault = create_vault_from_answers(&mut state, &mut entry).unwrap();
         (root, vault.expect("vault"))
@@ -444,7 +430,7 @@ mod tests {
     fn cntrl_f_270_a_bad_invite_address_makes_no_vault() {
         let (root, default_dir) = home();
         let kind = ChannelKind::FriendsAndFamily;
-        let (mut state, mut entry) = at_save_key(kind, &default_dir, &default_dir);
+        let (mut state, mut entry) = at_save_key(kind, &default_dir);
         entry.answers.invites = vec!["not an address".into()];
         let failed = create_vault_from_answers(&mut state, &mut entry);
         let err = failed.err().expect("refused").to_string();
@@ -464,9 +450,8 @@ mod tests {
             ),
             (ChannelKind::Community, ChannelType::Community, "Community"),
         ] {
-            let (root, default_dir) = home();
-            let folder = root.path().join("chosen");
-            let (mut state, mut entry) = at_save_key(kind, &default_dir, &folder);
+            let (_root, default_dir) = home();
+            let (mut state, mut entry) = at_save_key(kind, &default_dir);
             let words = state.pending_phrase.clone().unwrap();
             let vault = create_vault_from_answers(&mut state, &mut entry)
                 .unwrap()
@@ -477,10 +462,10 @@ mod tests {
             assert_eq!(state.last_error, "");
             drop(vault);
 
-            // After a restart, at the saved place and with the saved key.
+            // After a restart, at the built-in place and with the saved key.
             let state = SettingsState::at_saved_location(&default_dir).unwrap();
-            assert_eq!(state.data_dir, folder);
-            let vault = VaultManager::init_or_load(&folder).unwrap();
+            assert_eq!(state.data_dir, default_dir);
+            let vault = VaultManager::init_or_load(&default_dir).unwrap();
             assert_eq!(vault.recovery_phrase_words().unwrap(), words);
             assert_eq!(vault.vault_name().unwrap().unwrap(), "Field notes");
             assert_eq!(vault.owner_profile().unwrap().display_name, "Ada");
@@ -501,7 +486,7 @@ mod tests {
     #[test]
     fn cntrl_f_270_skipped_and_switched_off_answers() {
         let (_root, default_dir) = home();
-        let (mut state, mut entry) = at_save_key(ChannelKind::JustMe, &default_dir, &default_dir);
+        let (mut state, mut entry) = at_save_key(ChannelKind::JustMe, &default_dir);
         entry.answers.daily_notes = false;
         entry.answers.save_key = false;
         entry.answers.your_name = " ".into();
@@ -517,7 +502,7 @@ mod tests {
         ));
 
         let (_root, default_dir) = home();
-        let (mut state, mut entry) = at_save_key(ChannelKind::Team, &default_dir, &default_dir);
+        let (mut state, mut entry) = at_save_key(ChannelKind::Team, &default_dir);
         entry.answers.team_size = None;
         entry.answers.template = None;
         let made = create_vault_from_answers(&mut state, &mut entry).unwrap();
@@ -531,13 +516,12 @@ mod tests {
     fn cntrl_f_270_a_failure_at_any_stage_leaves_nothing_and_can_be_retried() {
         for (index, stage) in all_stages().into_iter().enumerate() {
             let (root, default_dir) = home();
-            let folder = root.path().join("chosen");
             // Every other time the person made the folder, so it has to stay.
             if index % 2 == 0 {
-                fs::create_dir(&folder).unwrap();
+                fs::create_dir_all(&default_dir).unwrap();
             }
             let before = tree(root.path());
-            let (mut state, mut entry) = at_save_key(ChannelKind::Team, &default_dir, &folder);
+            let (mut state, mut entry) = at_save_key(ChannelKind::Team, &default_dir);
             let words = state.pending_phrase.clone();
             let failed = create_with(&mut state, &mut entry, &fail_at(stage));
             let err = failed.err().expect("stopped").to_string();
@@ -579,7 +563,7 @@ mod tests {
         drop(keys);
         let before = tree(root.path());
         for step in CreateStep::ALL {
-            let (mut state, _) = at_save_key(ChannelKind::JustMe, &default_dir, &default_dir);
+            let (mut state, _) = at_save_key(ChannelKind::JustMe, &default_dir);
             // The folder check would refuse these leftover keys, so go below it.
             state.data_dir = folder.clone();
             let stop = fail_at(Stage::Vault(step));
@@ -589,7 +573,7 @@ mod tests {
             assert!(others_are_there(), "{step:?}");
         }
 
-        let (mut state, _) = at_save_key(ChannelKind::JustMe, &default_dir, &default_dir);
+        let (mut state, _) = at_save_key(ChannelKind::JustMe, &default_dir);
         state.data_dir = folder.clone();
         let new = Phrase::parse(state.pending_phrase.as_ref().unwrap()).unwrap();
         drop(make_vault(&mut state, |_| Ok(()), &|_| Ok(())).unwrap());
@@ -600,24 +584,22 @@ mod tests {
 
     #[test]
     fn cntrl_f_270_pressing_twice_makes_one_vault() {
-        let (root, default_dir) = home();
-        let folder = root.path().join("chosen");
-        let (mut state, mut entry) = at_save_key(ChannelKind::Team, &default_dir, &folder);
+        let (_root, default_dir) = home();
+        let (mut state, mut entry) = at_save_key(ChannelKind::Team, &default_dir);
         let first = create_vault_from_answers(&mut state, &mut entry).unwrap();
         assert!(first.is_some());
         let second = create_vault_from_answers(&mut state, &mut entry).unwrap();
         assert!(second.is_none());
         assert_eq!(first.unwrap().list_spaces().unwrap().len(), 2);
-        assert!(!default_dir.exists());
+        assert!(default_dir.join("vault.sqlite").is_file());
     }
 
     /// Two windows, each with its own key, pressing at the same moment.
     #[test]
     fn cntrl_f_270_two_at_once_make_one_vault() {
-        let (root, default_dir) = home();
-        let folder = root.path().join("chosen");
+        let (_root, default_dir) = home();
         let runs: Vec<_> = (0..2)
-            .map(|_| at_save_key(ChannelKind::Team, &default_dir, &folder))
+            .map(|_| at_save_key(ChannelKind::Team, &default_dir))
             .collect();
         let keys: Vec<_> = runs.iter().map(|(s, _)| s.pending_phrase.clone()).collect();
         let start = std::sync::Barrier::new(2);
@@ -638,7 +620,7 @@ mod tests {
             threads.into_iter().map(|t| t.join().unwrap()).collect()
         });
         assert_eq!(made.iter().filter(|made| **made).count(), 1);
-        let vault = VaultManager::init_or_load(&folder).unwrap();
+        let vault = VaultManager::init_or_load(&default_dir).unwrap();
         let winner = made.iter().position(|made| *made).unwrap();
         assert!(Some(vault.recovery_phrase_words().unwrap()) == keys[winner]);
     }
@@ -646,21 +628,18 @@ mod tests {
     #[test]
     fn cntrl_f_270_an_existing_vault_is_never_overwritten() {
         let (root, default_dir) = home();
-        let folder = root.path().join("chosen");
-        let (mut state, mut entry) = at_save_key(ChannelKind::Team, &default_dir, &folder);
-        // Someone else's vault lands in the folder after it was chosen.
-        drop(VaultManager::init_or_load(&folder).unwrap());
+        let (mut state, mut entry) = at_save_key(ChannelKind::Team, &default_dir);
+        // Someone else's vault lands in the folder after setup started.
+        drop(VaultManager::init_or_load(&default_dir).unwrap());
         let before = tree(root.path());
         assert!(create_vault_from_answers(&mut state, &mut entry).is_err());
         assert_unchanged(root.path(), &before, "refused");
         assert_eq!(entry.step(), Step::SaveKey);
 
-        // The default folder skips the folder check, so creation itself must refuse. An old
-        // vault may have no database yet.
+        // An old vault may have no database yet; creation itself must still refuse.
         for old in ["vault.sqlite", "master_identity.json"] {
             let (root, default_dir) = home();
-            let (mut state, mut entry) =
-                at_save_key(ChannelKind::JustMe, &default_dir, &default_dir);
+            let (mut state, mut entry) = at_save_key(ChannelKind::JustMe, &default_dir);
             fs::create_dir_all(&default_dir).unwrap();
             fs::write(default_dir.join(old), b"old").unwrap();
             let before = tree(root.path());
@@ -676,7 +655,7 @@ mod tests {
         let (_root, default_dir) = home();
         fs::create_dir_all(&default_dir).unwrap();
         fs::write(default_dir.join("mine.txt"), b"mine").unwrap();
-        let (mut state, mut entry) = at_save_key(ChannelKind::Team, &default_dir, &default_dir);
+        let (mut state, mut entry) = at_save_key(ChannelKind::Team, &default_dir);
         let at = |stage| {
             if stage == Stage::Template {
                 fs::write(default_dir.join("later.txt"), b"later").unwrap();
@@ -713,7 +692,7 @@ mod tests {
 
         // A different folder works.
         let folder = root.path().join("chosen");
-        let (mut state, mut entry) = at_save_key(ChannelKind::JustMe, &default_dir, &folder);
+        let (mut state, mut entry) = at_save_key(ChannelKind::JustMe, &folder);
         let made = create_vault_from_answers(&mut state, &mut entry).unwrap();
         assert!(made.is_some());
     }
@@ -721,7 +700,7 @@ mod tests {
     #[test]
     fn cntrl_f_270_the_key_must_be_shown_first() {
         let (root, default_dir) = home();
-        let (mut state, mut entry) = at_save_key(ChannelKind::JustMe, &default_dir, &default_dir);
+        let (mut state, mut entry) = at_save_key(ChannelKind::JustMe, &default_dir);
         state.pending_phrase = None;
         assert!(create_vault_from_answers(&mut state, &mut entry).is_err());
         show_key(&mut state);

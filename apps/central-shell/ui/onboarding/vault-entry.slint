@@ -16,7 +16,6 @@ import { OnboardingChooseTemplate } from "choose-template.slint";
 import { OnboardingBasicSetup } from "basic-setup.slint";
 import { OnboardingSetupDone } from "setup-done.slint";
 import { NameYourVaultScreen } from "name-your-vault.slint";
-import { ChooseLocationScreen } from "choose-location.slint";
 import { YourKeyScreen } from "your-key.slint";
 import { SaveYourKeyScreen } from "save-your-key.slint";
 import { NoKeyStoreDialog } from "no-key-store-dialog.slint";
@@ -114,13 +113,6 @@ export component VaultEntryScreens inherits Rectangle {
     if OnboardingUiBridge.step == "name-vault" : NameYourVaultScreen {
         vault-name <=> OnboardingUiBridge.vault_name;
         name-error <=> OnboardingUiBridge.name_error;
-        back => { OnboardingUiBridge.step-back(); }
-        next => { OnboardingUiBridge.step-next(); }
-    }
-    if OnboardingUiBridge.step == "choose-location" : ChooseLocationScreen {
-        folder-path <=> OnboardingUiBridge.folder_path;
-        location-error <=> OnboardingUiBridge.location_error;
-        browse => { OnboardingUiBridge.browse-folder(); }
         back => { OnboardingUiBridge.step-back(); }
         next => { OnboardingUiBridge.step-next(); }
     }

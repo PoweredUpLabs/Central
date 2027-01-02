@@ -193,6 +193,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Err(err) => return Err(err.into()),
     };
+    if !cli.reset_vault {
+        let migration = db_core::vault_location::migrate_vault_to_default(vault, &default_dir);
+        vault = migration.vault;
+        if let Some(old_dir) = migration.migrated_from {
+            info!(
+                "migrated vault from {:?} to built-in folder {:?} (original kept)",
+                old_dir, default_dir
+            );
+        }
+        if let Some(reason) = migration.kept_old_reason {
+            tracing::warn!("{reason}");
+            window
+                .global::<central_shell::SettingsUiBridge>()
+                .set_last_error(reason.into());
+        }
+    }
     if cli.reset_vault {
         info!(
             "--reset-vault flag detected; wiping and re-seeding clean local vault at {:?}",

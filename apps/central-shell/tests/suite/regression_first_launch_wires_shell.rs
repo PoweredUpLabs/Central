@@ -48,7 +48,6 @@ pub fn regression_first_launch_wires_shell_without_restart() {
     let _runtime_guard = runtime.enter();
 
     let data_dir = dir.path().join("vault");
-    let folder = dir.path().join("picked");
     let failure = Rc::new(RefCell::new(String::new()));
     let slot = failure.clone();
     slint::spawn_local(async move {
@@ -74,8 +73,6 @@ pub fn regression_first_launch_wires_shell_without_restart() {
             onboarding.invoke_step_next();
             onboarding.invoke_step_next();
             onboarding.set_vault_name("Home".into());
-            onboarding.invoke_step_next();
-            onboarding.set_folder_path(folder.display().to_string().into());
             onboarding.invoke_step_next();
             onboarding.invoke_step_next();
             onboarding.set_phrase_ack(true);

@@ -34,7 +34,6 @@ where
 pub fn shl_ent_040_201_vault_key_field_blur_default_and_eye() {
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path().join("vault");
-    let folder = dir.path().join("picked");
     run(move |window| async move {
         central_shell::wire_onboarding(
             &window,
@@ -56,11 +55,6 @@ pub fn shl_ent_040_201_vault_key_field_blur_default_and_eye() {
         }
         assert_eq!(bridge.get_step(), "name-vault");
         bridge.set_vault_name("Home".into());
-        one(&window, "Continue")
-            .single_click(PointerEventButton::Left)
-            .await;
-        assert_eq!(bridge.get_step(), "choose-location");
-        bridge.set_folder_path(folder.display().to_string().into());
         one(&window, "Continue")
             .single_click(PointerEventButton::Left)
             .await;
