@@ -4,6 +4,14 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 10.0.5 (2027-01-01)
+
+Source: Powerline, 2026-12-31 (queue item 5, Option A, #1131): rename `space-rail/*` → `left-side-rail/*` across code, docs, wiring map, and live Dewey rows (codes unchanged).
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Clarified | `space-rail/*` / Space rail (`SHL.RAL.*`) | `left-side-rail/*` / left side rail (same codes) | Component & prose rename |
+
 ## 10.0.4 (2027-01-01)
 
 Source: Powerline, 2026-12-30 (queue item 11, #857, #1126): rename "Agent CC" / "Agent Command Center" to **Agents Central** (label rename only, codes unchanged).

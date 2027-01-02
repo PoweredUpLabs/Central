@@ -1,5 +1,5 @@
 //! Dewey: `SHL.RAL.410.102.DSK` — the space menu that opens from the chevron beside the
-//! space name in the left rail header (Figma `space-rail/space-menu`). Mute is left off
+//! space name in the left rail header (Figma `left-side-rail/space-menu`). Mute is left off
 //! until there is a mute setting.
 
 mod common;

@@ -65,7 +65,7 @@ component rebuild. Don't merge or close those without Powerline.
   `.github/workflows/` don't run. Paste the summary lines into the PR.
 - `cargo test -p central-shell --test shl --test smoke` on `00b8b9c`, run in a
   sandbox with no display: `smoke` is clean after #1039. In `shl`, four rail
-  tests fail (`shl_ral_020_001_space_rail_anytype_layout`,
+  tests fail (`shl_ral_020_001_left_side_rail_anytype_layout`,
   `shl_ral_dashboard_openers`, `shl_ral_240_001_bin_page`,
   `shl_ral_320_204_full_width`). `shl_ent_080_203` and `shl_ent_090_202` also
   failed, on a socket permission and a missing clipboard, so re-run those two

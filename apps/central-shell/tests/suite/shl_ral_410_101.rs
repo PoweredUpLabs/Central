@@ -1,5 +1,5 @@
 //! Dewey: `SHL.RAL.410.101.DSK` — the space switcher popover that opens from the
-//! space rail header (`SHL.RAL.020.001.DSK@switch`). Its rows reuse the codes of
+//! left side rail header (`SHL.RAL.020.001.DSK@switch`). Its rows reuse the codes of
 //! the actions they perform: `SHL.DOK.210.201.DSK@switcher:<space-id>` selects a
 //! space. New space is not here: it lives in the account menu (`SHL.STM.410.005.DSK`).
 

@@ -23,7 +23,7 @@ const INSTALLED_BUNDLE_TYPE: &str = "installed_type_bundle";
 const JOURNAL_COLLECTION_KIND: &str = "journal";
 const SHORT_LIST_CAP: usize = 3;
 
-/// Collapsible sections on the space rail (Zone 2), below the flat nav rows.
+/// Collapsible sections on the left side rail (Zone 2), below the flat nav rows.
 pub const SIDEBAR_BENTO_SECTION_IDS: &[&str] = &[
     "favorites",
     "types",

@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RAL.350.102.DSK` — space-rail section order and visibility persist per Space.
+//! Dewey: `SHL.RAL.350.102.DSK` — left-side-rail section order and visibility persist per Space.
 
 use db_core::{sidebar_bento_section_title, VaultManager, SIDEBAR_BENTO_SECTION_IDS};
 

@@ -49,7 +49,7 @@ pub trait Plugin: Send + Sync {
     fn type_registration(&self) -> Option<&dyn TypeRegistration> {
         None
     }
-    /// One block in the Space sidebar space rail (`SHL.RAL.210.*`).
+    /// One block in the Space sidebar left side rail (`SHL.RAL.210.*`).
     fn space_section(&self) -> Option<&dyn SpaceSection> {
         None
     }

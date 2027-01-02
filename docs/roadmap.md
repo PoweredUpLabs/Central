@@ -49,7 +49,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 #### `SHL.RAL (was SPC)`
 
-- [ ] `SHL.RAL.020.001.DSK` Space rail container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
+- [ ] `SHL.RAL.020.001.DSK` Left side rail container, active Space title header & top-left show/hide toggle (200 ↔ 0px) <!-- prior evidence unverified (✅): n/a -->
 - [ ] `SHL.RAL.210.009.DSK` Space Pin 1: Space Overview Dashboard button
 - [ ] `SHL.RAL.420.001.DSK` Create menu searches types and applies the default template when one is set <!-- sprint 51; not promoted pending Joshua review -->
 - [ ] `SHL.RAL.210.102.DSK` The types section hides empty types until the user shows them <!-- sprint 51; not promoted pending Joshua review -->
@@ -766,8 +766,8 @@ The object menu calls existing rows where the behavior is already listed: change
 - [ ] `SHL.RAL.210.210.DSK` Choose the Space home: a bento board, the link graph, or one object
 - [ ] `SHL.RAL.350.202.DSK` A new type appears as a sidebar bento that can be removed or hidden while the type remains, and a list bento shows a capped number of rows
 - [ ] `SHL.RAL.350.203.DSK` Drag sidebar entries to reorder them
-- [ ] `SHL.RAL.350.102.DSK` Manage space-rail sections: reorder, hide, and restore <!-- tests: shl_ral_350_102_* in apps/central-shell -->
-- [ ] `SHL.RAL.350.207.DSK` Edit bentos control on the space rail <!-- tests: shl_ral_350_207_* in apps/central-shell -->
+- [ ] `SHL.RAL.350.102.DSK` Manage left-side-rail sections: reorder, hide, and restore <!-- tests: shl_ral_350_102_* in apps/central-shell -->
+- [ ] `SHL.RAL.350.207.DSK` Edit bentos control on the left side rail <!-- tests: shl_ral_350_207_* in apps/central-shell -->
 - [ ] `SHL.RAL.020.001.DSK` Create a folder in the wiki tree 🗄 (retired in #196; hierarchy is Up #198)
 - [ ] `SHL.SPC.260.301.DSK` Drag a wiki page to a new parent or a new position among its siblings 🗄 (retired in #196; hierarchy is Up #198)
 - [ ] `SHL.RAL.210.208.DSK` Open today’s journal page, creating that day’s page when it is missing

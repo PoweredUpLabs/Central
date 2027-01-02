@@ -1,4 +1,4 @@
-// Side rail atomic parts (#938, CNTRL-F-448). The Space rail draws these:
+// Side rail atomic parts (#938, CNTRL-F-448). The left side rail draws these:
 // `sidebar/rows.slint` hands `RailRow` out as `NavRow` and `ListSection` as
 // `RailSection`.
 // Source: Team Library `NBPi6LZ9HKe2En69WBqo7N`:
@@ -171,7 +171,7 @@ export component ListSection inherits VerticalLayout {
     in property <bool> can-add: false;
     in property <string> add-dewey: "";
     in property <string> add-value: "";
-    // The ellipsis on the heading opens the section menu (Figma `space-rail/section-menu`,
+    // The ellipsis on the heading opens the section menu (Figma `left-side-rail/section-menu`,
     // or `types-menu` when `menu-types`). Empty `menu-dewey` means this heading has no menu.
     in property <string> menu-dewey: "";
     in property <bool> menu-types: false;
@@ -416,7 +416,7 @@ export component SplitButton inherits Rectangle {
     }
 }
 
-// The one-row top of a menu that takes the Space rail's place: Back (arrow
+// The one-row top of a menu that takes the left side rail's place: Back (arrow
 // only, SHL.RAL.120.204), the menu's name, and on Object types and Properties
 // the New split button (SHL.RAL.120.205).
 export component MenuHeader inherits Rectangle {

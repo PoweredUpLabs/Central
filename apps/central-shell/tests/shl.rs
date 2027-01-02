@@ -587,8 +587,8 @@ fn dispatch(module: &str, test: &str) {
         ("sprint50_onboarding_settings", "shl_set_sprint50_no_separate_sprint_vault_dirs") => {
             sprint50_onboarding_settings::shl_set_sprint50_no_separate_sprint_vault_dirs()
         }
-        ("shl_ral_020_001", "shl_ral_020_001_space_rail_anytype_layout") => {
-            shl_ral_020_001::shl_ral_020_001_space_rail_anytype_layout()
+        ("shl_ral_020_001", "shl_ral_020_001_left_side_rail_anytype_layout") => {
+            shl_ral_020_001::shl_ral_020_001_left_side_rail_anytype_layout()
         }
         ("shl_ral_020_201", "shl_ral_020_201_edit_space_name_icon_and_description") => {
             shl_ral_020_201::shl_ral_020_201_edit_space_name_icon_and_description()
@@ -1139,7 +1139,7 @@ const TESTS: &[(&str, &str)] = &[
     ),
     (
         "shl_ral_020_001",
-        "shl_ral_020_001_space_rail_anytype_layout",
+        "shl_ral_020_001_left_side_rail_anytype_layout",
     ),
     (
         "shl_ral_020_201",

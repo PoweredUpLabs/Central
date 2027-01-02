@@ -280,7 +280,7 @@ pub struct UiRemovalRow {
     pub permanent: bool,
 }
 
-/// One space-rail row: agent, favorite, saved view, tool shortcut, or bin item.
+/// One left-side-rail row: agent, favorite, saved view, tool shortcut, or bin item.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct UiNavLink {
     pub id: String,
@@ -1142,7 +1142,7 @@ impl UiViewportSnapshot {
             type_count_parts.push(format!("{key}:{count}"));
             // Keep the selected type visible even when empty so "New Type" can
             // land on a zero-count row; otherwise honour show-empty. The default
-            // types are always listed, as in Figma `space-rail/default`, so a fresh
+            // types are always listed, as in Figma `left-side-rail/default`, so a fresh
             // vault can create each of them (SHL.RAL.210.102 / SHL.TOP.130.201).
             let always_offered = DEFAULT_RAIL_TYPES.contains(&key.as_str());
             let listed = !rail_off.contains(&key)
@@ -1209,7 +1209,7 @@ impl UiViewportSnapshot {
         let all_space_objs = vault
             .list_space_objects(&active_space_id, None, Some(&owner))
             .unwrap_or_default();
-        self.sync_space_rail(vault, &active_space_id, &all_space_objs);
+        self.sync_left_side_rail(vault, &active_space_id, &all_space_objs);
         self.sidebar.recently_edited = all_space_objs
             .iter()
             .take(6)
@@ -2524,7 +2524,7 @@ impl UiViewportSnapshot {
         }
     }
 
-    fn sync_space_rail(
+    fn sync_left_side_rail(
         &mut self,
         vault: &db_core::VaultManager,
         active_space_id: &str,
@@ -2890,7 +2890,7 @@ impl UiViewportSnapshot {
     }
 }
 
-/// Types the left rail always lists, even with no objects (Figma `space-rail/default`).
+/// Types the left rail always lists, even with no objects (Figma `left-side-rail/default`).
 const DEFAULT_RAIL_TYPES: [&str; 11] = [
     "bookmark",
     "book",
@@ -4466,7 +4466,7 @@ mod tests {
             "show_empty defaults off"
         );
         // The default rail types are always offered for creation, even when empty
-        // (Figma `space-rail/default`). A new vault seeds all of them.
+        // (Figma `left-side-rail/default`). A new vault seeds all of them.
         let mut visible: Vec<&str> = snapshot
             .ui_object_types
             .iter()

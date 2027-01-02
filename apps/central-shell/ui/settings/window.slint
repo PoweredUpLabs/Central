@@ -244,7 +244,7 @@ export component SettingsWindow inherits Rectangle {
                 NavItem { page: "types"; label: "Object types"; code: "SHL.SET.070.016.DSK"; icon: CentralIcons.label; }
                 NavItem { page: "properties"; label: "Properties"; code: "SHL.SET.080.007.DSK"; icon: CentralIcons.tune; }
 
-                // Moved off the Space rail (Powerline, 2026-12-28), "for now".
+                // Moved off the left side rail (Powerline, 2026-12-28), "for now".
                 ViewItem {
                     label: "Conversation";
                     code: "SHL.RAL.210.209.DSK";
@@ -297,7 +297,7 @@ export component SettingsWindow inherits Rectangle {
                     SettingsCard {
                         SettingsRow {
                             title: "Name";
-                            description: "Shown in the Space rail and to its members.";
+                            description: "Shown in the left side rail and to its members.";
                             SettingsValue { text: CentralUiBridge.active_space_name; }
                         }
                         SettingsRow {

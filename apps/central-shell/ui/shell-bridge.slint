@@ -1,4 +1,4 @@
-// Shared shell bridge. The window and the space rail both import this global.
+// Shared shell bridge. The window and the left side rail both import this global.
 import { CentralTokens } from "design-tokens.slint";
 import { CentralFonts } from "central-fonts.slint";
 import {
@@ -46,7 +46,7 @@ export global CentralUiBridge {
     in-out property <bool> dock_hidden: false;
     in-out property <string> dock_active_pin: "";
     in-out property <[UiCommunityHub]> community_hubs: [];
-    // Space rail (Zone 2): collapsed = hidden (0px).
+    // Left side rail (Zone 2): collapsed = hidden (0px).
     in-out property <bool> space_sidebar_collapsed: false;
     in-out property <string> mobile_nav_tab: "home";
     in-out property <bool> fonts_loaded: false;
@@ -92,7 +92,7 @@ export global CentralUiBridge {
         self.dock_hidden = !self.dock_hidden;
     }
 
-    // Top-left space rail toggle: 200px <-> 0px.
+    // Top-left left side rail toggle: 200px <-> 0px.
     // SHL.ENT.011.203 — the top bar toggle and Ctrl+Shift+R. Closes the
     // right sidebar from any mode; opens it in Properties mode.
     public function toggle-right-sidebar() {
@@ -105,7 +105,7 @@ export global CentralUiBridge {
         self.right_sidebar_mode = "properties";
     }
 
-    public function toggle-space-rail() {
+    public function toggle-left-side-rail() {
         self.space_sidebar_collapsed = !self.space_sidebar_collapsed;
     }
 

@@ -9,7 +9,7 @@ pub fn shl_ent_070_005_scale_factor_change_keeps_layout() {
     slint::spawn_local(async move {
         let window = central_shell::CentralShell::new().expect("shell window");
         window.show().unwrap();
-        // Wide enough that channels + space rails are visible (>= 760px).
+        // Wide enough that channels + left side rails are visible (>= 760px).
         window
             .window()
             .set_size(slint::LogicalSize::new(1600.0, 900.0));

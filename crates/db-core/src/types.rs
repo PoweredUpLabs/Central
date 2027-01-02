@@ -1029,7 +1029,7 @@ pub struct ChannelPreferences {
     /// Collapsible bento-rail sections (`favorites`, `types`, …), in display order.
     #[serde(default)]
     pub sidebar_section_order: Vec<String>,
-    /// Section ids hidden from the space rail until restored in Edit bentos.
+    /// Section ids hidden from the left side rail until restored in Edit bentos.
     #[serde(default)]
     pub sidebar_section_hidden: Vec<String>,
     pub default_object_type: ObjectType,

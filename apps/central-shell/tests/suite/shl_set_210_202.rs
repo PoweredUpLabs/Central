@@ -1,5 +1,5 @@
 //! Dewey: `SHL.SET.210.202.DSK` — rail preferences. The Dock has one width, so only the
-//! space rail has a switch.
+//! left side rail has a switch.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::PointerEventButton;
@@ -25,7 +25,7 @@ pub fn shl_set_210_202_rail_collapse_preferences() {
             .single_click(PointerEventButton::Left)
             .await;
 
-        // One switch on Settings · Appearance: show the space rail.
+        // One switch on Settings · Appearance: show the left side rail.
         assert_eq!(
             ElementHandle::find_by_accessible_label(&window, "SHL.SET.210.202.DSK").count(),
             0,

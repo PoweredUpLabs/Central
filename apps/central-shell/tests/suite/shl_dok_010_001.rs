@@ -1,5 +1,5 @@
 //! Dewey: `SHL.DOK.010.001.DSK` — the slim 64px Dock and the top bar toggle that shows
-//! and hides it. Also covers the space rail toggle
+//! and hides it. Also covers the left side rail toggle
 //! (`SHL.RAL.020.001.DSK`) beside it, and that both toggles stay on the canvas.
 
 use i_slint_backend_testing::ElementHandle;
@@ -38,13 +38,13 @@ pub fn shl_dok_010_001_rail_surface_right_border_and_collapse() {
 
         let space: Vec<_> =
             ElementHandle::find_by_element_id(&window, "CentralShell::zone-space").collect();
-        assert!(near(space[0].size().width, 256.0), "space rail width");
+        assert!(near(space[0].size().width, 256.0), "left side rail width");
 
         // The dock toggle sits over the Dock, the rail toggle over the left rail.
         let toggle: Vec<_> = dewey_select(&window, "SHL.DOK.010.001.DSK#button");
         assert_eq!(toggle.len(), 1, "one Dock toggle");
         let bentos: Vec<_> = dewey_select(&window, "SHL.RAL.020.001.DSK@hide");
-        assert_eq!(bentos.len(), 1, "one space rail toggle");
+        assert_eq!(bentos.len(), 1, "one left side rail toggle");
         let dock_width = rail[0].size().width;
         assert!(
             toggle[0].absolute_position().x < dock_width,
@@ -74,7 +74,7 @@ pub fn shl_dok_010_001_rail_surface_right_border_and_collapse() {
         assert!(bridge.get_dock_hidden());
         assert!(
             !bridge.get_space_sidebar_collapsed(),
-            "dock toggle must not touch the space rail"
+            "dock toggle must not touch the left side rail"
         );
         assert_eq!(rail[0].accessible_value().as_deref(), Some("hidden"));
         assert!(

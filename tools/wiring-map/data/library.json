@@ -461,7 +461,7 @@
 "variants": []
 },
 {
-"name": "space-rail/space-menu",
+"name": "left-side-rail/space-menu",
 "code": "SHL.RAL.410.102",
 "key": "a9bfbb4fe8f8f9dbbaee4ebb349e57a2928810ba",
 "variants": []
@@ -937,7 +937,7 @@
 "variants": []
 },
 {
-"name": "space-rail/workspace-header",
+"name": "left-side-rail/workspace-header",
 "code": "SHL.RAL.110.001",
 "key": "aafe48d51db36b4c77f31080f57def5bdd023e49",
 "variants": []
@@ -973,19 +973,19 @@
 "variants": []
 },
 {
-"name": "space-rail/default",
+"name": "left-side-rail/default",
 "code": "SHL.RAL.020.001",
 "key": "23323faead080f018e3db8bd76e0dee916b00fa4",
 "variants": []
 },
 {
-"name": "space-rail/space-bentos",
+"name": "left-side-rail/space-bentos",
 "code": "SHL.RAL.020.002",
 "key": "d29d2525188156fe0d7fffbbd0765586a7bae055",
 "variants": []
 },
 {
-"name": "space-rail/conflict-card",
+"name": "left-side-rail/conflict-card",
 "code": "SHL.RAL.020.003",
 "key": "3024ea20f4d795dfc846b6c2abe841da453e8083",
 "variants": []

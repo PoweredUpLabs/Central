@@ -1,9 +1,10 @@
 // Clean wireframe shell matching Figma `6VXAVTK9pJc1hTw0nyKvhu` node `1502:6687`.
-// Renders ShellDock (64px) + LeftSideRail (240px) + AllObjectsPage full-window
+// Renders ShellDock (64px) + demo left rail (264px) + AllObjectsPage full-window
 // with no demo switcher sidebar.
 import { CentralTokens } from "design-tokens.slint";
 import { ShellDock } from "shell-dock.slint";
-import { LeftSideRail } from "rail/left-side-rail.slint";
+import { SectionHeader } from "components/section-header.slint";
+import { ListItem } from "components/list-item.slint";
 import { AllObjectsPage } from "all-objects-page.slint";
 
 export component OverhaulDemoWindow inherits Window {
@@ -15,6 +16,9 @@ export component OverhaulDemoWindow inherits Window {
     background: CentralTokens.color-bg-canvas;
 
     in-out property <string> all-objects-query: "";
+    property <[string]> demo-favorites: ["Product Roadmap", "Design System", "Weekly Review"];
+    property <[string]> demo-types: ["Page", "Task", "Project", "Note"];
+    property <[string]> demo-recent: ["Back up the NAS", "Plan December streams", "Update stream overlay"];
 
     HorizontalLayout {
         width: 100%;
@@ -23,11 +27,54 @@ export component OverhaulDemoWindow inherits Window {
 
         ShellDock { }
 
-        LeftSideRail {
-            space-name: "Central Workspace";
-            favorites: ["Product Roadmap", "Design System", "Weekly Review"];
-            types: ["Page", "Task", "Project", "Note"];
-            recent: ["Back up the NAS", "Plan December streams", "Update stream overlay"];
+        Rectangle {
+            width: 264px;
+            background: CentralTokens.color-surface;
+            accessible-role: text;
+            accessible-label: "UNCODED";
+
+            VerticalLayout {
+                padding: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-sm;
+                alignment: start;
+
+                Text {
+                    text: "Central Workspace";
+                    color: CentralTokens.color-on-surface;
+                    font-size: CentralTokens.font-h2;
+                    font-weight: 500;
+                }
+
+                SectionHeader {
+                    label: "FAVOURITES";
+                }
+                for fav in root.demo-favorites : ListItem {
+                    label: fav;
+                    code: "UNCODED";
+                }
+
+                SectionHeader {
+                    label: "TYPES";
+                }
+                for t in root.demo-types : ListItem {
+                    label: t;
+                    code: "UNCODED";
+                }
+
+                SectionHeader {
+                    label: "RECENT";
+                    show-add: false;
+                }
+                for r in root.demo-recent : ListItem {
+                    label: r;
+                    code: "UNCODED";
+                }
+
+                ListItem {
+                    label: "All Objects";
+                    code: "UNCODED";
+                }
+            }
         }
 
         AllObjectsPage {
