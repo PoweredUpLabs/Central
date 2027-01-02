@@ -21,12 +21,14 @@ export component RightSidebar inherits Rectangle {
     // Clicks inside the frame stay in it.
     TouchArea { }
 
-    // A floating card like the left rail, ending short of the window's bottom edge.
+    // Matches the left rail card (Figma 1100:15276): square top corners flush
+    // under the title bar, bottom corners rounded radius-lg, 12px canvas gap below.
     Rectangle {
         y: 0px;
-        height: parent.height - 10px;
+        height: parent.height - 12px;
         background: CentralTokens.color-surface;
-        border-radius: CentralTokens.radius-lg;
+        border-bottom-left-radius: CentralTokens.radius-lg;
+        border-bottom-right-radius: CentralTokens.radius-lg;
         clip: true;
 
         HorizontalLayout {

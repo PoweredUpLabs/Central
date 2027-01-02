@@ -1,0 +1,113 @@
+// SHL.CFL.410.501.DSK — Conflict card in the Space rail (#946, CNTRL-F-454).
+// Source: Central — Screens & Workflows (`6VXAVTK9pJc1hTw0nyKvhu`), node `1322:8374`.
+// Sits above SpaceHeader in the left rail when two offline edits conflict on a property.
+// Uses Team Library `RadioButton` (SHL.ENT.011.032.DSK) and `Button` (SHL.ENT.011.005.DSK).
+
+import { CentralTokens } from "../design-tokens.slint";
+import { Button, ButtonStyle } from "../components/button.slint";
+import { RadioButton } from "../components/radio-button.slint";
+
+export component ConflictCard inherits Rectangle {
+    in property <string> title;
+    in property <string> detail;
+    in property <string> branch-0;
+    in property <string> branch-1;
+    in-out property <int> selected-branch: 0;
+
+    callback pick-branch(/* index */ int);
+    callback defer();
+    callback apply-selected();
+
+    background: CentralTokens.color-bg-surface-elevated;
+    border-radius: CentralTokens.radius-lg;
+    accessible-role: groupbox;
+    accessible-label: "SHL.CFL.410.501.DSK";
+    accessible-value: root.selected-branch == 0 ? "branch:0" : (root.selected-branch == 1 ? "branch:1" : "branch:none");
+
+    FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.defer();
+                return accept;
+            }
+            reject
+        }
+
+        VerticalLayout {
+            padding-top: CentralTokens.spacing-md;
+            padding-left: CentralTokens.spacing-sm;
+            padding-right: CentralTokens.spacing-sm;
+            padding-bottom: CentralTokens.spacing-md;
+            spacing: CentralTokens.spacing-xs;
+
+            VerticalLayout {
+                padding-left: CentralTokens.spacing-xs;
+                padding-right: CentralTokens.spacing-xs;
+                spacing: CentralTokens.spacing-xs;
+
+                Text {
+                    text: root.title;
+                    color: CentralTokens.color-on-surface;
+                    font-size: CentralTokens.font-body-sm;
+                    font-weight: 500;
+                    wrap: word-wrap;
+                }
+
+                if root.detail != "" : Text {
+                    text: root.detail;
+                    color: CentralTokens.color-on-surface-variant;
+                    font-size: CentralTokens.font-caption;
+                    wrap: word-wrap;
+                }
+            }
+
+            pick-0 := RadioButton {
+                width: 100%;
+                label: root.branch-0;
+                selected: root.selected-branch == 0;
+                toggled(_) => {
+                    root.selected-branch = 0;
+                    root.pick-branch(0);
+                }
+            }
+
+            pick-1 := RadioButton {
+                width: 100%;
+                label: root.branch-1;
+                selected: root.selected-branch == 1;
+                toggled(_) => {
+                    root.selected-branch = 1;
+                    root.pick-branch(1);
+                }
+            }
+
+            HorizontalLayout {
+                alignment: end;
+                padding-top: CentralTokens.spacing-xs;
+                spacing: CentralTokens.spacing-sm;
+
+                Button {
+                    label: "Later";
+                    style: ButtonStyle.outline;
+                    code: "SHL.CFL.410.501.DSK";
+                    value: "later";
+                    padding-x: CentralTokens.spacing-md;
+                    clicked => {
+                        root.defer();
+                    }
+                }
+
+                Button {
+                    label: "Use selected";
+                    code: "SHL.CFL.410.501.DSK";
+                    value: "apply";
+                    padding-x: CentralTokens.spacing-md;
+                    enabled: root.selected-branch == 0 || root.selected-branch == 1;
+                    clicked => {
+                        root.apply-selected();
+                    }
+                }
+            }
+        }
+    }
+}
