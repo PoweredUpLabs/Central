@@ -259,6 +259,8 @@ export global CentralUiBridge {
     callback mark_all_notifications_read();
     // CVS.QRY.210.101.DSK — All Objects page (#716). Zero hardcoded dummy rows in live app.
     in-out property <bool> all_objects_open: false;
+    // Small apps & tools page overlay (APP.LDG.210.201, PLG.INV.210.201, TOL.POL.210.201, #949).
+    in-out property <string> tool_page_open: "";
     in-out property <[UiAllObjectRow]> all_objects: [];
     in-out property <string> all_objects_query: "";
     in-out property <string> all_objects_type_filter: "Any";

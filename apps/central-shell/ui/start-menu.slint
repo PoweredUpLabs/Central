@@ -177,7 +177,7 @@ export component StartMenu inherits FocusScope {
         return id == "notes" || id == "tasks" || id == "projects" || id == "files"
             || id == "calendar" || id == "kanban" || id == "graph" || id == "types"
             || id == "properties" || id == "bin" || id == "import" || id == "vault"
-            || id == "extensions" || id == "plugins";
+            || id == "extensions" || id == "plugins" || id == "tools";
     }
 
     function close() { CentralUiBridge.start_menu_open = false; }
@@ -221,6 +221,11 @@ export component StartMenu inherits FocusScope {
             SidebarUiBridge.open-bin();
         }
         else if id == "import" || id == "vault" { root.show-settings("vault"); }
+        else if id == "tools" {
+            CentralUiBridge.all_objects_open = false;
+            SidebarUiBridge.bin_open = false;
+            CentralUiBridge.tool_page_open = "tools";
+        }
         else if id == "extensions" { ExtensionHubBridge.open = true; }
         else if id == "plugins" {
             MarketplaceState.active-tab = 2;
