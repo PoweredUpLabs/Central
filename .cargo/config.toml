@@ -9,3 +9,10 @@ rustflags = ["-C", "target-feature=+crt-static"]
 # Installed builds do not read this file. Override with CENTRAL_BIND_LOOPBACK=0.
 [env]
 CENTRAL_BIND_LOOPBACK = "1"
+
+# Keep local builds within 32 GB RAM hosts (Deandra / Cara): cap default parallel
+# compile jobs and disable incremental artifacts so rustc stays below OOM limits.
+# Override with `-j N` or `CARGO_BUILD_JOBS=N` when needed.
+[build]
+jobs = 2
+incremental = false

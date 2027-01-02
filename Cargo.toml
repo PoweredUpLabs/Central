@@ -110,6 +110,17 @@ central-plugin-ai = { path = "plugins/ai" }
 [profile.test]
 debug = "line-tables-only"
 
+# Keep dev builds within 32 GB RAM hosts (Deandra / Cara): full DWARF debuginfo
+# plus incremental compilation on central-shell's ~36 MB generated Slint module
+# spiked rustc to ~20 GiB RSS and triggered OOM kills.
+[profile.dev]
+debug = "line-tables-only"
+incremental = false
+
+[profile.dev.package.central-shell]
+debug = false
+opt-level = 0
+
 [profile.dev.package."*"]
 debug = false
 
