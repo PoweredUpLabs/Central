@@ -3,6 +3,7 @@
     tools/kiwi/kiwi-auto.sh sync                create or refresh the automated cases in Kiwi
     tools/kiwi/kiwi-auto.sh run ve              rerun one section
     tools/kiwi/kiwi-auto.sh run ve-07           rerun one test
+    tools/kiwi/kiwi-auto.sh run batch           rerun one Kiwi run's worth (ve or batch)
     tools/kiwi/kiwi-auto.sh run all             rerun everything automated
     tools/kiwi/kiwi-auto.sh list                keys, titles, and what is manual-only
 
@@ -97,8 +98,8 @@ def sync(rpc):
 def select(words):
     keys = []
     for word in words:
-        hits = [k for s in SECTIONS.values() for k in s["auto"]
-                if word == "all" or k == word or k.startswith(word + "-")]
+        hits = [k for name, s in SECTIONS.items() for k in s["auto"]
+                if word in ("all", name) or k == word or k.startswith(word + "-")]
         if not hits:
             sys.exit(f"Nothing automated matches \"{word}\". See: kiwi-auto.sh list")
         keys += [k for k in hits if k not in keys]

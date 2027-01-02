@@ -3,7 +3,9 @@
 use std::future::Future;
 use std::time::Duration;
 
-use ::i_slint_backend_testing::{init_integration_test_with_system_time, ElementHandle};
+use ::i_slint_backend_testing::{
+    init_integration_test_with_system_time, AccessibleRole, ElementHandle,
+};
 use central_shell::CentralShell;
 use slint::platform::{PointerEventButton, WindowEvent};
 use slint::ComponentHandle;
@@ -93,6 +95,49 @@ pub fn click_left(window: &CentralShell, code: &str) {
     let part = one(window, code);
     let (at, size) = (part.absolute_position(), part.size());
     let position = slint::LogicalPosition::new(at.x + 24.0, at.y + size.height / 2.0);
+    let button = PointerEventButton::Left;
+    for event in [
+        WindowEvent::PointerMoved { position },
+        WindowEvent::PointerPressed { position, button },
+        WindowEvent::PointerReleased { position, button },
+    ] {
+        window.window().dispatch_event(event);
+    }
+}
+
+/// The one element with this code, role and accessible value.
+pub fn part(window: &CentralShell, code: &str, role: AccessibleRole, value: &str) -> ElementHandle {
+    let mut all: Vec<_> = ElementHandle::find_by_accessible_label(window, code)
+        .filter(|e| {
+            e.accessible_role() == Some(role) && e.accessible_value().as_deref() == Some(value)
+        })
+        .collect();
+    assert_eq!(
+        all.len(),
+        1,
+        "expected one {code}@{value}, found {}",
+        all.len()
+    );
+    all.remove(0)
+}
+
+pub async fn press_button(window: &CentralShell, code: &str, value: &str) {
+    part(window, code, AccessibleRole::Button, value)
+        .single_click(PointerEventButton::Left)
+        .await;
+    wait(60).await;
+}
+
+pub fn key(window: &CentralShell, key: impl Into<slint::SharedString>) {
+    let text = key.into();
+    let w = window.window();
+    w.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    w.dispatch_event(WindowEvent::KeyReleased { text });
+}
+
+/// A real click at a point of the window.
+pub fn click_at(window: &CentralShell, x: f32, y: f32) {
+    let position = slint::LogicalPosition::new(x, y);
     let button = PointerEventButton::Left;
     for event in [
         WindowEvent::PointerMoved { position },
