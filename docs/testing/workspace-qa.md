@@ -7,11 +7,11 @@
 
 ## Staging promotion (local-first)
 
-**Effective after 2026-12-08:** cut a **build branch** → local verify → then promote to **`staging`**. Do not push integration work straight to `staging` except on the owner-approved calendar day (**2026-12-08** used direct-to-staging for the seven-task batch).
+Agent branches merge into a **batch branch** cut from `dev`; the batch is built and verified as a unit, goes to **`dev`** by PR, and `dev` goes to **`staging`** by PR. No direct pushes to either.
 
 **Build branch naming:** use that day’s app batch stamp from [`../versioning/versioning.md`](../versioning/versioning.md): **`VYY.MM.DD.BX`** (uppercase `V` and `B`), e.g. `V26.12.08.B1`. Same calendar day, increment `B` for another build branch.
 
-**Local verify before `staging`:** `cargo fmt` / `cargo clippy` on touched crates, scoped or full `cargo test` as appropriate, then release build for affected apps (see [`.github/workflows/cargo-test.yml`](../../.github/workflows/cargo-test.yml) for Slint native deps). Do not wait on GitHub Actions as a gate.
+**Local verify before `dev`:** `cargo fmt` / `cargo clippy` on touched crates, scoped or full `cargo test` as appropriate, then release build for affected apps (see [`.github/workflows/cargo-test.yml`](../../.github/workflows/cargo-test.yml) for Slint native deps). Do not wait on GitHub Actions as a gate.
 
 Manual review checklists: [`manual-review-seven-tasks.md`](manual-review-seven-tasks.md). Branch hygiene: [`branch-cleanup-plan.md`](branch-cleanup-plan.md).
 

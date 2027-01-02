@@ -1,0 +1,39 @@
+# Dewey: DEV.OPS.020.202.BLD (branch flow gate; the one workflow that runs on a PR)
+#
+# agent branch -> batch branch (VYY.MM.DD.BX, cut from dev) -> dev -> staging
+#
+# Required by branch protection on dev and staging. It checks branch names only:
+# it builds nothing and checks out no code.
+name: Branch flow
+
+on:
+  pull_request:
+    branches: [dev, staging]
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  branch-flow:
+    name: branch-flow
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check where this PR comes from
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$HEAD_REPO" = "$REPO" ] || fail "PRs into $BASE must come from a branch in $REPO, not $HEAD_REPO."
+          case "$BASE" in
+            dev)
+              [[ "$HEAD" =~ ^V[0-9]{2}\.[0-9]{2}\.[0-9]{2}\.B[0-9]+$ ]] ||
+                fail "PRs into dev must come from a batch branch (VYY.MM.DD.BX), not '$HEAD'. Open yours into the current batch branch." ;;
+            staging)
+              [ "$HEAD" = "dev" ] || fail "PRs into staging must come from dev, not '$HEAD'." ;;
+            *) fail "Unexpected base branch '$BASE'." ;;
+          esac
+          echo "OK: $HEAD -> $BASE"
