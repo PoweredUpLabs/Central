@@ -5,18 +5,18 @@ Keep this file under 40 lines. Detail is in [`docs/rules/agent-guide.md`](docs/r
 When this file and a linked doc disagrees, the linked doc wins, and this file should be fixed.
 
 ## Each task
-1. `git status` first: finish or save interrupted work. Then `git fetch` and branch from the latest `staging`.
+1. `git status` first: finish or save interrupted work. Then `git fetch` and branch from the current batch branch (`VYY.MM.DD.BX`, cut from `staging`; guide §5).
 2. Read this file, the issue, and the files it lists under `## Allowed files`. Open other docs only when the issue needs them.
 3. Skip an issue with another agent's label or an open PR. When you take any ticket, add your label, comment that you have taken it (with your branch) and move it to Doing.
 4. Change only the allowed files, 1 or 2 where possible. If another file has to change, say so in the issue first.
 5. Test only the crates you touched: `cargo test -p <crate>`, then `cargo fmt --all --check`. No full workspace run before 0.1.0.
-6. Rebase on `staging` and open a PR to `staging`: `CNTRL-F-008 Title`, Before / After / How, test summary, `Closes #N` (§5).
+6. Rebase on the batch branch and open a PR into it: `CNTRL-F-008 Title`, Before / After / How, test summary, `Closes #N` (§5).
 7. Take the next ready task. Stop at a QA gate, at a decision only Powerline can make, or at the usage limit.
 8. When you stop, leave a handoff comment, 15 lines or fewer: done, last commit, tests, next task, blockers. If nobody is actively working on it, drop your label and move it back to To Do.
 
 ## Always
-- Never push to `main` or force-push. GitHub Actions is deprecated (2026-12-31): checks and builds run locally on Deandra and Cara, one job at a time to save RAM (docs/testing/local-checks.md).
-- Until the MVP and GUI project boards are cleared (Powerline, 2026-12-27): commit, push, open PRs, merge your own PRs into `staging` and post handoffs without asking. This does not cover `main`, Team Library publishing, another agent's PR or a parked PR.
+- Flow: agent branch → batch branch → `staging` → `main` (release only). A batch is 5–8 issues (10 at most), built and tested as a unit. Never push to `main` or `staging`, and never force-push. GitHub Actions is deprecated (2026-12-31) except the branch flow check: checks and builds run locally on Deandra and Cara, one job at a time to save RAM (docs/testing/local-checks.md).
+- Commit, push your own branch, open PRs and post handoffs without asking. **Never merge a pull request**, your own included. Team Library publishing, another agent's PR and parked PRs stay off limits.
 - Never close, delete, unlink or change the visibility of a GitHub Project.
 - Never commit, print or log keys, tokens or vault keys. Never touch a real vault: tests use temporary folders.
 - Rust and Slint only. No WebView, no second UI kit. AI stays in the optional plugin. Core stays light.

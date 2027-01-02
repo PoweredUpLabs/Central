@@ -50,7 +50,7 @@ Which Dewey-named tests to add or extend (one test per ID).
 
 ## For the agent
 
-Branch from `staging`, PR into `staging`, local checks from
+Branch from the current batch branch, PR into it, local checks from
 `docs/testing/local-checks.md`, "property" never "relation", update
 [`docs/types-and-properties/`](../types-and-properties/) (Types & Properties catalog) in the same PR when a type or property changes.
 ```

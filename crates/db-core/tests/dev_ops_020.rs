@@ -180,7 +180,8 @@ fn dev_ops_020_201_toolchain_file_is_pinned_and_used_by_workflows() {
 /// Dewey: `DEV.OPS.020.202.BLD`
 ///
 /// GitHub Actions is deprecated for checks and releases. Every workflow starts only
-/// by hand (`workflow_dispatch`); checks and releases run locally, see docs/testing/local-checks.md.
+/// by hand (`workflow_dispatch`), except the branch flow gate; checks and releases run
+/// locally, see docs/testing/local-checks.md.
 #[test]
 fn dev_ops_020_202_workflows_start_only_by_hand() {
     fn workflow_triggers(body: &str) -> Vec<String> {
@@ -217,6 +218,15 @@ fn dev_ops_020_202_workflows_start_only_by_hand() {
         );
         let body = read(&root, &rel);
         let triggers = workflow_triggers(&body);
+        // The branch flow gate checks a PR's source branch; it builds nothing.
+        if rel.ends_with("/branch-flow.yml") {
+            assert_eq!(triggers, vec!["pull_request".to_string()], "{rel}");
+            assert!(
+                !body.contains("actions/checkout"),
+                "{rel} runs no repo code"
+            );
+            continue;
+        }
         assert!(
             !triggers.contains(&"push".to_string()),
             "{rel} must not include push"
