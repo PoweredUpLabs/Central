@@ -80,17 +80,105 @@ component SectionEdit inherits VerticalLayout {
 
     spacing: 2px;
 
-    Rectangle {
+    row := Rectangle {
         height: 28px;
         border-radius: CentralTokens.radius-sm;
         background: SidebarUiBridge.section_drag_armed == root.row-index || press.has-hover
             ? CentralTokens.color-surface-elevated : transparent;
+        border-width: keys.has-focus ? 2px : 0px;
+        border-color: CentralTokens.color-border-focus;
+        forward-focus: keys;
+
+        property <length> drag-start-y: 0px;
+        property <bool> drag-moved: false;
+
+        keys := FocusScope {
+            width: 0px;
+            key-pressed(event) => {
+                if event.text == Key.Escape && SidebarUiBridge.section_drag_armed >= 0 {
+                    SidebarUiBridge.section_drag_armed = -1;
+                    return accept;
+                }
+                if event.text == " " || event.text == Key.Return {
+                    if SidebarUiBridge.section_drag_armed >= 0
+                        && SidebarUiBridge.section_drag_armed != root.row-index {
+                        SidebarUiBridge.move-sidebar-section(
+                            SidebarUiBridge.section_slots[SidebarUiBridge.section_drag_armed].id,
+                            root.section-id,
+                        );
+                        SidebarUiBridge.section_drag_armed = -1;
+                    } else if SidebarUiBridge.section_drag_armed == root.row-index {
+                        SidebarUiBridge.section_drag_armed = -1;
+                    } else {
+                        SidebarUiBridge.section_drag_armed = root.row-index;
+                    }
+                    return accept;
+                }
+                if event.text == Key.UpArrow && root.row-index > 0
+                    && (event.modifiers.alt || SidebarUiBridge.section_drag_armed == root.row-index) {
+                    SidebarUiBridge.move-sidebar-section(
+                        root.section-id,
+                        SidebarUiBridge.section_slots[root.row-index - 1].id,
+                    );
+                    SidebarUiBridge.section_drag_armed = root.row-index - 1;
+                    return accept;
+                }
+                if event.text == Key.DownArrow
+                    && root.row-index + 1 < SidebarUiBridge.section_slots.length
+                    && (event.modifiers.alt || SidebarUiBridge.section_drag_armed == root.row-index) {
+                    SidebarUiBridge.move-sidebar-section(
+                        root.section-id,
+                        SidebarUiBridge.section_slots[root.row-index + 1].id,
+                    );
+                    SidebarUiBridge.section_drag_armed = root.row-index + 1;
+                    return accept;
+                }
+                reject
+            }
+        }
 
         press := TouchArea {
             accessible-role: list-item;
             accessible-label: "SHL.RAL.350.102.DSK";
             accessible-value: (root.shown ? "row:" : "hidden:") + root.title;
+            accessible-action-default => {
+                if SidebarUiBridge.section_drag_armed >= 0
+                    && SidebarUiBridge.section_drag_armed != root.row-index {
+                    SidebarUiBridge.move-sidebar-section(
+                        SidebarUiBridge.section_slots[SidebarUiBridge.section_drag_armed].id,
+                        root.section-id,
+                    );
+                    SidebarUiBridge.section_drag_armed = -1;
+                } else {
+                    SidebarUiBridge.section_drag_armed = root.row-index;
+                }
+            }
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                    row.drag-start-y = self.mouse-y;
+                    row.drag-moved = false;
+                } else if event.kind == PointerEventKind.move && self.pressed {
+                    if Math.abs((self.mouse-y - row.drag-start-y) / 1px) >= 18 {
+                        row.drag-moved = true;
+                    }
+                } else if event.kind == PointerEventKind.up && row.drag-moved {
+                    let delta = Math.round((self.mouse-y - row.drag-start-y) / 30px);
+                    let target = Math.max(0, Math.min(SidebarUiBridge.section_slots.length - 1, root.row-index + delta));
+                    if target != root.row-index {
+                        SidebarUiBridge.move-sidebar-section(
+                            root.section-id,
+                            SidebarUiBridge.section_slots[target].id,
+                        );
+                    }
+                    SidebarUiBridge.section_drag_armed = -1;
+                    row.drag-moved = false;
+                }
+            }
             clicked => {
+                if row.drag-moved {
+                    row.drag-moved = false;
+                    return;
+                }
                 if SidebarUiBridge.section_drag_armed >= 0
                     && SidebarUiBridge.section_drag_armed != root.row-index {
                     SidebarUiBridge.move-sidebar-section(
@@ -148,6 +236,19 @@ export component SpaceBentos inherits VerticalLayout {
         height: 0px;
         accessible-role: groupbox;
         accessible-label: "SHL.RAL.020.002.DSK";
+    }
+
+    // Figma `1760:9444` heading above editable sections.
+    Text {
+        text: "Space links";
+        color: CentralTokens.color-on-surface;
+        font-size: CentralTokens.font-body-sm;
+        font-weight: 500;
+        height: 28px;
+        vertical-alignment: center;
+        accessible-role: text;
+        accessible-label: "SHL.RAL.020.002.DSK";
+        accessible-value: "heading:space-links";
     }
 
     for slot[index] in SidebarUiBridge.section_slots : VerticalLayout {

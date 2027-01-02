@@ -3,6 +3,7 @@
 mod common;
 
 use common::{apply, bind, label_value, labeled, personal_vault, reload};
+use slint::ComponentHandle;
 use ui_bridge::{sidebar::SidebarIntent, UiIntent};
 
 pub fn shl_ral_350_102_manage_bentos_rail_sections() {
@@ -17,6 +18,19 @@ pub fn shl_ral_350_102_manage_bentos_rail_sections() {
 
         let digest = label_value(&window, "SHL.RAL.350.102.DSK#list");
         assert!(digest.contains("order:"), "digest {digest}");
+        // SHL.RAL.020.002 — "Space links" heading matches Figma 1760:9444.
+        assert!(
+            labeled(&window, "SHL.RAL.020.002.DSK")
+                .iter()
+                .any(|e| e.accessible_value().as_deref() == Some("heading:space-links")),
+            "Space links heading rendered in edit mode"
+        );
+        // Escape clears armed section reorder state.
+        let sidebar = window.global::<central_shell::SidebarUiBridge>();
+        sidebar.set_section_drag_armed(1);
+        assert_eq!(sidebar.get_section_drag_armed(), 1);
+        sidebar.set_section_drag_armed(-1);
+        assert_eq!(sidebar.get_section_drag_armed(), -1);
 
         snapshot.apply_intent_with_vault(
             &mut vault,

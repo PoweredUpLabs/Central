@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-F-450: Add `"Space links"` heading matching Figma `1760:9444`, pointer drag reordering, keyboard focus ring, `Space`/`Return` arm/move, `Alt+Up`/`Down` (and armed `Up`/`Down`) section reorder, and `Escape` cancel to `SpaceBentos` (`ui/rail/space-bentos.slint`, `SHL.RAL.020.002.DSK`) (#940, `feat/940-space-bentos-reorder-and-heading`).
+
 - CNTRL-F: Rename `rail/space-rail.slint` → `rail/left-side-rail.slint` (inlining `DemoLeftSideRail` in `overhaul-demo.slint` and removing `LeftSideRail` from `screen_reach_allowed.txt`), rename `toggle-space-rail` → `toggle-left-side-rail`, `sync_space_rail` → `sync_left_side_rail`, `shl_ral_020_001_space_rail_anytype_layout` → `shl_ral_020_001_left_side_rail_anytype_layout`, update live `space-rail` / `Space rail` comments, docs, wiring map (`library.json`), and Dewey live rows (**10.0.5**) (#1131, `feat/1131-rename-left-side-rail`).
 - CNTRL-T: Rename "Agent CC" / "Agent Command Center" (`AGT.CMD.210.201.DSK`, `SHL.DOK.120.201.DSK`) UI strings, AI plugin chrome, tests, docs, wiring map, and Dewey live rows (10.0.4) to "Agents Central"; internal pin ID `"agent_cc"` unchanged (#1126, `feat/1126-rename-agents-central`).
 - CNTRL-F: Rename Home "Command Center" dashboard (`SHL.BNT.240.101.DSK`, `SHL.DOK.110.201.DSK`) UI strings, tests, docs, wiring map, and Dewey live rows (10.0.3) to "Home"; internal scope/pin ID `"command_center"` unchanged (#1132, `feat/1132-rename-home-dashboard`).
