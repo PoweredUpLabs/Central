@@ -2,11 +2,11 @@
 > `/cursor/stores/bc-bc8f80a3-a1e8-4eab-8054-75e72e55ceef/docs/dewey-codes-draft.md`.
 > Grammar `<LLL>.<MMM>.<CCC>.<III>.<PPP>`; statuses 📋 until **passing Rust test + review**. See `docs/sprint-plan.md`.
 
-**Version: 10.0.2**
+**Version: 10.0.3**
 
 ### Workflow
 
-1. **`dewey.md` is the canonical index.** It is versioned at **10.0.2** (paired with `dewey-proposed.md` **10.0.2**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
+1. **`dewey.md` is the canonical index.** It is versioned at **10.0.3** (paired with `dewey-proposed.md` **10.0.3**). Semver applies from here: **MAJOR** when an established code breaks, **MINOR** for additions, **PATCH** for fixes and clarifications.
 2a. **Dewey changelog.** Every change to a code (added, renamed, moved, retired, dropped) is also listed in [`CHANGELOG.md`](CHANGELOG.md) in this folder, in the same commit. No Dewey change lands without a row there.
 2. **`dewey-proposed.md` is the inbox for the next version.** It holds only changes that still need a decision, marked **(proposed)**, and is empty right after a version closes. Older decisions stay there as the record.
 2b. **Where a code counts as documented.** User interface parts, module names and changed codes are listed here. Feature codes from the plan are listed in `docs/roadmap.md` or `docs/sprint-plan.md` and are not copied here. A code used in the app or in the Figma library must be in one of these three files (`dev_ops_010_101` checks the app code).
@@ -35,7 +35,7 @@ From here on, version bumps on this document follow the rules above. (`v4-*.yaml
 **Core upgrades in v4:**
 
 1. **3-letter mnemonic codes (`PPP.LLL.MMM`):** human-readable namespace for Tools, Packs, Plugins, Community Hubs.
-2. **Dual-tier dashboards (`SHL.BNT`):** Global Master Command Center (Zone 1) and Space Overview Dashboards (Zone 2), plus bento injection from installed Tools/Packs.
+2. **Dual-tier dashboards (`SHL.BNT`):** Home (Zone 1) and Space Overview Dashboards (Zone 2), plus bento injection from installed Tools/Packs.
 3. **Tri-surface AI agents (`AGT`):** Global Agent CC (Zone 1), Space-scoped Agent objects (Zone 2), slide-over Co-Pilot Drawer (Zone 3 toggle).
 
 Statuses in §4 were **audited against the live repo** (2026-10-24). Evidence paths are one-liners. Legend: ✅ implemented · 🧪 partial/scaffold · 📋 planned.
@@ -53,7 +53,7 @@ Central separates global identity from isolated UCAN-scoped Spaces, so both the 
 │                   │                      │ ZONE 4: MAIN WORKSPACE CANVAS             │
 │ [🏠 Command]      │ [📊 Space Dashboard] │                                           │
 │ [🤖 Agent CC]    │                      │  Renders whichever mode is selected:      │
-│ ───────────────── │ ▾ SPACE AGENTS       │  • Global Command Center Dashboard        │
+│ ───────────────── │ ▾ SPACE AGENTS       │  • Home Dashboard                         │
 │ ▾ MY SPACES       │   🤖 Space Agent A   │  • Space Overview Dashboard (Bento Grid)  │
 │  🔒 Personal      │   🤖 Space Agent B   │  • Agent CC / Space Agent Chat        │
 │  💼 Work Space    │                      │  • Block Editor (Object Page)             │
@@ -66,14 +66,14 @@ Central separates global identity from isolated UCAN-scoped Spaces, so both the 
 
 ### A. Dashboards: both rails (macro vs scoped)
 
-- **Global Master Command Center Dashboard → top of Dock (SHL.DOK).** Pinned permanently at the top of Zone 1 above the Spaces list. Renders a cross-workspace morning briefing in Zone 4: aggregated high-priority tasks, pending CRDT property collisions, local vs cloud AI status, and a global timeline across personal and work spaces.
+- **Home Dashboard → top of Dock (SHL.DOK).** Pinned permanently at the top of Zone 1 above the Spaces list. Renders a cross-workspace morning briefing in Zone 4: aggregated high-priority tasks, pending CRDT property collisions, local vs cloud AI status, and a global timeline across personal and work spaces.
 - **Scoped Space Overview Dashboard → top of left side rail (SHL.RAL).** First item in Zone 2 for the selected Space. Renders a customizable Bento-grid dashboard in Zone 4 scoped strictly to that Space's objects and installed tools (e.g. a finance Space shows unpaid-invoice and timer bentos from installed Tools).
 
 ### B. AI agent: three access points
 
 Agents are both a global orchestrator ("Jarvis" / Central agent) and first-class database objects (`system/agent`) with UCAN-scoped memory.
 
-1. **Global Agent CC Space → pinned on Dock (SHL.DOK)**, directly below Master Command Center. Dedicated AI command environment: multi-agent workflows, procedural memory notes, local GGUF model downloads, MCP server permissions.
+1. **Global Agent CC Space → pinned on Dock (SHL.DOK)**, directly below Home. Dedicated AI command environment: multi-agent workflows, procedural memory notes, local GGUF model downloads, MCP server permissions.
 2. **Space-scoped Agent objects → left side rail (SHL.RAL)**, a Space Agents section right above Object Types. Custom agents created or installed via Packs. Clicking one opens chat in Zone 4 with RAG vector memory and tool permissions cryptographically restricted to that single Space.
 3. **Contextual Co-Pilot Drawer → Topbar toggle (SHL.TOP).** `[🤖 Ask Central Agent]` button or Cmd+J slides open a narrow right-hand Agent CC chat panel (AGT.CMD.010.001) preloaded with the active object's context.
 
@@ -245,7 +245,7 @@ Current modules only; §9.2 describes each one and §9.3 lists the retired names
 **SHL.DOK — Zone 1: Dock (was SHL.CHN: Channel Sidebar)** (one sidebar for spaces and channels; 200px full, 64px slim icon rail, or hidden)
 
 - `SHL.DOK.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) (📋) — prior evidence (unverified, was ✅): `shell.slint` ZONE 1
-- `SHL.DOK.110.201.DSK` Global Pin 1: Master Command Center Dashboard button (📋)
+- `SHL.DOK.110.201.DSK` Global Pin 1: Home Dashboard button (📋)
 - `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button (📋)
 - `SHL.DOK.130.201.DSK` Open settings (gear) in the channel sidebar (📋) — `shell.slint`; approved 2026-12-03; removed from the app 2026-12-28 with the wide channel list (the Dock is slim only)
 - `SHL.DOK.140.201.DSK` Start menu button (apps grid) at the foot of the slim Dock (📋) — `shell-dock.slint`; added 2026-12-27
@@ -423,7 +423,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 - `SHL.BNT.010.002.DSK` Responsive bento-grid dashboard canvas & bento slot router (📋)
 - `SHL.BNT.110.203.DSK` + Add Bento toolbar (📋)
 - `SHL.BNT.110.202.DSK` Customize Dashboard Layout (📋)
-- `SHL.BNT.240.101.DSK` Global Master Command Center view (📋)
+- `SHL.BNT.240.101.DSK` Home view (📋)
 - `SHL.BNT.240.102.DSK` Space Overview Dashboard view (📋)
 - `SHL.BNT.310.101.DSK` Built-in Bento: QuickCaptureCard (component `bento-slot-card`) (📋)
 - `SHL.BNT.310.102.DSK` Built-in Bento: TodayScheduleCard (component `bento-slot-card`) (📋)
@@ -819,7 +819,7 @@ Vault key rules (Powerline, 2026-12-03): the key is entered once per device, on 
 
 ### Status counts
 
-This file defines **839** live codes in 10.0.2 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
+This file defines **839** live codes in 10.0.3 (§4 to §9.4, each code counted once). Codes in the "Old" columns of §9 are retired and never reused.
 
 
 ---
@@ -1945,6 +1945,10 @@ Core is what the Central app needs to start, open a vault and show objects. It s
 
 Every update to this taxonomy gets an entry here **and** a matching entry on the
 Figma "Central — Team Library" **Dewey index** page changelog (its own page since 2.1.0).
+
+### 10.0.3 (2027-01-01)
+
+**PATCH.** Powerline, 2026-12-31 (queue item 9, #1132): Label rename only, no code changes. The Home "Command Center" dashboard (`SHL.BNT.240.101.DSK`, `SHL.DOK.110.201.DSK`) is now **Home** across UI strings, tests, docs, wiring map, and live rows of this file. Historical entries stay as written.
 
 ### 10.0.2 (2026-12-31)
 

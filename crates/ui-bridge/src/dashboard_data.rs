@@ -1,4 +1,4 @@
-//! Data behind the home page (CNTRL-F-136 Command Center, CNTRL-F-137 Space Overview).
+//! Data behind the home page (CNTRL-F-136 Home, CNTRL-F-137 Space Overview).
 //!
 //! Nothing here knows how the page is laid out. Every function reads or writes the
 //! open vault, and says "unknown" (`None`) where the vault has no real answer.

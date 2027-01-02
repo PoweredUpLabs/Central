@@ -1,4 +1,4 @@
-//! Dewey: `SHL.RAL.210.009.DSK` — Space Overview, opened from the Command Center.
+//! Dewey: `SHL.RAL.210.009.DSK` — Space Overview, opened from Home.
 
 mod common;
 

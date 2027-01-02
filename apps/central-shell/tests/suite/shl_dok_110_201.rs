@@ -1,4 +1,4 @@
-//! Dewey: `SHL.DOK.110.201.DSK` — Command Center pin is always present; plugin pins are separate.
+//! Dewey: `SHL.DOK.110.201.DSK` — Home pin is always present; plugin pins are separate.
 
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::WindowEvent;
@@ -18,7 +18,7 @@ pub fn shl_dok_110_201_command_center_pin() {
                 .next()
                 .is_none()
         );
-        // Icon only; "Command Center" names it on hover (Figma `dock-command-center`).
+        // Icon only; "Home" names it on hover (Figma `dock-command-center`).
         let tips = |w: &central_shell::CentralShell| {
             ElementHandle::find_by_accessible_label(w, "SHL.ENT.011.059.DSK").count()
         };
@@ -30,11 +30,7 @@ pub fn shl_dok_110_201_command_center_pin() {
                 at.y + size.height / 2.0,
             ),
         });
-        assert_eq!(
-            tips(&window),
-            before + 1,
-            "hover shows the Command Center tooltip"
-        );
+        assert_eq!(tips(&window), before + 1, "hover shows the Home tooltip");
         window.window().dispatch_event(WindowEvent::PointerMoved {
             position: slint::LogicalPosition::new(600.0, 600.0),
         });

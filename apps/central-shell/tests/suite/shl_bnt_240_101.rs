@@ -1,4 +1,4 @@
-//! Dewey: `SHL.BNT.240.101.DSK` — Global Master Command Center view.
+//! Dewey: `SHL.BNT.240.101.DSK` — Global Home view.
 
 use std::rc::Rc;
 

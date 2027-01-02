@@ -14,7 +14,7 @@ Every Dewey code against the Team Library, the screen frames and the app. Dewey 
 | 4 | [P1: MVP path](p1.md) | 125 |
 | 5 | [P2: rest of MVP](p2.md) | 237 |
 | 6 | [Unattached](4-unattached.md) | 137 |
-| later | [P3](p3.md), [P4](p4.md) | 194, 830 |
+| later | [P3](p3.md), [P4](p4.md) | 194, 832 |
 
 ## Status words
 

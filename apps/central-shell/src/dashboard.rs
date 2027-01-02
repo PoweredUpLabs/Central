@@ -1,4 +1,4 @@
-//! Command Center and Space Overview bento (`SHL.BNT`).
+//! Home and Space Overview bento (`SHL.BNT`).
 //!
 //! The Slint canvas in `ui/shl-bnt.slint` renders these strings. Keep the
 //! formatters here and the `.slint` bindings on the same rules. The data itself comes
@@ -421,7 +421,7 @@ pub fn format_layout_editor(customize: bool, layout_columns: i32, rotation: i32)
     )
 }
 
-/// Global Master Command Center status line.
+/// Global Home status line.
 pub fn format_command_center(
     active: bool,
     spaces: i32,
