@@ -1,0 +1,146 @@
+// Small apps canvas host (#949, CNTRL-F-457): mounts Ledger (APP.LDG.210.201.DSK,
+// Figma 1762:2172), Invoice board (PLG.INV.210.201.DSK, 1762:2876), Voting roadmap
+// board (TOL.POL.210.201.DSK, 1762:3439), and the tools dock inside CentralShell's canvas.
+
+import { CentralTokens } from "design-tokens.slint";
+import { Button, ButtonStyle } from "components/button.slint";
+import { LedgerSurface } from "tol-ldg.slint";
+import { BillbotSurface } from "tol-bil.slint";
+import { TolToolsDock } from "tol-tools-dock.slint";
+import { TolVotBoard, TolVotPollsCard, TolVotSchemaCard } from "tol-vot.slint";
+
+export component ToolsPage inherits Rectangle {
+    in-out property <string> active-tab: "tools";
+    callback close();
+
+    background: CentralTokens.color-bg-canvas;
+    accessible-role: groupbox;
+    accessible-label: "SHL.STM.410.001.DSK";
+    accessible-value: "tools:" + root.active-tab;
+
+    FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.close();
+                return accept;
+            }
+            reject
+        }
+
+        VerticalLayout {
+            width: 100%;
+            height: 100%;
+
+            Rectangle {
+                height: 52px;
+                background: CentralTokens.color-surface;
+
+                HorizontalLayout {
+                    padding-left: CentralTokens.spacing-lg;
+                    padding-right: CentralTokens.spacing-lg;
+                    spacing: CentralTokens.spacing-sm;
+                    alignment: start;
+
+                    Button {
+                        label: "Tools";
+                        style: root.active-tab == "tools" ? ButtonStyle.muted : ButtonStyle.text-neutral;
+                        toggled: root.active-tab == "tools";
+                        code: "SHL.STM.410.001.DSK";
+                        value: "tab:tools";
+                        clicked => { root.active-tab = "tools"; }
+                    }
+                    Button {
+                        label: "Ledger";
+                        style: root.active-tab == "ledger" ? ButtonStyle.muted : ButtonStyle.text-neutral;
+                        toggled: root.active-tab == "ledger";
+                        code: "APP.LDG.210.201.DSK";
+                        value: "tab:ledger";
+                        clicked => { root.active-tab = "ledger"; }
+                    }
+                    Button {
+                        label: "Invoices";
+                        style: root.active-tab == "invoices" ? ButtonStyle.muted : ButtonStyle.text-neutral;
+                        toggled: root.active-tab == "invoices";
+                        code: "PLG.INV.210.201.DSK";
+                        value: "tab:invoices";
+                        clicked => { root.active-tab = "invoices"; }
+                    }
+                    Button {
+                        label: "Roadmap votes";
+                        style: root.active-tab == "voting" ? ButtonStyle.muted : ButtonStyle.text-neutral;
+                        toggled: root.active-tab == "voting";
+                        code: "TOL.POL.210.201.DSK";
+                        value: "tab:voting";
+                        clicked => { root.active-tab = "voting"; }
+                    }
+
+                    Rectangle { horizontal-stretch: 1; }
+
+                    Button {
+                        label: "Close";
+                        style: ButtonStyle.outline;
+                        code: "SHL.STM.410.001.DSK";
+                        value: "tools:close";
+                        clicked => { root.close(); }
+                    }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: CentralTokens.color-border-subtle;
+            }
+
+            Rectangle {
+                vertical-stretch: 1;
+
+                if root.active-tab == "tools" : VerticalLayout {
+                    padding: CentralTokens.spacing-lg;
+                    spacing: CentralTokens.spacing-md;
+                    alignment: start;
+
+                    Text {
+                        text: "Tools";
+                        color: CentralTokens.color-on-surface;
+                        font-size: 28px;
+                        font-weight: 600;
+                    }
+                    TolToolsDock { }
+                }
+
+                if root.active-tab == "ledger" : LedgerSurface {
+                    width: 100%;
+                    height: 100%;
+                }
+
+                if root.active-tab == "invoices" : BillbotSurface {
+                    width: 100%;
+                    height: 100%;
+                }
+
+                if root.active-tab == "voting" : VerticalLayout {
+                    padding: CentralTokens.spacing-lg;
+                    spacing: CentralTokens.spacing-md;
+                    alignment: start;
+
+                    Text {
+                        text: "Roadmap votes";
+                        color: CentralTokens.color-on-surface;
+                        font-size: 28px;
+                        font-weight: 600;
+                    }
+                    HorizontalLayout {
+                        spacing: CentralTokens.spacing-md;
+                        TolVotBoard { horizontal-stretch: 2; min-height: 220px; }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: CentralTokens.spacing-md;
+                            TolVotPollsCard { }
+                            TolVotSchemaCard { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

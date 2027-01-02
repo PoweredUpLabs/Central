@@ -284,6 +284,34 @@ component InvoiceSlashEmbedCard inherits Rectangle {
     }
 }
 
+export component BillbotSurface inherits Rectangle {
+    background: CentralTokens.color-bg-canvas;
+
+    Flickable {
+        width: 100%;
+        height: 100%;
+        content-width: self.width;
+        content-height: max(self.height, body.preferred-height);
+
+        body := VerticalLayout {
+            width: parent.width;
+            padding: CentralTokens.spacing-lg;
+            spacing: CentralTokens.spacing-md;
+            ToolHeader { product: "BillBot"; }
+            Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
+            InjectInvoiceSchemas {}
+            InvoicePreviewBoard {}
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-md;
+                height: 148px;
+                UnpaidInvoicesBento { horizontal-stretch: 1; }
+                GenerateInvoiceTool { width: 320px; }
+            }
+            InvoiceSlashEmbedCard {}
+        }
+    }
+}
+
 export component TolBillbotTools inherits Window {
     title: "Central — BillBot";
     preferred-width: 1040px;
@@ -294,21 +322,8 @@ export component TolBillbotTools inherits Window {
     default-font-family: "Roboto";
     default-font-size: CentralTokens.font-body-md;
 
-    VerticalLayout {
+    BillbotSurface {
         width: 100%;
         height: 100%;
-        padding: CentralTokens.spacing-lg;
-        spacing: CentralTokens.spacing-md;
-        ToolHeader { product: "BillBot"; }
-        Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
-        InjectInvoiceSchemas {}
-        InvoicePreviewBoard {}
-        HorizontalLayout {
-            spacing: CentralTokens.spacing-md;
-            height: 148px;
-            UnpaidInvoicesBento { horizontal-stretch: 1; }
-            GenerateInvoiceTool { width: 320px; }
-        }
-        InvoiceSlashEmbedCard {}
     }
 }

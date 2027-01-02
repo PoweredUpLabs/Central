@@ -351,6 +351,35 @@ component ReceiptInspector inherits Rectangle {
     }
 }
 
+export component LedgerSurface inherits Rectangle {
+    background: CentralTokens.color-bg-canvas;
+
+    Flickable {
+        width: 100%;
+        height: 100%;
+        content-width: self.width;
+        content-height: max(self.height, body.preferred-height);
+
+        body := VerticalLayout {
+            width: parent.width;
+            padding: CentralTokens.spacing-lg;
+            spacing: CentralTokens.spacing-md;
+            ToolHeader { product: "Ledger"; }
+            Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
+            ActivateLedger {}
+            InjectLedgerSchemas {}
+            HorizontalLayout {
+                spacing: CentralTokens.spacing-md;
+                height: 148px;
+                NetWorthBento { horizontal-stretch: 1; }
+                CategorizeTool { width: 320px; }
+            }
+            DoubleEntryLedgerView {}
+            ReceiptInspector {}
+        }
+    }
+}
+
 export component TolLedgerTools inherits Window {
     title: "Central — Ledger";
     preferred-width: 1040px;
@@ -361,22 +390,8 @@ export component TolLedgerTools inherits Window {
     default-font-family: "Roboto";
     default-font-size: CentralTokens.font-body-md;
 
-    VerticalLayout {
+    LedgerSurface {
         width: 100%;
         height: 100%;
-        padding: CentralTokens.spacing-lg;
-        spacing: CentralTokens.spacing-md;
-        ToolHeader { product: "Ledger"; }
-        Rectangle { height: 1px; background: CentralTokens.color-border-subtle; }
-        ActivateLedger {}
-        InjectLedgerSchemas {}
-        HorizontalLayout {
-            spacing: CentralTokens.spacing-md;
-            height: 148px;
-            NetWorthBento { horizontal-stretch: 1; }
-            CategorizeTool { width: 320px; }
-        }
-        DoubleEntryLedgerView {}
-        ReceiptInspector {}
     }
 }
