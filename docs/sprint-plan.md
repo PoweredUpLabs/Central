@@ -961,7 +961,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.ENT.040.203.DSK` Show two objects side by side
 - `SHL.ENT.060.001.MOB` Tablet layout and landscape, including sidebar bentos
 - `SHL.DOK.210.202.DSK` Pin spaces to the top of the channel rail and switch the first nine with a shortcut
-- `SHL.DOK.240.101.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
+- `SHL.NTF.010.001.DSK` Notification inbox, a dock badge, and alerts while the window is in the background
 - `SHL.DOK.250.101.DSK` Vault contact book of profiles reachable across spaces
 - `SHL.DOK.410.203.DSK` First launch opens a sandbox space that stays separate from spaces the user creates
 - `SHL.RAL.210.102.DSK` The user can show empty sections, including the bin and types that have no objects yet
