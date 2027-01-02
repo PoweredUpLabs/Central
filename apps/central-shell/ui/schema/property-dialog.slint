@@ -261,24 +261,54 @@ export component PropertyFormatMenuBody inherits Rectangle {
     callback close();
 
     width: 260px;
-    height: body.preferred-height;
+    height: min(360px, body.preferred-height);
     border-radius: CentralTokens.radius-lg;
-    background: CentralTokens.color-bg-surface-elevated;
+    background: CentralTokens.color-surface;
+    drop-shadow-blur: 6px;
+    drop-shadow-offset-y: 2px;
+    drop-shadow-spread: 2px;
+    drop-shadow-color: CentralTokens.color-shadow-soft;
+    forward-focus: menu-keys;
+    clip: true;
     accessible-role: list;
     accessible-label: "CVS.SCM.420.101.DSK";
     accessible-value: root.selected;
 
-    body := VerticalLayout {
-        padding: CentralTokens.spacing-sm;
-        spacing: CentralTokens.spacing-xs;
-        for choice in PropertyFormatChoices.all : ListItem {
-            width: 244px;
-            has-icon: true;
-            icon: CatalogIcons.icon(choice.icon-name);
-            label: choice.label;
-            code: "CVS.SCM.420.101.DSK";
-            value: choice.key;
-            clicked => { root.pick(choice.key); root.close(); }
+    menu-keys := FocusScope {
+        width: 100%;
+        height: 100%;
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.close();
+                return accept;
+            }
+            reject
+        }
+        init => {
+            self.focus();
+        }
+
+        Flickable {
+            width: 100%;
+            height: 100%;
+            content-width: self.width;
+            content-height: body.preferred-height;
+
+            body := VerticalLayout {
+                width: parent.width;
+                padding: CentralTokens.spacing-sm;
+                spacing: CentralTokens.spacing-xs;
+                for choice in PropertyFormatChoices.all : ListItem {
+                    width: 100%;
+                    has-icon: true;
+                    icon: CatalogIcons.icon(choice.icon-name);
+                    label: choice.label;
+                    hotkey: choice.key == root.selected ? "✓" : "";
+                    code: "CVS.SCM.420.101.DSK";
+                    value: choice.key;
+                    clicked => { root.pick(choice.key); root.close(); }
+                }
+            }
         }
     }
 }
@@ -374,9 +404,22 @@ export component PropertyDialog inherits Rectangle {
                         height: 40px;
                         border-radius: CentralTokens.radius-md;
                         background: CentralTokens.color-bg-surface-elevated;
-                        border-width: 1px;
-                        border-color: CentralTokens.color-border-subtle;
+                        border-width: format-keys.has-focus && !root.editing ? 2px : 1px;
+                        border-color: format-keys.has-focus && !root.editing
+                            ? CentralTokens.color-border-focus
+                            : CentralTokens.color-border-subtle;
                         opacity: root.editing ? 0.55 : 1.0;
+                        format-keys := FocusScope {
+                            enabled: !root.editing;
+                            key-pressed(event) => {
+                                if !root.editing && (event.text == " " || event.text == Key.Return) {
+                                    root.format_menu_open = true;
+                                    format-menu.show();
+                                    return accept;
+                                }
+                                reject
+                            }
+                        }
                         HorizontalLayout {
                             padding-left: CentralTokens.spacing-md;
                             padding-right: CentralTokens.spacing-md;
@@ -514,14 +557,20 @@ export component PropertyDialog inherits Rectangle {
 
             format-menu := PopupWindow {
                 x: dialog-card.width - 280px;
-                y: 180px;
+                y: min(180px, max(8px, dialog-card.height - format-menu-body.height - 8px));
                 width: 260px;
                 height: format-menu-body.height;
                 close-policy: close-on-click-outside;
                 format-menu-body := PropertyFormatMenuBody {
                     selected: root.property_format;
-                    pick(fmt) => { root.property_format = fmt; }
-                    close => { root.format_menu_open = false; }
+                    pick(fmt) => {
+                        root.property_format = fmt;
+                        format-menu.close();
+                    }
+                    close => {
+                        root.format_menu_open = false;
+                        format-menu.close();
+                    }
                 }
             }
         }
