@@ -8,6 +8,8 @@
 
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { ViewsUiBridge, UiGraphType } from "views-bridge.slint";
+import { MenuCheckRow } from "../components/menu-check-row.slint";
+import { MenuToggleRow } from "../components/menu-toggle-row.slint";
 
 component Toggle inherits Rectangle {
     in property <string> label;
@@ -18,39 +20,15 @@ component Toggle inherits Rectangle {
 
     height: 26px;
 
-    Text {
-        x: 0px;
-        text: root.label;
-        font-size: CentralTokens.font-body-sm;
-        color: CentralTokens.color-text-primary;
-        vertical-alignment: center;
-        width: parent.width - 44px;
-        overflow: elide;
-    }
-    Rectangle {
-        x: parent.width - self.width;
-        y: (parent.height - self.height) / 2;
-        width: 34px;
-        height: 18px;
-        border-radius: 9px;
-        background: root.on ? CentralTokens.color-accent-primary : CentralTokens.color-bg-surface-active;
-        Rectangle {
-            x: root.on ? parent.width - self.width - 2px : 2px;
-            y: 2px;
-            width: 14px;
-            height: 14px;
-            border-radius: 7px;
-            background: root.on ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
-            animate x { duration: 120ms; }
-        }
-    }
-    TouchArea {
-        accessible-role: switch;
-        accessible-label: root.dewey;
-        accessible-value: root.value;
-        accessible-checked: root.on;
-        accessible-action-default => { root.toggled(); }
-        clicked => { root.toggled(); }
+    MenuToggleRow {
+        width: 100%;
+        height: 26px;
+        pad-x: 0px;
+        label: root.label;
+        checked: root.on;
+        code: root.dewey;
+        value: root.value;
+        toggled(_) => { root.toggled(); }
     }
 }
 
@@ -63,39 +41,15 @@ component TypeCheck inherits Rectangle {
 
     height: 28px;
 
-    Rectangle {
-        y: (parent.height - self.height) / 2;
-        width: 14px;
-        height: 14px;
-        border-radius: CentralTokens.radius-xs;
-        border-width: root.on ? 0px : 1px;
-        border-color: CentralTokens.color-text-secondary;
-        background: root.on ? CentralTokens.color-accent-primary : transparent;
-        Text {
-            text: root.on ? "✓" : "";
-            color: CentralTokens.color-on-accent;
-            font-size: CentralTokens.font-caption;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-    }
-    Text {
-        x: 24px;
-        width: parent.width - self.x;
-        text: root.label;
-        font-size: CentralTokens.font-body-sm;
-        color: CentralTokens.color-text-primary;
-        vertical-alignment: center;
-        overflow: elide;
-    }
-    TouchArea {
-        accessible-role: checkbox;
-        accessible-label: "CVS.QRY.270.201.DSK";
-        accessible-value: root.value;
-        accessible-checkable: true;
-        accessible-checked: root.on;
-        accessible-action-default => { root.toggled(); }
-        clicked => { root.toggled(); }
+    MenuCheckRow {
+        width: 100%;
+        height: 28px;
+        pad-x: 0px;
+        label: root.label;
+        checked: root.on;
+        code: "CVS.QRY.270.201.DSK";
+        value: root.value;
+        toggled(_) => { root.toggled(); }
     }
 }
 
