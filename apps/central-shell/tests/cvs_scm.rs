@@ -5,6 +5,8 @@
 #[path = "suite/_slint_backend_shim.rs"]
 mod i_slint_backend_testing;
 
+#[path = "suite/cvs_scm_010_003_pages.rs"]
+mod cvs_scm_010_003_pages;
 #[path = "suite/cvs_scm_110_201.rs"]
 mod cvs_scm_110_201;
 #[path = "suite/cvs_scm_110_202.rs"]
@@ -276,6 +278,9 @@ fn dispatch(module: &str, test: &str) {
         ("cvs_scm_400_101", "cvs_scm_400_101_template_picker_lists_titles_and_default") => {
             cvs_scm_400_101::cvs_scm_400_101_template_picker_lists_titles_and_default()
         }
+        ("cvs_scm_010_003_pages", "cvs_scm_010_003_type_and_property_pages") => {
+            cvs_scm_010_003_pages::cvs_scm_010_003_type_and_property_pages()
+        }
         ("cvs_scm_400_101_inline", "cvs_scm_400_101_new_note_offers_its_templates") => {
             cvs_scm_400_101_inline::cvs_scm_400_101_new_note_offers_its_templates()
         }
@@ -411,6 +416,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "cvs_scm_400_101",
         "cvs_scm_400_101_template_picker_lists_titles_and_default",
+    ),
+    (
+        "cvs_scm_010_003_pages",
+        "cvs_scm_010_003_type_and_property_pages",
     ),
     (
         "cvs_scm_400_101_inline",

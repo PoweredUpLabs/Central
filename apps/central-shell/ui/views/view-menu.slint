@@ -173,23 +173,57 @@ export component MenuNote inherits Text {
     vertical-alignment: center;
 }
 
-// A 28px icon button in the view bar (filter, sort, view settings, search).
+// An icon button in the view bar (filter, sort, view settings, search): 28px, or 40px on a
+// type's or a property's own page.
 export component BarIconButton inherits Rectangle {
     in property <image> icon;
     in property <bool> active: false;
+    in property <bool> large: false;
+    // Tab stops here, and Enter or Space presses it.
+    in property <bool> tab-stop: false;
+    // A menu of the bar is open. When the last one closes, the keyboard comes back to the
+    // button that opened it.
+    in property <bool> menu-open: false;
     in property <string> dewey;
     in property <string> value;
     callback clicked();
 
-    width: 28px;
-    height: 28px;
-    border-radius: CentralTokens.radius-sm;
+    property <bool> ring;
+    property <bool> by-key;
+    changed menu-open => {
+        if !root.menu-open && root.by-key {
+            root.by-key = false;
+            keys.focus();
+            root.ring = true;
+        }
+    }
+
+    width: root.large ? 40px : 28px;
+    height: self.width;
+    border-radius: root.large ? CentralTokens.radius-full : CentralTokens.radius-sm;
+    border-width: root.ring ? 2px : 0px;
+    border-color: CentralTokens.color-border-focus;
     background: root.active ? CentralTokens.color-bg-surface-active : touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+
+    keys := FocusScope {
+        enabled: root.tab-stop;
+        focus-on-click: false;
+        focus-gained(reason) => { root.ring = reason == FocusReason.tab-navigation; }
+        focus-lost(reason) => { root.ring = false; }
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.by-key = true;
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
 
     Image {
         source: root.icon;
-        width: 18px;
-        height: 18px;
+        width: root.large ? 24px : 18px;
+        height: self.width;
         colorize: root.active ? CentralTokens.color-text-primary : CentralTokens.color-text-secondary;
     }
 
@@ -197,7 +231,10 @@ export component BarIconButton inherits Rectangle {
         accessible-role: button;
         accessible-label: root.dewey;
         accessible-value: root.value;
-        clicked => { root.clicked(); }
+        clicked => {
+            root.by-key = false;
+            root.clicked();
+        }
     }
 }
 

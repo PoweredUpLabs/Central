@@ -535,10 +535,15 @@ fn join(places: &[NavPlace]) -> String {
     places.iter().map(encode).collect::<Vec<_>>().join("\n")
 }
 
-fn read_place(bridge: &CentralUiBridge) -> NavPlace {
+fn read_place(window: &CentralShell) -> NavPlace {
+    let bridge = window.global::<CentralUiBridge>();
+    let views = window.global::<crate::ViewsUiBridge>();
     let view_mode = bridge.get_active_view_mode().to_string();
     let object_id = if view_mode == "object_editor" {
         bridge.get_active_object().id.to_string()
+    } else if view_mode == "query_view" && !views.get_page_kind().is_empty() {
+        // A type's or a property's own page.
+        views.get_owner_id().to_string()
     } else {
         String::new()
     };
@@ -601,7 +606,11 @@ fn apply_place(window: &CentralShell, place: &NavPlace) {
     bridge.set_selected_type_key(SharedString::from(place.type_key.as_str()));
     set_breadcrumb(&bridge, place.breadcrumb.as_str());
     let mut card = bridge.get_active_object();
-    card.id = SharedString::from(place.object_id.as_str());
+    card.id = if place.view_mode == "object_editor" {
+        SharedString::from(place.object_id.as_str())
+    } else {
+        SharedString::new()
+    };
     bridge.set_active_object(card);
     bridge.set_nav_suppress(false);
 }
@@ -612,6 +621,10 @@ fn dispatch(intents: Option<&mpsc::Sender<UiIntent>>, place: &NavPlace) {
     };
     let intent = if place.view_mode == "object_editor" && !place.object_id.is_empty() {
         UiIntent::OpenObject {
+            object_id: place.object_id.clone(),
+        }
+    } else if place.view_mode == "query_view" && !place.object_id.is_empty() {
+        UiIntent::OpenSchemaPage {
             object_id: place.object_id.clone(),
         }
     } else {
@@ -628,7 +641,7 @@ pub fn record_topbar_navigation(window: &CentralShell) {
     if bridge.get_nav_suppress() {
         return;
     }
-    let next = read_place(&bridge);
+    let next = read_place(window);
     let cursor = bridge.get_nav_cursor().to_string();
     if cursor.is_empty() {
         write_nav(&bridge, &[], &[], &next);
@@ -654,7 +667,7 @@ fn travel(window: &CentralShell, intents: Option<&mpsc::Sender<UiIntent>>, backw
     let mut forward = lines(&bridge.get_nav_forward());
     let cursor = bridge.get_nav_cursor().to_string();
     let current = if cursor.is_empty() {
-        read_place(&bridge)
+        read_place(window)
     } else {
         decode(&cursor)
     };

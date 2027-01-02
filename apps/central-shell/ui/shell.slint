@@ -930,9 +930,10 @@ export component CentralShell inherits Window {
             }
         }
 
-        // A type's page draws Editing type in this place (`TypeEditorScreen`), so the
-        // top bar ends beside it as it does for the right side rail.
-        if root.width >= 760px && SchemaUiBridge.type_editor_open : Rectangle {
+        // Editing type (`TypeEditorScreen`) and a property page's options
+        // (`PropertyEditorScreen`) are drawn in this place, so the top bar ends beside
+        // them as it does for the right side rail.
+        if root.width >= 760px && (SchemaUiBridge.type_editor_open || SchemaUiBridge.property_docked) : Rectangle {
             width: CentralUiBridge.right_rail_width;
             horizontal-stretch: 0;
         }

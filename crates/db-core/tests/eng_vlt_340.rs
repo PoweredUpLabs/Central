@@ -1170,3 +1170,115 @@ fn cntrl_f_048_views_saved_before_the_date_layouts_load_unchanged() {
     // The legacy hour strip was also called "timeline" and keeps opening as a List.
     assert_eq!(ViewLayout::from_legacy_slug("timeline"), ViewLayout::List);
 }
+
+fn owner_rows(vault: &VaultManager, owner_id: &str) -> Vec<String> {
+    vault.ensure_schema_default_view(owner_id).unwrap();
+    let view = vault.views_of(owner_id).unwrap().remove(0);
+    let page = vault
+        .query_view(
+            owner_id,
+            &view.id,
+            &ViewContext::now(0),
+            0,
+            100,
+            Some(&QueryCapability::owner()),
+        )
+        .unwrap();
+    assert_eq!(page.total, page.rows.len());
+    let mut titles: Vec<String> = page.rows.iter().map(|r| r.title().to_string()).collect();
+    titles.sort();
+    titles
+}
+
+/// CVS.SCM.010.003 (Type page): a type's own view lists its objects and no others.
+#[test]
+fn cvs_scm_010_003_type_page_lists_its_objects() {
+    let dir = tempdir().unwrap();
+    let vault = VaultManager::init_or_load(dir.path()).unwrap();
+    let kind = vault
+        .create_type_object(
+            space(),
+            "errand",
+            "Errand",
+            "Errands",
+            db_core::ObjectLayout::Task,
+        )
+        .unwrap();
+    let errand = vault.resolve_type_from_key(space(), "errand");
+    for title in ["Bank", "Post office", "Tailor"] {
+        vault
+            .create_object(space(), errand.clone(), title, None)
+            .unwrap();
+    }
+    vault
+        .create_object(space(), ObjectType::Note, "Not an errand", None)
+        .unwrap();
+
+    assert_eq!(
+        owner_rows(&vault, &kind.id),
+        ["Bank", "Post office", "Tailor"]
+    );
+    // Opening it again keeps the one view.
+    vault.ensure_schema_default_view(&kind.id).unwrap();
+    let views = vault.views_of(&kind.id).unwrap();
+    assert_eq!(views.len(), 1);
+    assert_eq!(views[0].name, "All errands");
+    assert!(views[0].columns.is_empty(), "it follows the type");
+
+    let page = vault
+        .query_view(
+            &kind.id,
+            &views[0].id,
+            &ViewContext::now(0),
+            2,
+            2,
+            Some(&QueryCapability::owner()),
+        )
+        .unwrap();
+    assert_eq!((page.rows.len(), page.total), (1, 3));
+
+    let note = vault
+        .create_object(space(), ObjectType::Note, "Plain", None)
+        .unwrap();
+    assert!(vault.ensure_schema_default_view(&note.id).is_err());
+}
+
+/// SHL.RAL.230.002 (Property options): a property's page lists the objects that have it.
+#[test]
+fn shl_ral_230_002_property_page_lists_every_holder() {
+    let dir = tempdir().unwrap();
+    let vault = VaultManager::init_or_load(dir.path()).unwrap();
+    vault
+        .create_type_object(
+            space(),
+            "errand",
+            "Errand",
+            "Errands",
+            db_core::ObjectLayout::Task,
+        )
+        .unwrap();
+    let property = vault
+        .create_property_object(space(), "mood", "Mood", PropertyFormat::Select)
+        .unwrap();
+    vault
+        .attach_property_to_type_object(space(), "errand", &property.id)
+        .unwrap();
+    let errand = vault.resolve_type_from_key(space(), "errand");
+    vault
+        .create_object(space(), errand, "Through its type", None)
+        .unwrap();
+    let loose = vault
+        .create_object(space(), ObjectType::Note, "On this note only", None)
+        .unwrap();
+    vault
+        .set_object_property(&loose.id, "mood", "select", "Calm", true)
+        .unwrap();
+    vault
+        .create_object(space(), ObjectType::Note, "Has no mood", None)
+        .unwrap();
+
+    assert_eq!(
+        owner_rows(&vault, &property.id),
+        ["On this note only", "Through its type"]
+    );
+}

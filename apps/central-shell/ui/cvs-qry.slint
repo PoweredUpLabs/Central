@@ -23,6 +23,137 @@ import { ScheduleView } from "views/schedule-view.slint";
 import { TimelineView } from "views/timeline-view.slint";
 import { GraphView } from "views/graph-view.slint";
 import { SchemaUiBridge } from "cvs-scm.slint";
+import { Button, ButtonStyle } from "components/button.slint";
+import { CatalogIcons } from "schema/catalog-icons.slint";
+import { PropertyFormatChoices } from "schema/property-dialog.slint";
+import { Pressable } from "rsb/type-panel-parts.slint";
+
+/// A 40px icon button of a page header.
+component HeaderIconButton inherits Pressable {
+    in property <image> icon;
+    width: 40px;
+    height: 40px;
+    border-radius: CentralTokens.radius-full;
+    background: root.hovered ? CentralTokens.color-surface-highlight : transparent;
+    Image {
+        width: 24px;
+        height: 24px;
+        source: root.icon;
+        colorize: CentralTokens.color-on-surface-variant;
+    }
+}
+
+/// CVS.SCM.010.003 (Type page) and SHL.RAL.230.002 (Property page) — the header over
+/// the grid of everything of one type, or everything that has one property.
+component SchemaPageHeader inherits Rectangle {
+    property <bool> is-type: ViewsUiBridge.page_kind == "type";
+    property <bool> narrow: root.width < 560px;
+
+    height: root.is-type ? 66px : 40px;
+    accessible-role: groupbox;
+    accessible-label: root.is-type ? "CVS.SCM.010.003.DSK" : "SHL.RAL.230.002.DSK";
+    accessible-value: ViewsUiBridge.owner_id + "|" + ViewsUiBridge.page_title;
+
+    // Opens the type's first template, or starts one, beside the page.
+    function open-templates() {
+        SchemaUiBridge.edit-type(ViewsUiBridge.owner_id);
+        if SchemaUiBridge.type_edit_templates.length > 0 {
+            SchemaUiBridge.type-edit-open-template(SchemaUiBridge.type_edit_templates[0].id);
+        } else {
+            SchemaUiBridge.type-edit-add-template();
+        }
+    }
+
+    HorizontalLayout {
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: root.is-type ? 48px : 40px;
+                height: self.width;
+                border-radius: CentralTokens.radius-md;
+                background: root.is-type ? CentralTokens.color-surface-highlight : transparent;
+                Image {
+                    width: root.is-type ? 28px : 24px;
+                    height: self.width;
+                    source: CatalogIcons.icon(
+                        !root.is-type ? (ViewsUiBridge.page_icon == "select" ? "layers"
+                                : PropertyFormatChoices.icon-name-for(ViewsUiBridge.page_icon))
+                            : ViewsUiBridge.page_icon == "page" ? "description"
+                            : ViewsUiBridge.page_icon);
+                    colorize: CentralTokens.color-on-surface;
+                }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            alignment: center;
+            padding-left: 8px;
+            spacing: 2px;
+            Text {
+                text: ViewsUiBridge.page_title;
+                color: CentralTokens.color-on-surface;
+                font-size: CentralTokens.font-hero-title;
+                font-weight: root.is-type ? 400 : 700;
+                overflow: elide;
+                accessible-role: text;
+                accessible-label: root.is-type ? "CVS.SCM.010.101.DSK" : "SHL.RAL.230.002.DSK";
+                accessible-value: ViewsUiBridge.page_title;
+            }
+            if root.is-type : Text {
+                text: ViewsUiBridge.page_subtitle;
+                color: CentralTokens.color-on-surface-variant;
+                font-size: CentralTokens.font-label;
+                font-weight: 500;
+                overflow: elide;
+            }
+        }
+        if root.is-type : VerticalLayout {
+            alignment: center;
+            HeaderIconButton {
+                icon: CentralIcons.sync;
+                code: "CVS.SCM.010.003.DSK";
+                value: "reset";
+                description: "Reset the columns to match the type";
+                clicked => { ViewsUiBridge.reset_columns(); }
+            }
+        }
+        if root.is-type && !root.narrow : VerticalLayout {
+            alignment: center;
+            Button {
+                padding-x: 12px;
+                label: "Templates";
+                style: ButtonStyle.outline;
+                code: "CVS.SCM.410.104.DSK";
+                value: "open";
+                clicked => { root.open-templates(); }
+            }
+        }
+        if root.is-type : VerticalLayout {
+            alignment: center;
+            Button {
+                padding-x: 12px;
+                label: "Edit type";
+                style: ButtonStyle.outline;
+                code: "SHL.RAL.250.001.DSK";
+                value: "open";
+                clicked => { SchemaUiBridge.edit-type(ViewsUiBridge.owner_id); }
+            }
+        }
+        if !root.is-type && !SchemaUiBridge.property_editor_open : VerticalLayout {
+            alignment: center;
+            Button {
+                padding-x: 12px;
+                label: "Property options";
+                style: ButtonStyle.outline;
+                code: "SHL.RAL.260.001.DSK";
+                value: "open";
+                clicked => { SchemaUiBridge.property-page(ViewsUiBridge.owner_id); }
+            }
+        }
+    }
+}
 
 global ViewsFilterPropertyLabels {
     public pure function label(key: string) -> string {
@@ -435,6 +566,56 @@ component ViewsViewListMenu inherits VerticalLayout {
     }
 }
 
+/// The name of a page's view, which opens the list of its views.
+component PageViewButton inherits Pressable {
+    property <bool> reopen: root.by-key && ViewsUiBridge.open_menu == "views_list";
+    changed reopen => {
+        if !self.reopen && ViewsUiBridge.open_menu == "" {
+            root.grab(true);
+        }
+    }
+
+    height: 40px;
+    border-radius: CentralTokens.radius-full;
+    background: root.hovered ? CentralTokens.color-surface-highlight : transparent;
+    code: "CVS.QRY.010.003.DSK";
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 8px;
+        spacing: 8px;
+        for view_tab in ViewsUiBridge.tabs : Rectangle {
+            width: view_tab.active ? name.preferred-width : 0px;
+            clip: true;
+            name := Text {
+                text: view_tab.name;
+                color: CentralTokens.color-on-surface;
+                font-size: CentralTokens.font-body-lg;
+                vertical-alignment: center;
+            }
+        }
+        Image {
+            width: 20px;
+            source: CentralIcons.chevron-down;
+            colorize: CentralTokens.color-on-surface;
+        }
+    }
+    clicked => {
+        ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "views_list" ? "" : "views_list";
+    }
+}
+
+/// Takes the keyboard when a menu opens; Escape closes it.
+component MenuKeys inherits FocusScope {
+    init => { self.focus(); }
+    key-pressed(event) => {
+        if event.text == Key.Escape {
+            ViewsUiBridge.open_menu = "";
+            return accept;
+        }
+        reject
+    }
+}
+
 component ViewsOwnerTabBar inherits HorizontalLayout {
     spacing: 2px;
     alignment: start;
@@ -687,6 +868,10 @@ export component CvsQueryViews inherits Rectangle {
 
     horizontal-stretch: 1;
 
+    // A type's or a property's own page: its header, and the view bar at its size there.
+    property <bool> schema-page: ViewsUiBridge.page_kind != "";
+    property <bool> large-bar: root.schema-page && root.width >= 560px;
+
     property <string> edit-id: root.rows.length > 0 ? root.rows[0].id : "";
     property <string> title-draft: "";
     changed edit-id => {
@@ -749,7 +934,9 @@ export component CvsQueryViews inherits Rectangle {
     body := VerticalLayout {
         spacing: CentralTokens.spacing-md;
 
-        HorizontalLayout {
+        if ViewsUiBridge.page_kind != "" : SchemaPageHeader { }
+
+        if ViewsUiBridge.page_kind == "" : HorizontalLayout {
             height: 36px;
             alignment: space-between;
             spacing: CentralTokens.spacing-sm;
@@ -854,10 +1041,11 @@ export component CvsQueryViews inherits Rectangle {
         // view settings and New on the right. Filters, sorts and view actions live
         // in the menus these buttons open, never on the page.
         view-bar := HorizontalLayout {
-            height: 28px;
-            spacing: 2px;
+            height: root.schema-page ? 40px : 28px;
+            spacing: root.schema-page ? 4px : 2px;
 
-            if ViewsUiBridge.owner_id != "" : ViewsOwnerTabBar { }
+            if root.schema-page : PageViewButton { value: ViewsUiBridge.active_view_id; }
+            if ViewsUiBridge.owner_id != "" && !root.schema-page : ViewsOwnerTabBar { }
 
             if ViewsUiBridge.owner_id == "" : Rectangle {
                 accessible-role: tab-list;
@@ -907,6 +1095,9 @@ export component CvsQueryViews inherits Rectangle {
             }
 
             if ViewsUiBridge.owner_id != "" && !ViewsUiBridge.search_open : BarIconButton {
+                large: root.large-bar;
+                y: (parent.height - self.height) / 2;
+                tab-stop: ViewsUiBridge.owner_id != "";
                 icon: CentralIcons.search;
                 dewey: "CVS.QRY.110.206.DSK";
                 value: "";
@@ -966,35 +1157,51 @@ export component CvsQueryViews inherits Rectangle {
 
             // CVS.QRY.410.202.DSK — the layout chooser, shared with view settings.
             if ViewsUiBridge.owner_id != "" : BarIconButton {
+                large: root.large-bar;
+                y: (parent.height - self.height) / 2;
+                tab-stop: ViewsUiBridge.owner_id != "";
                 icon: CentralIcons.layers;
                 active: ViewsUiBridge.open_menu == "layout";
                 dewey: "CVS.QRY.410.202.DSK";
                 value: "menu:layout";
+                menu-open: ViewsUiBridge.open_menu != "";
                 clicked => { ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "layout" ? "" : "layout"; }
             }
             BarIconButton {
+                large: root.large-bar;
+                y: (parent.height - self.height) / 2;
+                tab-stop: ViewsUiBridge.owner_id != "";
                 icon: CentralIcons.filter;
                 active: ViewsUiBridge.open_menu == "filter"
                     || (ViewsUiBridge.owner_id != "" && ViewsUiBridge.filter_chips_label != "")
                     || (ViewsUiBridge.owner_id == "" && root.status-filter != "All");
                 dewey: "CVS.QRY.110.204.DSK";
                 value: "menu:filter";
+                menu-open: ViewsUiBridge.open_menu != "";
                 clicked => { ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "filter" ? "" : "filter"; }
             }
             BarIconButton {
+                large: root.large-bar;
+                y: (parent.height - self.height) / 2;
+                tab-stop: ViewsUiBridge.owner_id != "";
                 icon: CentralIcons.sort;
                 active: ViewsUiBridge.open_menu == "sort";
                 dewey: "CVS.QRY.120.201.DSK";
                 value: "menu:sort";
+                menu-open: ViewsUiBridge.open_menu != "";
                 clicked => { ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "sort" ? "" : "sort"; }
             }
             BarIconButton {
+                large: root.large-bar;
+                y: (parent.height - self.height) / 2;
+                tab-stop: ViewsUiBridge.owner_id != "";
                 icon: CentralIcons.more-horiz;
                 active: ViewsUiBridge.owner_id != ""
                     ? ViewsUiBridge.open_menu == "view_settings"
                     : ViewsUiBridge.open_menu == "view";
                 dewey: "CVS.QRY.120.202.DSK";
                 value: ViewsUiBridge.owner_id != "" ? "menu:view_settings" : "menu:view";
+                menu-open: ViewsUiBridge.open_menu != "";
                 clicked => {
                     if (ViewsUiBridge.owner_id != "") {
                         ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "view_settings" ? "" : "view_settings";
@@ -1008,7 +1215,49 @@ export component CvsQueryViews inherits Rectangle {
                 width: 4px;
             }
 
-            Rectangle {
+            // CVS.QRY.410.203 — which properties the page's grid shows, one press away.
+            if root.schema-page : BarIconButton {
+                large: root.large-bar;
+                y: (parent.height - self.height) / 2;
+                tab-stop: true;
+                icon: CentralIcons.tune;
+                active: ViewsUiBridge.open_menu == "properties";
+                menu-open: ViewsUiBridge.open_menu != "";
+                dewey: "CVS.QRY.410.203.DSK";
+                value: "menu:properties";
+                clicked => { ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "properties" ? "" : "properties"; }
+            }
+
+            if root.schema-page && ViewsUiBridge.page_can_create : VerticalLayout {
+                alignment: center;
+                HorizontalLayout {
+                    spacing: 2px;
+                    Button {
+                        label: "New";
+                        icon: CentralIcons.add;
+                        has-icon: true;
+                        padding-x: 12px;
+                        border-top-right-radius: 4px;
+                        border-bottom-right-radius: 4px;
+                        code: "CVS.QRY.010.202.DSK";
+                        value: "create";
+                        clicked => { ViewsUiBridge.create_row(); }
+                    }
+                    Button {
+                        label: "";
+                        icon: CentralIcons.chevron-down;
+                        has-icon: true;
+                        padding-x: 6px;
+                        border-top-left-radius: 4px;
+                        border-bottom-left-radius: 4px;
+                        code: "CVS.QRY.010.202.DSK";
+                        value: "new";
+                        clicked => { ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "new" ? "" : "new"; }
+                    }
+                }
+            }
+
+            if !root.schema-page : Rectangle {
                 width: new-text.preferred-width + 24px;
                 height: 28px;
                 y: (parent.height - self.height) / 2;
@@ -1983,16 +2232,38 @@ export component CvsQueryViews inherits Rectangle {
             : ViewsUiBridge.open_menu == "filter" || ViewsUiBridge.open_menu == "filter_property" || ViewsUiBridge.open_menu == "filter_date" ? 300px
             : ViewsUiBridge.open_menu == "views_list" ? 260px
             : 280px;
-        x: max(0px, view-bar.x + view-bar.width - self.width);
+        x: root.schema-page && ViewsUiBridge.open_menu == "views_list" ? view-bar.x
+            : max(0px, view-bar.x + view-bar.width - self.width);
         y: view-bar.y + view-bar.height + 4px;
 
-        if ViewsUiBridge.open_menu == "filter" && ViewsUiBridge.owner_id != "" : ViewsFilterOverlay { }
-        if ViewsUiBridge.open_menu == "filter_property" && ViewsUiBridge.owner_id != "" : ViewsFilterPropertyOverlay { }
-        if ViewsUiBridge.open_menu == "filter_date" && ViewsUiBridge.owner_id != "" : ViewsFilterDateOverlay { }
-        if ViewsUiBridge.open_menu == "new" && ViewsUiBridge.owner_id != "" : ViewsNewMenuOverlay { }
-        if ViewsUiBridge.open_menu == "sort" && ViewsUiBridge.owner_id != "" : SortEditor { }
-        if ViewsUiBridge.open_menu == "view_settings" && ViewsUiBridge.owner_id != "" : ViewSettingsMenu { }
-        if ViewsUiBridge.open_menu == "views_list" && ViewsUiBridge.owner_id != "" : ViewsViewListMenu { }
+        if ViewsUiBridge.open_menu == "filter" && ViewsUiBridge.owner_id != "" : MenuKeys {
+            height: self.min-height;
+            ViewsFilterOverlay { }
+        }
+        if ViewsUiBridge.open_menu == "filter_property" && ViewsUiBridge.owner_id != "" : MenuKeys {
+            height: self.min-height;
+            ViewsFilterPropertyOverlay { }
+        }
+        if ViewsUiBridge.open_menu == "filter_date" && ViewsUiBridge.owner_id != "" : MenuKeys {
+            height: self.min-height;
+            ViewsFilterDateOverlay { }
+        }
+        if ViewsUiBridge.open_menu == "new" && ViewsUiBridge.owner_id != "" : MenuKeys {
+            height: self.min-height;
+            ViewsNewMenuOverlay { }
+        }
+        if ViewsUiBridge.open_menu == "sort" && ViewsUiBridge.owner_id != "" : MenuKeys {
+            height: self.min-height;
+            SortEditor { }
+        }
+        if ViewsUiBridge.open_menu == "view_settings" && ViewsUiBridge.owner_id != "" : MenuKeys {
+            height: self.min-height;
+            ViewSettingsMenu { }
+        }
+        if ViewsUiBridge.open_menu == "views_list" && ViewsUiBridge.owner_id != "" : MenuKeys {
+            height: self.min-height;
+            ViewsViewListMenu { }
+        }
         if ViewsUiBridge.open_menu == "layout" && ViewsUiBridge.owner_id != "" : ViewsLayoutPicker { }
         if ViewsUiBridge.open_menu == "properties" && ViewsUiBridge.owner_id != "" : PropertiesMenu { }
 

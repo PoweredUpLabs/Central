@@ -84,6 +84,12 @@ export component CatalogPage inherits Rectangle {
         || SchemaUiBridge.property_dialog_open
         || SchemaUiBridge.property_editor_open
         || SchemaUiBridge.type_editor_open;
+    // The keyboard comes back here when what lay over the page closes.
+    changed covered => {
+        if !root.covered {
+            list.focus();
+        }
+    }
 
     background: CentralTokens.color-surface-background;
     accessible-role: groupbox;

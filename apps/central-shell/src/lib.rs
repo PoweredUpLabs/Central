@@ -935,7 +935,6 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     let (sync_str, sync_tone) = sync_status_from_health(&snapshot.top_bar.sync_health);
     bridge.set_sync_status_label(SharedString::from(sync_str));
     bridge.set_sync_tone(SharedString::from(sync_tone));
-    record_topbar_navigation(window);
 
     bridge.set_s19_sidebar_mode(SharedString::from(snapshot.sprint19_mode.as_str()));
     bridge.set_s19_bentos(sync_rows(
@@ -984,6 +983,7 @@ pub fn bind_snapshot_to_slint(window: &CentralShell, snapshot: &UiViewportSnapsh
     bridge.set_s24_attach(SharedString::from(snapshot.sprint24_attach.as_str()));
     bridge.set_s24_graph(SharedString::from(snapshot.sprint24_graph.as_str()));
     views_ui::publish_views_session(window, &snapshot.views_session);
+    record_topbar_navigation(window);
     sidebar_ui::publish_sidebar_session(window, snapshot);
     templates_ui::publish_templates_session(window, snapshot);
     object_chrome_ui::bind_chrome_and_templates(window, &snapshot.object_chrome);
@@ -1217,6 +1217,13 @@ pub fn wire_ui_callbacks_to_bridge(window: &CentralShell, ui_handle: UiBridgeHan
     bridge.on_open_object(move |obj_id| {
         let _ = tx.try_send(UiIntent::OpenObject {
             object_id: obj_id.to_string(),
+        });
+    });
+
+    let tx = ui_handle.intent_tx.clone();
+    bridge.on_open_schema_page(move |object_id| {
+        let _ = tx.try_send(UiIntent::OpenSchemaPage {
+            object_id: object_id.to_string(),
         });
     });
 

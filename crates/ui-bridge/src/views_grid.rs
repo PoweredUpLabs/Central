@@ -78,7 +78,7 @@ pub fn is_name_key(key: &str) -> bool {
     matches!(key, "name" | "title")
 }
 
-fn format_token(format: Option<PropertyFormat>) -> &'static str {
+pub fn format_token(format: Option<PropertyFormat>) -> &'static str {
     match format {
         Some(PropertyFormat::Number) => "number",
         Some(PropertyFormat::Select) => "select",
@@ -182,19 +182,24 @@ fn row_types(rows: &[ObjectDoc], source_types: &[ObjectType]) -> Vec<ObjectType>
 }
 
 /// The view's own columns, or the first few properties of its types when it has none.
+/// `own_key` is the property a property's page is about: it leads.
 pub fn effective_columns(
     vault: &VaultManager,
     space_id: &str,
     view: &ViewDef,
     rows: &[ObjectDoc],
     source_types: &[ObjectType],
+    own_key: Option<&str>,
 ) -> Result<Vec<ViewColumn>, VaultError> {
     if !view.columns.is_empty() {
         return Ok(view.columns.clone());
     }
     let types = row_types(rows, source_types);
-    Ok(type_property_keys(vault, space_id, &types)?
+    let own = own_key.filter(|key| !is_name_key(key)).map(str::to_string);
+    let rest = type_property_keys(vault, space_id, &types)?;
+    Ok(own
         .into_iter()
+        .chain(rest.into_iter().filter(|key| Some(key.as_str()) != own_key))
         .take(DEFAULT_COLUMNS)
         .map(|property_key| ViewColumn {
             property_key,

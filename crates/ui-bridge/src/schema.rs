@@ -241,6 +241,44 @@ pub fn apply_schema_intent(vault: &VaultManager, intent: &SchemaIntent) -> Resul
     }
 }
 
+/// `SHL.RAL.260.204` (Duplicate): the same format, options and allowed types under a new
+/// name. The copy is on no type yet. Returns its id.
+pub fn duplicate_property(vault: &VaultManager, property_id: &str) -> Result<String, VaultError> {
+    let doc = vault
+        .get_object(property_id)?
+        .ok_or_else(|| VaultError::ObjectNotFound(property_id.to_string()))?;
+    let record = vault.library_record_from_property_object(&doc)?;
+    let taken: Vec<String> = vault
+        .list_library_properties(&doc.space_id, true)?
+        .into_iter()
+        .map(|p| p.key)
+        .collect();
+    let base = format!("{} copy", record.name);
+    let name = (1..)
+        .map(|n| {
+            if n == 1 {
+                base.clone()
+            } else {
+                format!("{base} {n}")
+            }
+        })
+        .find(|name| !taken.contains(&slug_key(name)))
+        .unwrap_or(base);
+    let copy =
+        vault.create_property_object(&doc.space_id, &slug_key(&name), &name, record.format)?;
+    if record.date_includes_time {
+        vault.set_property_date_includes_time(&copy.id, true)?;
+    }
+    let allowed = db_core::model::read_id_list_prop(&doc, "allowed_type_ids");
+    if !allowed.is_empty() {
+        vault.set_property_allowed_types(&copy.id, &allowed)?;
+    }
+    for option in record.options {
+        vault.create_option_object(&copy.id, &option.name, &option.color_token)?;
+    }
+    Ok(copy.id)
+}
+
 fn slug_key(name: &str) -> String {
     let key: String = name
         .trim()

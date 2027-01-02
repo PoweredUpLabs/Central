@@ -35,6 +35,14 @@ component ModelRow inherits Rectangle {
     border-radius: CentralTokens.radius-xs;
     background: touch.has-hover ? CentralTokens.color-bg-surface-card : transparent;
 
+    // Under the row's own buttons.
+    touch := TouchArea {
+        accessible-role: button;
+        accessible-label: root.dewey;
+        accessible-value: root.item.id + "|" + root.item.tier;
+        clicked => { root.open(root.item.id); }
+    }
+
     HorizontalLayout {
         padding-left: CentralTokens.spacing-sm;
         padding-right: CentralTokens.spacing-sm;
@@ -82,11 +90,9 @@ component ModelRow inherits Rectangle {
                 accessible-label: "CVS.SCM.010.003.DSK";
                 accessible-value: "open:" + root.item.id;
                 clicked => {
-                    SchemaUiBridge.selected_type_id = root.item.id;
-                    SchemaUiBridge.selected_type_name = root.item.name;
-                    SchemaUiBridge.selected_type_key = root.item.id;
-                    SchemaUiBridge.type_page_open = true;
                     SchemaUiBridge.space_settings_open = false;
+                    CentralUiBridge.settings_modal_open = false;
+                    CentralUiBridge.open_schema_page(root.item.id);
                 }
             }
         }
@@ -112,13 +118,6 @@ component ModelRow inherits Rectangle {
                 clicked => { root.open(root.item.id); }
             }
         }
-    }
-
-    touch := TouchArea {
-        accessible-role: button;
-        accessible-label: root.dewey;
-        accessible-value: root.item.id + "|" + root.item.tier;
-        clicked => { root.open(root.item.id); }
     }
 }
 
@@ -425,7 +424,7 @@ export component SpaceSettingsWindow inherits Rectangle {
                             is-type: false;
                             dewey: "CVS.SCM.230.110.DSK";
                             new-label: "New property";
-                            open(id) => { SchemaUiBridge.edit-property(id); }
+                            open(id) => { SchemaUiBridge.property-page(id); }
                             create => { SchemaUiBridge.new-property(); }
                         }
                     }
