@@ -256,69 +256,78 @@ export component KanbanView inherits VerticalLayout {
         }
     }
 
-    HorizontalLayout {
-        spacing: 12px;
+    Flickable {
         vertical-stretch: 1;
-        accessible-role: list;
-        accessible-label: "CVS.QRY.220.201.DSK";
-        accessible-value: ViewsUiBridge.groups_json;
+        content-width: max(self.width, cols.preferred-width);
+        content-height: max(self.height, cols.preferred-height);
 
-        for col in ViewsUiBridge.kanban_columns : Rectangle {
-            visible: !col.hidden;
-            horizontal-stretch: 1;
-            min-width: 272px;
-            background: CentralTokens.color-bg-rail-outer;
-            border-radius: CentralTokens.radius-md;
-            border-width: 2px;
-            border-color: root.label-color(col.color);
+        cols := HorizontalLayout {
+            alignment: start;
+            spacing: CentralTokens.spacing-md;
             accessible-role: list;
             accessible-label: "CVS.QRY.220.201.DSK";
-            accessible-value: col.key;
+            accessible-value: ViewsUiBridge.groups_json;
 
-            VerticalLayout {
-                padding: 8px;
-                spacing: 8px;
+            for col in ViewsUiBridge.kanban_columns : Rectangle {
+                visible: !col.hidden;
+                width: 272px;
+                horizontal-stretch: 0;
+                background: CentralTokens.color-bg-rail-outer;
+                border-radius: CentralTokens.radius-md;
+                border-width: 2px;
+                border-color: root.label-color(col.color);
+                clip: true;
+                accessible-role: list;
+                accessible-label: "CVS.QRY.220.201.DSK";
+                accessible-value: col.key;
 
-                Text {
-                    text: col.key;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-body-sm;
-                    font-weight: 700;
-                }
+                VerticalLayout {
+                    alignment: start;
+                    padding: CentralTokens.spacing-sm;
+                    spacing: CentralTokens.spacing-sm;
 
-                if col.cards.length == 0 : Text {
-                    text: "(empty)";
-                    color: CentralTokens.color-text-secondary;
-                    font-size: CentralTokens.font-caption;
-                }
-
-                // A card per object, like Anytype's board.
-                for card[index] in col.cards : BoardCard {
-                    item: card;
-                    detail: col.details[index];
-                }
-
-                Rectangle {
-                    height: 22px;
-                    border-radius: CentralTokens.radius-xs;
-                    background: CentralTokens.color-bg-surface-elevated;
                     Text {
-                        text: "Drop here";
+                        text: col.key;
                         color: CentralTokens.color-text-primary;
-                        font-size: 10px;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
+                        font-size: CentralTokens.font-body-sm;
+                        font-weight: 700;
+                        overflow: elide;
                     }
-                    TouchArea {
-                        accessible-role: button;
-                        accessible-label: "CVS.QRY.250.203.DSK";
-                        accessible-value: "drop|" + col.key;
-                        clicked => {
-                            if (ViewsUiBridge.draft_drop_object_id != "") {
-                                ViewsUiBridge.drop_onto_view(ViewsUiBridge.draft_drop_object_id);
-                            }
-                            if (ViewsUiBridge.draft_move_object_id != "") {
-                                ViewsUiBridge.move_kanban_card(ViewsUiBridge.draft_move_object_id, col.key, 0);
+
+                    if col.cards.length == 0 : Text {
+                        text: "(empty)";
+                        color: CentralTokens.color-text-secondary;
+                        font-size: CentralTokens.font-caption;
+                    }
+
+                    // A card per object, like Anytype's board.
+                    for card[index] in col.cards : BoardCard {
+                        item: card;
+                        detail: col.details[index];
+                    }
+
+                    Rectangle {
+                        height: 22px;
+                        border-radius: CentralTokens.radius-xs;
+                        background: CentralTokens.color-bg-surface-elevated;
+                        Text {
+                            text: "Drop here";
+                            color: CentralTokens.color-text-primary;
+                            font-size: 10px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        TouchArea {
+                            accessible-role: button;
+                            accessible-label: "CVS.QRY.250.203.DSK";
+                            accessible-value: "drop|" + col.key;
+                            clicked => {
+                                if (ViewsUiBridge.draft_drop_object_id != "") {
+                                    ViewsUiBridge.drop_onto_view(ViewsUiBridge.draft_drop_object_id);
+                                }
+                                if (ViewsUiBridge.draft_move_object_id != "") {
+                                    ViewsUiBridge.move_kanban_card(ViewsUiBridge.draft_move_object_id, col.key, 0);
+                                }
                             }
                         }
                     }
