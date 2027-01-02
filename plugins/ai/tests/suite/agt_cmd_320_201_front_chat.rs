@@ -1,4 +1,4 @@
-//! Dewey: `AGT.CMD.320.201.DSK` — front-desk chat in Agent CC.
+//! Dewey: `AGT.CMD.320.201.DSK` — front-desk chat in Agents Central.
 
 include!("../harness.rs");
 

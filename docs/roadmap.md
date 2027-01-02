@@ -41,7 +41,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 
 - [ ] `SHL.DOK.010.001.DSK` Dock surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
 - [ ] `SHL.DOK.110.201.DSK` Global Pin 1: Home Dashboard button
-- [ ] `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button
+- [ ] `SHL.DOK.120.201.DSK` Global Pin 2: Agents Central button
 - [ ] `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
 - [ ] `SHL.DOK.210.201.DSK` `select_space(space_id)` switching active vault partition <!-- prior evidence unverified (✅): `UiIntent::SwitchSpace` -->
 - [ ] `SHL.DOK.220.101.DSK` Joined Public Community Hubs list (generic third-party)
@@ -216,7 +216,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `AGT.CMD.010.201.MCP` MCP write tools (create_task, complete_task, link_objects, append_note, create/update) write through the vault <!-- #139; tests: agt_cmd_010_201_* in extensions/ai-hub -->
 - [ ] `AGT.CMD.010.401.MCP` MCP gate: per-key tier, scopes, type limits, rate limit and audit log; no key, revoked or out-of-scope keys change nothing <!-- #139; tests: agt_cmd_010_40x_* in extensions/ai-hub -->
 - [ ] `AGT.CMD.010.501.MCP` MCP served on the local API listener (`POST /mcp`) and through the `central-mcp` stdio bridge <!-- #139; tests: agt_cmd_010_50x_* in extensions/ai-hub -->
-- [ ] `AGT.CMD.210.201.DSK` Multi-agent command center UI
+- [ ] `AGT.CMD.210.201.DSK` Agents Central UI
 - [ ] `AGT.CMD.210.202.DSK` Background task monitor
 - [ ] `AGT.CMD.210.203.DSK` Procedural memory browser
 - [ ] `AGT.CMD.310.201.DSK` Local GGUF model downloader & manager

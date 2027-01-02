@@ -3,7 +3,7 @@
 > **Work item:** `CNTRL-T-039` (#366)  
 > **Audience:** Anyone extending Central — the Slint shell (`apps/central-shell`), a vault partition (**Space**), or the Marketplace.
 
-Central is one **shell**, one **vault**, and many **Spaces**. Everything inside the vault is an **object** with a **type** and **properties**; **views** project objects on Zone 4; **packs**, **plugins**, **connectors**, and other **Marketplace extensions** install into a Space through the **Marketplace** (`EXT.MKT.*`) or the compile-time catalog (`crates/installed-surfaces`). **Extensions** (umbrella): plugins (connectors included), tools, apps, community hubs, templates, packs, layouts, and dashboards on **`EXT.MKT.*`**. **Skills are not extensions on the Marketplace** — **`AGT.SKL`** lives in **Agent CC** (`APP.AGT`) only (§1.3, §8.2).
+Central is one **shell**, one **vault**, and many **Spaces**. Everything inside the vault is an **object** with a **type** and **properties**; **views** project objects on Zone 4; **packs**, **plugins**, **connectors**, and other **Marketplace extensions** install into a Space through the **Marketplace** (`EXT.MKT.*`) or the compile-time catalog (`crates/installed-surfaces`). **Extensions** (umbrella): plugins (connectors included), tools, apps, community hubs, templates, packs, layouts, and dashboards on **`EXT.MKT.*`**. **Skills are not extensions on the Marketplace** — **`AGT.SKL`** lives in **Agents Central** (`APP.AGT`) only (§1.3, §8.2).
 
 This guide names **six extension types** (what you are building), **Community Templates** (user-contributed **content** for surfaces — not code), **four ownership tiers** (who ships it and how it reaches a vault), and **six surface types** (where the user sees it in or around the shell). **Pack** is the **only container type**: it may ship **any other extension type** as a dependency (§1.5). **Connectors** are a **subtype of Plugin** (`PLG.*` with connector subtype — §1.2.1), not a seventh type. Types, templates, tiers, and surfaces are **mostly orthogonal**: **Tools** and **Skills** have no UI of their own (Tools do work; Skills teach the agent); hosts render surfaces; **Community Templates** are content-only and do not bundle Apps, Plugins, Tools, or Skills unless wrapped in a **Pack**.
 
@@ -32,7 +32,7 @@ Stack model: [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md). Plugin seams and `
 |------|----------------|
 | **Shell** | `apps/central-shell` — Zones 1–5 (`SHL.DOK`, `SHL.RAL`, `SHL.TOP`, Zone 4 `CVS.*`, `SHL.RAL`) |
 | **Vault** | `crates/db-core` — Automerge objects + SQLite index per Space |
-| **Marketplace** | `EXT.MKT` (Extensions: marketplace): **getting new things**, the discovery and install surface. Implementations live on **`APP`**, **`PLG`**, **`TOL`**, **`PCK`**, **`HUB`**, etc. (§8.1). **Skills excluded** — **`AGT.SKL`** in Agent CC only. |
+| **Marketplace** | `EXT.MKT` (Extensions: marketplace): **getting new things**, the discovery and install surface. Implementations live on **`APP`**, **`PLG`**, **`TOL`**, **`PCK`**, **`HUB`**, etc. (§8.1). **Skills excluded** — **`AGT.SKL`** in Agents Central only. |
 | **Extensions** (umbrella and area) | Plugins (connectors included), tools, apps, community hubs, templates, packs, layouts, dashboards, and the area that holds them: the marketplace (`EXT.MKT`) and the extension hub (`EXT.MGR`, Extensions: installed hub). **Not Skills**. Distinct from the **Extension** catch-all *type* (§1). |
 | **Community Template** | User-uploaded **surface** layout or content bundle — not an extension **type**; see §1.8 |
 | **Plugin host** | `crates/ext-runtime` — Wasm/IPC; `plugin.toml` parsed by `central-plugin-sdk` |
@@ -49,7 +49,7 @@ Powerline decision order: **App → Plugin → Skill → Tool → Pack → Exten
 |------|-----------------|----------------|-------------|
 | **App** | Independent **UI + lifecycle**; boots **without** requiring the shell as host; owns surfaces (dock, taskbar, Wear, phone) | `apps/*`, companion bins | **`APP.*` (proposed, [#370](https://github.com/PoweredUpLabs/Central/issues/370))** |
 | **Plugin** | Extends a **host** API (`central-plugin-sdk` / seams); **no** own entry point; **connector subtype** = external auth + sync (§1.2.1) | `plugins/*` + `plugin.toml`; some `extensions/conn-*` | `PLG.*`; agent UI also `AGT.*` / **`APP.AGT.*` (proposed)** |
-| **Skill** | **Agent playbook** — teaches the Central agent *when/how* to combine Tools and Plugins | `extensions/skill-*` **(proposed)**; **not** `EXT.MKT` | **`AGT.SKL.*` (proposed)** — Agent CC / **`APP.AGT.*`** |
+| **Skill** | **Agent playbook** — teaches the Central agent *when/how* to combine Tools and Plugins | `extensions/skill-*` **(proposed)**; **not** `EXT.MKT` | **`AGT.SKL.*` (proposed)** — Agents Central / **`APP.AGT.*`** |
 | **Tool** | **Capability / utility** — invoked by others; **no** direct user UI | `extensions/tool-*` | **`TOL.*`** |
 | **Pack** | **Container** — signed bundle of dependencies + schema/templates | `packs/*`, `installed-surfaces` | `PCK.*` |
 | **Extension** | **Catch-all** for everything else on Central core | `extensions/hw-*`, shell glue, Wasm, UI hosts | `SHL.*`, `CVS.*`, `ENG.EXH`, … |
@@ -86,7 +86,7 @@ Examples: **`apps/central-shell`** (primary shell binary today), **Agents App** 
 | `central-shell` | `SHL.ENT`, `SHL.DOK` / `SHL.RAL` / `SHL.TOP`, Zone 4 `CVS.*` | **Flag:** shell chrome may stay **`SHL`/`CVS`**; the **shell binary** as a dock **App** may gain **`APP.HST.*`** under #370 — Powerline decides; **no code moves in this PR**. |
 | `server-node` | `ENG.SRV` | **Flag:** headless node may stay **`ENG.SRV`** or map to **`APP.SRV.*`** when the App layer lands. |
 | `central-github-kanban` | `PLG.GIT` *(proposed)* on connector lib | **Flag:** CLI **App** binary → **`APP.GIT.*` (proposed)**. |
-| **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | Today agent UI mostly **`AGT.RUN`**, **`AGT.*`** under **`plugins/ai`** Plugin | **`APP.AGT.*` (proposed)** — target home for **Agent CC**, chat, approvals, schedules, BYO keys, voice, Skills catalogue, and mobile/Wear/taskbar surfaces (`APP.AGT.210.201.DSK`). |
+| **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | Today agent UI mostly **`AGT.RUN`**, **`AGT.*`** under **`plugins/ai`** Plugin | **`APP.AGT.*` (proposed)** — target home for **Agents Central**, chat, approvals, schedules, BYO keys, voice, Skills catalogue, and mobile/Wear/taskbar surfaces (`APP.AGT.210.201.DSK`). |
 | Tempo companions (taskbar / Wear / phone) | `PLG.TPO.150` / `410` patterns in docs | **`APP.TIM.*` (proposed)** — **App** hosts; engine stays **`PLG.TPO`**. |
 
 Dock-first Apps use **`APP.<MMM>`** from first publish. **Skills** use **`AGT.SKL`**, not **`APP.*`** — **Approved by Joshua (Powerline), 2026-12-12**. See [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
@@ -99,7 +99,7 @@ Dock-first Apps use **`APP.<MMM>`** from first publish. **Skills** use **`AGT.SK
 
 A **Plugin** extends a **host application** through a defined API — today [`central-plugin-sdk`](../../../crates/plugin-sdk/README.md) seams (`panels`, `commands`, `topbar_launchers`, …) plus **`plugin.toml`**. It has **no independent entry point**: `cargo run -p central-plugin-ai` is not a product; users run **`central-shell`** with `--features plugin-ai` (or toggle install in `EXT.MKT.213`).
 
-Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BNK`), **`plugins/hello`** (general plugin seam reference). **Agent CC** today ships as **`plugins/ai`** / **`AGT.RUN`** (transitional — migrates to **`APP.AGT`**, §1.1.1); it is **not** a connector-subtype plugin.
+Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BNK`), **`plugins/hello`** (general plugin seam reference). **Agents Central** today ships as **`plugins/ai`** / **`AGT.RUN`** (transitional — migrates to **`APP.AGT`**, §1.1.1); it is **not** a connector-subtype plugin.
 
 **What it is NOT**
 
@@ -131,7 +131,7 @@ Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BN
 
 **Approved by Joshua (Powerline), 2026-12-12.** **Connectors are not a separate extension type.** They are **`PLG.*` plugins** whose primary job is **external auth + sync** into the vault (OAuth/API tokens in the OS secret store, scheduled sync, ingestion into typed objects). Setup/status UI still lives on **Plugin** surfaces (`PLG.BNK.410.*`, …). Connector-subtype plugins **list on `EXT.MKT.213`** with other plugins (**no Connectors storefront filter** — decision §1 withdrawn).
 
-**Registered connector-subtype modules (six):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agent CC connector companions** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) **`AGT.BYK`** (BYO AI keys), **`AGT.VCE`** (voice models) — **Approved by Joshua (Powerline), 2026-12-12**. **`PLG.CHT` Central Talk** is a **full companion plugin**, **not** connector-subtype (§1.1.1). **`MKT.CNP`** **withdrawn**. **`AGT.RUN`** → **`APP.AGT`** (§1.1.1).
+**Registered connector-subtype modules (six):** **`PLG.BNK`**, **`PLG.GML`**, **`PLG.GCL`**, **`PLG.NFC`**, **`PLG.MED`**, **`PLG.ATP`**. Proposed: **`PLG.GIT`** (GitHub); **Agents Central connector companions** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) **`AGT.BYK`** (BYO AI keys), **`AGT.VCE`** (voice models) — **Approved by Joshua (Powerline), 2026-12-12**. **`PLG.CHT` Central Talk** is a **full companion plugin**, **not** connector-subtype (§1.1.1). **`MKT.CNP`** **withdrawn**. **`AGT.RUN`** → **`APP.AGT`** (§1.1.1).
 
 **What connector-style code is NOT**
 
@@ -153,22 +153,22 @@ Examples: **`plugins/finance`** (bank setup UI + connector-subtype sync, `PLG.BN
 | `extensions/hw-solana-nfc` | `PLG.NFC` | Connector-subtype |
 | `extensions/hw-media-automation` | `PLG.MED` | Connector-subtype |
 | *(reserved)* | `PLG.GML`, `PLG.GCL` | Gmail / Calendar — connector subtype, crates TBD |
-| *(proposed #369)* | `AGT.BYK`, `AGT.VCE` | Agent CC connector-subtype companions |
+| *(proposed #369)* | `AGT.BYK`, `AGT.VCE` | Agents Central connector-subtype companions |
 | *(proposed #369)* | **`PLG.CHT`** | **Central Talk** — full plugin on **`EXT.MKT.213`** |
 
 ---
 
-#### 1.1.1 Worked example: Agent CC + companion plugins
+#### 1.1.1 Worked example: Agents Central + companion plugins
 
 **Approved by Joshua (Powerline), 2026-12-12.** The **Central agent** product is an **App**, not a connector:
 
 | Layer | Role | Today | Target |
 |-------|------|-------|--------|
-| **`APP.AGT`** **(proposed)** | **Agent CC** — dock App, chat, approvals, Skills catalogue, six surfaces | UI/runtime mostly under **`plugins/ai`** + **`AGT.*`** | Own `apps/` / **`APP.AGT.*`** Dewey |
+| **`APP.AGT`** **(proposed)** | **Agents Central** — dock App, chat, approvals, Skills catalogue, six surfaces | UI/runtime mostly under **`plugins/ai`** + **`AGT.*`** | Own `apps/` / **`APP.AGT.*`** Dewey |
 | **`AGT.RUN`** *(adopted)* | Transitional plugin module (12 🧪 `AGT.RUN.*` components, tests `agt_run_*`) | `plugins/ai`, `plugin.toml` | **Approved to migrate to APP.AGT (Joshua, 2026-12-12); codes unchanged until the migration PR (MAJOR)** |
 | **`AGT.BYK` / `VCE`** **(proposed)** | **Connector-subtype** companions: BYO AI keys, remote voice model providers | Partially in `plugins/ai` / settings today | Plugin cards on **`EXT.MKT.213`** |
-| **`PLG.CHT`** **(proposed)** | **Central Talk** — **full plugin**: own GUI (drawer/window), **backend talk-server binaries**, dedicated plugin crate; companion to Agent CC | Voice loop + STT/TTS in `plugins/ai` today (`AGT.RUN.61x`/`63x`/`65x` **candidates** for `PLG.CHT` in MAJOR migration — `dewey-proposed.md` §6) | Install on **`EXT.MKT.213`** **Plugins** tab; **`binary_distribution`** **(proposed)** in `plugin.toml` §1.9 |
-| **`AGT.SKL`** **(proposed)** | Skills — agent-only, **not** `EXT.MKT`; catalogue in Agent CC | — | Bundles + enable UI in **`APP.AGT`** |
+| **`PLG.CHT`** **(proposed)** | **Central Talk** — **full plugin**: own GUI (drawer/window), **backend talk-server binaries**, dedicated plugin crate; companion to Agents Central | Voice loop + STT/TTS in `plugins/ai` today (`AGT.RUN.61x`/`63x`/`65x` **candidates** for `PLG.CHT` in MAJOR migration — `dewey-proposed.md` §6) | Install on **`EXT.MKT.213`** **Plugins** tab; **`binary_distribution`** **(proposed)** in `plugin.toml` §1.9 |
+| **`AGT.SKL`** **(proposed)** | Skills — agent-only, **not** `EXT.MKT`; catalogue in Agents Central | — | Bundles + enable UI in **`APP.AGT`** |
 
 Reference pattern: **one App (`APP.AGT`)** + **connector-subtype companions (`AGT.BYK`, `AGT.VCE`)** + **one full companion plugin (`PLG.CHT` Central Talk)** + **Skills (`AGT.SKL`)**.
 
@@ -198,7 +198,7 @@ A **Skill** is a **packaged capability an AI agent** (the Central agent, `AGT.*`
 
 **Where it lives**
 
-- **Not on `EXT.MKT.*`** — **Approved by Joshua (Powerline), 2026-12-12.** Skills are **agent-only**: catalogue, enable, and pre-install UI live in **Agent CC** under **`APP.AGT.*`** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)); artifact Dewey **`AGT.SKL.*`**. Requires AI plugin / `features ai` until Agents App ships.
+- **Not on `EXT.MKT.*`** — **Approved by Joshua (Powerline), 2026-12-12.** Skills are **agent-only**: catalogue, enable, and pre-install UI live in **Agents Central** under **`APP.AGT.*`** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)); artifact Dewey **`AGT.SKL.*`**. Requires AI plugin / `features ai` until Agents App ships.
 
 **Packs**
 
@@ -209,14 +209,14 @@ A **Skill** is a **packaged capability an AI agent** (the Central agent, `AGT.*`
 | Role | Code | Notes |
 |------|------|--------|
 | Skill extension type | **`AGT.SKL.<MMM>`** | **`AGT`** layer (agent runtime), not **`APP`** or **`EXT.MKT`** — **Approved by Joshua (Powerline), 2026-12-12**. |
-| Install / detail surface | **`AGT.SKL.210.201.DSK`** | Pre-install summary in Agent CC **(proposed)** |
-| Marketplace browse | **(none)** | **Not** listed in the Marketplace; surfaced in **Agent CC** only |
+| Install / detail surface | **`AGT.SKL.210.201.DSK`** | Pre-install summary in Agents Central **(proposed)** |
+| Marketplace browse | **(none)** | **Not** listed in the Marketplace; surfaced in **Agents Central** only |
 
 See [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md).
 
 **Crate / package ownership**
 
-- **No `MKT` listing required.** When a skill ships as a **pack dependency** or side-load bundle, it **still** SHOULD be **one crate** or one signed bundle tree (`extensions/skill-<name>/`) — same spirit as §1.9, but storefront discovery is **Agent CC**, not **`EXT.MKT.*`**.
+- **No `MKT` listing required.** When a skill ships as a **pack dependency** or side-load bundle, it **still** SHOULD be **one crate** or one signed bundle tree (`extensions/skill-<name>/`) — same spirit as §1.9, but storefront discovery is **Agents Central**, not **`EXT.MKT.*`**.
 
 ---
 
@@ -648,7 +648,7 @@ Today’s [`pack-freelance-ops/manifest.json`](../../../packs/pack-freelance-ops
 | **Plugin (connector subtype)** | **`PLG.BNK`/`GML`/`GCL`/`NFC`/`MED`/`ATP`** (+ **`GIT`/`BYK`/`VCE` proposed**) | `plugins/*` or `extensions/conn-*` | **`EXT.MKT.213`** |
 | **Plugin (Central Talk)** | **`PLG.CHT` (proposed)** · companion to **`APP.AGT`** | dedicated plugin crate + **`binary_distribution`** **(proposed)** | **`EXT.MKT.213`** |
 | **Tool** | **`TOL.<MMM>`** | `extensions/tool-<name>/` | **`EXT.MKT.214`** (`category = tools` listings; **`MKT.TTL` retired #213**) |
-| **Skill** | **`AGT.SKL.*` (proposed)** | `extensions/skill-<name>/` **(proposed)** | **(not in `EXT.MKT`)** — Agent CC **`APP.AGT.*`** |
+| **Skill** | **`AGT.SKL.*` (proposed)** | `extensions/skill-<name>/` **(proposed)** | **(not in `EXT.MKT`)** — Agents Central **`APP.AGT.*`** |
 | **App** | **`APP.<MMM>` (proposed)** | `apps/<name>/` | **`EXT.MKT.215` (proposed)** |
 | **Extension** (catch-all) | **OPEN** | `extensions/<id>/` (incl. `hw-*`) | Local / pack dep. until a **`EXT.MKT.*`** listing exists |
 
@@ -829,7 +829,7 @@ Plugin panels that render in Zone 5 still map to **sidebar** surfaces (data from
 | Surface | App | Plugin | Skill | Tool | Connector | Extension | Pack | **Community Template** |
 |---------|-----|--------|-------|------|-----------|-----------|------|------------------------|
 | **Canvas** | **Conditional** — shell is Zone 4 host | **Yes** — `AGT.PRF`, plugin panels | **No** | **No** | **No** | **Yes** — hosts `TOL.*.210.*`, `CVS.QRY` over Tools | **Yes** — injected views (`pack-freelance-ops`); rendered by host | **Yes** — dashboard / view / editor layouts (`SHL.BNT`, `CVS.QRY`, `CVS.BLK`) |
-| **Bento** *(surface)* | **Conditional** — standalone App chrome | **Yes** — Agent CC / bento when plugin hosts | **No** | **No** | **No** | **Yes** — `TOL.*.310/350` Bentos over Tools | **Conditional** — via referenced Tools + host | **Yes** — bento card layouts (`SHL.BNT.240.102`) |
+| **Bento** *(surface)* | **Conditional** — standalone App chrome | **Yes** — Agents Central / bento when plugin hosts | **No** | **No** | **No** | **Yes** — `TOL.*.310/350` Bentos over Tools | **Conditional** — via referenced Tools + host | **Yes** — bento card layouts (`SHL.BNT.240.102`) |
 | **Sidebar** | **No** | **Yes** — `SHL.RAL`, settings | **No** | **No** | **Conditional** — status via Plugin (`PLG.BNK.510.*`) | **Yes** — shortcuts, inspector | **No** | **Conditional** — inspector/layout presets where host allows |
 | **Taskbar** | **Yes** — Tempo dock **App** `PLG.TPO.150` | **No** | **No** | **No** | **No** | **No** — in-shell pill is **bento**, not taskbar | **No** | **No** |
 | **Wear OS** | **Yes** — Wear **App** **(proposed)** | **No** | **No** | **No** | **No** | **No** | **No** | **Conditional** **(proposed)** — glance layouts if Wear host supports apply |
@@ -887,8 +887,8 @@ flowchart TD
 1. **Signed Pack container** that installs **as one unit** on **`EXT.MKT.212`** and declares **`dependencies[]`** (Apps, Plugins, Skills, Tools, Connectors, Extensions) and/or **`contents`** (Community Templates, library types/properties, seeded objects, object templates)? → **Pack** (§1.5 — **only** type that may contain other extension types).  
    - **1b.** Single **content-only** portable template (§1.8.2 five ops), **no** bundled extension dependencies — hub upload? → **Community Template**; tier **Community** by default; **`HUB.TMP.*` (proposed)**. *Tie-break:* needs Tools/Plugins/Skills/schema/seed data ⇒ **Pack**, not hub template.
 2. **Own UI + lifecycle, boots independently?** → **App** (`APP.*` **(proposed)** — `central-shell`, **Agents App** [#369](https://github.com/PoweredUpLabs/Central/issues/369), `server-node`, `central-github-kanban`, Tempo taskbar/Wear/phone **`APP.TIM.*`**).
-3. **Extends a host API, no own entry point?** → **Plugin** (`central-plugin-finance`, `conn-anytype-mcp` on **`EXT.MKT.213`**). *External auth + sync* ⇒ **Plugin (connector subtype)** §1.2.1. *Agent CC:* product is **`APP.AGT`** (§1.1.1); today’s **`plugins/ai`** / **`AGT.RUN`** is transitional **Plugin**, not connector-subtype.
-4. **Packaged playbook that teaches the Central agent *when/how* to combine Tools and Plugins for a task** (instructions, bindings, schemas, guardrails)? → **Skill** (`AGT.SKL.*` **(proposed)**). *Tie-break vs **Tool**:* performs vault work or exposes MCP handlers ⇒ **Tool**, not Skill. *Tie-break vs **Plugin**:* adds shell seams or is the AI **host** (`central-plugin-ai`) ⇒ **Plugin** until **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)); Skill catalogue in **Agent CC** only.
+3. **Extends a host API, no own entry point?** → **Plugin** (`central-plugin-finance`, `conn-anytype-mcp` on **`EXT.MKT.213`**). *External auth + sync* ⇒ **Plugin (connector subtype)** §1.2.1. *Agents Central:* product is **`APP.AGT`** (§1.1.1); today’s **`plugins/ai`** / **`AGT.RUN`** is transitional **Plugin**, not connector-subtype.
+4. **Packaged playbook that teaches the Central agent *when/how* to combine Tools and Plugins for a task** (instructions, bindings, schemas, guardrails)? → **Skill** (`AGT.SKL.*` **(proposed)**). *Tie-break vs **Tool**:* performs vault work or exposes MCP handlers ⇒ **Tool**, not Skill. *Tie-break vs **Plugin**:* adds shell seams or is the AI **host** (`central-plugin-ai`) ⇒ **Plugin** until **Agents App** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)); Skill catalogue in **Agents Central** only.
 5. **Capability invoked by others, no user-facing UI?** → **Tool** (`extensions/tool-*`, `TOL.*`).
 6. **Rust/JSON pack injector** (`install_type_pack`, CRM/JRN) without a full dependency manifest? → still **Pack** when distributed as a marketplace bundle; prefer explicit **`dependencies[]`** in new manifests.
 7. **Otherwise → Extension** (catch-all — UI hosts, Wasm glue; **not** connector-subtype plugins).
@@ -902,7 +902,7 @@ flowchart TD
 |--|-----------|--------------|---------------|-----------------|-------------------------|
 | **App** | Dev `cargo run -p central-shell`; `central-github-kanban` | — | — | `central-shell`, `server-node` | **Yes** — `dependencies[]` **(proposed)** |
 | **Plugin** | `--features plugin-hello` | Signed Wasm `EXT.MKT.213` **(proposed)** | `tier = community` | `central-plugin-ai`, `central-plugin-finance` | **Yes** — e.g. `central-plugin-finance` in budgeting pack |
-| **Skill** | Dev skill manifest in workspace **(proposed)** | Third-party `AGT.SKL` **(proposed)** | Community skill after review **(proposed)** | — *(catalogue in **Agent CC** #369; not in the marketplace)* | **Yes** — `dependencies[]` `type: "skill"` **(proposed)** |
+| **Skill** | Dev skill manifest in workspace **(proposed)** | Third-party `AGT.SKL` **(proposed)** | Community skill after review **(proposed)** | — *(catalogue in **Agents Central** #369; not in the marketplace)* | **Yes** — `dependencies[]` `type: "skill"` **(proposed)** |
 | **Tool** | Unpublished `tool-*` in workspace | Third-party `tool-*` **(proposed)** | Community `TOL` crate | `tool-time-engine`, `tool-ledger-finance`, … | **Yes** — `pack-freelance-ops` `tools[]` precursor |
 | *(Plugin connector subtype)* | *(rows above)* | Third-party `conn-*` / plugin cards | Community sync | `PLG.BNK`, `PLG.ATP`, `AGT.BYK` *(proposed)*, … | **Yes** — manifest `connectors[]` / `dependencies[]` `type: "connector"` |
 | **Pack** | `install_type_pack` in tests | External signed pack | Community pack on `EXT.MKT.212` | `pack-freelance-ops` | **N/A** — only **Pack** nests types; **Pack tier ≠ dependency tiers** (§1.5.2) |
@@ -925,7 +925,7 @@ flowchart TD
 | `plugin.toml` | No | **Yes** | No | No | No | No | No |
 | Dewey home | **`APP.*` (proposed, #370)**; today `SHL.*` / `ENG.SRV` *(migration flagged)* | `PLG.*` (+ connector subtype modules); agent UI → **`APP.AGT.*`** #369 | **`AGT.SKL.*` (proposed)** | **`TOL.*`** | **`PCK.*`** | `CVS.*`, `SHL.*`, … | **`HUB.TMP.*` (proposed)** |
 | Portable lifecycle (§1.8.2) | — | — | — | — | Via pack `cid` / `EXT.MKT.212` | — | **Upload / export / import / download / install** (hub path **proposed**) |
-| Example | **Agent CC** **`APP.AGT.*`** (today `plugins/ai` / `AGT.RUN` transitional) | `conn-anytype-mcp` **`PLG.ATP`**; finance **`PLG.BNK`** | `skill-reconcile-ledger` **`AGT.SKL.*`** | `tool-time-engine` | `pack-freelance-ops` | Shell timeline UI over Tempo | Community dashboard on `SHL.BNT` |
+| Example | **Agents Central** **`APP.AGT.*`** (today `plugins/ai` / `AGT.RUN` transitional) | `conn-anytype-mcp` **`PLG.ATP`**; finance **`PLG.BNK`** | `skill-reconcile-ledger` **`AGT.SKL.*`** | `tool-time-engine` | `pack-freelance-ops` | Shell timeline UI over Tempo | Community dashboard on `SHL.BNT` |
 
 ---
 
@@ -934,7 +934,7 @@ flowchart TD
 | Path | Type | Why this type | Tier | Dewey |
 |------|------|---------------|------|-------|
 | `apps/central-shell` | **App** (binary) + hosts **Extension** surfaces for Tools | User-launched shell; Zone 4/`SHL` UI calls `TOL.*` crates | First-party | `SHL.*`, `CVS.*` — **`APP.HST.*` migration flagged** (#370) |
-| **Agent CC** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | **App** **(proposed)** | Central agent app; connectors **`AGT.BYK`/`VCE`**; Central Talk plugin **`PLG.CHT`**; Skills **`AGT.SKL`** | First-party **(proposed)** | **`APP.AGT.*`**; transitional **`AGT.RUN`** until MAJOR migration |
+| **Agents Central** ([#369](https://github.com/PoweredUpLabs/Central/issues/369)) | **App** **(proposed)** | Central agent app; connectors **`AGT.BYK`/`VCE`**; Central Talk plugin **`PLG.CHT`**; Skills **`AGT.SKL`** | First-party **(proposed)** | **`APP.AGT.*`**; transitional **`AGT.RUN`** until MAJOR migration |
 | `apps/server-node` | App | Headless container/NAS entry point | First-party | `ENG.SRV` — **`APP.SRV.*` migration flagged** |
 | `extensions/conn-github-projects` (`central-github-kanban`) | **App** (bin) + **Connector** (lib) | CLI **boots alone** → App; sync library → Connector | Local / FP | `PLG.GIT` *(proposed)* |
 | `plugins/ai` | **App** target / **Plugin** today | Transitional **`AGT.RUN`** host; migrates to **`APP.AGT`** (MAJOR); **not** connector subtype | First-party | `AGT.RUN`, `AGT.*` → **`APP.AGT.*`** |
@@ -945,7 +945,7 @@ flowchart TD
 | `extensions/tool-time-engine` | **Tool** | Engine; canvas/bento = shell **Extension**; dock/Wear = **Apps** | First-party | `PLG.TPO` |
 | `extensions/tool-community-engine` | **Tool** | Voting capability (“community” = product name) | First-party | `TOL.POL` |
 | `extensions/conn-anytype-mcp` | Plugin (connector subtype) | MCP bridge card on `EXT.MKT.213` | First-party | `PLG.ATP` |
-| *(not in monorepo yet)* | **Skill** | Agent playbook; pack `dependencies[]`; Agent CC only | Community / External **(proposed)** | **`AGT.SKL.*` (proposed)** |
+| *(not in monorepo yet)* | **Skill** | Agent playbook; pack `dependencies[]`; Agents Central only | Community / External **(proposed)** | **`AGT.SKL.*` (proposed)** |
 | *(not in monorepo yet)* | **Community Template** | Surface layout/content; hub upload | Community | `HUB.TMP.*` **(proposed)** |
 | `extensions/hw-media-automation` | Plugin (connector subtype) | Media automation IPC | First-party | `PLG.MED` |
 | `extensions/hw-solana-nfc` | Plugin (connector subtype) | NFC hardware bridge | First-party | `PLG.NFC` |
@@ -981,8 +981,8 @@ One row per **extension type** the storefront must surface. *Powerline decisions
 | **Plugin (Central Talk)** | **`PLG.CHT` (proposed)** · GUI + server binaries | **`EXT.MKT.213`** Plugins tab | **`binary_distribution`** **(proposed)** §1.9 |
 | **Tool** | `TOL` · `extensions/tool-<name>/` | **`EXT.MKT.214`** | `category = tools` registry rows; install `EXT.MKT.214.201.DSK` |
 | **Community tool upload** | `HUB.TOL` **(proposed)** → **`TOL`** | Publish **`EXT.MKT.211`**; install **`EXT.MKT.214`** | Hub publish → **`TOL`** runtime. Formerly `HUB.UTL`. |
-| **App** | `APP` · `apps/<name>/` | **`EXT.MKT.215` (proposed)** | e.g. **Agent CC** `APP.AGT` — not `MKT` for Skills |
-| **Skill** | **`AGT.SKL`** · `extensions/skill-*` **(proposed)** | **(not in `EXT.MKT`)** | **Agent CC** (`APP.AGT`); `AGT.SKL.210.201.DSK` **(proposed)** |
+| **App** | `APP` · `apps/<name>/` | **`EXT.MKT.215` (proposed)** | e.g. **Agents Central** `APP.AGT` — not `MKT` for Skills |
+| **Skill** | **`AGT.SKL`** · `extensions/skill-*` **(proposed)** | **(not in `EXT.MKT`)** | **Agents Central** (`APP.AGT`); `AGT.SKL.210.201.DSK` **(proposed)** |
 | **Extension** (catch-all) | OPEN · `extensions/<id>/` | Local / **`EXT.MKT.*`** when listed | Catch-all **type**; not the Marketplace umbrella term |
 
 Listings with no `MKT` row stay **local tier** until wired into a tab, pack `dependencies[]`, or hub publish path. **Curated multi-artifact** community sets may ship as **Packs** on **`EXT.MKT.212`** instead of loose hub uploads.
@@ -995,8 +995,8 @@ Full text in [`dewey-proposed.md`](../../taxonomy/dewey-proposed.md) § Marketpl
 2. **Unified Marketplace** — no **`MKT.EXT`**; **`EXT.MKT.213`** plugins tab adopted alongside **`EXT.MKT.211`**, **`EXT.MKT.212`**, deferred **`EXT.MKT.217`**.
 3. **`EXT.MKT.217` deferred** — **templates-only** tab (*formerly `MKT.HCT`*).
 4. **Strict tab scoping** — five single-type tabs incl. **`EXT.MKT.214`**; Tools chip removed from **`EXT.MKT.213`** (Joshua 2026-12-12).
-5. **Skills agent-only** — **`AGT.SKL`**, Agent CC (`APP.AGT`), not the marketplace.
-6. **`AGT.RUN` → `APP.AGT`** — Agent CC is an **App**, not connector-subtype; **`AGT.RUN.*` codes unchanged** until **MAJOR** migration PR.
+5. **Skills agent-only** — **`AGT.SKL`**, Agents Central (`APP.AGT`), not the marketplace.
+6. **`AGT.RUN` → `APP.AGT`** — Agents Central is an **App**, not connector-subtype; **`AGT.RUN.*` codes unchanged** until **MAJOR** migration PR.
 
 ---
 

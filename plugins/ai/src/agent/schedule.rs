@@ -363,7 +363,7 @@ fn schedule_enabled(snap: &ObjectSnapshot) -> bool {
         .unwrap_or(true)
 }
 
-/// Summaries for Agent CC (`AGT.CMD.220.201.DSK`): `id|title|agent|next|device|on`.
+/// Summaries for Agents Central (`AGT.CMD.220.201.DSK`): `id|title|agent|next|device|on`.
 pub fn schedules_summary(host: &dyn Host) -> Result<String, HostError> {
     let rows = host.query(&ObjectQuery::of_type(SCHEDULE_TYPE).limit(20))?;
     let mut parts = Vec::new();

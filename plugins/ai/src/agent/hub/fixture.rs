@@ -1,4 +1,4 @@
-//! Test fixtures for Agent CC hub UI (`AGT.CMD.*`).
+//! Test fixtures for Agents Central hub UI (`AGT.CMD.*`).
 
 use crate::agt_ui::AgtBridge;
 

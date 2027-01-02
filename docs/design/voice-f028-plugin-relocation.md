@@ -246,7 +246,7 @@ cargo test -p central-plugin-ai --test voice_embedded_smoke
 
 **Scope**
 
-- `ui/agt/*.slint` → `plugins/ai/ui/agt/`; Agent CC + Central Talk windows (plugin-owned panels).
+- `ui/agt/*.slint` → `plugins/ai/ui/agt/`; Agents Central + Central Talk windows (plugin-owned panels).
 - `db-core/src/sprint33.rs` → `plugins/ai/src/assistant.rs`; `AGT.RUN.010.201` migrates `sprint33_ai.json` on first start.
 - `AiPlugin` contributes: Ask Central Agent + Ctrl+J (`SHL.TOP.150.201`), status (`SHL.TOP.150.101`), HQ pin (`SHL.DOK.120.201`), `pepper` command, Settings › AI rows (voice dashboard/settings buttons).
 - Delete from core: `ai_enabled`, `CentralTalkDrawer`, embedded Central agent chrome, `topbar.rs` pepper query, sprint30 central_talk shortcut row where moved.

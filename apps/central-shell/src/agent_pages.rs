@@ -469,7 +469,7 @@ fn show(window: &CentralShell, runtime: &'static PluginRuntime, page: &str, id: 
         bridge.set_agent_id(id.into());
     }
     bridge.set_notice(SharedString::default());
-    bridge.set_page_title("Agent CC".into());
+    bridge.set_page_title("Agents Central".into());
     bridge.set_page(page.into());
     reload(window, runtime);
 }

@@ -1,4 +1,4 @@
-//! Dewey: `SHL.DOK.120.201.DSK` — Agent CC channel pin (plugin slot).
+//! Dewey: `SHL.DOK.120.201.DSK` — Agents Central channel pin (plugin slot).
 
 use central_plugin_sdk::SettingValue;
 use i_slint_backend_testing::ElementHandle;
