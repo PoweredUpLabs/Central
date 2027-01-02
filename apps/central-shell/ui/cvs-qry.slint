@@ -402,39 +402,53 @@ component ViewsNewMenuOverlay inherits VerticalLayout {
 }
 
 // CVS.QRY.010.003.DSK — saved views list (view name control).
-component ViewsViewListMenu inherits VerticalLayout {
-    spacing: 0px;
+component ViewsViewListMenu inherits FocusScope {
+    height: rows.preferred-height;
     accessible-role: list;
     accessible-label: "CVS.QRY.010.003.DSK";
     accessible-value: ViewsUiBridge.active_view_id;
-
-    for view_tab in ViewsUiBridge.tabs : MenuItem {
-        label: view_tab.name;
-        icon: ViewsLayoutNames.icon(ViewsUiBridge.layout);
-        has-icon: true;
-        selected: view_tab.active;
-        meta: "drag-handle";
-        dewey: "CVS.QRY.010.003.DSK";
-        value: "drag-handle|" + view_tab.id;
-        clicked => {
-            ViewsUiBridge.select_view(view_tab.id);
+    key-pressed(event) => {
+        if (event.text == Key.Escape) {
             ViewsUiBridge.open_menu = "";
+            return accept;
         }
+        reject
     }
-    MenuDivider { }
-    MenuItem {
-        label: "New view";
-        icon: CentralIcons.add;
-        has-icon: true;
-        dewey: "CVS.QRY.010.003.DSK";
-        value: "new-view";
-        clicked => {
-            ViewsUiBridge.add_view(ViewsUiBridge.layout, ViewsUiBridge.active_view_id);
-            ViewsUiBridge.open_menu = "";
+    init => { self.focus(); }
+
+    rows := VerticalLayout {
+        spacing: 0px;
+
+        for view_tab in ViewsUiBridge.tabs : MenuItem {
+            label: view_tab.name;
+            icon: ViewsLayoutNames.icon(ViewsUiBridge.layout);
+            has-icon: true;
+            selected: view_tab.active;
+            meta: "drag-handle";
+            dewey: "CVS.QRY.010.003.DSK";
+            value: "drag-handle|" + view_tab.id;
+            clicked => {
+                ViewsUiBridge.select_view(view_tab.id);
+                ViewsUiBridge.open_menu = "";
+            }
+        }
+        MenuDivider { }
+        MenuItem {
+            label: "New view";
+            icon: CentralIcons.add;
+            has-icon: true;
+            dewey: "CVS.QRY.010.003.DSK";
+            value: "new-view";
+            clicked => {
+                ViewsUiBridge.add_view(ViewsUiBridge.layout, ViewsUiBridge.active_view_id);
+                ViewsUiBridge.open_menu = "";
+            }
         }
     }
 }
 
+// Grid views bar (Figma 1112:15185, #642): single active view dropdown on the left;
+// inactive views live in `ViewsViewListMenu` instead of stretching across the bar.
 component ViewsOwnerTabBar inherits HorizontalLayout {
     spacing: 2px;
     alignment: start;
@@ -443,42 +457,56 @@ component ViewsOwnerTabBar inherits HorizontalLayout {
         visible: view_tab.active;
         height: 28px;
         border-radius: CentralTokens.radius-sm;
+        border-width: active-keys.has-focus ? 2px : 0px;
+        border-color: CentralTokens.color-border-focus;
         background: active-touch.has-hover ? CentralTokens.color-bg-surface-elevated : transparent;
+
+        active-keys := FocusScope {
+            key-pressed(event) => {
+                if (event.text == " " || event.text == Key.Return) {
+                    ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "views_list" ? "" : "views_list";
+                    return accept;
+                }
+                if (event.text == Key.Escape && ViewsUiBridge.open_menu == "views_list") {
+                    ViewsUiBridge.open_menu = "";
+                    return accept;
+                }
+                reject
+            }
+        }
+
         HorizontalLayout {
-            padding-left: 6px;
-            padding-right: 6px;
-            spacing: 2px;
+            padding-left: CentralTokens.spacing-sm;
+            padding-right: CentralTokens.spacing-xs;
+            spacing: CentralTokens.spacing-2xs;
             active-tab := Text {
                 text: view_tab.name;
                 color: CentralTokens.color-text-primary;
                 font-size: CentralTokens.font-body-sm;
-                font-weight: 700;
+                font-weight: 600;
                 vertical-alignment: center;
+                overflow: elide;
             }
             Image {
                 source: CentralIcons.chevron-down;
                 width: 16px;
                 height: 16px;
+                y: (parent.height - self.height) / 2;
                 colorize: CentralTokens.color-text-secondary;
             }
         }
         active-touch := TouchArea {
+            mouse-cursor: pointer;
             accessible-role: button;
             accessible-label: "CVS.QRY.010.003.DSK";
             accessible-value: view_tab.id;
+            accessible-action-default => {
+                ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "views_list" ? "" : "views_list";
+            }
             clicked => {
                 ViewsUiBridge.open_menu = ViewsUiBridge.open_menu == "views_list" ? "" : "views_list";
             }
         }
-    }
-
-    for view_tab in ViewsUiBridge.tabs : ViewTabText {
-        visible: !view_tab.active;
-        label: view_tab.name;
-        active: false;
-        dewey: "CVS.QRY.120.202.DSK";
-        value: view_tab.name + "|" + view_tab.id;
-        clicked => { ViewsUiBridge.select_view(view_tab.id); }
     }
 
     BarIconButton {
