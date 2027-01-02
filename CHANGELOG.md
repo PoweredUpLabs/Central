@@ -15,6 +15,8 @@ Every entry names its pull request or branch. "Open" means not merged into
 
 ## [Unreleased]
 
+- CNTRL-T: Migrate stale `SHL.DOK.240.101.DSK` references to `SHL.NTF.010.001.DSK` in `crates/db-core/src/sprint29/mod.rs`, `docs/roadmap.md`, `docs/sprint-plan.md`, and `docs/developers/sdk/extension-types.md` (Refs #1124, `feat/1124-shl-dok-240-to-ntf`).
+
 - CNTRL-T: New branch flow (agent branch → batch branch `VYY.MM.DD.BX` → `dev` → `staging`): agents branch from `dev`, open PRs into the current batch branch and never merge; new `branch-flow` check (`.github/workflows/branch-flow.yml`) fails a PR into `dev` unless it comes from a batch branch and into `staging` unless it comes from `dev`.
 - CNTRL-F: Rename `rail/space-rail.slint` → `rail/left-side-rail.slint` (inlining `DemoLeftSideRail` in `overhaul-demo.slint` and removing `LeftSideRail` from `screen_reach_allowed.txt`), rename `toggle-space-rail` → `toggle-left-side-rail`, `sync_space_rail` → `sync_left_side_rail`, `shl_ral_020_001_space_rail_anytype_layout` → `shl_ral_020_001_left_side_rail_anytype_layout`, update live `space-rail` / `Space rail` comments, docs, wiring map (`library.json`), and Dewey live rows (**10.0.5**) (#1131, `feat/1131-rename-left-side-rail`).
 - CNTRL-T: Rename "Agent CC" / "Agent Command Center" (`AGT.CMD.210.201.DSK`, `SHL.DOK.120.201.DSK`) UI strings, AI plugin chrome, tests, docs, wiring map, and Dewey live rows (10.0.4) to "Agents Central"; internal pin ID `"agent_cc"` unchanged (#1126, `feat/1126-rename-agents-central`).
