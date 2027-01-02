@@ -118,7 +118,25 @@ export global SidebarUiBridge {
         { id: "recent", title: "Recent", visible: true },
         { id: "bentos", title: "Bentos", visible: true },
     ];
+    // SHL.CFL.410.501.DSK — Conflict card shown above SpaceHeader in the left rail.
+    in-out property <bool> conflict_open: false;
+    in-out property <string> conflict_object_id: "";
+    in-out property <string> conflict_property_key: "";
+    in-out property <string> conflict_property_type: "text";
+    in-out property <bool> conflict_is_public: true;
+    in-out property <string> conflict_title: "";
+    in-out property <string> conflict_detail: "";
+    in-out property <string> conflict_branch_0: "";
+    in-out property <string> conflict_branch_0_value: "";
+    in-out property <string> conflict_branch_1: "";
+    in-out property <string> conflict_branch_1_value: "";
+    in-out property <int> conflict_selected_branch: 0;
+
     in-out property <[UiSidebarSectionSlot]> hidden_sections: [];
+
+    callback conflict-pick(/* index */ int);
+    callback conflict-defer();
+    callback conflict-apply();
 
     callback open-create-menu();
     callback close-create-menu();

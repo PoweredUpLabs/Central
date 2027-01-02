@@ -14,6 +14,7 @@ import { RailBentoSections } from "sidebar/rail-bento-sections.slint";
 import { SpaceBentos, SpaceBentosFooter } from "rail/space-bentos.slint";
 import { NavRow, RailSection } from "sidebar/rows.slint";
 import { SpaceHeader } from "rail/left-side-rail.slint";
+import { ConflictCard } from "rail/conflict-card.slint";
 import { SchemaUiBridge } from "cvs-scm.slint";
 import { ShlBnt } from "shl-bnt.slint";
 import { StrikeTitle } from "strike-title.slint";
@@ -41,6 +42,21 @@ export component SpaceSidebar inherits Rectangle {
             padding-bottom: 12px;
             // The library Rail card's gap.
             spacing: CentralTokens.spacing-sm;
+
+            // ---- Conflict card (SHL.CFL.410.501.DSK, Figma 1322:8374), above SpaceHeader when active.
+            if SidebarUiBridge.conflict_open : VerticalLayout {
+                padding-top: CentralTokens.spacing-sm;
+                ConflictCard {
+                    title: SidebarUiBridge.conflict_title;
+                    detail: SidebarUiBridge.conflict_detail;
+                    branch-0: SidebarUiBridge.conflict_branch_0;
+                    branch-1: SidebarUiBridge.conflict_branch_1;
+                    selected-branch <=> SidebarUiBridge.conflict_selected_branch;
+                    pick-branch(index) => { SidebarUiBridge.conflict-pick(index); }
+                    defer => { SidebarUiBridge.conflict-defer(); }
+                    apply-selected => { SidebarUiBridge.conflict-apply(); }
+                }
+            }
 
             // ---- Space header (SHL.RAL.110.001), with the space switcher under it.
             VerticalLayout {

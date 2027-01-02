@@ -647,4 +647,64 @@ pub fn wire_sidebar_ui(window: &CentralShell, intent_tx: tokio::sync::mpsc::Send
             });
         });
     }
+    // SHL.CFL.410.501.DSK — Space rail conflict card pick, defer, and apply.
+    {
+        let weak = window.as_weak();
+        bridge.on_conflict_pick(move |index| {
+            if let Some(win) = weak.upgrade() {
+                win.global::<SidebarUiBridge>()
+                    .set_conflict_selected_branch(index);
+            }
+        });
+    }
+    {
+        let weak = window.as_weak();
+        bridge.on_conflict_defer(move || {
+            if let Some(win) = weak.upgrade() {
+                win.global::<SidebarUiBridge>().set_conflict_open(false);
+            }
+        });
+    }
+    {
+        let tx = intent_tx.clone();
+        let weak = window.as_weak();
+        bridge.on_conflict_apply(move || {
+            let Some(win) = weak.upgrade() else {
+                return;
+            };
+            let sb = win.global::<SidebarUiBridge>();
+            let selected = sb.get_conflict_selected_branch();
+            let chosen = match selected {
+                0 => {
+                    let raw = sb.get_conflict_branch_0_value().to_string();
+                    if raw.is_empty() {
+                        sb.get_conflict_branch_0().to_string()
+                    } else {
+                        raw
+                    }
+                }
+                1 => {
+                    let raw = sb.get_conflict_branch_1_value().to_string();
+                    if raw.is_empty() {
+                        sb.get_conflict_branch_1().to_string()
+                    } else {
+                        raw
+                    }
+                }
+                _ => return,
+            };
+            let obj_id = sb.get_conflict_object_id().to_string();
+            let prop_key = sb.get_conflict_property_key().to_string();
+            if !obj_id.is_empty() && !prop_key.is_empty() {
+                let _ = tx.try_send(UiIntent::UpdateObjectProperty {
+                    object_id: obj_id,
+                    prop_key,
+                    prop_type: sb.get_conflict_property_type().to_string(),
+                    value: chosen,
+                    is_public: sb.get_conflict_is_public(),
+                });
+            }
+            sb.set_conflict_open(false);
+        });
+    }
 }

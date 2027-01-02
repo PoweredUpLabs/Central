@@ -946,9 +946,10 @@ export component CentralShell inherits Window {
             horizontal-stretch: 0;
             Rectangle {
                 y: 0px;
-                height: parent.height - 10px;
+                height: parent.height - 12px;
                 background: CentralTokens.color-surface;
-                border-radius: CentralTokens.radius-lg;
+                border-bottom-left-radius: CentralTokens.radius-lg;
+                border-bottom-right-radius: CentralTokens.radius-lg;
                 clip: true;
                 AgentChatRail { }
             }
