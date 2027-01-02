@@ -90,7 +90,7 @@ component PasswordField inherits Rectangle {
 export component LockDialog inherits Rectangle {
     width: 100%;
     height: 100%;
-    background: #000000A0;
+    background: CentralTokens.color-scrim-dark;
     // Swallow clicks behind the dialog.
     TouchArea { }
 
@@ -136,7 +136,7 @@ export component LockDialog inherits Rectangle {
         border-width: 1px;
         border-color: CentralTokens.color-border-strong;
         drop-shadow-blur: 24px;
-        drop-shadow-color: #00000080;
+        drop-shadow-color: CentralTokens.color-shadow-heavy;
         accessible-role: groupbox;
         accessible-label: root.code;
         accessible-value: root.changing ? "change" : "turn-on";

@@ -120,7 +120,7 @@ export component DatePickerCard inherits Rectangle {
     border-color: CentralTokens.color-border-subtle;
     drop-shadow-blur: 24px;
     drop-shadow-offset-y: 8px;
-    drop-shadow-color: #00000060;
+    drop-shadow-color: CentralTokens.color-shadow-dark;
     accessible-role: groupbox;
     accessible-label: "CVS.BLK.140.005.DSK";
     accessible-value: root.view-year + "-" + root.pad(root.view-month);
@@ -224,7 +224,7 @@ export component DatePickerCard inherits Rectangle {
                 Text {
                     text: parent.day;
                     color: parent.chosen
-                        ? #FFFFFF
+                        ? CentralTokens.color-text-white
                         : parent.in-month ? CentralTokens.color-text-primary : CentralTokens.color-text-muted;
                     font-size: CentralTokens.font-body-sm;
                     horizontal-alignment: center;

@@ -8,7 +8,7 @@ import { EntryField } from "../components/entry-field.slint";
 export component TemplateJoinCentralNetworkDialog inherits Rectangle {
     width: 100%;
     height: 100%;
-    background: #00000080;
+    background: CentralTokens.color-scrim;
     TouchArea { }
 
     property <string> title-text: CentralUiBridge.template_join_returning
@@ -38,7 +38,7 @@ export component TemplateJoinCentralNetworkDialog inherits Rectangle {
         border-radius: CentralTokens.radius-xl;
         drop-shadow-blur: 10px;
         drop-shadow-offset-y: 6px;
-        drop-shadow-color: #00000026;
+        drop-shadow-color: CentralTokens.color-shadow-soft;
         accessible-role: groupbox;
         accessible-label: "CVS.SCM.220.201.DSK";
         accessible-value: "join-central-network";

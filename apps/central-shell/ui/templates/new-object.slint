@@ -173,7 +173,7 @@ export component NewObjectDialog inherits Rectangle {
         : "blank";
 
     visible: root.open;
-    background: #00000080;
+    background: CentralTokens.color-scrim;
 
     public function begin() {
         root.type-key = root.default-type-key != "" ? root.default-type-key
@@ -222,7 +222,7 @@ export component NewObjectDialog inherits Rectangle {
         background: CentralTokens.color-bg-surface-card;
         border-radius: CentralTokens.radius-lg;
         drop-shadow-blur: 24px;
-        drop-shadow-color: #00000066;
+        drop-shadow-color: CentralTokens.color-shadow-strong;
         drop-shadow-offset-y: 8px;
         accessible-role: groupbox;
         accessible-label: "CVS.BLK.400.201.DSK";

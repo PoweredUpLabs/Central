@@ -8,7 +8,7 @@ export component UnsavedTypeDialog inherits Rectangle {
     callback keep();
     callback discard();
 
-    background: #000000A0;
+    background: CentralTokens.color-scrim-dark;
     // Swallow clicks behind the dialog.
     TouchArea { }
 
@@ -32,7 +32,7 @@ export component UnsavedTypeDialog inherits Rectangle {
         border-radius: CentralTokens.radius-xl;
         drop-shadow-blur: 10px;
         drop-shadow-offset-y: 6px;
-        drop-shadow-color: #00000040;
+        drop-shadow-color: CentralTokens.color-shadow-medium;
         accessible-role: groupbox;
         accessible-label: "SHL.RAL.250.207.DSK";
         accessible-value: "unsaved";

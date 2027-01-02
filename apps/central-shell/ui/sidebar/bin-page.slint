@@ -651,7 +651,7 @@ export component BinPage inherits Rectangle {
 
     // Deleting several asks first, as in Anytype.
     if root.confirm != "" : Rectangle {
-        background: #00000080;
+        background: CentralTokens.color-scrim;
         // Cancel takes the keyboard when the box opens; Escape closes it.
         init => { cancel.take-focus(); }
         // dewey-exempt: backdrop, a click outside closes what is in front
@@ -664,7 +664,7 @@ export component BinPage inherits Rectangle {
             background: CentralTokens.color-bg-surface-card;
             border-radius: CentralTokens.radius-lg;
             drop-shadow-blur: 24px;
-            drop-shadow-color: #00000066;
+            drop-shadow-color: CentralTokens.color-shadow-strong;
             drop-shadow-offset-y: 8px;
             accessible-role: groupbox;
             accessible-label: "SHL.RAL.240.203.DSK";

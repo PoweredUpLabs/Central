@@ -45,9 +45,9 @@ export component VaultKeyField inherits Rectangle {
                     height: 100%;
                     text <=> root.text;
                     read-only: root.read-only;
-                    color: root.revealed ? CentralTokens.color-text-primary : #00000000;
-                    selection-background-color: root.revealed ? CentralTokens.color-accent-primary : #00000000;
-                    selection-foreground-color: root.revealed ? CentralTokens.color-on-accent : #00000000;
+                    color: root.revealed ? CentralTokens.color-text-primary : transparent;
+                    selection-background-color: root.revealed ? CentralTokens.color-accent-primary : transparent;
+                    selection-foreground-color: root.revealed ? CentralTokens.color-on-accent : transparent;
                     // Shown words are large enough to fill the line, and wrap when it is narrow.
                     font-size: root.revealed && root.text != "" ? CentralTokens.font-vault-key : CentralTokens.font-body-sm;
                     font-family: "JetBrainsMono Nerd Font";

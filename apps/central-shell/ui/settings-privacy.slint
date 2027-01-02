@@ -616,7 +616,7 @@ export component SettingsPrivacySurface inherits VerticalLayout {
 // Confirm before a big switch-off (SHL.SHR.420.401). Drawn over the settings window.
 export component SettingsPrivacyConfirm inherits Rectangle {
     visible: SettingsPrivacyBridge.confirm-open;
-    background: #00000066;
+    background: CentralTokens.color-scrim-medium;
     TouchArea { }
     Rectangle {
         width: min(parent.width - 48px, 400px);
