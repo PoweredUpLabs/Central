@@ -35,6 +35,12 @@ export component Button inherits Rectangle {
     height: 36px;
     width: row.preferred-width;
     border-radius: CentralTokens.radius-full;
+    // Set per-corner defaults explicitly so callers overriding corners (ButtonGroup)
+    // do not cause Slint 1.18 to zero the corners on plain Button instances.
+    border-top-left-radius: self.height / 2;
+    border-top-right-radius: self.height / 2;
+    border-bottom-left-radius: self.height / 2;
+    border-bottom-right-radius: self.height / 2;
     background: !root.enabled
         ? (root.style == ButtonStyle.filled || root.style == ButtonStyle.muted
             ? CentralTokens.color-bg-disabled

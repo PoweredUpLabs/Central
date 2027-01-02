@@ -41,6 +41,7 @@ component TopIconButton inherits Rectangle {
     touch := TouchArea {
         enabled: root.enabled;
         accessible-role: button;
+        accessible-enabled: root.enabled;
         accessible-label: root.dewey;
         accessible-value: root.value;
         accessible-description: root.description;
@@ -107,6 +108,9 @@ export component ZoneTopbar inherits FocusScope {
     callback open-network-settings();
     callback create-default-object();
     callback toggle-favorite(string);
+    in property <bool> notification-inbox-open: false;
+    in property <int> unread-notification-count: 0;
+    callback toggle-notifications();
 
     property <bool> shortcut-mod: false;
     property <length> share-space: root.share-open ? 48px : 0px;
@@ -221,14 +225,43 @@ export component ZoneTopbar inherits FocusScope {
                         root.open-network-settings();
                     }
                 }
-                // SHL.TOP.140.104 — notification-bell. Dimmed until the inbox is built.
-                if !root.narrow : TopIconButton {
+                // SHL.TOP.140.104 — notification-bell with unread badge (Figma 1322:7413;1211:979).
+                if !root.narrow : Rectangle {
                     x: parent.width - 44px;
                     y: (parent.height - self.height) / 2;
-                    icon: CentralIcons.notifications;
-                    enabled: false;
-                    dewey: "SHL.TOP.140.104.DSK";
-                    value: "unavailable";
+                    width: 36px;
+                    height: 36px;
+
+                    TopIconButton {
+                        x: 0px;
+                        y: 0px;
+                        icon: CentralIcons.notifications;
+                        enabled: true;
+                        active: root.notification-inbox-open;
+                        dewey: "SHL.TOP.140.104.DSK";
+                        description: "Notifications";
+                        value: (root.notification-inbox-open ? "open" : "closed") + "|" + root.unread-notification-count;
+                        clicked => { root.toggle-notifications(); }
+                    }
+
+                    if root.unread-notification-count > 0 : Rectangle {
+                        x: 19px;
+                        y: 1px;
+                        width: max(16px, badge-txt.preferred-width + 8px);
+                        height: 16px;
+                        border-radius: self.height / 2;
+                        background: CentralTokens.color-accent-bg-default;
+
+                        badge-txt := Text {
+                            text: root.unread-notification-count > 99 ? "99+" : root.unread-notification-count;
+                            color: CentralTokens.color-accent-text-on-filled;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 500;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            accessible-role: none;
+                        }
+                    }
                 }
             }
 

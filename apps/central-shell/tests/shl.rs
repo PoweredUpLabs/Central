@@ -57,6 +57,8 @@ mod shl_ent_097;
 mod shl_ent_410_201;
 #[path = "suite/shl_ent_lnx.rs"]
 mod shl_ent_lnx;
+#[path = "suite/shl_ntf_010_001.rs"]
+mod shl_ntf_010_001;
 #[path = "suite/shl_ral_001_301.rs"]
 mod shl_ral_001_301;
 #[path = "suite/shl_ral_020_001.rs"]
@@ -783,6 +785,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_ttl_410_102", "shl_ttl_410_102_window_menu") => {
             shl_ttl_410_102::shl_ttl_410_102_window_menu()
         }
+        ("shl_ntf_010_001", "shl_ntf_010_001_notification_inbox_clickthrough") => {
+            shl_ntf_010_001::shl_ntf_010_001_notification_inbox_clickthrough()
+        }
         ("shl_ttl_410_103", "shl_ttl_410_103_recently_opened") => {
             shl_ttl_410_103::shl_ttl_410_103_recently_opened()
         }
@@ -1322,6 +1327,10 @@ const TESTS: &[(&str, &str)] = &[
         "cvs_gph_410_101_graph_local_toggle_defaults_off",
     ),
     ("shl_ttl_410_102", "shl_ttl_410_102_window_menu"),
+    (
+        "shl_ntf_010_001",
+        "shl_ntf_010_001_notification_inbox_clickthrough",
+    ),
     ("shl_ttl_410_103", "shl_ttl_410_103_recently_opened"),
     (
         "shl_bnt_410_101",

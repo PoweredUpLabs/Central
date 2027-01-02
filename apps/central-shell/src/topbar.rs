@@ -9,7 +9,9 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use tokio::sync::mpsc;
 use ui_bridge::{apply_search_intent, SearchIntent, SearchPaletteState, SyncPillStatus, UiIntent};
 
-use crate::{CentralShell, CentralUiBridge, TitleMenuBridge, UiObjectCard, UiSearchHit};
+use crate::{
+    CentralShell, CentralUiBridge, TitleMenuBridge, UiNotification, UiObjectCard, UiSearchHit,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TopbarDocument {
@@ -744,6 +746,60 @@ pub fn install_topbar_with_vault(
             bridge.invoke_open_object(tab.id);
         }
     });
+
+    // SHL.NTF.010.001.DSK — mark all notifications read (#943).
+    let weak = window.as_weak();
+    window
+        .global::<CentralUiBridge>()
+        .on_mark_all_notifications_read(move || {
+            let Some(win) = weak.upgrade() else {
+                return;
+            };
+            let bridge = win.global::<CentralUiBridge>();
+            let items = bridge.get_notifications();
+            let updated: Vec<UiNotification> = items
+                .iter()
+                .map(|mut row| {
+                    row.unread = false;
+                    row
+                })
+                .collect();
+            bridge.set_notifications(ModelRc::new(VecModel::from(updated)));
+            bridge.set_unread_notification_count(0);
+        });
+
+    // SHL.NTF.310.001.DSK — open a notification row and mark it read (#943).
+    let weak = window.as_weak();
+    window
+        .global::<CentralUiBridge>()
+        .on_open_notification(move |id| {
+            let Some(win) = weak.upgrade() else {
+                return;
+            };
+            let bridge = win.global::<CentralUiBridge>();
+            let items = bridge.get_notifications();
+            let mut target_object_id = SharedString::default();
+            let mut unread = 0i32;
+            let updated: Vec<UiNotification> = items
+                .iter()
+                .map(|mut row| {
+                    if row.id == id {
+                        row.unread = false;
+                        target_object_id = row.object_id.clone();
+                    }
+                    if row.unread {
+                        unread += 1;
+                    }
+                    row
+                })
+                .collect();
+            bridge.set_notifications(ModelRc::new(VecModel::from(updated)));
+            bridge.set_unread_notification_count(unread);
+            if !target_object_id.is_empty() {
+                bridge.set_notification_inbox_open(false);
+                bridge.invoke_open_object(target_object_id);
+            }
+        });
 
     let bridge = window.global::<CentralUiBridge>();
     let palette = Rc::new(RefCell::new(SearchPaletteState {

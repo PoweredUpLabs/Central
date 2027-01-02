@@ -1,0 +1,212 @@
+// Notification Inbox (`#943`, `CNTRL-F-451`, `SHL.NTF.010.001.DSK`).
+// Source: Figma `6VXAVTK9pJc1hTw0nyKvhu` node `1322:7419` (in Space rail `1322:7411`)
+// and node `1362:5024` (floating popover when Space rail is collapsed `1362:5016`).
+import { CentralTokens, CentralIcons } from "design-tokens.slint";
+import { Button, ButtonStyle } from "components/button.slint";
+import { UiNotification } from "models.slint";
+
+export component NotificationInbox inherits Rectangle {
+    in property <[UiNotification]> notifications: [];
+    in property <int> unread-count: 0;
+    in property <bool> floating: false;
+    callback open-notification(string);
+    callback mark-all-read();
+    callback close();
+
+    background: root.floating ? CentralTokens.color-surface-elevated : CentralTokens.color-surface;
+    border-radius: root.floating ? CentralTokens.radius-lg : 0px;
+    border-bottom-left-radius: CentralTokens.radius-lg;
+    border-bottom-right-radius: CentralTokens.radius-lg;
+    drop-shadow-blur: root.floating ? 16px : 0px;
+    drop-shadow-offset-y: root.floating ? 4px : 0px;
+    drop-shadow-color: root.floating ? CentralTokens.color-shadow-elevation : transparent;
+    clip: true;
+    forward-focus: keys;
+    preferred-height: body.preferred-height;
+    accessible-role: groupbox;
+    accessible-label: "SHL.NTF.010.001.DSK";
+    accessible-value: root.unread-count + " new";
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.close();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    // Absorb clicks inside the panel so they do not hit a floating backdrop.
+    // dewey-exempt: panel surface click absorber
+    TouchArea { }
+
+    body := VerticalLayout {
+        padding-left: CentralTokens.spacing-sm;
+        padding-right: CentralTokens.spacing-sm;
+        padding-top: CentralTokens.spacing-sm;
+        padding-bottom: CentralTokens.spacing-md;
+        spacing: CentralTokens.spacing-sm;
+        alignment: start;
+
+        // Header: "Notifications" left, "N new" right.
+        Rectangle {
+            height: 36px;
+
+            HorizontalLayout {
+                padding-left: CentralTokens.spacing-sm;
+                padding-right: CentralTokens.spacing-sm;
+                padding-top: CentralTokens.spacing-sm;
+                padding-bottom: CentralTokens.spacing-xs;
+                spacing: CentralTokens.spacing-sm;
+                alignment: stretch;
+
+                Text {
+                    horizontal-stretch: 1;
+                    text: "Notifications";
+                    color: CentralTokens.color-on-surface;
+                    font-size: CentralTokens.font-body-lg;
+                    font-weight: 500;
+                    letter-spacing: 0.15px;
+                    vertical-alignment: center;
+                }
+
+                Text {
+                    text: root.unread-count > 0 ? (root.unread-count + " new") : "";
+                    color: CentralTokens.color-on-surface-variant;
+                    font-size: CentralTokens.font-caption;
+                    font-weight: 500;
+                    letter-spacing: 0.5px;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        // Grouped bento card (or empty state when there are zero rows).
+        Rectangle {
+            height: card-col.preferred-height;
+            background: root.floating ? CentralTokens.color-surface : CentralTokens.color-surface-elevated;
+            border-radius: CentralTokens.radius-lg;
+
+            card-col := VerticalLayout {
+                padding-top: CentralTokens.spacing-xs;
+                padding-bottom: CentralTokens.spacing-xs;
+                spacing: CentralTokens.spacing-2xs;
+
+                if root.notifications.length == 0 : Rectangle {
+                    height: empty-lbl.preferred-height + CentralTokens.spacing-md * 2;
+
+                    empty-lbl := Text {
+                        x: CentralTokens.spacing-md;
+                        y: CentralTokens.spacing-md;
+                        width: parent.width - CentralTokens.spacing-md * 2;
+                        text: "You're all caught up";
+                        color: CentralTokens.color-on-surface-variant;
+                        font-size: CentralTokens.font-body-md;
+                        wrap: word-wrap;
+                    }
+                }
+
+                if root.notifications.length > 0 : Rectangle {
+                    height: 24px;
+
+                    HorizontalLayout {
+                        padding-left: CentralTokens.spacing-sm;
+                        padding-right: CentralTokens.spacing-xs;
+
+                        Text {
+                            text: "Today";
+                            color: CentralTokens.color-on-surface-variant;
+                            font-size: CentralTokens.font-caption;
+                            font-weight: 500;
+                            letter-spacing: 0.5px;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                for item in root.notifications : Rectangle {
+                    height: row-layout.preferred-height;
+                    border-radius: CentralTokens.radius-md;
+                    background: row-ta.has-hover ? CentralTokens.color-surface-highlight : transparent;
+
+                    row-layout := HorizontalLayout {
+                        padding: CentralTokens.spacing-sm;
+                        spacing: CentralTokens.spacing-sm;
+                        alignment: stretch;
+
+                        Rectangle {
+                            width: 20px;
+                            height: 20px;
+
+                            Image {
+                                x: 0px;
+                                y: 0px;
+                                width: 20px;
+                                height: 20px;
+                                source: item.icon == "sync"
+                                    ? CentralIcons.sync
+                                    : (item.icon == "change"
+                                        ? CentralIcons.change-circle
+                                        : CentralIcons.task-alt);
+                                colorize: item.unread
+                                    ? CentralTokens.color-on-surface
+                                    : CentralTokens.color-on-surface-variant;
+                            }
+                        }
+
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            min-width: 0px;
+                            spacing: CentralTokens.spacing-2xs;
+
+                            Text {
+                                text: item.title;
+                                color: item.unread
+                                    ? CentralTokens.color-on-surface
+                                    : CentralTokens.color-on-surface-variant;
+                                font-size: CentralTokens.font-body-md;
+                                font-weight: 400;
+                                letter-spacing: 0.25px;
+                                wrap: word-wrap;
+                            }
+
+                            Text {
+                                text: item.time_label;
+                                color: CentralTokens.color-on-surface-variant;
+                                font-size: CentralTokens.font-caption;
+                                font-weight: 500;
+                                letter-spacing: 0.5px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    row-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        accessible-role: button;
+                        accessible-label: "SHL.NTF.310.001.DSK";
+                        accessible-value: item.id + "|" + (item.unread ? "unread" : "read");
+                        accessible-action-default => { root.open-notification(item.id); }
+                        clicked => { root.open-notification(item.id); }
+                    }
+                }
+            }
+        }
+
+        // Right-aligned outlined pill action.
+        HorizontalLayout {
+            height: 36px;
+            alignment: end;
+
+            Button {
+                label: "Mark all as read";
+                style: ButtonStyle.outline;
+                enabled: root.unread-count > 0;
+                code: "SHL.NTF.010.001.DSK";
+                value: "mark-all-read";
+                clicked => { root.mark-all-read(); }
+            }
+        }
+    }
+}
