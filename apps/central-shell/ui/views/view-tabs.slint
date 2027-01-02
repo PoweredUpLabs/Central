@@ -5,6 +5,7 @@ import { CatalogIcons } from "../schema/catalog-icons.slint";
 import { MenuToggleRow } from "../components/menu-toggle-row.slint";
 import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { ViewsUiBridge, UiViewTab } from "views-bridge.slint";
+import { TemplatesUiBridge } from "../templates/picker.slint";
 import { MenuHeading, MenuItem, MenuDivider, BarIconButton, ViewTabText, MenuNote } from "view-menu.slint";
 
 global LayoutNames {
@@ -150,6 +151,74 @@ export component ViewSettingsMenu inherits VerticalLayout {
         dewey: "CVS.QRY.410.203.DSK";
         value: "submenu:properties";
         clicked => { ViewsUiBridge.open_menu = "properties"; }
+    }
+
+    MenuDivider { }
+    MenuHeading {
+        text: "Default template · Coming soon";
+    }
+    Rectangle {
+        height: 28px;
+        border-radius: CentralTokens.radius-sm;
+        background: CentralTokens.color-bg-surface-elevated;
+        border-width: 1px;
+        border-color: tpl-id-input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-sm;
+            padding-right: CentralTokens.spacing-sm;
+            tpl-id-input := TextInput {
+                accessible-label: "CVS.SCM.220.301.DSK";
+                accessible-value: "template";
+                text <=> TemplatesUiBridge.view_template_id;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+                single-line: true;
+            }
+        }
+        if TemplatesUiBridge.view_template_id == "" : Text {
+            x: CentralTokens.spacing-sm;
+            text: "Template ID";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+    Rectangle {
+        height: 28px;
+        border-radius: CentralTokens.radius-sm;
+        background: CentralTokens.color-bg-surface-elevated;
+        border-width: 1px;
+        border-color: tpl-prefill-input.has-focus ? CentralTokens.color-border-focus : CentralTokens.color-border-subtle;
+        HorizontalLayout {
+            padding-left: CentralTokens.spacing-sm;
+            padding-right: CentralTokens.spacing-sm;
+            tpl-prefill-input := TextInput {
+                accessible-label: "CVS.SCM.220.301.DSK";
+                accessible-value: "prefill";
+                text <=> TemplatesUiBridge.view_prefill;
+                color: CentralTokens.color-text-primary;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+                single-line: true;
+            }
+        }
+        if TemplatesUiBridge.view_prefill == "" : Text {
+            x: CentralTokens.spacing-sm;
+            text: "Pre-fill (empty / date)";
+            color: CentralTokens.color-text-muted;
+            font-size: CentralTokens.font-caption;
+            vertical-alignment: center;
+        }
+    }
+    MenuItem {
+        label: "Set view template";
+        meta: "Coming soon";
+        icon: CentralIcons.note-add;
+        has-icon: true;
+        dewey: "CVS.SCM.220.301.DSK";
+        value: TemplatesUiBridge.view_template_digest;
+        clicked => { TemplatesUiBridge.set-view-template(); }
     }
 
     if ViewsUiBridge.layout == "timeline" : VerticalLayout {

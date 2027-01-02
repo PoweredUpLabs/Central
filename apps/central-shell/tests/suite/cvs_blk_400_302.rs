@@ -46,6 +46,10 @@ pub fn cvs_blk_400_302_switch_refused_after_edit() {
         let bridge = templates(&window);
         bridge.set_chrome_object_id(SharedString::from(object_id.as_str()));
         bridge.set_selected_template_id(SharedString::from(second_id.as_str()));
+        window
+            .global::<central_shell::Sprint15Chrome>()
+            .set_menu_open(true);
+        wait_ms(Duration::from_millis(20)).await;
 
         // First switch while switch window is open should succeed.
         click_label(&window, "CVS.BLK.400.302.DSK@switch").await?;

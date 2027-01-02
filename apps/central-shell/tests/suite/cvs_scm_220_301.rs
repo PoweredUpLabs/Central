@@ -30,6 +30,17 @@ pub fn cvs_scm_220_301_view_default_template_and_prefill() {
     let view_id = view.id.clone();
     drive_templates_ui(vault, move |window| async move {
         set_shared(&window, "page");
+        window
+            .global::<central_shell::Sprint15Chrome>()
+            .set_open(false);
+        window.global::<central_shell::ShlBnt>().set_open(false);
+        window
+            .global::<central_shell::CentralUiBridge>()
+            .set_active_view_mode(SharedString::from("query_view"));
+        let views = window.global::<central_shell::ViewsUiBridge>();
+        views.set_owner_id(SharedString::from(SPACE));
+        views.set_open_menu(SharedString::from("view_settings"));
+        wait_ms(Duration::from_millis(40)).await;
         let bridge = templates(&window);
         bridge.set_view_id(SharedString::from(view_id.as_str()));
         bridge.set_view_owner_id(SharedString::from(SPACE));

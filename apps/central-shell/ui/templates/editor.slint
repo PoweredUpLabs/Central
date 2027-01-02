@@ -240,6 +240,13 @@ export component TemplateEditor inherits Rectangle {
                     read-only: TemplatesUiBridge.editor_locked;
                 }
             }
+            if TemplatesUiBridge.editor_label == "" : Text {
+                x: CentralTokens.spacing-sm;
+                text: "Template label";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
+            }
         }
 
         Rectangle {
@@ -261,6 +268,13 @@ export component TemplateEditor inherits Rectangle {
                     vertical-alignment: center;
                     read-only: TemplatesUiBridge.editor_locked;
                 }
+            }
+            if TemplatesUiBridge.inherited_name == "" : Text {
+                x: CentralTokens.spacing-sm;
+                text: "Inherited object name";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
+                vertical-alignment: center;
             }
         }
 
@@ -284,223 +298,71 @@ export component TemplateEditor inherits Rectangle {
                     accessible-value: TemplatesUiBridge.editor_body;
                 }
             }
-        }
-
-        HorizontalLayout {
-            spacing: CentralTokens.spacing-xs;
-
-            Rectangle {
-                height: 28px;
-                horizontal-stretch: 1;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-accent-primary;
-                Text {
-                    text: "Save body";
-                    color: CentralTokens.color-on-accent;
-                    font-size: CentralTokens.font-caption;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.SCM.220.201.DSK";
-                    accessible-value: TemplatesUiBridge.editor_body;
-                    clicked => { TemplatesUiBridge.save-editor-body(); }
-                }
-            }
-
-            Rectangle {
-                height: 28px;
-                horizontal-stretch: 1;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-bg-rail-inner;
-                Text {
-                    text: "Save label";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.SCM.220.205.DSK";
-                    accessible-value: TemplatesUiBridge.editor_label;
-                    clicked => { TemplatesUiBridge.save-editor-label(); }
-                }
+            if TemplatesUiBridge.editor_body == "" : Text {
+                x: CentralTokens.spacing-sm;
+                y: CentralTokens.spacing-sm;
+                text: "Template body…";
+                color: CentralTokens.color-text-muted;
+                font-size: CentralTokens.font-caption;
             }
         }
 
         HorizontalLayout {
             spacing: CentralTokens.spacing-xs;
 
-            Rectangle {
-                height: 28px;
+            Button {
                 horizontal-stretch: 1;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-bg-rail-inner;
-                Text {
-                    text: TemplatesUiBridge.editor_locked ? "Unlock" : "Lock";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.BLK.400.301.DSK";
-                    accessible-value: "toggle";
-                    clicked => {
-                        TemplatesUiBridge.lock-template(!TemplatesUiBridge.editor_locked);
-                    }
-                }
+                label: "Save body";
+                code: "CVS.SCM.220.201.DSK";
+                value: TemplatesUiBridge.editor_body;
+                clicked => { TemplatesUiBridge.save-editor-body(); }
             }
 
-            Rectangle {
-                height: 28px;
+            Button {
                 horizontal-stretch: 1;
-                border-radius: CentralTokens.radius-xs;
-                background: CentralTokens.color-bg-rail-inner;
-                Text {
-                    text: "Duplicate";
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-                TouchArea {
-                    accessible-role: button;
-                    accessible-label: "CVS.SCM.220.201.DSK";
-                    accessible-value: TemplatesUiBridge.selected_template_id;
-                    clicked => { TemplatesUiBridge.duplicate-template(); }
-                }
+                label: "Save label";
+                style: ButtonStyle.outline;
+                code: "CVS.SCM.220.205.DSK";
+                value: TemplatesUiBridge.editor_label;
+                clicked => { TemplatesUiBridge.save-editor-label(); }
             }
         }
 
-        Rectangle {
-            height: 28px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-surface-elevated;
-            Text {
-                text: "Use as template";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.BLK.410.205.DSK";
-                accessible-value: TemplatesUiBridge.last_result;
+        HorizontalLayout {
+            spacing: CentralTokens.spacing-xs;
+
+            Button {
+                horizontal-stretch: 1;
+                label: TemplatesUiBridge.editor_locked ? "Unlock" : "Lock";
+                style: ButtonStyle.outline;
+                code: "CVS.BLK.400.301.DSK";
+                value: "toggle";
                 clicked => {
-                    TemplatesUiBridge.use-as-template(
-                        TemplatesUiBridge.chrome_object_id,
-                        TemplatesUiBridge.editor_label
-                    );
+                    TemplatesUiBridge.lock-template(!TemplatesUiBridge.editor_locked);
                 }
             }
-        }
 
-        Rectangle {
-            height: 28px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-rail-inner;
-            Text {
-                text: "Switch until edit";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.BLK.400.302.DSK";
-                accessible-value: "switch";
-                clicked => {
-                    TemplatesUiBridge.switch-until-edit(TemplatesUiBridge.selected_template_id);
-                }
+            Button {
+                horizontal-stretch: 1;
+                label: "Duplicate";
+                style: ButtonStyle.outline;
+                code: "CVS.SCM.220.201.DSK";
+                value: TemplatesUiBridge.selected_template_id;
+                clicked => { TemplatesUiBridge.duplicate-template(); }
             }
         }
 
-        Rectangle {
-            height: 28px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-rail-inner;
-            Text {
-                text: "Mark user edit";
-                color: CentralTokens.color-text-primary;
-                font-size: CentralTokens.font-caption;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.BLK.400.302.DSK";
-                accessible-value: "mark-edit";
-                clicked => { TemplatesUiBridge.mark-user-edit(); }
-            }
-        }
-
-        Text {
-            text: "View default template";
-            color: CentralTokens.color-text-primary;
-            font-size: CentralTokens.font-caption;
-            font-weight: 700;
-        }
-
-        Rectangle {
-            height: 28px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-canvas;
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-sm;
-                TextInput {
-                    accessible-label: "CVS.SCM.220.301.DSK";
-                    accessible-value: "template";
-                    horizontal-stretch: 1;
-                    text <=> TemplatesUiBridge.view_template_id;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
-                }
-            }
-        }
-
-        Rectangle {
-            height: 28px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-bg-canvas;
-            HorizontalLayout {
-                padding-left: CentralTokens.spacing-sm;
-                TextInput {
-                    accessible-label: "CVS.SCM.220.301.DSK";
-                    accessible-value: "prefill";
-                    horizontal-stretch: 1;
-                    text <=> TemplatesUiBridge.view_prefill;
-                    color: CentralTokens.color-text-primary;
-                    font-size: CentralTokens.font-caption;
-                    vertical-alignment: center;
-                }
-            }
-        }
-
-        Rectangle {
-            height: 28px;
-            border-radius: CentralTokens.radius-xs;
-            background: CentralTokens.color-accent-primary;
-            Text {
-                text: "Set view template";
-                color: CentralTokens.color-on-accent;
-                font-size: CentralTokens.font-caption;
-                font-weight: 700;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-            }
-            TouchArea {
-                accessible-role: button;
-                accessible-label: "CVS.SCM.220.301.DSK";
-                accessible-value: TemplatesUiBridge.view_template_digest;
-                clicked => { TemplatesUiBridge.set-view-template(); }
+        Button {
+            width: 100%;
+            label: "Use as template";
+            style: ButtonStyle.muted;
+            code: "CVS.BLK.410.205.DSK";
+            value: TemplatesUiBridge.last_result;
+            clicked => {
+                TemplatesUiBridge.use-as-template(
+                    TemplatesUiBridge.chrome_object_id,
+                    TemplatesUiBridge.editor_label
+                );
             }
         }
     }

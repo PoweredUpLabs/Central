@@ -1,5 +1,5 @@
 // Purple template banner (`CVS.SCM.220.201.DSK`, Figma `template-editor-bar`).
-import { CentralTokens } from "../design-tokens.slint";
+import { CentralTokens, CentralIcons } from "../design-tokens.slint";
 import { CentralUiBridge } from "../shell-bridge.slint";
 import { Button, ButtonStyle } from "../components/button.slint";
 import { Switch } from "../components/switch.slint";
@@ -21,6 +21,13 @@ export component TemplateEditorBar inherits Rectangle {
         spacing: CentralTokens.spacing-sm;
         alignment: center;
 
+        Image {
+            width: 16px;
+            height: 16px;
+            source: CentralIcons.page;
+            colorize: CentralTokens.color-accent-text-on-filled;
+        }
+
         Text {
             text: "You are editing a template of " + root.target-type-name;
             color: CentralTokens.color-accent-text-on-filled;
@@ -33,6 +40,12 @@ export component TemplateEditorBar inherits Rectangle {
         HorizontalLayout {
             spacing: CentralTokens.spacing-xs;
             alignment: center;
+            Image {
+                width: 16px;
+                height: 16px;
+                source: CentralIcons.lock;
+                colorize: CentralTokens.color-accent-text-on-filled;
+            }
             Text {
                 text: CentralUiBridge.active_object_template_locked ? "Locked" : "Unlocked";
                 color: CentralTokens.color-accent-text-on-filled;
