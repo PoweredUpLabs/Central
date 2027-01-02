@@ -1,6 +1,6 @@
 //! Dewey: `SHL.DOK.110.201.DSK`, `SHL.RAL.210.009.DSK`, `CVS.SCM.010.001.DSK` — no
-//! buttons float over the canvas any more, as in Anytype. The Command Center pin opens
-//! the Command Center dashboard (`SHL.BNT.240.101.DSK`), the Overview row opens the
+//! buttons float over the canvas any more, as in Anytype. The Home pin opens
+//! the Home dashboard (`SHL.BNT.240.101.DSK`), the Overview row opens the
 //! Space Overview dashboard (`SHL.BNT.240.102.DSK`), going somewhere else or Close
 //! shuts it, and the type library opens from a "Type library" row in the sidebar.
 
@@ -57,12 +57,12 @@ pub fn shl_ral_dashboard_openers() {
             .global::<central_shell::SchemaUiBridge>()
             .on_open_content_model(move || count.set(count.get() + 1));
 
-        // Nothing floats over the canvas: no Command Center, Space Overview or Types
+        // Nothing floats over the canvas: no Home, Space Overview or Types
         // buttons while the dashboard is closed.
         assert!(!dash.get_open());
         assert!(dewey_select(&window, "SHL.BNT.240.101.DSK").is_empty());
         assert!(dewey_select(&window, "SHL.BNT.240.102.DSK").is_empty());
-        for gone in ["Command Center", "Space Overview", "Types"] {
+        for gone in ["Home", "Command Center", "Space Overview", "Types"] {
             let floating: Vec<_> = ElementHandle::find_by_accessible_label(&window, gone)
                 .filter(|el| el.absolute_position().x >= 400.0)
                 .collect();
@@ -80,7 +80,7 @@ pub fn shl_ral_dashboard_openers() {
         library.single_click(PointerEventButton::Left).await;
         assert_eq!(opened.get(), 1);
 
-        // The Command Center pin opens the Command Center dashboard.
+        // The Home pin opens the Home dashboard.
         one(&window, "SHL.DOK.110.201.DSK")
             .single_click(PointerEventButton::Left)
             .await;
@@ -98,7 +98,7 @@ pub fn shl_ral_dashboard_openers() {
         assert_eq!(bridge.get_dock_active_pin().as_str(), "");
 
         // The Overview row was removed on Powerline's instruction (a new way in is
-        // pending): the Command Center's button opens the Space Overview dashboard.
+        // pending): the Home button opens the Space Overview dashboard.
         one(&window, "SHL.DOK.110.201.DSK")
             .single_click(PointerEventButton::Left)
             .await;
@@ -116,7 +116,7 @@ pub fn shl_ral_dashboard_openers() {
         settle().await;
         assert!(!dash.get_open());
 
-        // Command Center, then opening an object, closes it too.
+        // Home, then opening an object, closes it too.
         one(&window, "SHL.DOK.110.201.DSK")
             .single_click(PointerEventButton::Left)
             .await;

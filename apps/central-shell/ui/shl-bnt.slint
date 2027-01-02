@@ -1,4 +1,4 @@
-// Central — SHL.BNT Command Center and Space Overview bento.
+// Central — SHL.BNT Home and Space Overview bento.
 // CentralTokens only. Visible copy stays human; Dewey IDs are accessible-labels.
 // Slot order, column breakpoints, storage health, and file-backup counts match
 // `apps/central-shell/src/dashboard.rs`.
@@ -621,7 +621,7 @@ export component ShlBntDashboard inherits Rectangle {
                 font-weight: 700;
             }
             Text {
-                text: ShlBnt.scope == "space_overview" ? "Space Overview" : "Command Center";
+                text: ShlBnt.scope == "space_overview" ? "Space Overview" : "Home";
                 color: CentralTokens.color-text-primary;
                 font-size: CentralTokens.font-hero-title;
                 font-weight: 700;
@@ -697,7 +697,7 @@ export component ShlBntDashboard inherits Rectangle {
         HorizontalLayout {
             spacing: CentralTokens.spacing-sm;
             ToolButton {
-                label: "Command Center";
+                label: "Home";
                 access-name: "SHL.BNT.240.101.DSK";
                 status: ShlBnt.command-label(ShlBnt.scope == "command_center", space-count);
                 primary: ShlBnt.scope == "command_center";

@@ -4,6 +4,15 @@ Every change to a Dewey code (added, renamed, moved, retired, dropped) is listed
 
 Types: **Added** (new code) · **Renamed** (same concept, new code) · **Moved** (code changes layer) · **Retired** (withdrawn, nothing replaces it one-to-one) · **Dropped** (candidate that never shipped, no replacement).
 
+## 10.0.3 (2027-01-01)
+
+Source: Powerline, 2026-12-31 (queue item 9, #1132): rename Home "Command Center" dashboard to **Home** (label rename only, codes unchanged).
+
+| Change | From | To | What it is |
+|---|---|---|---|
+| Clarified | `SHL.DOK.110.201.DSK` Master Command Center Dashboard button | Home Dashboard button (same code) | Label rename |
+| Clarified | `SHL.BNT.240.101.DSK` Global Master Command Center view | Home view (same code) | Label rename |
+
 ## 10.0.1 (2026-12-30)
 
 Source: Powerline, 2026-12-30: "Rename everything", replacing the leftover "widget" wording with Bento or panel.

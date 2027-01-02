@@ -40,7 +40,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 #### `SHL.DOK`
 
 - [ ] `SHL.DOK.010.001.DSK` Dock surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
-- [ ] `SHL.DOK.110.201.DSK` Global Pin 1: Master Command Center Dashboard button
+- [ ] `SHL.DOK.110.201.DSK` Global Pin 1: Home Dashboard button
 - [ ] `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button
 - [ ] `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
 - [ ] `SHL.DOK.210.201.DSK` `select_space(space_id)` switching active vault partition <!-- prior evidence unverified (✅): `UiIntent::SwitchSpace` -->
@@ -131,7 +131,7 @@ See also [`docs/testing/workspace-qa.md`](testing/workspace-qa.md), [`docs/testi
 - [ ] `SHL.BNT.010.002.DSK` Responsive bento-grid dashboard canvas & bento slot router <!-- tests: shl_bnt_010_002_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `SHL.BNT.110.203.DSK` + Add Bento toolbar <!-- tests: shl_bnt_110_203_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `SHL.BNT.110.202.DSK` Customize Dashboard Layout <!-- tests: shl_bnt_110_202_* in apps/central-shell; not promoted pending Joshua review -->
-- [ ] `SHL.BNT.240.101.DSK` Global Master Command Center view <!-- tests: shl_bnt_240_101_* in apps/central-shell; not promoted pending Joshua review -->
+- [ ] `SHL.BNT.240.101.DSK` Home view <!-- tests: shl_bnt_240_101_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `SHL.BNT.240.102.DSK` Space Overview Dashboard view <!-- tests: shl_bnt_240_102_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `SHL.BNT.310.101.DSK` Built-in Bento: QuickCaptureCard <!-- tests: shl_bnt_310_101_* in apps/central-shell; not promoted pending Joshua review -->
 - [ ] `SHL.BNT.310.102.DSK` Built-in Bento: TodayScheduleCard <!-- tests: shl_bnt_310_102_* in apps/central-shell; not promoted pending Joshua review -->

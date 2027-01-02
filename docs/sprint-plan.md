@@ -176,7 +176,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 **In scope.**
 
 - `SHL.DOK.010.001.DSK` Channel sidebar surface, subtle right border & top-left toggle (200 → 64 → 0px) <!-- prior evidence unverified (✅): `shell.slint` ZONE 1 -->
-- `SHL.DOK.110.201.DSK` Global Pin 1: Master Command Center Dashboard button
+- `SHL.DOK.110.201.DSK` Global Pin 1: Home Dashboard button
 - `SHL.DOK.120.201.DSK` Global Pin 2: Agent CC Agent Space button
 - `SHL.DOK.210.101.DSK` Local Spaces list bound to `VecModel<UiSpace>` <!-- prior evidence unverified (✅): `main.rs` bind spaces -->
 - `SHL.DOK.210.201.DSK` `select_space(space_id)` switching active vault partition <!-- prior evidence unverified (✅): `UiIntent::SwitchSpace` -->
@@ -247,7 +247,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 
 **Batch:** `v26.10.24b8` (sprint 6)
 
-**Goal.** Global Command Center and Space Overview bento, plus the four built-in cards.
+**Goal.** Home and Space Overview bento, plus the four built-in cards.
 
 **Out of scope.** Only these nine IDs. The file-backup bento `SHL.BNT.310.105.DSK` is sprint 24.
 
@@ -258,7 +258,7 @@ Sprints 1–14 are 142 IDs. Sprints 15–33 are 264 IDs. Together they cover all
 - `SHL.BNT.010.002.DSK` Responsive bento-grid dashboard canvas & bento slot router
 - `SHL.BNT.110.203.DSK` + Add Bento toolbar
 - `SHL.BNT.110.202.DSK` Customize Dashboard Layout
-- `SHL.BNT.240.101.DSK` Global Master Command Center view
+- `SHL.BNT.240.101.DSK` Home view
 - `SHL.BNT.240.102.DSK` Space Overview Dashboard view
 - `SHL.BNT.310.101.DSK` Built-in Bento: QuickCaptureCard
 - `SHL.BNT.310.102.DSK` Built-in Bento: TodayScheduleCard

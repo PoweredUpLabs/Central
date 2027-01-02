@@ -127,7 +127,7 @@ pub fn shl_dok_010_001_rail_surface_right_border_and_collapse() {
 
 include!("support/dewey_select.rs");
 
-/// The slim Dock (frame 1472:9032): Command Center, the spaces, and the apps grid.
+/// The slim Dock (frame 1472:9032): Home, the spaces, and the apps grid.
 pub fn shl_dok_010_001_dock_tiles() {
     i_slint_backend_testing::init_integration_test_with_system_time();
 

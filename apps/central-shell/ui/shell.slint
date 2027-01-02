@@ -244,7 +244,7 @@ export component CentralShell inherits Window {
             CentralUiBridge.open_object(CentralUiBridge.active_object.id);
         }
     }
-    // The dashboards open from the Command Center pin and the Overview row; going to
+    // The dashboards open from the Home pin and the Overview row; going to
     // an object, a type or another space closes them, and closing clears the pin.
     property <bool> template-object-editor: CentralUiBridge.active_view_mode == "object_editor"
         && CentralUiBridge.active_object_is_type_template;
