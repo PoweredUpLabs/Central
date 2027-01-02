@@ -105,6 +105,7 @@ import { SettingsNewMenuBody } from "sidebar/section-menu.slint";
 import { ListItem } from "components/list-item.slint";
 import { MenuSectionLabel } from "components/menu-section-label.slint";
 import { BinPage } from "sidebar/bin-page.slint";
+import { AllObjectsPage } from "all-objects-page.slint";
 import { AgentPagesBridge, AgentPagesHost, AgentChatRail } from "@ai/host.slint";
 import { CatalogPage } from "schema/catalog.slint";
 export { UiSearchHit } from "topbar/search-palette.slint";
@@ -217,6 +218,7 @@ export component CentralShell inherits Window {
             AgentPagesBridge.page = "";
             SchemaUiBridge.catalog_open = "";
             ShlBnt.open = false;
+            CentralUiBridge.all_objects_open = false;
             ExtensionHubBridge.picked = false;
             ExtensionHubBridge.query = "";
             ExtensionHubBridge.status = "";
@@ -256,6 +258,7 @@ export component CentralShell inherits Window {
         }
         root.close-bin();
         ExtensionHubBridge.open = false;
+        CentralUiBridge.all_objects_open = false;
         // An agent's own place is its chat page; anywhere else closes the agent pages.
         if CentralUiBridge.active_view_mode == "agent_chat" {
             AgentPagesBridge.open("chat", CentralUiBridge.active_object.id);
@@ -277,6 +280,7 @@ export component CentralShell inherits Window {
             root.close-bin();
             AgentPagesBridge.page = "";
             SchemaUiBridge.catalog_open = "";
+            CentralUiBridge.all_objects_open = false;
         }
     }
     // The agent pages (AGT.CMD.210.201), the catalogs (CVS.SCM.210.203) and the Bin take the
@@ -288,6 +292,7 @@ export component CentralShell inherits Window {
             root.close-bin();
             SchemaUiBridge.catalog_open = "";
             ShlBnt.open = false;
+            CentralUiBridge.all_objects_open = false;
         } else if CentralUiBridge.dock_active_pin == "agent_cc" {
             CentralUiBridge.dock_active_pin = "";
         }
@@ -298,6 +303,19 @@ export component CentralShell inherits Window {
             ExtensionHubBridge.open = false;
             AgentPagesBridge.page = "";
             SchemaUiBridge.catalog_open = "";
+            CentralUiBridge.all_objects_open = false;
+        }
+    }
+    property <bool> all-objects-watch-open: CentralUiBridge.all_objects_open;
+    changed all-objects-watch-open => {
+        if root.all-objects-watch-open {
+            ExtensionHubBridge.open = false;
+            root.close-bin();
+            AgentPagesBridge.page = "";
+            SchemaUiBridge.catalog_open = "";
+            ShlBnt.open = false;
+            CentralUiBridge.settings_modal_open = false;
+            CentralUiBridge.refresh_all_objects();
         }
     }
     property <bool> history-watch-open: CentralUiBridge.version_history_open;
@@ -759,6 +777,37 @@ export component CentralShell inherits Window {
                             z: 3;
                             width: 100%;
                             height: 100%;
+                        }
+                        // All objects (CVS.QRY.210.101.DSK, #716): a page over the canvas while it is open.
+                        if CentralUiBridge.all_objects_open : AllObjectsPage {
+                            z: 3;
+                            width: 100%;
+                            height: 100%;
+                            rows: CentralUiBridge.all_objects;
+                            query <=> CentralUiBridge.all_objects_query;
+                            type-filter <=> CentralUiBridge.all_objects_type_filter;
+                            status-filter <=> CentralUiBridge.all_objects_status_filter;
+                            sort-asc <=> CentralUiBridge.all_objects_sort_asc;
+                            item-clicked(id) => {
+                                CentralUiBridge.all_objects_open = false;
+                                CentralUiBridge.open_object(id);
+                            }
+                            new-object-clicked => {
+                                SidebarUiBridge.create-object(SidebarUiBridge.default_type_key, "blank");
+                            }
+                            new-menu-clicked => {
+                                SidebarUiBridge.open-create-menu();
+                            }
+                            filter-changed => {
+                                CentralUiBridge.refresh_all_objects();
+                            }
+                            sort-toggled(asc) => {
+                                CentralUiBridge.all_objects_sort_asc = asc;
+                                CentralUiBridge.refresh_all_objects();
+                            }
+                            clear-filters => {
+                                CentralUiBridge.refresh_all_objects();
+                            }
                         }
                         // Agent CC and its pages (AGT.CMD.210.201), from the AI plugin.
                         if AgentPagesBridge.page != "" : AgentPagesHost {

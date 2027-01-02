@@ -7,6 +7,8 @@ mod i_slint_backend_testing;
 
 #[path = "suite/cvs_gph_410_101.rs"]
 mod cvs_gph_410_101;
+#[path = "suite/cvs_qry_210_101.rs"]
+mod cvs_qry_210_101;
 #[path = "suite/regression_first_launch_wires_shell.rs"]
 mod regression_first_launch_wires_shell;
 #[path = "suite/shl_bnt_410_101.rs"]
@@ -793,6 +795,9 @@ fn dispatch(module: &str, test: &str) {
         ("shl_ntf_010_001", "shl_ntf_010_001_notification_inbox_clickthrough") => {
             shl_ntf_010_001::shl_ntf_010_001_notification_inbox_clickthrough()
         }
+        ("cvs_qry_210_101", "cvs_qry_210_101_all_objects_page_clickthrough") => {
+            cvs_qry_210_101::cvs_qry_210_101_all_objects_page_clickthrough()
+        }
         ("shl_ttl_410_103", "shl_ttl_410_103_recently_opened") => {
             shl_ttl_410_103::shl_ttl_410_103_recently_opened()
         }
@@ -1339,6 +1344,10 @@ const TESTS: &[(&str, &str)] = &[
     (
         "shl_ntf_010_001",
         "shl_ntf_010_001_notification_inbox_clickthrough",
+    ),
+    (
+        "cvs_qry_210_101",
+        "cvs_qry_210_101_all_objects_page_clickthrough",
     ),
     ("shl_ttl_410_103", "shl_ttl_410_103_recently_opened"),
     (

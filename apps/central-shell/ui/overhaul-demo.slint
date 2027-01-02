@@ -33,14 +33,12 @@ export component OverhaulDemoWindow inherits Window {
         AllObjectsPage {
             horizontal-stretch: 1;
             query <=> root.all-objects-query;
-            objects: [
-                "Back up the NAS",
-                "Plan December streams",
-                "Update stream overlay",
-                "Send AV quote to client",
-                "Product Roadmap",
-                "Design System",
-                "Weekly Review",
+            rows: [
+                { id: "1", title: "Draft the Q1 plan", type_name: "Task", status: "In progress", owner_initials: "PL", updated_label: "Dec 26", selected: false },
+                { id: "2", title: "Central roadmap", type_name: "Note", status: "Published", owner_initials: "PL", updated_label: "Dec 25", selected: true },
+                { id: "3", title: "Spec: AV invoices", type_name: "Note", status: "Review", owner_initials: "PL", updated_label: "Dec 24", selected: false },
+                { id: "4", title: "Stream overlay ideas", type_name: "Note", status: "Active", owner_initials: "PL", updated_label: "Dec 23", selected: false },
+                { id: "5", title: "Gear inventory", type_name: "Query", status: "Ready", owner_initials: "PL", updated_label: "Dec 21", selected: false },
             ];
         }
     }

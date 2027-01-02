@@ -18,11 +18,12 @@ import {
     UiShareSpaceGroup,
     UiSharedWithPopoverRow,
     UiNotification,
+    UiAllObjectRow,
 } from "models.slint";
 import { UiSearchHit } from "topbar/search-palette.slint";
 import { SlashMenuRow } from "editor/slash-menu.slint";
 
-export { SlashMenuRow, UiNotification }
+export { SlashMenuRow, UiNotification, UiAllObjectRow }
 
 export global CentralUiBridge {
     // CVS.BLK.180.201 — the slash menu's rows for what has been typed.
@@ -256,6 +257,14 @@ export global CentralUiBridge {
     in-out property <int> unread_notification_count: 0;
     callback open_notification(/* id */ string);
     callback mark_all_notifications_read();
+    // CVS.QRY.210.101.DSK — All Objects page (#716). Zero hardcoded dummy rows in live app.
+    in-out property <bool> all_objects_open: false;
+    in-out property <[UiAllObjectRow]> all_objects: [];
+    in-out property <string> all_objects_query: "";
+    in-out property <string> all_objects_type_filter: "Any";
+    in-out property <string> all_objects_status_filter: "Any";
+    in-out property <bool> all_objects_sort_asc: true;
+    callback refresh_all_objects();
     // CVS.BLK.440.101 — Ctrl+F find in the open object. Rust counts the matches.
     in-out property <bool> find_open: false;
     in-out property <string> find_query: "";

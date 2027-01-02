@@ -158,6 +158,21 @@ export component SpaceSidebar inherits Rectangle {
 
                 NavRow {
                     lead: 4px;
+                    icon: CentralIcons.layers;
+                    label: "All objects";
+                    dewey: "CVS.QRY.210.101.DSK";
+                    value: "open";
+                    selected: CentralUiBridge.all_objects_open;
+                    clicked => {
+                        ShlBnt.open = false;
+                        SidebarUiBridge.bin_open = false;
+                        CentralUiBridge.all_objects_open = true;
+                        CentralUiBridge.refresh_all_objects();
+                    }
+                }
+
+                NavRow {
+                    lead: 4px;
                     icon: CentralIcons.tune;
                     label: "Edit bentos";
                     dewey: "SHL.RAL.350.207.DSK";
